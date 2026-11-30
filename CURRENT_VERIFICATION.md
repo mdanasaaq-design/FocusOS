@@ -5,6 +5,15 @@
 
 # FocusOS — Current Verification
 
+## Documentation audit baseline — 2026-11-30
+
+- Repository baseline inspected: `main` at `909080056b4290285e3b5fb9293dcea55618f532`.
+- PR #49 is present in main history; Phase 2/F-04 emulator evidence remains recorded in `docs/PHASE_EXECUTION_CHECKLIST.md` and the historical entries below.
+- Documentation-only work is on `docs/documentation-foundation`. No application source, Firestore rules, package manifest, lockfile or deployment configuration is changed.
+- No local lint, unit test, emulator test, browser E2E or production build is claimed as run for this update. Record PR CI results after GitHub reports them.
+- No Hosting deployment or Firestore-rules deployment is part of this work.
+
+
 **Reconciled:** 2026-10-18
 
 This document records observed verification separately from planned work. A green build or smoke test does not prove that every authenticated workflow or the current source revision is deployed.

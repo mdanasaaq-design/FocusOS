@@ -18,7 +18,11 @@ Use each document for one purpose:
 - `rules.md`: FocusOS-specific product, data, capability, UI, and deployment rules; read and follow alongside this file.
 - `memory.md`: concise durable project context and approved decisions; reconcile it when product decisions change.
 - `PROJECT_STATUS.md`: current work state and next priorities; update it before handing off work.
-- `CLAUDE.md`: Claude-specific instructions that supplement this contract. Treat stale project names, Firebase references, or architecture statements as documentation defects to reconcile, not as permission to violate current source-of-truth documents.
+- `CLAUDE.md`: Claude-specific implementation instructions and chat-only code handoff contract.
+- `database.md`, `api.md`, `security.md`, `features.md`, `integrations.md`, `testing.md`, `debugging.md`: detailed engineering references.
+- `docs/SETUP.md`, `docs/MVP_AND_INTEGRATION.md`, `docs/IMPLEMENTATION_WORKFLOW.md`: setup, MVP integration and AI-assisted delivery workflow.
+
+Treat stale project names, Firebase references or architecture statements as documentation defects to reconcile, not as permission to violate current source-of-truth documents.
 
 If a file is absent, create it only when it serves one of these purposes or fills a concrete documentation gap. Avoid duplicate documents that compete to define the same thing.
 
@@ -116,3 +120,14 @@ Use status labels consistently: **Implemented**, **Partial**, **Planned**, **Ver
 - Ask a question only when a missing decision materially affects product direction, user data, security, cost, or an irreversible action.
 - Work in large, coherent phases, but keep changes reviewable and preserve a reliable rollback path.
 - Provide concise, evidence-based progress updates. Do not claim background work continues after a response unless an actual supported process has been started.
+
+## 8. AI-assisted implementation protocol
+
+Follow [docs/IMPLEMENTATION_WORKFLOW.md](docs/IMPLEMENTATION_WORKFLOW.md).
+
+- ChatGPT owns repository inspection, architecture, scope definition, specialist prompts, independent code review, authorized GitHub integration, verification and documentation.
+- Claude is the implementation engineer and returns unified diffs or complete new-file contents in chat. Claude must not independently edit repository files or claim to commit, push or deploy.
+- Perplexity supplies technical research when external evidence materially affects a decision; it does not own implementation or final architecture decisions.
+- The user remains product owner and final approver for risky data changes, merges and production deployments.
+- Delegation does not transfer ChatGPT's responsibility for the final integrated result.
+- Every coding task starts with actual repository inspection and ends with evidence-backed verification and handover.

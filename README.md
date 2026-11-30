@@ -14,6 +14,34 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - [Tasks and roadmap](tasks.md) — implementation backlog.
 - [Product direction](PRODUCT_DIRECTION.md) — durable user-facing behavior and UX contract.
 
+## Documentation map
+
+Use each document as the source of truth for its subject. Do not duplicate requirements or treat implementation notes as proof of completion.
+
+### Product and experience
+- [PRD](prd.md) — product vision, user journeys and acceptance criteria.
+- [Feature catalogue](features.md) — source-backed inventory and maturity caveats.
+- [Design](design.md) — navigation, interaction, accessibility and responsive behavior.
+- [MVP scope and integration contract](docs/MVP_AND_INTEGRATION.md) — foundation scope, connections and release gates.
+
+### Engineering contracts
+- [Architecture](architecture.md) — domain boundaries, invariants and system layers.
+- [Database](database.md) — Firestore paths, ownership, schema families and migration safety.
+- [Application API](api.md) — internal module contracts; no public HTTP API is currently established.
+- [Authentication and security](security.md) — Firebase Auth and Firestore authorization.
+- [Integrations](integrations.md) — current platform connections and future provider rules.
+
+### Development and operations
+- [Local setup](docs/SETUP.md) — prerequisites, environment and commands.
+- [Implementation workflow](docs/IMPLEMENTATION_WORKFLOW.md) — owner, ChatGPT, Claude and Perplexity responsibilities.
+- [Testing](testing.md) — unit, emulator, E2E and smoke verification.
+- [Debugging](debugging.md) — reproduction and troubleshooting.
+- [Tasks and roadmap](tasks.md) — ordered backlog.
+- [Comprehensive audit and phase plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) — audit findings and phased remediation.
+- [Phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — evidence-based gates.
+- [Project status](PROJECT_STATUS.md) and [verification evidence](CURRENT_VERIFICATION.md).
+- [Durable decisions](docs/DECISIONS.md), [repository rules](AGENTS.md), [product rules](rules.md) and [Claude instructions](CLAUDE.md).
+
 ## Project identity
 
 - **Name:** FocusOS

@@ -1,5 +1,7 @@
 # PROJECT_STATUS.md
 
+**Documentation audit update — 2026-11-30:** Repository baseline inspected on `main` at `909080056b4290285e3b5fb9293dcea55618f532` (PR #49 / F-04 Firestore lifecycle verification is merged). A focused branch, `docs/documentation-foundation`, is being used for the documentation system update. The inventory identified missing database, internal API, feature catalogue, security, integration, testing and debugging references; setup and MVP integration guides were also absent. Existing PRD, design, architecture, agent rules, README, task plan, audit plan and verification records are being retained and cross-linked. This documentation work does not claim new application functionality, local test execution or production deployment. Open PR #21 remains separate and must not be merged wholesale. A capability/Node ownership wording conflict between `rules.md` and `memory.md` remains unresolved and requires an owner-approved decision.
+
 **Last updated:** 2026-11-27  
 **Last updated by:** F-04 Firestore emulator verification and Phase 2 evidence update (PR #49; merge pending). Earlier sections below keep their original dates.
 
@@ -468,3 +470,11 @@ No application code, build, or deployment is part of this planning change.
 - The Page lifecycle emulator test verifies legacy association query shapes, Page reparent/reorder preservation, a real partial detach after an injected batch failure, persisted partial state, retry, and preservation of Node/activity/Habit records and surviving associations.
 - **F-04 verification:** complete on PR #49's head; PR merge is pending. **Phase 2:** all listed verification gates now pass on the PR head and will be marked complete after the PR is merged.
 - **Phase 1 remains open:** deployed Hosting source SHA and deployed Firestore rules have not been independently verified. No deployment or production-data operation was performed.
+
+## Documentation system — 2026-11-30
+
+A focused documentation foundation is being added on `docs/documentation-foundation`. New subject references cover database/persistence, internal application APIs, authentication/security, feature inventory, integrations, testing, debugging, local setup, MVP integration and AI-assisted implementation workflow. Existing source-of-truth documents remain authoritative for their respective subjects.
+
+**Still unresolved:** capability/Node attachment wording differs between `rules.md` and `memory.md`. Do not implement a new ownership model until the owner approves a durable decision and the relevant documents are reconciled.
+
+**Next governance action:** review and merge this documentation branch after PR checks and content review. Open PR #21 remains a separate selective-triage item.

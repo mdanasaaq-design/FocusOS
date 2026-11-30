@@ -1,5 +1,7 @@
 # FocusOS — Tasks and Roadmap
 
+> Documentation ownership: `prd.md` defines product behavior; `architecture.md` defines technical contracts; `design.md` defines UI/UX; `database.md`, `api.md` and `security.md` define persistence, internal APIs and security; `features.md` inventories current capabilities; `integrations.md` defines provider boundaries; `testing.md` and `debugging.md` define verification and diagnosis; `docs/SETUP.md` defines local setup; `docs/MVP_AND_INTEGRATION.md` defines foundation acceptance gates; this file remains the ordered backlog.
+
 ## 1. How to Use This Roadmap
 
 This file tracks implementation work and its completion status. It is not the source of product requirements, architecture definitions, or release evidence.

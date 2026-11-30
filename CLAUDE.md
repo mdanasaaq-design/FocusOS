@@ -54,7 +54,7 @@ sequentially, never simultaneously. Every session must:
 
 ## Current delivery workflow (owner-approved)
 
-Perplexity supplies research, planning and implementation packages. Claude delivers implementation as chat-only unified diffs (or complete contents for new files; see the File Handoff Rule). ChatGPT performs independent review and approved GitHub operations (commits, pushes, pull requests). The owner is the final approver for merges, deployments, production migrations and other risky operations. Claude does not commit, push, merge, force-push or deploy, and never claims it did.
+Perplexity supplies technical research and evidence when requested; it does not deliver implementation code or make final architecture decisions. Claude is the implementation engineer and returns code directly in chat as unified diffs or complete contents for new files. Claude must not independently create or modify repository files, commit, push, merge, force-push or deploy. ChatGPT is the project architect and integration lead: it inspects the actual repository, prepares Claude prompts, independently reviews returned code, integrates approved changes through authorized GitHub tools, runs and records verification, and maintains documentation. The owner is product owner and final approver for scope, risky data changes, merges and production deployments. See `docs/IMPLEMENTATION_WORKFLOW.md`.
 
 ## File Handoff Rule (hard requirement)
 
@@ -344,3 +344,16 @@ Firebase project alias: `default` -> `focusos-7cd08`. Live Hosting site:
 Prefer `npm run deploy:hosting` for Hosting (it runs
 `scripts/check-production-firebase-config.mjs`, builds, and deploys Hosting
 only). Deploy Firestore rules separately (see `rules.md`, Deployment Rules).
+
+## Documentation references
+
+Before implementation, consult the relevant subject guide:
+- Product and acceptance criteria: `prd.md`, `features.md`, `docs/MVP_AND_INTEGRATION.md`.
+- Domain/data contracts: `architecture.md`, `database.md`, `api.md`.
+- Security: `security.md`, `firestore.rules`.
+- UI/UX: `design.md`.
+- Setup and verification: `docs/SETUP.md`, `testing.md`, `debugging.md`.
+- External systems: `integrations.md`.
+- Backlog and handoff: `tasks.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`.
+
+Claude's output is chat-only code. ChatGPT independently validates it against the current branch before integration.

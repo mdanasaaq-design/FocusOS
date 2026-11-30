@@ -294,3 +294,16 @@ The foundation is not considered complete until the applicable criteria below ar
 14. Automated tests, authenticated end-to-end checks, Firestore ownership/rules checks, and production smoke checks provide evidence before release sign-off.
 
 Acceptance criteria that depend on capabilities not yet implemented remain requirements; they must not be treated as completed solely because they are documented here.
+
+## 14. Documentation and evidence references
+
+- Product requirements and acceptance criteria: this document.
+- Current feature inventory and implementation caveats: `features.md`.
+- MVP scope and cross-system acceptance gates: `docs/MVP_AND_INTEGRATION.md`.
+- Architecture and data contracts: `architecture.md`, `database.md`, `api.md`.
+- Authentication and authorization: `security.md`.
+- UI and interaction rules: `design.md`.
+- Implementation order: `tasks.md` and `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`.
+- Completion evidence: `CURRENT_VERIFICATION.md`.
+
+A requirement in this document does not prove implementation or production availability. Use verification records for evidence.

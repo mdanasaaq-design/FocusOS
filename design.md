@@ -194,3 +194,11 @@ Grid layouts should degrade gracefully. Controls must remain usable without prec
 ## 14. Node Presentation
 
 Node hierarchy and presentation are separate. A Node may be configured to appear in navigation, appear on the Dashboard, start collapsed, and have independent navigation/dashboard ordering. Dashboard bindings may reference a specific Node and capability without changing the underlying hierarchy.
+
+## 15. Design documentation and validation
+
+This document governs intended visual and interaction contracts. `features.md` describes current surfaces; `prd.md` defines user-facing requirements; `architecture.md` defines data/domain boundaries. Do not infer a design requirement from an implementation quirk.
+
+For each UI change, verify desktop and narrow/mobile layouts; loading, empty, validation, success and failure states; keyboard navigation, visible focus and accessible names; reduced-motion behavior where applicable; locale, direction, date/time preferences; and separation of view configuration from underlying records.
+
+Record actual browser/E2E evidence in `CURRENT_VERIFICATION.md`, not in this design specification.
