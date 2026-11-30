@@ -2,7 +2,7 @@ name: FocusOS CI
 
 on:
   push:
-    branches: [main, "audit/**"]
+    branches: [main, "audit/**", "refactor/source-architecture-foundation"]
   pull_request:
     branches: [main]
 
