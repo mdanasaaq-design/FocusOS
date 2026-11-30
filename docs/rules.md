@@ -76,8 +76,8 @@
 
 1. Perplexity performs research and planning and prepares implementation packages.
 2. Claude performs implementation and delivers it as chat-only unified diffs.
-3. ChatGPT performs independent review and approved GitHub operations (commits, pushes, pull requests).
-4. The user is the owner and final approver.
+3. ChatGPT performs independent review and directly manages authorized GitHub files, commits, and pushes to the designated working branch. Pull requests are optional and are not the default; create one only when required by repository protections, explicitly requested by the owner, or justified by a concrete risk/review requirement.
+4. The user is the owner and final approver. Routine file edits, commits, and pushes on the working branch are delegated to ChatGPT; do not repeatedly ask the user to perform operations that authorized GitHub tools can complete.
 5. No major scope expansion without explicit approval.
 6. Approved scope must be recorded in the task and decision documents.
 7. Implementation must follow `prd.md`, `architecture.md`, `rules.md`, and `design.md`.

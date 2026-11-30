@@ -35,7 +35,7 @@ Require chat-only output:
 
 ### 5. Review and integrate
 
-Compare Claude's code with actual branch source. Verify imports, call sites, data contracts, authorization, error handling and compatibility. Reject unsupported assumptions and unsafe migrations. Apply only approved changes to a focused branch; preserve unrelated work.
+Compare Claude's code with actual branch source. Verify imports, call sites, data contracts, authorization, error handling and compatibility. Reject unsupported assumptions and unsafe migrations. Apply approved changes directly to the designated working branch using authorized GitHub file operations; preserve unrelated work. ChatGPT owns the actual integration and must not hand routine file editing or commits back to the user.
 
 ### 6. Verify
 
@@ -47,11 +47,11 @@ Update affected source-of-truth docs in the same change. Keep requirements, impl
 
 ### 8. Commit and publish
 
-Use a focused branch and meaningful commit. Follow `AGENTS.md`: do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it. Use a PR when required. Do not merge, deploy or run destructive production migrations without owner approval.
+Use the designated working branch and a meaningful commit. Push the commit directly to that branch when authorized GitHub access permits. **Do not create a PR by default.** A PR is used only when repository protections require it, the owner asks for one, or a specific risk/review need justifies it. Do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it. Do not merge, deploy or run destructive production migrations without owner approval.
 
 ### 9. Handover
 
-Report files changed, checks/results, warnings, branch, commit, PR status, whether pushed/merged, whether user must pull, whether deployment is required and exact local commands.
+Report files changed, checks/results, warnings, branch and commit, whether the branch push succeeded, whether a PR was genuinely required (otherwise state no PR was created), whether the user must pull, whether deployment is required and exact local commands.
 
 ## Documentation-only work
 

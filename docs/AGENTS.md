@@ -39,13 +39,13 @@ If a file is absent, create it only when it serves one of these purposes or fill
 
 1. Inspect the current branch, recent changes, relevant source files, related tests, and relevant documentation before editing.
 2. Identify the user-visible goal, affected contracts, data risks, and acceptance criteria.
-3. Make changes in a focused branch or pull request. Do not push directly to `main` unless the user explicitly authorizes direct-to-main changes and repository policy permits it.
+3. Work directly on the designated working branch and push coherent, reviewed commits to that branch when authorized GitHub access is available. **A pull request is not the default delivery mechanism and must not be created merely to route routine work through review.** Create/use a PR only when repository protection, an explicit owner request, or a concrete risk/review requirement makes it necessary. Do not push directly to `main` unless the owner explicitly authorizes direct-to-main changes and repository policy permits it.
 4. Implement related work in coherent batches. Avoid unrelated refactors and repeated micro-commits.
 5. Add or update tests for behavior changes and regression fixes.
 6. Run the most relevant checks, then the full available verification suite for integrated changes.
 7. Update all affected Markdown documents in the same change set.
 8. Review the diff for accidental scope expansion, secrets, generated files, data loss, broken links, and inconsistent documentation.
-9. Report the exact branch/PR/commit and distinguish completed work from unverified work.
+9. Report the exact branch and commit; mention a PR only if one was actually necessary or requested. Distinguish completed work from unverified work.
 
 Never claim a change was committed, pushed, tested, merged, or deployed unless tool output or repository evidence confirms it.
 
@@ -132,6 +132,8 @@ Follow [IMPLEMENTATION_WORKFLOW.md](IMPLEMENTATION_WORKFLOW.md).
 - The user remains product owner and final approver for risky data changes, merges and production deployments.
 - Delegation does not transfer ChatGPT's responsibility for the final integrated result.
 - Every coding task starts with actual repository inspection and ends with evidence-backed verification and handover.
+- ChatGPT is expected to perform authorized GitHub file operations itself: create/update files, review the resulting diff, commit, and push to the designated branch. Do not default to asking the user to copy files, create commits, open PRs, or run CI as a substitute for direct integration. Ask the user to run local commands only when local execution or device access is genuinely required.
+- A PR is optional, not mandatory. Direct branch commits/pushes are the normal workflow for routine, authorized changes; do not introduce PR/CI waiting as an unnecessary bottleneck.
 
 
 ## 9. Centralized documentation and mandatory synchronization
