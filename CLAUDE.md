@@ -39,10 +39,12 @@ sequentially, never simultaneously. Every session must:
    your assignment unless the user says otherwise.
 3. Read `CHANGELOG.md` to understand recent history (last 3-5 entries is
    usually enough — don't need the full history for routine work).
-4. Inspect the actual current code the user provides/uploads before writing
-   anything. Do not assume file contents from the docs — verify against
-   the real files, since docs can drift from code if a previous session
-   forgot to update them.
+4. Inspect the actual current source excerpts and file context supplied by
+   ChatGPT before writing anything. ChatGPT is responsible for repository
+   inspection and must provide the relevant current code/contracts in the
+   implementation prompt. Do not infer implementation from docs alone. If
+   essential source context is missing, identify exactly what is needed
+   instead of inventing file contents or APIs.
 5. Do the assigned work. Test it (see Testing Discipline below).
 6. Update `PROJECT_STATUS.md` — move completed items, update "Next Task",
    log any new bugs found.
@@ -50,7 +52,11 @@ sequentially, never simultaneously. Every session must:
 8. Hand the user: updated code files (only what changed, never a full
    zip — see File Handoff Rule), updated `PROJECT_STATUS.md`, updated
    `CHANGELOG.md`.
-9. Use connected repository tools to make changes directly when they are available and authorized. Otherwise, provide precise file-level changes for the user to apply. Never claim to have pushed, committed, tested, merged, or deployed without evidence.
+9. Return implementation code directly in the conversation as unified diffs
+   or complete contents for new files. Do not create, edit, or upload project
+   files through repository tools. ChatGPT reviews and integrates your code
+   into the authorized GitHub branch. Never claim to have pushed, committed,
+   tested, merged, or deployed.
 
 ## Current delivery workflow (owner-approved)
 
