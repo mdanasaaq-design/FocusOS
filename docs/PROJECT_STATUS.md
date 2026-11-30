@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-**Source architecture restructuring — 2026-11-30:** Phase 1 code has been integrated on branch `refactor/source-architecture-foundation`. Application composition, bootstrap implementation, application layout, and preference runtime now have canonical implementations under `src/app/`. The Vite entrypoint remains `src/main.jsx`; previous App/Layout/PreferenceRuntime paths are temporary re-export wrappers. No feature modules, Firestore contracts, schemas, or user data were migrated. Automated verification is pending; do not treat Phase 1 as verified until CI/local checks pass. Next: verify Phase 1, then build an evidence-based source/import/ownership map before moving shared, infrastructure, or feature code.
+**Source architecture restructuring — 2026-11-30:** Phase 1 code is integrated on `refactor/source-architecture-foundation`. Claude's static checks 1–4 passed; `npm ci`, `npm test`, `npm run lint`, and `npm run build` also passed in a read-only clone of commit `2f1c3819531097cce96f49f6a5e201214c3857fd` (Node 22.23.5 / npm 10.9.9). Lint exited 0 with 25 warnings, unchanged from the pre-Phase 1 baseline. Firebase emulator tests and Playwright E2E have not yet run on this branch; branch CI is being enabled to execute those gates. Phase 1 remains pending that CI result. No feature modules, Firestore contracts, schemas, or user data were migrated. Next: obtain green emulator/E2E CI, then build an evidence-based source/import/ownership map before Phase 2.
 
 
 
@@ -44,7 +44,7 @@ F-01 is this documentation reconciliation and F-02 is PR #21 above. F-03 to F-14
 | F-07 | Calendar shows events only on their stored date and does not use `occursOnDate` (`src/pages/Calendar.jsx`) | Source. Not executed in a browser | No |
 | F-08 | Language selector (34 options), preference normalization (3) and translations (6) disagree | Source | Owner: language policy |
 | F-09 | `weekStartsOn` is stored but never read; the month grid is Sunday-first (`src/lib/dates.js`) | Source | No |
-| F-10 | Legacy redirect uses the literal `/pages/node/:nodeId` (`src/App.jsx:68`) | Source. Resulting behavior: Inference | No |
+| F-10 | Legacy redirect uses the literal `/pages/node/:nodeId` (`src/app/App.jsx`) | Source. Resulting behavior: Inference | No |
 | F-11 | Timer completion runs inside a state updater (`src/pages/Pomodoro.jsx`, `src/components/PageCapabilityRuntime.jsx`) | Source. Duplicate records: Inference (not executed) | No |
 | F-12 | Page-scoped activity queries apply date and count limits only in the client (`src/data/capabilityActivity.js`) | Source. Cost impact: Inference | Approve any index deploy |
 | F-13 | Node update validation is weaker than create (`src/data/nodes.js`) | Source | No |
