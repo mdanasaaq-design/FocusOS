@@ -6,7 +6,8 @@ These rules apply to every person or agent making changes in this repository. Fo
 
 Use each document for one purpose:
 
-- `README.md`: project overview, setup, current high-level capabilities, and entry points.
+- `../README.md`: short GitHub landing page and links into documentation.
+- `README.md`: documentation index, reading order and document inventory.
 - `prd.md`: intended product behavior, user-facing requirements, and acceptance criteria.
 - `architecture.md`: technical model, ownership boundaries, data contracts, invariants, and migration rules.
 - `design.md`: visual language, interaction behavior, navigation, responsive design, and accessibility expectations.
@@ -135,14 +136,14 @@ Follow [IMPLEMENTATION_WORKFLOW.md](IMPLEMENTATION_WORKFLOW.md).
 
 ## 9. Centralized documentation and mandatory synchronization
 
-The `docs/` directory is the canonical home for all maintained project documentation.
+The `` directory is the canonical home for all maintained project documentation.
 
 The only intentional root-level Markdown entry points are:
-- `README.md`: short GitHub landing page linking to `docs/README.md`.
-- `AGENTS.md`: minimal repository-agent discovery bootstrap pointing to `docs/AGENTS.md`.
-- `CLAUDE.md`: minimal Claude discovery bootstrap pointing to `docs/CLAUDE.md`.
+- `README.md`: short GitHub landing page linking to `README.md`.
+- `AGENTS.md`: minimal repository-agent discovery bootstrap pointing to `AGENTS.md`.
+- `CLAUDE.md`: minimal Claude discovery bootstrap pointing to `CLAUDE.md`.
 
-Do not place product, architecture, planning, status, verification, testing, debugging, decision, audit, memory, or workflow documents in the repository root. New documentation belongs in `docs/` and must be added to `docs/README.md`. Historical audit material belongs in `docs/AUDIT/`.
+Do not place product, architecture, planning, status, verification, testing, debugging, decision, audit, memory, or workflow documents in the repository root. New documentation belongs in `` and must be added to `README.md`. Historical audit material belongs in `AUDIT/`.
 
 ### Required documentation synchronization procedure
 
@@ -155,17 +156,17 @@ For every change, before editing:
 In the same change set as the implementation or rule change:
 1. Update the primary source-of-truth document.
 2. Update every dependent document whose instructions, examples, links, status, or acceptance criteria are affected.
-3. Update `docs/DECISIONS.md` for durable decisions with meaningful alternatives or trade-offs.
-4. Update `docs/CHANGELOG.md` for meaningful changes.
-5. Update `docs/PROJECT_STATUS.md` when current state, ownership, blockers, or next work changes.
-6. Update `docs/CURRENT_VERIFICATION.md` only with checks and deployment evidence actually observed.
-7. Update `docs/README.md` when documents are added, removed, renamed, or their purpose/reading order changes.
-8. Update root bootstrap files only when their discovery pointers change; keep detailed rules in `docs/`.
+3. Update `DECISIONS.md` for durable decisions with meaningful alternatives or trade-offs.
+4. Update `CHANGELOG.md` for meaningful changes.
+5. Update `PROJECT_STATUS.md` when current state, ownership, blockers, or next work changes.
+6. Update `CURRENT_VERIFICATION.md` only with checks and deployment evidence actually observed.
+7. Update `README.md` when documents are added, removed, renamed, or their purpose/reading order changes.
+8. Update root bootstrap files only when their discovery pointers change; keep detailed rules in ``.
 
 Before completion:
 - Review all changed documents together for contradictions and duplicated authority.
 - Check every changed Markdown link and every moved/renamed file reference.
-- Confirm no maintained project Markdown was added outside `docs/`, except the three documented root entry points.
+- Confirm no maintained project Markdown was added outside ``, except the three documented root entry points.
 - Report the documents updated and any known unresolved conflict; do not silently choose between conflicting rules.
 
 A rule change is not complete until all affected documents are synchronized. Documentation updates are part of implementation, not optional follow-up work.

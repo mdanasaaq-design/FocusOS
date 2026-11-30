@@ -1,6 +1,6 @@
 # CLAUDE.md — FocusOS Implementation Instructions
 
-Before working, read root `AGENTS.md` and `CLAUDE.md` as discovery pointers, then read `docs/AGENTS.md`, `docs/rules.md`, and `docs/CLAUDE.md` in full. Check `docs/PROJECT_STATUS.md`, `docs/tasks.md`, `docs/CURRENT_VERIFICATION.md`, and the relevant source-of-truth documents. `AGENTS.md` defines the repository-wide workflow; `rules.md` defines FocusOS-specific rules. If this file conflicts with the current `architecture.md`, `prd.md`, `design.md`, or repository identity, reconcile the stale instruction rather than following it blindly. See `PROJECT_STATUS.md` for current work and `CHANGELOG.md` for history.
+Before working, read root `../AGENTS.md` and `../CLAUDE.md` as discovery pointers, then read `AGENTS.md`, `rules.md`, and this file in full. Check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md`, and the relevant source-of-truth documents. `AGENTS.md` defines the repository-wide workflow; `rules.md` defines FocusOS-specific rules. If this file conflicts with the current `architecture.md`, `prd.md`, `design.md`, or repository identity, reconcile the stale instruction rather than following it blindly. See `PROJECT_STATUS.md` for current work and `CHANGELOG.md` for history.
 
 Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focusos-7cd08` (Hosting: `https://focusos-7cd08.web.app`). Do not use historical repository or Firebase identifiers elsewhere in this file as active configuration.
 
@@ -60,7 +60,7 @@ sequentially, never simultaneously. Every session must:
 
 ## Documentation location and synchronization
 
-All maintained project documentation is under `docs/`. Root `README.md`, `AGENTS.md` and `CLAUDE.md` are short discovery entry points only. Do not create or maintain project documentation in the repository root. When a product rule, architecture contract, implementation behavior, workflow, or status changes, identify and update every affected document in the same change set. Update `docs/DECISIONS.md` for durable decisions, `docs/CHANGELOG.md` for meaningful changes, `docs/PROJECT_STATUS.md` for handoff state, and `docs/CURRENT_VERIFICATION.md` only for evidence actually observed. Update `docs/README.md` whenever the documentation inventory changes. Resolve contradictions explicitly; never leave conflicting rules in separate documents.
+All maintained project documentation is under ``. Root `README.md`, `AGENTS.md` and `CLAUDE.md` are short discovery entry points only. Do not create or maintain project documentation in the repository root. When a product rule, architecture contract, implementation behavior, workflow, or status changes, identify and update every affected document in the same change set. Update `DECISIONS.md` for durable decisions, `CHANGELOG.md` for meaningful changes, `PROJECT_STATUS.md` for handoff state, and `CURRENT_VERIFICATION.md` only for evidence actually observed. Update `README.md` whenever the documentation inventory changes. Resolve contradictions explicitly; never leave conflicting rules in separate documents.
 
 ## Current delivery workflow (owner-approved)
 

@@ -64,7 +64,7 @@ Stop before destructive/irreversible migrations, weakening Firestore rules, chan
 
 ## Mandatory documentation synchronization
 
-All maintained documentation lives under `docs/`. Root `README.md`, `AGENTS.md` and `CLAUDE.md` are short discovery/landing-page entry points only. New project documents must be created under `docs/` and indexed in `docs/README.md`.
+All maintained documentation lives under ``. Root `README.md`, `AGENTS.md` and `CLAUDE.md` are short discovery/landing-page entry points only. New project documents must be created under `` and indexed in `README.md`.
 
 For every task:
 1. Inspect the primary requirement/contract and search all docs for affected concepts and cross-references.
