@@ -299,11 +299,11 @@ Acceptance criteria that depend on capabilities not yet implemented remain requi
 
 - Product requirements and acceptance criteria: this document.
 - Current feature inventory and implementation caveats: `features.md`.
-- MVP scope and cross-system acceptance gates: `docs/MVP_AND_INTEGRATION.md`.
+- MVP scope and cross-system acceptance gates: `MVP_AND_INTEGRATION.md`.
 - Architecture and data contracts: `architecture.md`, `database.md`, `api.md`.
 - Authentication and authorization: `security.md`.
 - UI and interaction rules: `design.md`.
-- Implementation order: `tasks.md` and `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`.
+- Implementation order: `tasks.md` and `PROJECT_AUDIT_AND_PHASE_PLAN.md`.
 - Completion evidence: `CURRENT_VERIFICATION.md`.
 
 A requirement in this document does not prove implementation or production availability. Use verification records for evidence.

@@ -60,3 +60,20 @@ Inspect code before describing behavior, preserve historical audit records, labe
 ## Stop and ask owner
 
 Stop before destructive/irreversible migrations, weakening Firestore rules, changing Firebase project identity, force-pushing, merging high-risk/conflicting work, production deployment/deletion, or resolving durable product/architecture conflicts without an approved decision.
+
+
+## Mandatory documentation synchronization
+
+All maintained documentation lives under `docs/`. Root `README.md`, `AGENTS.md` and `CLAUDE.md` are short discovery/landing-page entry points only. New project documents must be created under `docs/` and indexed in `docs/README.md`.
+
+For every task:
+1. Inspect the primary requirement/contract and search all docs for affected concepts and cross-references.
+2. List affected documents before implementation; do not assume only the primary file changes.
+3. Update the primary source and all dependent documents in the same branch/commit series.
+4. For durable decisions, update `DECISIONS.md` and the applicable PRD/architecture/design/rules document together.
+5. For meaningful implementation changes, update `CHANGELOG.md`; update `PROJECT_STATUS.md` for handoff changes.
+6. Add only observed test/build/deployment results to `CURRENT_VERIFICATION.md`.
+7. Update `README.md` (inside docs) when document inventory or reading order changes.
+8. Review for contradictory statements, stale paths, broken Markdown links and duplicate sources of truth.
+
+The implementation is not complete while an affected document remains stale. If a conflict cannot safely be resolved, record it as an explicit blocker and request the one owner decision needed.
