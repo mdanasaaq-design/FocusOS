@@ -1,6 +1,6 @@
 # FocusOS — Phase Execution Checklist
 
-**Purpose:** Practical phase gates derived from `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`.  
+**Purpose:** Practical phase gates derived from `PROJECT_AUDIT_AND_PHASE_PLAN.md`.  
 **Rule:** Checking a box requires evidence. The planning PR is merged; subsequent phases may change application code on focused branches. Deployment requires a separate risk review and explicit verification.
 
 ## Phase 0 — Documentation and repository hygiene

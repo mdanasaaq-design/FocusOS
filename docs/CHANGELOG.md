@@ -1,10 +1,12 @@
-## 2026-11-30 — Documentation foundation
+## 2026-11-30 — Centralized documentation foundation
 
 **Added:**
 - `database.md`, `api.md`, `security.md`, `features.md`, `integrations.md`, `testing.md`, `debugging.md`: focused engineering references.
 - `SETUP.md`, `MVP_AND_INTEGRATION.md`, `IMPLEMENTATION_WORKFLOW.md`: setup, MVP integration and AI-assisted delivery guides.
 
-**Updated:** README documentation map, repository/Claude workflow instructions, PRD/design/architecture cross-references, roadmap ownership, project status and verification notes.
+**Organized:** Moved all maintained project Markdown into `docs/`, including PRD, design, architecture, database, API, security, features, integrations, testing, debugging, rules, tasks, status, verification, changelog, memory, product direction, benchmark and audit records. Added `docs/README.md` as the documentation index. Root `README.md`, `AGENTS.md` and `CLAUDE.md` are minimal GitHub/agent discovery entry points; canonical detailed instructions live under `docs/`.
+
+**Updated:** Documentation ownership, mandatory cross-document synchronization workflow, root bootstrap pointers, and internal links.
 
 **Verification:** documentation-only change. No application source, Firestore rules, package manifest or deployment configuration changed. No application tests or production deployment are claimed.
 

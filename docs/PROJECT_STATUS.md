@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-**Documentation audit update — 2026-11-30:** Repository baseline inspected on `main` at `909080056b4290285e3b5fb9293dcea55618f532` (PR #49 / F-04 Firestore lifecycle verification is merged). A focused branch, `documentation-foundation`, is being used for the documentation system update. The inventory identified missing database, internal API, feature catalogue, security, integration, testing and debugging references; setup and MVP integration guides were also absent. Existing PRD, design, architecture, agent rules, README, task plan, audit plan and verification records are being retained and cross-linked. This documentation work does not claim new application functionality, local test execution or production deployment. Open PR #21 remains separate and must not be merged wholesale. A capability/Node ownership wording conflict between `rules.md` and `memory.md` remains unresolved and requires an owner-approved decision.
+**Documentation audit update — 2026-11-30:** Repository baseline inspected on `main` at `909080056b4290285e3b5fb9293dcea55618f532` (PR #49 / F-04 Firestore lifecycle verification is merged). PR #51 (`docs/documentation-foundation`) centralizes all maintained Markdown documentation under `docs/`. The root `README.md`, `AGENTS.md` and `CLAUDE.md` remain short GitHub/agent discovery entry points; their detailed content is maintained in `docs/`. The inventory now includes product, design, architecture, database, internal API, security, feature, integration, setup, testing, debugging, planning, workflow, status, verification and historical audit references. This documentation work does not claim new application functionality, local test execution or production deployment. Open PR #21 remains separate and must not be merged wholesale. A capability/Node ownership wording conflict between `rules.md` and `memory.md` remains unresolved and requires an owner-approved decision.
 
 **Last updated:** 2026-11-30  
 **Last updated by:** Documentation foundation and post-merge F-04 status reconciliation. Earlier dated sections below are historical unless explicitly updated.
@@ -473,7 +473,7 @@ No application code, build, or deployment is part of this planning change.
 
 ## Documentation system — 2026-11-30
 
-A focused documentation foundation is being added on `documentation-foundation`. New subject references cover database/persistence, internal application APIs, authentication/security, feature inventory, integrations, testing, debugging, local setup, MVP integration and AI-assisted implementation workflow. Existing source-of-truth documents remain authoritative for their respective subjects.
+The documentation system is centralized under `docs/`, with a maintained index at `docs/README.md`. Detailed repository and Claude rules live in `docs/AGENTS.md` and `docs/CLAUDE.md`; root files are discovery pointers only. All moved documents and historical audits are preserved. This is documentation organization and governance work, not a product feature change.
 
 **Still unresolved:** capability/Node attachment wording differs between `rules.md` and `memory.md`. Do not implement a new ownership model until the owner approves a durable decision and the relevant documents are reconciled.
 
