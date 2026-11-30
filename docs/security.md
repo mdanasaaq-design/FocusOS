@@ -14,7 +14,7 @@ All application-owned documents must be beneath `users/{uid}/...`. Never rely on
 
 ## Authentication implementation
 
-In `src/lib/auth.jsx`, the current app supports Firebase email/password account creation, sign-in, sign-out, auth-state observation through `onAuthStateChanged`, and local/session persistence selection. `src/App.jsx` gates the application based on auth state and profile subscription.
+In `src/lib/auth.jsx`, the current app supports Firebase email/password account creation, sign-in, sign-out, auth-state observation through `onAuthStateChanged`, and local/session persistence selection. `src/app/App.jsx` gates the application based on auth state and profile subscription.
 
 Do not assume password reset, MFA, enforced email verification, social login, account deletion, recovery workflows or server-side sessions exist unless confirmed in source and tested.
 
