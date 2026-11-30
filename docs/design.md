@@ -115,7 +115,7 @@ For each Page, the builder must make these controls understandable:
 
 A Page is only shown in the left sidebar when the user enables its navigation visibility. This keeps the sidebar user-defined instead of mirroring the entire hierarchy automatically.
 
-**Current implementation (read from source at `beb203d`; not a product decision):**
+**Historical implementation snapshot (source inspected at `beb203d` on 2026-11-24; not a current-source guarantee or product decision):**
 
 - Pages are created and configured in the Pages area (`src/pages/Pages.jsx`): root and child Page creation, plus a configuration panel with a "Visibility & navigation" section (Primary navigation, Pin to Dashboard, Sidebar order).
 - `/settings/configuration` (`src/pages/Settings.jsx`) also lets the user create a Page by name and edit its configuration. The earlier statement that Pages are created from Settings is therefore partly true; which surface is canonical is **an open product question for the owner**.
@@ -194,3 +194,11 @@ Grid layouts should degrade gracefully. Controls must remain usable without prec
 ## 14. Node Presentation
 
 Node hierarchy and presentation are separate. A Node may be configured to appear in navigation, appear on the Dashboard, start collapsed, and have independent navigation/dashboard ordering. Dashboard bindings may reference a specific Node and capability without changing the underlying hierarchy.
+
+## 15. Design documentation and validation
+
+This document governs intended visual and interaction contracts. `features.md` describes current surfaces; `prd.md` defines user-facing requirements; `architecture.md` defines data/domain boundaries. Do not infer a design requirement from an implementation quirk.
+
+For each UI change, verify desktop and narrow/mobile layouts; loading, empty, validation, success and failure states; keyboard navigation, visible focus and accessible names; reduced-motion behavior where applicable; locale, direction, date/time preferences; and separation of view configuration from underlying records.
+
+Record actual browser/E2E evidence in `CURRENT_VERIFICATION.md`, not in this design specification.

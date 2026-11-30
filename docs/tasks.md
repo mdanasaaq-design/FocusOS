@@ -1,5 +1,7 @@
 # FocusOS — Tasks and Roadmap
 
+> Documentation ownership: `prd.md` defines product behavior; `architecture.md` defines technical contracts; `design.md` defines UI/UX; `database.md`, `api.md` and `security.md` define persistence, internal APIs and security; `features.md` inventories current capabilities; `integrations.md` defines provider boundaries; `testing.md` and `debugging.md` define verification and diagnosis; `SETUP.md` defines local setup; `MVP_AND_INTEGRATION.md` defines foundation acceptance gates; this file remains the ordered backlog.
+
 ## 1. How to Use This Roadmap
 
 This file tracks implementation work and its completion status. It is not the source of product requirements, architecture definitions, or release evidence.
@@ -8,8 +10,8 @@ This file tracks implementation work and its completion status. It is not the so
 - `architecture.md` defines the technical design, data contracts, and invariants.
 - `tasks.md` tracks ordered implementation work.
 - `CURRENT_VERIFICATION.md` records observed test results, CI evidence, production checks, and release gaps.
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` is the current consolidated audit and dependency-ordered phase plan.
-- `docs/PHASE_EXECUTION_CHECKLIST.md` contains phase exit gates.
+- `PROJECT_AUDIT_AND_PHASE_PLAN.md` is the current consolidated audit and dependency-ordered phase plan.
+- `PHASE_EXECUTION_CHECKLIST.md` contains phase exit gates.
 
 A checked task means the scoped work described by that task was completed; it does not imply that every related user workflow is production-verified. Keep evidence in `CURRENT_VERIFICATION.md`.
 
@@ -37,7 +39,7 @@ This is the current ordering; the detailed findings and acceptance criteria are 
 ### P0 — Establish reliable verification
 
 - [x] Resolve PR #33's Page-deletion lifecycle mismatch: preserve records while detaching references from Nodes, activity, and specialist Tasks; the updated contract test and full CI workflow pass.
-- [ ] Keep `AGENTS.md`, `docs/DECISIONS.md`, and the source-of-truth documents aligned as project rules and durable decisions evolve.
+- [ ] Keep `AGENTS.md`, `DECISIONS.md`, and the source-of-truth documents aligned as project rules and durable decisions evolve.
 - [x] Reconcile `design.md` navigation with the agreed fixed areas: Dashboard, Pages, Calendar, and Settings; keep Tools as a separate launcher surface.
 - [x] Confirm a successful run of `.github/workflows/production-smoke.yml`; [run 38888367048](https://github.com/mdanasaaq-design/FocusOS/actions/runs/38888367048) passed against the existing Hosting URL but does not prove the latest source commit is deployed.
 - [x] Run lint, `npm test`, and `npm run build`; [PR #33 CI](https://github.com/mdanasaaq-design/FocusOS/actions/runs/38887992252) passed all three checks.

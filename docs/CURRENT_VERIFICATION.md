@@ -5,6 +5,15 @@
 
 # FocusOS — Current Verification
 
+## Documentation audit baseline — 2026-11-30
+
+- Repository baseline inspected: `main` at `909080056b4290285e3b5fb9293dcea55618f532`.
+- PR #49 is present in main history; Phase 2/F-04 emulator evidence remains recorded in `PHASE_EXECUTION_CHECKLIST.md` and the historical entries below.
+- Documentation-only work is on `documentation-foundation`. No application source, Firestore rules, package manifest, lockfile or deployment configuration is changed.
+- No local lint, unit test, emulator test, browser E2E or production build is claimed as run for this update. Record PR CI results after GitHub reports them.
+- No Hosting deployment or Firestore-rules deployment is part of this work.
+
+
 **Reconciled:** 2026-10-18
 
 This document records observed verification separately from planned work. A green build or smoke test does not prove that every authenticated workflow or the current source revision is deployed.
@@ -14,7 +23,7 @@ This document records observed verification separately from planned work. A gree
 **Phase 2B merged; Firestore failure-injection gate remains open:** PR #40 adds parentId-derived Node path reconstruction, chunked reparent writes, and a repeatable repair operation. Pure tests cover graph validation and chunk sizing. The retry-execution branch adds deterministic failure injection at the chunk-executor seam: first chunk succeeds, second fails, retry repairs the remaining stale path, and unrelated Node fields remain intact. This is not a real Firestore emulator failure. Do not mark Phase 2 complete until the failure/retry path is exercised through the actual Firestore data layer/emulator.
 
 
-**Phase 1 update (2026-10-18):** The documentation plan merged as [`a0496ae27bac65c28e93d850489feeba05a66240`](https://github.com/mdanasaaq-design/FocusOS/commit/a0496ae27bac65c28e93d850489feeba05a66240). Main CI [run 39115347759](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39115347759) passed both `verify` and emulator-backed `e2e` jobs. Cloud smoke [run 39115347777](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39115347777) passed, including the deployed-website smoke test. The smoke workflow builds current source but tests the existing `https://focusos-7cd08.web.app` URL; it contains no deployment step, so it cannot establish that this SHA is live. No deployment identity or deployed-rules evidence has been found. Do not treat this as release sign-off. The detailed current findings and phase plan are in [`docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md); phase gates are in [`docs/PHASE_EXECUTION_CHECKLIST.md`](docs/PHASE_EXECUTION_CHECKLIST.md).
+**Phase 1 update (2026-10-18):** The documentation plan merged as [`a0496ae27bac65c28e93d850489feeba05a66240`](https://github.com/mdanasaaq-design/FocusOS/commit/a0496ae27bac65c28e93d850489feeba05a66240). Main CI [run 39115347759](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39115347759) passed both `verify` and emulator-backed `e2e` jobs. Cloud smoke [run 39115347777](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39115347777) passed, including the deployed-website smoke test. The smoke workflow builds current source but tests the existing `https://focusos-7cd08.web.app` URL; it contains no deployment step, so it cannot establish that this SHA is live. No deployment identity or deployed-rules evidence has been found. Do not treat this as release sign-off. The detailed current findings and phase plan are in [`PROJECT_AUDIT_AND_PHASE_PLAN.md`](PROJECT_AUDIT_AND_PHASE_PLAN.md); phase gates are in [`PHASE_EXECUTION_CHECKLIST.md`](PHASE_EXECUTION_CHECKLIST.md).
 
 **Verification update (2026-10-16):** [PR #34](https://github.com/mdanasaaq-design/FocusOS/pull/34) established repository working rules and reconciled the documentation set; its [CI run](https://github.com/mdanasaaq-design/FocusOS/actions/runs/38887659029) passed lint, unit/contract tests, production build, Firestore rules checks, and emulator-backed browser regression tests. [PR #33](https://github.com/mdanasaaq-design/FocusOS/pull/33) corrected permanent Page deletion to detach references from Nodes, activity, and specialist Tasks before deleting Page documents. Its [CI run](https://github.com/mdanasaaq-design/FocusOS/actions/runs/38887992252) passed the same full workflow. PR #33 was merged as `bb3bb267ecb91d13359d71f0633114034c2fa5b7`. These are CI results; no production deployment was performed.
 
@@ -112,7 +121,7 @@ Do not describe FocusOS as fully production-ready solely because CI or the homep
 
 ## Planning audit disposition
 
-The 2026-10-18 audit distinguishes CI-verified behavior from manual/live verification and historical findings that require revalidation. It does not change application code or deploy. Track follow-up through [the audit plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [the phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md). In particular, broaden preservation tests beyond Tasks, verify deployed rules and source provenance, reconcile stale open PRs/issues, and test mobile/accessibility/timezone and specialist tool workflows before release sign-off.
+The 2026-10-18 audit distinguishes CI-verified behavior from manual/live verification and historical findings that require revalidation. It does not change application code or deploy. Track follow-up through [the audit plan](PROJECT_AUDIT_AND_PHASE_PLAN.md) and [the phase checklist](PHASE_EXECUTION_CHECKLIST.md). In particular, broaden preservation tests beyond Tasks, verify deployed rules and source provenance, reconcile stale open PRs/issues, and test mobile/accessibility/timezone and specialist tool workflows before release sign-off.
 
 
 ## 2026-11-06 — Phase 2B Node recovery verification

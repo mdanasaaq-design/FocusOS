@@ -12,7 +12,7 @@ Use these documents for their distinct purposes:
 - `prd.md` — product requirements and intended user experience.
 - `architecture.md` — technical concepts, boundaries, contracts, and rules.
 - `design.md` — visual and interaction contracts.
-- `docs/DECISIONS.md` — durable decisions and their rationale.
+- `DECISIONS.md` — durable decisions and their rationale.
 - `tasks.md` — work to do and its status.
 - `PROJECT_STATUS.md` — current handoff state and next priorities.
 - `CURRENT_VERIFICATION.md` — checks actually run and evidence currently available.
@@ -355,3 +355,14 @@ Pure domain rules should be testable without Firebase or React where practical. 
 Awwab is a future assistant layer above FocusOS, not the foundation of its data model. It should use validated application/domain interfaces for context retrieval, planning, memory, calendar interaction, notifications, automation, and voice.
 
 Awwab must respect user permissions, record ownership, domain validation, and the same data-integrity rules as the main application. It must not bypass those rules or mutate arbitrary Firestore documents directly.
+
+## 14. Detailed engineering references
+
+- `database.md` — observed Firestore path families, ownership, schema/lifecycle constraints and migration checklist.
+- `api.md` — internal application/data-layer boundaries. No public HTTP API is currently established.
+- `security.md` — Firebase Authentication and Firestore authorization.
+- `integrations.md` — confirmed platform integrations and future provider requirements.
+- `features.md` — source-backed feature inventory and maturity caveats.
+- `MVP_AND_INTEGRATION.md` — MVP scope, system connection model and acceptance gates.
+
+These references must remain consistent with source code. Where a schema or behavior is uncertain or legacy, the docs say so; inspect implementation and tests before changing it.

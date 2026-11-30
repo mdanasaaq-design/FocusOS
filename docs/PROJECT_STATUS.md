@@ -1,9 +1,11 @@
 # PROJECT_STATUS.md
 
-**Last updated:** 2026-11-27  
-**Last updated by:** F-04 Firestore emulator verification and Phase 2 evidence update (PR #49; merge pending). Earlier sections below keep their original dates.
+**Documentation audit update — 2026-11-30:** Repository baseline inspected on `main` at `909080056b4290285e3b5fb9293dcea55618f532` (PR #49 / F-04 Firestore lifecycle verification is merged). PR #51 (`docs/documentation-foundation`) centralizes all maintained Markdown documentation under `docs/`. The root `README.md`, `AGENTS.md` and `CLAUDE.md` remain short GitHub/agent discovery entry points; their detailed content is maintained in `docs/`. The inventory now includes product, design, architecture, database, internal API, security, feature, integration, setup, testing, debugging, planning, workflow, status, verification and historical audit references. This documentation work does not claim new application functionality, local test execution or production deployment. Open PR #21 remains separate and must not be merged wholesale. A capability/Node ownership wording conflict between `rules.md` and `memory.md` remains unresolved and requires an owner-approved decision.
 
-This file is the single source of truth for current project state. Detailed findings and the phase sequence live in [the comprehensive audit and phase plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md); actionable gates live in [the phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
+**Last updated:** 2026-11-30  
+**Last updated by:** Documentation foundation and post-merge F-04 status reconciliation. Earlier dated sections below are historical unless explicitly updated.
+
+This file is the single source of truth for current project state. Detailed findings and the phase sequence live in [the comprehensive audit and phase plan](PROJECT_AUDIT_AND_PHASE_PLAN.md); actionable gates live in [the phase execution checklist](PHASE_EXECUTION_CHECKLIST.md).
 
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 
@@ -85,11 +87,11 @@ F-01 is this documentation reconciliation and F-02 is PR #21 above. F-03 to F-14
 
 ## Planning documents
 
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` — findings register, confidence/status distinctions, dependencies, and Phase 0–9 plan.
-- `docs/PHASE_EXECUTION_CHECKLIST.md` — concrete exit gates for each phase.
+- `PROJECT_AUDIT_AND_PHASE_PLAN.md` — findings register, confidence/status distinctions, dependencies, and Phase 0–9 plan.
+- `PHASE_EXECUTION_CHECKLIST.md` — concrete exit gates for each phase.
 - `CURRENT_VERIFICATION.md` — evidence and release/deployment facts.
 - `tasks.md` — implementation backlog.
-- `docs/DECISIONS.md` — durable product/architecture/process decisions.
+- `DECISIONS.md` — durable product/architecture/process decisions.
 - `CHANGELOG.md` — meaningful changes, including this documentation-only planning update.
 
 ---
@@ -425,7 +427,7 @@ any migration/import feature, any UI wiring of the module registry.
 
 ## Next Task
 
-Follow the current dependency-ordered plan in [`docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and its [phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
+Follow the current dependency-ordered plan in [`PROJECT_AUDIT_AND_PHASE_PLAN.md`](PROJECT_AUDIT_AND_PHASE_PLAN.md) and its [phase execution checklist](PHASE_EXECUTION_CHECKLIST.md).
 
 **Reconciled 2026-11-24:** step 1 below is done (audit plan merged as PR #36). Current order: finish Phase 0 (PR #21 triage record, FOS-001 to FOS-038 disposition map), then Phase 1 (deployment provenance and deployed rules, the Cloud Smoke Chromium-installation failure (resolved by the F-03 runner pin; Cloud Smoke run #59 and CI run #507 succeeded on `c6bd4f0`; Phase 1 stays open for the deployed Hosting SHA and deployed Firestore rules) and Node 22 versus 24, lint-warning classification), then the remaining Phase 2 items listed in the checklist. The F-05 to F-14 backlog above needs separate, owner-approved work.
 
@@ -459,12 +461,20 @@ No application code, build, or deployment is part of this planning change.
 
 **Status: Complete.** PR #45 adds a real Firestore emulator failure/retry test around the actual `repairNodePaths()` data-layer API. It proves a 450-write chunk commits, an injected second chunk fails, the partial persisted state can be read back, and a fresh repair reconciles the remaining stale path without modifying unrelated Node fields. The fast adapter-level failure test remains in the pure Node test suite. CI lint, unit tests, and production build pass; the first emulator run exposed Playwright 1.55 incompatibility with Ubuntu 26.04, so the CI workflow is pinned to Ubuntu 24.04 and revalidation is in progress.
 
-**Scope boundary:** this closes Phase 2B only. Phase 2 overall remains open. **Update 2026-11-25 (F-04):** fixture-backed checks for multi-Page association survival, legacy association formats, Trash retention timestamps and Page reparent/reorder preservation were added; Page reference-detachment failure/retry still needs emulator-backed verification. See `docs/PHASE_EXECUTION_CHECKLIST.md`. No production deploy or release sign-off is implied.
+**Scope boundary:** this closes Phase 2B only. Phase 2 overall remains open. **Update 2026-11-25 (F-04):** fixture-backed checks for multi-Page association survival, legacy association formats, Trash retention timestamps and Page reparent/reorder preservation were added; Page reference-detachment failure/retry still needs emulator-backed verification. See `PHASE_EXECUTION_CHECKLIST.md`. No production deploy or release sign-off is implied.
 
 
 ## F-04 / Phase 2 verification checkpoint — 2026-11-27
 
 - PR #49 adds the real Firestore Page lifecycle emulator test and CI step. Its final docs-updated head `19016ca21c51be211e141317957aacb38b715cf1` passed FocusOS CI run #516 ([45992427893](https://github.com/mdanasaaq-design/FocusOS/actions/runs/45992427893)): `verify` and `e2e`, including Firestore rules, Node path repair emulator, Page lifecycle emulator and Playwright browser regression.
 - The Page lifecycle emulator test verifies legacy association query shapes, Page reparent/reorder preservation, a real partial detach after an injected batch failure, persisted partial state, retry, and preservation of Node/activity/Habit records and surviving associations.
-- **F-04 verification:** complete on PR #49's head; PR merge is pending. **Phase 2:** all listed verification gates now pass on the PR head and will be marked complete after the PR is merged.
+- **F-04 verification:** complete and merged in PR #49; merge commit is on main at `909080056b4290285e3b5fb9293dcea55618f532`. **Phase 2:** all listed data-integrity/lifecycle gates pass and are complete on main. The CI evidence is PR #49 run #516 (`45992427893`); this documentation update does not rerun those checks.
 - **Phase 1 remains open:** deployed Hosting source SHA and deployed Firestore rules have not been independently verified. No deployment or production-data operation was performed.
+
+## Documentation system — 2026-11-30
+
+The documentation system is centralized under `docs/`, with a maintained index at `docs/README.md`. Detailed repository and Claude rules live in `docs/AGENTS.md` and `docs/CLAUDE.md`; root files are discovery pointers only. All moved documents and historical audits are preserved. This is documentation organization and governance work, not a product feature change.
+
+**Still unresolved:** capability/Node attachment wording differs between `rules.md` and `memory.md`. Do not implement a new ownership model until the owner approves a durable decision and the relevant documents are reconciled.
+
+**Next governance action:** review and merge this documentation branch after PR checks and content review. Open PR #21 remains a separate selective-triage item.

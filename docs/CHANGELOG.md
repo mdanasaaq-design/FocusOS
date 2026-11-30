@@ -1,3 +1,15 @@
+## 2026-11-30 — Centralized documentation foundation
+
+**Added:**
+- `database.md`, `api.md`, `security.md`, `features.md`, `integrations.md`, `testing.md`, `debugging.md`: focused engineering references.
+- `SETUP.md`, `MVP_AND_INTEGRATION.md`, `IMPLEMENTATION_WORKFLOW.md`: setup, MVP integration and AI-assisted delivery guides.
+
+**Organized:** Moved all maintained project Markdown into `docs/`, including PRD, design, architecture, database, API, security, features, integrations, testing, debugging, rules, tasks, status, verification, changelog, memory, product direction, benchmark and audit records. Added `docs/README.md` as the documentation index. Root `README.md`, `AGENTS.md` and `CLAUDE.md` are minimal GitHub/agent discovery entry points; canonical detailed instructions live under `docs/`.
+
+**Updated:** Documentation ownership, mandatory cross-document synchronization workflow, root bootstrap pointers, and internal links.
+
+**Verification:** documentation-only change. No application source, Firestore rules, package manifest or deployment configuration changed. No application tests or production deployment are claimed.
+
 ## 2026-11-27 — F-04 Firestore emulator verification
 
 **Added:**
@@ -19,7 +31,7 @@
 - `scripts/test-pageLifecycle-data.mjs` and `scripts/support/`: the real Page and Node data-layer functions run against an in-memory Firestore fixture (shape-tolerant legacy association cases, chunked detach, failed batch commits and retry, Page reparent and reorder with a full-configuration comparison apart from `navigationOrder`, Node reparent, Trash and restore). Checks are tagged `[REQ]` or `[IMPL]`.
 - `package.json`: `npm test` also runs `scripts/test-pageLifecycle-data.mjs`.
 
-**Docs:** `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`.
+**Docs:** `PHASE_EXECUTION_CHECKLIST.md`, `PROJECT_AUDIT_AND_PHASE_PLAN.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`.
 
 **Not changed:** application source, Firestore rules and indexes, workflows, dependencies, retention policy, Page lifecycle behavior, data schemas; no migration. F-04 is not marked complete: no emulator-backed F-04 test exists.
 
@@ -37,7 +49,7 @@
 - `PROJECT_STATUS.md`: added a verified-status section that records CI run 42239431949 (success), Cloud Smoke run 43860969078 (Chromium installation failure, production website test skipped), PR #21 state, and the F-03 to F-14 backlog with its evidence classes; annotated stale items without deleting history.
 - `CURRENT_VERIFICATION.md`: recorded both GitHub runs, the local inspection results, and what remains unverified (deployed Hosting SHA and Firestore rules).
 
-**Not changed:** application code, workflows, dependencies, Firestore rules and indexes, PR #21, `tasks.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/DECISIONS.md`. Historical audit findings were not marked resolved, and the F-05 to F-14 backlog is not implemented.
+**Not changed:** application code, workflows, dependencies, Firestore rules and indexes, PR #21, `tasks.md`, `PHASE_EXECUTION_CHECKLIST.md`, `DECISIONS.md`. Historical audit findings were not marked resolved, and the F-05 to F-14 backlog is not implemented.
 
 **Verification:** documentation-only; see `CURRENT_VERIFICATION.md`. No deployment.
 
@@ -124,11 +136,11 @@
 # 2026-10-18 — Comprehensive audit and phased plan (documentation only)
 
 **Added:**
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` — consolidated findings register, status/evidence distinctions, priorities, dependencies, and Phase 0–9 execution plan.
-- `docs/PHASE_EXECUTION_CHECKLIST.md` — actionable phase gates covering release provenance, data integrity, tool/record architecture, functional workflows, dates/preferences, accessibility, migration, and release sign-off.
+- `PROJECT_AUDIT_AND_PHASE_PLAN.md` — consolidated findings register, status/evidence distinctions, priorities, dependencies, and Phase 0–9 execution plan.
+- `PHASE_EXECUTION_CHECKLIST.md` — actionable phase gates covering release provenance, data integrity, tool/record architecture, functional workflows, dates/preferences, accessibility, migration, and release sign-off.
 
 **Updated:**
-- `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md`, `memory.md`, and `docs/DECISIONS.md` to point to the consolidated plan and accurately state the audited baseline.
+- `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md`, `memory.md`, and `DECISIONS.md` to point to the consolidated plan and accurately state the audited baseline.
 
 **Audit baseline:** main `2818f03c45384e9fe2e97e92e4a4c265098470d3`; CI run [38890113167](https://github.com/mdanasaaq-design/FocusOS/actions/runs/38890113167) passed. The current main revision is not confirmed deployed. No application source was changed, and no build, test run, or deployment was initiated by this planning pass.
 
@@ -152,11 +164,11 @@
 
 ## Documentation and workflow
 - Added `AGENTS.md` with repository-wide working rules, documentation update triggers, data-safety constraints, verification expectations, and completion-reporting standards.
-- Added `docs/DECISIONS.md` to record durable product and architecture decisions without replacing the source-of-truth documents.
+- Added `DECISIONS.md` to record durable product and architecture decisions without replacing the source-of-truth documents.
 - Updated `README.md` to identify the documentation set and its responsibilities.
 - Aligned `design.md` navigation with the fixed system areas: Dashboard, Pages, Calendar, and Settings; Tools remain a separate launcher.
 - Reconciled `prd.md`, `architecture.md`, `memory.md`, `rules.md`, `CLAUDE.md`, and `PROJECT_STATUS.md` with the active repository, Firebase project, distinct Page/Node models, and fixed navigation areas.
-- Recorded the fixed navigation and separate tool-launcher decision in `docs/DECISIONS.md`.
+- Recorded the fixed navigation and separate tool-launcher decision in `DECISIONS.md`.
 - Updated `CURRENT_VERIFICATION.md` with the observed PR #33 CI failure and explicit verification limitations.
 
 ## Verification
