@@ -356,7 +356,7 @@ Awwab is a future assistant layer above FocusOS, not the foundation of its data 
 
 Awwab must respect user permissions, record ownership, domain validation, and the same data-integrity rules as the main application. It must not bypass those rules or mutate arbitrary Firestore documents directly.
 
-## 15. Detailed engineering references
+## 14. Detailed engineering references
 
 - `database.md` — observed Firestore path families, ownership, schema/lifecycle constraints and migration checklist.
 - `api.md` — internal application/data-layer boundaries. No public HTTP API is currently established.

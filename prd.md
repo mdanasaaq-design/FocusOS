@@ -295,7 +295,7 @@ The foundation is not considered complete until the applicable criteria below ar
 
 Acceptance criteria that depend on capabilities not yet implemented remain requirements; they must not be treated as completed solely because they are documented here.
 
-## 14. Documentation and evidence references
+## 15. Documentation and evidence references
 
 - Product requirements and acceptance criteria: this document.
 - Current feature inventory and implementation caveats: `features.md`.

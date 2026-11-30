@@ -1,5 +1,7 @@
 # FocusOS — Comprehensive Repository Audit and Phased Plan
 
+> **Current-state addendum — 2026-11-30:** This audit's detailed findings are a historical baseline from 2026-10-18, not a live description of every current issue. Main now includes PR #49 / F-04 Firestore lifecycle emulator verification at `909080056b4290285e3b5fb9293dcea55618f532` (2026-11-28); Phase 2 data-integrity/lifecycle gates are complete according to `docs/PHASE_EXECUTION_CHECKLIST.md`. Phase 1 production Hosting SHA and deployed Firestore-rules provenance remain open in the status records. Open PR #21 remains a separate selective-triage item and must not be merged wholesale. Consult `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md` for the current handoff and evidence; preserve this document's original audit findings as historical context.
+
 **Audit date:** 2026-10-18  
 **Audited baseline:** `main` at `2818f03c45384e9fe2e97e92e4a4c265098470d3`  
 **Scope:** Repository, documentation, open PRs, recent CI evidence, architecture and release gaps.  

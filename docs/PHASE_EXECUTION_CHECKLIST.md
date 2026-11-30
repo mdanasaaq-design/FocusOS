@@ -21,6 +21,8 @@
 - [ ] Decide deployment timing only after risk review; do not deploy as part of the planning phase.
 
 ## Phase 2 — Data integrity and lifecycle
+
+**Status: COMPLETE on main (2026-11-28).** PR #49 merged as main commit `909080056b4290285e3b5fb9293dcea55618f532`. F-04 emulator evidence is CI run #516 (`45992427893`); all Phase 2 checklist gates are checked below. Phase 1 deployment provenance remains separate and open.
 - [x] Page deletion matrix: preserve Node documents, Node activity/history, Node values, legacy activity-backed Tasks, reminders, timetables/completions, deadlines, habits/logs, Focus/Pomodoro sessions, exercise logs, and surviving Page associations. Verified by PR #39 final CI run `39116461546` (emulator-backed E2E).
 - [x] Inject a reference-detachment failure and prove Page documents are not deleted; validate retry/reconciliation after partial detach. **F-04 emulator evidence (2026-11-27, PR #49, CI run #516):** `scripts/test-pageLifecycle-emulator.mjs` runs the real Page data layer against Firebase Auth and Firestore emulators. A Node detach and the first 400 activity updates commit; an injected failure blocks the final activity batch. The test reads the persisted partial state, confirms both trashed Page documents remain, retries with the default Firestore batch factory, and verifies all 401 associated activity records, Node data, Habit data, surviving associations and unrelated fields are preserved while the trashed Page subtree is removed. The same emulator suite verifies all configured reference collections contain no stale Page references after deletion. The contract test still injects failures across all 11 collections; emulator failure injection is one representative real mid-collection batch failure, not a per-collection matrix. CI run #516 passed both `verify` and `e2e`.
 - [x] Prove surviving Page associations remain intact after deleting one of multiple associated Pages. **F-04 evidence (2026-11-25, fixture-backed):** also covered by `scripts/test-pageLifecycle-data.mjs` (array-only, mixed and duplicated associations; a 12-Page subtree across query chunks; 401 records across batches) in addition to the existing E2E specs.
@@ -96,7 +98,7 @@
 ## Execution update — 2026-10-18
 - Phase 0 plan is merged and issue #7 is closed. Phase 0 remains partially open for PR #21 item-level reconciliation and historical FOS-001–FOS-038 disposition mapping; PR #8 is closed as superseded.
 - Phase 1 source CI and existing-site smoke evidence are recorded, but exact deployed source SHA and deployed Firestore rules remain unverified. No deployment was performed.
-- Phase 2 PR #39 (all-known-record-family Page cleanup) and PR #40 (Node path repair/reparent recovery) are merged after successful CI. PR #40's real Firestore partial-write/retry behavior remains an explicit test gate.
+- Phase 2 PR #39 (Page reference cleanup), PR #40 (Node path repair/reparent recovery) and PR #49 (Page lifecycle Firestore emulator verification) are merged after successful CI. PR #49 closes the real Firestore partial-write/retry gate for the tested representative mid-collection failure; see the scoped limitation in the F-04 evidence above.
 
 
 ## Phase 0 triage checkpoint — 2026-10-18
@@ -118,7 +120,7 @@
 ## F-04 test evidence — 2026-11-25
 - New tests are pure-Node and fixture-backed (`scripts/support/fakeFirestore.mjs`) and run in `npm test`. Each check in `scripts/test-pageLifecycle-data.mjs` is tagged `[REQ]` (documented requirement) or `[IMPL]` (current implementation behavior that is not a documented requirement).
 - **Emulator-backed tests that remain unverified:** (1) no emulator-backed F-04 test exists: reference-detachment failure and retry, Page reorder, and the legacy association shapes have not been exercised against real Firestore queries (`in`, `array-contains-any`) or real batch semantics; (2) the existing emulator suites (rules, Node path repair, Playwright E2E) were not run in the authoring environment; (3) CI had not run on this change when it was written.
-- **Phase 2 status after F-04:** still open. Fixture-backed coverage now exists for surviving associations, legacy association shapes, Trash timestamps and Page reparent/reorder. Outstanding: emulator-backed Page reference-detachment failure and retry (box unticked), plus running the existing emulator suites and CI on this change.
+- **Historical status (written before PR #49):** Phase 2 was still open pending emulator-backed Page reference-detachment failure/retry. **Superseded 2026-11-28:** PR #49 merged and its CI run #516 passed; see the completion note above.
 - **Retry coverage, precisely:** all 11 reference collections are failure-injected at contract level with an abort assertion and a retry assertion (orchestration only). Data-level retry is demonstrated at three representative failure points, not all 11.
 
 
@@ -127,4 +129,4 @@
 - **Verified PR head:** `19016ca21c51be211e141317957aacb38b715cf1`; FocusOS CI run #516 ([45992427893](https://github.com/mdanasaaq-design/FocusOS/actions/runs/45992427893)) passed `verify` and `e2e`.
 - **Passed:** lint (25 warnings, 0 errors), unit tests, production build, Firestore owner-only rules, Node path repair emulator, Page lifecycle emulator and Playwright browser regression.
 - **F-04 scope:** real Page reparent/reorder, legacy association query shapes, mid-collection batch failure, persisted partial state, retry and record/association preservation are now exercised against Firebase emulators.
-- **Phase 2:** all checklist gates pass on the PR head; mark the phase complete after PR #49 is merged. Phase 1 deployment provenance remains a separate open gate.
+- **Phase 2:** complete on main after PR #49 merged on 2026-11-28 (`909080056b4290285e3b5fb9293dcea55618f532`). CI run #516 passed `verify` and `e2e`. Phase 1 deployment provenance remains a separate open gate.

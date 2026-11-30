@@ -2,8 +2,8 @@
 
 **Documentation audit update — 2026-11-30:** Repository baseline inspected on `main` at `909080056b4290285e3b5fb9293dcea55618f532` (PR #49 / F-04 Firestore lifecycle verification is merged). A focused branch, `docs/documentation-foundation`, is being used for the documentation system update. The inventory identified missing database, internal API, feature catalogue, security, integration, testing and debugging references; setup and MVP integration guides were also absent. Existing PRD, design, architecture, agent rules, README, task plan, audit plan and verification records are being retained and cross-linked. This documentation work does not claim new application functionality, local test execution or production deployment. Open PR #21 remains separate and must not be merged wholesale. A capability/Node ownership wording conflict between `rules.md` and `memory.md` remains unresolved and requires an owner-approved decision.
 
-**Last updated:** 2026-11-27  
-**Last updated by:** F-04 Firestore emulator verification and Phase 2 evidence update (PR #49; merge pending). Earlier sections below keep their original dates.
+**Last updated:** 2026-11-30  
+**Last updated by:** Documentation foundation and post-merge F-04 status reconciliation. Earlier dated sections below are historical unless explicitly updated.
 
 This file is the single source of truth for current project state. Detailed findings and the phase sequence live in [the comprehensive audit and phase plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md); actionable gates live in [the phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
 
@@ -468,7 +468,7 @@ No application code, build, or deployment is part of this planning change.
 
 - PR #49 adds the real Firestore Page lifecycle emulator test and CI step. Its final docs-updated head `19016ca21c51be211e141317957aacb38b715cf1` passed FocusOS CI run #516 ([45992427893](https://github.com/mdanasaaq-design/FocusOS/actions/runs/45992427893)): `verify` and `e2e`, including Firestore rules, Node path repair emulator, Page lifecycle emulator and Playwright browser regression.
 - The Page lifecycle emulator test verifies legacy association query shapes, Page reparent/reorder preservation, a real partial detach after an injected batch failure, persisted partial state, retry, and preservation of Node/activity/Habit records and surviving associations.
-- **F-04 verification:** complete on PR #49's head; PR merge is pending. **Phase 2:** all listed verification gates now pass on the PR head and will be marked complete after the PR is merged.
+- **F-04 verification:** complete and merged in PR #49; merge commit is on main at `909080056b4290285e3b5fb9293dcea55618f532`. **Phase 2:** all listed data-integrity/lifecycle gates pass and are complete on main. The CI evidence is PR #49 run #516 (`45992427893`); this documentation update does not rerun those checks.
 - **Phase 1 remains open:** deployed Hosting source SHA and deployed Firestore rules have not been independently verified. No deployment or production-data operation was performed.
 
 ## Documentation system — 2026-11-30

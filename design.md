@@ -115,7 +115,7 @@ For each Page, the builder must make these controls understandable:
 
 A Page is only shown in the left sidebar when the user enables its navigation visibility. This keeps the sidebar user-defined instead of mirroring the entire hierarchy automatically.
 
-**Current implementation (read from source at `beb203d`; not a product decision):**
+**Historical implementation snapshot (source inspected at `beb203d` on 2026-11-24; not a current-source guarantee or product decision):**
 
 - Pages are created and configured in the Pages area (`src/pages/Pages.jsx`): root and child Page creation, plus a configuration panel with a "Visibility & navigation" section (Primary navigation, Pin to Dashboard, Sidebar order).
 - `/settings/configuration` (`src/pages/Settings.jsx`) also lets the user create a Page by name and edit its configuration. The earlier statement that Pages are created from Settings is therefore partly true; which surface is canonical is **an open product question for the owner**.

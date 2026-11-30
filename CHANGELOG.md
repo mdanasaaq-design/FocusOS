@@ -1,3 +1,13 @@
+## 2026-11-30 — Documentation foundation
+
+**Added:**
+- `database.md`, `api.md`, `security.md`, `features.md`, `integrations.md`, `testing.md`, `debugging.md`: focused engineering references.
+- `docs/SETUP.md`, `docs/MVP_AND_INTEGRATION.md`, `docs/IMPLEMENTATION_WORKFLOW.md`: setup, MVP integration and AI-assisted delivery guides.
+
+**Updated:** README documentation map, repository/Claude workflow instructions, PRD/design/architecture cross-references, roadmap ownership, project status and verification notes.
+
+**Verification:** documentation-only change. No application source, Firestore rules, package manifest or deployment configuration changed. No application tests or production deployment are claimed.
+
 ## 2026-11-27 — F-04 Firestore emulator verification
 
 **Added:**
