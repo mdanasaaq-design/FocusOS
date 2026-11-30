@@ -1,12 +1,19 @@
-# Source architecture restructuring — Phase 1 integration (2026-11-30)
+# Source architecture restructuring — Phase 1 verification (2026-11-30)
 
-- Repository source baseline: documentation branch commit `34f5fbdff535662e56e2f34dd3f423c0c1016179`.
-- Integrated changes on `refactor/source-architecture-foundation`: new `src/app/App.jsx`, `src/app/main.jsx`, `src/app/layouts/AppLayout.jsx`, and `src/app/providers/PreferenceRuntime.jsx`; old source paths now re-export those implementations; `src/main.jsx` remains the Vite entrypoint.
-- Scope review: route definitions, redirects, auth/profile gating, trash cleanup call, lazy imports, layout markup, preference subscription logic, Firebase initialization, Firestore schemas and stored data were not intentionally changed.
-- **Not yet verified:** no local `npm test`, `npm run lint`, `npm run build`, emulator test, browser E2E, or live authenticated smoke test has been run for this integration. Await branch CI and report its actual result here.
+- Repository and branch: `mdanasaaq-design/FocusOS`, `refactor/source-architecture-foundation`.
+- Verified commit: `2f1c3819531097cce96f49f6a5e201214c3857fd`.
+- Read-only clone; no files were written to GitHub by the verification session.
+- Structural checks: **PASS** — Tailwind content glob covers `src/app/**`; tooling/scripts/tests have no stale moved-path dependency; all 71 JS/JSX files passed exact-case import resolution; static analysis found no import cycles.
+- Compatibility wrappers: no source imports the `src/App.jsx` or `components/Layout.jsx` wrappers; `Sidebar.jsx` is the only importer of the `components/PreferenceRuntime` wrapper. This is a temporary migration boundary, not a cycle.
+- `npm ci`: passed.
+- `npm test`: passed, exit 0; all eight scripts in the chain completed.
+- `npm run lint`: passed, exit 0; 25 warnings and no errors. A baseline comparison against pre-Phase 1 commit `34f5fbd` found the same 25 warnings; no warning regression.
+- `npm run build`: passed, exit 0; all 16 lazy page chunks emitted and bootstrap dynamically loads the App chunk. Existing auth chunk warning (~548 kB) remains; baseline comparison was not performed for this warning.
+- Environment: Node 22.23.5 / npm 10.9.9; CI uses Node 24.
+- **Still pending:** Firebase emulator tests (owner-only rules, Node path repair, Page lifecycle failure/retry) and Playwright browser E2E on this branch. Manual startup-error, redirect, and live preference checks were not performed.
+- CI workflow currently requires a branch trigger for this refactor branch; no CI result is claimed yet. After the trigger is added, record the actual run and both job results here.
 - No Firebase Hosting deployment or Firestore-rules deployment was performed or requested.
 
----
 
 **Execution update (2026-10-18, retry-execution branch):** Added a shared chunk executor for Node path writes and deterministic failure-injection coverage that commits the first 450 writes, fails the next chunk, retries from the partially updated state, and verifies only stale paths are rewritten while unrelated Node data is preserved. This exercises the chunk-execution/retry seam with an injected adapter; **it is not an emulator-backed Firestore failure test**. Actual Firestore/emulator failure and retry remain an open gate. Local verification reported by the user on the preceding main checkout: `npm ci` passed, lint passed with 24 warnings and 0 errors, all `npm test` scripts passed, and `npm run build` passed (Vite transformed 1,891 modules; auth chunk warning remains). The local lockfile showed only a package version metadata mismatch (package.json 1.0.0 vs lockfile 0.0.0); this branch aligns the lockfile metadata. These local checks have not yet run on this branch.
 
