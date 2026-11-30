@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-**Source architecture restructuring — 2026-11-30:** Phase 1 code is integrated on `refactor/source-architecture-foundation`. Claude's static checks 1–4 passed; `npm ci`, `npm test`, `npm run lint`, and `npm run build` also passed in a read-only clone of commit `2f1c3819531097cce96f49f6a5e201214c3857fd` (Node 22.23.5 / npm 10.9.9). Lint exited 0 with 25 warnings, unchanged from the pre-Phase 1 baseline. Firebase emulator tests and Playwright E2E have not yet run on this branch; branch CI is being enabled to execute those gates. Phase 1 remains pending that CI result. No feature modules, Firestore contracts, schemas, or user data were migrated. Next: obtain green emulator/E2E CI, then build an evidence-based source/import/ownership map before Phase 2.
+**Source architecture restructuring — 2026-11-30:** Phase 1 code is integrated on `refactor/source-architecture-foundation`. Claude's static checks 1–4 passed; `npm ci`, `npm test`, `npm run lint`, and `npm run build` also passed in a read-only clone of commit `2f1c3819531097cce96f49f6a5e201214c3857fd` (Node 22.23.5 / npm 10.9.9). Lint exited 0 with 25 warnings, unchanged from the pre-Phase 1 baseline. Firebase emulator tests and Playwright E2E have not yet run on this branch; the CI workflow now includes this branch so those gates can execute. Phase 1 remains pending the CI result. No feature modules, Firestore contracts, schemas, or user data were migrated. Next: obtain green emulator/E2E CI, then build an evidence-based source/import/ownership map before Phase 2.
 
 
 
