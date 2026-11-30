@@ -11,7 +11,7 @@
 - `npm run build`: passed, exit 0; all 16 lazy page chunks emitted and bootstrap dynamically loads the App chunk. Existing auth chunk warning (~548 kB) remains; baseline comparison was not performed for this warning.
 - Environment: Node 22.23.5 / npm 10.9.9; CI uses Node 24.
 - **Still pending:** Firebase emulator tests (owner-only rules, Node path repair, Page lifecycle failure/retry) and Playwright browser E2E on this branch. Manual startup-error, redirect, and live preference checks were not performed.
-- CI workflow currently requires a branch trigger for this refactor branch; no CI result is claimed yet. After the trigger is added, record the actual run and both job results here.
+- The CI workflow now includes a push trigger for `refactor/source-architecture-foundation`. No run result is visible yet; record the actual run and both job results here.
 - No Firebase Hosting deployment or Firestore-rules deployment was performed or requested.
 
 
