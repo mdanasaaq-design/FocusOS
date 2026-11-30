@@ -1,19 +1,22 @@
 # Source architecture restructuring — Phase 1 verification (2026-11-30)
 
-- Repository and branch: `mdanasaaq-design/FocusOS`, `refactor/source-architecture-foundation`.
-- Verified commit: `2f1c3819531097cce96f49f6a5e201214c3857fd`.
-- Read-only clone; no files were written to GitHub by the verification session.
-- Structural checks: **PASS** — Tailwind content glob covers `src/app/**`; tooling/scripts/tests have no stale moved-path dependency; all 71 JS/JSX files passed exact-case import resolution; static analysis found no import cycles.
-- Compatibility wrappers: no source imports the `src/App.jsx` or `components/Layout.jsx` wrappers; `Sidebar.jsx` is the only importer of the `components/PreferenceRuntime` wrapper. This is a temporary migration boundary, not a cycle.
-- `npm ci`: passed.
-- `npm test`: passed, exit 0; all eight scripts in the chain completed.
-- `npm run lint`: passed, exit 0; 25 warnings and no errors. A baseline comparison against pre-Phase 1 commit `34f5fbd` found the same 25 warnings; no warning regression.
-- `npm run build`: passed, exit 0; all 16 lazy page chunks emitted and bootstrap dynamically loads the App chunk. Existing auth chunk warning (~548 kB) remains; baseline comparison was not performed for this warning.
-- Environment: Node 22.23.5 / npm 10.9.9; CI uses Node 24.
-- **Still pending:** Firebase emulator tests (owner-only rules, Node path repair, Page lifecycle failure/retry) and Playwright browser E2E on this branch. Manual startup-error, redirect, and live preference checks were not performed.
-- The CI workflow now includes a push trigger for `refactor/source-architecture-foundation`. No run result is visible yet; record the actual run and both job results here.
-- No Firebase Hosting deployment or Firestore-rules deployment was performed or requested.
+## Final CI verification — PASS
 
+- Repository/branch: `mdanasaaq-design/FocusOS`, `refactor/source-architecture-foundation`.
+- Exact verified branch-head commit: `f62274c22ad23b17a603fedbbcc0a5b274c4fcb0`.
+- GitHub Actions: [FocusOS CI run #527](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46428398628) — **success**, completed 2026-11-30.
+- `verify` job — **success** on Ubuntu 24.04 / Node 24: `npm ci`, `npm run lint`, `npm test`, and `npm run build` all completed successfully.
+- `e2e` job — **success**: Firebase Auth and Firestore emulators started; Firestore owner-only rules passed; Node path-repair failure/retry passed; Page lifecycle failure/retry passed; Playwright browser regression tests passed.
+- Local exact-commit checks reported by the implementation session also passed: `npm test`, `npm run lint` (25 warnings, 0 errors), and `npm run build` on Node 22. These complement, but do not replace, the Node 24 CI result.
+- Static structural checks on the integrated source passed: Tailwind coverage, stale moved-path scan, exact-case imports across 71 JS/JSX files, and static import-cycle scan.
+- Manual startup-error, redirect, and live-preference spot checks were not separately performed. Automated browser regression passed; this limitation is recorded rather than treated as a manual test.
+- No Firebase Hosting deployment or Firestore-rules deployment was performed.
+
+**Outcome:** Source architecture restructuring Phase 1 (application shell and bootstrap) is complete. Phase 2 is approved for source inventory and boundary mapping only. No source moves are authorized until ChatGPT reviews and approves the inventory and exact destinations.
+
+**Scope distinction:** This source-restructuring Phase 1 is not the separate product release-baseline Phase 1 in `PHASE_EXECUTION_CHECKLIST.md`. Production Hosting SHA and deployed Firestore-rules provenance remain unverified and are not closed by this CI run.
+
+---
 
 **Execution update (2026-10-18, retry-execution branch):** Added a shared chunk executor for Node path writes and deterministic failure-injection coverage that commits the first 450 writes, fails the next chunk, retries from the partially updated state, and verifies only stale paths are rewritten while unrelated Node data is preserved. This exercises the chunk-execution/retry seam with an injected adapter; **it is not an emulator-backed Firestore failure test**. Actual Firestore/emulator failure and retry remain an open gate. Local verification reported by the user on the preceding main checkout: `npm ci` passed, lint passed with 24 warnings and 0 errors, all `npm test` scripts passed, and `npm run build` passed (Vite transformed 1,891 modules; auth chunk warning remains). The local lockfile showed only a package version metadata mismatch (package.json 1.0.0 vs lockfile 0.0.0); this branch aligns the lockfile metadata. These local checks have not yet run on this branch.
 
