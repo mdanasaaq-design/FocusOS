@@ -246,3 +246,19 @@ Awwab must use validated application interfaces and must not bypass ownership, p
 - [x] Existing Firestore rules and Node path repair emulator tests passed in the same CI run.
 - [x] Playwright browser regression tests passed.
 - Phase 2 verification is complete on the PR head. Mark the phase complete after PR #49 merges; Phase 1 deployed Hosting SHA and deployed Firestore rules remain open.
+
+## Source architecture restructuring
+
+The approved source-organization decision is recorded in [D-008](DECISIONS.md#d-008--feature-first-source-organization-2026-11-30) and specified in [architecture.md](architecture.md#15-source-code-organization-and-migration). This work is separate from the existing product/data-integrity phase sequence; it must not silently mark those unrelated gates complete.
+
+1. [x] **Phase 1 — Application shell and bootstrap:** relocate App composition, Vite bootstrap implementation, application layout, and preference runtime into `src/app/`; retain temporary old-path re-exports. Code has been integrated; verification remains pending.
+2. [ ] **Phase 2 — Source inventory and boundary map:** inspect every source file's imports, responsibility, tests, and persistence ownership; approve exact feature destinations before moving code.
+3. [ ] **Phase 3 — Shared and infrastructure boundaries:** isolate cross-feature primitives and Firebase/platform adapters without moving feature-owned data contracts into a generic shared layer.
+4. [ ] **Phase 4 — Router, authentication, and profile:** extract routing and migrate auth/profile ownership while preserving protected-route and onboarding behavior.
+5. [ ] **Phase 5 — Pages and Nodes:** migrate independently, preserving their separate hierarchy, lifecycle, data access, and tests.
+6. [ ] **Phase 6 — Tool system:** separate registry definitions, runtime, launcher, placements, and tool-specific contracts; preserve stable keys and view configuration.
+7. [ ] **Phase 7 — Individual tools:** migrate tool surfaces and implementations after storage/ownership review; explicitly resolve Study and Exercise placement from actual behavior.
+8. [ ] **Phase 8 — Dashboard, Calendar, Timetables, Settings, and preferences:** migrate by ownership and verify regional/date/preferences behavior.
+9. [ ] **Phase 9 — Compatibility retirement and decomposition:** remove wrappers only after reference scans; decompose large components by responsibility where justified.
+10. [ ] **Phase 10 — Full regression and release handoff:** run unit/contract tests, lint, production build, Firestore/emulator and browser E2E checks; review documentation and deployment implications. No deployment is implied by source reorganization.
+

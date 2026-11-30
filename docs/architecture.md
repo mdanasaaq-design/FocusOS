@@ -366,3 +366,35 @@ Awwab must respect user permissions, record ownership, domain validation, and th
 - `MVP_AND_INTEGRATION.md` — MVP scope, system connection model and acceptance gates.
 
 These references must remain consistent with source code. Where a schema or behavior is uncertain or legacy, the docs say so; inspect implementation and tests before changing it.
+
+## 15. Source Code Organization and Migration
+
+### 15.1 Target structure
+
+FocusOS source is organized by application boundary and feature ownership rather than by a single global directory for each technical type:
+
+- `src/app/` owns application composition: bootstrap, routing, providers, and application layouts.
+- `src/features/<feature>/` owns feature-specific UI and, where needed, its application use cases, domain rules, data access, and tests.
+- `src/shared/` contains only genuinely cross-feature UI primitives, hooks, utilities, and general-purpose libraries. It must not become a catch-all for feature code.
+- `src/infrastructure/` isolates framework/platform integrations such as Firebase initialization and infrastructure adapters. Feature-specific persistence contracts remain owned by their feature.
+
+A feature creates only the layers it actually needs. Avoid empty directories and avoid duplicating a feature's components or logic in global technical-type folders. Feature imports should flow through intentional public interfaces; domain rules must not depend on React or Firebase. Application use cases coordinate domain behavior and data access. Infrastructure details must not leak into presentation components.
+
+### 15.2 Feature ownership
+
+The target feature boundaries include authentication/profile, Pages, Nodes, Dashboard, Calendar, Timetables, Settings/preferences, and tools. The tool system has distinct responsibilities: registry/catalog definitions, runtime/placement resolution, launcher/discovery, and individual tool implementations. These are not interchangeable folders. Page hierarchy and Node hierarchy remain separate domain and data contracts. Study and Exercise placement must follow their actual product/domain ownership and must not be decided from their current route names alone.
+
+### 15.3 Migration status
+
+The first migration step moves application composition and bootstrap into `src/app/` while preserving the Vite entrypoint at `src/main.jsx`. Compatibility re-exports at the previous App/Layout/PreferenceRuntime paths are temporary and must contain no duplicate implementation. Feature pages, domain modules, data access, Firebase initialization, registry/runtime code, and tool surfaces remain in their existing locations until their dedicated migration phases are inspected and verified.
+
+### 15.4 Migration constraints
+
+- Migrate in coherent, reviewable phases; do not rewrite the application to achieve directory symmetry.
+- Preserve routes, redirects, auth/profile gating, lazy loading, user-visible behavior, stable identifiers, Firestore paths/schemas, owner scoping, and existing user data unless a separately approved change explicitly addresses them.
+- Inspect imports, actual responsibilities, tests, and data ownership before assigning a file to a feature.
+- Move tests with the contract they verify, updating test paths and scripts deliberately.
+- Keep temporary compatibility exports until all consumers are migrated; remove them only after repository-wide reference checks.
+- Verify each phase with the relevant unit/contract tests, lint, production build, and applicable emulator/E2E checks. Record only observed results in `CURRENT_VERIFICATION.md`.
+- Update this architecture, the decision log, roadmap, changelog, and project status as each phase changes the actual source layout.
+

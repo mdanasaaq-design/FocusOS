@@ -1,3 +1,13 @@
+# Source architecture restructuring — Phase 1 integration (2026-11-30)
+
+- Repository source baseline: documentation branch commit `34f5fbdff535662e56e2f34dd3f423c0c1016179`.
+- Integrated changes on `refactor/source-architecture-foundation`: new `src/app/App.jsx`, `src/app/main.jsx`, `src/app/layouts/AppLayout.jsx`, and `src/app/providers/PreferenceRuntime.jsx`; old source paths now re-export those implementations; `src/main.jsx` remains the Vite entrypoint.
+- Scope review: route definitions, redirects, auth/profile gating, trash cleanup call, lazy imports, layout markup, preference subscription logic, Firebase initialization, Firestore schemas and stored data were not intentionally changed.
+- **Not yet verified:** no local `npm test`, `npm run lint`, `npm run build`, emulator test, browser E2E, or live authenticated smoke test has been run for this integration. Await branch CI and report its actual result here.
+- No Firebase Hosting deployment or Firestore-rules deployment was performed or requested.
+
+---
+
 **Execution update (2026-10-18, retry-execution branch):** Added a shared chunk executor for Node path writes and deterministic failure-injection coverage that commits the first 450 writes, fails the next chunk, retries from the partially updated state, and verifies only stale paths are rewritten while unrelated Node data is preserved. This exercises the chunk-execution/retry seam with an injected adapter; **it is not an emulator-backed Firestore failure test**. Actual Firestore/emulator failure and retry remain an open gate. Local verification reported by the user on the preceding main checkout: `npm ci` passed, lint passed with 24 warnings and 0 errors, all `npm test` scripts passed, and `npm run build` passed (Vite transformed 1,891 modules; auth chunk warning remains). The local lockfile showed only a package version metadata mismatch (package.json 1.0.0 vs lockfile 0.0.0); this branch aligns the lockfile metadata. These local checks have not yet run on this branch.
 
 **Execution update (2026-10-18):** Current `main` is `b7b5260f2ed899f222376065e347f0725fbda652` after PR #43 merged. PR #43 head `07f62e622a51f6e867b5f651b7b26c16f6c8abaa` passed both `verify` and emulator-backed `e2e` in [run 39126690766](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39126690766). Post-merge main CI [run 39126957561](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39126957561) passed both `verify` and emulator-backed `e2e`. Cloud Smoke [run 39126957655](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39126957655) passed against the existing Hosting site; it does not deploy source. The deployed Hosting source SHA and deployed Firestore rules remain unverified; no production deployment was performed.

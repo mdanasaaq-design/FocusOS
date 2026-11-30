@@ -66,3 +66,12 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Decision:** Follow the dependency-ordered phases in [the comprehensive audit and phase plan](PROJECT_AUDIT_AND_PHASE_PLAN.md) and use [the phase execution checklist](PHASE_EXECUTION_CHECKLIST.md) as phase gates.
 - **Rationale:** Merged code and green CI do not independently prove live deployment, complete workflows, data preservation across every record family, or mobile/accessibility readiness.
 - **Consequences:** Keep implementation, verification, and deployment status distinct. Compare stale PRs against current main before merging. Use reversible, user-triggered, additive migrations. Close phases only with evidence, residual risks, recovery plans, and synchronized documentation. Awwab remains deferred until stable permission-checked domain APIs exist.
+
+## D-008 — Feature-first source organization (2026-11-30)
+
+- **Status:** Accepted
+- **Decision:** Organize FocusOS source around application composition (`src/app/`), feature ownership (`src/features/`), genuinely cross-feature shared code (`src/shared/`), and isolated platform integrations (`src/infrastructure/`). Each feature owns only the UI, application, domain, data, and test layers it actually needs. The tool registry, runtime, launcher, and individual tool implementations remain distinct responsibilities.
+- **Rationale:** The existing type-oriented source layout obscures feature ownership and encourages cross-feature coupling. A feature-first structure makes boundaries explicit while preserving the established Page, Node, Tool, and persistence contracts.
+- **Consequences:** Migrate incrementally in reviewable phases. Keep old-path re-export wrappers temporarily where required; wrappers must not duplicate logic and are removed only after import/reference checks. Preserve routes, persisted schemas, stable IDs, user data, and existing behavior. Update the architecture and verification records as each phase is integrated and tested.
+- **Source:** `architecture.md`, `tasks.md`
+

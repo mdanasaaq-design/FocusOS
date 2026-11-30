@@ -1,5 +1,9 @@
 # PROJECT_STATUS.md
 
+**Source architecture restructuring — 2026-11-30:** Phase 1 code has been integrated on branch `refactor/source-architecture-foundation`. Application composition, bootstrap implementation, application layout, and preference runtime now have canonical implementations under `src/app/`. The Vite entrypoint remains `src/main.jsx`; previous App/Layout/PreferenceRuntime paths are temporary re-export wrappers. No feature modules, Firestore contracts, schemas, or user data were migrated. Automated verification is pending; do not treat Phase 1 as verified until CI/local checks pass. Next: verify Phase 1, then build an evidence-based source/import/ownership map before moving shared, infrastructure, or feature code.
+
+
+
 **Documentation audit update — 2026-11-30:** Repository baseline inspected on `main` at `909080056b4290285e3b5fb9293dcea55618f532` (PR #49 / F-04 Firestore lifecycle verification is merged). PR #51 (`docs/documentation-foundation`) centralizes all maintained Markdown documentation under `docs/`. The root `README.md`, `AGENTS.md` and `CLAUDE.md` remain short GitHub/agent discovery entry points; their detailed content is maintained in `docs/`. The inventory now includes product, design, architecture, database, internal API, security, feature, integration, setup, testing, debugging, planning, workflow, status, verification and historical audit references. This documentation work does not claim new application functionality, local test execution or production deployment. Open PR #21 remains separate and must not be merged wholesale. A capability/Node ownership wording conflict between `rules.md` and `memory.md` remains unresolved and requires an owner-approved decision.
 
 **Last updated:** 2026-11-30  

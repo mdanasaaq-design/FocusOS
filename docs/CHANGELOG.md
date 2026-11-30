@@ -1,3 +1,15 @@
+## 2026-11-30 — Source architecture restructuring, Phase 1
+
+**Changed:** Moved application composition, bootstrap implementation, application layout, and preference runtime into `src/app/`. Kept `src/main.jsx` as the Vite entrypoint and retained old App/Layout/PreferenceRuntime paths as logic-free compatibility re-exports.
+
+**Preserved:** Existing route paths and redirects, auth/profile gating, trash cleanup invocation, lazy route loading, preference subscription behavior, Sidebar implementation, Firebase configuration, Firestore schemas, and persisted data contracts.
+
+**Documentation:** Added the source organization target and migration constraints to `architecture.md`, recorded D-008 in `DECISIONS.md`, and added the phased source restructuring backlog to `tasks.md`.
+
+**Verification:** Integration is pending automated checks. No test, lint, build, emulator, browser E2E, or deployment result is claimed.
+
+---
+
 ## 2026-11-30 — Centralized documentation foundation
 
 **Added:**
