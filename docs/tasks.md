@@ -251,7 +251,7 @@ Awwab must use validated application interfaces and must not bypass ownership, p
 
 The approved source-organization decision is recorded in [D-008](DECISIONS.md#d-008--feature-first-source-organization-2026-11-30) and specified in [architecture.md](architecture.md#15-source-code-organization-and-migration). This work is separate from the existing product/data-integrity phase sequence; it must not silently mark those unrelated gates complete.
 
-1. [x] **Phase 1 — Application shell and bootstrap:** relocate App composition, Vite bootstrap implementation, application layout, and preference runtime into `src/app/`; retain temporary old-path re-exports. Code has been integrated; verification remains pending.
+1. [ ] **Phase 1 — Application shell and bootstrap:** relocate App composition, Vite bootstrap implementation, application layout, and preference runtime into `src/app/`; retain temporary old-path re-exports. Code has been integrated; verification is pending.
 2. [ ] **Phase 2 — Source inventory and boundary map:** inspect every source file's imports, responsibility, tests, and persistence ownership; approve exact feature destinations before moving code.
 3. [ ] **Phase 3 — Shared and infrastructure boundaries:** isolate cross-feature primitives and Firebase/platform adapters without moving feature-owned data contracts into a generic shared layer.
 4. [ ] **Phase 4 — Router, authentication, and profile:** extract routing and migrate auth/profile ownership while preserving protected-route and onboarding behavior.
