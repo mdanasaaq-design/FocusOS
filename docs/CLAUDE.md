@@ -177,23 +177,23 @@ by `PROJECT_STATUS.md` and current code, not by the old Study UI assumptions.
 
 ## Module registry & configuration (locked architecture)
 
-`src/modules/registry.js` — the closed, FocusOS-controlled list of
-toggleable capabilities (nav items). Do not add a module here casually;
-this is a deliberate app-level decision, not user data. This is a
-*different* closed set from a node's `moduleKey` — do not conflate them
-(see comments in `registry.js`).
+`src/modules/registry.js` currently contains two different contracts:
+- `NODE_MODULE_KEYS` / `isValidNodeModuleKey`: the active, closed namespace
+  contract for `nodes.moduleKey` (currently `core` and legacy `study`).
+- `MODULES` / `isModuleEnabled`: legacy navigation metadata with no active
+  source-code consumer; it is not the current Sidebar/navigation registry.
+Do not add Node namespaces casually. Do not treat the legacy `MODULES`
+array as an implemented user-configurable navigation system. The two
+contracts must not be conflated.
 
 `users/{uid}/config/main` is implemented (see `src/lib/data.js` and
 `src/lib/preferences.js`) and holds the user's FocusOS preferences;
 `users/{uid}/config/tools` holds global tool defaults
-(`src/data/toolSettings.js`). `registry.js` reads an optional
-`enabledModules` array from config; as of `beb203d` nothing in `src/`
-writes that field, so module visibility is not yet user-configurable
-through it. `homeWidgets` and `navOrder` are not implemented. Missing
-config must always fall back to "everything visible, default order" —
-absence of config must never hide something that used to work. Disabling
-a module here must only ever affect what renders; it must never touch
-that module's underlying Firestore collection.
+(`src/data/toolSettings.js`). `The legacy `isModuleEnabled` helper can read an optional `enabledModules`
+array, but the current Sidebar builds its fixed navigation links directly;
+there is no active user-configurable module-visibility flow. Do not build
+one as part of source restructuring. Any future navigation configuration
+requires a separate product decision and must never delete underlying data.
 
 ## Frontend layering (incremental direction, not a rewrite mandate)
 
@@ -244,8 +244,8 @@ hijri.js — Gregorian<->Hijri conversion (tabular/civil algorithm,
 ±adjustmentDays offset from profile settings)
 reminders.js — recurrence logic: occursOnDate(), nextOccurrence()
 timetable.js — duration/conflict validation for Timetables
-study.js — Study content helpers tied to the OLD fixed schema; do
-not extend, being replaced (see PROJECT_STATUS.md)
+study.js — old fixed-schema Study helpers with no active source importer;
+retain until Phase 9 reference and data-compatibility review
 components/
 Sidebar.jsx — collapsible nav, localStorage-persisted collapse state
 Layout.jsx — wraps authenticated pages with Sidebar
@@ -258,15 +258,15 @@ Dashboard.jsx — configurable Home surface driven by saved dashboard layouts;
 new dashboard work should preserve user positioning and configuration
 Calendar.jsx — Gregorian+Hijri grid + full reminders CRUD
 Timetables.jsx, Habits.jsx
-Academics.jsx — legacy Subjects -> Units -> Notes; kept, untouched,
-being superseded in UX by Study.jsx but never auto-migrated
+Academics.jsx — legacy Subjects -> Units -> Notes; no current route/importer;
+retain until Phase 9 reference and data-compatibility review
 Study.jsx — CURRENTLY uses the generic nodes hierarchy for Study/Work. Legacy study collections remain only for compatibility/data preservation.
 Pomodoro.jsx, Exercise.jsx — feature-specific, own collections
 Tasks.jsx — legacy specialist runtime/data remains available; do not re-add it as a fixed primary navigation item.
 Pages.jsx — Page Builder; UserPage.jsx — Page runtime; NodeDetail.jsx
 ToolLauncher.jsx, StandaloneTool.jsx — Tools launcher and standalone tools
 SettingsHub.jsx — Settings landing, Trash, backup export, legacy imports
-ComingSoon.jsx — placeholder for not-yet-built routes
+ComingSoon.jsx — placeholder component with no current route/importer
 App.jsx — routing + Gate component (auth check -> profile check -> render)
 
 
