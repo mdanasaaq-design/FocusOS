@@ -9,6 +9,17 @@
 
 Delegation never transfers ChatGPT's responsibility for the final integrated result.
 
+## Multi-account work allocation
+
+Use the dependency graph and work-package rules in [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md).
+
+- ChatGPT creates each self-contained prompt after inspecting the exact branch and source. Every prompt states base SHA, file allowlist/denylist, public contracts, dependencies, non-goals, acceptance criteria, tests and documentation obligations.
+- When a Claude account reaches its usage limit, the user may move the same package to another account. The continuation packet carries the exact package ID, last accepted checkpoint, full diff and unresolved items. The next account continues; it does not restart or redesign.
+- Parallel Claude accounts are allowed only for independent packages with non-overlapping file ownership. A file set has one primary worker. Shared integration files are reserved to ChatGPT.
+- Claude returns code in chat only. ChatGPT alone integrates worker output, resolves conflicts, runs combined checks and updates shared status/verification records.
+- Do not start downstream work until upstream interfaces are frozen. Contract changes require impact analysis and a revised prompt.
+- Unreviewed worker output is not counted as implemented or completed. Progress is measured from integrated and verified package effort points.
+
 ## Required cycle
 
 ### 1. Inspect
@@ -25,7 +36,7 @@ Give Perplexity a self-contained brief: exact problem, current stack/architectur
 
 ### 4. Delegate to Claude
 
-Prepare a self-contained implementation prompt with task, acceptance criteria, repository rules, relevant source excerpts/paths, permitted and forbidden changes, data/security constraints, failure states, tests and documentation requirements.
+Prepare a self-contained work-package prompt with task ID, exact base SHA, accepted contracts, relevant source excerpts/paths, file allowlist and denylist, dependencies, non-goals, data/security constraints, failure states, tests and documentation requirements. Include a continuation handoff format for account-limit rotation.
 
 Require chat-only output:
 - unified diff for existing files;
