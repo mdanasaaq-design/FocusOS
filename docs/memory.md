@@ -139,3 +139,8 @@ The Universal Node Builder now persists node identity, custom fields, capability
 - Issue #7 is closed; push-triggered CI and existing-site Cloud Smoke are observable, but neither establishes deployed source SHA or deployed Firestore rules.
 - PR #39/#40 merged after successful CI; real Firestore partial-write/retry behavior remains a Phase 2 gate.
 - Keep PR #21 open until unique changes are compared against current main; PR #8 was closed as superseded, and PR #14 is not currently listed open.
+
+
+## Multi-account implementation governance — 2026-12-01
+
+FocusOS may use multiple Claude accounts as bounded workers. Rotate accounts on usage limits with a complete continuation packet for the same work-package ID and checkpoint. Parallelize only independent assignments with non-overlapping file ownership and frozen interfaces. Claude returns code in chat only; ChatGPT alone reviews, integrates, verifies, documents, commits and pushes. MASTER_COMPLETION_PLAN.md is the portfolio-level source for dependencies, file ownership and measured progress.
