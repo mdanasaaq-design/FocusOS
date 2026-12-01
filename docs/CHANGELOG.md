@@ -1,3 +1,13 @@
+## 2026-12-01 — Master completion plan and multi-account delivery model
+
+**Added:** MASTER_COMPLETION_PLAN.md, defining the repository baseline, remaining workstreams, dependency waves, bounded work-package template, file ownership, Claude account rotation, data-safety constraints and effort-point progress reporting.
+
+**Updated:** Claude and repository instructions now permit parallel accounts only for independent packages, while retaining chat-only code handoff and a single ChatGPT integration owner. The task roadmap, status, phase checklist, architecture, decision log and documentation index now point to the same execution model.
+
+**Verification:** Documentation-only planning update. No application source, package manifest, lockfile, Firestore rules/indexes or deployment configuration changed. No application tests, build, emulator, browser E2E, Hosting smoke or deployment is claimed.
+
+---
+
 ## 2026-11-30 — Source architecture Phase 1 verification complete
 
 **Verification:** Exact branch head `f62274c22ad23b17a603fedbbcc0a5b274c4fcb0` passed [FocusOS CI run #527](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46428398628). Both `verify` and `e2e` jobs succeeded on Ubuntu 24.04 / Node 24. The E2E job passed Firebase emulator startup, Firestore owner-only rules, Node path-repair failure/retry, Page lifecycle failure/retry, and Playwright browser regression tests. Local tests, lint (25 warnings, 0 errors), and build also passed on Node 22.
