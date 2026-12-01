@@ -314,10 +314,8 @@ actual code before treating this list as exhaustive.
 4. Never claim something is tested/working without actually running the
    build command in this session.
 
-Notes on what `npm test` covers: it does not run `scripts/test-progress.mjs`
-or `scripts/test-nodeValidation.mjs`, so run them explicitly
-(`scripts/test-nodeValidation.mjs` currently fails; see
-`CURRENT_VERIFICATION.md`). The Firestore-emulator checks
+Notes on what `npm test` covers: it includes `scripts/test-nodeValidation.mjs`
+and `scripts/test-progress.mjs` after the Node tree test. The Firestore-emulator checks
 (`scripts/test-firestore-rules.mjs`, `scripts/test-nodePathRepair-emulator.mjs`)
 and the Playwright E2E suite run in CI against the Firebase emulators and are
 not part of `npm test`. Passing CI is not verification of the deployed site

@@ -3,7 +3,7 @@
 **Purpose:** Practical phase gates derived from `PROJECT_AUDIT_AND_PHASE_PLAN.md`.  
 **Rule:** Checking a box requires evidence. The dependency graph and worker/file ownership rules are in [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md). This checklist remains the verification gate, not a competing roadmap. Deployment requires separate risk review and explicit verification.
 
-**Current sequencing note (2026-12-01):** ARC-01 (source-architecture Phase 3) is integrated on the working branch; independent integrated-branch CI verification is pending. TEST-01 follows after verification. Product release-baseline Phase 1 remains open independently. Source moves do not close product workflow, deployment provenance or release gates.
+**Current sequencing note (2026-12-01):** ARC-01 (source-architecture Phase 3) is verified by CI run #570; TEST-01 is integrated and its `verify` job passed in run #571. Its additional E2E job was pending at the latest checkpoint. DATA-01 is next. Product release-baseline Phase 1 remains open independently. Source moves do not close product workflow, deployment provenance or release gates.
 
 ## Phase 0 — Documentation and repository hygiene
 - [x] Merge the comprehensive audit/phase plan as a docs-only change (PR #36, merge commit `a0496ae`).

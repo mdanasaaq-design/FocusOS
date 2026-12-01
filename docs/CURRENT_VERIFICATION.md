@@ -261,3 +261,22 @@ The reported build retained the existing auth chunk-size warning (547.59 kB). Th
 **Compatibility:** `scripts/test-nodePathRepair-emulator.mjs` and `scripts/test-pageLifecycle-emulator.mjs` still load `/src/lib/firebase.js` through the wrapper. They must be migrated and verified before the old Firebase wrapper can be removed. Two comment-only old-path references remain in `scripts/support/firebaseAppStub.mjs` and `scripts/test-nodeValidation.mjs`.
 
 **Release boundary:** ARC-01 is a source-architecture package only. It does not close product workflow gaps or production release-baseline gates; deployed Hosting SHA and deployed Firestore-rules provenance remain unverified.
+
+
+## 2026-12-01 — ARC-01 and TEST-01 integrated verification
+
+### ARC-01 — shared/infrastructure primitives
+
+- Integrated commit: `27a80246c7c6250fc977c5c8b624a9c00bcf1613`.
+- CI run [#570](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46646421307) completed successfully. Both `verify` and `e2e` passed.
+- The E2E job included Firestore owner-only rules, Node path-repair failure/retry, Page lifecycle failure/retry and Playwright browser regression.
+- ARC-01 is verified. The Firebase compatibility wrapper remains because two emulator scripts still import the legacy path.
+
+### TEST-01 — Node test gate repair
+
+- Integrated commit: `e2dc037d803ba2338802fcdb4df2bf162f6ad203`.
+- Updated `scripts/test-nodeValidation.mjs` to test the separate `NODE_MODULE_KEYS` contract rather than the obsolete `MODULES.isNodeModule` field. Added checks for accepted/rejected namespaces, tracking validation/normalization and Node names.
+- Expanded `scripts/test-progress.mjs` for all seven tracking types, invalid/missing tracking, clamping, target edge cases and derived aggregation. Corrected the inaccurate 4-of-5 aggregation label.
+- Added both scripts to the `npm test` chain immediately after `test-nodeTree.mjs`. No product source, dependency, lockfile, Firestore schema/rule/index or user-data change.
+- CI run [#571](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46662986395): `npm ci`, `npm run lint`, `npm test` and `npm run build` all passed in the `verify` job. The additional emulator/Playwright `e2e` job was still running when this record was written; its result must be checked before reporting the entire workflow as green.
+- TEST-01 is verified against its scoped acceptance criteria. The broader E2E result is tracked separately. No production deployment was performed.

@@ -8,7 +8,7 @@ Protect user data, hierarchy invariants, authentication boundaries, shared-recor
 
 | Layer | Location/command | Coverage |
 |---|---|---|
-| Unit/domain/contract | `npm test` | Preferences/date, planning, registries, Page/Node trees and lifecycle contracts |
+| Unit/domain/contract | `npm test` | Preferences/date, planning, registries, Node validation and progress, Page/Node trees and lifecycle contracts |
 | Lint | `npm run lint` | Oxlint diagnostics |
 | Build | `npm run build` | Vite production compilation |
 | Firestore rules | `scripts/test-firestore-rules.mjs` | Owner access, cross-user denial, unauthenticated denial against emulator |

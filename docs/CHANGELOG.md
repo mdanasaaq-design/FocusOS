@@ -1,3 +1,9 @@
+## 2026-12-01 — TEST-01 Node regression gates
+
+**Fixed:** Replaced the stale Node validation assertion that expected `MODULES.isNodeModule` with tests of the distinct `NODE_MODULE_KEYS` namespace contract. Expanded Node validation and progress coverage, corrected the inaccurate aggregation-test label, and added both scripts to the `npm test` chain.
+
+**Verification:** CI run [#571](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46662986395) passed install, lint, `npm test` and production build in its `verify` job. The additional emulator/Playwright E2E job was pending at the time of this entry. No product behavior or dependency changed.
+
 ## 2026-12-01 — ARC-01 shared and infrastructure primitives integrated
 
 **Moved:** Firebase initialization to `src/infrastructure/firebase/firebase.js`, shared date helpers to `src/shared/lib/dates.js`, and Logo to `src/shared/ui/Logo.jsx`. The previous paths remain logic-free compatibility re-exports.

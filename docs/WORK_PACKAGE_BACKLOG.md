@@ -234,8 +234,8 @@ Effort points are relative estimates for the remaining implementation, integrati
 | Package | Points | Initial status |
 |---|---:|---|
 | GOV-01 | 5 | Planned — historical disposition work remains |
-| ARC-01 | 5 | In implementation — Claude output exists in summary, complete files still required |
-| TEST-01 | 2 | Planned |
+| ARC-01 | 5 | Verified — CI run #570 passed verify and e2e |
+| TEST-01 | 2 | Verified — CI run #571 verify passed; full e2e job pending at documentation checkpoint |
 | DATA-01 | 8 | Planned — export/caller matrix required |
 | AUTH-01 | 5 | Planned |
 | PAGE-01 | 8 | Planned |
@@ -263,6 +263,7 @@ This is a baseline for the *remaining work-package portfolio*, not a claim that 
 
 ## 7. Current progress — 2026-12-01
 
-- **ARC-01:** implementation integrated on `refactor/source-architecture-foundation`; independent CI verification is pending. The package earns no effort points until the integrated branch passes its verification gate.
-- **Verified remaining-work progress:** 0 / 128 points at this checkpoint. The initial denominator and exclusions in §6 remain unchanged. Recalculate after ARC-01 CI evidence is confirmed.
-- **Next package:** TEST-01, after ARC-01 verification. It repairs the stale Node validation assertion and registers Node validation/progress tests before NODE-01.
+- **ARC-01:** verified on commit `27a80246c7c6250fc977c5c8b624a9c00bcf1613`; CI run [#570](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46646421307) passed both `verify` and `e2e`.
+- **TEST-01:** integrated and verified on commit `e2dc037d803ba2338802fcdb4df2bf162f6ad203`; CI run [#571](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46662986395) passed `npm ci`, lint, `npm test` and build. The additional emulator/Playwright `e2e` job was still running at this documentation checkpoint.
+- **Verified remaining-work progress:** 7 / 128 points (ARC-01: 5; TEST-01: 2). The initial denominator and exclusions in §6 remain unchanged; 121 points remain.
+- **Next package:** DATA-01 — map the mixed `src/lib/data.js` exports, Firestore paths/collections, callers and target feature owners before feature-specific data migrations.

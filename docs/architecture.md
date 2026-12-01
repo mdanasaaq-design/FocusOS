@@ -423,7 +423,7 @@ Phase 3 (ARC-01) is integrated with behavior and configuration unchanged:
 2. Date helpers now live at `src/shared/lib/dates.js`; `src/lib/dates.js` is a logic-free re-export. Application and test consumers use the canonical path.
 3. Logo now lives at `src/shared/ui/Logo.jsx`; `src/components/Logo.jsx` is a logic-free re-export. UI consumers use the canonical path.
 
-The Vite module-identity regression test is included in `npm test`. The integration review ensures the test loads `src/lib/auth.jsx` as the eleventh direct Firebase consumer. Independent CI verification on the integrated branch remains pending.
+The Vite module-identity regression test is included in `npm test`. The integration review ensures the test loads `src/lib/auth.jsx` as the eleventh direct Firebase consumer. CI run #570 passed both `verify` and `e2e` on the integrated branch.
 
 Do not move auth ownership, feature data modules, capability catalogs, preference modules, Hijri logic, registry/runtime files or feature UI in Phase 3. Firebase configuration, emulator connection behavior, Firestore paths, schemas, security rules, indexes, routes and user data remain unchanged.
 
