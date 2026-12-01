@@ -75,3 +75,11 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Consequences:** Migrate incrementally in reviewable phases. Keep old-path re-export wrappers temporarily where required; wrappers must not duplicate logic and are removed only after import/reference checks. Preserve routes, persisted schemas, stable IDs, user data, and existing behavior. Update the architecture and verification records as each phase is integrated and tested.
 - **Source:** `architecture.md`, `tasks.md`
 
+## D-009 — Capability references remain separate from Node identity (2026-12-01)
+
+- **Status:** Accepted
+- **Decision:** Capability definitions and tool implementations are independent contracts. A Page or Node may reference supported capability keys and configuration, but a Node remains an organizational entity with its own identity and hierarchy. Tool-owned operational records are not embedded in or owned by a Node merely because it references a capability. User-created capability definitions remain owner-scoped records in the capabilities collection.
+- **Rationale:** This reconciles the existing Node-bound capability fields and the product requirement that capabilities remain distinct from Node identity. It also preserves the separation between a capability definition, a tool implementation, a record, a Page placement, and a Node reference.
+- **Consequences:** Keep Page capability configuration and Node capability bindings. Maintain a stable capability-key contract independently from tool runtime metadata; ensure corresponding registry keys are validated without introducing upward domain dependencies. Do not migrate operational records into Node documents or subcollections as part of source restructuring.
+- **Source:** `rules.md`, `memory.md`, `architecture.md`, current Node and Page data contracts.
+
