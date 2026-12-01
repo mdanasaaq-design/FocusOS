@@ -14,6 +14,7 @@
 - Historical PR #21 triage and FOS-001–FOS-038 disposition mapping remain governance work.
 - Node validation/progress test registration is a prerequisite before the Node migration package.
 - Multi-account collaboration, file ownership and progress measurement are defined in [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md), with source-backed assignments in [WORK_PACKAGE_BACKLOG.md](WORK_PACKAGE_BACKLOG.md).
+- Initial remaining-work portfolio: 23 packages / 128 relative effort points; 0 points verified at this new baseline. Completed foundations are excluded; this is not an overall product-completion percentage.
 
 **Next task:** integrate the approved Phase 3 implementation, then freeze AUTH/PAGE/NODE contracts and file ownership before delegating those packages.
 
