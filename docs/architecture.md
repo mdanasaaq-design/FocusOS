@@ -390,6 +390,16 @@ The first migration step moves application composition and bootstrap into `src/a
 
 
 
+### 15.4 Migration constraints
+
+- Migrate in coherent, reviewable phases; do not rewrite the application to achieve directory symmetry.
+- Preserve routes, redirects, auth/profile gating, lazy loading, user-visible behavior, stable identifiers, Firestore paths/schemas, owner scoping, and existing user data unless a separately approved change explicitly addresses them.
+- Inspect imports, actual responsibilities, tests, and data ownership before assigning a file to a feature.
+- Move tests with the contract they verify, updating test paths and scripts deliberately.
+- Keep temporary compatibility exports until all consumers are migrated; remove them only after repository-wide reference checks.
+- Verify each phase with the relevant unit/contract tests, lint, production build, and applicable emulator/E2E checks. Record only observed results in `CURRENT_VERIFICATION.md`.
+- Update this architecture, the decision log, roadmap, changelog, and project status as each phase changes the actual source layout.
+
 ### 15.5 Phase 2 boundary decisions (2026-12-01)
 
 The Phase 2 source inventory has been reviewed and accepted. Apply these ownership decisions during the remaining migration phases:
@@ -412,13 +422,3 @@ Phase 3 may move only these cross-cutting primitives, with behavior unchanged:
 3. `src/components/Logo.jsx` → `src/shared/ui/Logo.jsx`, retaining an old-path re-export until all imports are updated.
 
 Do not move auth, feature data modules, capability catalogs, preference modules, Hijri logic, registry/runtime files, or feature UI in Phase 3. Do not change Firebase configuration, emulator connection behavior, Firestore paths, schemas, security rules, indexes, routes, or user data. Verify Firebase module singleton identity in Vite and emulator scripts before removing or altering the compatibility path.
-### 15.4 Migration constraints
-
-- Migrate in coherent, reviewable phases; do not rewrite the application to achieve directory symmetry.
-- Preserve routes, redirects, auth/profile gating, lazy loading, user-visible behavior, stable identifiers, Firestore paths/schemas, owner scoping, and existing user data unless a separately approved change explicitly addresses them.
-- Inspect imports, actual responsibilities, tests, and data ownership before assigning a file to a feature.
-- Move tests with the contract they verify, updating test paths and scripts deliberately.
-- Keep temporary compatibility exports until all consumers are migrated; remove them only after repository-wide reference checks.
-- Verify each phase with the relevant unit/contract tests, lint, production build, and applicable emulator/E2E checks. Record only observed results in `CURRENT_VERIFICATION.md`.
-- Update this architecture, the decision log, roadmap, changelog, and project status as each phase changes the actual source layout.
-
