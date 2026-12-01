@@ -15,24 +15,23 @@ This file tracks implementation work and its completion status. It is not the so
 
 A checked task means the scoped work described by that task was completed; it does not imply that every related user workflow is production-verified. Keep evidence in `CURRENT_VERIFICATION.md`.
 
-## 1.1 Current execution sequence (2026-10-18)
+## 1.1 Current execution sequence (2026-12-01)
 
-This is the current ordering; the detailed findings and acceptance criteria are in the audit plan.
+The portfolio dependency graph, work-package ownership, account rotation and progress calculation are defined in [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md). This file remains the ordered backlog; the phase checklist contains evidence gates.
 
-1. **Phase 0 — Documentation/repository hygiene:** audit/phase plan merged as `a0496ae`; stale PR/issue triage and historical finding disposition remain open.
-2. **Phase 1 — Release baseline:** CI and configured cloud smoke passed on `a0496ae`; live deployed SHA and deployed Firestore rules remain unverified. Do not deploy blindly.
-3. **Phase 2 — Data integrity:** Page-linked record preservation (PR #39) and Node hierarchy recovery (PR #45) are merged. F-04 Page lifecycle emulator verification now passes on PR #49 head (CI run #516): real Firestore partial-detach failure/retry, Page reparent/reorder, legacy associations, existing rules and Node path repair emulator tests, and Playwright browser regression. Phase 2 gates pass on the PR head; phase completion is pending PR #49 merge.
-4. **Phase 3 — Tool/record architecture:** inventory every registry entry and actual storage model; validate Task migration and define reversible specialist migrations one domain at a time.
-5. **Phase 4 — Functional workflows:** systematically verify Pages, Nodes, Tools, Tasks, Calendar, Timetables, Habits, Focus, Exercise/Measurements, Goals, History, onboarding, Settings, and all visible controls.
-6. **Phase 5 — Dates/preferences:** validate timezone, recurrence, calendar, locale, Hijri, and malformed legacy preferences.
-7. **Phase 6 — UX quality:** mobile, accessibility, error/empty states, legacy navigation, and measured performance optimization.
-8. **Phase 7 — Migration/legacy retirement:** only after replacements and rollback paths are verified.
-9. **Phase 8 — Release candidate:** full CI, deployment provenance, controlled deployment, production smoke, authenticated spot checks, and evidence update.
-10. **Phase 9 — Optional expansion:** consider product ideas only after foundation gates; Awwab remains deferred.
+1. **Planning and baseline:** reconcile the backlog against current source, CI evidence and open work. Assign effort points only after packages have measurable acceptance criteria.
+2. **Source architecture Phase 3:** integrate only the approved Firebase initialization, shared date helpers and Logo moves, with compatibility wrappers and Firebase singleton identity coverage.
+3. **Test foundation:** fix the stale Node validation assertion and include both Node validation and progress tests in npm test before the Node migration package.
+4. **Core architecture:** migrate auth/profile, Pages and Nodes into feature ownership with frozen interfaces and separate file ownership. Pages and Nodes may proceed independently after shared contracts are agreed.
+5. **Tool platform:** complete registry/catalog, runtime, launcher, placements, configuration and record/view contracts before assigning individual tools.
+6. **System surfaces and specialist tools:** complete Dashboard, Calendar, Timetables, Settings/preferences and each specialist tool in dependency-ordered packages.
+7. **Cross-feature correctness:** verify persistence, multi-view record identity, dates/timezones/recurrence, onboarding, error states, localization, mobile and accessibility.
+8. **Migration and retirement:** perform only explicit, reversible migrations; retire legacy routes/wrappers/data only after replacement parity, reference scans and recovery evidence.
+9. **Release readiness:** close P0/P1 blockers, establish deployed Hosting/rules provenance, run full regression, obtain deployment approval, deploy the exact approved SHA and record production smoke evidence.
 
-**Legacy PR reconciliation:** Selected product-alignment work from PR #8 was reimplemented against current `main` and merged via PR #43; PR #8 is closed as superseded. PR #21 remains open for item-level comparison because its Task migration and multi-file architecture changes are not safe to merge without separate review.
+**Separate governance backlog:** selectively triage stale PR #21 and map historical FOS-001–FOS-038 to current dispositions. Never merge stale branches wholesale.
 
-**Do not treat the existing unchecked items below as a perfectly reconciled live status list yet.** The Phase 0 backlog includes mapping each historical item to current evidence, then updating each checkbox without confusing automated CI with manual/production verification.
+Source-architecture progress and product/release progress are separate dimensions. A completed source move does not mark a product workflow or production release gate complete.
 
 ## 2. Priority Roadmap
 
