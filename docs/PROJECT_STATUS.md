@@ -1,5 +1,27 @@
 # PROJECT_STATUS.md
 
+## Current execution snapshot — 2026-12-01
+
+**Working branch:** refactor/source-architecture-foundation  
+**Last confirmed branch commit used for this planning baseline:** 05f6776dc5617bfddace5ab6b4c5fe1ac56fb36f  
+**Latest main commit observed in the audit:** 909080056b4290285e3b5fb9293dcea55618f532
+
+- Product/data-integrity Phase 2 is recorded complete on main per PR #49 / CI run #516.
+- Source-architecture Phase 1 passed CI run #527 on f62274c22ad23b17a603fedbbcc0a5b274c4fcb0.
+- Source-architecture Phase 2 inventory and boundary decisions are accepted. Source Phase 3 is approved but not integrated at this baseline.
+- Product release-baseline Phase 1 remains open: deployed Hosting source SHA and deployed Firestore-rules provenance are unverified. No deployment is authorized by this planning update.
+- Functional, tool/record, date/timezone, mobile/accessibility and specialist-tool parity work remains to be scoped and verified.
+- Historical PR #21 triage and FOS-001–FOS-038 disposition mapping remain governance work.
+- Node validation/progress test registration is a prerequisite before the Node migration package.
+- Multi-account collaboration, file ownership and progress measurement are defined in [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md).
+
+**Next task:** integrate the approved Phase 3 implementation, then freeze AUTH/PAGE/NODE contracts and file ownership before delegating those packages.
+
+**Progress reporting:** the previous informal 35–40% estimate is not a measured baseline. Establish the denominator after work-package acceptance criteria and effort points are approved.
+
+---
+
+
 **Source architecture restructuring — 2026-12-01: Phase 1 and Phase 2 COMPLETE.** Phase 1 application shell/bootstrap passed CI run [#527](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46428398628) on exact commit `f62274c`; both `verify` and `e2e` succeeded, including Firebase emulator and Playwright suites. Phase 2 source inventory at `40645d86` was reviewed and accepted. Capability/Node ownership and the Phase 3 source boundaries are recorded in `DECISIONS.md` D-009 and `architecture.md` §§15.5–15.6. **Phase 3 is approved for implementation, limited to Firebase initialization, shared date helpers, and the Logo primitive with compatibility wrappers.** No source moves have yet been made in Phase 3. This source-restructuring work is separate from the product release-baseline Phase 1 in `PHASE_EXECUTION_CHECKLIST.md`, whose Hosting SHA and deployed Firestore-rules provenance gates remain open.
 
 
@@ -431,18 +453,9 @@ any migration/import feature, any UI wiring of the module registry.
 
 ## Next Task
 
-Follow the current dependency-ordered plan in [`PROJECT_AUDIT_AND_PHASE_PLAN.md`](PROJECT_AUDIT_AND_PHASE_PLAN.md) and its [phase execution checklist](PHASE_EXECUTION_CHECKLIST.md).
+Follow [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md) for dependency sequencing, file ownership, account rotation and progress measurement. The immediate implementation target is source-architecture Phase 3, whose scope is already approved in architecture.md §15.6. Do not widen it while integrating.
 
-**Reconciled 2026-11-24:** step 1 below is done (audit plan merged as PR #36). Current order: finish Phase 0 (PR #21 triage record, FOS-001 to FOS-038 disposition map), then Phase 1 (deployment provenance and deployed rules, the Cloud Smoke Chromium-installation failure (resolved by the F-03 runner pin; Cloud Smoke run #59 and CI run #507 succeeded on `c6bd4f0`; Phase 1 stays open for the deployed Hosting SHA and deployed Firestore rules) and Node 22 versus 24, lint-warning classification), then the remaining Phase 2 items listed in the checklist. The F-05 to F-14 backlog above needs separate, owner-approved work.
-
-**Immediate next steps after this documentation-only change (original text):**
-1. Review and merge the docs-only audit plan.
-2. Reconcile stale open PRs #21, #14, #8 and issue #7 against current `main`; preserve useful unique work and do not merge stale branches blindly.
-3. Establish the release/deployment/rules baseline (Phase 1).
-4. Complete Page/Node/record preservation and recovery coverage (Phase 2).
-5. Continue to tool/record architecture and functional workflow phases only after those gates.
-
-No application code, build, or deployment is part of this planning change.
+After Phase 3, complete the Node test prerequisite and freeze AUTH/PAGE/NODE interfaces before assigning bounded packages. Product release and deployment gates remain separate; no production deployment is implied.
 
 ## Environment Reference
 
