@@ -34,7 +34,7 @@ below are not optional interpretations.
 FocusOS may use multiple Claude accounts as bounded implementation workers. Accounts do not share context automatically. The current assignment is the exact work-package prompt supplied by ChatGPT, not an inferred next task.
 
 Each worker must:
-1. Read this file, AGENTS.md, rules.md, MASTER_COMPLETION_PLAN.md, PROJECT_STATUS.md, the relevant tasks/checklist sections and applicable source-of-truth documents.
+1. Read this file, AGENTS.md, rules.md, MASTER_COMPLETION_PLAN.md, WORK_PACKAGE_BACKLOG.md, PROJECT_STATUS.md, the relevant tasks/checklist sections and applicable source-of-truth documents.
 2. Use only the exact branch, base SHA, source excerpts, contracts and file allowlist supplied in the prompt. Do not infer implementation from docs alone.
 3. Work only on the assigned package. Do not modify or redesign files outside its allowlist. Shared files and integration surfaces are reserved unless explicitly assigned.
 4. Preserve accepted decisions, stable IDs, Firestore paths/schemas, routes, data, compatibility wrappers and behavior unless explicitly authorized otherwise.
