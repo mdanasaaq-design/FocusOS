@@ -388,6 +388,30 @@ The target feature boundaries include authentication/profile, Pages, Nodes, Dash
 
 The first migration step moves application composition and bootstrap into `src/app/` while preserving the Vite entrypoint at `src/main.jsx`. Compatibility re-exports at the previous App/Layout/PreferenceRuntime paths are temporary and must contain no duplicate implementation. Feature pages, domain modules, data access, Firebase initialization, registry/runtime code, and tool surfaces remain in their existing locations until their dedicated migration phases are inspected and verified.
 
+
+
+### 15.5 Phase 2 boundary decisions (2026-12-01)
+
+The Phase 2 source inventory has been reviewed and accepted. Apply these ownership decisions during the remaining migration phases:
+
+- Capability definitions, tool implementations, operational records, Page placements, and Node references are separate contracts. Pages and Nodes may reference supported capability keys and configuration; Nodes do not own tool records. See [D-009](DECISIONS.md#d-009--capability-references-remain-separate-from-node-identity-2026-12-01).
+- Keep the application-level preference provider in `app/providers`. Settings owns preference definitions, normalization, and persistence; the app provider coordinates global application of preferences.
+- Move Study with Nodes because its current UI explores the Node hierarchy. Keep Exercise as one legacy surface until replacement behavior and reversible data migration are verified.
+- Retain dead-code candidates and legacy collections until Phase 9 reference/data audits. In particular, do not delete `deadlines`, `prayerLogs`, or specialist legacy data as part of source movement.
+- Keep `NODE_MODULE_KEYS` as the controlled Node namespace contract. The unused navigation `MODULES` metadata and `isModuleEnabled` helper are not an active navigation system; retire them only after Phase 9 reference checks.
+- Keep Hijri conversion Calendar-owned and expose it to Dashboard through an intentional Calendar interface.
+- Place legacy-to-tool migration orchestration with Tools, not Settings; Settings may provide the user-facing entry point.
+- Preserve compatibility wrappers until Phase 9, including path-based script imports and any dynamic references. Keep per-collection Firestore path helpers local unless a demonstrated cross-feature contract justifies centralization.
+
+### 15.6 Approved Phase 3 scope
+
+Phase 3 may move only these cross-cutting primitives, with behavior unchanged:
+
+1. `src/lib/firebase.js` → `src/infrastructure/firebase/firebase.js`, retaining a compatibility re-export at the old path until every application and emulator-script importer is migrated and module identity is verified.
+2. `src/lib/dates.js` → `src/shared/lib/dates.js`, retaining an old-path re-export while imports are migrated.
+3. `src/components/Logo.jsx` → `src/shared/ui/Logo.jsx`, retaining an old-path re-export until all imports are updated.
+
+Do not move auth, feature data modules, capability catalogs, preference modules, Hijri logic, registry/runtime files, or feature UI in Phase 3. Do not change Firebase configuration, emulator connection behavior, Firestore paths, schemas, security rules, indexes, routes, or user data. Verify Firebase module singleton identity in Vite and emulator scripts before removing or altering the compatibility path.
 ### 15.4 Migration constraints
 
 - Migrate in coherent, reviewable phases; do not rewrite the application to achieve directory symmetry.
