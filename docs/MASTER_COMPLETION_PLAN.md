@@ -121,7 +121,7 @@ After every batch report:
 - Remaining acceptance criteria and blockers.
 - Cumulative progress.
 
-Do not estimate overall completion by intuition. In Wave 0, assign effort points to each accepted package based on implementation, integration and verification effort. Report progress as verified points divided by total in-scope points, with separate counts for planned, specified, integrated, verified and released packages. Rebaseline only when scope changes and explain why. Keep deferred Awwab work outside the denominator. Unreviewed Claude output earns no completion credit.
+Do not estimate overall completion by intuition. The initial relative effort-point baseline and package statuses are in [WORK_PACKAGE_BACKLOG.md](WORK_PACKAGE_BACKLOG.md). Report progress as verified points divided by total in-scope points, with separate counts for planned, specified, integrated, verified and released packages. Rebaseline only when scope changes and explain why. Keep deferred Awwab work outside the denominator. Unreviewed Claude output earns no completion credit.
 
 ## 8. Data, security and migration guardrails
 
