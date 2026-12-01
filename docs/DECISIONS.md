@@ -83,3 +83,12 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Consequences:** Keep Page capability configuration and Node capability bindings. Maintain a stable capability-key contract independently from tool runtime metadata; ensure corresponding registry keys are validated without introducing upward domain dependencies. Do not migrate operational records into Node documents or subcollections as part of source restructuring.
 - **Source:** `rules.md`, `memory.md`, `architecture.md`, current Node and Page data contracts.
 
+
+
+## D-010 — Bounded multi-account implementation workers (2026-12-01)
+
+- **Status:** Accepted
+- **Decision:** FocusOS may use multiple Claude accounts as independent implementation workers. Account rotation continues the same bounded package from an explicit handoff checkpoint. Parallel work is allowed only for independent packages with non-overlapping file ownership and frozen interfaces. Claude returns code in chat only; ChatGPT remains the sole repository integrator and owner of final review, tests, documentation synchronization, commits and pushes.
+- **Rationale:** Additional accounts can increase implementation throughput, but shared context is not automatic and overlapping edits to central files create conflicts, repeated work and integration risk.
+- **Consequences:** Every assignment includes exact base SHA, file allowlist/denylist, contracts, dependencies, non-goals, acceptance criteria, tests and output format. Shared integration surfaces are reserved. Unreviewed worker output is not counted as implemented. Progress is measured from accepted work-package effort points and verified status.
+- **Source:** [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md), [IMPLEMENTATION_WORKFLOW.md](IMPLEMENTATION_WORKFLOW.md), [CLAUDE.md](CLAUDE.md).
