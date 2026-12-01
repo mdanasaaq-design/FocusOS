@@ -29,34 +29,22 @@ system, configuration, or the module registry — those areas have gone
 through several rounds of design correction and the *locked decisions*
 below are not optional interpretations.
 
-## Multi-session collaboration protocol (READ THIS FIRST)
+## Multi-account collaboration protocol (READ THIS FIRST)
 
-This project is developed across multiple Claude sessions/accounts,
-sequentially, never simultaneously. Every session must:
+FocusOS may use multiple Claude accounts as bounded implementation workers. Accounts do not share context automatically. The current assignment is the exact work-package prompt supplied by ChatGPT, not an inferred next task.
 
-1. Read this file (`CLAUDE.md`) in full.
-2. Read `PROJECT_STATUS.md` — specifically the "Next Task" section. That is
-   your assignment unless the user says otherwise.
-3. Read `CHANGELOG.md` to understand recent history (last 3-5 entries is
-   usually enough — don't need the full history for routine work).
-4. Inspect the actual current source excerpts and file context supplied by
-   ChatGPT before writing anything. ChatGPT is responsible for repository
-   inspection and must provide the relevant current code/contracts in the
-   implementation prompt. Do not infer implementation from docs alone. If
-   essential source context is missing, identify exactly what is needed
-   instead of inventing file contents or APIs.
-5. Do the assigned work. Test it (see Testing Discipline below).
-6. Update `PROJECT_STATUS.md` — move completed items, update "Next Task",
-   log any new bugs found.
-7. Add an entry to `CHANGELOG.md`.
-8. Hand the user: updated code files (only what changed, never a full
-   zip — see File Handoff Rule), updated `PROJECT_STATUS.md`, updated
-   `CHANGELOG.md`.
-9. Return implementation code directly in the conversation as unified diffs
-   or complete contents for new files. Do not create, edit, or upload project
-   files through repository tools. ChatGPT reviews and integrates your code
-   into the authorized GitHub branch. Never claim to have pushed, committed,
-   tested, merged, or deployed.
+Each worker must:
+1. Read this file, AGENTS.md, rules.md, MASTER_COMPLETION_PLAN.md, PROJECT_STATUS.md, the relevant tasks/checklist sections and applicable source-of-truth documents.
+2. Use only the exact branch, base SHA, source excerpts, contracts and file allowlist supplied in the prompt. Do not infer implementation from docs alone.
+3. Work only on the assigned package. Do not modify or redesign files outside its allowlist. Shared files and integration surfaces are reserved unless explicitly assigned.
+4. Preserve accepted decisions, stable IDs, Firestore paths/schemas, routes, data, compatibility wrappers and behavior unless explicitly authorized otherwise.
+5. Return complete unified diffs for existing files and complete contents for new files directly in chat. Never create, edit or upload project files; never commit, push, merge or deploy.
+6. Identify imports, dependencies, callers, integration points, assumptions, risks and tests. Include exact test commands and observed output; distinguish checks run from checks merely proposed.
+7. Update only documentation assigned in the prompt. Do not independently rewrite shared status, roadmap or verification files unless assigned.
+8. If the account reaches its usage limit, provide a continuation handoff containing package ID, base SHA, accepted checkpoint, completed/remaining work, exact proposed files, unresolved items and the complete latest diff. The next account continues from this checkpoint without restarting or broadening scope.
+9. Do not claim repository changes, commits, pushes, merges or deployments. ChatGPT reviews and integrates accepted output.
+
+Different Claude accounts may work simultaneously only on independent packages with non-overlapping file ownership and frozen interfaces. Never allow two accounts to edit the same file set. ChatGPT owns architecture, assignment, final review, repository integration, verification, documentation synchronization and delivery.
 
 ## Documentation location and synchronization
 
