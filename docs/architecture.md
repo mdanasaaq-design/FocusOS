@@ -422,3 +422,16 @@ Phase 3 may move only these cross-cutting primitives, with behavior unchanged:
 3. `src/components/Logo.jsx` → `src/shared/ui/Logo.jsx`, retaining an old-path re-export until all imports are updated.
 
 Do not move auth, feature data modules, capability catalogs, preference modules, Hijri logic, registry/runtime files, or feature UI in Phase 3. Do not change Firebase configuration, emulator connection behavior, Firestore paths, schemas, security rules, indexes, routes, or user data. Verify Firebase module singleton identity in Vite and emulator scripts before removing or altering the compatibility path.
+
+
+### 15.7 Work-package boundaries and file ownership
+
+Implementation assignments follow [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md). The source tree is divided by responsibility, but folder names alone do not authorize a move: inspect callers, imports, runtime behavior, tests and persisted contracts first.
+
+- Each package owns a bounded set of files and public interfaces. One worker owns each file set; parallel workers are permitted only when file sets and contracts do not overlap.
+- Reserve app bootstrap/router composition, package manifests/lockfiles, global providers/styles, Vite/Firebase configuration, Firestore rules/indexes, central registries and shared status/verification docs for the integration owner unless explicitly assigned.
+- Feature packages own only the UI, application, domain, data and tests that genuinely belong to that feature. Do not create empty layers or move code for directory symmetry.
+- Freeze cross-feature interfaces before dependent work starts. Contract changes require impact analysis, coordinated prompt revision and regression coverage.
+- Keep Page, Node, capability, Tool, Tool View/Placement and specialist operational-record ownership separate. A Node capability reference does not transfer record ownership.
+- Keep compatibility wrappers until static, dynamic, script, emulator and test consumers are accounted for and behavior/identity equivalence is verified.
+- Shared files are changed once by the integration owner after worker outputs are reviewed, avoiding repeated rewrites across phases.
