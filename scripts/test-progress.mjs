@@ -1,86 +1,43 @@
-// Plain-node verification for domain/progress.js — run with:
-//   node scripts/test-progress.mjs
-// Follows the project's existing testing convention (see CLAUDE.md
-// "Testing discipline" — recurrence/timetable math verified with
-// one-off node scripts, no test framework installed).
-
-import {
-  calculateLeafProgress,
-  aggregateChildrenProgress,
-  computeNodeProgress,
-  TRACKING_TYPES,
-} from "../src/domain/progress.js";
-
+// Plain-Node regression tests for the shared Node progress contract.
+import { calculateLeafProgress, aggregateChildrenProgress, computeNodeProgress, TRACKING_TYPES } from "../src/domain/progress.js";
 let failures = 0;
-function check(label, actual, expected) {
-  const ok = JSON.stringify(actual) === JSON.stringify(expected);
-  if (!ok) {
-    failures++;
-    console.error(`FAIL  ${label}\n      expected: ${JSON.stringify(expected)}\n      actual:   ${JSON.stringify(actual)}`);
-  } else {
-    console.log(`ok    ${label}`);
-  }
-}
-
-// --- checkbox ---
-check("checkbox true -> 100", calculateLeafProgress({ type: "checkbox" }, true), 100);
-check("checkbox false -> 0", calculateLeafProgress({ type: "checkbox" }, false), 0);
-check("checkbox undefined -> 0", calculateLeafProgress({ type: "checkbox" }, undefined), 0);
-
-// --- count/duration/target ratio ---
-check("count 5/10 -> 50", calculateLeafProgress({ type: "count", target: 10 }, 5), 50);
-check("count 10/10 -> 100", calculateLeafProgress({ type: "count", target: 10 }, 10), 100);
-check("count over target clamps to 100", calculateLeafProgress({ type: "count", target: 10 }, 15), 100);
-check("duration 15/60 -> 25", calculateLeafProgress({ type: "duration", target: 60 }, 15), 25);
-check("target with no target set -> 0", calculateLeafProgress({ type: "target", target: null }, 5), 0);
-check("target with target=0 -> 0 (no div by zero)", calculateLeafProgress({ type: "target", target: 0 }, 5), 0);
-check("count with negative actual -> 0", calculateLeafProgress({ type: "count", target: 10 }, -5), 0);
-
-// --- percentage / manual ---
+function check(label, actual, expected) { if (JSON.stringify(actual) !== JSON.stringify(expected)) { failures++; console.error("FAIL " + label + ": expected " + JSON.stringify(expected) + ", got " + JSON.stringify(actual)); } else console.log("ok " + label); }
+function throws(label, fn) { try { fn(); failures++; console.error("FAIL " + label + ": expected an exception"); } catch { console.log("ok " + label); } }
+check("checkbox true", calculateLeafProgress({ type: "checkbox" }, true), 100);
+check("checkbox false", calculateLeafProgress({ type: "checkbox" }, false), 0);
+check("checkbox undefined", calculateLeafProgress({ type: "checkbox" }, undefined), 0);
+check("count ratio", calculateLeafProgress({ type: "count", target: 10 }, 5), 50);
+check("count at target", calculateLeafProgress({ type: "count", target: 10 }, 10), 100);
+check("count clamps above target", calculateLeafProgress({ type: "count", target: 10 }, 15), 100);
+check("duration ratio", calculateLeafProgress({ type: "duration", target: 60 }, 15), 25);
+check("target missing target", calculateLeafProgress({ type: "target", target: null }, 5), 0);
+check("zero target avoids division by zero", calculateLeafProgress({ type: "target", target: 0 }, 5), 0);
+check("negative actual clamps to zero", calculateLeafProgress({ type: "count", target: 10 }, -5), 0);
 check("percentage direct", calculateLeafProgress({ type: "percentage" }, 42), 42);
-check("percentage clamps over 100", calculateLeafProgress({ type: "percentage" }, 150), 100);
-check("percentage clamps under 0", calculateLeafProgress({ type: "percentage" }, -10), 0);
+check("percentage clamps high", calculateLeafProgress({ type: "percentage" }, 150), 100);
+check("percentage clamps low", calculateLeafProgress({ type: "percentage" }, -10), 0);
 check("manual direct", calculateLeafProgress({ type: "manual" }, 77), 77);
-
-// --- derived throws when called via calculateLeafProgress directly ---
-try {
-  calculateLeafProgress({ type: "derived" }, 50);
-  failures++;
-  console.error("FAIL  derived should throw via calculateLeafProgress");
-} catch (e) {
-  console.log("ok    derived throws via calculateLeafProgress:", e.message.slice(0, 40) + "...");
-}
-
-// --- unsupported/missing type throws ---
-try {
-  calculateLeafProgress({ type: "nonsense" }, 1);
-  failures++;
-  console.error("FAIL  unsupported type should throw");
-} catch {
-  console.log("ok    unsupported type throws");
-}
-
-// --- aggregateChildrenProgress ---
-check("average of [100, 0, 50] -> 50", aggregateChildrenProgress([100, 0, 50]), 50);
-check("average of [80, 80, 80, 0, 0] (4/5 done, Namaz-style) -> 32", aggregateChildrenProgress([100, 100, 100, 100, 0]), 80);
-check("empty children -> 0", aggregateChildrenProgress([]), 0);
-check("non-array -> 0", aggregateChildrenProgress(null), 0);
-check("out-of-range child values get clamped before averaging", aggregateChildrenProgress([150, -50]), 50);
-
-// --- computeNodeProgress dispatch ---
-check(
-  "computeNodeProgress derived dispatches to aggregation",
-  computeNodeProgress({ tracking: { type: "derived" } }, null, [100, 50]),
-  75
-);
-check(
-  "computeNodeProgress leaf dispatches to calculateLeafProgress",
-  computeNodeProgress({ tracking: { type: "checkbox" } }, true, []),
-  100
-);
-
-// --- TRACKING_TYPES sanity ---
-check("all 7 tracking types present", TRACKING_TYPES.length, 7);
-
-console.log(`\n${failures === 0 ? "ALL PASS" : `${failures} FAILURE(S)`}`);
-process.exit(failures === 0 ? 0 : 1);
+check("manual clamps high", calculateLeafProgress({ type: "manual" }, 150), 100);
+check("manual clamps low", calculateLeafProgress({ type: "manual" }, -10), 0);
+check("non-numeric count value becomes zero", calculateLeafProgress({ type: "count", target: 10 }, "abc"), 0);
+check("negative target becomes zero progress", calculateLeafProgress({ type: "count", target: -10 }, 5), 0);
+throws("derived is not a leaf tracking type", () => calculateLeafProgress({ type: "derived" }, 50));
+throws("unsupported type throws", () => calculateLeafProgress({ type: "nonsense" }, 1));
+throws("missing type throws", () => calculateLeafProgress({}, 1));
+throws("missing tracking throws", () => calculateLeafProgress(undefined, 1));
+throws("null tracking throws", () => calculateLeafProgress(null, 1));
+throws("node without tracking throws", () => computeNodeProgress({}, 1));
+check("children average", aggregateChildrenProgress([100, 0, 50]), 50);
+check("four of five children average to 80", aggregateChildrenProgress([100, 100, 100, 100, 0]), 80);
+check("empty children aggregate to zero", aggregateChildrenProgress([]), 0);
+check("non-array children aggregate to zero", aggregateChildrenProgress(null), 0);
+check("child values are clamped before averaging", aggregateChildrenProgress([150, -50]), 50);
+check("derived dispatch aggregates children", computeNodeProgress({ tracking: { type: "derived" } }, null, [100, 50]), 75);
+check("leaf dispatch calculates own value", computeNodeProgress({ tracking: { type: "checkbox" } }, true, []), 100);
+check("derived node with no children is zero", computeNodeProgress({ tracking: { type: "derived" } }, null, []), 0);
+check("derived node ignores its own value", computeNodeProgress({ tracking: { type: "derived" } }, 100, [0]), 0);
+check("leaf node ignores children progress", computeNodeProgress({ tracking: { type: "checkbox" } }, true, [0]), 100);
+check("TRACKING_TYPES has seven entries", TRACKING_TYPES.length, 7);
+check("TRACKING_TYPES is the exact supported set", [...TRACKING_TYPES].sort(), ["checkbox", "count", "derived", "duration", "manual", "percentage", "target"]);
+for (const type of TRACKING_TYPES) { const node = { tracking: { type, target: 10 } }; const result = type === "derived" ? computeNodeProgress(node, null, [40]) : computeNodeProgress(node, 5); check("dispatch supports " + type + " with bounded numeric result", typeof result === "number" && result >= 0 && result <= 100, true); }
+console.log("\n" + (failures === 0 ? "ALL PASS" : failures + " FAILURE(S)")); process.exit(failures === 0 ? 0 : 1);
