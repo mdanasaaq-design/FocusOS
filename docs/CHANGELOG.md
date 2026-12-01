@@ -1,6 +1,6 @@
 ## 2026-12-01 — Master completion plan and multi-account delivery model
 
-**Added:** MASTER_COMPLETION_PLAN.md, defining the repository baseline, remaining workstreams, dependency waves, bounded work-package template, file ownership, Claude account rotation, data-safety constraints and effort-point progress reporting.
+**Added:** MASTER_COMPLETION_PLAN.md and WORK_PACKAGE_BACKLOG.md, defining the repository baseline, remaining workstreams, dependency waves, source-backed package IDs, file ownership, acceptance criteria, Claude account rotation, data-safety constraints and effort-point progress reporting.
 
 **Updated:** Claude and repository instructions now permit parallel accounts only for independent packages, while retaining chat-only code handoff and a single ChatGPT integration owner. The task roadmap, status, phase checklist, architecture, decision log and documentation index now point to the same execution model.
 
