@@ -1,7 +1,9 @@
 # FocusOS — Phase Execution Checklist
 
 **Purpose:** Practical phase gates derived from `PROJECT_AUDIT_AND_PHASE_PLAN.md`.  
-**Rule:** Checking a box requires evidence. The planning PR is merged; subsequent phases may change application code on focused branches. Deployment requires a separate risk review and explicit verification.
+**Rule:** Checking a box requires evidence. The dependency graph and worker/file ownership rules are in [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md). This checklist remains the verification gate, not a competing roadmap. Deployment requires separate risk review and explicit verification.
+
+**Current sequencing note (2026-12-01):** Source-architecture Phase 3 is the next bounded implementation package. Product release-baseline Phase 1 remains open independently. Source moves do not close product workflow, deployment provenance or release gates.
 
 ## Phase 0 — Documentation and repository hygiene
 - [x] Merge the comprehensive audit/phase plan as a docs-only change (PR #36, merge commit `a0496ae`).
