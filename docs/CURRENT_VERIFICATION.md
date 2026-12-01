@@ -224,3 +224,15 @@ Nothing was deployed. No application source, workflow, dependency, rule or index
 - **Page lifecycle emulator coverage:** real `reparentPage` and `updatePage` operations preserve Node hierarchy/fields and associated activity; real Firestore `in` and `array-contains-any` queries find legacy `pageId`-only, `pageIds`-only, mixed, duplicate and subtree-child references; a deterministic failure occurs after the Node detach and first 400 activity updates have committed but before the final activity update commits; the Page subtree remains present, persisted partial state is read back, and a retry using the default Firestore batch factory completes detachment and deletes only the trashed Page documents. All 401 activity records, the Node, the Habit record, surviving Page associations and unrelated fields remain intact.
 - **Failure-injection limit:** the emulator injects one real mid-collection batch failure and verifies retry. Contract tests still cover failure/retry orchestration for each of the 11 reference collections; the in-memory data-layer fixture covers three representative failure points. The emulator suite also scans every configured reference collection after deletion to confirm no stale reference remains.
 - **Status:** the F-04 emulator-verification gap is closed on PR #49's verified head. The PR is not yet merged. Phase 2 exit status remains pending that merge. Phase 1 remains open: deployed Hosting SHA and deployed Firestore rules are still not independently verified. No deployment was performed.
+
+
+---
+
+## Planning baseline — 2026-12-01
+
+- Repository: mdanasaaq-design/FocusOS.
+- Working branch inspected: refactor/source-architecture-foundation; baseline commit used for this planning update: 05f6776dc5617bfddace5ab6b4c5fe1ac56fb36f.
+- Latest main commit observed during the audit: 909080056b4290285e3b5fb9293dcea55618f532.
+- Existing evidence retained: source-architecture Phase 1 CI run #527 passed on f62274c; Phase 2 inventory/boundary decisions were accepted; product/data-integrity Phase 2 evidence is recorded against PR #49 / CI run #516.
+- Open distinctions: source-architecture Phase 3 is approved but not integrated; product release-baseline Hosting SHA and deployed Firestore-rules provenance remain unverified; product workflow and UX gaps remain open.
+- This update changes planning/governance documentation only. No application tests, lint, build, emulator, browser E2E, Hosting smoke, Firestore deployment or production deployment was run for this planning batch.
