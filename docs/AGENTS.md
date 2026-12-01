@@ -131,7 +131,10 @@ Follow [IMPLEMENTATION_WORKFLOW.md](IMPLEMENTATION_WORKFLOW.md).
 - Perplexity supplies technical research when external evidence materially affects a decision; it does not own implementation or final architecture decisions.
 - The user remains product owner and final approver for risky data changes, merges and production deployments.
 - Delegation does not transfer ChatGPT's responsibility for the final integrated result.
+- Multiple Claude accounts may work as independent workers only under the file-ownership and dependency rules in MASTER_COMPLETION_PLAN.md. Account rotation continues the same package from a complete handoff; overlapping file ownership is prohibited.
+- Claude returns code in chat only. ChatGPT alone reviews and integrates worker output, changes shared files, commits/pushes, verifies combined behavior and maintains shared status/verification records.
 - Every coding task starts with actual repository inspection and ends with evidence-backed verification and handover.
+- Every delegated package states its exact base SHA, file allowlist/denylist, interfaces, dependencies, acceptance criteria and tests. Unreviewed Claude output is not implemented work.
 - ChatGPT is expected to perform authorized GitHub file operations itself: create/update files, review the resulting diff, commit, and push to the designated branch. Do not default to asking the user to copy files, create commits, open PRs, or run CI as a substitute for direct integration. Ask the user to run local commands only when local execution or device access is genuinely required.
 - A PR is optional, not mandatory. Direct branch commits/pushes are the normal workflow for routine, authorized changes; do not introduce PR/CI waiting as an unnecessary bottleneck.
 
