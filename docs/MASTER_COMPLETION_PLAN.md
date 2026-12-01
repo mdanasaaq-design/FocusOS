@@ -1,6 +1,6 @@
 # FocusOS — Master Completion and Parallel Delivery Plan
 
-**Status:** Planning baseline 2026-12-01. This document owns portfolio sequencing, dependency waves, work-package boundaries, worker allocation and progress measurement. Product requirements remain in PRD; architecture and data contracts remain in architecture.md; tasks.md remains the ordered backlog; CURRENT_VERIFICATION.md remains the evidence record.
+**Status:** Planning baseline 2026-12-01. This document owns portfolio sequencing, dependency waves, worker allocation and progress measurement. Detailed source-backed package IDs, file ownership and acceptance criteria are maintained in [WORK_PACKAGE_BACKLOG.md](WORK_PACKAGE_BACKLOG.md). Product requirements remain in PRD; architecture and data contracts remain in architecture.md; tasks.md remains the ordered backlog; CURRENT_VERIFICATION.md remains the evidence record.
 
 ## 1. Mission and completion standard
 
