@@ -189,7 +189,7 @@ contracts must not be conflated.
 `users/{uid}/config/main` is implemented (see `src/lib/data.js` and
 `src/lib/preferences.js`) and holds the user's FocusOS preferences;
 `users/{uid}/config/tools` holds global tool defaults
-(`src/data/toolSettings.js`). `The legacy `isModuleEnabled` helper can read an optional `enabledModules`
+(`src/data/toolSettings.js`). The legacy `isModuleEnabled` helper can read an optional `enabledModules`
 array, but the current Sidebar builds its fixed navigation links directly;
 there is no active user-configurable module-visibility flow. Do not build
 one as part of source restructuring. Any future navigation configuration
@@ -225,7 +225,7 @@ src/
 domain/ — pure logic, zero Firebase/React, node-testable (see scripts/)
 nodeTree.js, progress.js — generic node hierarchy + progress contracts
 modules/
-registry.js — closed, FocusOS-controlled list of toggleable capabilities
+registry.js — Node namespace contract plus unused legacy navigation metadata
 tools/
 registry.js — versioned Tool Registry: stable tool keys, views, config
 schemas, Page tool-view placements (8 tools, all stored in `activity`)
@@ -262,7 +262,7 @@ Academics.jsx — legacy Subjects -> Units -> Notes; no current route/importer;
 retain until Phase 9 reference and data-compatibility review
 Study.jsx — CURRENTLY uses the generic nodes hierarchy for Study/Work. Legacy study collections remain only for compatibility/data preservation.
 Pomodoro.jsx, Exercise.jsx — feature-specific, own collections
-Tasks.jsx — legacy specialist runtime/data remains available; do not re-add it as a fixed primary navigation item.
+Tasks.jsx — legacy page component with no current route/importer. The active Tasks experience is the registered standalone/Page tool at `/tools/tasks`.
 Pages.jsx — Page Builder; UserPage.jsx — Page runtime; NodeDetail.jsx
 ToolLauncher.jsx, StandaloneTool.jsx — Tools launcher and standalone tools
 SettingsHub.jsx — Settings landing, Trash, backup export, legacy imports
