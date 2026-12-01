@@ -27,7 +27,7 @@ These paths are confirmed in source. Exact fields evolve; inspect the relevant d
 | `users/{uid}/meta/habitList` | Legacy habit definitions |
 | `users/{uid}/habitLogs/{YYYY-MM-DD}` | Dated habit completion values |
 
-Additional specialist/compatibility collections referenced by current data or lifecycle code include `reminders`, `timetables`, `timetableCompletions`, `deadlines`, `habits`, `pomodoroSessions`, `exerciseLogs`, `subjects`, `studyPrograms`, `studySubjects` and `studyContents`. Their active/legacy status varies; do not migrate or delete them based on this list alone.
+Additional specialist/compatibility collections and paths referenced by current data, migration, export, or lifecycle code include `reminders`, `timetables`, `timetableCompletions`, `deadlines`, `habits`, `pomodoroSessions`, `exerciseLogs`, `weightLogs`, `prayerLogs`, `subjects`, `studyPrograms`, `studySubjects`, `studyContents`, and `migrations/{migrationKey}`. Their active/legacy status varies; `prayerLogs` and some specialist paths have no active UI consumer. Do not migrate or delete them based on this list alone.
 
 ## Ownership and relationships
 
