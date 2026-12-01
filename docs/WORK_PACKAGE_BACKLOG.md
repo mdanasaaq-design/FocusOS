@@ -225,3 +225,37 @@ The Tool Registry currently declares eight keys: tasks, focus, timeTracking, hab
 ## 5. Completion tracking
 
 Assign effort points only after each package has a final acceptance checklist and a known file scope. Points include implementation, integration and verification. Report package states and verified points after each integrated batch. Do not mark a package complete because Claude returned code or because a commit exists.
+
+
+## 6. Initial remaining-work effort baseline
+
+Effort points are relative estimates for the remaining implementation, integration and verification—not hours. The denominator excludes already accepted/completed foundations (product/data-integrity Phase 2 and source-architecture Phases 1–2) and deferred Awwab work. Re-estimate only when source inspection changes the package scope.
+
+| Package | Points | Initial status |
+|---|---:|---|
+| GOV-01 | 5 | Planned — historical disposition work remains |
+| ARC-01 | 5 | In implementation — Claude output exists in summary, complete files still required |
+| TEST-01 | 2 | Planned |
+| DATA-01 | 8 | Planned — export/caller matrix required |
+| AUTH-01 | 5 | Planned |
+| PAGE-01 | 8 | Planned |
+| NODE-01 | 8 | Planned |
+| CAP-01 | 3 | Planned |
+| TOOL-01 | 8 | Planned |
+| TOOL-02 | 5 | Planned |
+| TOOL-03 | 4 | Planned |
+| TOOL-04 | 4 | Planned |
+| TOOL-05 | 4 | Planned |
+| TOOL-06 | 6 | Planned |
+| TOOL-07 | 7 | Planned |
+| CAL-01 | 6 | Planned |
+| CAL-02 | 4 | Planned |
+| DASH-01 | 6 | Planned |
+| SET-01 | 6 | Planned |
+| QUA-01 | 8 | Planned |
+| PERF-01 | 3 | Planned |
+| MIG-01 | 7 | Planned |
+| REL-01 | 6 | Planned |
+| **Total remaining scope** | **128** | **0 verified points at baseline** |
+
+This is a baseline for the *remaining work-package portfolio*, not a claim that FocusOS has 0% product functionality. Existing completed foundations are explicitly excluded. A package earns points only when integrated and its acceptance criteria are verified. Report both verified points and package counts after each batch.
