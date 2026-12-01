@@ -120,7 +120,7 @@ The Tool Registry currently declares eight keys: tasks, focus, timeTracking, hab
 
 ### TOOL-02 — Tasks
 
-**Current sources:** Tasks UI in PageCapabilityRuntime, src/pages/Tasks.jsx, src/data/capabilityActivity.js, Task-related exports in src/lib/data.js, registry entry tasks.
+**Current sources:** active Tasks UI in PageCapabilityRuntime and StandaloneTool, src/data/capabilityActivity.js, Task-related exports in src/lib/data.js, registry entry tasks. src/pages/Tasks.jsx was identified in the Phase 2 inventory as having no active route/importer; retain it as a legacy/dead-code audit candidate, not as the assumed active implementation.
 
 **Acceptance:** establish actual primary/legacy record store; create/edit/complete/reopen, status/priority/due-date/reminder/estimate, multi-Page associations, standalone/embedded parity, refresh/re-login, stable identity and migration dry-run/idempotency/deduplication/rollback. Do not assume the tasks collection is authoritative; verify current registry and callers first.
 
