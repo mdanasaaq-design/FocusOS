@@ -9,7 +9,7 @@ All maintained project documentation is centralized in this directory. The three
 3. [Architecture](architecture.md), [database](database.md), [internal API](api.md), [security](security.md) and [integrations](integrations.md).
 4. [Features](features.md), [MVP and integration contract](MVP_AND_INTEGRATION.md), and [implementation tasks](tasks.md).
 5. [Implementation workflow](IMPLEMENTATION_WORKFLOW.md), [Claude instructions](CLAUDE.md), [local setup](SETUP.md), [testing](testing.md) and [debugging](debugging.md).
-6. [Current status](PROJECT_STATUS.md), [verification evidence](CURRENT_VERIFICATION.md), [phase checklist](PHASE_EXECUTION_CHECKLIST.md), [audit plan](PROJECT_AUDIT_AND_PHASE_PLAN.md) and [changelog](CHANGELOG.md).
+6. [Master completion and parallel delivery plan](MASTER_COMPLETION_PLAN.md), [current status](PROJECT_STATUS.md), [verification evidence](CURRENT_VERIFICATION.md), [phase checklist](PHASE_EXECUTION_CHECKLIST.md), [audit plan](PROJECT_AUDIT_AND_PHASE_PLAN.md) and [changelog](CHANGELOG.md).
 
 ## Product
 
@@ -41,6 +41,7 @@ All maintained project documentation is centralized in this directory. The three
 
 ## Planning and quality
 
+- [Master completion and parallel delivery plan](MASTER_COMPLETION_PLAN.md)
 - [Tasks and roadmap](tasks.md)
 - [MVP and integration](MVP_AND_INTEGRATION.md)
 - [Comprehensive audit and phase plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)
