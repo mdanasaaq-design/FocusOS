@@ -17,7 +17,7 @@
 4. The fixed system areas are Dashboard, Pages, Calendar, and Settings in the current product UI.
 5. Examples are not requirements and must not become hidden defaults.
 6. The user defines hierarchy, naming, grouping, visibility, and workflow.
-7. Capabilities must remain separate from Nodes. *(Owner clarification pending: this conflicts with `memory.md` locked decision 5, "Capabilities attach to Nodes". See `PROJECT_STATUS.md`. Neither text has been changed.)*
+7. Capability definitions and operational records remain separate from Node identity and hierarchy. Pages and Nodes may reference supported capability keys and configuration; a Node reference does not make the Node the owner of the capability definition or its tool records. See `DECISIONS.md` D-009.
 8. Views must remain separate from data and behavior.
 
 ## 2. Data Rules
@@ -62,6 +62,7 @@
 4. Built-in capabilities must be registered through a controlled registry.
 5. Capability keys should remain stable after release.
 6. Capability data must have clear ownership and lifecycle rules.
+7. Keep capability definitions, tool implementations, record storage, Page placements and Node references as distinct contracts.
 
 ## 6. Page Rules
 
