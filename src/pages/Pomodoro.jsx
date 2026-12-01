@@ -3,7 +3,7 @@ import { Play, Pause, RotateCcw } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { addPomodoroSession, subscribePomodoroSessions } from "../lib/data";
 import { subscribeNodes } from "../data/nodes";
-import { todayKey } from "../lib/dates";
+import { todayKey } from "../shared/lib/dates";
 
 const PRESETS = [
   { id: "25-5", label: "25 / 5", focus: 25, break: 5 },

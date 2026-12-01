@@ -20,7 +20,7 @@ A checked task means the scoped work described by that task was completed; it do
 The portfolio dependency graph, work-package ownership, account rotation and progress calculation are defined in [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md). The detailed source-backed package register is [WORK_PACKAGE_BACKLOG.md](WORK_PACKAGE_BACKLOG.md). This file remains the ordered backlog; the phase checklist contains evidence gates.
 
 1. **Planning and baseline:** reconcile the backlog against current source, CI evidence and open work. Assign effort points only after packages have measurable acceptance criteria.
-2. **Source architecture Phase 3:** integrate only the approved Firebase initialization, shared date helpers and Logo moves, with compatibility wrappers and Firebase singleton identity coverage.
+2. **Source architecture Phase 3 (ARC-01):** implementation is integrated on the source-architecture branch. Verify the integrated commit through CI; retain compatibility wrappers, especially Firebase while emulator scripts still import the old path.
 3. **Test foundation:** fix the stale Node validation assertion and include both Node validation and progress tests in npm test before the Node migration package.
 4. **Core architecture:** migrate auth/profile, Pages and Nodes into feature ownership with frozen interfaces and separate file ownership. Pages and Nodes may proceed independently after shared contracts are agreed.
 5. **Tool platform:** complete registry/catalog, runtime, launcher, placements, configuration and record/view contracts before assigning individual tools.

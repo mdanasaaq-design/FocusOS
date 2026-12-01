@@ -25,7 +25,7 @@ A package is complete only when its scoped implementation is integrated, applica
 
 ### Open work and verification gaps
 
-1. Source-architecture Phase 3 is approved but not integrated. Its scope is deliberately limited to Firebase initialization, shared date helpers and Logo with logic-free compatibility wrappers and Firebase singleton identity tests.
+1. ARC-01 (source-architecture Phase 3) is integrated on the working branch: canonical Firebase initialization, shared date helpers and Logo; updated application imports; logic-free compatibility wrappers; and a Vite module-identity test in `npm test`. Independent CI verification is pending. Keep the Firebase wrapper because two emulator scripts still import its old path. TEST-01 is next after ARC-01 verification.
 2. Source phases 4–10 remain: router/auth/profile, Pages, Nodes, Tool system, individual tools, Dashboard/Calendar/Timetables/Settings, compatibility retirement/decomposition and final regression.
 3. Product release-baseline Phase 1 remains open: deployed Hosting source SHA and deployed Firestore-rules provenance are not verified. Cloud Smoke against the existing URL is not deployment evidence.
 4. Product workflow verification remains incomplete across Pages, Nodes, standalone/embedded tool parity, Calendar/Timetables, Habits, Focus/Pomodoro, Exercise/Measurements, Goals/History, onboarding and Settings.

@@ -4,7 +4,7 @@
 // schemas can evolve without rewriting historical records.
 
 import { collection, doc, getDoc, getDocs, onSnapshot, setDoc, serverTimestamp, query, orderBy, where, documentId } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { db } from "../infrastructure/firebase/firebase";
 
 const nodeValuesPath = (uid, nodeId, ...segments) => ["users", uid, "nodes", nodeId, "values", ...segments];
 

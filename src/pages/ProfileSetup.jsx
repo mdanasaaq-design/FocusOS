@@ -3,7 +3,7 @@ import { useAuth } from "../lib/auth";
 import { setConfig, setProfile } from "../lib/data";
 import { addPage } from "../data/pages";
 import { DEFAULT_PREFERENCES, normalizePreferences } from "../lib/preferences";
-import Logo from "../components/Logo";
+import Logo from "../shared/ui/Logo";
 
 const GREETING_PRESETS = [
   "Assalamualaikum",

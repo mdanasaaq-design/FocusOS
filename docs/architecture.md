@@ -386,9 +386,11 @@ The target feature boundaries include authentication/profile, Pages, Nodes, Dash
 
 ### 15.3 Migration status
 
-The first migration step moves application composition and bootstrap into `src/app/` while preserving the Vite entrypoint at `src/main.jsx`. Compatibility re-exports at the previous App/Layout/PreferenceRuntime paths are temporary and must contain no duplicate implementation. Feature pages, domain modules, data access, Firebase initialization, registry/runtime code, and tool surfaces remain in their existing locations until their dedicated migration phases are inspected and verified.
+The first migration step moved application composition and bootstrap into `src/app/` while preserving the Vite entrypoint at `src/main.jsx`. Compatibility re-exports at the previous App/Layout/PreferenceRuntime paths are temporary and must contain no duplicate implementation.
 
+ARC-01 (Phase 3) has now moved Firebase initialization, shared date helpers and the Logo primitive to their canonical infrastructure/shared paths. Application consumers import the canonical modules directly. The old Firebase, dates and Logo paths remain logic-free compatibility re-exports. Two emulator scripts still load the old Firebase path, so the Firebase wrapper must remain until those script consumers are migrated and verified.
 
+Feature pages, domain modules, data access, registry/runtime code and tool surfaces remain in their existing locations until their dedicated migration phases are inspected and verified.
 
 ### 15.4 Migration constraints
 
@@ -413,16 +415,17 @@ The Phase 2 source inventory has been reviewed and accepted. Apply these ownersh
 - Place legacy-to-tool migration orchestration with Tools, not Settings; Settings may provide the user-facing entry point.
 - Preserve compatibility wrappers until Phase 9, including path-based script imports and any dynamic references. Keep per-collection Firestore path helpers local unless a demonstrated cross-feature contract justifies centralization.
 
-### 15.6 Approved Phase 3 scope
+### 15.6 Phase 3 implementation — ARC-01
 
-Phase 3 may move only these cross-cutting primitives, with behavior unchanged:
+Phase 3 (ARC-01) is integrated with behavior and configuration unchanged:
 
-1. `src/lib/firebase.js` → `src/infrastructure/firebase/firebase.js`, retaining a compatibility re-export at the old path until every application and emulator-script importer is migrated and module identity is verified.
-2. `src/lib/dates.js` → `src/shared/lib/dates.js`, retaining an old-path re-export while imports are migrated.
-3. `src/components/Logo.jsx` → `src/shared/ui/Logo.jsx`, retaining an old-path re-export until all imports are updated.
+1. Firebase initialization now lives at `src/infrastructure/firebase/firebase.js`; `src/lib/firebase.js` is a logic-free re-export. All application consumers use the canonical path. The two emulator scripts still use the old path through the wrapper; retain the wrapper until those script consumers are migrated and verified.
+2. Date helpers now live at `src/shared/lib/dates.js`; `src/lib/dates.js` is a logic-free re-export. Application and test consumers use the canonical path.
+3. Logo now lives at `src/shared/ui/Logo.jsx`; `src/components/Logo.jsx` is a logic-free re-export. UI consumers use the canonical path.
 
-Do not move auth, feature data modules, capability catalogs, preference modules, Hijri logic, registry/runtime files, or feature UI in Phase 3. Do not change Firebase configuration, emulator connection behavior, Firestore paths, schemas, security rules, indexes, routes, or user data. Verify Firebase module singleton identity in Vite and emulator scripts before removing or altering the compatibility path.
+The Vite module-identity regression test is included in `npm test`. The integration review ensures the test loads `src/lib/auth.jsx` as the eleventh direct Firebase consumer. Independent CI verification on the integrated branch remains pending.
 
+Do not move auth ownership, feature data modules, capability catalogs, preference modules, Hijri logic, registry/runtime files or feature UI in Phase 3. Firebase configuration, emulator connection behavior, Firestore paths, schemas, security rules, indexes, routes and user data remain unchanged.
 
 ### 15.7 Work-package boundaries and file ownership
 

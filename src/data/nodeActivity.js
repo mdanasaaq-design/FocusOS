@@ -1,5 +1,5 @@
 import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { db } from "../infrastructure/firebase/firebase";
 
 const activityPath = (uid, nodeId, ...segments) => ["users", uid, "nodes", nodeId, "activity", ...segments];
 

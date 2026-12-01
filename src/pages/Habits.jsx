@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
 import { subscribeHabitList, subscribeHabitLogs, setHabitLog, setHabitList } from "../lib/data";
-import { last30Days, todayKey, currentStreak } from "../lib/dates";
+import { last30Days, todayKey, currentStreak } from "../shared/lib/dates";
 
 export default function Habits() {
   const { user } = useAuth();

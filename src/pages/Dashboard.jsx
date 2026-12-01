@@ -12,7 +12,7 @@ import {
   getConfig,
 } from "../lib/data";
 import { subscribeNodes } from "../data/nodes";
-import { daysUntil, formatDate, todayKey, currentStreak } from "../lib/dates";
+import { daysUntil, formatDate, todayKey, currentStreak } from "../shared/lib/dates";
 import { formatHijri } from "../lib/hijri";
 import { nextOccurrence } from "../lib/reminders";
 import LiveClock from "../components/LiveClock";

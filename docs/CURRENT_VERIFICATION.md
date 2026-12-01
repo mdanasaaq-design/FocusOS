@@ -236,3 +236,28 @@ Nothing was deployed. No application source, workflow, dependency, rule or index
 - Existing evidence retained: source-architecture Phase 1 CI run #527 passed on f62274c; Phase 2 inventory/boundary decisions were accepted; product/data-integrity Phase 2 evidence is recorded against PR #49 / CI run #516.
 - Open distinctions: source-architecture Phase 3 is approved but not integrated; product release-baseline Hosting SHA and deployed Firestore-rules provenance remain unverified; product workflow and UX gaps remain open.
 - This update changes planning/governance documentation only. No application tests, lint, build, emulator, browser E2E, Hosting smoke, Firestore deployment or production deployment was run for this planning batch.
+
+
+## 2026-12-01 — ARC-01 implementation handoff (isolated-clone results; integration CI pending)
+
+**Repository/branch/base:** `mdanasaaq-design/FocusOS`, `refactor/source-architecture-foundation`, starting commit `db9e9eb19a2be5049fb8ec224078d85a62a6776b`. The branch was confirmed at that starting SHA before integration. Claude performed implementation and local checks in a throwaway clone; it did not commit, push or deploy.
+
+**Integrated scope:** canonical Firebase initialization, date helpers and Logo modules; logic-free compatibility wrappers at the previous paths; application import updates; Page-lifecycle Vite stub alias update; module-identity regression test added to `npm test`. The integration review added `src/lib/auth.jsx` to the identity test's Firebase consumer list, which was omitted from Claude's original list of ten. This final test adjustment has not yet been independently executed.
+
+**Author-reported checks in Claude's isolated clone (Node 24.23.0 / npm 10.9.9):**
+
+| Command | Reported result |
+|---|---|
+| `node scripts/test-module-identity.mjs` | Exit 0; 23 checks passed before the integration review added the Auth consumer |
+| `npm test` | Exit 0; 211 successful check lines |
+| `npm run lint` | Exit 0; 0 errors, 25 warnings, reported identical to pre-change baseline |
+| `npm run build` | Exit 0; built in 2.42s |
+| `npm test` on Node 22.23.5 | Exit 0; 211 successful check lines |
+
+The reported build retained the existing auth chunk-size warning (547.59 kB). The reported lint warnings matched the baseline rule/file set. These are implementation-author results, not an independent run by the integration owner and not yet CI evidence for the integrated commit.
+
+**Not run in the implementation environment:** Firebase emulator suites (Firestore rules, Node path repair, Page lifecycle) and Playwright E2E. They require Firebase emulators/Java. The branch CI result must be checked separately after integration. No Hosting smoke, Firestore deployment, or production deployment was performed.
+
+**Compatibility:** `scripts/test-nodePathRepair-emulator.mjs` and `scripts/test-pageLifecycle-emulator.mjs` still load `/src/lib/firebase.js` through the wrapper. They must be migrated and verified before the old Firebase wrapper can be removed. Two comment-only old-path references remain in `scripts/support/firebaseAppStub.mjs` and `scripts/test-nodeValidation.mjs`.
+
+**Release boundary:** ARC-01 is a source-architecture package only. It does not close product workflow gaps or production release-baseline gates; deployed Hosting SHA and deployed Firestore-rules provenance remain unverified.

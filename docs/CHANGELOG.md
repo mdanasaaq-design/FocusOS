@@ -1,3 +1,12 @@
+## 2026-12-01 — ARC-01 shared and infrastructure primitives integrated
+
+**Moved:** Firebase initialization to `src/infrastructure/firebase/firebase.js`, shared date helpers to `src/shared/lib/dates.js`, and Logo to `src/shared/ui/Logo.jsx`. The previous paths remain logic-free compatibility re-exports.
+
+**Updated:** Application imports now use canonical paths; the Page-lifecycle data test alias resolves both old and canonical Firebase specifiers to the existing stub. Added `scripts/test-module-identity.mjs` and registered it at the end of `npm test`. Integration review expanded its Firebase consumer list to include `src/lib/auth.jsx`.
+
+**Verification status:** Claude reported the package tests, lint and production build passing in an isolated clone. Integrated-branch CI verification is pending. Emulator scripts still use the legacy Firebase path; the wrapper is intentionally retained. No dependency, Firestore schema/rules/index, or production deployment change.
+
+
 ## 2026-12-01 — Master completion plan and multi-account delivery model
 
 **Added:** MASTER_COMPLETION_PLAN.md and WORK_PACKAGE_BACKLOG.md, defining the repository baseline, remaining workstreams, dependency waves, source-backed package IDs, file ownership, acceptance criteria, Claude account rotation, data-safety constraints and an initial 128-point remaining-work baseline.

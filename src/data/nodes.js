@@ -20,8 +20,8 @@ import {
   serverTimestamp,
   writeBatch,
 } from "firebase/firestore";
-import { db } from "../lib/firebase";
-import { todayKey } from "../lib/dates";
+import { db } from "../infrastructure/firebase/firebase";
+import { todayKey } from "../shared/lib/dates";
 import {
   computeNodePathFromParentIds,
   validateNodeReparent,

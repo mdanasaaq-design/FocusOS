@@ -5,7 +5,7 @@
 // capability concept without becoming hard-coded product features.
 
 import { collection, addDoc, doc, getDoc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { db } from "../infrastructure/firebase/firebase";
 
 export const USER_CAPABILITY_PREFIX = "custom:";
 

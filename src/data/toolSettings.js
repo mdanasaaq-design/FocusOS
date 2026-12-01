@@ -1,5 +1,5 @@
 import { doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { db } from "../infrastructure/firebase/firebase";
 import { TOOL_DEFINITIONS, normalizeToolGlobalConfig } from "../tools/registry.js";
 
 const settingsPath = (uid) => ["users", uid, "config", "tools"];

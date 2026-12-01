@@ -8,29 +8,29 @@
 
 - Product/data-integrity Phase 2 is recorded complete on main per PR #49 / CI run #516.
 - Source-architecture Phase 1 passed CI run #527 on f62274c22ad23b17a603fedbbcc0a5b274c4fcb0.
-- Source-architecture Phase 2 inventory and boundary decisions are accepted. Source Phase 3 is approved but not integrated at this baseline.
+- Source-architecture Phase 2 inventory and boundary decisions are accepted. ARC-01 (source-architecture Phase 3) is integrated on this branch; independent CI verification of the integrated branch is pending. The three compatibility wrappers remain, including Firebase because two emulator scripts still use the old path.
 - Product release-baseline Phase 1 remains open: deployed Hosting source SHA and deployed Firestore-rules provenance are unverified. No deployment is authorized by this planning update.
 - Functional, tool/record, date/timezone, mobile/accessibility and specialist-tool parity work remains to be scoped and verified.
 - Historical PR #21 triage and FOS-001–FOS-038 disposition mapping remain governance work.
 - Node validation/progress test registration is a prerequisite before the Node migration package.
 - Multi-account collaboration, file ownership and progress measurement are defined in [MASTER_COMPLETION_PLAN.md](MASTER_COMPLETION_PLAN.md), with source-backed assignments in [WORK_PACKAGE_BACKLOG.md](WORK_PACKAGE_BACKLOG.md).
-- Initial remaining-work portfolio: 23 packages / 128 relative effort points; 0 points verified at this new baseline. Completed foundations are excluded; this is not an overall product-completion percentage.
+- Initial remaining-work portfolio: 23 packages / 128 relative effort points. ARC-01 is integrated but receives no points until integrated-branch verification passes; current verified progress remains 0/128. Completed foundations are excluded; this is not an overall product-completion percentage.
 
-**Next task:** integrate the approved Phase 3 implementation, then freeze AUTH/PAGE/NODE contracts and file ownership before delegating those packages.
+**Next task:** complete integrated-branch verification for ARC-01. Then execute TEST-01 (repair and register Node validation/progress tests) before starting NODE-01; freeze AUTH/PAGE/NODE contracts and file ownership before feature delegation.
 
 **Progress reporting:** the previous informal 35–40% estimate is not a measured baseline. Establish the denominator after work-package acceptance criteria and effort points are approved.
 
 ---
 
 
-**Source architecture restructuring — 2026-12-01: Phase 1 and Phase 2 COMPLETE.** Phase 1 application shell/bootstrap passed CI run [#527](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46428398628) on exact commit `f62274c`; both `verify` and `e2e` succeeded, including Firebase emulator and Playwright suites. Phase 2 source inventory at `40645d86` was reviewed and accepted. Capability/Node ownership and the Phase 3 source boundaries are recorded in `DECISIONS.md` D-009 and `architecture.md` §§15.5–15.6. **Phase 3 is approved for implementation, limited to Firebase initialization, shared date helpers, and the Logo primitive with compatibility wrappers.** No source moves have yet been made in Phase 3. This source-restructuring work is separate from the product release-baseline Phase 1 in `PHASE_EXECUTION_CHECKLIST.md`, whose Hosting SHA and deployed Firestore-rules provenance gates remain open.
+**Source architecture restructuring — 2026-12-01: Phase 1 and Phase 2 COMPLETE; Phase 3 (ARC-01) INTEGRATED, verification pending.** Phase 1 application shell/bootstrap passed CI run [#527](https://github.com/mdanasaaq-design/FocusOS/actions/runs/46428398628) on exact commit `f62274c`; both `verify` and `e2e` succeeded, including Firebase emulator and Playwright suites. Phase 2 source inventory at `40645d86` was reviewed and accepted. Capability/Node ownership and the Phase 3 source boundaries are recorded in `DECISIONS.md` D-009 and `architecture.md` §§15.5–15.6. ARC-01 moved Firebase initialization, date helpers and Logo to their canonical locations, updated application imports, retained logic-free compatibility wrappers, and added a Vite module-identity regression test to `npm test`. Claude reported local tests/lint/build passing in an isolated clone; the integrated branch still requires independent CI verification. Two emulator scripts still use the old Firebase path, so the Firebase wrapper remains. This source-restructuring work is separate from the product release-baseline Phase 1 in `PHASE_EXECUTION_CHECKLIST.md`, whose Hosting SHA and deployed Firestore-rules provenance gates remain open.
 
 
 
 **Documentation audit update — 2026-11-30:** Repository baseline inspected on `main` at `909080056b4290285e3b5fb9293dcea55618f532` (PR #49 / F-04 Firestore lifecycle verification is merged). PR #51 (`docs/documentation-foundation`) centralizes all maintained Markdown documentation under `docs/`. The root `README.md`, `AGENTS.md` and `CLAUDE.md` remain short GitHub/agent discovery entry points; their detailed content is maintained in `docs/`. The inventory now includes product, design, architecture, database, internal API, security, feature, integration, setup, testing, debugging, planning, workflow, status, verification and historical audit references. This documentation work does not claim new application functionality, local test execution or production deployment. Open PR #21 remains separate and must not be merged wholesale. The capability/Node ownership wording conflict was resolved by owner decision D-009 on 2026-12-01; capability references do not transfer ownership of Node identity or tool records.
 
 **Last updated:** 2026-12-01  
-**Last updated by:** Source architecture Phase 2 review and Phase 3 scope approval. Earlier dated sections below are historical unless explicitly updated.
+**Last updated by:** ARC-01 integration review; integrated-branch verification pending. Earlier dated sections below are historical unless explicitly updated.
 
 This file is the single source of truth for current project state. Detailed findings and the phase sequence live in [the comprehensive audit and phase plan](PROJECT_AUDIT_AND_PHASE_PLAN.md); actionable gates live in [the phase execution checklist](PHASE_EXECUTION_CHECKLIST.md).
 

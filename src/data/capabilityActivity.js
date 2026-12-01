@@ -1,5 +1,5 @@
 import { addDoc, collection, deleteDoc, doc, limit as firestoreLimit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { db } from "../infrastructure/firebase/firebase";
 
 const path = (uid) => ["users", uid, "activity"];
 

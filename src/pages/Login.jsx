@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../lib/auth";
-import Logo from "../components/Logo";
+import Logo from "../shared/ui/Logo";
 
 const AUTH_ERRORS = {
   "auth/email-already-in-use": "An account already exists with this email. Sign in instead.",

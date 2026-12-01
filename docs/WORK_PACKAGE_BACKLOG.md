@@ -259,3 +259,10 @@ Effort points are relative estimates for the remaining implementation, integrati
 | **Total remaining scope** | **128** | **0 verified points at baseline** |
 
 This is a baseline for the *remaining work-package portfolio*, not a claim that FocusOS has 0% product functionality. Existing completed foundations are explicitly excluded. A package earns points only when integrated and its acceptance criteria are verified. Report both verified points and package counts after each batch.
+
+
+## 7. Current progress — 2026-12-01
+
+- **ARC-01:** implementation integrated on `refactor/source-architecture-foundation`; independent CI verification is pending. The package earns no effort points until the integrated branch passes its verification gate.
+- **Verified remaining-work progress:** 0 / 128 points at this checkpoint. The initial denominator and exclusions in §6 remain unchanged. Recalculate after ARC-01 CI evidence is confirmed.
+- **Next package:** TEST-01, after ARC-01 verification. It repairs the stale Node validation assertion and registers Node validation/progress tests before NODE-01.

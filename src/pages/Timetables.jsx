@@ -11,7 +11,7 @@ import {
   subscribeTimetableCompletions,
   setTimetableCompletion,
 } from "../lib/data";
-import { todayKey } from "../lib/dates";
+import { todayKey } from "../shared/lib/dates";
 import {
   formatTime12,
   formatDuration,

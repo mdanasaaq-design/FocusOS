@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
 import { subscribeCollection, addTask, toggleTask, deleteTask } from "../lib/data";
-import { todayKey, formatDate } from "../lib/dates";
+import { todayKey, formatDate } from "../shared/lib/dates";
 
 const CATEGORIES = [
   { id: "academics", label: "Academics", color: "brass" },

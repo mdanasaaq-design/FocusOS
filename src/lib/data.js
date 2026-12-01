@@ -13,7 +13,7 @@ import {
   serverTimestamp,
   writeBatch,
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { db } from "../infrastructure/firebase/firebase";
 
 // Every piece of data lives under users/{uid}/... so the Firestore
 // security rules (see firestore.rules) can lock each user to their own tree.

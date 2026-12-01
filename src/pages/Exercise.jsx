@@ -11,7 +11,7 @@ import {
   subscribeWeightLogs,
   setWeightLog,
 } from "../lib/data";
-import { todayKey, formatDate } from "../lib/dates";
+import { todayKey, formatDate } from "../shared/lib/dates";
 
 export default function Exercise() {
   const { user } = useAuth();

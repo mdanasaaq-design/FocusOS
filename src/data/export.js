@@ -1,5 +1,5 @@
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { db } from "../infrastructure/firebase/firebase";
 
 async function getUserCollection(uid, name) {
   const snapshot = await getDocs(collection(db, "users", uid, name));

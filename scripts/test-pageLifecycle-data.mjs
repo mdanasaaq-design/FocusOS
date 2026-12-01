@@ -32,7 +32,7 @@ const vite = await createServer({
   resolve: {
     alias: [
       { find: "firebase/firestore", replacement: path.join(root, "scripts/support/fakeFirestore.mjs") },
-      { find: /^(\.\.\/)+lib\/firebase(\.js)?$/, replacement: path.join(root, "scripts/support/firebaseAppStub.mjs") },
+      { find: /^(\.\.\/)+(lib|infrastructure\/firebase)\/firebase(\.js)?$/, replacement: path.join(root, "scripts/support/firebaseAppStub.mjs") },
     ],
   },
   server: { middlewareMode: true },

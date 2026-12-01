@@ -1,5 +1,5 @@
 import { collection, doc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { db } from "../infrastructure/firebase/firebase";
 import { addCapabilityActivity } from "./capabilityActivity";
 
 const userPath = (uid, ...segments) => ["users", uid, ...segments];

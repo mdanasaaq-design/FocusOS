@@ -4,7 +4,7 @@ import { useAuth } from "../lib/auth";
 import { subscribeConfig, subscribeCollection, addReminder, updateReminder, deleteReminder } from "../lib/data";
 import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
-import { getMonthGrid, isSameDay, todayKey } from "../lib/dates";
+import { getMonthGrid, isSameDay, todayKey } from "../shared/lib/dates";
 import { formatHijri } from "../lib/hijri";
 
 const emptyEvent = { title: "", description: "", date: todayKey(), time: "", repeat: "never", pageId: "" };

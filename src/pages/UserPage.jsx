@@ -6,7 +6,7 @@ import { subscribePage, subscribePages, addPage, setPageValues } from "../data/p
 import { subscribeUserCapabilities } from "../data/userCapabilities";
 import { addCapabilityActivity, restoreCapabilityActivity, softDeleteCapabilityActivity, subscribeCapabilityActivity, updateCapabilityActivity } from "../data/capabilityActivity";
 import { subscribeNodes, addNode } from "../data/nodes";
-import { todayKey } from "../lib/dates";
+import { todayKey } from "../shared/lib/dates";
 import { CAPABILITIES, normalizeCapabilities } from "../modules/capabilities";
 import PageCapabilityRuntime from "../components/PageCapabilityRuntime";
 import { getToolDefinition } from "../tools/registry.js";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { normalizePreferences } from "../src/lib/preferences.js";
-import { todayKey } from "../src/lib/dates.js";
+import { todayKey } from "../src/shared/lib/dates.js";
 import { collectPageSubtreeIds } from "../src/domain/pageLifecycle.js";
 import { deletePageWorkspace, PAGE_REFERENCE_COLLECTIONS } from "../src/application/pageLifecycle.js";
 import { reparentPageInTree, validatePageReparent } from "../src/domain/pageTree.js";
