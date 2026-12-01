@@ -42,6 +42,7 @@ All maintained project documentation is centralized in this directory. The three
 ## Planning and quality
 
 - [Master completion and parallel delivery plan](MASTER_COMPLETION_PLAN.md)
+- [Source-backed work-package backlog](WORK_PACKAGE_BACKLOG.md)
 - [Tasks and roadmap](tasks.md)
 - [MVP and integration](MVP_AND_INTEGRATION.md)
 - [Comprehensive audit and phase plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)
