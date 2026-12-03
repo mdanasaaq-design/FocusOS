@@ -17,13 +17,13 @@
 - Primary purpose: configurable single-user personal operating system
 - Future assistant layer: Awwab, not part of the current foundation
 
-## Ownership and Roles
+## Ownership and Roles — current
 
-- User: owner and final approver
-- Perplexity: research, planning, and implementation packages
-- Claude: implementation, delivered as chat-only unified diffs
-- ChatGPT: independent review and approved GitHub operations
-- Historical note: earlier documents assigned product-manager/architect/reviewer duties to "GPT"; the roles above are current.
+- User: product owner and final approver for product direction, production deployment, production-data operations, and irreversible/security-sensitive decisions.
+- ChatGPT: primary product/architecture/engineering owner; inspects the repository, implements and integrates work directly in GitHub, tests, reviews diffs, maintains documentation, and commits/pushes through authorized tools.
+- Claude: documentation, ideas, suggestions, and independent implementation/architecture review. Claude does not own implementation or GitHub publication in the current workflow.
+- Perplexity: technical research and evidence comparison only when a decision materially benefits from external research.
+- Antigravity is not part of the FocusOS workflow.
 
 ## Locked Product Decisions
 
@@ -139,3 +139,8 @@ The Universal Node Builder now persists node identity, custom fields, capability
 - Issue #7 is closed; push-triggered CI and existing-site Cloud Smoke are observable, but neither establishes deployed source SHA or deployed Firestore rules.
 - PR #39/#40 merged after successful CI; real Firestore partial-write/retry behavior remains a Phase 2 gate.
 - Keep PR #21 open until unique changes are compared against current main; PR #8 was closed as superseded, and PR #14 is not currently listed open.
+
+
+## Current phased execution model — 2026-12-03
+
+The active completion sequence is in `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md`: (0) audit/scope lock, (1) secure foundation, (2) product workflows, (3) quality/settings/compatibility, and (4) release verification. The old 23-package / 128-point schedule and calendar estimates are historical only. Revalidate old findings against current source; do not derive an overall completion percentage from relative effort points. Main baseline: `909080056b4290285e3b5fb9293dcea55618f532`. PR #49's Page lifecycle emulator verification is merged. Deployed Hosting SHA and Firestore rules remain unverified.
