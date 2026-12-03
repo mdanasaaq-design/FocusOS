@@ -41,11 +41,18 @@ export default function Timetables() {
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(emptyTimetable);
   const [error, setError] = useState("");
+  const [savingTimetable, setSavingTimetable] = useState(false);
+  const [deletingTimetable, setDeletingTimetable] = useState(false);
+  const [activatingId, setActivatingId] = useState(null);
+  const [savingCompletionKeys, setSavingCompletionKeys] = useState(() => new Set());
 
   useEffect(() => {
     if (!user) return;
-    const u1 = subscribeCollection(user.uid, "timetables", setTimetables);
-    const u2 = subscribeTimetableCompletions(user.uid, setCompletions);
+    const onSubscriptionError = (err) => {
+      setError(err?.message || "Unable to load timetable data. Check your connection and try again.");
+    };
+    const u1 = subscribeCollection(user.uid, "timetables", setTimetables, undefined, onSubscriptionError);
+    const u2 = subscribeTimetableCompletions(user.uid, setCompletions, onSubscriptionError);
     return () => {
       u1();
       u2();
@@ -57,11 +64,13 @@ export default function Timetables() {
   const todayCompletions = completions[today] || {};
 
   function openNew() {
+    setError("");
     setDraft({ ...emptyTimetable, entries: [newEntry()] });
     setEditingId("new");
   }
 
   function openEdit(t) {
+    setError("");
     setDraft({ name: t.name, description: t.description || "", entries: t.entries || [] });
     setEditingId(t.id);
   }
@@ -90,24 +99,62 @@ export default function Timetables() {
 
   async function handleSave(e) {
     e.preventDefault();
-    if (!draft.name.trim() || !validation.isValid) return;
+    if (!draft.name.trim() || !validation.isValid || savingTimetable) return;
     setError("");
+    setSavingTimetable(true);
     try {
       if (editingId === "new") await addTimetable(user.uid, draft);
       else await updateTimetable(user.uid, editingId, draft);
       closeEditor();
     } catch (err) {
       setError(err.message || "Unable to save timetable.");
+    } finally {
+      setSavingTimetable(false);
     }
   }
 
   async function handleDelete(id) {
+    if (deletingTimetable) return;
     setError("");
-    try { await deleteTimetable(user.uid, id); closeEditor(); } catch (err) { setError(err.message || "Unable to delete timetable."); }
+    setDeletingTimetable(true);
+    try {
+      await deleteTimetable(user.uid, id);
+      closeEditor();
+    } catch (err) {
+      setError(err.message || "Unable to delete timetable.");
+    } finally {
+      setDeletingTimetable(false);
+    }
+  }
+
+  async function activateTimetable(id) {
+    if (activatingId) return;
+    setError("");
+    setActivatingId(id);
+    try {
+      await setActiveTimetable(user.uid, id);
+    } catch (err) {
+      setError(err.message || "Unable to activate timetable.");
+    } finally {
+      setActivatingId(null);
+    }
   }
 
   async function toggleCompletion(timetableId, entryId, checked) {
-    await setTimetableCompletion(user.uid, today, `${timetableId}:${entryId}`, checked);
+    const key = `${timetableId}:${entryId}`;
+    setError("");
+    setSavingCompletionKeys((current) => new Set(current).add(key));
+    try {
+      await setTimetableCompletion(user.uid, today, key, checked);
+    } catch (err) {
+      setError(err.message || "Unable to update timetable completion.");
+    } finally {
+      setSavingCompletionKeys((current) => {
+        const next = new Set(current);
+        next.delete(key);
+        return next;
+      });
+    }
   }
 
   return (
@@ -130,7 +177,7 @@ export default function Timetables() {
       </header>
 
       {activeTimetable && (
-        <div className="card p-5">
+        <div className="card p-5" data-testid="active-timetable-panel">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold">
               Today — <span className="text-brass-400">{activeTimetable.name}</span>
@@ -149,9 +196,11 @@ export default function Timetables() {
                   >
                     <input
                       type="checkbox"
+                      aria-label={`Complete timetable entry: ${entry.task || "Untitled entry"}`}
                       checked={checked}
+                      disabled={savingCompletionKeys.has(key)}
                       onChange={(e) => toggleCompletion(activeTimetable.id, entry.id, e.target.checked)}
-                      className="accent-brass-500 w-4 h-4"
+                      className="accent-brass-500 w-4 h-4 disabled:opacity-50"
                     />
                     <span className="text-xs text-parchment-300 w-32 shrink-0">
                       {formatTime12(entry.from)} – {formatTime12(entry.to)}
@@ -176,7 +225,7 @@ export default function Timetables() {
         {timetables.map((t) => {
           const v = validateEntries(t.entries || []);
           return (
-            <div key={t.id} className="card p-4 flex items-center justify-between">
+            <div key={t.id} data-testid="timetable-card" className="card p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {t.active && (
                   <span className="text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wide bg-teal-500/20 text-teal-400">
@@ -198,10 +247,11 @@ export default function Timetables() {
               <div className="flex items-center gap-2">
                 {!t.active && (
                   <button
-                    onClick={() => setActiveTimetable(user.uid, t.id)}
-                    className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-parchment-300 hover:text-brass-400 hover:border-brass-500"
+                    onClick={() => activateTimetable(t.id)}
+                    disabled={activatingId !== null}
+                    className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-parchment-300 hover:text-brass-400 hover:border-brass-500 disabled:opacity-50"
                   >
-                    Set Active
+                    {activatingId === t.id ? "Activating…" : "Set Active"}
                   </button>
                 )}
                 <button
@@ -331,16 +381,17 @@ export default function Timetables() {
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  disabled={!validation.isValid || !draft.name.trim()}
+                  disabled={!validation.isValid || !draft.name.trim() || savingTimetable}
                   className="flex-1 bg-brass-500 hover:bg-brass-400 disabled:opacity-40 disabled:cursor-not-allowed text-ink-950 font-semibold rounded-lg py-2 text-sm flex items-center justify-center gap-1.5"
                 >
-                  <Check size={15} /> Save timetable
+                  <Check size={15} /> {savingTimetable ? "Saving…" : "Save timetable"}
                 </button>
                 {editingId !== "new" && (
                   <button
                     type="button"
                     onClick={() => handleDelete(editingId)}
-                    className="p-2 rounded-lg border border-clay-500/50 text-clay-400 hover:bg-clay-500/10"
+                    disabled={deletingTimetable}
+                    className="p-2 rounded-lg border border-clay-500/50 text-clay-400 hover:bg-clay-500/10 disabled:opacity-50"
                     aria-label="Delete timetable"
                   >
                     <Trash2 size={16} />

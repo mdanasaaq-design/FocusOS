@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import {
+  timeToMinutes,
+  formatTime12,
+  formatDuration,
+  entryDuration,
+  validateEntries,
+} from "../src/lib/timetable.js";
+
+assert.equal(timeToMinutes("00:00"), 0);
+assert.equal(timeToMinutes("23:59"), 1439);
+assert.equal(timeToMinutes("24:00"), null);
+assert.equal(timeToMinutes("12:60"), null);
+assert.equal(timeToMinutes(null), null);
+assert.equal(formatTime12("00:00"), "12:00 AM");
+assert.equal(formatTime12("13:05"), "01:05 PM");
+assert.equal(formatTime12("invalid"), "—");
+assert.equal(formatDuration(0), "0m");
+assert.equal(formatDuration(90), "1h 30m");
+assert.equal(entryDuration({ from: "09:00", to: "10:30" }), 90);
+assert.equal(entryDuration({ from: "invalid", to: "10:30" }), null);
+assert.equal(entryDuration({ from: "10:30", to: "10:30" }), null);
+
+const valid = validateEntries([
+  { id: "morning", from: "09:00", to: "10:00" },
+  { id: "next", from: "10:00", to: "11:00" },
+]);
+assert.equal(valid.isValid, true);
+assert.equal(valid.scheduledMinutes, 120);
+assert.equal(valid.conflicts.length, 0);
+
+const overlap = validateEntries([
+  { id: "one", from: "09:00", to: "10:30" },
+  { id: "two", from: "10:00", to: "11:00" },
+]);
+assert.equal(overlap.isValid, false);
+assert.deepEqual([...overlap.conflictIds].sort(), ["one", "two"]);
+assert.equal(overlap.conflicts.length, 1);
+
+const malformed = validateEntries([
+  { id: "bad-start", from: "25:00", to: "26:00" },
+  { id: "bad-end", from: "09:00", to: "09:99" },
+  { id: "missing", task: "legacy malformed record" },
+]);
+assert.equal(malformed.isValid, false);
+assert.deepEqual([...malformed.invalidIds].sort(), ["bad-end", "bad-start", "missing"]);
+assert.equal(validateEntries([]).isValid, true);
+
+console.log("Timetable validation tests passed.");

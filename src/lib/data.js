@@ -21,13 +21,13 @@ import { db } from "./firebase";
 const userPath = (uid, ...segments) => ["users", uid, ...segments];
 
 // ---------- Generic collection subscription ----------
-export function subscribeCollection(uid, collectionName, cb, orderField) {
+export function subscribeCollection(uid, collectionName, cb, orderField, onError) {
   const ref = collection(db, ...userPath(uid, collectionName));
   const q = orderField ? query(ref, orderBy(orderField)) : ref;
   return onSnapshot(q, (snap) => {
     const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     cb(items);
-  });
+  }, onError);
 }
 
 // ---------- Subjects (Academics) ----------
@@ -284,9 +284,14 @@ export const deleteTimetable = (uid, id) =>
 export async function setActiveTimetable(uid, timetableId) {
   const ref = collection(db, ...userPath(uid, "timetables"));
   const snap = await getDocs(ref);
+  if (!snap.docs.some((timetable) => timetable.id === timetableId)) {
+    throw new Error("The selected timetable no longer exists. Refresh and try again.");
+  }
   const batch = writeBatch(db);
   snap.docs.forEach((d) => {
-    batch.update(d.ref, { active: d.id === timetableId });
+    if (Boolean(d.data().active) !== (d.id === timetableId)) {
+      batch.update(d.ref, { active: d.id === timetableId });
+    }
   });
   await batch.commit();
 }
@@ -301,13 +306,13 @@ export const setTimetableCompletion = (uid, dateKey, entryKey, value) =>
     { merge: true }
   );
 
-export function subscribeTimetableCompletions(uid, cb) {
+export function subscribeTimetableCompletions(uid, cb, onError) {
   const ref = collection(db, ...userPath(uid, "timetableCompletions"));
   return onSnapshot(ref, (snap) => {
     const out = {};
     snap.docs.forEach((d) => (out[d.id] = d.data()));
     cb(out);
-  });
+  }, onError);
 }
 
 // ---------- Reminders ----------
