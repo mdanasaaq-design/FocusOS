@@ -4,13 +4,13 @@
 **Current main:** `198c0eb0cbcf41d569702d24f762b62ba29f6da3`  
 **Latest merged application verification:** PR #55 head `73628f132313c63ab011f686c31d38164b282f7a`, FocusOS CI run [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed `verify` and `e2e` (17 browser tests).  
 **Current post-merge checks:** FocusOS CI run [#594](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076830124) and Cloud Smoke run [#68](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076830145) were in progress when this entry was prepared.  
-**Active implementation branch:** `feat/calendar-week-start-preference`
+**Active implementation branch:** `feat/calendar-workflows`
 
 ## Current evidence snapshot
 
 - PR #54 merged as `622495fe5ea86746a4a56ee100488b0ec5c05611`; PR CI [#591](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47073264850) passed install, lint, full tests, build, Firestore owner rules, Page/Node emulator checks, and Playwright E2E.
 - PR #55 merged as `198c0eb0cbcf41d569702d24f762b62ba29f6da3`; PR CI [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed both jobs, including the updated Page-navigation E2E suite.
-- The Calendar work on `feat/calendar-week-start-preference` implements recurring-event expansion and connects the existing `weekStartsOn` preference to Settings and the month grid. Its automated checks are pending; do not mark it verified until PR CI passes.
+- The Calendar work on `feat/calendar-workflows` implements recurring-event expansion and connects the existing `weekStartsOn` preference to Settings and the month grid. Its automated checks are pending; do not mark it verified until PR CI passes.
 - Production Hosting source SHA and deployed Firestore rules remain unverified. No production deployment was performed.
 
 ## Verification limitations and next evidence required
