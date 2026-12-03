@@ -30,7 +30,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 - [ ] Verify Firestore owner isolation and rules against current source.
 - [ ] Verify Page lifecycle: create/edit/nest/navigate/move/archive/trash/restore/expiry/delete.
 - [ ] Verify Node lifecycle: create/edit/nest/reparent/path repair/fields/values/history.
-- [ ] Complete PR #59 Node update name validation and include the Node validation contract in standard `npm test` (initial CI #597 passed; fresh CI after docs update pending).
+- [ ] Complete PR #59 Node update name validation and include the Node validation contract in standard `npm test` (full CI #602 passed; merge pending).
 - [ ] Verify Page and Node hierarchies remain independent.
 - [ ] Map data API ownership and verify stable records across views.
 - [x] Complete backup inventory and add export-manifest test (PR #54; CI #591).
