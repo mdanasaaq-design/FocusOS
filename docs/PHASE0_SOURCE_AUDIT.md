@@ -80,11 +80,11 @@ The audited base validates names in addNode but updateNode accepted empty or whi
 
 ### P1 — Node validation script was not part of the standard test suite (PR #59)
 
-The pure validation script contained a stale assertion against a removed isNodeModule property and was not included in npm test. PR #59 corrects the assertion and adds the script to the standard test command. Full PR CI #602 passed on the documentation-reconciled head; merge pending.
+The pure validation script contained a stale assertion against a removed isNodeModule property and was not included in npm test. PR #59 corrects the assertion and adds the script to the standard test command. PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; full CI #606 passed verify and E2E.
 
 ### P1 — Timetable write failures and malformed time data were not handled safely (resolved in PR #60)
 
-At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. The current implementation branch adds error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, single-active-timetable enforcement, completion persistence after reload, and edit persistence. PR #60 merged as `be29e521d76b8a9ad059aacec275098a3fb3bb30`; CI #613 passed verify and E2E, including 19 browser tests.
+At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. PR #60 added error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, single-active-timetable enforcement, completion persistence after reload, and edit persistence. PR #60 merged as `be29e521d76b8a9ad059aacec275098a3fb3bb30`; CI #613 passed verify and E2E, including 19 browser tests.
 
 ### P1 — JSON backup restore path was absent (PR #61 in progress)
 

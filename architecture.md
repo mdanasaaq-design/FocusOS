@@ -277,7 +277,7 @@ At most one timetable should be active for a user. The current activation operat
 
 Daily completion history is stored separately under `users/{uid}/timetableCompletions/{YYYY-MM-DD}`, with boolean values keyed by `{timetableId}:{entryId}`. It is independent of the active timetable flag. Changes to active selection must not reset completion history; any future cleanup policy for deleted timetables must be explicit and must not silently discard historical completion records.
 
-### 7.6 Backup and restore contract
+### 7.5 Backup and restore contract
 
 The current JSON backup uses an explicit versioned manifest for every supported owner-scoped collection and fixed profile/config documents. Node documents include their nested values and activity subcollections. New persisted data families must be added to the manifest and its tests in the same change.
 
@@ -285,7 +285,7 @@ Restore is additive and idempotent: it may create missing documents under the cu
 
 A successful export or an additive restore test is not, by itself, proof of account recoverability. Complete a safe-account export/restore rehearsal and verify representative Pages, Nodes, Node values/activity, configuration, specialist records, and associations before claiming recoverability or retiring legacy data.
 
-### 7.5 Ownership and access
+### 7.6 Ownership and access
 
 Persistent user data must be scoped to its owner. Domain validation and Firestore security rules must both enforce the intended access model; client-side checks alone are insufficient. Cross-record references must not permit a user to reference or mutate another user's private data.
 

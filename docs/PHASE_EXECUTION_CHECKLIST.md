@@ -59,7 +59,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 - [x] Recurring event expansion for daily, weekly, monthly, and yearly reminders (PR #57; unit + browser coverage, CI #598).
 - [ ] Date-boundary and timezone recurrence cases.
 - [ ] Timetable CRUD, validation, active schedule, and completion history.
-- [x] Timetable write/read error handling, strict time validation, single-active enforcement, and create/edit/completion persistence regression (PR #60; CI #612).
+- [x] Timetable write/read error handling, strict time validation, single-active enforcement, and create/edit/completion persistence regression (PR #60; CI #613).
 - [x] Saved first-day-of-week preference drives Settings and Calendar weekday order (PR #57; CI #598).
 - [ ] Gregorian/Hijri and daylight/date-boundary cases.
 
