@@ -9,6 +9,7 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 
 - [Accelerated phased completion plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) — authoritative phase sequence, scope, dependencies, and exit gates.
 - [Phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — actionable acceptance and verification gates.
+- [Phase 0 source audit](docs/PHASE0_SOURCE_AUDIT.md) — current feature inventory, data ownership, CI evidence, and P0 findings.
 - [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next task.
 - [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.
 - [Current verification](CURRENT_VERIFICATION.md) — observed test/CI evidence and deployment status.
