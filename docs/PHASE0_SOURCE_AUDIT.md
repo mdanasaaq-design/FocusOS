@@ -74,13 +74,13 @@ At the audited base, partial migration retries could re-import rows with random 
 
 At the audited base, Calendar displayed events only on their stored date and ignored the saved weekStartsOn preference. PR #57 now expands daily, weekly, monthly, and yearly reminders onto matching calendar dates and uses the saved preference for grid alignment and localized weekday headings. Unit and browser coverage passed in CI #598. Timezone/date-boundary and daylight-saving behavior remain open.
 
-### P1 — Node update accepted an empty name (PR #58)
+### P1 — Node update accepted an empty name (PR #59)
 
-The audited base validates names in addNode but updateNode accepted empty or whitespace-only names. PR #58 adds the same non-empty validation to updates and a fake-Firestore regression proving invalid input does not write. Its initial CI #597 passed; documentation-updated CI is pending.
+The audited base validates names in addNode but updateNode accepted empty or whitespace-only names. PR #59 adds the same non-empty validation to updates and a fake-Firestore regression proving invalid input does not write. Its initial CI #597 passed; documentation-updated CI is pending.
 
-### P1 — Node validation script was not part of the standard test suite (PR #58)
+### P1 — Node validation script was not part of the standard test suite (PR #59)
 
-The pure validation script contained a stale assertion against a removed isNodeModule property and was not included in npm test. PR #58 corrects the assertion and adds the script to the standard test command. Initial CI #597 passed; fresh CI after documentation changes is pending.
+The pure validation script contained a stale assertion against a removed isNodeModule property and was not included in npm test. PR #59 corrects the assertion and adds the script to the standard test command. Initial CI #597 passed; fresh CI after documentation changes is pending.
 
 ### P1 — Translation coverage is smaller than language support
 
@@ -126,5 +126,5 @@ The pure validation script contained a stale assertion against a removed isNodeM
 - PR #54 merged the P0 backup/migration fixes as 622495fe5ea86746a4a56ee100488b0ec5c05611; CI #591 passed.
 - PR #55 merged the opt-in Page navigation default as 198c0eb0cbcf41d569702d24f762b62ba29f6da3; CI #593 passed.
 - PR #57 merged Calendar recurrence and saved week-start behavior as 1b43f7adff151bde68c4d25449ba248dd992838c; CI #598 passed, including 18 browser tests.
-- PR #58 is addressing Node update name validation and adding the Node validation contract to npm test; initial CI #597 passed, but the documentation-updated head needs a fresh run.
+- PR #59 is addressing Node update name validation and adding the Node validation contract to npm test; initial CI #597 passed, but the documentation-updated head needs a fresh run.
 - Current main CI #599 and Cloud Smoke #69 are running. No production data or deployment has been changed.
