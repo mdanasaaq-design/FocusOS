@@ -14,7 +14,7 @@ This is a source/workflow audit, not a claim that every authenticated workflow o
 - CI uses Node 24, `npm ci`, Oxlint, `npm test`, production build, Auth/Firestore emulators, Firestore rules tests, Node path-repair and Page-lifecycle failure/retry emulator scripts, and Playwright E2E.
 - CI #574 passed on the exact audited HEAD. Cloud Smoke #65 passed on the same HEAD. Cloud Smoke tests the existing Hosting URL; it does **not** prove that this SHA or current Firestore rules are deployed.
 - `npm test` now also runs the pure Node validation script and the export-manifest / migration-retry contracts; emulator scripts continue to cover Firestore owner rules, Node path repair, and Page lifecycle failure/retry.
-- No dedicated automated tests currently exercise legacy-migration retry recovery or completeness of the exported backup payload.
+- PR #54 adds export-manifest coverage and injected partial-failure/retry coverage for legacy migration; both passed PR CI #591.
 
 ## 2. Feature inventory
 
