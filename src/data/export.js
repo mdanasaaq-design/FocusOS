@@ -1,5 +1,6 @@
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
 import { db } from "../lib/firebase";
+import { BACKUP_COLLECTIONS, BACKUP_DOCUMENTS } from "./exportManifest.js";
 
 async function getUserCollection(uid, name) {
   const snapshot = await getDocs(collection(db, "users", uid, name));
@@ -26,43 +27,23 @@ function downloadJson(filename, data) {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Export every registered user-owned collection/document family.
+ * The manifest is intentionally explicit and tested so adding a data family
+ * requires updating the backup contract in the same change.
+ */
 export async function exportFocusOSData(uid) {
   if (!uid) throw new Error("uid is required.");
 
-  const [
-    profile,
-    pages,
-    activity,
-    nodes,
-    capabilities,
-    reminders,
-    timetables,
-    timetableCompletions,
-    deadlines,
-    habits,
-    habitLogs,
-    pomodoroSessions,
-    exerciseLogs,
-    config,
-  ] = await Promise.all([
-    getUserDoc(uid, "profile"),
-    getUserCollection(uid, "pages"),
-    getUserCollection(uid, "activity"),
-    getUserCollection(uid, "nodes"),
-    getUserCollection(uid, "capabilities"),
-    getUserCollection(uid, "reminders"),
-    getUserCollection(uid, "timetables"),
-    getUserCollection(uid, "timetableCompletions"),
-    getUserCollection(uid, "deadlines"),
-    getUserCollection(uid, "habits"),
-    getUserCollection(uid, "habitLogs"),
-    getUserCollection(uid, "pomodoroSessions"),
-    getUserCollection(uid, "exerciseLogs"),
-    getUserDoc(uid, "config"),
+  const [collectionEntries, documentEntries] = await Promise.all([
+    Promise.all(BACKUP_COLLECTIONS.map(async (name) => [name, await getUserCollection(uid, name)])),
+    Promise.all(BACKUP_DOCUMENTS.map(async ({ key, collectionName, id }) => [key, await getUserDoc(uid, collectionName, id)])),
   ]);
+  const collections = Object.fromEntries(collectionEntries);
+  const documents = Object.fromEntries(documentEntries);
 
   const nodesWithHistory = await Promise.all(
-    nodes.map(async (node) => {
+    (collections.nodes || []).map(async (node) => {
       const [values, nodeActivity] = await Promise.all([
         getNodeSubcollection(uid, node.id, "values"),
         getNodeSubcollection(uid, node.id, "activity"),
@@ -73,20 +54,9 @@ export async function exportFocusOSData(uid) {
 
   downloadJson(`focusos-backup-${new Date().toISOString().slice(0, 10)}.json`, {
     exportedAt: new Date().toISOString(),
-    version: 2,
-    profile,
-    pages,
-    activity,
+    version: 3,
+    ...collections,
+    ...documents,
     nodes: nodesWithHistory,
-    capabilities,
-    reminders,
-    timetables,
-    timetableCompletions,
-    deadlines,
-    habits,
-    habitLogs,
-    pomodoroSessions,
-    exerciseLogs,
-    config,
   });
 }

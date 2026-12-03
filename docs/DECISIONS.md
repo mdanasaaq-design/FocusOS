@@ -84,3 +84,12 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** The PRD and architecture allow Nodes to support capabilities; the module registry says capabilities can attach to Nodes; current Node documents persist capability references. The contrary sentence in `rules.md` was a documentation conflict.
 - **Consequences:** Keep capability definitions, Node identity, Page placements, tool runtime, and operational records as separate concepts with explicit ownership. No data migration is implied.
 - **Source:** `prd.md`, `architecture.md`, `src/modules/registry.js`, `src/data/nodes.js`, `rules.md`.
+
+
+## D-010 — Retry-safe imports and complete user backups (2026-12-03)
+
+- **Status:** Accepted
+- **Decision:** Every legacy import must be idempotent at the source-record level, not merely guarded by a final completion marker. Reuse a matching earlier imported record when possible; use deterministic target IDs for new imports. Keep source records until an independently approved retirement. User backups must use an explicit tested inventory of all current and compatibility data families, including configuration documents and nested Node history/value data.
+- **Rationale:** A failure midway through a migration previously left imported records without a completion marker, so retrying with auto-generated IDs could duplicate data. The existing backup omitted persisted legacy data and global Tool settings.
+- **Consequences:** Add failure/retry coverage and a manifest test to the regular test gate. A green export test does not prove restore/recovery; conduct a safe-account rehearsal before claiming recoverability.
+- **Source:** `docs/PHASE0_SOURCE_AUDIT.md`, `src/data/legacyMigration.js`, `src/data/export.js`, `src/data/exportManifest.js`.

@@ -24,7 +24,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**Status: Active — first slice is backup completeness and retry-safe migrations**
+**Status: Implementation underway on `fix/phase1-data-protection`; PR CI pending.**
 
 - [ ] Verify sign-in/out, protected routes, profile setup, session restoration, errors, and re-login.
 - [ ] Verify Firestore owner isolation and rules against current source.
