@@ -5,7 +5,7 @@
 - Corrected the stale Node validation namespace assertion and added `scripts/test-nodeValidation.mjs` to `npm test`.
 - Initial PR CI #597 passed on source head `727afe93da808955c93ac46884d14291154e2cf5`; documentation updates are now included and require a fresh PR run.
 
-**Status:** implementation under review; no production data, schema, rules, or deployment changed.
+**Verification:** PR CI #602 passed verify and E2E on the documentation-reconciled head. PR #59 is ready for merge; no production data, schema, rules, or deployment changed.
 ---
 
 ## 2026-12-03 — Calendar recurrence and regional week-start implementation
