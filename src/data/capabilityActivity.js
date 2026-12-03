@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, limit as firestoreLimit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, limit as firestoreLimit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { db } from "../lib/firebase";
 
 const path = (uid) => ["users", uid, "activity"];
@@ -34,6 +34,22 @@ export async function addCapabilityActivity(uid, activity = {}) {
   if (!uid) throw new Error("uid is required.");
   if (!activity.type) throw new Error("activity.type is required.");
   return addDoc(collection(db, ...path(uid)), { ...normalizeActivity(activity), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+}
+
+/**
+ * Upsert a migrated activity record under a deterministic source-derived ID.
+ * Retrying a partially completed import therefore updates the same record
+ * instead of creating another auto-ID record. Existing creation timestamps
+ * and user edits are preserved.
+ */
+export async function setImportedCapabilityActivity(uid, activityId, activity = {}) {
+  if (!uid || !activityId) throw new Error("uid and activityId are required.");
+  if (!activity.type) throw new Error("activity.type is required.");
+  const ref = doc(db, ...path(uid), activityId);
+  const existing = await getDoc(ref);
+  const data = { ...normalizeActivity(activity), updatedAt: serverTimestamp() };
+  if (!existing.exists()) data.createdAt = serverTimestamp();
+  return setDoc(ref, data, { merge: true });
 }
 
 export async function setCapabilityActivity(uid, activityId, activity = {}) {
