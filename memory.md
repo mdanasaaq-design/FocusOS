@@ -38,7 +38,7 @@
 9. Accessibility is a first-class system concern.
 10. Awwab must be built later on top of FocusOS rather than becoming its foundation.
 
-**Owner clarification pending (recorded 2026-11-24; not resolved here):** decisions 5 and 6 above ("Capabilities attach to Nodes"; users should eventually create their own capabilities) are in tension with `rules.md` section 1, item 7 ("Capabilities must remain separate from Nodes"). `architecture.md` section 3.2 says a Node "may also reference capabilities where that is useful", and section 7.2 records `capabilities` and `capabilityConfig` fields on current Node documents. No text has been changed to choose an interpretation.
+**Resolved by D-009 (2026-12-03):** capabilities are distinct reusable behavior definitions, and Nodes may reference supported capabilities. The reference does not change Node identity or merge Node, Page, capability, tool, and operational-record models. This aligns the PRD, architecture, module registry, and current Node data contract.
 
 ## Greeting Decision
 
