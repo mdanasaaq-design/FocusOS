@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Baseline:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
+**Baseline:** `main` at `622495fe5ea86746a4a56ee100488b0ec5c05611`  
 **Last reconciled:** 2026-12-03
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -24,7 +24,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**Status: Implementation underway on `fix/phase1-data-protection`; PR CI pending.**
+**Status: P0 data-protection and Page navigation-default corrections merged (PR #54/#55; CI #591/#593 passed). Remaining safe-account backup/restore and core ownership/invariant verification stay open.**
 
 - [ ] Verify sign-in/out, protected routes, profile setup, session restoration, errors, and re-login.
 - [ ] Verify Firestore owner isolation and rules against current source.
@@ -32,9 +32,12 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 - [ ] Verify Node lifecycle: create/edit/nest/reparent/path repair/fields/values/history.
 - [ ] Verify Page and Node hierarchies remain independent.
 - [ ] Map data API ownership and verify stable records across views.
-- [ ] Complete backup inventory and add export tests (P0).
-- [ ] Make legacy migration retries idempotent and add failure/retry coverage (P0).
-- [ ] Verify export/backup before production migrations or legacy retirement.
+- [x] Complete backup inventory and add export-manifest test (PR #54; CI #591).
+- [x] Make legacy migration retries idempotent; cover partial failure, prior auto-ID recovery, and source preservation (PR #54; CI #591).
+- [x] Complete backup inventory and add export-manifest test.
+- [x] Make legacy migration retries idempotent; cover partial failure, prior auto-ID recovery, and source preservation.
+- [ ] Verify export/backup with a safe-account restore rehearsal before production migrations or legacy retirement.
+- [x] Align new Page navigation default with opt-in PRD behavior while preserving existing saved Page settings (PR #55; CI #593).
 
 **Existing evidence:** PR #49 merged in main commit `909080056b4290285e3b5fb9293dcea55618f532`; PR-head CI run #516 passed verify and E2E, including Page lifecycle emulator, Node path repair, Firestore rules, and Playwright. This closes the prior F-04 emulator gate on that tested PR head. It does not establish deployed rules or Hosting provenance.
 
