@@ -111,7 +111,7 @@ test.describe("FocusOS core regression", () => {
 
     const nextDay = page.locator(`[data-date-key="${dates.next}"]`);
     await expect(nextDay).toContainText(eventName, { timeout: 15000 });
-    await nextDay.click();
+    await nextDay.getByTestId("calendar-day-number").click();
     await expect(page.locator("aside").getByRole("button").filter({ hasText: eventName })).toBeVisible({ timeout: 15000 });
   });
 
@@ -698,6 +698,6 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("First day of week")).toHaveValue("1");
 
     await page.goto("/calendar");
-    await expect(page.getByTestId("calendar-weekday-header")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    await expect(page.getByTestId("calendar-weekday-header").locator("div")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
 });
