@@ -6,6 +6,7 @@ import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { getMonthGrid, getWeekdayLabels, isSameDay, todayKey } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
+import { occursOnDateKey } from "../lib/reminders";
 
 const emptyEvent = { title: "", description: "", date: todayKey(), time: "", repeat: "never", pageId: "" };
 
@@ -43,7 +44,7 @@ export default function CalendarPage() {
   const weekdays = useMemo(() => getWeekdayLabels(preferences?.locale || "en-IN", weekStartsOn), [preferences?.locale, weekStartsOn]);
   const cells = useMemo(() => getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn), [cursor, weekStartsOn]);
   const selectedKey = dayKey(selected, timeZone);
-  const selectedEvents = visibleEvents.filter((event) => event.date === selectedKey);
+  const selectedEvents = visibleEvents.filter((event) => occursOnDateKey(event, selectedKey));
   const selectedTasks = tasks.filter((task) => task.dueDate === selectedKey);
 
   function goToday() { const now = new Date(); setCursor(now); setSelected(now); }
@@ -91,10 +92,10 @@ export default function CalendarPage() {
             {cells.map((cell) => {
               const key = dayKey(cell.date, timeZone);
               const dayTasks = tasks.filter((task) => task.dueDate === key);
-              const dayEvents = visibleEvents.filter((event) => event.date === key);
+              const dayEvents = visibleEvents.filter((event) => occursOnDateKey(event, key));
               const isToday = isSameDay(cell.date, new Date());
               const isSelected = isSameDay(cell.date, selected);
-              return <button key={cell.key} type="button" onClick={() => setSelected(cell.date)} className={`min-h-[4.5rem] sm:min-h-24 lg:min-h-28 rounded-md sm:rounded-lg p-1 sm:p-2 text-left border transition-colors ${isSelected ? "border-brass-500 bg-brass-500/10" : isToday ? "border-brass-500/50 bg-brass-500/5" : "border-ink-700 bg-ink-800/30 hover:bg-ink-800"} ${cell.inMonth ? "" : "opacity-35"}`}>
+              return <button key={cell.key} data-date-key={key} type="button" onClick={() => setSelected(cell.date)} className={`min-h-[4.5rem] sm:min-h-24 lg:min-h-28 rounded-md sm:rounded-lg p-1 sm:p-2 text-left border transition-colors ${isSelected ? "border-brass-500 bg-brass-500/10" : isToday ? "border-brass-500/50 bg-brass-500/5" : "border-ink-700 bg-ink-800/30 hover:bg-ink-800"} ${cell.inMonth ? "" : "opacity-35"}`}>
                 <div className="flex justify-between"><span className={`text-[10px] sm:text-xs font-semibold ${isToday ? "text-brass-400" : "text-parchment-100"}`}>{cell.date.getDate()}</span>{dayTasks.length + dayEvents.length > 0 && <span className="text-[8px] sm:text-[9px] text-parchment-300/50">{dayTasks.length + dayEvents.length}</span>}</div>
                 <div className="space-y-0.5 sm:space-y-1 mt-1 sm:mt-2">
                   {dayTasks.slice(0, 2).map((task) => <div key={task.id} className="rounded bg-clay-500/15 border border-clay-500/20 px-1 py-0.5 sm:px-1.5 sm:py-1 text-[8px] sm:text-[9px] truncate text-clay-300">Deadline · {task.title}</div>)}
@@ -124,7 +125,7 @@ export default function CalendarPage() {
           <input autoFocus value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Event name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/>
           <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description (optional)" rows="3" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/>
           <div className="grid grid-cols-2 gap-2"><label className="text-[11px] text-parchment-300/60">Date<input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/></label><label className="text-[11px] text-parchment-300/60">Time<input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/></label></div>
-          <div className="grid grid-cols-2 gap-2"><label className="text-[11px] text-parchment-300/60">Repeat<select value={form.repeat} onChange={(e) => setForm({ ...form, repeat: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="never">One time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label className="text-[11px] text-parchment-300/60">Page<select value={form.pageId} onChange={(e) => setForm({ ...form, pageId: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="">General</option>{activePages.map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}</select></label></div>
+          <div className="grid grid-cols-2 gap-2"><label className="text-[11px] text-parchment-300/60">Repeat<select value={form.repeat} onChange={(e) => setForm({ ...form, repeat: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="never">One time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><label className="text-[11px] text-parchment-300/60">Page<select value={form.pageId} onChange={(e) => setForm({ ...form, pageId: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="">General</option>{activePages.map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}</select></label></div>
           <div className="flex justify-between gap-2"><div>{editingId && <button type="button" onClick={remove} className="px-3 py-2 rounded-lg border border-clay-500/30 text-clay-300 text-xs">Delete</button>}</div><div className="flex gap-2"><button type="button" onClick={() => setFormOpen(false)} className="px-3 py-2 rounded-lg border border-ink-600 text-xs">Cancel</button><button type="submit" className="px-3 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-xs">Save event</button></div></div>
         </form>
       </div>}
