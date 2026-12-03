@@ -288,10 +288,11 @@ export async function setActiveTimetable(uid, timetableId) {
     throw new Error("The selected timetable no longer exists. Refresh and try again.");
   }
   const batch = writeBatch(db);
+  // Write every document in the same atomic batch. Skipping apparently unchanged
+  // documents can leave two active timetables if concurrent activations read the
+  // same earlier snapshot and then commit out of order.
   snap.docs.forEach((d) => {
-    if (Boolean(d.data().active) !== (d.id === timetableId)) {
-      batch.update(d.ref, { active: d.id === timetableId });
-    }
+    batch.update(d.ref, { active: d.id === timetableId });
   });
   await batch.commit();
 }

@@ -373,7 +373,7 @@ export default function Timetables() {
                 )}
                 {validation.invalidIds.size > 0 && (
                   <p className="text-xs text-clay-400 flex items-center gap-1.5">
-                    <AlertTriangle size={13} /> End time must be after start time
+                    <AlertTriangle size={13} /> Choose valid 24-hour times and ensure each end time is after its start time
                   </p>
                 )}
               </div>
