@@ -24,7 +24,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**Status: P0 data-protection, Page navigation-default, Calendar recurrence/week-start, and Node update-validation slices merged (PR #54/#55/#57/#59; CI #591/#593/#598/#606 passed). Remaining safe-account backup/restore and core ownership/invariant verification stay open.**
+**Status: P0 data-protection, Page navigation-default, Calendar recurrence/week-start, Node update-validation, and Timetable integrity slices merged (PR #54/#55/#57/#59/#60; CI #591/#593/#598/#606/#613 passed). Additive restore and safe-account rehearsal plus core ownership/invariant verification remain.**
 
 - [ ] Verify sign-in/out, protected routes, profile setup, session restoration, errors, and re-login.
 - [ ] Verify Firestore owner isolation and rules against current source.
@@ -35,7 +35,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 - [ ] Map data API ownership and verify stable records across views.
 - [x] Complete backup inventory and add export-manifest test (PR #54; CI #591).
 - [x] Make legacy migration retries idempotent; cover partial failure, prior auto-ID recovery, and source preservation (PR #54; CI #591).
-- [ ] Verify export/backup with a safe-account restore rehearsal before production migrations or legacy retirement.
+- [ ] Implement and verify additive, idempotent JSON restore that skips existing documents and resumes safely after partial failure (PR #61 in progress; CI pending).
+- [ ] Verify export/backup with a separate safe-account restore rehearsal before production migrations or legacy retirement.
 - [x] Align new Page navigation default with opt-in PRD behavior while preserving existing saved Page settings (PR #55; CI #593).
 
 **Existing evidence:** PR #49 merged in main commit `909080056b4290285e3b5fb9293dcea55618f532`; PR-head CI run #516 passed verify and E2E, including Page lifecycle emulator, Node path repair, Firestore rules, and Playwright. This closes the prior F-04 emulator gate on that tested PR head. It does not establish deployed rules or Hosting provenance.
@@ -44,7 +45,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 2 — Complete product workflows
 
-**Status: Calendar recurrence/week-start merged (PR #57; CI #598 passed); Timetable persistence/error handling and CRUD/activation/completion E2E are implemented in PR #60 (full CI #612 passed; merge pending).**
+**Status: Calendar recurrence/week-start merged (PR #57; CI #598 passed); Timetable persistence/error handling and CRUD/activation/completion E2E merged in PR #60 (full CI #613 passed).**
 
 ### Slice A — Pages, Nodes, Tools, Tasks
 - [ ] Page Builder and runtime end-to-end.
