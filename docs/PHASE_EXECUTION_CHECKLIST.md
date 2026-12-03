@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Baseline:** `main` at `622495fe5ea86746a4a56ee100488b0ec5c05611`  
+**Baseline:** `main` at `1b43f7adff151bde68c4d25449ba248dd992838c`  
 **Last reconciled:** 2026-12-03
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -24,18 +24,17 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**Status: P0 data-protection and Page navigation-default corrections merged (PR #54/#55; CI #591/#593 passed). Remaining safe-account backup/restore and core ownership/invariant verification stay open.**
+**Status: P0 data-protection, Page navigation-default, and Calendar recurrence/week-start slices merged (PR #54/#55/#57; CI #591/#593/#598 passed). Remaining safe-account backup/restore and core ownership/invariant verification stay open.**
 
 - [ ] Verify sign-in/out, protected routes, profile setup, session restoration, errors, and re-login.
 - [ ] Verify Firestore owner isolation and rules against current source.
 - [ ] Verify Page lifecycle: create/edit/nest/navigate/move/archive/trash/restore/expiry/delete.
 - [ ] Verify Node lifecycle: create/edit/nest/reparent/path repair/fields/values/history.
+- [ ] Complete PR #59 Node update name validation and include the Node validation contract in standard `npm test` (full CI #602 passed; merge pending).
 - [ ] Verify Page and Node hierarchies remain independent.
 - [ ] Map data API ownership and verify stable records across views.
 - [x] Complete backup inventory and add export-manifest test (PR #54; CI #591).
 - [x] Make legacy migration retries idempotent; cover partial failure, prior auto-ID recovery, and source preservation (PR #54; CI #591).
-- [x] Complete backup inventory and add export-manifest test.
-- [x] Make legacy migration retries idempotent; cover partial failure, prior auto-ID recovery, and source preservation.
 - [ ] Verify export/backup with a safe-account restore rehearsal before production migrations or legacy retirement.
 - [x] Align new Page navigation default with opt-in PRD behavior while preserving existing saved Page settings (PR #55; CI #593).
 
@@ -45,7 +44,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 2 — Complete product workflows
 
-**Status: Not yet re-audited on current main**
+**Status: Calendar recurrence and week-start slice merged (PR #57; CI #598 passed); other workflows remain to be re-audited.**
 
 ### Slice A — Pages, Nodes, Tools, Tasks
 - [ ] Page Builder and runtime end-to-end.
@@ -56,9 +55,11 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ### Slice B — Calendar and planning
 - [ ] Calendar event/reminder create/edit/delete and selected-day details.
-- [ ] Recurrence and date-boundary behavior.
+- [x] Recurring event expansion for daily, weekly, monthly, and yearly reminders (PR #57; unit + browser coverage, CI #598).
+- [ ] Date-boundary and timezone recurrence cases.
 - [ ] Timetable CRUD, validation, active schedule, and completion history.
-- [ ] Timezone, first-day-of-week, Gregorian/Hijri, and daylight/date-boundary cases.
+- [x] Saved first-day-of-week preference drives Settings and Calendar weekday order (PR #57; CI #598).
+- [ ] Gregorian/Hijri and daylight/date-boundary cases.
 
 ### Slice C — Tracking and specialist tools
 - [ ] Focus/Pomodoro sessions, task/Node associations, and history.
