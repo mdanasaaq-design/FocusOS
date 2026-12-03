@@ -7,12 +7,12 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 
 ## Project documentation and execution plan
 
-- [Comprehensive audit and phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) — current findings, priorities, dependencies, and phase sequencing.
-- [Phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — concrete completion gates for each phase.
-- [Current verification](CURRENT_VERIFICATION.md) — observed CI evidence, deployment facts, and release gaps.
-- [Project status](PROJECT_STATUS.md) — current state and next priority.
-- [Tasks and roadmap](tasks.md) — implementation backlog.
-- [Product direction](PRODUCT_DIRECTION.md) — durable user-facing behavior and UX contract.
+- [Accelerated phased completion plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) — authoritative phase sequence, scope, dependencies, and exit gates.
+- [Phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — actionable acceptance and verification gates.
+- [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next task.
+- [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.
+- [Current verification](CURRENT_VERIFICATION.md) — observed test/CI evidence and deployment status.
+- [Product direction](PRODUCT_DIRECTION.md) — user-facing product contract.
 
 ## Project identity
 
@@ -138,23 +138,22 @@ firebase deploy --only firestore:rules
 
 ## Repository documentation
 
-Read `AGENTS.md` and `rules.md` before making repository changes. Agent-specific instructions in `CLAUDE.md` supplement these rules and must be reconciled with the current source-of-truth documents.
-
-- `README.md` — project overview, setup, and repository entry points
-- `AGENTS.md` — repository-wide workflow, documentation, safety, and completion rules
-- `rules.md` — FocusOS product, data, capability, UI, and deployment rules
+- `AGENTS.md` — repository-wide workflow, safety, and completion rules
+- `CLAUDE.md` — Claude's documentation and independent-review brief
+- `rules.md` — FocusOS-specific product, data, capability, UI, and deployment rules
 - `prd.md` — intended product behavior and acceptance criteria
 - `architecture.md` — technical contracts, domain boundaries, and data-integrity rules
-- `design.md` — visual language, navigation, interaction, responsive, and accessibility rules
+- `design.md` — visual, interaction, responsive, and accessibility rules
 - `docs/DECISIONS.md` — durable product and architecture decisions
-- `tasks.md` — implementation roadmap and task status
-- `CURRENT_VERIFICATION.md` — observed checks, CI evidence, deployment facts, and release gaps
-- `PROJECT_STATUS.md` — current working state and next priorities
-- `memory.md` — concise durable project context; reconcile it with current product decisions
-- `CLAUDE.md` — instructions for Claude implementation sessions
+- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` — authoritative phased completion plan
+- `docs/PHASE_EXECUTION_CHECKLIST.md` — phase exit gates
+- `tasks.md` — detailed task inventory
+- `PROJECT_STATUS.md` — current project state and next priority
+- `CURRENT_VERIFICATION.md` — observed verification and release evidence
+- `memory.md` — concise durable project context
 - `CHANGELOG.md` — chronological change history
-- `APP_BENCHMARK.md` — product and quality benchmark
-- `AUDIT/` — historical audit evidence
+- `APP_BENCHMARK.md` — specialist-app pattern research
+
 
 ## Project structure
 
