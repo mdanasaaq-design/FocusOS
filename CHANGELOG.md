@@ -1,3 +1,15 @@
+## 2026-12-03 — Calendar recurrence and regional week-start implementation
+
+**Branch:** `feat/calendar-week-start-preference`
+
+- Calendar now expands daily, weekly, monthly, and yearly reminders on matching date keys instead of showing recurring events only on their anchor date.
+- Added the yearly recurrence option to the Calendar event editor.
+- Connected the saved `weekStartsOn` preference to Calendar's month grid and localized weekday headings; Settings now exposes all seven valid week-start choices.
+- Added date-key recurrence contracts, week-grid/preference tests, and browser coverage for recurring events and saved weekday order.
+
+**Verification:** pending PR CI. No production data, Firestore rules, or deployment changed.
+---
+
 ## 2026-12-03 — Phase 1 P0 data protection merged
 
 - PR #54 merged as `622495fe5ea86746a4a56ee100488b0ec5c05611`.
