@@ -40,9 +40,11 @@ export function last30Days() {
 // Builds a 6x7 grid of Date objects for a calendar month view,
 // padded with the trailing days of the previous month and leading
 // days of the next month so every week row is complete.
-export function getMonthGrid(year, month) {
+export function getMonthGrid(year, month, weekStartsOn = 0) {
+  const requestedStart = Number(weekStartsOn);
+  const startDay = Number.isInteger(requestedStart) && requestedStart >= 0 && requestedStart <= 6 ? requestedStart : 0;
   const firstOfMonth = new Date(year, month, 1);
-  const startOffset = firstOfMonth.getDay(); // 0 = Sunday
+  const startOffset = (firstOfMonth.getDay() - startDay + 7) % 7;
   const gridStart = new Date(year, month, 1 - startOffset);
 
   const cells = [];
@@ -90,4 +92,17 @@ export function currentStreak(logs, habitId, timeZone = typeof document !== "und
     }
   }
   return streak;
+}
+
+
+export function getWeekdayLabels(locale = "en-IN", weekStartsOn = 0) {
+  const requestedStart = Number(weekStartsOn);
+  const startDay = Number.isInteger(requestedStart) && requestedStart >= 0 && requestedStart <= 6 ? requestedStart : 0;
+  const formatter = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const sunday = new Date(2026, 0, 4);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(sunday);
+    date.setDate(sunday.getDate() + ((startDay + index) % 7));
+    return formatter.format(date);
+  });
 }

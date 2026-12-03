@@ -26,24 +26,42 @@ function atMidnight(d) {
   return copy;
 }
 
-export function occursOnDate(reminder, date) {
-  const anchor = atMidnight(new Date(reminder.date + "T00:00:00"));
-  const d = atMidnight(date);
-  if (d < anchor) return false;
+function dateKeyFromLocalDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function dateFromKey(dateKey) {
+  if (typeof dateKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
+  const date = new Date(`${dateKey}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dateKey ? null : date;
+}
+
+export function occursOnDateKey(reminder, dateKey) {
+  const anchorKey = reminder?.date;
+  const anchor = dateFromKey(anchorKey);
+  const date = dateFromKey(dateKey);
+  if (!anchor || !date || dateKey < anchorKey) return false;
 
   switch (reminder.repeat) {
     case "daily":
       return true;
     case "weekly":
-      return d.getDay() === anchor.getDay();
+      return date.getUTCDay() === anchor.getUTCDay();
     case "monthly":
-      return d.getDate() === anchor.getDate();
+      return date.getUTCDate() === anchor.getUTCDate();
     case "yearly":
-      return d.getDate() === anchor.getDate() && d.getMonth() === anchor.getMonth();
+      return date.getUTCDate() === anchor.getUTCDate() && date.getUTCMonth() === anchor.getUTCMonth();
     case "never":
     default:
-      return d.getTime() === anchor.getTime();
+      return dateKey === anchorKey;
   }
+}
+
+export function occursOnDate(reminder, date) {
+  return occursOnDateKey(reminder, dateKeyFromLocalDate(date));
 }
 
 export function nextOccurrence(reminder, from = new Date()) {

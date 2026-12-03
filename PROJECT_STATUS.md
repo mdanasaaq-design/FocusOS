@@ -1,8 +1,8 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-03  
-**Baseline:** `main` at `622495fe5ea86746a4a56ee100488b0ec5c05611`  
-**Implementation branch:** `fix/phase1-data-protection`
+**Baseline:** `main` at `198c0eb0cbcf41d569702d24f762b62ba29f6da3`  
+**Implementation branch:** `feat/calendar-workflows`
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
 
@@ -11,31 +11,30 @@ This is the current handoff summary. Older dated sections below are historical e
 | Phase | Status | Meaning |
 |---|---|---|
 | 0 — Current-state audit and scope lock | Complete | Source inventory and data-ownership audit recorded in `docs/PHASE0_SOURCE_AUDIT.md` |
-| 1 — Secure foundation and core data workflows | Active | P0 backup/migration safety merged in PR #54; new-Page navigation default correction is in progress |
-| 2 — Complete product workflows | Not re-audited | Test existing features against end-to-end criteria before rewriting |
-| 3 — Product quality and compatibility | Planned | Localization, timezone, mobile, accessibility, error states, measured performance, necessary legacy work |
+| 1 — Secure foundation and core data workflows | Active — remaining verification | P0 backup/migration slice (PR #54) and Page navigation default correction (PR #55) are merged with passing PR-head CI; safe-account restore rehearsal and remaining auth/ownership plus Page/Node invariants remain |
+| 2 — Complete product workflows | Active — Calendar slice | Recurring reminder display and configurable first-day-of-week behavior are being implemented and tested |
+| 3 — Product quality and compatibility | Planned | Localization coverage, responsive/accessibility, error/offline states, measured performance, and necessary legacy compatibility |
 | 4 — Release candidate and production verification | Blocked | Requires prior phase gates, current CI, deployment provenance, and explicit approval |
 
 ### Confirmed baseline facts
 
 - Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
-- Current main HEAD: `42d4d1ce9a91c73be27ff028d8e39b43ef367726` (documentation-only merge after the audited application SHA).
-- Last application verification: CI #574 and Cloud Smoke #65 passed on `7e78ccc441fdb396e6306a86cca796805c9f82d4`; smoke does not prove deployed-source provenance.
-- PR #49 final head `19016ca21c51be211e141317957aacb38b715cf1` passed FocusOS CI run #516 ([45992427893](https://github.com/mdanasaaq-design/FocusOS/actions/runs/45992427893)), including verify and E2E. This documentation change did not rerun CI.
-- Deployed Hosting source SHA and deployed Firestore rules are not independently established by the evidence inspected for this plan.
-- The former 23-package / 128-point portfolio is retired as an execution schedule, not an overall product-completion percentage.
-- The earlier 10–15 working-day target is not a commitment. Reforecast after Phase 0 using the actual audit and observed velocity.
+- Current main HEAD: `198c0eb0cbcf41d569702d24f762b62ba29f6da3`.
+- PR #54 CI #591 passed the full verify and E2E workflow on its implementation head; PR #55 CI #593 passed the full verify and E2E workflow on its implementation head.
+- Post-merge main CI #594 and Cloud Smoke #68 were still running when this status was updated.
+- Deployed Hosting source SHA and deployed Firestore rules are not independently established.
+- No production deployment or production-data operation was performed.
 
 ### Current risks and unknowns
 
-- Historical findings F-05–F-14 were recorded against older source. Reproduce them on current main before treating them as active defects.
-- Older status/task/verification sections contain stale checkpoints. Preserve them as history; use this summary and the new plan for execution.
-- Reconcile product/architecture discrepancies using evidence; do not guess where source-of-truth documents conflict.
-- No application code, Firestore schema/rules, production data, or deployment is changed by this documentation plan.
+- Phase 1 still requires a safe-account backup/restore rehearsal and remaining auth/ownership and Page/Node invariant verification.
+- Calendar recurrence and first-day-of-week work is not verified until its branch CI passes.
+- Historical findings F-05–F-14 are leads only unless reproduced on current source.
+- The former 23-package / 128-point portfolio is retired as an execution schedule, not an overall product-completion percentage.
 
 ## Next task
 
-Finish verification and merge the **new-Page navigation-default correction**; then perform a safe-account backup/restore rehearsal and close remaining Phase 1 auth/ownership and Page/Node invariants.
+Complete and verify the Calendar recurrence and configurable week-start slice. Then continue the remaining Phase 1 safe-account backup/restore and ownership/invariant checks, while auditing the next dependency-ready Phase 2 workflow.
 
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 

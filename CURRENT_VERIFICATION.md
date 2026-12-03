@@ -1,27 +1,17 @@
 # Current verification status — 2026-12-03
 
 **Checked repository:** `mdanasaaq-design/FocusOS`  
-**Current main:** `622495fe5ea86746a4a56ee100488b0ec5c05611` (docs-only merge after the last application verification)  
-**Last application-verified SHA:** `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
-**Active implementation branch:** `fix/phase1-data-protection`
+**Current main:** `198c0eb0cbcf41d569702d24f762b62ba29f6da3`  
+**Latest merged application verification:** PR #55 head `73628f132313c63ab011f686c31d38164b282f7a`, FocusOS CI run [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed `verify` and `e2e` (17 browser tests).  
+**Current post-merge checks:** FocusOS CI run [#594](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076830124) and Cloud Smoke run [#68](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076830145) were in progress when this entry was prepared.  
+**Active implementation branch:** `feat/calendar-workflows`
 
 ## Current evidence snapshot
 
-- [PR #54 CI run #591](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47073264850) passed on implementation head `c6f9e69d418824c83cc8cbff10ea60fa691439d1`: npm ci, lint, full npm test suite (including migration retry and backup manifest tests), production build, Firestore owner-only rules, Node/Page emulator failure-retry tests, and Playwright browser regression.
-- PR #54 merged to main as `622495fe5ea86746a4a56ee100488b0ec5c05611`. Post-merge main CI #592 and Cloud Smoke #67 were queued at the time of this update; confirm their final conclusions before claiming main-head CI/smoke.
-- New-Page navigation default correction is in progress on `fix/new-page-navigation-default`; its test has not yet run.
-
-- Phase 1 implementation is in progress on `fix/phase1-data-protection`. GitHub source edits are present; the new tests have not yet run. Do not mark this work verified until PR CI passes.
-
-- [FocusOS CI run #574](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117494) passed on audited main SHA `7e78ccc441fdb396e6306a86cca796805c9f82d4`.
-- [Cloud Smoke run #65](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117573) passed on the same SHA. It checks the existing Hosting URL and does not prove this SHA is deployed.
-- Source inventory and confirmed data-integrity findings are in `docs/PHASE0_SOURCE_AUDIT.md`.
-
-- Main commit `909080056b4290285e3b5fb9293dcea55618f532` merges PR #49.
-- PR #49 final head `19016ca21c51be211e141317957aacb38b715cf1` passed FocusOS CI run #516 ([45992427893](https://github.com/mdanasaaq-design/FocusOS/actions/runs/45992427893)): verify and E2E, including lint, unit tests, production build, Firestore rules, Node path repair emulator, Page lifecycle emulator, and Playwright browser regression.
-- The Page lifecycle emulator gate is merged and has passing PR-head evidence. Do not continue to list F-04 as awaiting emulator verification.
-- This documentation update did not run application tests, lint, build, emulators, browser tests, or deployment.
-- Deployed Hosting source SHA and deployed Firestore rules remain unverified in the evidence inspected for this update. CI or an existing-site smoke test is not proof of deployed-source provenance.
+- PR #54 merged as `622495fe5ea86746a4a56ee100488b0ec5c05611`; PR CI [#591](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47073264850) passed install, lint, full tests, build, Firestore owner rules, Page/Node emulator checks, and Playwright E2E.
+- PR #55 merged as `198c0eb0cbcf41d569702d24f762b62ba29f6da3`; PR CI [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed both jobs, including the updated Page-navigation E2E suite.
+- The Calendar work on `feat/calendar-workflows` implements recurring-event expansion and connects the existing `weekStartsOn` preference to Settings and the month grid. Its automated checks are pending; do not mark it verified until PR CI passes.
+- Production Hosting source SHA and deployed Firestore rules remain unverified. No production deployment was performed.
 
 ## Verification limitations and next evidence required
 
