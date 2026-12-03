@@ -18,6 +18,8 @@ Use each document for one purpose:
 - `rules.md`: FocusOS-specific product, data, capability, UI, and deployment rules; read and follow alongside this file.
 - `memory.md`: concise durable project context and approved decisions; reconcile it when product decisions change.
 - `PROJECT_STATUS.md`: current work state and next priorities; update it before handing off work.
+- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`: authoritative dependency-ordered completion phases and exit gates.
+- `docs/PHASE_EXECUTION_CHECKLIST.md`: actionable phase acceptance and verification checklist.
 - `CLAUDE.md`: Claude-specific instructions that supplement this contract. Treat stale project names, Firebase references, or architecture statements as documentation defects to reconcile, not as permission to violate current source-of-truth documents.
 
 If a file is absent, create it only when it serves one of these purposes or fills a concrete documentation gap. Avoid duplicate documents that compete to define the same thing.
