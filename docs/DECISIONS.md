@@ -75,3 +75,12 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** The previous package portfolio mixed architecture, product features, governance, cleanup, and release tasks into many separate units. Grouping work by user-visible outcomes and dependencies reduces sequencing overhead while preserving data-safety and verification gates.
 - **Consequences:** The phase plan and checklist become the authoritative execution sequence. Historical package IDs remain traceability references, not mandatory standalone work packages. Revalidate old findings against current source; close work already satisfied; defer speculative cleanup. Reforecast timing only after the Phase 0 audit. Awwab remains deferred.
 - **Source:** `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`
+
+
+## D-009 — Capability references and Node identity (2026-12-03)
+
+- **Status:** Accepted; reconciles the existing product/architecture contract.
+- **Decision:** A capability is a reusable behavior definition, distinct from a Node, Page, tool implementation, and operational record. A Node may reference supported capabilities through its `capabilities` and `capabilityConfig` fields. A capability reference does not make the capability and Node the same entity.
+- **Rationale:** The PRD and architecture allow Nodes to support capabilities; the module registry says capabilities can attach to Nodes; current Node documents persist capability references. The contrary sentence in `rules.md` was a documentation conflict.
+- **Consequences:** Keep capability definitions, Node identity, Page placements, tool runtime, and operational records as separate concepts with explicit ownership. No data migration is implied.
+- **Source:** `prd.md`, `architecture.md`, `src/modules/registry.js`, `src/data/nodes.js`, `rules.md`.
