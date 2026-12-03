@@ -70,8 +70,8 @@ checkThrows("assertValidModuleKey('') throws", () => assertValidModuleKey(""));
 
 // sanity: the legacy Study module remains the only explicit legacy node-backed module
 check(
-  "exactly one MODULES entry is currently node-backed",
-  MODULES.filter((m) => m.isNodeModule).map((m) => m.key),
+  "legacy Study remains the only app-module key shared with the Node namespaces",
+  MODULES.filter((m) => NODE_MODULE_KEYS.includes(m.key)).map((m) => m.key),
   ["study"]
 );
 
