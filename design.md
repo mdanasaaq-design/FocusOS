@@ -119,7 +119,7 @@ A Page is only shown in the left sidebar when the user enables its navigation vi
 
 - Pages are created and configured in the Pages area (`src/pages/Pages.jsx`): root and child Page creation, plus a configuration panel with a "Visibility & navigation" section (Primary navigation, Pin to Dashboard, Sidebar order).
 - `/settings/configuration` (`src/pages/Settings.jsx`) also lets the user create a Page by name and edit its configuration. The earlier statement that Pages are created from Settings is therefore partly true; which surface is canonical is **an open product question for the owner**.
-- **Discrepancy for owner review:** the intended behavior above says the user enables sidebar visibility, but new Pages are currently stored with navigation visibility already on (`EMPTY_PAGE_CONFIG.showInNavigation` is `true` in `src/data/pages.js`). This documentation change does not resolve it and changes neither the code nor the decision text.
+- **Resolved 2026-12-03:** new Pages now default to `showInNavigation: false` and `showOnDashboard: false`. Users explicitly opt into sidebar or Dashboard visibility. Existing saved Page configuration is unchanged; regression coverage is in `scripts/test-pageLifecycle-data.mjs`.
 - The sidebar lists Dashboard, Pages, Tools and Calendar as fixed entries, then user Pages whose navigation visibility is on and that are not archived or trashed. Settings and Sign out are in the sidebar footer. The mobile bottom bar shows Dashboard, Pages, Calendar and Settings.
 - The legacy `/workspace` route only redirects to `/pages`.
 
@@ -154,7 +154,7 @@ Calendar views should support configurable:
 - Date format
 - Time format
 - Time zone
-- First day of week
+- First day of week, using the saved user preference to order both weekday headings and the month-grid columns
 - Event visibility
 - Node-linked event filtering
 
