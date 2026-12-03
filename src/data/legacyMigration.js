@@ -1,6 +1,6 @@
-import { collection, doc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "../lib/firebase";
-import { addCapabilityActivity } from "./capabilityActivity";
+import { setImportedCapabilityActivity } from "./capabilityActivity";
 
 const userPath = (uid, ...segments) => ["users", uid, ...segments];
 
@@ -9,21 +9,40 @@ async function getCollection(uid, name) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
+/**
+ * Deterministic target ID: the same source row imported into the same Page
+ * always resolves to the same activity document, including after a partial run.
+ */
+export function legacyMigrationActivityId(...parts) {
+  const segments = parts.map((part) => {
+    const encoded = encodeURIComponent(String(part ?? ""));
+    return `${encoded.length}_${encoded}`;
+  });
+  return `legacy_import_${segments.join("_")}`;
+}
+
 async function migrateOnce(uid, key, importer) {
   const ref = doc(db, ...userPath(uid, "migrations", key));
-  const existing = await getDocs(collection(db, ...userPath(uid, "migrations")));
-  if (existing.docs.some((d) => d.id === key && d.data().status === "completed")) return { skipped: true, count: existing.docs.find((d) => d.id === key)?.data().count || 0 };
+  const existing = await getDoc(ref);
+  if (existing.exists() && existing.data()?.status === "completed") {
+    return { skipped: true, count: existing.data()?.count || 0 };
+  }
   const count = await importer();
   await setDoc(ref, { status: "completed", count, completedAt: serverTimestamp() }, { merge: true });
   return { skipped: false, count };
 }
 
 export async function migratePomodoro(uid, pageId) {
+  if (!uid || !pageId) throw new Error("uid and pageId are required.");
   const rows = await getCollection(uid, "pomodoroSessions");
   return migrateOnce(uid, `pomodoro-to-${pageId}`, async () => {
     let count = 0;
     for (const row of rows) {
-      await addCapabilityActivity(uid, { pageId, capability: "focus", type: "focus_completed", title: row.label || "Imported focus session", date: row.date || null, durationMinutes: row.durationMinutes || null, status: "completed", metadata: { migratedFrom: "pomodoroSessions", sourceId: row.id, programId: row.programId || null, subjectId: row.subjectId || null } });
+      await setImportedCapabilityActivity(uid, legacyMigrationActivityId("pomodoroSessions", pageId, row.id), {
+        pageId, capability: "focus", type: "focus_completed", title: row.label || "Imported focus session",
+        date: row.date || null, durationMinutes: row.durationMinutes || null, status: "completed",
+        metadata: { migratedFrom: "pomodoroSessions", sourceId: row.id, programId: row.programId || null, subjectId: row.subjectId || null },
+      });
       count += 1;
     }
     return count;
@@ -31,11 +50,17 @@ export async function migratePomodoro(uid, pageId) {
 }
 
 export async function migrateTasks(uid, pageId) {
+  if (!uid || !pageId) throw new Error("uid and pageId are required.");
   const rows = await getCollection(uid, "tasks");
   return migrateOnce(uid, `tasks-to-${pageId}`, async () => {
     let count = 0;
     for (const row of rows) {
-      await addCapabilityActivity(uid, { pageId, capability: "tasks", type: "task", title: row.title || row.name || "Imported task", date: row.date || null, dueDate: row.dueDate || row.date || null, priority: row.priority || "normal", status: row.completed ? "completed" : "open", metadata: { migratedFrom: "tasks", sourceId: row.id, original: row } });
+      await setImportedCapabilityActivity(uid, legacyMigrationActivityId("tasks", pageId, row.id), {
+        pageId, capability: "tasks", type: "task", title: row.title || row.name || "Imported task",
+        date: row.date || null, dueDate: row.dueDate || row.date || null, priority: row.priority || "normal",
+        status: row.completed ? "completed" : "open",
+        metadata: { migratedFrom: "tasks", sourceId: row.id, original: row },
+      });
       count += 1;
     }
     return count;
@@ -43,21 +68,31 @@ export async function migrateTasks(uid, pageId) {
 }
 
 export async function migrateHabits(uid, pageId) {
+  if (!uid || !pageId) throw new Error("uid and pageId are required.");
   const habits = await getCollection(uid, "meta");
   const habitList = habits.find((row) => row.id === "habitList")?.habits || [];
   const logs = await getCollection(uid, "habitLogs");
   return migrateOnce(uid, `habits-to-${pageId}`, async () => {
     const ids = new Map();
     for (const habit of habitList) {
-      const id = await addCapabilityActivity(uid, { pageId, capability: "habits", type: "habit", title: habit.name || habit.title || "Imported habit", date: todayFromHabitLogs(logs), status: "active", metadata: { migratedFrom: "habitList", sourceId: habit.id, cadence: "daily" } });
-      ids.set(habit.id, id.id);
+      const id = legacyMigrationActivityId("habitList", pageId, habit.id);
+      await setImportedCapabilityActivity(uid, id, {
+        pageId, capability: "habits", type: "habit", title: habit.name || habit.title || "Imported habit",
+        date: todayFromHabitLogs(logs), status: "active",
+        metadata: { migratedFrom: "habitList", sourceId: habit.id, cadence: "daily" },
+      });
+      ids.set(habit.id, id);
     }
     let count = habitList.length;
     for (const log of logs) {
       for (const [habitId, done] of Object.entries(log)) {
         if (habitId === "id" || !done || !ids.has(habitId)) continue;
         const habit = habitList.find((item) => item.id === habitId);
-        await addCapabilityActivity(uid, { pageId, capability: "habits", type: "habit_checkin", title: habit?.name || habit?.title || "Imported habit", date: log.id, status: "completed", metadata: { habitId: ids.get(habitId), migratedFrom: "habitLogs", sourceId: log.id } });
+        await setImportedCapabilityActivity(uid, legacyMigrationActivityId("habitLogs", pageId, log.id, habitId), {
+          pageId, capability: "habits", type: "habit_checkin", title: habit?.name || habit?.title || "Imported habit",
+          date: log.id, status: "completed",
+          metadata: { habitId: ids.get(habitId), migratedFrom: "habitLogs", sourceId: log.id, sourceHabitId: habitId },
+        });
         count += 1;
       }
     }
@@ -70,16 +105,25 @@ function todayFromHabitLogs(logs) {
 }
 
 export async function migrateExerciseAndWeight(uid, pageId) {
+  if (!uid || !pageId) throw new Error("uid and pageId are required.");
   const exercises = await getCollection(uid, "exerciseLogs");
   const weights = await getCollection(uid, "weightLogs");
   return migrateOnce(uid, `fitness-to-${pageId}`, async () => {
     let count = 0;
     for (const row of exercises) {
-      await addCapabilityActivity(uid, { pageId, capability: "workout", type: "workout", title: row.name || "Imported workout", date: row.date || null, durationMinutes: row.durationMinutes || null, status: "completed", metadata: { migratedFrom: "exerciseLogs", sourceId: row.id, sets: row.sets || null, reps: row.reps || null } });
+      await setImportedCapabilityActivity(uid, legacyMigrationActivityId("exerciseLogs", pageId, row.id), {
+        pageId, capability: "workout", type: "workout", title: row.name || "Imported workout",
+        date: row.date || null, durationMinutes: row.durationMinutes || null, status: "completed",
+        metadata: { migratedFrom: "exerciseLogs", sourceId: row.id, sets: row.sets || null, reps: row.reps || null },
+      });
       count += 1;
     }
     for (const row of weights) {
-      await addCapabilityActivity(uid, { pageId, capability: "measurements", type: "measurement", title: "Weight", date: row.id, value: row.weightKg, unit: "kg", status: "completed", metadata: { migratedFrom: "weightLogs", sourceId: row.id } });
+      await setImportedCapabilityActivity(uid, legacyMigrationActivityId("weightLogs", pageId, row.id), {
+        pageId, capability: "measurements", type: "measurement", title: "Weight",
+        date: row.id, value: row.weightKg, unit: "kg", status: "completed",
+        metadata: { migratedFrom: "weightLogs", sourceId: row.id },
+      });
       count += 1;
     }
     return count;
