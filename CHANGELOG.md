@@ -1,11 +1,21 @@
+## 2026-12-03 — Timetable write safety and workflow regression coverage (PR #60)
+
+- Timetable activation and daily completion writes now report Firestore failures instead of silently rejecting; pending operations disable duplicate submissions.
+- Timetable and completion subscriptions expose read errors to the page.
+- Invalid persisted HH:MM values no longer break time formatting or duration validation; malformed entries remain invalid until corrected.
+- Added pure timetable validation tests and an authenticated browser flow covering overlap rejection, create, activation exclusivity, daily completion persistence after reload, and edit persistence.
+
+**Verification:** PR CI #612 passed install, lint, unit/domain tests, production build, Firestore owner rules, Node/Page emulator checks, and all 19 browser E2E tests. Merge pending. No production data, Firestore rules, or deployment changed.
+---
+
 ## 2026-12-03 — Node update validation and standard test coverage (PR #59)
 
 - `updateNode` now rejects empty and whitespace-only names before writing, matching the create-time name contract.
 - Added a fake-Firestore data-layer regression proving invalid updates do not mutate the stored Node.
 - Corrected the stale Node validation namespace assertion and added `scripts/test-nodeValidation.mjs` to `npm test`.
-- Latest PR CI #602 passed verify and E2E on the documentation-reconciled implementation head.
+- PR CI #606 passed verify and E2E on the documentation-reconciled implementation head.
 
-**Verification:** PR CI #602 passed verify and E2E on the documentation-reconciled head. PR #59 is ready for merge; no production data, schema, rules, or deployment changed.
+**Verification:** PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; PR CI #606 passed verify and E2E. No production data, schema, rules, or deployment changed.
 ---
 
 ## 2026-12-03 — Calendar recurrence and regional week-start implementation

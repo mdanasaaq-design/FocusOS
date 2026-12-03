@@ -78,6 +78,61 @@ test.describe("FocusOS core regression", () => {
     await expect(record).toContainText("30 min");
   });
 
+  test("Timetable creation, conflict validation, activation and completion persist", async ({ page }) => {
+    await login(page);
+    await page.goto("/timetables");
+
+    const timetableName = "E2E Timetable " + Date.now();
+    await page.getByRole("button", { name: "New Timetable" }).click();
+    await page.getByPlaceholder("Timetable name (e.g. College Day)").fill(timetableName);
+    await page.getByPlaceholder("Task").first().fill("Morning study");
+
+    // A second default row overlaps the first; saving must remain blocked until corrected.
+    await page.getByRole("button", { name: "Add row" }).click();
+    await expect(page.getByText(/Schedule Conflict/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save timetable" })).toBeDisabled();
+    await page.getByRole("button", { name: "Remove row" }).last().click();
+    await expect(page.getByText(/Schedule Conflict/)).toHaveCount(0);
+    await page.getByRole("button", { name: "Save timetable" }).click();
+
+    const timetableCard = page.getByTestId("timetable-card").filter({ hasText: timetableName });
+    await expect(timetableCard).toBeVisible({ timeout: 15000 });
+    await timetableCard.getByRole("button", { name: "Set Active" }).click();
+    const activePanel = page.getByTestId("active-timetable-panel");
+    await expect(activePanel).toContainText(timetableName);
+    const completion = activePanel.getByRole("checkbox", { name: "Complete timetable entry: Morning study" });
+    await completion.click();
+    await expect(completion).toBeChecked();
+
+    await page.reload();
+    const persistedPanel = page.getByTestId("active-timetable-panel");
+    await expect(persistedPanel).toContainText(timetableName);
+    await expect(persistedPanel.getByRole("checkbox", { name: "Complete timetable entry: Morning study" })).toBeChecked();
+
+    const persistedCard = page.getByTestId("timetable-card").filter({ hasText: timetableName });
+    await persistedCard.getByRole("button", { name: "Edit" }).click();
+    const renamed = timetableName + " Updated";
+    await page.getByPlaceholder("Timetable name (e.g. College Day)").fill(renamed);
+    await page.getByRole("button", { name: "Save timetable" }).click();
+    await expect(page.getByTestId("active-timetable-panel")).toContainText(renamed);
+    await expect(page.getByTestId("active-timetable-panel").getByRole("checkbox", { name: "Complete timetable entry: Morning study" })).toBeChecked();
+
+    // Switching to another timetable must leave exactly one active schedule.
+    const firstCard = page.getByTestId("timetable-card").filter({ hasText: renamed });
+    const secondName = "E2E Timetable Secondary " + Date.now();
+    await page.getByRole("button", { name: "New Timetable" }).click();
+    await page.getByPlaceholder("Timetable name (e.g. College Day)").fill(secondName);
+    await page.getByPlaceholder("Task").first().fill("Evening study");
+    await page.getByRole("button", { name: "Save timetable" }).click();
+
+    const secondCard = page.getByTestId("timetable-card").filter({ hasText: secondName });
+    await expect(secondCard).toBeVisible({ timeout: 15000 });
+    await secondCard.getByRole("button", { name: "Set Active" }).click();
+    await expect(page.getByTestId("active-timetable-panel")).toContainText(secondName);
+    await expect(page.getByText("Active", { exact: true })).toHaveCount(1);
+    await expect(firstCard.getByText("Active", { exact: true })).toHaveCount(0);
+  });
+
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
     await login(page);
     await page.getByRole("link", { name: "Calendar", exact: true }).click();
