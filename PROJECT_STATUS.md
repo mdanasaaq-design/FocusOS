@@ -1,8 +1,8 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-03  
-**Baseline:** `main` at `1b43f7adff151bde68c4d25449ba248dd992838c`  
-**Implementation branch:** `fix/node-update-validation-mainline` (PR #59)
+**Baseline:** `main` at `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`  
+**Implementation branch:** `fix/timetable-workflow-integrity-mainline`
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
 
@@ -11,25 +11,26 @@ This is the current handoff summary. Older dated sections below are historical e
 | Phase | Status | Meaning |
 |---|---|---|
 | 0 — Current-state audit and scope lock | Complete | Source inventory and data-ownership audit recorded in `docs/PHASE0_SOURCE_AUDIT.md` |
-| 1 — Secure foundation and core data workflows | Active — remaining verification | P0 backup/migration safety (PR #54) and Page navigation defaults (PR #55) are merged; Node update name validation is in PR #59; safe-account restore rehearsal and remaining auth/ownership plus Page/Node invariants remain |
-| 2 — Complete product workflows | Active | Calendar recurrence and configurable first-day-of-week behavior merged in PR #57; Tasks/Tools/Timetables and other specialist workflows still need full end-to-end audit |
+| 1 — Secure foundation and core data workflows | Active — remaining verification | P0 backup/migration safety (PR #54) and Page navigation defaults (PR #55) are merged; Node update name validation is merged in PR #59; safe-account restore rehearsal and remaining auth/ownership plus Page/Node invariants remain |
+| 2 — Complete product workflows | Active | Calendar recurrence and configurable first-day-of-week behavior merged in PR #57; Timetable persistence/error-handling and dedicated browser coverage are being addressed on fix/timetable-workflow-integrity-mainline; other specialist workflows still need full end-to-end audit |
 | 3 — Product quality and compatibility | Planned | Localization coverage, responsive/accessibility, error/offline states, measured performance, and necessary legacy compatibility |
 | 4 — Release candidate and production verification | Blocked | Requires prior phase gates, current CI, deployment provenance, and explicit approval |
 
 ### Confirmed baseline facts
 
 - Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
-- Current main HEAD: `1b43f7adff151bde68c4d25449ba248dd992838c`.
+- Current main HEAD: `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`.
 - PR #54 CI #591, PR #55 CI #593, and PR #57 CI #598 passed their full verify and E2E workflows on their respective PR heads.
-- Post-merge main CI #599 and Cloud Smoke #69 passed on current main.
-- PR #59 full CI #602 passed on the documentation-reconciled head; merge is the remaining integration step.
+- PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; CI #606 passed verify and E2E.
+- Post-merge main CI #607 and Cloud Smoke #70 are running.
+- Timetable workflow integrity implementation is on fix/timetable-workflow-integrity-mainline; final verification and PR creation are pending.
 - Deployed Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
 ### Current risks and unknowns
 
 - Phase 1 still requires a safe-account backup/restore rehearsal and remaining auth/ownership and Page/Node invariant verification.
-- PR #59 passed fresh CI after its documentation update; merge is the remaining integration step.
+- PR #59 is merged; current Phase 1 remaining work is the safe-account backup/restore rehearsal and remaining auth/ownership plus Page/Node invariants.
 - Calendar recurrence behavior is verified on PR #57 head; timezone/date-boundary, Gregorian/Hijri, and daylight-saving edge cases remain open.
 - Historical findings F-05–F-14 are leads only unless reproduced on current source.
 - The former 23-package / 128-point portfolio is retired as an execution schedule, not an overall product-completion percentage.

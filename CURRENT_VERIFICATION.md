@@ -1,17 +1,18 @@
 # Current verification status — 2026-12-03
 
 **Checked repository:** `mdanasaaq-design/FocusOS`  
-**Current main at last check:** `1b43f7adff151bde68c4d25449ba248dd992838c`  
-**Latest merged application verification:** PR #57 head `5709a2c8c98d019db269c8f8d23608d59dad4660`, FocusOS CI run [#598](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078260313) passed verify and E2E, including 18 browser tests.  
-**Post-merge checks:** FocusOS CI [#599](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078932839) and Cloud Smoke [#69](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078932806) passed on main `1b43f7adff151bde68c4d25449ba248dd992838c`.  
-**Active implementation branch:** `fix/node-update-validation-mainline` (PR #59)
+**Current main:** `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`  
+**Latest merged application verification:** PR #59 head `02e8bbba38140dfcc093b904f5546006274acc64`, FocusOS CI run [#606](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47107400083) passed verify and E2E.  
+**Post-merge checks:** FocusOS CI [#607](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47108595160) and Cloud Smoke [#70](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47108595454) are running on current main.  
+**Active implementation branch:** `fix/timetable-workflow-integrity-mainline`
 
 ## Current evidence snapshot
 
 - PR #54 merged as `622495fe5ea86746a4a56ee100488b0ec5c05611`; CI [#591](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47073264850) passed install, lint, tests, build, Firestore owner rules, Page/Node emulator checks, and Playwright E2E.
 - PR #55 merged as `198c0eb0cbcf41d569702d24f762b62ba29f6da3`; CI [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed verify and E2E.
 - PR #57 merged as `1b43f7adff151bde68c4d25449ba248dd992838c`; CI [#598](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078260313) passed verify and E2E (18 browser tests). It covers recurring event display and saved week-start preference behavior.
-- PR #59 adds Node update name validation and brings the pure Node validation script into `npm test`. Latest PR CI [#602](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47079771389) passed both verify and E2E on documentation-reconciled head `d4d3eb7e52985dba9f995e45d56115855f2f051e`.
+- PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; CI [#606](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47107400083) passed verify and E2E, including Node update validation and the standard test script.
+- Timetable integrity work is on `fix/timetable-workflow-integrity-mainline`; its CI has not yet completed.
 - Production Hosting source SHA and deployed Firestore rules remain unverified. No production deployment was performed.
 
 ## Verification limitations and next evidence required

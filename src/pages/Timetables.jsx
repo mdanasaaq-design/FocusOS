@@ -185,7 +185,7 @@ export default function Timetables() {
           </div>
           <div className="space-y-1.5">
             {[...(activeTimetable.entries || [])]
-              .sort((a, b) => a.from.localeCompare(b.from))
+              .sort((a, b) => (a.from || "").localeCompare(b.from || ""))
               .map((entry) => {
                 const key = `${activeTimetable.id}:${entry.id}`;
                 const checked = !!todayCompletions[key];

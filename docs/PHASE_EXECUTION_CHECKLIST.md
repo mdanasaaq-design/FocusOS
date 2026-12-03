@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Baseline:** `main` at `1b43f7adff151bde68c4d25449ba248dd992838c`  
+**Baseline:** `main` at `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`  
 **Last reconciled:** 2026-12-03
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -24,13 +24,13 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**Status: P0 data-protection, Page navigation-default, and Calendar recurrence/week-start slices merged (PR #54/#55/#57; CI #591/#593/#598 passed). Remaining safe-account backup/restore and core ownership/invariant verification stay open.**
+**Status: P0 data-protection, Page navigation-default, Calendar recurrence/week-start, and Node update-validation slices merged (PR #54/#55/#57/#59; CI #591/#593/#598/#606 passed). Remaining safe-account backup/restore and core ownership/invariant verification stay open.**
 
 - [ ] Verify sign-in/out, protected routes, profile setup, session restoration, errors, and re-login.
 - [ ] Verify Firestore owner isolation and rules against current source.
 - [ ] Verify Page lifecycle: create/edit/nest/navigate/move/archive/trash/restore/expiry/delete.
 - [ ] Verify Node lifecycle: create/edit/nest/reparent/path repair/fields/values/history.
-- [ ] Complete PR #59 Node update name validation and include the Node validation contract in standard `npm test` (full CI #602 passed; merge pending).
+- [x] Validate Node names on update and include the Node validation contract in standard `npm test` (PR #59; CI #606).
 - [ ] Verify Page and Node hierarchies remain independent.
 - [ ] Map data API ownership and verify stable records across views.
 - [x] Complete backup inventory and add export-manifest test (PR #54; CI #591).
@@ -44,7 +44,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 2 — Complete product workflows
 
-**Status: Calendar recurrence and week-start slice merged (PR #57; CI #598 passed); other workflows remain to be re-audited.**
+**Status: Calendar recurrence/week-start merged (PR #57; CI #598 passed); Timetable persistence/error handling and CRUD/activation/completion E2E are in progress on fix/timetable-workflow-integrity-mainline.**
 
 ### Slice A — Pages, Nodes, Tools, Tasks
 - [ ] Page Builder and runtime end-to-end.
