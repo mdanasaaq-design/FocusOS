@@ -54,7 +54,8 @@ export function normalizePreferences(preferences = {}) {
   };
   if (!["ltr", "rtl"].includes(next.direction)) next.direction = "ltr";
   if (!["12h", "24h"].includes(next.timeFormat)) next.timeFormat = DEFAULT_PREFERENCES.timeFormat;
-  if (![0, 1].includes(Number(next.weekStartsOn))) next.weekStartsOn = 0;
+  const weekStartsOn = Number(next.weekStartsOn);
+  next.weekStartsOn = Number.isInteger(weekStartsOn) && weekStartsOn >= 0 && weekStartsOn <= 6 ? weekStartsOn : DEFAULT_PREFERENCES.weekStartsOn;
   if (!isValidLocale(next.locale)) next.locale = DEFAULT_PREFERENCES.locale;
   next.timeZone = canonicalizeTimeZone(next.timeZone);
   if (!isValidTimeZone(next.timeZone)) next.timeZone = DEFAULT_PREFERENCES.timeZone;
