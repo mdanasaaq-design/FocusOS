@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { normalizePreferences } from "../src/lib/preferences.js";
-import { todayKey } from "../src/lib/dates.js";
+import { todayKey, getMonthGrid, getWeekdayLabels } from "../src/lib/dates.js";
 import { collectPageSubtreeIds } from "../src/domain/pageLifecycle.js";
+import { occursOnDateKey } from "../src/lib/reminders.js";
 import { deletePageWorkspace, PAGE_REFERENCE_COLLECTIONS } from "../src/application/pageLifecycle.js";
 import { reparentPageInTree, validatePageReparent } from "../src/domain/pageTree.js";
 
@@ -12,6 +13,34 @@ assert.equal(prefs.locale, "en-IN");
 const instant = new Date("2026-01-01T23:30:00.000Z");
 assert.equal(todayKey(instant, "Asia/Kolkata"), "2026-01-02");
 assert.equal(todayKey(instant, "UTC"), "2026-01-01");
+
+const sundayGrid = getMonthGrid(2026, 5, 0);
+const mondayGrid = getMonthGrid(2026, 5, 1);
+assert.equal(todayKey(sundayGrid[0].date), "2026-05-31");
+assert.equal(todayKey(mondayGrid[0].date), "2026-06-01");
+assert.deepEqual(getWeekdayLabels("en-US", 1), ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+assert.deepEqual(getWeekdayLabels("en-US", 0), ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
+assert.equal(getMonthGrid(2026, 5, 7)[0].date.getDay(), 0, "invalid week start falls back to Sunday");
+assert.equal(normalizePreferences({ weekStartsOn: 6 }).weekStartsOn, 6);
+assert.equal(normalizePreferences({ weekStartsOn: 7 }).weekStartsOn, 0);
+assert.equal(normalizePreferences({ weekStartsOn: "1" }).weekStartsOn, 1);
+
+const dailyReminder = { date: "2026-03-10", repeat: "daily" };
+const weeklyReminder = { date: "2026-03-10", repeat: "weekly" }; // Tuesday
+const monthlyReminder = { date: "2026-01-31", repeat: "monthly" };
+const yearlyReminder = { date: "2024-02-29", repeat: "yearly" };
+const oneTimeReminder = { date: "2026-03-10", repeat: "never" };
+assert.equal(occursOnDateKey(dailyReminder, "2026-03-11"), true);
+assert.equal(occursOnDateKey(dailyReminder, "2026-03-09"), false);
+assert.equal(occursOnDateKey(weeklyReminder, "2026-03-17"), true);
+assert.equal(occursOnDateKey(weeklyReminder, "2026-03-18"), false);
+assert.equal(occursOnDateKey(monthlyReminder, "2026-02-28"), false, "monthly reminders anchored on the 31st skip shorter months");
+assert.equal(occursOnDateKey(monthlyReminder, "2026-03-31"), true);
+assert.equal(occursOnDateKey(yearlyReminder, "2028-02-29"), true);
+assert.equal(occursOnDateKey(yearlyReminder, "2027-02-28"), false, "yearly leap-day reminders only occur on the anchor month/day");
+assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-10"), true);
+assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-11"), false);
+assert.equal(occursOnDateKey(dailyReminder, "not-a-date"), false);
 
 console.log("Core date/preference tests passed.");
 
