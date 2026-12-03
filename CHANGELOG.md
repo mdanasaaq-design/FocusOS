@@ -1,3 +1,17 @@
+## 2026-12-03 — Phase 0 source audit
+
+**Audited:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`.
+
+- Recorded feature inventory, active routes, Firestore ownership, data API families, and CI/test coverage in `docs/PHASE0_SOURCE_AUDIT.md`.
+- Confirmed CI #574 and Cloud Smoke #65 succeeded on the audited SHA; smoke does not prove deployed-source provenance.
+- Identified P0 data-protection defects: backup export omits persisted data families; partial legacy migration retries can duplicate activity because writes use auto IDs and completion marker is written only at the end.
+- Identified Page navigation default discrepancy (new Pages default to visible, contrary to PRD opt-in behavior).
+- Resolved the capability/Node documentation contradiction in favor of the PRD, architecture, module registry, and current Node contract.
+- Selected Phase 1 first slice: complete backup export + retry-safe migration writes + failure/retry and export-inventory tests.
+
+**No application code changed in this audit commit.**
+---
+
 ## 2026-12-03 — Accelerated phased completion plan
 
 **Changed (documentation only):**

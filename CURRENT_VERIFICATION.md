@@ -1,10 +1,14 @@
 # Current verification status — 2026-12-03
 
 **Checked repository:** `mdanasaaq-design/FocusOS`  
-**Checked branch/head:** `main` / `909080056b4290285e3b5fb9293dcea55618f532`  
-**Documentation branch:** `docs/accelerated-completion-phases`
+**Checked branch/head:** `main` / `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
+**Audit branch:** `audit/phase0-source-audit`
 
 ## Current evidence snapshot
+
+- [FocusOS CI run #574](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117494) passed on audited main SHA `7e78ccc441fdb396e6306a86cca796805c9f82d4`.
+- [Cloud Smoke run #65](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117573) passed on the same SHA. It checks the existing Hosting URL and does not prove this SHA is deployed.
+- Source inventory and confirmed data-integrity findings are in `docs/PHASE0_SOURCE_AUDIT.md`.
 
 - Main commit `909080056b4290285e3b5fb9293dcea55618f532` merges PR #49.
 - PR #49 final head `19016ca21c51be211e141317957aacb38b715cf1` passed FocusOS CI run #516 ([45992427893](https://github.com/mdanasaaq-design/FocusOS/actions/runs/45992427893)): verify and E2E, including lint, unit tests, production build, Firestore rules, Node path repair emulator, Page lifecycle emulator, and Playwright browser regression.
@@ -14,7 +18,7 @@
 
 ## Verification limitations and next evidence required
 
-- Phase 0 must revalidate historical findings F-05–F-14 against current main. Their older source observations are leads, not confirmed current defects.
+- Phase 0 source review found two P0 data-protection defects: incomplete backup inventory and non-idempotent partial migration retries. Historical F-05–F-14 still require individual reproduction; do not assume they remain active.
 - Previous local test/lint/build results below are dated results on older commits/environments; do not report them as current main verification.
 - Run the full relevant test matrix on the actual release candidate and record exact SHA, Node/npm versions, commands, CI run IDs, and skipped checks.
 - Verify production deployment provenance and deployed rules independently before release sign-off.

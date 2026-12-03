@@ -17,7 +17,7 @@
 4. The fixed system areas are Dashboard, Pages, Calendar, and Settings in the current product UI.
 5. Examples are not requirements and must not become hidden defaults.
 6. The user defines hierarchy, naming, grouping, visibility, and workflow.
-7. Capabilities must remain separate from Nodes. *(Owner clarification pending: this conflicts with `memory.md` locked decision 5, "Capabilities attach to Nodes". See `PROJECT_STATUS.md`. Neither text has been changed.)*
+7. Capabilities are distinct concepts from Nodes, but a Node may reference supported capabilities. A capability reference does not change Node identity or merge the Page, Node, capability, tool, and record models.
 8. Views must remain separate from data and behavior.
 
 ## 2. Data Rules

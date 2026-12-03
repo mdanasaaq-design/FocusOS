@@ -1,30 +1,30 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Baseline:** `main` at `909080056b4290285e3b5fb9293dcea55618f532`  
+**Baseline:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
 **Last reconciled:** 2026-12-03
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
 ## Phase 0 — Current-state audit and scope lock
 
-**Status: Planned — next execution task**
+**Status: Source audit completed 2026-12-03.** See [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md).
 
-- [ ] Confirm current branch, main HEAD, recent merges, and CI evidence.
-- [ ] Inspect routes, navigation, visible controls, feature implementations, tests, and callers.
-- [ ] Build a feature matrix for Auth/Profile, Pages, Nodes, Tools, Tasks, Focus, Habits, Goals, Fitness, Study/Work, Calendar, Reminders, Timetables, Dashboard, and Settings.
-- [ ] Map Firestore collections, ownership, reads/writes, associations, rules, export coverage, and migrations.
-- [ ] Revalidate F-05–F-14 against current source; close obsolete findings and reproduce active defects.
-- [ ] Reconcile capability/Node and Page creation/navigation discrepancies.
-- [ ] Compare stale PRs/issues with current main; do not merge wholesale.
-- [ ] Classify remaining work as Must-fix, Required workflow, Quality gate, or Deferred.
-- [ ] Select the first vertical implementation slice.
+- [x] Confirm current main HEAD, recent merges, and CI evidence.
+- [x] Inspect routes, navigation, visible controls, feature implementations, tests, and callers.
+- [x] Build the feature matrix; see [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md).
+- [x] Map Firestore collections, ownership, reads/writes, associations, rules, export coverage, and migrations.
+- [ ] Revalidate historical findings F-05–F-14 individually; defer until after the P0 data-protection slice unless a finding overlaps it.
+- [x] Resolve capability/Node documentation conflict; record Page navigation default discrepancy for Phase 1.
+- [ ] Compare stale PRs/issues with current main; deferred unless they map to an active source finding.
+- [x] Classify remaining work; P0 data-protection fixes selected first, quality and historical cleanup deferred.
+- [x] Select the first vertical implementation slice: complete backup export and make legacy migrations retry-safe.
 
-**Exit:** Current evidence-backed feature/data inventory; duplicate and obsolete work removed from active sequence.
+**Exit:** Source inventory and data ownership are documented, stale findings are not assumed active, and the first data-protection slice is selected. Historical PR/issue archaeology is deferred unless relevant to current source findings.
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**Status: Partially evidenced; current audit required**
+**Status: Active — first slice is backup completeness and retry-safe migrations**
 
 - [ ] Verify sign-in/out, protected routes, profile setup, session restoration, errors, and re-login.
 - [ ] Verify Firestore owner isolation and rules against current source.
@@ -32,6 +32,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 - [ ] Verify Node lifecycle: create/edit/nest/reparent/path repair/fields/values/history.
 - [ ] Verify Page and Node hierarchies remain independent.
 - [ ] Map data API ownership and verify stable records across views.
+- [ ] Complete backup inventory and add export tests (P0).
+- [ ] Make legacy migration retries idempotent and add failure/retry coverage (P0).
 - [ ] Verify export/backup before production migrations or legacy retirement.
 
 **Existing evidence:** PR #49 merged in main commit `909080056b4290285e3b5fb9293dcea55618f532`; PR-head CI run #516 passed verify and E2E, including Page lifecycle emulator, Node path repair, Firestore rules, and Playwright. This closes the prior F-04 emulator gate on that tested PR head. It does not establish deployed rules or Hosting provenance.
