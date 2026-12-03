@@ -269,7 +269,15 @@ Never change `path` independently of `parentId`. Node creation and reparenting m
 
 Do not copy this Node path field into Page hierarchy by default. Page hierarchy has its own relationship contract and validation.
 
-### 7.4 Ownership and access
+### 7.4 Timetable and completion contract
+
+Current timetable records are stored under `users/{uid}/timetables/{timetableId}`. Each record contains a name, optional description, an `active` flag, and an entries array. Entry times use strict 24-hour `HH:MM` strings; each end must be after its start, and entries in one timetable must not overlap.
+
+At most one timetable should be active for a user. The current activation operation reads the owner-scoped timetable set and updates the active flag on every existing timetable in one atomic Firestore batch. Do not optimize this by updating only apparently changed documents: concurrent activations based on the same earlier snapshot could otherwise leave multiple active flags. The target timetable must exist before any write. This batch is subject to Firestore's 500-write limit; a future scaling change must preserve the single-active invariant rather than splitting the operation into independent chunks.
+
+Daily completion history is stored separately under `users/{uid}/timetableCompletions/{YYYY-MM-DD}`, with boolean values keyed by `{timetableId}:{entryId}`. It is independent of the active timetable flag. Changes to active selection must not reset completion history; any future cleanup policy for deleted timetables must be explicit and must not silently discard historical completion records.
+
+### 7.5 Ownership and access
 
 Persistent user data must be scoped to its owner. Domain validation and Firestore security rules must both enforce the intended access model; client-side checks alone are insufficient. Cross-record references must not permit a user to reference or mutate another user's private data.
 

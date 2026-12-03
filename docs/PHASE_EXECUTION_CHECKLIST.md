@@ -44,7 +44,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 2 — Complete product workflows
 
-**Status: Calendar recurrence/week-start merged (PR #57; CI #598 passed); Timetable persistence/error handling and CRUD/activation/completion E2E are in progress in PR #60 (CI #608 running).**
+**Status: Calendar recurrence/week-start merged (PR #57; CI #598 passed); Timetable persistence/error handling and CRUD/activation/completion E2E are implemented in PR #60 (full CI #612 passed; merge pending).**
 
 ### Slice A — Pages, Nodes, Tools, Tasks
 - [ ] Page Builder and runtime end-to-end.
@@ -58,6 +58,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 - [x] Recurring event expansion for daily, weekly, monthly, and yearly reminders (PR #57; unit + browser coverage, CI #598).
 - [ ] Date-boundary and timezone recurrence cases.
 - [ ] Timetable CRUD, validation, active schedule, and completion history.
+- [x] Timetable write/read error handling, strict time validation, single-active enforcement, and create/edit/completion persistence regression (PR #60; CI #612).
 - [x] Saved first-day-of-week preference drives Settings and Calendar weekday order (PR #57; CI #598).
 - [ ] Gregorian/Hijri and daylight/date-boundary cases.
 

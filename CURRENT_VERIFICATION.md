@@ -4,7 +4,7 @@
 **Current main:** `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`  
 **Latest merged application verification:** PR #59 head `02e8bbba38140dfcc093b904f5546006274acc64`, FocusOS CI run [#606](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47107400083) passed verify and E2E.  
 **Post-merge checks:** FocusOS CI [#607](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47108595160) and Cloud Smoke [#70](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47108595454) passed on current main.  
-**Active implementation branch:** `fix/timetable-workflow-integrity-mainline`
+**Active implementation branch:** `fix/timetable-workflow-integrity-mainline` (PR #60; CI #612 passed, merge pending)
 
 ## Current evidence snapshot
 
@@ -12,7 +12,7 @@
 - PR #55 merged as `198c0eb0cbcf41d569702d24f762b62ba29f6da3`; CI [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed verify and E2E.
 - PR #57 merged as `1b43f7adff151bde68c4d25449ba248dd992838c`; CI [#598](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078260313) passed verify and E2E (18 browser tests). It covers recurring event display and saved week-start preference behavior.
 - PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; CI [#606](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47107400083) passed verify and E2E, including Node update validation and the standard test script.
-- Timetable integrity is in [PR #60](https://github.com/mdanasaaq-design/FocusOS/pull/60); CI #608 is running on the complete PR head.
+- Timetable integrity is in [PR #60](https://github.com/mdanasaaq-design/FocusOS/pull/60); full CI [#612](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47110095503) passed verify and E2E, including 19 browser tests. Merge pending.
 - Production Hosting source SHA and deployed Firestore rules remain unverified. No production deployment was performed.
 
 ## Verification limitations and next evidence required

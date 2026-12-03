@@ -32,7 +32,7 @@ This is a source/workflow audit, not a claim that every authenticated workflow o
 | Workouts / Measurements | Tool runtime plus legacy `/exercise` | New activity and legacy `exerciseLogs` + `weightLogs` coexist; migration control exists. |
 | Study / Work | `/study`, Study page and generic Nodes | Current route uses legacy `study` Node namespace. `Academics.jsx` is not routed; legacy subject/program/content collections remain in data API. |
 | Calendar / Reminders | `/calendar`, Calendar page, reminder APIs | Implemented with reminders, Page associations, activity/deadline data, date helpers and Hijri display; recurrence/timezone edges need tests. |
-| Timetables | `/timetables`, Timetables page | CRUD and date-based completion history exist; write/read failure feedback and dedicated lifecycle E2E were missing. PR #60 adds these checks; CI pending. |
+| Timetables | `/timetables`, Timetables page | CRUD and date-based completion history exist; write/read failure feedback and dedicated lifecycle E2E were missing. PR #60 adds these checks; CI #612 passed. |
 | Settings / Preferences | SettingsHub, Settings, preferences | Profile/preferences, Page/Node config, custom capabilities, Dashboard layout, tool defaults, trash, migration and backup controls exist. Translation catalogue is small. |
 
 ## 3. Data ownership and storage inventory
@@ -84,7 +84,7 @@ The pure validation script contained a stale assertion against a removed isNodeM
 
 ### P1 — Timetable write failures and malformed time data were not handled safely (PR #60 in progress)
 
-At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. The current implementation branch adds error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, single-active-timetable enforcement, completion persistence after reload, and edit persistence. PR CI #608 is running.
+At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. The current implementation branch adds error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, single-active-timetable enforcement, completion persistence after reload, and edit persistence. PR CI #612 passed verify and E2E, including 19 browser tests.
 
 ### P1 — Translation coverage is smaller than language support
 

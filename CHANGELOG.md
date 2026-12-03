@@ -5,7 +5,7 @@
 - Invalid persisted HH:MM values no longer break time formatting or duration validation; malformed entries remain invalid until corrected.
 - Added pure timetable validation tests and an authenticated browser flow covering overlap rejection, create, activation exclusivity, daily completion persistence after reload, and edit persistence.
 
-**Verification:** PR CI #608 is running. No production data, Firestore rules, or deployment changed.
+**Verification:** PR CI #612 passed install, lint, unit/domain tests, production build, Firestore owner rules, Node/Page emulator checks, and all 19 browser E2E tests. Merge pending. No production data, Firestore rules, or deployment changed.
 ---
 
 ## 2026-12-03 — Node update validation and standard test coverage (PR #59)
