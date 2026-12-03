@@ -1,3 +1,14 @@
+## 2026-12-03 — Safe additive JSON backup restore (PR #61)
+
+- Refactored backup serialization into a testable v3 payload builder.
+- Added strict version-specific manifest/document-ID validation and a restore preview; legacy v2 backups are supported with a clear partial-inventory warning.
+- Added authenticated restore UI with explicit confirmation. Restore creates missing records only; existing records are never overwritten or deleted.
+- Restores Node documents and nested values/activity, fixed profile/config documents, and all manifest collections.
+- Uses bounded Firestore transactions so a partially completed restore can be retried safely; added fake-Firestore failure/retry and browser idempotence coverage.
+
+**Verification:** pending PR CI. No production account was restored and no deployment was performed.
+---
+
 ## 2026-12-03 — Timetable write safety and workflow regression coverage (PR #60)
 
 - Timetable activation and daily completion writes now report Firestore failures instead of silently rejecting; pending operations disable duplicate submissions.
@@ -5,7 +16,7 @@
 - Invalid persisted HH:MM values no longer break time formatting or duration validation; malformed entries remain invalid until corrected.
 - Added pure timetable validation tests and an authenticated browser flow covering overlap rejection, create, activation exclusivity, daily completion persistence after reload, and edit persistence.
 
-**Verification:** PR CI #612 passed install, lint, unit/domain tests, production build, Firestore owner rules, Node/Page emulator checks, and all 19 browser E2E tests. Merge pending. No production data, Firestore rules, or deployment changed.
+**Verification:** PR #60 merged as `be29e521d76b8a9ad059aacec275098a3fb3bb30`; CI #613 passed install, lint, unit/domain tests, production build, Firestore owner rules, Node/Page emulator checks, and all 19 browser E2E tests. No production data, Firestore rules, or deployment changed.
 ---
 
 ## 2026-12-03 — Node update validation and standard test coverage (PR #59)

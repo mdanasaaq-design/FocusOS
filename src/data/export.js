@@ -27,21 +27,15 @@ function downloadJson(filename, data) {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Export every registered user-owned collection/document family.
- * The manifest is intentionally explicit and tested so adding a data family
- * requires updating the backup contract in the same change.
- */
-export async function exportFocusOSData(uid) {
+/** Build the portable v3 backup payload without triggering a browser download. */
+export async function createFocusOSBackup(uid) {
   if (!uid) throw new Error("uid is required.");
-
   const [collectionEntries, documentEntries] = await Promise.all([
     Promise.all(BACKUP_COLLECTIONS.map(async (name) => [name, await getUserCollection(uid, name)])),
     Promise.all(BACKUP_DOCUMENTS.map(async ({ key, collectionName, id }) => [key, await getUserDoc(uid, collectionName, id)])),
   ]);
   const collections = Object.fromEntries(collectionEntries);
   const documents = Object.fromEntries(documentEntries);
-
   const nodesWithHistory = await Promise.all(
     (collections.nodes || []).map(async (node) => {
       const [values, nodeActivity] = await Promise.all([
@@ -51,12 +45,17 @@ export async function exportFocusOSData(uid) {
       return { ...node, values, activity: nodeActivity };
     }),
   );
-
-  downloadJson(`focusos-backup-${new Date().toISOString().slice(0, 10)}.json`, {
+  return {
     exportedAt: new Date().toISOString(),
     version: 3,
     ...collections,
     ...documents,
     nodes: nodesWithHistory,
-  });
+  };
+}
+
+/** Export every registered user-owned collection/document family. */
+export async function exportFocusOSData(uid) {
+  const backup = await createFocusOSBackup(uid);
+  downloadJson(`focusos-backup-${backup.exportedAt.slice(0, 10)}.json`, backup);
 }

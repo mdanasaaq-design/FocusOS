@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-03  
 **Repository:** `mdanasaaq-design/FocusOS`  
-**Audited ref:** source audit at `7e78ccc441fdb396e6306a86cca796805c9f82d4`; implementation status reconciled through main `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`  
+**Audited ref:** source audit at `7e78ccc441fdb396e6306a86cca796805c9f82d4`; implementation status reconciled through main `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
 **CI:** [FocusOS CI #574 — success](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117494)  
 **Cloud smoke:** [#65 — success](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117573)
 
@@ -80,11 +80,15 @@ The audited base validates names in addNode but updateNode accepted empty or whi
 
 ### P1 — Node validation script was not part of the standard test suite (PR #59)
 
-The pure validation script contained a stale assertion against a removed isNodeModule property and was not included in npm test. PR #59 corrects the assertion and adds the script to the standard test command. Full PR CI #602 passed on the documentation-reconciled head; merge pending.
+The pure validation script contained a stale assertion against a removed isNodeModule property and was not included in npm test. PR #59 corrects the assertion and adds the script to the standard test command. PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; full CI #606 passed verify and E2E.
 
-### P1 — Timetable write failures and malformed time data were not handled safely (PR #60 in progress)
+### P1 — Timetable write failures and malformed time data were not handled safely (resolved in PR #60)
 
-At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. The current implementation branch adds error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, single-active-timetable enforcement, completion persistence after reload, and edit persistence. PR CI #612 passed verify and E2E, including 19 browser tests.
+At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. PR #60 added error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, single-active-timetable enforcement, completion persistence after reload, and edit persistence. PR #60 merged as `be29e521d76b8a9ad059aacec275098a3fb3bb30`; CI #613 passed verify and E2E, including 19 browser tests.
+
+### P1 — JSON backup restore path was absent (PR #61 in progress)
+
+The audited application could download a versioned JSON backup, but Settings had no way to validate or restore it. Export completeness alone does not establish recoverability, so the planned safe-account restore rehearsal could not be performed. PR #61 adds v2/v3 manifest validation and preview, a warning for incomplete legacy v2 backups, an explicit-confirmation restore UI, additive-only writes that skip existing documents, nested Node values/activity restoration, bounded transactions, and retry-safe partial-failure coverage. CI evidence is pending; a separate safe-account rehearsal remains required after merge.
 
 ### P1 — Translation coverage is smaller than language support
 

@@ -133,6 +133,42 @@ test.describe("FocusOS core regression", () => {
     await expect(firstCard.getByText("Active", { exact: true })).toHaveCount(0);
   });
 
+  test("JSON backup restore adds missing records and skips existing documents", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+
+    const pageId = "backup-restore-page-" + Date.now();
+    const collectionNames = [
+      "pages", "activity", "nodes", "capabilities", "reminders", "timetables",
+      "timetableCompletions", "deadlines", "habits", "habitLogs", "pomodoroSessions",
+      "exerciseLogs", "tasks", "weightLogs", "prayerLogs", "subjects", "studyPrograms",
+      "studySubjects", "studyContents", "meta", "migrations",
+    ];
+    const backup = Object.fromEntries(collectionNames.map((name) => [name, []]));
+    Object.assign(backup, { version: 3, exportedAt: new Date().toISOString(), profile: null, config: null, toolSettings: null });
+    backup.pages = [{ id: pageId, name: "Restored from JSON backup", parentId: null, order: 0, config: {} }];
+    const backupFile = {
+      name: "focusos-restore-test.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(backup)),
+    };
+    await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);
+    await expect(page.getByText(/1 record detected in version 3 backup/)).toBeVisible();
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Restore missing records" }).click();
+    await expect(page.getByText("Backup restore complete: 1 added, 0 existing records skipped.")).toBeVisible();
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await expect(page.getByText("Restored from JSON backup", { exact: true })).toBeVisible();
+
+    await page.goto("/settings");
+    await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);
+    await expect(page.getByText(/1 record detected in version 3 backup/)).toBeVisible();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Restore missing records" }).click();
+    await expect(page.getByText("Backup restore complete: 0 added, 1 existing records skipped.")).toBeVisible();
+  });
+
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
     await login(page);
     await page.getByRole("link", { name: "Calendar", exact: true }).click();

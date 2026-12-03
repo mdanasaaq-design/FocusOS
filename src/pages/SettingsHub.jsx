@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth";
 import { subscribePages, purgeExpiredTrash, restorePage, permanentlyDeletePage, trashExpiresAt } from "../data/pages";
 import { getLegacyCounts, migrateExerciseAndWeight, migrateHabits, migratePomodoro, migrateTasks } from "../data/legacyMigration";
 import { exportFocusOSData } from "../data/export";
+import { inspectFocusOSBackup, restoreFocusOSData } from "../data/restore";
 
 export default function SettingsHub() {
   const { user } = useAuth();
@@ -18,6 +19,11 @@ export default function SettingsHub() {
   const [error, setError] = useState("");
   const [now] = useState(() => Date.now());
   const [exporting, setExporting] = useState(false);
+  const [backupPayload, setBackupPayload] = useState(null);
+  const [backupPreview, setBackupPreview] = useState(null);
+  const [backupFileName, setBackupFileName] = useState("");
+  const [restoring, setRestoring] = useState(false);
+  const [restoreError, setRestoreError] = useState("");
 
   useEffect(() => {
     if (!user) return undefined;
@@ -27,6 +33,44 @@ export default function SettingsHub() {
     getLegacyCounts(user.uid).then(setCounts).catch(() => setCounts(null));
     return () => { unsub(); unsubTrash(); };
   }, [user]);
+
+  async function handleBackupFileChange(event) {
+    const file = event.target.files?.[0];
+    setBackupPayload(null);
+    setBackupPreview(null);
+    setBackupFileName("");
+    setRestoreError("");
+    setMessage("");
+    if (!file) return;
+    try {
+      const payload = JSON.parse(await file.text());
+      const preview = inspectFocusOSBackup(payload);
+      setBackupPayload(payload);
+      setBackupPreview(preview);
+      setBackupFileName(file.name);
+    } catch (error) {
+      setRestoreError(error.message || "Unable to read this FocusOS backup.");
+    }
+  }
+
+  async function handleRestoreBackup() {
+    if (!backupPayload || restoring) return;
+    const confirmed = window.confirm(
+      "Restore missing records from this backup? Existing records will never be overwritten or deleted. Continue?"
+    );
+    if (!confirmed) return;
+    setRestoring(true);
+    setRestoreError("");
+    setMessage("");
+    try {
+      const result = await restoreFocusOSData(user.uid, backupPayload);
+      setMessage(`Backup restore complete: ${result.restored} added, ${result.skipped} existing records skipped.`);
+    } catch (error) {
+      setRestoreError(error.message || "Unable to restore this FocusOS backup. You can safely retry the same file.");
+    } finally {
+      setRestoring(false);
+    }
+  }
 
   async function runMigration(kind) {
     if (!target) return;
@@ -80,6 +124,48 @@ export default function SettingsHub() {
       <section className="card p-6 space-y-4">
         <div><h3 className="font-semibold text-lg">Data ownership</h3><p className="text-sm text-parchment-300/70 mt-1">Download a portable JSON backup of your Pages, activity, Nodes and configuration.</p></div>
         <button type="button" disabled={exporting} onClick={async () => { setExporting(true); setError(""); try { await exportFocusOSData(user.uid); setMessage("Backup downloaded ✓"); } catch (error) { setError(error.message || "Unable to export FocusOS data."); } finally { setExporting(false); } }} className="inline-flex w-fit bg-ink-700 hover:bg-ink-600 disabled:opacity-40 rounded-lg px-4 py-2 text-sm">{exporting ? "Preparing backup…" : "Download JSON backup"}</button>
+        <div className="border-t border-ink-700 pt-4 space-y-3">
+          <div>
+            <h4 className="font-medium text-sm">Restore from JSON backup</h4>
+            <p className="text-xs text-parchment-300/70 mt-1">
+              Restore only missing records into this account. Existing records are skipped and never overwritten or deleted. If a restore is interrupted, select the same backup again to resume safely.
+            </p>
+          </div>
+          <label className="block text-sm text-parchment-200 space-y-2">
+            <span>Select FocusOS JSON backup</span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              aria-label="Select FocusOS JSON backup"
+              disabled={restoring}
+              onChange={handleBackupFileChange}
+              className="block w-full text-xs text-parchment-300 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-700 file:px-3 file:py-2 file:text-parchment-100"
+            />
+          </label>
+          {restoreError && <p role="alert" className="text-sm text-clay-300">{restoreError}</p>}
+          {backupPreview && (
+            <div className="rounded-lg border border-ink-700 bg-ink-800/40 p-3 space-y-2">
+              <p className="text-xs font-medium text-parchment-100">{backupFileName}</p>
+              <p className="text-xs text-parchment-300">
+                {backupPreview.totalRecords} record{backupPreview.totalRecords === 1 ? "" : "s"} detected in version {backupPreview.version} backup.
+              </p>
+              {backupPreview.warning && <p role="status" className="text-xs text-clay-300">{backupPreview.warning}</p>}
+              <p className="text-[11px] text-parchment-300/70">
+                {Object.entries(backupPreview.collectionCounts).filter(([, count]) => count > 0).map(([name, count]) => `${name}: ${count}`).join(" · ") || "No collection records"}
+                {backupPreview.nodeValues + backupPreview.nodeActivity > 0 ? ` · Node values: ${backupPreview.nodeValues} · Node activity: ${backupPreview.nodeActivity}` : ""}
+                {backupPreview.documentCount > 0 ? ` · Profile/config documents: ${backupPreview.documentCount}` : ""}
+              </p>
+              <button
+                type="button"
+                disabled={restoring}
+                onClick={handleRestoreBackup}
+                className="inline-flex w-fit bg-brass-500 hover:bg-brass-400 disabled:opacity-40 rounded-lg px-4 py-2 text-sm font-semibold text-ink-950"
+              >
+                {restoring ? "Restoring missing records…" : "Restore missing records"}
+              </button>
+            </div>
+          )}
+        </div>
       </section>
       <section className="card p-6 space-y-4">
         <div><h3 className="font-semibold text-lg">Legacy data migration</h3><p className="text-xs text-parchment-300/60 mt-1">Imports are explicit, additive and non-destructive. Existing specialist records are never deleted or overwritten.</p></div>
