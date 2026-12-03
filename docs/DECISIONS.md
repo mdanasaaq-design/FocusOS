@@ -62,8 +62,8 @@ This log records durable decisions that affect product behavior, architecture, d
 
 ## D-007 — Evidence-driven phased completion plan (2026-10-18)
 
-- **Status:** Accepted
-- **Decision:** Follow the dependency-ordered phases in [the comprehensive audit and phase plan](PROJECT_AUDIT_AND_PHASE_PLAN.md) and use [the phase execution checklist](PHASE_EXECUTION_CHECKLIST.md) as phase gates.
+- **Status:** Superseded by D-008 for execution ordering; retained as historical rationale.
+- **Decision:** Use evidence-driven phases and explicit exit gates. The current sequence and authoritative paths are defined by D-008 and its linked documents.
 - **Rationale:** Merged code and green CI do not independently prove live deployment, complete workflows, data preservation across every record family, or mobile/accessibility readiness.
 - **Consequences:** Keep implementation, verification, and deployment status distinct. Compare stale PRs against current main before merging. Use reversible, user-triggered, additive migrations. Close phases only with evidence, residual risks, recovery plans, and synchronized documentation. Awwab remains deferred until stable permission-checked domain APIs exist.
 
