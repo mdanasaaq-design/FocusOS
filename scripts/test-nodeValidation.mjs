@@ -1,22 +1,12 @@
 // Plain-node verification for data/nodeValidation.js — run with:
 //   node scripts/test-nodeValidation.mjs
 //
-// NOTE: data/nodes.js itself (the actual Firestore CRUD) is NOT tested
-// here or anywhere with plain `node` — it transitively imports
-// lib/firebase.js, which reads Vite's `import.meta.env` and throws
-// immediately outside a Vite build. This matches existing project
-// precedent: lib/data.js has never had direct unit tests for the same
-// reason; only its pure logic (dates.js, reminders.js, timetable.js) was
-// ever testable this way. This file tests everything from the node data
-// layer that COULD be pulled out into pure, Firebase-free logic:
-// moduleKey validation, tracking validation/normalization, name
-// validation. The Firestore CRUD itself (create/read/update/archive/
-// list/re-parent/daily values) was verified by code review against this
-// validation layer and against the already-tested domain/nodeTree.js +
-// domain/progress.js contracts, not by an automated test — there is no
-// test framework or Firestore emulator set up in this environment. This
-// gap is recorded honestly in PROJECT_STATUS.md rather than papered
-// over with tests that don't actually exercise Firestore.
+// NOTE: this script tests pure Node validation helpers without Firebase.
+// The real data-layer updateNode name-validation boundary is also exercised
+// through Vite SSR and the fake Firestore adapter in
+// scripts/test-pageLifecycle-data.mjs. This does not claim full CRUD or
+// production Firestore coverage; emulator-backed owner rules and integration
+// checks remain separate CI gates.
 
 import {
   assertValidModuleKey,
