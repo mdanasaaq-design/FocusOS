@@ -60,7 +60,7 @@ try {
   const pagesApi = await vite.ssrLoadModule("/src/data/pages.js");
   const nodesApi = await vite.ssrLoadModule("/src/data/nodes.js");
   const { PAGE_REFERENCE_COLLECTIONS } = await vite.ssrLoadModule("/src/application/pageLifecycle.js");
-  const { permanentlyDeletePage, reparentPage, updatePage, normalizePageConfig, trashPage, restorePage, trashExpiresAt, purgeExpiredTrash } = pagesApi;
+  const { addPage, permanentlyDeletePage, reparentPage, updatePage, normalizePageConfig, trashPage, restorePage, trashExpiresAt, purgeExpiredTrash } = pagesApi;
   const { reparentNode, repairNodePaths } = nodesApi;
 
   const uid = "owner";
@@ -75,6 +75,14 @@ try {
   const refsOf = (record) => new Set([record.pageId, ...(Array.isArray(record.pageIds) ? record.pageIds : [])].filter((id) => typeof id === "string" && id !== ""));
   const nonAssociationFields = ({ pageId, pageIds, updatedAt, ...rest }) => rest; // eslint-disable-line no-unused-vars
   const referencing = (collection, pageId) => fake.list(`users/${uid}/${collection}`).filter((p) => refsOf(fake.read(p)).has(pageId));
+
+  // ---- New Pages default to opt-in navigation; saved choices are preserved ----
+  fake.reset();
+  const newPageRef = await addPage(uid, { name: "Hidden until configured" });
+  const createdPage = fake.read(P(newPageRef.id));
+  check("[REQ] a newly created Page is not automatically promoted into primary navigation or Dashboard", [createdPage.config.showInNavigation, createdPage.config.showOnDashboard], [false, false]);
+  fake.seed(P("existing-visible"), livePage("existing-visible", null, { config: normalizePageConfig({ showInNavigation: true }) }));
+  check("[REQ] existing saved Page navigation visibility remains enabled when explicitly configured", fake.read(P("existing-visible")).config.showInNavigation, true);
 
   // ---- Association shapes: missing, empty, duplicate, surviving ----------
   fake.reset();

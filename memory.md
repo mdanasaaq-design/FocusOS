@@ -62,7 +62,7 @@ The previous Workspace implementation was too close to a generic Node/folder man
 
 This separation is the basis for the Oct 1 usable FocusOS release.
 
-**Implementation-versus-decision discrepancy (recorded 2026-11-24; not resolved):** the 2026-09-30 decision above says sidebar visibility is opt-in. Source at `beb203d` creates new Pages with `showInNavigation: true` (`EMPTY_PAGE_CONFIG` in `src/data/pages.js`), which the user can turn off. Pages can also be created and configured from `/settings/configuration` as well as the Pages area. The owner has not decided whether the code or the decision text should change.
+**Resolved 2026-12-03:** new Pages now default to hidden from primary navigation and Dashboard, matching the opt-in product contract. Existing saved visibility settings are preserved. Pages remain creatable/configurable in both the Pages area and `/settings/configuration`.
 
 ## Technical Context
 

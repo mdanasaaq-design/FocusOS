@@ -1,7 +1,7 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-03  
-**Baseline:** `main` at `42d4d1ce9a91c73be27ff028d8e39b43ef367726`  
+**Baseline:** `main` at `622495fe5ea86746a4a56ee100488b0ec5c05611`  
 **Implementation branch:** `fix/phase1-data-protection`
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
@@ -11,7 +11,7 @@ This is the current handoff summary. Older dated sections below are historical e
 | Phase | Status | Meaning |
 |---|---|---|
 | 0 — Current-state audit and scope lock | Complete | Source inventory and data-ownership audit recorded in `docs/PHASE0_SOURCE_AUDIT.md` |
-| 1 — Secure foundation and core data workflows | Active — implementation underway | Backup manifest, export expansion, deterministic migration IDs, and retry tests are being implemented on `fix/phase1-data-protection` |
+| 1 — Secure foundation and core data workflows | Active | P0 backup/migration safety merged in PR #54; new-Page navigation default correction is in progress |
 | 2 — Complete product workflows | Not re-audited | Test existing features against end-to-end criteria before rewriting |
 | 3 — Product quality and compatibility | Planned | Localization, timezone, mobile, accessibility, error states, measured performance, necessary legacy work |
 | 4 — Release candidate and production verification | Blocked | Requires prior phase gates, current CI, deployment provenance, and explicit approval |
@@ -35,7 +35,7 @@ This is the current handoff summary. Older dated sections below are historical e
 
 ## Next task
 
-Complete and verify the **Phase 1 data-protection slice** on `fix/phase1-data-protection`: full backup inventory, retry-safe legacy migrations, failure-injection tests, then close the Page navigation-default discrepancy.
+Finish verification and merge the **new-Page navigation-default correction**; then perform a safe-account backup/restore rehearsal and close remaining Phase 1 auth/ownership and Page/Node invariants.
 
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 

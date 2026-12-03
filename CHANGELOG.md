@@ -1,3 +1,12 @@
+## 2026-12-03 — Phase 1 P0 data protection merged
+
+- PR #54 merged as `622495fe5ea86746a4a56ee100488b0ec5c05611`.
+- PR CI #591 passed npm ci, lint, npm test (including migration retry and backup-manifest tests), production build, Firestore owner rules, Node/Page emulator failure-retry checks, and Playwright browser regression.
+- Backup now enumerates current/compatibility user collections and key profile/config documents; Node values/activity remain included.
+- Legacy migration retries use deterministic source-derived IDs and reuse matching earlier auto-ID imports; source records remain intact.
+- Post-merge main CI #592 and Cloud Smoke #67 were queued; final results remain to be confirmed.
+---
+
 ## 2026-12-03 — Phase 1 data-protection implementation (in progress)
 
 **Branch:** `fix/phase1-data-protection`
