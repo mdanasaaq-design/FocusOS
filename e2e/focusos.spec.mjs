@@ -652,10 +652,15 @@ test.describe("FocusOS core regression", () => {
 
     const timeFormat = page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox");
     await timeFormat.selectOption("12h");
+    await page.getByLabel("First day of week").selectOption("1");
     await page.getByRole("button", { name: "Save personal settings" }).click();
     await expect(page.getByText("Saved ✓")).toBeVisible({ timeout: 15000 });
 
     await page.reload();
     await expect(page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox")).toHaveValue("12h");
+    await expect(page.getByLabel("First day of week")).toHaveValue("1");
+
+    await page.goto("/calendar");
+    await expect(page.getByTestId("calendar-weekday-header")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
 });
