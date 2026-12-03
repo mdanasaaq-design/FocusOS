@@ -61,7 +61,7 @@ try {
   const nodesApi = await vite.ssrLoadModule("/src/data/nodes.js");
   const { PAGE_REFERENCE_COLLECTIONS } = await vite.ssrLoadModule("/src/application/pageLifecycle.js");
   const { addPage, permanentlyDeletePage, reparentPage, updatePage, normalizePageConfig, trashPage, restorePage, trashExpiresAt, purgeExpiredTrash } = pagesApi;
-  const { reparentNode, repairNodePaths } = nodesApi;
+  const { reparentNode, repairNodePaths, updateNode } = nodesApi;
 
   const uid = "owner";
   const P = (id) => `users/${uid}/pages/${id}`;
@@ -272,6 +272,15 @@ try {
   check("[REQ] the purge removes only Pages trashed more than 30 days ago", [fake.has(P("past-window")), fake.has(P("inside-window")), fake.has(P("live"))], [false, true, true]);
   check("[REQ] a Page with a malformed trash timestamp is not purged (destructive paths fail safely)", fake.has(P("malformed")), true);
   check("[REQ] purging keeps the record and its surviving association", [fake.has(R("activity", "a")), refsOf(fake.read(R("activity", "a"))).has("live"), refsOf(fake.read(R("activity", "a"))).has("past-window")], [true, true, false]);
+
+  // ---- Node update validation ----------------------------------------------
+  fake.reset();
+  fake.seed(R("nodes", "named-node"), { name: "Valid Node", moduleKey: "core", parentId: null, path: [] });
+  fake.clearWriteLog();
+  const invalidNodeName = await rejects(() => updateNode(uid, "named-node", { name: "   " }));
+  check("[REQ] updateNode rejects an empty Node name without writing or changing the existing name", [invalidNodeName, fake.read(R("nodes", "named-node")).name, fake.writeLog], ["updateNode: name is required and must be a non-empty string.", "Valid Node", []]);
+  await updateNode(uid, "named-node", { name: "Renamed Node" });
+  check("[REQ] updateNode accepts a valid Node name", fake.read(R("nodes", "named-node")).name, "Renamed Node");
 
   // ---- Node reparenting integrity ------------------------------------------
   const node = (id, parentId, nodePath, extra = {}) => ({ name: id, moduleKey: "core", parentId, path: nodePath, archived: false, customData: { keep: id }, ...extra });
