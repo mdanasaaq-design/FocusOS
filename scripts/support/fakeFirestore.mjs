@@ -19,6 +19,9 @@ const state = {
   writeLog: [], // { op, path } for every applied write
   clock: 1_700_000_000_000,
   autoId: 0,
+  writeCount: 0,
+  failWriteAt: null,
+  failWriteError: null,
 };
 
 export const fake = {
@@ -30,6 +33,9 @@ export const fake = {
     state.writeLog = [];
     state.clock = 1_700_000_000_000;
     state.autoId = 0;
+    state.writeCount = 0;
+    state.failWriteAt = null;
+    state.failWriteError = null;
   },
   seed(path, data) { state.docs.set(path, structuredCloneSafe(data)); },
   read(path) { return state.docs.has(path) ? structuredCloneSafe(state.docs.get(path)) : undefined; },
@@ -43,6 +49,11 @@ export const fake = {
     state.failure = error;
   },
   clearFailure() { state.failCommitAt = null; state.failure = null; },
+  failWrite(number, error = new Error("Injected direct write failure")) {
+    state.failWriteAt = state.writeCount + number;
+    state.failWriteError = error;
+  },
+  clearWriteFailure() { state.failWriteAt = null; state.failWriteError = null; },
   get commitCount() { return state.commitCount; },
   get writeLog() { return state.writeLog.map((entry) => ({ ...entry })); },
   clearWriteLog() { state.writeLog = []; },
@@ -117,7 +128,12 @@ export async function getDocs(source) {
   return { docs, size: docs.length, empty: docs.length === 0 };
 }
 export async function getDoc(ref) { return snapshotOf(ref.path); }
+function beforeDirectWrite() {
+  state.writeCount += 1;
+  if (state.failWriteAt === state.writeCount) throw state.failWriteError;
+}
 export async function addDoc(colRef, data) {
+  beforeDirectWrite();
   state.autoId += 1;
   const path = `${colRef.path}/auto-${state.autoId}`;
   state.docs.set(path, applyPatch({}, data));
@@ -125,6 +141,7 @@ export async function addDoc(colRef, data) {
   return { type: "document", path, id: `auto-${state.autoId}` };
 }
 export async function setDoc(ref, data) {
+  beforeDirectWrite();
   state.docs.set(ref.path, applyPatch({}, data));
   state.writeLog.push({ op: "set", path: ref.path });
 }
