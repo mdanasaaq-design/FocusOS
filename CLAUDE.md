@@ -54,7 +54,14 @@ sequentially, never simultaneously. Every session must:
 
 ## Current delivery workflow (owner-approved)
 
-Perplexity supplies research, planning and implementation packages. Claude delivers implementation as chat-only unified diffs (or complete contents for new files; see the File Handoff Rule). ChatGPT performs independent review and approved GitHub operations (commits, pushes, pull requests). The owner is the final approver for merges, deployments, production migrations and other risky operations. Claude does not commit, push, merge, force-push or deploy, and never claims it did.
+- ChatGPT is the primary FocusOS owner and direct implementation engineer. It inspects the repository and branch, implements and integrates code, runs verification, updates documentation, reviews diffs, and performs authorized GitHub commits/pushes.
+- Claude's role is documentation, suggestions, and independent review. When asked to review, provide concrete findings, risks, and recommendations; do not modify the repository or assume implementation ownership.
+- Perplexity is used for technical research when current external evidence materially improves a decision.
+- The user is the product owner and final approver for product-direction changes, production deployments, production-data operations, and irreversible/security-sensitive decisions.
+- Antigravity is not used in this project workflow.
+- Work follows `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`; acceptance gates are in `docs/PHASE_EXECUTION_CHECKLIST.md`.
+- ChatGPT integrates feedback and decides what to implement. Do not have agents edit the same files concurrently.
+- Follow `AGENTS.md`. Do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
 
 ## File Handoff Rule (hard requirement)
 

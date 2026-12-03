@@ -62,7 +62,16 @@ This log records durable decisions that affect product behavior, architecture, d
 
 ## D-007 — Evidence-driven phased completion plan (2026-10-18)
 
-- **Status:** Accepted
-- **Decision:** Follow the dependency-ordered phases in [the comprehensive audit and phase plan](PROJECT_AUDIT_AND_PHASE_PLAN.md) and use [the phase execution checklist](PHASE_EXECUTION_CHECKLIST.md) as phase gates.
+- **Status:** Superseded by D-008 for execution ordering; retained as historical rationale.
+- **Decision:** Use evidence-driven phases and explicit exit gates. The current sequence and authoritative paths are defined by D-008 and its linked documents.
 - **Rationale:** Merged code and green CI do not independently prove live deployment, complete workflows, data preservation across every record family, or mobile/accessibility readiness.
 - **Consequences:** Keep implementation, verification, and deployment status distinct. Compare stale PRs against current main before merging. Use reversible, user-triggered, additive migrations. Close phases only with evidence, residual risks, recovery plans, and synchronized documentation. Awwab remains deferred until stable permission-checked domain APIs exist.
+
+
+## D-008 — Outcome-based accelerated completion phases (2026-12-03)
+
+- **Status:** Accepted
+- **Decision:** Organize remaining FocusOS work into five outcome-based phases: (0) current-state audit and scope lock, (1) secure foundation and core data workflows, (2) complete product workflows, (3) product quality/settings/compatibility, and (4) release candidate and production verification.
+- **Rationale:** The previous package portfolio mixed architecture, product features, governance, cleanup, and release tasks into many separate units. Grouping work by user-visible outcomes and dependencies reduces sequencing overhead while preserving data-safety and verification gates.
+- **Consequences:** The phase plan and checklist become the authoritative execution sequence. Historical package IDs remain traceability references, not mandatory standalone work packages. Revalidate old findings against current source; close work already satisfied; defer speculative cleanup. Reforecast timing only after the Phase 0 audit. Awwab remains deferred.
+- **Source:** `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`

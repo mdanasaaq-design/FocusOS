@@ -1,3 +1,17 @@
+## 2026-12-03 — Accelerated phased completion plan
+
+**Changed (documentation only):**
+- Added `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` with five outcome-based phases, dependencies, exit gates, and backlog mapping.
+- Added `docs/PHASE_EXECUTION_CHECKLIST.md` with actionable acceptance and verification gates.
+- Reconciled project status, task ordering, verification snapshot, repository entry points, and agent responsibilities.
+- Recorded that PR #49 is merged in main and its Page lifecycle emulator verification is complete on the tested PR head.
+- Retired the former 23-package / 128-point portfolio as an execution schedule; historical findings remain for revalidation.
+
+**Not changed:** application source, dependencies, Firestore rules/indexes, persisted data, CI workflows, Firebase configuration, or production deployment.
+
+**Verification:** documentation-only review against main commit `909080056b4290285e3b5fb9293dcea55618f532`. No application test, lint, build, emulator, browser, or deployment command was run.
+---
+
 ## 2026-11-27 — F-04 Firestore emulator verification
 
 **Added:**

@@ -13,24 +13,17 @@ This file tracks implementation work and its completion status. It is not the so
 
 A checked task means the scoped work described by that task was completed; it does not imply that every related user workflow is production-verified. Keep evidence in `CURRENT_VERIFICATION.md`.
 
-## 1.1 Current execution sequence (2026-10-18)
+## 1.1 Current phased execution sequence
 
-This is the current ordering; the detailed findings and acceptance criteria are in the audit plan.
+The authoritative sequence is [`docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md); phase gates are in [`docs/PHASE_EXECUTION_CHECKLIST.md`](docs/PHASE_EXECUTION_CHECKLIST.md).
 
-1. **Phase 0 — Documentation/repository hygiene:** audit/phase plan merged as `a0496ae`; stale PR/issue triage and historical finding disposition remain open.
-2. **Phase 1 — Release baseline:** CI and configured cloud smoke passed on `a0496ae`; live deployed SHA and deployed Firestore rules remain unverified. Do not deploy blindly.
-3. **Phase 2 — Data integrity:** Page-linked record preservation (PR #39) and Node hierarchy recovery (PR #45) are merged. F-04 Page lifecycle emulator verification now passes on PR #49 head (CI run #516): real Firestore partial-detach failure/retry, Page reparent/reorder, legacy associations, existing rules and Node path repair emulator tests, and Playwright browser regression. Phase 2 gates pass on the PR head; phase completion is pending PR #49 merge.
-4. **Phase 3 — Tool/record architecture:** inventory every registry entry and actual storage model; validate Task migration and define reversible specialist migrations one domain at a time.
-5. **Phase 4 — Functional workflows:** systematically verify Pages, Nodes, Tools, Tasks, Calendar, Timetables, Habits, Focus, Exercise/Measurements, Goals, History, onboarding, Settings, and all visible controls.
-6. **Phase 5 — Dates/preferences:** validate timezone, recurrence, calendar, locale, Hijri, and malformed legacy preferences.
-7. **Phase 6 — UX quality:** mobile, accessibility, error/empty states, legacy navigation, and measured performance optimization.
-8. **Phase 7 — Migration/legacy retirement:** only after replacements and rollback paths are verified.
-9. **Phase 8 — Release candidate:** full CI, deployment provenance, controlled deployment, production smoke, authenticated spot checks, and evidence update.
-10. **Phase 9 — Optional expansion:** consider product ideas only after foundation gates; Awwab remains deferred.
+1. **Phase 0 — Audit and scope lock:** inspect current source, routes, data contracts, tests, CI, and historical findings. This is the next task.
+2. **Phase 1 — Secure foundation:** Auth/Profile, Firestore ownership, Pages, Nodes, shared records, and export/backup readiness.
+3. **Phase 2 — Product workflows:** Pages/Nodes/Tools/Tasks; Calendar/Reminders/Timetables; Focus/Habits/Fitness/Study-Work; Dashboard integration.
+4. **Phase 3 — Product quality:** Settings, localization/timezone, responsive/accessibility, error/offline states, measured performance, and necessary legacy compatibility.
+5. **Phase 4 — Release verification:** full automated/authenticated verification, deployed-source/rules provenance, owner-approved deployment, and production smoke.
 
-**Legacy PR reconciliation:** Selected product-alignment work from PR #8 was reimplemented against current `main` and merged via PR #43; PR #8 is closed as superseded. PR #21 remains open for item-level comparison because its Task migration and multi-file architecture changes are not safe to merge without separate review.
-
-**Do not treat the existing unchecked items below as a perfectly reconciled live status list yet.** The Phase 0 backlog includes mapping each historical item to current evidence, then updating each checkbox without confusing automated CI with manual/production verification.
+The older 9-phase sequence and package-point totals are historical artifacts, not the current schedule. Existing detailed checklists remain traceability material; reconcile their unchecked items against current source during Phase 0. An unchecked item may already be complete, and a checked item does not prove production behavior.
 
 ## 2. Priority Roadmap
 
