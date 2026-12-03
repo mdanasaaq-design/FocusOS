@@ -55,7 +55,30 @@ try {
   assert.equal(fake.has(sourcePath("task-a")), true, "migration must preserve source records");
   assert.equal(fake.has(sourcePath("task-b")), true, "migration must preserve source records");
 
-  console.log("PASS partial legacy migration retries without duplicate activity and preserves source records");
+  // A previous application version used auto IDs. Reuse an already-imported
+  // matching record rather than creating another copy when a migration resumes.
+  fake.reset();
+  fake.seed(sourcePath("task-a"), { title: "First legacy task", completed: false });
+  fake.seed(sourcePath("task-b"), { title: "Second legacy task", completed: true });
+  fake.seed(`${activityPath}/old-auto-id`, {
+    pageId,
+    pageIds: [pageId],
+    capability: "tasks",
+    type: "task",
+    title: "First legacy task",
+    metadata: { migratedFrom: "tasks", sourceId: "task-a" },
+  });
+  const resumed = await migrateTasks(uid, pageId);
+  assert.deepEqual(resumed, { skipped: false, count: 2 });
+  const afterResume = fake.list(activityPath);
+  assert.equal(afterResume.length, 2, "resuming must reuse the earlier auto-ID record");
+  assert.ok(afterResume.includes(`${activityPath}/old-auto-id`));
+  assert.equal(fake.read(`${activityPath}/old-auto-id`).metadata.sourceId, "task-a");
+  assert.equal(fake.has(sourcePath("task-a")), true);
+  assert.equal(fake.has(sourcePath("task-b")), true);
+
+  console.log("PASS partial legacy migration retries without duplicates and preserves source records");
+
 } finally {
   await vite.close();
 }
