@@ -1,8 +1,8 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-03  
-**Baseline:** `main` at `909080056b4290285e3b5fb9293dcea55618f532` (PR #49 merge)  
-**Documentation branch:** `docs/accelerated-completion-phases`
+**Baseline:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
+**Audit branch:** `audit/phase0-source-audit`
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
 
@@ -10,8 +10,8 @@ This is the current handoff summary. Older dated sections below are historical e
 
 | Phase | Status | Meaning |
 |---|---|---|
-| 0 — Current-state audit and scope lock | Planned | Re-audit current source, routes, data contracts, CI, and historical findings |
-| 1 — Secure foundation and core data workflows | Partially evidenced | PR #49 Page lifecycle emulator gate is merged; auth, rules, export, and remaining data contracts need fresh audit |
+| 0 — Current-state audit and scope lock | Complete | Source inventory and data-ownership audit recorded in `docs/PHASE0_SOURCE_AUDIT.md` |
+| 1 — Secure foundation and core data workflows | Active | First slice: complete backup export and make legacy migration retries idempotent; then close Page navigation-default discrepancy |
 | 2 — Complete product workflows | Not re-audited | Test existing features against end-to-end criteria before rewriting |
 | 3 — Product quality and compatibility | Planned | Localization, timezone, mobile, accessibility, error states, measured performance, necessary legacy work |
 | 4 — Release candidate and production verification | Blocked | Requires prior phase gates, current CI, deployment provenance, and explicit approval |
@@ -19,7 +19,8 @@ This is the current handoff summary. Older dated sections below are historical e
 ### Confirmed baseline facts
 
 - Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
-- Checked main HEAD: `909080056b4290285e3b5fb9293dcea55618f532`, merging PR #49.
+- Audited main HEAD: `7e78ccc441fdb396e6306a86cca796805c9f82d4`.
+- CI #574 and Cloud Smoke #65 passed on that exact SHA; smoke does not prove deployed-source provenance.
 - PR #49 final head `19016ca21c51be211e141317957aacb38b715cf1` passed FocusOS CI run #516 ([45992427893](https://github.com/mdanasaaq-design/FocusOS/actions/runs/45992427893)), including verify and E2E. This documentation change did not rerun CI.
 - Deployed Hosting source SHA and deployed Firestore rules are not independently established by the evidence inspected for this plan.
 - The former 23-package / 128-point portfolio is retired as an execution schedule, not an overall product-completion percentage.
@@ -34,7 +35,7 @@ This is the current handoff summary. Older dated sections below are historical e
 
 ## Next task
 
-Execute **Phase 0 — Current-state audit and scope lock**: inspect routes, visible controls, feature implementations, data access, Firestore rules, tests, and CI; build an evidence-backed feature/data-ownership matrix; revalidate F-05–F-14; classify work as Must-fix, Required workflow, Quality gate, or Deferred; then select the first vertical implementation slice.
+Execute the first **Phase 1 data-protection slice**: make legacy migration writes idempotent across partial failures/retries, include every current/legacy collection and document family in JSON backup export, and add focused retry/export-inventory tests. See `docs/PHASE0_SOURCE_AUDIT.md`.
 
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 
