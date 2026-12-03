@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-03  
 **Baseline:** `main` at `198c0eb0cbcf41d569702d24f762b62ba29f6da3`  
-**Implementation branch:** `feat/calendar-week-start-preference`
+**Implementation branch:** `feat/calendar-workflows`
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
 
