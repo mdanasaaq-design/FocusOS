@@ -60,9 +60,9 @@ All user data is scoped below `users/{uid}/...`; Firestore rules require authent
 
 ### P0 — Backup export omits persisted user data
 
-`src/data/export.js` exports Pages, activity, Nodes and Node subcollections, capabilities, reminders, timetables/completions, deadlines, selected habit collections, Pomodoro sessions, exercise logs, profile and config.
+`src/data/export.js` exports Pages, activity, Nodes and Node subcollections, capabilities, reminders, timetables/completions, deadlines, selected habit collections, Pomodoro sessions, exercise logs, profile and `config/main`.
 
-It omits persisted families still used by the current/compatibility data API, including `tasks`, `weightLogs`, `prayerLogs`, `subjects`, `studyPrograms`, `studySubjects`, `studyContents`, and the `meta/habitList` document (the actual legacy habit definitions). Some are legacy, but may contain user history. The JSON backup is therefore not complete. Add an explicit inventory-driven export contract and tests before treating backup as a migration safety net.
+It omits persisted families still used by the current/compatibility data API, including `tasks`, `weightLogs`, `prayerLogs`, `subjects`, `studyPrograms`, `studySubjects`, `studyContents`, the `meta/habitList` document, and `config/tools` (global Tool defaults) (the actual legacy habit definitions). Some are legacy, but may contain user history. The JSON backup is therefore not complete. Add an explicit inventory-driven export contract and tests before treating backup as a migration safety net.
 
 ### P0 — Partial legacy migration retries can duplicate activity
 
