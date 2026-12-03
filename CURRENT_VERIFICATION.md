@@ -1,16 +1,17 @@
 # Current verification status — 2026-12-03
 
 **Checked repository:** `mdanasaaq-design/FocusOS`  
-**Current main:** `198c0eb0cbcf41d569702d24f762b62ba29f6da3`  
-**Latest merged application verification:** PR #55 head `73628f132313c63ab011f686c31d38164b282f7a`, FocusOS CI run [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed `verify` and `e2e` (17 browser tests).  
-**Current post-merge checks:** FocusOS CI run [#594](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076830124) and Cloud Smoke run [#68](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076830145) were in progress when this entry was prepared.  
-**Active implementation branch:** `feat/calendar-workflows`
+**Current main:** `1b43f7adff151bde68c4d25449ba248dd992838c`  
+**Latest merged application verification:** PR #57 head `5709a2c8c98d019db269c8f8d23608d59dad4660`, FocusOS CI run [#598](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078260313) passed verify and E2E, including 18 browser tests.  
+**Post-merge checks:** FocusOS CI [#599](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078932839) and Cloud Smoke [#69](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078932806) are running on current main.  
+**Active implementation branch:** `fix/node-update-validation` (PR #58)
 
 ## Current evidence snapshot
 
-- PR #54 merged as `622495fe5ea86746a4a56ee100488b0ec5c05611`; PR CI [#591](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47073264850) passed install, lint, full tests, build, Firestore owner rules, Page/Node emulator checks, and Playwright E2E.
-- PR #55 merged as `198c0eb0cbcf41d569702d24f762b62ba29f6da3`; PR CI [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed both jobs, including the updated Page-navigation E2E suite.
-- The Calendar work on `feat/calendar-workflows` implements recurring-event expansion and connects the existing `weekStartsOn` preference to Settings and the month grid. Its automated checks are pending; do not mark it verified until PR CI passes.
+- PR #54 merged as `622495fe5ea86746a4a56ee100488b0ec5c05611`; CI [#591](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47073264850) passed install, lint, tests, build, Firestore owner rules, Page/Node emulator checks, and Playwright E2E.
+- PR #55 merged as `198c0eb0cbcf41d569702d24f762b62ba29f6da3`; CI [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed verify and E2E.
+- PR #57 merged as `1b43f7adff151bde68c4d25449ba248dd992838c`; CI [#598](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078260313) passed verify and E2E (18 browser tests). It covers recurring event display and saved week-start preference behavior.
+- PR #58 adds Node update name validation and brings the pure Node validation script into `npm test`. Initial CI [#597](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078061088) passed on source head `727afe93da808955c93ac46884d14291154e2cf5`; documentation updates are included in the current PR head and need a fresh CI run.
 - Production Hosting source SHA and deployed Firestore rules remain unverified. No production deployment was performed.
 
 ## Verification limitations and next evidence required
