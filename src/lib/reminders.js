@@ -34,7 +34,7 @@ function dateKeyFromLocalDate(date) {
 }
 
 function dateFromKey(dateKey) {
-  if (typeof dateKey !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateKey)) return null;
+  if (typeof dateKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
   const date = new Date(`${dateKey}T00:00:00.000Z`);
   return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dateKey ? null : date;
 }
