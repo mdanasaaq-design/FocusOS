@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Baseline:** `main` at `909080056b4290285e3b5fb9293dcea55618f532`  
+**Baseline:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
 **Last reconciled:** 2026-12-03
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -14,11 +14,11 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 - [x] Inspect routes, navigation, visible controls, feature implementations, tests, and callers.
 - [x] Build the feature matrix; see [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md).
 - [x] Map Firestore collections, ownership, reads/writes, associations, rules, export coverage, and migrations.
-- [ ] Revalidate F-05–F-14 against current source; close obsolete findings and reproduce active defects.
+- [ ] Revalidate historical findings F-05–F-14 individually; defer until after the P0 data-protection slice unless a finding overlaps it.
 - [x] Resolve capability/Node documentation conflict; record Page navigation default discrepancy for Phase 1.
-- [ ] Compare stale PRs/issues with current main; do not merge wholesale.
+- [ ] Compare stale PRs/issues with current main; deferred unless they map to an active source finding.
 - [x] Classify remaining work; P0 data-protection fixes selected first, quality and historical cleanup deferred.
-- [ ] Select the first vertical implementation slice.
+- [x] Select the first vertical implementation slice: complete backup export and make legacy migrations retry-safe.
 
 **Exit:** Source inventory and data ownership are documented, stale findings are not assumed active, and the first data-protection slice is selected. Historical PR/issue archaeology is deferred unless relevant to current source findings.
 
