@@ -339,6 +339,16 @@ Minimum architecture test areas:
 
 Pure domain rules should be testable without Firebase or React where practical. Automated tests and build checks do not replace authenticated end-to-end testing or Firestore rules verification. The actual evidence and remaining gaps belong in `CURRENT_VERIFICATION.md`.
 
+
+
+### 12.1 Migration idempotency and backup completeness
+
+- A migration must be safe to retry after any individual record write fails. Target identity must be deterministic from the migration scope and source record identity, or equivalent per-record checkpoints must provide the same guarantee.
+- Before creating a migrated record, reuse a matching prior import when its source metadata and target Page association identify the same source record. Do not create another copy merely because an older importer used an auto-generated document ID.
+- Migration source records remain intact until a separately approved retirement step. Import completion markers are written only after all records have been processed; markers alone do not make a partial run idempotent.
+- A user backup must enumerate every current and compatibility collection/document family, including configuration documents and nested Node values/activity. The export inventory is explicit, tested, and updated whenever a data owner adds a persisted family.
+- A backup/export is not a restore or migration rehearsal. Do not claim recoverability until a safe-account restore test has been performed.
+
 ## 12. Migration and Change Rules
 
 - Prefer additive, reversible changes where practical.
