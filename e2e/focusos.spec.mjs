@@ -286,6 +286,8 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Add tool view" }).click();
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("link", { name: firstPageName, exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: secondPageName, exact: true })).toHaveCount(0);
 
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
@@ -304,7 +306,9 @@ test.describe("FocusOS core regression", () => {
     await expect(firstRecord).toBeVisible({ timeout: 15000 });
     const recordId = await firstRecord.getAttribute("data-record-id");
 
-    await page.getByRole("link", { name: secondPageName, exact: true }).click();
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
     const secondRecord = page.getByTestId("task-record").filter({ hasText: taskName });
     await expect(secondRecord).toBeVisible({ timeout: 15000 });
     await expect(secondRecord).toHaveAttribute("data-record-id", recordId);
@@ -321,13 +325,17 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByTestId("task-record").filter({ hasText: sentinelTaskName })).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: secondPageName, exact: true }).click();
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await secondRecord.getByText("Page links (1)", { exact: true }).click();
     await page.getByLabel(`Associate ${taskName} with ${firstPageName}`).check();
     await secondRecord.getByRole("button", { name: "Save links", exact: true }).click();
     await expect(secondRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(secondRecord.getByText("Page links (2)", { exact: true })).toBeVisible({ timeout: 15000 });
-    await page.getByRole("link", { name: firstPageName, exact: true }).click();
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("link", { name: "Pages", exact: true }).click();
