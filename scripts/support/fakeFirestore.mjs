@@ -140,9 +140,10 @@ export async function addDoc(colRef, data) {
   state.writeLog.push({ op: "add", path });
   return { type: "document", path, id: `auto-${state.autoId}` };
 }
-export async function setDoc(ref, data) {
+export async function setDoc(ref, data, options = {}) {
   beforeDirectWrite();
-  state.docs.set(ref.path, applyPatch({}, data));
+  const existing = options?.merge ? state.docs.get(ref.path) || {} : {};
+  state.docs.set(ref.path, applyPatch(existing, data));
   state.writeLog.push({ op: "set", path: ref.path });
 }
 export async function updateDoc(ref, patch) {
