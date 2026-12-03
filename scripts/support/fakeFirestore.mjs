@@ -128,6 +128,19 @@ export async function getDocs(source) {
   return { docs, size: docs.length, empty: docs.length === 0 };
 }
 export async function getDoc(ref) { return snapshotOf(ref.path); }
+
+export async function runTransaction(_db, callback) {
+  const operations = [];
+  const transaction = {
+    get: (ref) => getDoc(ref),
+    set(ref, data) { operations.push({ ref, data }); },
+  };
+  const result = await callback(transaction);
+  const batch = writeBatch(_db);
+  operations.forEach(({ ref, data }) => batch.set(ref, data));
+  await batch.commit();
+  return result;
+}
 function beforeDirectWrite() {
   state.writeCount += 1;
   if (state.failWriteAt === state.writeCount) throw state.failWriteError;
