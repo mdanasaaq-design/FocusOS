@@ -4,7 +4,7 @@ import { useAuth } from "../lib/auth";
 import { subscribeConfig, subscribeCollection, addReminder, updateReminder, deleteReminder } from "../lib/data";
 import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
-import { getMonthGrid, isSameDay, todayKey } from "../lib/dates";
+import { getMonthGrid, getWeekdayLabels, isSameDay, todayKey } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
 
 const emptyEvent = { title: "", description: "", date: todayKey(), time: "", repeat: "never", pageId: "" };
@@ -39,7 +39,9 @@ export default function CalendarPage() {
   const activePages = useMemo(() => pages.filter((page) => !page.archived && !page.trashedAt), [pages]);
   const visibleEvents = useMemo(() => pageFilter === "all" ? events : events.filter((event) => (event.pageId || "") === pageFilter), [events, pageFilter]);
   const tasks = useMemo(() => activity.filter((item) => item.capability === "tasks" && item.type === "task" && item.status !== "completed" && (!item.pageId || pageFilter === "all" || item.pageId === pageFilter)), [activity, pageFilter]);
-  const cells = useMemo(() => getMonthGrid(cursor.getFullYear(), cursor.getMonth()), [cursor]);
+  const weekStartsOn = preferences?.weekStartsOn ?? 0;
+  const weekdays = useMemo(() => getWeekdayLabels(preferences?.locale || "en-IN", weekStartsOn), [preferences?.locale, weekStartsOn]);
+  const cells = useMemo(() => getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn), [cursor, weekStartsOn]);
   const selectedKey = dayKey(selected, timeZone);
   const selectedEvents = visibleEvents.filter((event) => event.date === selectedKey);
   const selectedTasks = tasks.filter((task) => task.dueDate === selectedKey);
@@ -84,7 +86,7 @@ export default function CalendarPage() {
             </div>
             <div className="flex items-center justify-center sm:justify-end gap-2 sm:gap-3 text-[10px] sm:text-[11px] text-parchment-300/50"><span>{tasks.length} deadlines</span><span>{visibleEvents.length} events</span></div>
           </div>
-          <div className="grid grid-cols-7 gap-0.5 sm:gap-1 mb-1.5 sm:mb-2">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((day) => <div key={day} className="text-center text-[10px] text-parchment-300/50 py-1">{day}</div>)}</div>
+          <div data-testid="calendar-weekday-header" className="grid grid-cols-7 gap-0.5 sm:gap-1 mb-1.5 sm:mb-2">{weekdays.map((day, index) => <div key={`${index}-${day}`} className="text-center text-[10px] text-parchment-300/50 py-1">{day}</div>)}</div>
           <div className="grid grid-cols-7 gap-0.5 sm:gap-1 md:gap-2 w-full">
             {cells.map((cell) => {
               const key = dayKey(cell.date, timeZone);
