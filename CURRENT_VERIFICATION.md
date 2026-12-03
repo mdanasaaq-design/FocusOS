@@ -1,11 +1,15 @@
 # Current verification status — 2026-12-03
 
 **Checked repository:** `mdanasaaq-design/FocusOS`  
-**Current main:** `42d4d1ce9a91c73be27ff028d8e39b43ef367726` (docs-only merge after the last application verification)  
+**Current main:** `622495fe5ea86746a4a56ee100488b0ec5c05611` (docs-only merge after the last application verification)  
 **Last application-verified SHA:** `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
 **Active implementation branch:** `fix/phase1-data-protection`
 
 ## Current evidence snapshot
+
+- [PR #54 CI run #591](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47073264850) passed on implementation head `c6f9e69d418824c83cc8cbff10ea60fa691439d1`: npm ci, lint, full npm test suite (including migration retry and backup manifest tests), production build, Firestore owner-only rules, Node/Page emulator failure-retry tests, and Playwright browser regression.
+- PR #54 merged to main as `622495fe5ea86746a4a56ee100488b0ec5c05611`. Post-merge main CI #592 and Cloud Smoke #67 were queued at the time of this update; confirm their final conclusions before claiming main-head CI/smoke.
+- New-Page navigation default correction is in progress on `fix/new-page-navigation-default`; its test has not yet run.
 
 - Phase 1 implementation is in progress on `fix/phase1-data-protection`. GitHub source edits are present; the new tests have not yet run. Do not mark this work verified until PR CI passes.
 
