@@ -74,13 +74,14 @@
 
 ## 7. Collaboration Rules
 
-1. Perplexity performs research and planning and prepares implementation packages.
-2. Claude performs implementation and delivers it as chat-only unified diffs.
-3. ChatGPT performs independent review and approved GitHub operations (commits, pushes, pull requests).
-4. The user is the owner and final approver.
-5. No major scope expansion without explicit approval.
-6. Approved scope must be recorded in the task and decision documents.
-7. Implementation must follow `prd.md`, `architecture.md`, `rules.md`, and `design.md`.
+1. ChatGPT is the primary FocusOS product, architecture, engineering, and GitHub owner. It inspects, implements, tests, reviews, documents, and publishes changes through authorized repository tools.
+2. Claude provides documentation, suggestions, and independent reviews; Claude is not the implementation owner in the current workflow.
+3. Perplexity provides technical research when external evidence materially improves a decision.
+4. The user is the product owner and final approver for product-direction changes, production deployment, production-data operations, and irreversible/security-sensitive decisions.
+5. Do not use Antigravity in the FocusOS workflow.
+6. Record approved scope and durable decisions in the task and decision documents.
+7. Follow `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and its gates in `docs/PHASE_EXECUTION_CHECKLIST.md`.
+8. Do not have agents edit the same files concurrently; ChatGPT owns integration and the final GitHub diff.
 
 ## 8. Deployment Rules
 
