@@ -2,7 +2,7 @@
 // Duration is always derived, never stored or manually entered.
 
 export function timeToMinutes(hhmm) {
-  if (typeof hhmm !== "string" || !/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(hhmm)) return null;
+  if (typeof hhmm !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hhmm)) return null;
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
 }
