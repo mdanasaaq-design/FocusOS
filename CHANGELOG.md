@@ -1,3 +1,16 @@
+## 2026-12-03 — Phase 1 data-protection implementation (in progress)
+
+**Branch:** `fix/phase1-data-protection`
+
+- Added an explicit backup manifest for all known user-owned collections and key documents, including legacy Tasks, weight logs, prayer logs, Study/Academics collections, habit metadata, migration markers, profile, preferences, and global Tool defaults.
+- Updated JSON export to use the manifest and retain Node values/activity subcollections.
+- Changed legacy imports to deterministic source-derived activity IDs, reused matching records created by the older auto-ID importer, and kept source records intact.
+- Added fake-Firestore direct-write failure injection and a retry test covering interruption after the first imported row.
+- Added an export-manifest test to guard the collection/document inventory.
+
+**Verification:** pending PR CI. No production data migration or deployment performed.
+---
+
 ## 2026-12-03 — Phase 0 source audit
 
 **Audited:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`.
