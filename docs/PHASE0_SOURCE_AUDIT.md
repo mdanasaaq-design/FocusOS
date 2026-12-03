@@ -111,3 +111,8 @@ If a migration fails after writing some rows but before its marker is committed,
 - Backup/restore rehearsal in a safe test account; never use production data without explicit approval.
 - Confirm actual deployed Hosting SHA and deployed Firestore rules independently.
 - Accessibility, keyboard, reduced-motion, offline, permission-denied and save-failure checks.
+
+
+## 9. Implementation status update — 2026-12-03
+
+The first Phase 1 slice is being implemented on `fix/phase1-data-protection`: explicit backup manifest, expanded export, deterministic migration target IDs, reuse of earlier auto-ID imports, and failure/retry plus manifest tests. This is **not yet verified**; PR CI must pass before the P0 findings are closed. No production data or deployment has been changed.
