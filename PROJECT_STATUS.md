@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-03  
 **Baseline:** `main` at `1b43f7adff151bde68c4d25449ba248dd992838c`  
-**Implementation branch:** `fix/node-update-validation` (PR #59)
+**Implementation branch:** `fix/node-update-validation-mainline` (PR #59)
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
 
@@ -21,22 +21,22 @@ This is the current handoff summary. Older dated sections below are historical e
 - Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
 - Current main HEAD: `1b43f7adff151bde68c4d25449ba248dd992838c`.
 - PR #54 CI #591, PR #55 CI #593, and PR #57 CI #598 passed their full verify and E2E workflows on their respective PR heads.
-- Post-merge main CI #599 and Cloud Smoke #69 are running on current main.
-- PR #59 initial CI #597 passed on its code head; docs have since been updated and a new PR run is required.
+- Post-merge main CI #599 and Cloud Smoke #69 passed on current main.
+- PR #59 full CI #602 passed on the documentation-reconciled head; merge is the remaining integration step.
 - Deployed Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
 ### Current risks and unknowns
 
 - Phase 1 still requires a safe-account backup/restore rehearsal and remaining auth/ownership and Page/Node invariant verification.
-- PR #59 must pass fresh CI after its documentation update before merge.
+- PR #59 passed fresh CI after its documentation update; merge is the remaining integration step.
 - Calendar recurrence behavior is verified on PR #57 head; timezone/date-boundary, Gregorian/Hijri, and daylight-saving edge cases remain open.
 - Historical findings F-05–F-14 are leads only unless reproduced on current source.
 - The former 23-package / 128-point portfolio is retired as an execution schedule, not an overall product-completion percentage.
 
 ## Next task
 
-Complete PR #59's Node update validation integration. Then continue the safe-account backup/restore rehearsal and remaining Phase 1 ownership/invariant checks while auditing the next dependency-ready Phase 2 workflow.
+Merge PR #59 after its passing full CI. Then continue the safe-account backup/restore rehearsal and remaining Phase 1 ownership/invariant checks while auditing the next dependency-ready Phase 2 workflow.
 
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 
