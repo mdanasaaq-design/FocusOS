@@ -93,3 +93,12 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** A failure midway through a migration previously left imported records without a completion marker, so retrying with auto-generated IDs could duplicate data. The existing backup omitted persisted legacy data and global Tool settings.
 - **Consequences:** Add failure/retry coverage and a manifest test to the regular test gate. A green export test does not prove restore/recovery; conduct a safe-account rehearsal before claiming recoverability.
 - **Source:** `docs/PHASE0_SOURCE_AUDIT.md`, `src/data/legacyMigration.js`, `src/data/export.js`, `src/data/exportManifest.js`.
+
+
+## D-011 — Additive, idempotent JSON backup restore (2026-12-03)
+
+- **Status:** Accepted
+- **Decision:** Restoring a FocusOS v3 JSON backup may create missing documents under the authenticated user's data tree, but it must never overwrite or delete existing documents. Existing IDs are skipped. Restore operations are transaction-bounded and safe to retry after partial failure.
+- **Rationale:** A recovery feature must not turn a backup into an accidental destructive import. Users need a predictable way to recover missing records while preserving current work.
+- **Consequences:** Validate the backup manifest and document IDs before writing; restore only manifest-owned paths; include Node values/activity subcollections; report added/skipped counts; keep a safe-account restore rehearsal as a separate release gate.
+- **Source:** architecture.md, src/data/restore.js

@@ -142,6 +142,7 @@ Settings should be grouped into understandable sections:
 - Nodes and Builder
 - Notifications
 - Data and Privacy
+  - JSON backup export and restore preview with explicit confirmation; restore only adds missing records, skips existing documents, and reports outcomes
 - Account
 
 Settings should explain consequences before destructive actions and should preserve unsaved changes safely.
