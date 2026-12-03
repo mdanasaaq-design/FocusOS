@@ -119,6 +119,9 @@ export async function updateNode(uid, nodeId, data) {
       "updateNode: cannot change parentId/path/moduleKey here — use reparentNode() for parent changes."
     );
   }
+  if (data.name !== undefined && !isValidNodeName(data.name)) {
+    throw new Error("updateNode: name is required and must be a non-empty string.");
+  }
   const patch = { updatedAt: serverTimestamp() };
   const changes = Object.keys(data).filter((key) => !["parentId", "path", "moduleKey"].includes(key));
   if (data.name !== undefined) patch.name = data.name;
