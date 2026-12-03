@@ -1,6 +1,6 @@
 # FocusOS — Project Memory
 
-## Current execution state (2026-10-18)
+## Historical execution state (2026-10-18; retained for traceability)
 
 - Phase 0 plan merged; Phase 1 verification baseline recorded. Production deployed SHA and deployed Firestore rules remain unverified.
 - Phase 2A Page-reference preservation merged as `07935d4`; final PR CI passed, including emulator-backed preservation of known record families and Node history/value subcollections.
