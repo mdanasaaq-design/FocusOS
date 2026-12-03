@@ -1,6 +1,6 @@
 ## 2026-12-03 — Calendar recurrence and regional week-start implementation
 
-**Branch:** `feat/calendar-week-start-preference`
+**Branch:** `feat/calendar-workflows`
 
 - Calendar now expands daily, weekly, monthly, and yearly reminders on matching date keys instead of showing recurring events only on their anchor date.
 - Added the yearly recurrence option to the Calendar event editor.
