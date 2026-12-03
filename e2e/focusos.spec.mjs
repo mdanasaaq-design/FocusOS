@@ -101,7 +101,7 @@ test.describe("FocusOS core regression", () => {
     const activePanel = page.getByTestId("active-timetable-panel");
     await expect(activePanel).toContainText(timetableName);
     const completion = activePanel.getByRole("checkbox", { name: "Complete timetable entry: Morning study" });
-    await completion.check();
+    await completion.click();
     await expect(completion).toBeChecked();
 
     await page.reload();

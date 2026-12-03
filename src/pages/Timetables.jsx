@@ -146,6 +146,10 @@ export default function Timetables() {
     setSavingCompletionKeys((current) => new Set(current).add(key));
     try {
       await setTimetableCompletion(user.uid, today, key, checked);
+      setCompletions((current) => ({
+        ...current,
+        [today]: { ...(current[today] || {}), [key]: checked },
+      }));
     } catch (err) {
       setError(err.message || "Unable to update timetable completion.");
     } finally {
