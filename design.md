@@ -154,7 +154,7 @@ Calendar views should support configurable:
 - Date format
 - Time format
 - Time zone
-- First day of week
+- First day of week, using the saved user preference to order weekday headings and month-grid columns, using the saved user preference to order both weekday headings and the month-grid columns
 - Event visibility
 - Node-linked event filtering
 
