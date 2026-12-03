@@ -4,6 +4,14 @@ import { BACKUP_COLLECTIONS, BACKUP_DOCUMENTS } from "./exportManifest.js";
 
 const MAX_RECORDS_PER_TRANSACTION = 100;
 const MAX_TRANSACTION_BYTES = 6 * 1024 * 1024;
+const LEGACY_V2_COLLECTIONS = [
+  "pages", "activity", "nodes", "capabilities", "reminders", "timetables",
+  "timetableCompletions", "deadlines", "habits", "habitLogs", "pomodoroSessions", "exerciseLogs",
+];
+const LEGACY_V2_DOCUMENTS = [
+  { key: "profile", collectionName: "profile", id: "main" },
+  { key: "config", collectionName: "config", id: "main" },
+];
 
 function assertObject(value, label) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -21,12 +29,16 @@ function validateDocumentId(id, label) {
 
 function buildRestoreRecords(backup) {
   assertObject(backup, "payload");
-  if (backup.version !== 3) throw new Error("Unsupported backup version. Select a FocusOS version 3 JSON backup.");
+  if (backup.version !== 2 && backup.version !== 3) {
+    throw new Error("Unsupported backup version. Select a FocusOS version 2 or 3 JSON backup.");
+  }
   if (typeof backup.exportedAt !== "string" || !backup.exportedAt) throw new Error("Backup is missing its export timestamp.");
 
+  const collectionNames = backup.version === 3 ? BACKUP_COLLECTIONS : LEGACY_V2_COLLECTIONS;
+  const documentDefinitions = backup.version === 3 ? BACKUP_DOCUMENTS : LEGACY_V2_DOCUMENTS;
   const records = [];
   const seenPaths = new Set();
-  const collectionCounts = Object.fromEntries(BACKUP_COLLECTIONS.map((name) => [name, 0]));
+  const collectionCounts = Object.fromEntries(collectionNames.map((name) => [name, 0]));
   let nodeValues = 0;
   let nodeActivity = 0;
   let documentCount = 0;
@@ -38,7 +50,7 @@ function buildRestoreRecords(backup) {
     records.push({ path, data });
   }
 
-  for (const collectionName of BACKUP_COLLECTIONS) {
+  for (const collectionName of collectionNames) {
     const items = backup[collectionName];
     if (!Array.isArray(items)) throw new Error(`Backup is missing the ${collectionName} collection.`);
     collectionCounts[collectionName] = items.length;
@@ -80,7 +92,7 @@ function buildRestoreRecords(backup) {
     }
   }
 
-  for (const definition of BACKUP_DOCUMENTS) {
+  for (const definition of documentDefinitions) {
     if (!Object.prototype.hasOwnProperty.call(backup, definition.key)) {
       throw new Error(`Backup is missing the ${definition.key} document entry.`);
     }
@@ -94,12 +106,23 @@ function buildRestoreRecords(backup) {
     documentCount += 1;
   }
 
-  return { records, collectionCounts, nodeValues, nodeActivity, documentCount };
+  return { version: backup.version, records, collectionCounts, nodeValues, nodeActivity, documentCount };
 }
 
 export function inspectFocusOSBackup(backup) {
-  const { records, collectionCounts, nodeValues, nodeActivity, documentCount } = buildRestoreRecords(backup);
-  return { version: 3, totalRecords: records.length, collectionCounts, nodeValues, nodeActivity, documentCount };
+  const { version, records, collectionCounts, nodeValues, nodeActivity, documentCount } = buildRestoreRecords(backup);
+  return {
+    version,
+    legacy: version === 2,
+    warning: version === 2
+      ? "Legacy version 2 backups do not contain all compatibility collections or global Tool defaults. Only records present in this file can be restored."
+      : null,
+    totalRecords: records.length,
+    collectionCounts,
+    nodeValues,
+    nodeActivity,
+    documentCount,
+  };
 }
 
 function chunkRecords(records) {

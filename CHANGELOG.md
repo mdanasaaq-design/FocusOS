@@ -1,7 +1,7 @@
 ## 2026-12-03 — Safe additive JSON backup restore (PR #61)
 
 - Refactored backup serialization into a testable v3 payload builder.
-- Added strict manifest/version/document-ID validation and a restore preview.
+- Added strict version-specific manifest/document-ID validation and a restore preview; legacy v2 backups are supported with a clear partial-inventory warning.
 - Added authenticated restore UI with explicit confirmation. Restore creates missing records only; existing records are never overwritten or deleted.
 - Restores Node documents and nested values/activity, fixed profile/config documents, and all manifest collections.
 - Uses bounded Firestore transactions so a partially completed restore can be retried safely; added fake-Firestore failure/retry and browser idempotence coverage.

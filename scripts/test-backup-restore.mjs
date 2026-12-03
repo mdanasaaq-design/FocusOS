@@ -59,7 +59,35 @@ try {
   const repeatedRestore = await restoreFocusOSData("target", backup);
   assert.deepEqual(repeatedRestore, { restored: 0, skipped: 8, total: 8 });
 
-  assert.throws(() => inspectFocusOSBackup({ ...backup, version: 2 }), /Unsupported backup version/);
+  const legacyV2Backup = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    pages: [],
+    activity: [],
+    nodes: [],
+    capabilities: [],
+    reminders: [],
+    timetables: [],
+    timetableCompletions: [],
+    deadlines: [],
+    habits: [],
+    habitLogs: [],
+    pomodoroSessions: [],
+    exerciseLogs: [],
+    profile: { id: "main", displayName: "Legacy profile" },
+    config: { id: "main", language: "en" },
+  };
+  const legacyPreview = inspectFocusOSBackup(legacyV2Backup);
+  assert.equal(legacyPreview.version, 2);
+  assert.equal(legacyPreview.legacy, true);
+  assert.match(legacyPreview.warning, /do not contain all compatibility collections/);
+  fake.reset();
+  const legacyRestore = await restoreFocusOSData("legacy-target", legacyV2Backup);
+  assert.deepEqual(legacyRestore, { restored: 2, skipped: 0, total: 2 });
+  assert.equal(fake.read("users/legacy-target/profile/main").displayName, "Legacy profile");
+  assert.equal(fake.read("users/legacy-target/config/main").language, "en");
+
+  assert.throws(() => inspectFocusOSBackup({ ...backup, version: 1 }), /Unsupported backup version/);
   assert.throws(() => inspectFocusOSBackup({ ...backup, pages: null }), /missing the pages collection/);
   assert.throws(() => inspectFocusOSBackup({ ...backup, pages: [{ id: "../unsafe", name: "Invalid ID" }] }), /invalid document ID/);
 

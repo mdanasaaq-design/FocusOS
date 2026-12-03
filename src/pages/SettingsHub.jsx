@@ -149,6 +149,7 @@ export default function SettingsHub() {
               <p className="text-xs text-parchment-300">
                 {backupPreview.totalRecords} record{backupPreview.totalRecords === 1 ? "" : "s"} detected in version {backupPreview.version} backup.
               </p>
+              {backupPreview.warning && <p role="status" className="text-xs text-clay-300">{backupPreview.warning}</p>}
               <p className="text-[11px] text-parchment-300/70">
                 {Object.entries(backupPreview.collectionCounts).filter(([, count]) => count > 0).map(([name, count]) => `${name}: ${count}`).join(" · ") || "No collection records"}
                 {backupPreview.nodeValues + backupPreview.nodeActivity > 0 ? ` · Node values: ${backupPreview.nodeValues} · Node activity: ${backupPreview.nodeActivity}` : ""}

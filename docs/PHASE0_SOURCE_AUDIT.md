@@ -88,7 +88,7 @@ At the audited source, daily completion writes and active-timetable changes coul
 
 ### P1 — JSON backup restore path was absent (PR #61 in progress)
 
-The audited application could download a versioned JSON backup, but Settings had no way to validate or restore it. Export completeness alone does not establish recoverability, so the planned safe-account restore rehearsal could not be performed. PR #61 adds a v3 manifest validator and preview, an explicit-confirmation restore UI, additive-only writes that skip existing documents, nested Node values/activity restoration, bounded transactions, and retry-safe partial-failure coverage. CI evidence is pending; a separate safe-account rehearsal remains required after merge.
+The audited application could download a versioned JSON backup, but Settings had no way to validate or restore it. Export completeness alone does not establish recoverability, so the planned safe-account restore rehearsal could not be performed. PR #61 adds v2/v3 manifest validation and preview, a warning for incomplete legacy v2 backups, an explicit-confirmation restore UI, additive-only writes that skip existing documents, nested Node values/activity restoration, bounded transactions, and retry-safe partial-failure coverage. CI evidence is pending; a separate safe-account rehearsal remains required after merge.
 
 ### P1 — Translation coverage is smaller than language support
 
