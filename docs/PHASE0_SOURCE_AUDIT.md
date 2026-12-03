@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-03  
 **Repository:** `mdanasaaq-design/FocusOS`  
-**Audited ref:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
+**Audited ref:** source audit at `7e78ccc441fdb396e6306a86cca796805c9f82d4`; implementation status reconciled through main `1b43f7adff151bde68c4d25449ba248dd992838c`  
 **CI:** [FocusOS CI #574 — success](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117494)  
 **Cloud smoke:** [#65 — success](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117573)
 
@@ -13,7 +13,7 @@ This is a source/workflow audit, not a claim that every authenticated workflow o
 - Default branch is `main`; audited HEAD is `7e78ccc`.
 - CI uses Node 24, `npm ci`, Oxlint, `npm test`, production build, Auth/Firestore emulators, Firestore rules tests, Node path-repair and Page-lifecycle failure/retry emulator scripts, and Playwright E2E.
 - CI #574 passed on the exact audited HEAD. Cloud Smoke #65 passed on the same HEAD. Cloud Smoke tests the existing Hosting URL; it does **not** prove that this SHA or current Firestore rules are deployed.
-- `npm test` runs core, Node tree, Page tree, planning, preferences, tool-registry, Page-lifecycle, and Page-lifecycle-data scripts. Additional scripts cover Node validation, Firestore rules, Node path repair emulator, and Page lifecycle emulator.
+- `npm test` now also runs the pure Node validation script and the export-manifest / migration-retry contracts; emulator scripts continue to cover Firestore owner rules, Node path repair, and Page lifecycle failure/retry.
 - No dedicated automated tests currently exercise legacy-migration retry recovery or completeness of the exported backup payload.
 
 ## 2. Feature inventory
@@ -58,21 +58,29 @@ All user data is scoped below `users/{uid}/...`; Firestore rules require authent
 
 ## 4. Confirmed data-integrity findings
 
-### P0 — Backup export omits persisted user data
+### P0 — Backup export omitted persisted user data (resolved in PR #54)
 
-`src/data/export.js` exports Pages, activity, Nodes and Node subcollections, capabilities, reminders, timetables/completions, deadlines, selected habit collections, Pomodoro sessions, exercise logs, profile and `config/main`.
+At the audited base, the export omitted compatibility collections and key documents including legacy Tasks, weight/prayer logs, Study collections, habit metadata, migration markers, profile/config documents and global Tool defaults. PR #54 added an explicit backup manifest, retained Node values/activity subcollections, and added an export-manifest regression test. PR CI #591 passed.
 
-It omits persisted families still used by the current/compatibility data API, including `tasks`, `weightLogs`, `prayerLogs`, `subjects`, `studyPrograms`, `studySubjects`, `studyContents`, the `meta/habitList` document, and `config/tools` (global Tool defaults) (the actual legacy habit definitions). Some are legacy, but may contain user history. The JSON backup is therefore not complete. Add an explicit inventory-driven export contract and tests before treating backup as a migration safety net.
+### P0 — Partial legacy migration retries could duplicate activity (resolved in PR #54)
 
-### P0 — Partial legacy migration retries can duplicate activity
+At the audited base, partial migration retries could re-import rows with random IDs. PR #54 introduced deterministic source-derived activity IDs, reused matching pre-existing auto-ID imports, preserved migration sources, and added injected partial-failure/retry coverage. PR CI #591 passed.
 
-`src/data/legacyMigration.js` writes imported rows through `addCapabilityActivity()`, which uses Firestore `addDoc()` and generates a new ID each time. `migrateOnce()` writes its `completed` marker only after all rows finish.
+### P1 — New Page navigation default (resolved in PR #55)
 
-If a migration fails after writing some rows but before its marker is committed, retry starts again and inserts duplicate activity. The completion marker prevents reruns only after a fully completed migration; it does not make partial attempts idempotent. Use deterministic source-derived target IDs or per-record checkpoints and add a fail-after-first-write/retry test. Preserve source records and existing history.
+`EMPTY_PAGE_CONFIG.showInNavigation` is now `false`; `showOnDashboard` remains false by default. New Pages are opt-in for navigation and Dashboard. Existing saved Page configuration is not rewritten. PR #55 regression coverage verifies both the new default and preservation of explicitly visible existing Pages; CI #593 passed.
 
-### P1 — New Page navigation default (resolved in Phase 1)
+### P1 — Calendar recurrence and week-start behavior (resolved in PR #57)
 
-`EMPTY_PAGE_CONFIG.showInNavigation` is now `false`; `showOnDashboard` remains false by default. New Pages are opt-in for navigation and Dashboard. Existing saved Page configuration is not rewritten. Regression coverage verifies both the new default and preservation of explicitly visible existing Pages.
+At the audited base, Calendar displayed events only on their stored date and ignored the saved weekStartsOn preference. PR #57 now expands daily, weekly, monthly, and yearly reminders onto matching calendar dates and uses the saved preference for grid alignment and localized weekday headings. Unit and browser coverage passed in CI #598. Timezone/date-boundary and daylight-saving behavior remain open.
+
+### P1 — Node update accepted an empty name (PR #58)
+
+The audited base validates names in addNode but updateNode accepted empty or whitespace-only names. PR #58 adds the same non-empty validation to updates and a fake-Firestore regression proving invalid input does not write. Its initial CI #597 passed; documentation-updated CI is pending.
+
+### P1 — Node validation script was not part of the standard test suite (PR #58)
+
+The pure validation script contained a stale assertion against a removed isNodeModule property and was not included in npm test. PR #58 corrects the assertion and adds the script to the standard test command. Initial CI #597 passed; fresh CI after documentation changes is pending.
 
 ### P1 — Translation coverage is smaller than language support
 
@@ -82,20 +90,20 @@ If a migration fails after writing some rows but before its marker is committed,
 
 - PRD, architecture, module registry and current Node data contract agree: capabilities are distinct concepts from Nodes, but Nodes may reference supported capabilities through `capabilities` and `capabilityConfig`.
 - `rules.md` said capabilities must remain separate from Nodes, contradicting those sources. This is a documentation defect, not an unresolved product choice. D-009 records the consistent contract.
-- Page sidebar visibility remains a genuine implementation-versus-PRD discrepancy; do not silently change existing saved configuration.
+- Page sidebar visibility discrepancy was resolved in PR #55 without rewriting existing saved configuration.
 - `docs/WORK_PACKAGE_BACKLOG.md` is absent on current `main`; `tasks.md` is the active task registry. Historical package IDs are traceability labels only.
 
-## 6. First implementation slice — Phase 1
+## 6. First implementation slice — Phase 1 (completed in PR #54)
 
-**Priority: protect user data before further migration or feature expansion.**
+**Outcome:** backup export inventory and retry-safe legacy migration are implemented and passed PR CI #591.
 
-1. Make legacy migration writes retry-safe with deterministic record identity.
-2. Add a failure-injection test proving a partial migration can retry without duplicate activity.
-3. Include every current and compatibility collection/document family in JSON backup, including Node history/values and the habit-list metadata document.
-4. Add export-inventory tests so new data families cannot be silently omitted.
-5. Verify migration sources remain intact and existing activity records are not overwritten.
+1. [x] Make legacy migration writes retry-safe with deterministic record identity.
+2. [x] Add failure-injection coverage proving partial migration retries do not duplicate activity.
+3. [x] Include current and compatibility collection/document families in JSON backup, including Node history/values and habit metadata.
+4. [x] Add export-inventory tests so new data families cannot be silently omitted.
+5. [x] Preserve migration sources and reuse matching existing imports.
 
-**Acceptance:** backup inventory matches the data API; partial migration followed by retry creates exactly one target per source record; source data is not deleted; CI evidence is recorded.
+**Acceptance met on PR #54 head:** backup inventory test and partial-failure/retry test passed in CI #591; no production data migration or deployment was performed.
 
 ## 7. Deferred until evidence or dependency
 
@@ -115,4 +123,8 @@ If a migration fails after writing some rows but before its marker is committed,
 
 ## 9. Implementation status update — 2026-12-03
 
-The first Phase 1 data-protection slice was merged in PR #54 as `622495fe5ea86746a4a56ee100488b0ec5c05611`; PR CI #591 passed lint, unit/domain tests, build, emulator rules/lifecycle checks, and browser E2E. The Page navigation default correction is now being implemented separately on `fix/new-page-navigation-default`; it is not yet verified. No production data or deployment has been changed.
+- PR #54 merged the P0 backup/migration fixes as 622495fe5ea86746a4a56ee100488b0ec5c05611; CI #591 passed.
+- PR #55 merged the opt-in Page navigation default as 198c0eb0cbcf41d569702d24f762b62ba29f6da3; CI #593 passed.
+- PR #57 merged Calendar recurrence and saved week-start behavior as 1b43f7adff151bde68c4d25449ba248dd992838c; CI #598 passed, including 18 browser tests.
+- PR #58 is addressing Node update name validation and adding the Node validation contract to npm test; initial CI #597 passed, but the documentation-updated head needs a fresh run.
+- Current main CI #599 and Cloud Smoke #69 are running. No production data or deployment has been changed.
