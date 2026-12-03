@@ -12,7 +12,7 @@ This is the current handoff summary. Older dated sections below are historical e
 |---|---|---|
 | 0 — Current-state audit and scope lock | Complete | Source inventory and data-ownership audit recorded in `docs/PHASE0_SOURCE_AUDIT.md` |
 | 1 — Secure foundation and core data workflows | Active — remaining verification | P0 backup/migration safety (PR #54) and Page navigation defaults (PR #55) are merged; Node update name validation is merged in PR #59; safe-account restore rehearsal and remaining auth/ownership plus Page/Node invariants remain |
-| 2 — Complete product workflows | Active | Calendar recurrence and configurable first-day-of-week behavior merged in PR #57; Timetable persistence/error-handling and dedicated browser coverage are being addressed on fix/timetable-workflow-integrity-mainline; other specialist workflows still need full end-to-end audit |
+| 2 — Complete product workflows | Active | Calendar recurrence and configurable first-day-of-week behavior merged in PR #57; Timetable persistence/error-handling and dedicated browser coverage are being addressed in PR #60 (CI #608 running); other specialist workflows still need full end-to-end audit |
 | 3 — Product quality and compatibility | Planned | Localization coverage, responsive/accessibility, error/offline states, measured performance, and necessary legacy compatibility |
 | 4 — Release candidate and production verification | Blocked | Requires prior phase gates, current CI, deployment provenance, and explicit approval |
 
@@ -22,8 +22,8 @@ This is the current handoff summary. Older dated sections below are historical e
 - Current main HEAD: `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`.
 - PR #54 CI #591, PR #55 CI #593, and PR #57 CI #598 passed their full verify and E2E workflows on their respective PR heads.
 - PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; CI #606 passed verify and E2E.
-- Post-merge main CI #607 and Cloud Smoke #70 are running.
-- Timetable workflow integrity implementation is on fix/timetable-workflow-integrity-mainline; final verification and PR creation are pending.
+- Post-merge main CI #607 and Cloud Smoke #70 passed.
+- PR #60 is open for Timetable workflow integrity; CI #608 is running.
 - Deployed Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 

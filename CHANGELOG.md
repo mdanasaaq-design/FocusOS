@@ -5,7 +5,7 @@
 - Invalid persisted HH:MM values no longer break time formatting or duration validation; malformed entries remain invalid until corrected.
 - Added pure timetable validation tests and an authenticated browser flow covering overlap rejection, create, activation, daily completion persistence after reload, and edit persistence.
 
-**Verification:** pending PR CI. No production data, Firestore rules, or deployment changed.
+**Verification:** PR CI #608 is running. No production data, Firestore rules, or deployment changed.
 ---
 
 ## 2026-12-03 — Node update validation and standard test coverage (PR #59)
@@ -13,7 +13,7 @@
 - `updateNode` now rejects empty and whitespace-only names before writing, matching the create-time name contract.
 - Added a fake-Firestore data-layer regression proving invalid updates do not mutate the stored Node.
 - Corrected the stale Node validation namespace assertion and added `scripts/test-nodeValidation.mjs` to `npm test`.
-- Latest PR CI #602 passed verify and E2E on the documentation-reconciled implementation head.
+- PR CI #606 passed verify and E2E on the documentation-reconciled implementation head.
 
 **Verification:** PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; PR CI #606 passed verify and E2E. No production data, schema, rules, or deployment changed.
 ---

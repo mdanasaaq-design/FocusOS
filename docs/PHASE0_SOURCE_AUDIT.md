@@ -76,7 +76,7 @@ At the audited base, Calendar displayed events only on their stored date and ign
 
 ### P1 — Node update accepted an empty name (PR #59)
 
-The audited base validates names in addNode but updateNode accepted empty or whitespace-only names. PR #59 adds the same non-empty validation to updates and a fake-Firestore regression proving invalid input does not write. Full PR CI #602 passed on the documentation-reconciled head; merge pending.
+The audited base validates names in addNode but updateNode accepted empty or whitespace-only names. PR #59 adds the same non-empty validation to updates and a fake-Firestore regression proving invalid input does not write. PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; full CI #606 passed verify and E2E.
 
 ### P1 — Node validation script was not part of the standard test suite (PR #59)
 
@@ -84,7 +84,7 @@ The pure validation script contained a stale assertion against a removed isNodeM
 
 ### P1 — Timetable write failures and malformed time data were not handled safely (PR #60 in progress)
 
-At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. The current implementation branch adds error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, activation, completion persistence after reload, and edit persistence. CI evidence is pending.
+At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. The current implementation branch adds error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, activation, completion persistence after reload, and edit persistence. PR CI #608 is running.
 
 ### P1 — Translation coverage is smaller than language support
 
