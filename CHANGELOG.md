@@ -1,3 +1,13 @@
+## 2026-12-03 — Node update validation and standard test coverage (PR #58)
+
+- `updateNode` now rejects empty and whitespace-only names before writing, matching the create-time name contract.
+- Added a fake-Firestore data-layer regression proving invalid updates do not mutate the stored Node.
+- Corrected the stale Node validation namespace assertion and added `scripts/test-nodeValidation.mjs` to `npm test`.
+- Initial PR CI #597 passed on source head `727afe93da808955c93ac46884d14291154e2cf5`; documentation updates are now included and require a fresh PR run.
+
+**Status:** implementation under review; no production data, schema, rules, or deployment changed.
+---
+
 ## 2026-12-03 — Calendar recurrence and regional week-start implementation
 
 **Branch:** `feat/calendar-workflows`
@@ -7,7 +17,7 @@
 - Connected the saved `weekStartsOn` preference to Calendar's month grid and localized weekday headings; Settings now exposes all seven valid week-start choices.
 - Added date-key recurrence contracts, week-grid/preference tests, and browser coverage for recurring events and saved weekday order.
 
-**Verification:** pending PR CI. No production data, Firestore rules, or deployment changed.
+**Verification:** PR #57 merged as `1b43f7adff151bde68c4d25449ba248dd992838c`; PR CI #598 passed verify and E2E (18 browser tests). Post-merge main CI #599 and Cloud Smoke #69 are pending. No production data, Firestore rules, or deployment changed.
 ---
 
 ## 2026-12-03 — Phase 1 P0 data protection merged
