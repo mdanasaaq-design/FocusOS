@@ -2,11 +2,13 @@
 // Duration is always derived, never stored or manually entered.
 
 export function timeToMinutes(hhmm) {
+  if (typeof hhmm !== "string" || !/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(hhmm)) return null;
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
 }
 
 export function formatTime12(hhmm) {
+  if (timeToMinutes(hhmm) === null) return "—";
   const [h, m] = hhmm.split(":").map(Number);
   const period = h >= 12 ? "PM" : "AM";
   const h12 = h % 12 === 0 ? 12 : h % 12;
@@ -23,8 +25,9 @@ export function formatDuration(minutes) {
 }
 
 export function entryDuration(entry) {
-  const start = timeToMinutes(entry.from);
-  const end = timeToMinutes(entry.to);
+  const start = timeToMinutes(entry?.from);
+  const end = timeToMinutes(entry?.to);
+  if (start === null || end === null) return null;
   const d = end - start;
   return d > 0 ? d : null;
 }
