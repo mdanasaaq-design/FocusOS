@@ -1,8 +1,10 @@
 # FocusOS — Accelerated Completion Plan
 
 **Plan version:** 2026-12-03  
-**Baseline:** `main` at `909080056b4290285e3b5fb9293dcea55618f532`  
-**Status:** Execution structure established; Phase 0 audit is the next engineering task.
+**Baseline:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
+**Status:** Phase 0 source audit completed; Phase 1 data-protection slice selected.
+
+Evidence-backed inventory: [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md).
 
 ## Objective
 
@@ -40,9 +42,11 @@ No fixed calendar estimate is committed before Phase 0. Reforecast after inspect
 
 **Exit:** Evidence-backed feature/data matrix; every requirement has a truthful status; obsolete/duplicate tasks are removed from the active sequence; first implementation slice selected by user impact, dependency, and risk.
 
-**Status:** Planned. This documentation update does not complete the source audit.
+**Status:** Completed for the current-source inventory on 2026-12-03. Authenticated manual UX, safe-account backup rehearsal, and deployed-source provenance remain later verification gates. See [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md).
 
 ## Phase 1 — Secure foundation and core data workflows
+
+**First implementation slice:** complete backup export and make legacy migration retries idempotent. These P0 data-protection defects must be fixed before further migration/legacy retirement.
 
 **Goal:** Make identity, ownership, Page/Node organization, and shared data operations dependable.
 
