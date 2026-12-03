@@ -1,8 +1,8 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-03  
-**Baseline:** `main` at `198c0eb0cbcf41d569702d24f762b62ba29f6da3`  
-**Implementation branch:** `feat/calendar-workflows`
+**Baseline:** `main` at `1b43f7adff151bde68c4d25449ba248dd992838c`  
+**Implementation branch:** `fix/node-update-validation` (PR #58)
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
 
@@ -11,30 +11,32 @@ This is the current handoff summary. Older dated sections below are historical e
 | Phase | Status | Meaning |
 |---|---|---|
 | 0 — Current-state audit and scope lock | Complete | Source inventory and data-ownership audit recorded in `docs/PHASE0_SOURCE_AUDIT.md` |
-| 1 — Secure foundation and core data workflows | Active — remaining verification | P0 backup/migration slice (PR #54) and Page navigation default correction (PR #55) are merged with passing PR-head CI; safe-account restore rehearsal and remaining auth/ownership plus Page/Node invariants remain |
-| 2 — Complete product workflows | Active — Calendar slice | Recurring reminder display and configurable first-day-of-week behavior are being implemented and tested |
+| 1 — Secure foundation and core data workflows | Active — remaining verification | P0 backup/migration safety (PR #54) and Page navigation defaults (PR #55) are merged; Node update name validation is in PR #58; safe-account restore rehearsal and remaining auth/ownership plus Page/Node invariants remain |
+| 2 — Complete product workflows | Active | Calendar recurrence and configurable first-day-of-week behavior merged in PR #57; Tasks/Tools/Timetables and other specialist workflows still need full end-to-end audit |
 | 3 — Product quality and compatibility | Planned | Localization coverage, responsive/accessibility, error/offline states, measured performance, and necessary legacy compatibility |
 | 4 — Release candidate and production verification | Blocked | Requires prior phase gates, current CI, deployment provenance, and explicit approval |
 
 ### Confirmed baseline facts
 
 - Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
-- Current main HEAD: `198c0eb0cbcf41d569702d24f762b62ba29f6da3`.
-- PR #54 CI #591 passed the full verify and E2E workflow on its implementation head; PR #55 CI #593 passed the full verify and E2E workflow on its implementation head.
-- Post-merge main CI #594 and Cloud Smoke #68 were still running when this status was updated.
+- Current main HEAD: `1b43f7adff151bde68c4d25449ba248dd992838c`.
+- PR #54 CI #591, PR #55 CI #593, and PR #57 CI #598 passed their full verify and E2E workflows on their respective PR heads.
+- Post-merge main CI #599 and Cloud Smoke #69 are running on current main.
+- PR #58 initial CI #597 passed on its code head; docs have since been updated and a new PR run is required.
 - Deployed Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
 ### Current risks and unknowns
 
 - Phase 1 still requires a safe-account backup/restore rehearsal and remaining auth/ownership and Page/Node invariant verification.
-- Calendar recurrence and first-day-of-week work is not verified until its branch CI passes.
+- PR #58 must pass fresh CI after its documentation update before merge.
+- Calendar recurrence behavior is verified on PR #57 head; timezone/date-boundary, Gregorian/Hijri, and daylight-saving edge cases remain open.
 - Historical findings F-05–F-14 are leads only unless reproduced on current source.
 - The former 23-package / 128-point portfolio is retired as an execution schedule, not an overall product-completion percentage.
 
 ## Next task
 
-Complete and verify the Calendar recurrence and configurable week-start slice. Then continue the remaining Phase 1 safe-account backup/restore and ownership/invariant checks, while auditing the next dependency-ready Phase 2 workflow.
+Complete PR #58's Node update validation integration. Then continue the safe-account backup/restore rehearsal and remaining Phase 1 ownership/invariant checks while auditing the next dependency-ready Phase 2 workflow.
 
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 
