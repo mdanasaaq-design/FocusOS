@@ -1,9 +1,40 @@
-# PROJECT_STATUS.md
+# FocusOS — Project Status
 
-**Last updated:** 2026-11-27  
-**Last updated by:** F-04 Firestore emulator verification and Phase 2 evidence update (PR #49; merge pending). Earlier sections below keep their original dates.
+**Last updated:** 2026-12-03  
+**Baseline:** `main` at `909080056b4290285e3b5fb9293dcea55618f532` (PR #49 merge)  
+**Documentation branch:** `docs/accelerated-completion-phases`
 
-This file is the single source of truth for current project state. Detailed findings and the phase sequence live in [the comprehensive audit and phase plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md); actionable gates live in [the phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
+This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
+
+## Current execution state
+
+| Phase | Status | Meaning |
+|---|---|---|
+| 0 — Current-state audit and scope lock | Planned | Re-audit current source, routes, data contracts, CI, and historical findings |
+| 1 — Secure foundation and core data workflows | Partially evidenced | PR #49 Page lifecycle emulator gate is merged; auth, rules, export, and remaining data contracts need fresh audit |
+| 2 — Complete product workflows | Not re-audited | Test existing features against end-to-end criteria before rewriting |
+| 3 — Product quality and compatibility | Planned | Localization, timezone, mobile, accessibility, error states, measured performance, necessary legacy work |
+| 4 — Release candidate and production verification | Blocked | Requires prior phase gates, current CI, deployment provenance, and explicit approval |
+
+### Confirmed baseline facts
+
+- Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
+- Checked main HEAD: `909080056b4290285e3b5fb9293dcea55618f532`, merging PR #49.
+- PR #49 final head `19016ca21c51be211e141317957aacb38b715cf1` passed FocusOS CI run #516 ([45992427893](https://github.com/mdanasaaq-design/FocusOS/actions/runs/45992427893)), including verify and E2E. This documentation change did not rerun CI.
+- Deployed Hosting source SHA and deployed Firestore rules are not independently established by the evidence inspected for this plan.
+- The former 23-package / 128-point portfolio is retired as an execution schedule, not an overall product-completion percentage.
+- The earlier 10–15 working-day target is not a commitment. Reforecast after Phase 0 using the actual audit and observed velocity.
+
+### Current risks and unknowns
+
+- Historical findings F-05–F-14 were recorded against older source. Reproduce them on current main before treating them as active defects.
+- Older status/task/verification sections contain stale checkpoints. Preserve them as history; use this summary and the new plan for execution.
+- Reconcile product/architecture discrepancies using evidence; do not guess where source-of-truth documents conflict.
+- No application code, Firestore schema/rules, production data, or deployment is changed by this documentation plan.
+
+## Next task
+
+Execute **Phase 0 — Current-state audit and scope lock**: inspect routes, visible controls, feature implementations, data access, Firestore rules, tests, and CI; build an evidence-backed feature/data-ownership matrix; revalidate F-05–F-14; classify work as Must-fix, Required workflow, Quality gate, or Deferred; then select the first vertical implementation slice.
 
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 
