@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const vite = await createServer({
+  configFile: "vite.config.js",
+  root,
+  resolve: {
+    alias: [
+      { find: "firebase/firestore", replacement: path.join(root, "scripts/support/fakeFirestore.mjs") },
+      { find: /^(\.\.\/)+lib\/firebase(\.js)?$/, replacement: path.join(root, "scripts/support/firebaseAppStub.mjs") },
+    ],
+  },
+  server: { middlewareMode: true },
+  appType: "custom",
+  logLevel: "error",
+});
+
+try {
+  const { fake } = await vite.ssrLoadModule("/scripts/support/fakeFirestore.mjs");
+  const { BACKUP_COLLECTIONS } = await vite.ssrLoadModule("/src/data/exportManifest.js");
+  const { createFocusOSBackup } = await vite.ssrLoadModule("/src/data/export.js");
+  const { inspectFocusOSBackup, restoreFocusOSData } = await vite.ssrLoadModule("/src/data/restore.js");
+
+  fake.reset();
+  fake.seed("users/source/pages/page-1", { name: "Source page", parentId: null, order: 1, config: {} });
+  fake.seed("users/source/activity/activity-1", { title: "Source activity" });
+  fake.seed("users/source/nodes/node-1", { name: "Source node", parentId: null, path: [] });
+  fake.seed("users/source/nodes/node-1/values/value-1", { field: "color", value: "blue" });
+  fake.seed("users/source/nodes/node-1/activity/node-event-1", { title: "Node history" });
+  fake.seed("users/source/profile/main", { displayName: "Source user" });
+  fake.seed("users/source/config/main", { language: "en" });
+  fake.seed("users/source/config/tools", { defaults: { tasks: "list" } });
+
+  const backup = await createFocusOSBackup("source");
+  const preview = inspectFocusOSBackup(backup);
+  assert.equal(backup.version, 3);
+  assert.equal(preview.totalRecords, 8);
+  assert.equal(preview.collectionCounts.pages, 1);
+  assert.equal(preview.nodeValues, 1);
+  assert.equal(preview.nodeActivity, 1);
+  assert.equal(preview.documentCount, 3);
+
+  fake.seed("users/target/pages/page-1", { name: "Keep local page", parentId: null, order: 2, config: {} });
+  const firstRestore = await restoreFocusOSData("target", backup);
+  assert.deepEqual(firstRestore, { restored: 7, skipped: 1, total: 8 });
+  assert.equal(fake.read("users/target/pages/page-1").name, "Keep local page");
+  assert.equal(fake.read("users/target/activity/activity-1").title, "Source activity");
+  assert.equal(fake.read("users/target/nodes/node-1").name, "Source node");
+  assert.equal(fake.read("users/target/nodes/node-1/values/value-1").value, "blue");
+  assert.equal(fake.read("users/target/nodes/node-1/activity/node-event-1").title, "Node history");
+  assert.equal(fake.read("users/target/profile/main").displayName, "Source user");
+  assert.equal(fake.read("users/target/config/main").language, "en");
+  assert.equal(fake.read("users/target/config/tools").defaults.tasks, "list");
+  assert.equal(fake.has("users/source/pages/page-1"), true);
+
+  const repeatedRestore = await restoreFocusOSData("target", backup);
+  assert.deepEqual(repeatedRestore, { restored: 0, skipped: 8, total: 8 });
+
+  assert.throws(() => inspectFocusOSBackup({ ...backup, version: 2 }), /Unsupported backup version/);
+  assert.throws(() => inspectFocusOSBackup({ ...backup, pages: null }), /missing the pages collection/);
+  assert.throws(() => inspectFocusOSBackup({ ...backup, pages: [{ id: "../unsafe", name: "Invalid ID" }] }), /invalid document ID/);
+
+  fake.reset();
+  const partialBackup = Object.fromEntries(BACKUP_COLLECTIONS.map((name) => [name, []]));
+  Object.assign(partialBackup, {
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    profile: null,
+    config: null,
+    toolSettings: null,
+    activity: Array.from({ length: 101 }, (_, index) => ({ id: `activity-${index}`, title: `Activity ${index}` })),
+  });
+  fake.failCommit(2);
+  await assert.rejects(() => restoreFocusOSData("retry-owner", partialBackup), /Injected batch commit failure/);
+  assert.equal(fake.list("users/retry-owner/activity").length, 100);
+  fake.clearFailure();
+  const resumed = await restoreFocusOSData("retry-owner", partialBackup);
+  assert.deepEqual(resumed, { restored: 1, skipped: 100, total: 101 });
+  assert.equal(fake.list("users/retry-owner/activity").length, 101);
+
+  console.log("PASS additive backup restore preserves existing data and resumes safely after partial failure");
+} finally {
+  await vite.close();
+}
