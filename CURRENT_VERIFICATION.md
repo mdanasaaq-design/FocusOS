@@ -1,3 +1,26 @@
+# Current verification status — 2026-12-03
+
+**Checked repository:** `mdanasaaq-design/FocusOS`  
+**Checked branch/head:** `main` / `909080056b4290285e3b5fb9293dcea55618f532`  
+**Documentation branch:** `docs/accelerated-completion-phases`
+
+## Current evidence snapshot
+
+- Main commit `909080056b4290285e3b5fb9293dcea55618f532` merges PR #49.
+- PR #49 final head `19016ca21c51be211e141317957aacb38b715cf1` passed FocusOS CI run #516 ([45992427893](https://github.com/mdanasaaq-design/FocusOS/actions/runs/45992427893)): verify and E2E, including lint, unit tests, production build, Firestore rules, Node path repair emulator, Page lifecycle emulator, and Playwright browser regression.
+- The Page lifecycle emulator gate is merged and has passing PR-head evidence. Do not continue to list F-04 as awaiting emulator verification.
+- This documentation update did not run application tests, lint, build, emulators, browser tests, or deployment.
+- Deployed Hosting source SHA and deployed Firestore rules remain unverified in the evidence inspected for this update. CI or an existing-site smoke test is not proof of deployed-source provenance.
+
+## Verification limitations and next evidence required
+
+- Phase 0 must revalidate historical findings F-05–F-14 against current main. Their older source observations are leads, not confirmed current defects.
+- Previous local test/lint/build results below are dated results on older commits/environments; do not report them as current main verification.
+- Run the full relevant test matrix on the actual release candidate and record exact SHA, Node/npm versions, commands, CI run IDs, and skipped checks.
+- Verify production deployment provenance and deployed rules independently before release sign-off.
+
+---
+
 **Execution update (2026-10-18, retry-execution branch):** Added a shared chunk executor for Node path writes and deterministic failure-injection coverage that commits the first 450 writes, fails the next chunk, retries from the partially updated state, and verifies only stale paths are rewritten while unrelated Node data is preserved. This exercises the chunk-execution/retry seam with an injected adapter; **it is not an emulator-backed Firestore failure test**. Actual Firestore/emulator failure and retry remain an open gate. Local verification reported by the user on the preceding main checkout: `npm ci` passed, lint passed with 24 warnings and 0 errors, all `npm test` scripts passed, and `npm run build` passed (Vite transformed 1,891 modules; auth chunk warning remains). The local lockfile showed only a package version metadata mismatch (package.json 1.0.0 vs lockfile 0.0.0); this branch aligns the lockfile metadata. These local checks have not yet run on this branch.
 
 **Execution update (2026-10-18):** Current `main` is `b7b5260f2ed899f222376065e347f0725fbda652` after PR #43 merged. PR #43 head `07f62e622a51f6e867b5f651b7b26c16f6c8abaa` passed both `verify` and emulator-backed `e2e` in [run 39126690766](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39126690766). Post-merge main CI [run 39126957561](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39126957561) passed both `verify` and emulator-backed `e2e`. Cloud Smoke [run 39126957655](https://github.com/mdanasaaq-design/FocusOS/actions/runs/39126957655) passed against the existing Hosting site; it does not deploy source. The deployed Hosting source SHA and deployed Firestore rules remain unverified; no production deployment was performed.
