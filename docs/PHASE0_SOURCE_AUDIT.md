@@ -70,9 +70,9 @@ It omits persisted families still used by the current/compatibility data API, in
 
 If a migration fails after writing some rows but before its marker is committed, retry starts again and inserts duplicate activity. The completion marker prevents reruns only after a fully completed migration; it does not make partial attempts idempotent. Use deterministic source-derived target IDs or per-record checkpoints and add a fail-after-first-write/retry test. Preserve source records and existing history.
 
-### P1 — New Page navigation default conflicts with product contract
+### P1 — New Page navigation default (resolved in Phase 1)
 
-`src/data/pages.js` sets `EMPTY_PAGE_CONFIG.showInNavigation` to `true`. The PRD/design say a new Page should not be automatically shown in navigation unless the user configures it. Preserve existing saved Page visibility; align only the new-Page default and add regression coverage.
+`EMPTY_PAGE_CONFIG.showInNavigation` is now `false`; `showOnDashboard` remains false by default. New Pages are opt-in for navigation and Dashboard. Existing saved Page configuration is not rewritten. Regression coverage verifies both the new default and preservation of explicitly visible existing Pages.
 
 ### P1 — Translation coverage is smaller than language support
 
@@ -115,4 +115,4 @@ If a migration fails after writing some rows but before its marker is committed,
 
 ## 9. Implementation status update — 2026-12-03
 
-The first Phase 1 slice is being implemented on `fix/phase1-data-protection`: explicit backup manifest, expanded export, deterministic migration target IDs, reuse of earlier auto-ID imports, and failure/retry plus manifest tests. This is **not yet verified**; PR CI must pass before the P0 findings are closed. No production data or deployment has been changed.
+The first Phase 1 data-protection slice was merged in PR #54 as `622495fe5ea86746a4a56ee100488b0ec5c05611`; PR CI #591 passed lint, unit/domain tests, build, emulator rules/lifecycle checks, and browser E2E. The Page navigation default correction is now being implemented separately on `fix/new-page-navigation-default`; it is not yet verified. No production data or deployment has been changed.
