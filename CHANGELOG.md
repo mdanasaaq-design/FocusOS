@@ -1,4 +1,4 @@
-## 2026-12-03 — Node update validation and standard test coverage (PR #58)
+## 2026-12-03 — Node update validation and standard test coverage (PR #59)
 
 - `updateNode` now rejects empty and whitespace-only names before writing, matching the create-time name contract.
 - Added a fake-Firestore data-layer regression proving invalid updates do not mutate the stored Node.
