@@ -341,6 +341,8 @@ Pure domain rules should be testable without Firebase or React where practical. 
 
 
 
+## 12. Migration and Change Rules
+
 ### 12.1 Migration idempotency and backup completeness
 
 - A migration must be safe to retry after any individual record write fails. Target identity must be deterministic from the migration scope and source record identity, or equivalent per-record checkpoints must provide the same guarantee.
@@ -349,7 +351,7 @@ Pure domain rules should be testable without Firebase or React where practical. 
 - A user backup must enumerate every current and compatibility collection/document family, including configuration documents and nested Node values/activity. The export inventory is explicit, tested, and updated whenever a data owner adds a persisted family.
 - A backup/export is not a restore or migration rehearsal. Do not claim recoverability until a safe-account restore test has been performed.
 
-## 12. Migration and Change Rules
+
 
 - Prefer additive, reversible changes where practical.
 - Preserve existing user data and history.
