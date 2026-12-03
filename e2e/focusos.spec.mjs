@@ -86,6 +86,35 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText("Events", { exact: true })).toBeVisible();
   });
 
+  test("Calendar expands recurring events on each matching day", async ({ page }) => {
+    await login(page);
+    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    const timeZone = await page.locator("html").getAttribute("data-time-zone");
+    const dates = await page.evaluate((zone) => {
+      const anchor = new Date();
+      anchor.setDate(anchor.getDate() + 2);
+      const next = new Date(anchor);
+      next.setDate(next.getDate() + 1);
+      const format = (date) => new Intl.DateTimeFormat("en-CA", {
+        timeZone: zone || undefined, year: "numeric", month: "2-digit", day: "2-digit",
+      }).format(date);
+      return { anchor: format(anchor), next: format(next) };
+    }, timeZone);
+
+    const eventName = "E2E Daily Reminder " + Date.now();
+    await page.getByRole("button", { name: "Event", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByPlaceholder("Event name").fill(eventName);
+    await dialog.locator('input[type="date"]').fill(dates.anchor);
+    await dialog.getByLabel("Repeat").selectOption("daily");
+    await dialog.getByRole("button", { name: "Save event", exact: true }).click();
+
+    const nextDay = page.locator(`[data-date-key="${dates.next}"]`);
+    await expect(nextDay).toContainText(eventName, { timeout: 15000 });
+    await nextDay.click();
+    await expect(page.locator("aside").getByRole("button").filter({ hasText: eventName })).toBeVisible({ timeout: 15000 });
+  });
+
   test("Pages can be created, configured with a Tool View, and opened", async ({ page }) => {
     await login(page);
 
@@ -660,10 +689,15 @@ test.describe("FocusOS core regression", () => {
 
     const timeFormat = page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox");
     await timeFormat.selectOption("12h");
+    await page.getByLabel("First day of week").selectOption("1");
     await page.getByRole("button", { name: "Save personal settings" }).click();
     await expect(page.getByText("Saved ✓")).toBeVisible({ timeout: 15000 });
 
     await page.reload();
     await expect(page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox")).toHaveValue("12h");
+    await expect(page.getByLabel("First day of week")).toHaveValue("1");
+
+    await page.goto("/calendar");
+    await expect(page.getByTestId("calendar-weekday-header")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
 });
