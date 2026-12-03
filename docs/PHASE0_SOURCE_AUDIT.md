@@ -84,7 +84,7 @@ The pure validation script contained a stale assertion against a removed isNodeM
 
 ### P1 — Timetable write failures and malformed time data were not handled safely (PR #60 in progress)
 
-At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. The current implementation branch adds error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, activation, completion persistence after reload, and edit persistence. PR CI #608 is running.
+At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. The current implementation branch adds error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, single-active-timetable enforcement, completion persistence after reload, and edit persistence. PR CI #608 is running.
 
 ### P1 — Translation coverage is smaller than language support
 

@@ -3,7 +3,7 @@
 - Timetable activation and daily completion writes now report Firestore failures instead of silently rejecting; pending operations disable duplicate submissions.
 - Timetable and completion subscriptions expose read errors to the page.
 - Invalid persisted HH:MM values no longer break time formatting or duration validation; malformed entries remain invalid until corrected.
-- Added pure timetable validation tests and an authenticated browser flow covering overlap rejection, create, activation, daily completion persistence after reload, and edit persistence.
+- Added pure timetable validation tests and an authenticated browser flow covering overlap rejection, create, activation exclusivity, daily completion persistence after reload, and edit persistence.
 
 **Verification:** PR CI #608 is running. No production data, Firestore rules, or deployment changed.
 ---

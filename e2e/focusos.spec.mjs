@@ -116,6 +116,21 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Save timetable" }).click();
     await expect(page.getByTestId("active-timetable-panel")).toContainText(renamed);
     await expect(page.getByTestId("active-timetable-panel").getByRole("checkbox", { name: "Complete timetable entry: Morning study" })).toBeChecked();
+
+    // Switching to another timetable must leave exactly one active schedule.
+    const firstCard = page.getByTestId("timetable-card").filter({ hasText: renamed });
+    const secondName = "E2E Timetable Secondary " + Date.now();
+    await page.getByRole("button", { name: "New Timetable" }).click();
+    await page.getByPlaceholder("Timetable name (e.g. College Day)").fill(secondName);
+    await page.getByPlaceholder("Task").first().fill("Evening study");
+    await page.getByRole("button", { name: "Save timetable" }).click();
+
+    const secondCard = page.getByTestId("timetable-card").filter({ hasText: secondName });
+    await expect(secondCard).toBeVisible({ timeout: 15000 });
+    await secondCard.getByRole("button", { name: "Set Active" }).click();
+    await expect(page.getByTestId("active-timetable-panel")).toContainText(secondName);
+    await expect(page.getByText("Active", { exact: true })).toHaveCount(1);
+    await expect(firstCard.getByText("Active", { exact: true })).toHaveCount(0);
   });
 
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
