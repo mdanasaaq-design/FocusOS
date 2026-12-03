@@ -79,6 +79,8 @@ jobs:
         run: node scripts/test-nodePathRepair-emulator.mjs
       - name: Test Page lifecycle failure and retry against Firestore emulator
         run: node scripts/test-pageLifecycle-emulator.mjs
+      - name: Rehearse backup restore between separate Firebase Auth emulator accounts
+        run: node scripts/test-backup-restore-emulator.mjs
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock @playwright/test@1.55.0
