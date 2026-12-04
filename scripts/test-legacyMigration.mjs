@@ -20,7 +20,7 @@ const vite = await createServer({
 
 try {
   const { fake } = await vite.ssrLoadModule("/scripts/support/fakeFirestore.mjs");
-  const { migrateTasks } = await vite.ssrLoadModule("/src/data/legacyMigration.js");
+  const { getLegacyCounts, migrateHabits, migrateTasks } = await vite.ssrLoadModule("/src/data/legacyMigration.js");
   const uid = "migration-owner";
   const pageId = "page-alpha";
   const sourcePath = (id) => `users/${uid}/tasks/${id}`;
@@ -77,7 +77,46 @@ try {
   assert.equal(fake.has(sourcePath("task-a")), true);
   assert.equal(fake.has(sourcePath("task-b")), true);
 
+  // Standalone legacy Habits import is additive, deterministic and retry-safe.
+  fake.reset();
+  const habitListPath = `users/${uid}/meta/habitList`;
+  const habitLogPath = `users/${uid}/habitLogs/2026-12-01`;
+  fake.seed(habitListPath, { habits: [{ id: "walk", name: "Walk" }] });
+  fake.seed(habitLogPath, { walk: true });
+
+  fake.failWrite(2);
+  await assert.rejects(() => migrateHabits(uid), /Injected direct write failure/);
+  const partialHabitImport = fake.list(activityPath);
+  assert.equal(partialHabitImport.length, 1, "habit definition should be imported before the injected log failure");
+  assert.equal(fake.read(partialHabitImport[0]).type, "habit");
+  assert.equal(fake.has(`users/${uid}/migrations/habits-to-standalone`), false, "partial habit import must not be marked complete");
+
+  fake.clearWriteFailure();
+  const habitRetry = await migrateHabits(uid);
+  assert.deepEqual(habitRetry, { skipped: false, count: 2 });
+  const importedHabitRows = fake.list(activityPath);
+  assert.equal(importedHabitRows.length, 2, "retry should create one definition and one check-in");
+  const habitDefinition = importedHabitRows.map((path) => fake.read(path)).find((row) => row.type === "habit");
+  const habitCheckin = importedHabitRows.map((path) => fake.read(path)).find((row) => row.type === "habit_checkin");
+  assert.ok(habitDefinition);
+  assert.ok(habitCheckin);
+  assert.equal(habitDefinition.pageId, null, "standalone import should not force a Page association");
+  assert.deepEqual(habitDefinition.pageIds, []);
+  assert.equal(habitCheckin.metadata.habitId, importedHabitRows.find((path) => fake.read(path).type === "habit").split("/").at(-1));
+  assert.equal(habitCheckin.date, "2026-12-01");
+  assert.equal(fake.has(habitListPath), true, "legacy habit definitions must remain intact");
+  assert.equal(fake.has(habitLogPath), true, "legacy habit logs must remain intact");
+
+  const repeatedHabitImport = await migrateHabits(uid);
+  assert.deepEqual(repeatedHabitImport, { skipped: true, count: 2 });
+  assert.equal(fake.list(activityPath).length, 2, "repeated habit import must not duplicate records");
+  const legacyCounts = await getLegacyCounts(uid);
+  assert.equal(legacyCounts.habits, 1);
+  assert.equal(legacyCounts.habitsImported, true);
+
   console.log("PASS partial legacy migration retries without duplicates and preserves source records");
+  console.log("PASS standalone legacy Habits import is idempotent and preserves source history");
+
 
 } finally {
   await vite.close();
