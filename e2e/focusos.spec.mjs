@@ -294,6 +294,32 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("keyboard focus is visible and reduced-motion preference is respected", async ({ page }) => {
+    await login(page);
+    await page.goto("/pages");
+    await page.keyboard.press("Tab");
+
+    const focusStyle = await page.evaluate(() => {
+      const active = document.activeElement;
+      const style = getComputedStyle(active);
+      return { tag: active.tagName, outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+    });
+    expect(["A", "BUTTON", "INPUT", "SELECT"]).toContain(focusStyle.tag);
+    expect(focusStyle.outlineStyle).not.toBe("none");
+    expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThan(0);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const animationDuration = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.className = "focusos-page-enter";
+      document.body.append(probe);
+      const duration = getComputedStyle(probe).animationDuration;
+      probe.remove();
+      return duration;
+    });
+    expect(animationDuration).toBe("1e-05s");
+  });
+
   test("primary work surfaces fit a narrow mobile viewport", async ({ page }) => {
     await login(page);
     await page.setViewportSize({ width: 375, height: 812 });
