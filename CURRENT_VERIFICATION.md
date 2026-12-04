@@ -71,7 +71,7 @@ P2A-01 remains open for explicit UI verification of save-error and permission-de
 | 2 — Integrated product workflows | 41% | Active; P2C-01 timer reliability fix on PR #89; browser/emulator acceptance pending | Package estimates under continuous review |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists, acceptance gates remain open | Package estimates under continuous review |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
-| **Remaining focused engineering effort** | — | — | **28–50 h** |
+| **Remaining focused engineering effort** | — | — | **Not reforecast; estimate package by package** |
 
 Percentages are evidence-based acceptance-scope estimates, not test pass rates or a weighted overall score. The Phase 2/3 audit was source/test/documentation review on main `8024862`; it did not execute local tests, lint, build, emulator or browser checks on that SHA. PR #89 head `64145ce80c37032ce6fed1de06eeca059f60eecd` subsequently passed CI #808 verify (npm install, lint, complete test suite including `tests/focusTimer.test.js`, and production build). The emulator/browser E2E job was still running at this reconciliation.
 
