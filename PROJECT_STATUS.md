@@ -1,44 +1,51 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
-**Implementation branch:** none — Phase 1 recovery verification is next
+**Current planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
+**Implementation branch:** none — Phase 1 closeout is next  
+**Planning branch:** `docs/complete-task-level-phase-plan-2026-12-04`
 
-This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
+This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by [the accelerated plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md), [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md), and [tasks.md](tasks.md).
 
 ## Current execution state — 2026-12-04
 
-**Planning baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
-**Documentation work:** `docs/remaining-work-plan-2026-12-04`  
-**Active implementation:** none; next work is Phase 1 recovery verification
+| Phase | Estimate complete | Status | Remaining effort |
+|---|---:|---|---:|
+| 0 — Audit and scope lock | 100% | Complete | 0 h |
+| 1 — Secure foundation and data integrity | 85% | Active; safe-account rehearsal and invariants remain | 2–4 h |
+| 2 — Integrated product workflows | 40% | After Phase 1; packages 2A–2D fully specified | 16–28 h |
+| 3 — Product quality and compatibility | 10% | Planned; packages P3-01–P3-07 specified | 8–14 h |
+| 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
-| Phase | Estimate | Status |
-|---|---:|---|
-| 0 — Audit and scope lock | 100% | Complete |
-| 1 — Secure foundation and data integrity | 85% | Active; safe-account recovery rehearsal and remaining invariants remain |
-| 2 — Integrated product workflows | 40% | Next after Phase 1 |
-| 3 — Product quality and compatibility | 10% | Planned |
-| 4 — Release verification | 0% | Blocked by prior gates and owner approval |
-
-Estimated remaining engineering effort: **30–54 focused hours**. This excludes review/CI waiting, safe-account access, owner approval and newly discovered high-severity defects. See [the authoritative phase plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) for scope, sequencing and estimates.
+**Estimated remaining engineering effort: 30–54 focused hours.** This excludes CI/review waiting, safe-account access, owner approval and newly discovered high-severity defects. Percentages are phase-scope estimates, not a weighted product completion score.
 
 ### Immediate next task
-PR #61 additive restore is merged on main (`6f1270d`) and main CI #617 plus Cloud Smoke #72 passed. Next, perform a restore rehearsal using a disposable safe account and close the remaining Page/Node/shared-record invariants. Do not use production data.
 
-### Confirmed baseline facts
-- Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
-- Main baseline: `6f1270d724a5b04e351200c889c56a4d80818e34`.
-- PR #54/#55/#57/#59/#60/#61 are merged; latest main CI #617 and Cloud Smoke #72 passed.
-- PR #61 additive, retry-safe JSON restore is merged; safe-account rehearsal remains open.
-- Deployed Hosting source SHA and deployed Firestore rules are not independently established.
-- No production deployment or production-data operation was performed.
+Execute **P1-01**, the backup/restore rehearsal using a dedicated disposable Firebase Auth account. Then close P1-02 through P1-05: owner isolation, Page lifecycle, Node lifecycle, and shared-record/hierarchy separation. Never use production user data for this rehearsal.
 
-### Current risks and unknowns
-- Phase 1 safe-account restore rehearsal and explicit Page/Node hierarchy/shared-record invariants remain open.
-- Phase 2 feature runtime exists, but several tools and Dashboard workflows lack full end-to-end coverage.
-- Translation coverage is smaller than the available language selector implies.
-- Responsive, accessibility, offline/error-state and measured-performance checks remain.
-- Production provenance remains unknown; successful Cloud Smoke is not deployment proof.
+### Latest evidence and known gaps
+
+- PRs #54/#55/#57/#59/#60/#61 are merged; PR #61 additive JSON restore is on main as `6f1270d`, with main CI #617 and Cloud Smoke #72 passing on that merge baseline.
+- PR #49 CI #516 passed Page lifecycle, Node path repair, Firestore rules and Playwright E2E on its tested PR head.
+- Planning baseline `edef7b4`: main CI #623 and Cloud Smoke #74 passed.
+- A dedicated safe-account backup/restore rehearsal has not been performed.
+- Authenticated manual verification and explicit shared-record invariants still need closure on current main.
+- Production Hosting source SHA and deployed Firestore rules are not independently established.
+- No production deployment or production-data operation was performed as part of this planning work.
+
+### Current risks
+
+1. Backup/restore code is merged, but recoverability is not claimed until P1-01 passes.
+2. Tool runtime exists, but Focus/Habits/Goals/Fitness/Study and Dashboard workflows need broader authenticated E2E.
+3. Translation catalogue is smaller than the available language choices imply.
+4. Responsive, accessibility, offline/error-state and measured-performance checks remain.
+5. Cloud Smoke is not deployment provenance; production source and rules remain unknown.
+
+### Planning completion
+
+The task-level plan now specifies each remaining work package with scenarios, candidate source areas, dependencies and acceptance criteria. No application source, Firebase configuration, Firestore rules/indexes or production data were changed in this planning pass.
+
+## Historical status and verification records
 
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 

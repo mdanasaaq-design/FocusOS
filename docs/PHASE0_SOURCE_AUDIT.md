@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-03  
 **Repository:** `mdanasaaq-design/FocusOS`  
-**Audited ref:** source audit at `7e78ccc441fdb396e6306a86cca796805c9f82d4`; implementation status reconciled through main `6f1270d724a5b04e351200c889c56a4d80818e34`  
+**Audited ref:** source audit at `7e78ccc441fdb396e6306a86cca796805c9f82d4`; implementation status reconciled through main `edef7b474e025382e855d241c98993c21c971318`  
 **CI:** [FocusOS CI #574 — success](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117494)  
 **Cloud smoke:** [#65 — success](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47070117573)
 
@@ -86,9 +86,9 @@ The pure validation script contained a stale assertion against a removed isNodeM
 
 At the audited source, daily completion writes and active-timetable changes could reject without UI error handling; timetable subscriptions did not pass read errors to the page; malformed persisted HH:MM values could throw during validation/formatting; and the browser suite had no dedicated timetable lifecycle test. PR #60 added error callbacks, guarded pending states, strict time validation with safe rendering, pure validation tests, and an authenticated browser test for overlap rejection, create, single-active-timetable enforcement, completion persistence after reload, and edit persistence. PR #60 merged as `be29e521d76b8a9ad059aacec275098a3fb3bb30`; CI #613 passed verify and E2E, including 19 browser tests.
 
-### P1 — JSON backup restore path was absent (PR #61 in progress)
+### P1 — JSON backup restore path (resolved in PR #61; safe-account rehearsal open)
 
-The audited application could download a versioned JSON backup, but Settings had no way to validate or restore it. Export completeness alone does not establish recoverability, so the planned safe-account restore rehearsal could not be performed. PR #61 adds v2/v3 manifest validation and preview, a warning for incomplete legacy v2 backups, an explicit-confirmation restore UI, additive-only writes that skip existing documents, nested Node values/activity restoration, bounded transactions, and retry-safe partial-failure coverage. CI evidence is pending; a separate safe-account rehearsal remains required after merge.
+The audited application could download a versioned JSON backup, but Settings had no way to validate or restore it. PR #61 added v2/v3 manifest validation and preview, a warning for incomplete legacy v2 backups, explicit-confirmation restore UI, additive-only writes that skip existing documents, nested Node values/activity restoration, bounded transactions and retry-safe partial-failure coverage. PR #61 merged as `6f1270d724a5b04e351200c889c56a4d80818e34`; main CI #617 and Cloud Smoke #72 passed. A separate safe-account rehearsal remains required before recoverability is claimed.
 
 ### P1 — Translation coverage is smaller than language support
 
@@ -139,4 +139,9 @@ The audited application could download a versioned JSON backup, but Settings had
 - PR #61 merged additive v2/v3 JSON restore with preview, strict validation, skip-existing behavior, bounded transactions and retry coverage as `6f1270d724a5b04e351200c889c56a4d80818e34`; main CI #617 and Cloud Smoke #72 passed.
 - Safe-account restore rehearsal remains open. Deployed Hosting SHA and deployed Firestore rules remain unverified. No production data operation or deployment was performed.
 
-**Phase planning estimate (2026-12-04):** Phase 0 100%, Phase 1 85%, Phase 2 40%, Phase 3 10%, Phase 4 0%. These are planning estimates; the authoritative remaining scope and estimates are in [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md).
+**Phase planning estimate (2026-12-04):** Phase 0 100%, Phase 1 85%, Phase 2 40%, Phase 3 10%, Phase 4 0%. These are planning estimates; the task-level scope, dependencies, verification scenarios and acceptance gates are in [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md) and [Phase Execution Checklist](PHASE_EXECUTION_CHECKLIST.md).
+
+
+## 10. Task-level planning handoff — 2026-12-04
+
+The task-level execution plan is now complete in `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`. Each remaining work package includes its intent, source areas to inspect, concrete scenarios and acceptance criteria. `tasks.md` is the ordered task register; `docs/PHASE_EXECUTION_CHECKLIST.md` is the execution gate. The next implementation task is P1-01, a disposable-account backup/restore rehearsal. No production data is to be used.
