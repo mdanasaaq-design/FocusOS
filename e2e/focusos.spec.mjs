@@ -47,6 +47,15 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
   });
 
+  test("network failures show a recoverable sign-in error", async ({ page }) => {
+    await page.route("**/identitytoolkit.googleapis.com/**", (route) => route.abort("failed"));
+    await page.goto("/");
+    await page.locator('input[type="email"]').fill(EMAIL);
+    await page.locator('input[type="password"]').fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("Sign-in failed");
+  });
+
   test("invalid credentials show a recoverable sign-in error", async ({ page }) => {
     await page.goto("/");
     await page.locator('input[type="email"]').fill(EMAIL);
