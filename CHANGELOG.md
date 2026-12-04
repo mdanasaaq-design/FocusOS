@@ -4,7 +4,7 @@
 - Made legacy daily streak and 30-day history date-key calculations timezone-safe.
 - Expanded the shared Habits runtime with definition editing, archive/restore, optional reminders, target progress, idempotent check-ins and history.
 - Added explicit retry-safe legacy import from `meta/habitList` and `habitLogs`, preserving source records and reusing stable IDs across standalone/Page associations.
-- Added focused unit, migration failure/retry and authenticated browser tests. CI #825 verify passed lint, full test suite and production build. Its browser run failed on test-only exact-text matchers for reminder metadata; the UI displayed the expected values inside the metadata line. Corrected in `5457efb` and `1b69437`, with full E2E rerun pending. Phase 2 remains 42% until package acceptance checks pass.
+- Added focused unit, migration failure/retry and authenticated browser tests. CI #836 passed verify, Firestore emulator regressions and all browser tests. The authenticated scenario verified add/edit/archive/restore, weekly targets, optional reminder persistence, check-in idempotency, history and shared Page/standalone record identity. Fake-Firestore tests verified partial-failure retry, source retention and cross-Page association reuse. P2C-02 is complete; Phase 2 is now 44%, Phase 3 remains 18%. Reminder delivery remains in P2B.
 
 ---
 
