@@ -6,8 +6,9 @@
 - PR #72 / CI #656 and PR #76 / CI #665: Auth lifecycle, profile setup, session restoration, Firestore owner CRUD/list matrix, cross-owner/unauthenticated denial, invalid credential and network failure states.
 - PR #77 / CI #666: authenticated Node CRUD, validation, archive/restore, recursive reparent, path invariants, 451-record failure/retry, values/history preservation and cross-owner parent rejection.
 - Page lifecycle and shared-record/hierarchy browser/emulator regression passed in PR #49 CI #516, PR #67 CI #644 and PR #72 CI #656.
+- PR #81 added an authenticated shared-record Firestore Emulator contract; the emulator step and main CI #679 passed on main a47cd8e.
 - Updated phase estimate: Phase 1 100%; remaining focused engineering estimate 28–50 hours for Phases 2–4.
-- Current main after the Phase 1 merges: 0a2cc72349358df9eba905eb1b3288f591c56503. Main CI #673 and Cloud Smoke #81 were triggered after the final merge; see CURRENT_VERIFICATION for their status.
+- Current main at this reconciliation: a47cd8e585e7c70e298b7809b6d3428ab1aa2776. Main CI #679 and Cloud Smoke #84 passed on this commit; see CURRENT_VERIFICATION for the evidence.
 - All verification used disposable emulator accounts and automated test fixtures. No production user data, Firestore rules, Firebase configuration or deployment was changed.
 
 ---
