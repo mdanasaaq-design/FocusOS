@@ -331,6 +331,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText("Selected day", { exact: true })).toBeVisible();
     await expect(page.getByText("Deadlines", { exact: true })).toBeVisible();
     await expect(page.getByText("Events", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Filter calendar by Page")).toHaveValue("all");
   });
 
   test("Calendar expands recurring events on each matching day", async ({ page }) => {
