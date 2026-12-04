@@ -4,9 +4,11 @@ import { useAuth } from "../lib/auth";
 import { subscribeToolSettings, updateToolGlobalConfig } from "../data/toolSettings.js";
 import { TOOL_DEFINITIONS } from "../tools/registry.js";
 
+const STANDALONE_TOOLS = TOOL_DEFINITIONS.filter((tool) => tool.surfaces.standalone === "implemented");
+
 export default function ToolLauncher() {
   const { user } = useAuth();
-  const tools = TOOL_DEFINITIONS.filter((tool) => tool.surfaces.standalone === "implemented");
+  const tools = STANDALONE_TOOLS;
   const [globalSettings, setGlobalSettings] = useState({});
   const [savingTool, setSavingTool] = useState("");
   const [message, setMessage] = useState("");
