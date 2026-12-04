@@ -452,7 +452,7 @@ function Goals({ user, pageId, items }) {
   const [archivingId, setArchivingId] = useState(null);
   const [error, setError] = useState("");
 
-  const goals = goalItems.filter((item) => item.type === "goal");
+  const goals = items.filter((item) => item.capability === "goals" && item.type === "goal");
   const updates = items.filter((item) => item.capability === "goals" && item.type === "goal_progress");
 
   function current(goal) {
@@ -644,7 +644,7 @@ function Workout({ user, pageId, items }) {
   }), [user.uid]);
 
   const logs = items.filter((item) => item.capability === "workout" && item.type === "workout").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-  const goals = items.filter((item) => item.capability === "goals" && item.type === "goal");
+  const goals = goalItems.filter((item) => item.type === "goal");
   const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
   const sessions = new Set(logs.slice(0, 20).map((entry) => entry.date)).size;
   const volumeByUnit = logs.slice(0, 20).reduce((totals, entry) => {
