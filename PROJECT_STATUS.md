@@ -1,8 +1,8 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Current planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
-**Implementation branch:** none — Phase 1 closeout is next  
+**Current planning baseline:** `main` at `1d47cce291d669bd7b767df030e937ab3f2c92e3`  
+**Implementation branch:** `fix/tasks-completion-feedback` (PR #70; CI passed)  
 **Planning branch:** `docs/complete-task-level-phase-plan-2026-12-04`
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by [the accelerated plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md), [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md), and [tasks.md](tasks.md).
@@ -21,21 +21,21 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-Execute **P1-01**, the backup/restore rehearsal using a dedicated disposable Firebase Auth account. Then close P1-02 through P1-05: owner isolation, Page lifecycle, Node lifecycle, and shared-record/hierarchy separation. Never use production user data for this rehearsal.
+P1-01 now has an authenticated disposable-account emulator rehearsal on main (PR #67; main CI and Cloud Smoke passed). Close the remaining P1-02 through P1-05 gates: owner isolation, Page lifecycle, Node lifecycle, and shared-record/hierarchy separation. In parallel, PR #70 hardens Task completion/reopen error handling and persistence. Never use production user data for verification.
 
 ### Latest evidence and known gaps
 
 - PRs #54/#55/#57/#59/#60/#61 are merged; PR #61 additive JSON restore is on main as `6f1270d`, with main CI #617 and Cloud Smoke #72 passing on that merge baseline.
 - PR #49 CI #516 passed Page lifecycle, Node path repair, Firestore rules and Playwright E2E on its tested PR head.
 - Planning baseline `edef7b4`: main CI #623 and Cloud Smoke #74 passed.
-- A dedicated safe-account backup/restore rehearsal has not been performed.
+- PR #67 merged the authenticated backup/restore emulator rehearsal; main CI and Cloud Smoke passed on `1d47cce`. The existing fake-Firestore suite also verifies partial restore retry. UI-level legacy warning and explicit association assertions remain to be confirmed.
 - Authenticated manual verification and explicit shared-record invariants still need closure on current main.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed as part of this planning work.
 
 ### Current risks
 
-1. Backup/restore code is merged, but recoverability is not claimed until P1-01 passes.
+1. Backup/restore code and an authenticated emulator rehearsal are merged; remaining P1-01 acceptance detail is explicit association and UI-warning verification.
 2. Tool runtime exists, but Focus/Habits/Goals/Fitness/Study and Dashboard workflows need broader authenticated E2E.
 3. Translation catalogue is smaller than the available language choices imply.
 4. Responsive, accessibility, offline/error-state and measured-performance checks remain.
