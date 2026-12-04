@@ -63,7 +63,11 @@ export default function UserPage() {
     setPageLoadError("");
     setError("");
     const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page data. Check your connection and try again.");
-    const unsubPage = subscribePage(user.uid, pageId, setPage, (err) => setPageLoadError(err.message || "Unable to load this Page. Check your connection and try again."));
+    const unsubPage = subscribePage(user.uid, pageId, setPage, (err) => {
+      const message = err.message || "Unable to load this Page. Check your connection and try again.";
+      setPageLoadError(message);
+      setError(message);
+    });
     const unsubNodes = subscribeNodes(user.uid, "core", setNodes, { onError: handleRelatedDataError });
     const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
     const unsubPages = subscribePages(user.uid, setPages, { onError: handleRelatedDataError });
