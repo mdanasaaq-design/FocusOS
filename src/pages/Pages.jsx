@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Plus, Save, Trash2, Home, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Circle, CircleDot, Diamond, Triangle, Cloud, Zap, Coffee, BookOpen, Briefcase, House, Target, Dumbbell, FileText, CalendarDays, Lightbulb, Wrench, Palette, Music, Wallet, Sprout, Rocket, Brain, BadgeCheck, Folder, ChevronDown, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../lib/auth";
@@ -35,6 +35,7 @@ export default function Pages() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const requestedPageId = searchParams.get("edit") || "";
+  const appliedRequestedPageId = useRef("");
   const [pages, setPages] = useState([]);
   const [pagesLoading, setPagesLoading] = useState(true);
   const [pagesLoadError, setPagesLoadError] = useState("");
@@ -115,9 +116,12 @@ export default function Pages() {
 
   useEffect(() => {
     if (!pages.length) { setSelectedPageId(""); return; }
-    if (requestedPageId && pages.some((page) => page.id === requestedPageId)) {
-      if (selectedPageId !== requestedPageId) setSelectedPageId(requestedPageId);
-      return;
+    if (requestedPageId !== appliedRequestedPageId.current) {
+      appliedRequestedPageId.current = requestedPageId;
+      if (requestedPageId && pages.some((page) => page.id === requestedPageId)) {
+        if (selectedPageId !== requestedPageId) setSelectedPageId(requestedPageId);
+        return;
+      }
     }
     if (!selectedPageId || !pages.some((page) => page.id === selectedPageId)) setSelectedPageId(pages[0].id);
   }, [pages, selectedPageId, requestedPageId]);
