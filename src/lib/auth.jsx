@@ -7,6 +7,7 @@ import {
   setPersistence,
   signInWithEmailAndPassword,
   signOut,
+  updateCurrentUser,
 } from "firebase/auth";
 import { auth } from "./firebase";
 
@@ -25,7 +26,16 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true") {
-      window.__FOCUSOS_E2E_AUTH__ = auth;
+      window.__FOCUSOS_E2E_AUTH__ = {
+        auth,
+        expireRefreshToken: async () => {
+          const currentUser = auth.currentUser;
+          if (!currentUser) throw new Error("Firebase auth user was not available for the expired-session test.");
+          currentUser.stsTokenManager.expirationTime = 0;
+          currentUser.stsTokenManager.refreshToken = "invalid-refresh-token";
+          await updateCurrentUser(auth, currentUser);
+        },
+      };
     }
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (!u) {
