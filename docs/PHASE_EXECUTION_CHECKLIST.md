@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
+**Planning baseline:** `main` at `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
 **Last reconciled:** 2026-12-04 — P2C-01 completion and reload scenarios passed CI #818 (verify, emulator and browser regression). Three timer acceptance areas are verified; failure/retry injection, pause/resume/reset, associations and legacy preservation remain open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -18,7 +18,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Verification baseline note:** current main is `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (PR #87 merge). PR #87 CI #726 passed verify, Firestore Emulator regression and 24 Playwright tests. The prior local Windows run and main CI #682 / Cloud Smoke #85 are historical evidence on their explicitly recorded SHAs, not verification of `8024862`.
+**Verification baseline note:** current main is `bbcf471d0e98d3046742966a8fd6aaad6598e182` (PR #89 Focus timer correction merged). PR #89 CI #818 passed verify, Firestore Emulator regressions and all browser tests. Earlier PR #87 and local Windows runs remain historical evidence on their recorded SHAs.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 
@@ -168,12 +168,14 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Refresh preserves completed session history in both timer surfaces (CI #818).
 - [ ] Legacy pomodoroSessions remain readable/exportable until replacement/migration is verified.
 
-#### P2C-02 Habits
-- [ ] Definition CRUD, cadence/schedule, targets and reminders.
-- [ ] Daily logs, missed days, edits, streaks, date boundaries and history.
-- [ ] Summary derives from logs; logs/history are not overwritten.
-- [ ] Standalone/Page views share records.
-- [ ] Legacy meta/habitList and habitLogs retained pending validated migration.
+#### P2C-02 Habits — implementation in progress on `work/p2c-02-habits-integrity`
+- [ ] Definition add/edit/archive/restore, cadence, target counts and optional reminder configuration.
+- [ ] Daily/weekly/monthly calendar periods, week-start preference, timezone-safe due/progress/streak and missed-period history.
+- [ ] Idempotent per-day check-ins; duplicate clicks/views do not create extra records; edits preserve history.
+- [ ] Standalone/Page views share stable habit/check-in IDs and Page associations.
+- [ ] Explicit additive legacy import from meta/habitList and habitLogs; partial failure/retry and repeated imports preserve source records and avoid duplicates.
+
+**Implementation note:** source changes and focused tests have been added, but no acceptance item is checked until CI and browser verification pass.
 
 #### P2C-03 Goals/Analytics
 - [ ] Goal CRUD/status/target/date range and supported source links.
