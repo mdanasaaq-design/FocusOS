@@ -21,7 +21,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-PR #88 (`feat/phase-2-3-completion`) is the active implementation branch. It adds incremental vertical slices for Node detail/error states, Calendar event persistence and Page filtering, idempotent Focus session completion, cadence-aware Habits, Goal lifecycle/progress, Workout and Measurement record management, translated-language coverage, regional preference persistence, mobile/accessibility regression tests, and Page save-error verification. Latest verify job passed on commit `974fc2c` (CI run #47356311657); authenticated Playwright E2E is still running. These packages remain open until their full acceptance gates pass. Continue with the remaining Phase 2 tool, Dashboard and integration work, then finish Phase 3 quality gates.
+PR #88 (`feat/phase-2-3-completion`) is the active implementation branch. It adds incremental vertical slices for Node detail/error states, Calendar event persistence and Page filtering, idempotent Focus session completion, cadence-aware Habits, Goal lifecycle/progress, Workout and Measurement record management, translated-language coverage, regional preference persistence, mobile/accessibility regression tests, and Page save-error verification. Latest verify job passed on commit `76e3361` (CI run #47358692697); authenticated Playwright E2E is queued for that checkpoint. These packages remain open until their full acceptance gates pass. Continue with the remaining Phase 2 tool, Dashboard and integration work, then finish Phase 3 quality gates.
 
 ### Latest evidence and known gaps
 
