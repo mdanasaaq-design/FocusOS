@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
+**Baseline:** `main` at `1d47cce291d669bd7b767df030e937ab3f2c92e3`  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -78,6 +78,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
+- **PR #70 implementation:** Task complete/reopen transitions are serialized, completion failures are surfaced, and authenticated E2E covers complete/reopen persistence across reloads. CI #47313103294 passed; broader P2A-04 acceptance remains open until merged and the remaining lifecycle cases are covered.
 - [ ] P2A-05 Integrated Page/Node/Task journey proving stable shared record IDs, independent hierarchies and no configuration leakage.
 
 **Storage constraint:** current Tasks registry runtime uses generic `activity`; legacy `tasks` remains a compatibility/backup input. Do not introduce a second active store without an approved architecture decision.
