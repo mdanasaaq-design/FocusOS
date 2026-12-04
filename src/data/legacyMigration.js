@@ -1,6 +1,8 @@
 import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { setImportedCapabilityActivity } from "./capabilityActivity";
+import { normalizeTracking, normalizeFields, normalizeNodeIdentity, normalizeNodePresentation } from "./nodeValidation";
+import { normalizeCapabilities } from "../modules/capabilities";
 
 const userPath = (uid, ...segments) => ["users", uid, ...segments];
 
@@ -155,13 +157,154 @@ export async function migrateExerciseAndWeight(uid, pageId) {
   });
 }
 
+function studyNodeName(row, collectionName) {
+  return String(row.name || row.title || row.label || row.subjectName || row.programName || row.contentName || (collectionName + " " + row.id)).trim();
+}
+
+function studyParentReference(collectionName, row, sourceKeys, existingNodes) {
+  const directParentId = row.parentId || row.parentNodeId || row.parent_id || null;
+  if (directParentId) {
+    if (existingNodes.some((node) => node.id === directParentId && node.moduleKey === "study")) return { nodeId: directParentId };
+    for (const candidate of ["studyPrograms", "subjects", "studySubjects", "studyContents", "study"]) {
+      const key = candidate + ":" + directParentId;
+      if (sourceKeys.has(key)) return { sourceKey: key };
+    }
+  }
+
+  const candidates = [];
+  if (collectionName === "subjects") {
+    candidates.push(["programId", "studyPrograms"], ["studyProgramId", "studyPrograms"]);
+  } else if (collectionName === "studySubjects") {
+    candidates.push(["studyProgramId", "studyPrograms"], ["programId", "studyPrograms"], ["subjectId", "subjects"]);
+  } else if (collectionName === "studyContents") {
+    candidates.push(["studySubjectId", "studySubjects"], ["study_subject_id", "studySubjects"], ["subjectId", "studySubjects"], ["subjectId", "subjects"]);
+  } else if (collectionName === "study") {
+    candidates.push(["studyProgramId", "studyPrograms"], ["programId", "studyPrograms"], ["studySubjectId", "studySubjects"], ["subjectId", "studySubjects"], ["subjectId", "subjects"]);
+  }
+
+  for (const [field, targetCollection] of candidates) {
+    const value = row[field];
+    if (value === undefined || value === null || value === "") continue;
+    const key = targetCollection + ":" + String(value);
+    if (sourceKeys.has(key)) return { sourceKey: key };
+  }
+  return null;
+}
+
+async function importStudyNode(uid, row, sourceCollection, nodeId, parentId, parentNode) {
+  const ref = doc(db, ...userPath(uid, "nodes", nodeId));
+  const existing = await getDoc(ref);
+  if (existing.exists()) {
+    if (existing.data()?.moduleKey !== "study") throw new Error("Study import target ID is already used by a non-study Node.");
+    return false;
+  }
+
+  const rawOrder = Number(row.order ?? row.sortOrder ?? row.position ?? 0);
+  const data = {
+    moduleKey: "study",
+    pageId: null,
+    parentId: parentId || null,
+    path: parentNode ? [...(Array.isArray(parentNode.path) ? parentNode.path : []), parentNode.id] : [],
+    name: studyNodeName(row, sourceCollection),
+    ...normalizeNodeIdentity({
+      description: row.description || row.details || row.notes || "",
+      icon: row.icon,
+      color: row.color,
+    }),
+    order: Number.isFinite(rawOrder) ? rawOrder : 0,
+    archived: Boolean(row.archived || row.isArchived),
+    tracking: normalizeTracking(row.tracking),
+    capabilities: normalizeCapabilities(Array.isArray(row.capabilities) ? row.capabilities : []),
+    capabilityConfig: row.capabilityConfig && typeof row.capabilityConfig === "object" && !Array.isArray(row.capabilityConfig) ? row.capabilityConfig : {},
+    presentation: normalizeNodePresentation(row.presentation),
+    fields: normalizeFields(Array.isArray(row.fields) ? row.fields : []),
+    createdAt: row.createdAt || serverTimestamp(),
+    updatedAt: row.updatedAt || serverTimestamp(),
+    legacySourceCollection: sourceCollection,
+    legacySourceId: String(row.id),
+    legacyData: row,
+  };
+  await setDoc(ref, data);
+  return true;
+}
+
+/**
+ * Import legacy Study/Work collections into the generic "study" Node namespace.
+ * Source collections are never changed or deleted. Deterministic IDs and a
+ * completion marker make partial runs safe to retry.
+ */
+export async function migrateStudyWork(uid) {
+  if (!uid) throw new Error("uid is required.");
+  const collectionNames = ["studyPrograms", "subjects", "studySubjects", "studyContents", "study"];
+  const collections = await Promise.all(collectionNames.map(async (name) => [name, await getCollection(uid, name)]));
+  const sourceCollections = Object.fromEntries(collections);
+  const sourceRows = collectionNames.flatMap((name) => sourceCollections[name].map((row) => ({ sourceCollection: name, row })));
+  return migrateOnce(uid, "study-to-nodes", async () => {
+    const existingNodes = await getCollection(uid, "nodes");
+    const studyNodes = existingNodes.filter((node) => node.moduleKey === "study");
+    const nodeById = new Map(studyNodes.map((node) => [node.id, node]));
+    const sourceKeys = new Set(sourceRows.map(({ sourceCollection, row }) => sourceCollection + ":" + String(row.id)));
+    const nodeIdBySourceKey = new Map(sourceRows.map(({ sourceCollection, row }) => [
+      sourceCollection + ":" + String(row.id),
+      legacyMigrationActivityId("study-node", sourceCollection, row.id),
+    ]));
+    const pending = [...sourceRows];
+    let importedCount = 0;
+    let madeProgress = true;
+
+    while (pending.length && madeProgress) {
+      madeProgress = false;
+      for (let index = pending.length - 1; index >= 0; index -= 1) {
+        const entry = pending[index];
+        const sourceKey = entry.sourceCollection + ":" + String(entry.row.id);
+        const parentReference = studyParentReference(entry.sourceCollection, entry.row, sourceKeys, studyNodes);
+        let parentId = null;
+        let parentNode = null;
+        if (parentReference?.nodeId) {
+          parentId = parentReference.nodeId;
+          parentNode = nodeById.get(parentId) || null;
+        } else if (parentReference?.sourceKey) {
+          parentId = nodeIdBySourceKey.get(parentReference.sourceKey) || null;
+          parentNode = parentId ? nodeById.get(parentId) || null : null;
+          if (!parentNode) continue;
+        }
+
+        const nodeId = nodeIdBySourceKey.get(sourceKey);
+        await importStudyNode(uid, entry.row, entry.sourceCollection, nodeId, parentId, parentNode);
+        const node = (await getDoc(doc(db, ...userPath(uid, "nodes", nodeId)))).data();
+        nodeById.set(nodeId, { id: nodeId, ...node });
+        pending.splice(index, 1);
+        importedCount += 1;
+        madeProgress = true;
+      }
+    }
+
+    // Broken or cyclic legacy parent references are preserved in legacyData;
+    // import the affected records at the root rather than losing the source.
+    for (const entry of pending) {
+      const sourceKey = entry.sourceCollection + ":" + String(entry.row.id);
+      const nodeId = nodeIdBySourceKey.get(sourceKey);
+      await importStudyNode(uid, entry.row, entry.sourceCollection, nodeId, null, null);
+      const node = (await getDoc(doc(db, ...userPath(uid, "nodes", nodeId)))).data();
+      nodeById.set(nodeId, { id: nodeId, ...node });
+      importedCount += 1;
+    }
+    return importedCount;
+  });
+}
+
 export async function getLegacyCounts(uid) {
-  const [pomodoro, tasks, exercise, weights, habits] = await Promise.all([
+  const [pomodoro, tasks, exercise, weights, habits, studyPrograms, subjects, studySubjects, studyContents, study] = await Promise.all([
     getCollection(uid, "pomodoroSessions"),
     getCollection(uid, "tasks"),
     getCollection(uid, "exerciseLogs"),
     getCollection(uid, "weightLogs"),
     getCollection(uid, "meta"),
+    getCollection(uid, "studyPrograms"),
+    getCollection(uid, "subjects"),
+    getCollection(uid, "studySubjects"),
+    getCollection(uid, "studyContents"),
+    getCollection(uid, "study"),
   ]);
   return {
     pomodoro: pomodoro.length,
@@ -169,5 +312,6 @@ export async function getLegacyCounts(uid) {
     exercise: exercise.length,
     weights: weights.length,
     habits: habits.find((row) => row.id === "habitList")?.habits?.length || 0,
+    study: studyPrograms.length + subjects.length + studySubjects.length + studyContents.length + study.length,
   };
 }
