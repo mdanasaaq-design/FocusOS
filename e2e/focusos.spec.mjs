@@ -870,8 +870,8 @@ test.describe("FocusOS core regression", () => {
     const before = await readTodayMinutes();
 
     await page.getByRole("button", { name: "Custom", exact: true }).click();
-    await page.getByLabel("Focus", { exact: true }).fill("1");
-    await page.getByLabel("Break", { exact: true }).fill("1");
+    await page.getByRole("spinbutton", { name: "Focus min" }).fill("1");
+    await page.getByRole("spinbutton", { name: "Break min" }).fill("1");
     await expect(page.locator(".text-6xl")).toHaveText("01:00");
 
     await page.clock.install();
@@ -908,7 +908,7 @@ test.describe("FocusOS core regression", () => {
     await page.clock.install();
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await page.clock.runFor(60_000);
-    await expect(page.getByText("Break", { exact: true })).toBeVisible();
+    await expect(page.locator(".text-5xl")).toHaveText("01:00");
     await expect(page.getByText("1 sessions", { exact: true })).toBeVisible();
     await expect(page.getByText("1 min recorded.", { exact: true })).toBeVisible();
 
