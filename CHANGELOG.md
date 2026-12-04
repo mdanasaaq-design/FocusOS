@@ -7,7 +7,9 @@
 - Added Goal editing/status/archive, validated progress logging, and preserved progress history.
 - Added dated Workout and Measurement create/edit/archive flows, unit-aware workout volume, and optional Node/Goal associations.
 - Aligned language selection with the six translated languages; added RTL and regional preference persistence checks.
-- Added mobile overflow, keyboard-focus, reduced-motion, and Page save-error regression tests; removed several unused declarations and stabilized tool definitions.
+- Added mobile overflow, keyboard-focus, reduced-motion, Page save-error, Dashboard layout/widget, and versioned backup-copy regression tests; removed several unused declarations and stabilized tool definitions.
+- Added Dashboard layout create/delete, widget duplicate/remove/collapse controls, and cross-feature summaries for generic Focus/Habit/Workout activity while preserving legacy records.
+- Clarified v2/v3 backup and additive restore guidance.
 
 **Verification:** PR #88 CI run [#47356311657](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47356311657) passed the verify job (install, lint, unit/domain tests, build). Authenticated Playwright E2E was still running at the checkpoint. No production deployment, Firestore rules change, or production-data operation was performed. These work packages remain open until all E2E and remaining acceptance gates pass.
 
