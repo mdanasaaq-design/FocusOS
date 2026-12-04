@@ -52,7 +52,7 @@ try {
 
   fake.seed("users/target/pages/page-1", { name: "Keep local page", parentId: null, order: 2, config: {} });
   const firstRestore = await restoreFocusOSData("target", backup);
-  assert.deepEqual(firstRestore, { restored: BACKUP_COLLECTIONS.length + 1, skipped: 1, total: BACKUP_COLLECTIONS.length + 2 + 3 });
+  assert.deepEqual(firstRestore, { restored: BACKUP_COLLECTIONS.length + 4, skipped: 1, total: BACKUP_COLLECTIONS.length + 2 + 3 });
   assert.equal(fake.read("users/target/pages/page-1").name, "Keep local page");
   assert.equal(fake.read("users/target/activity/activity-1").title, "Source activity");
   assert.equal(fake.read("users/target/nodes/node-1").name, "Source node");
