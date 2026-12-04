@@ -29,11 +29,19 @@ test.describe("FocusOS core regression", () => {
     await expect(page.locator('input[type="email"]')).toBeVisible();
 
     await page.locator('input[type="email"]').fill(EMAIL);
+    await page.locator('input[type="password"]').fill("incorrect-password");
+    await signIn.click();
+    await expect(page.getByRole("alert")).toContainText("Email or password is incorrect.");
+
     await page.locator('input[type="password"]').fill(PASSWORD);
     await signIn.click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page).toHaveURL(/settings\/configuration$/);
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page).toHaveURL(/settings\/configuration$/);
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
@@ -45,6 +53,47 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page).toHaveURL(/settings\/configuration$/);
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+  });
+
+  test("new accounts complete profile setup and persist their initial Page", async ({ page }) => {
+    test.setTimeout(60000);
+    const email = `profile-setup-${Date.now()}@focusos.test`;
+    const password = "FocusOS-profile-setup-2026!";
+    const signupResponse = await page.request.post(
+      "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key",
+      { data: { email, password, returnSecureToken: true } }
+    );
+    expect(signupResponse.ok()).toBeTruthy();
+    const identity = await signupResponse.json();
+
+    await page.goto("/settings");
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.locator('input[type="email"]').fill(email);
+    await page.locator('input[type="password"]').fill(password);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+    await expect(page.getByRole("heading", { name: "Let's make FocusOS yours", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByPlaceholder("What should FocusOS call you?").fill("Setup Test User");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByPlaceholder("e.g. Personal, Work, Project, Health…").fill("Setup Test Page");
+    await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const profileResponse = await page.request.get(
+      `http://127.0.0.1:8080/v1/projects/demo-focusos/databases/(default)/documents/users/${identity.localId}/profile/main`,
+      { headers: { Authorization: `Bearer ${identity.idToken}` } }
+    );
+    expect(profileResponse.ok()).toBeTruthy();
+    const profile = await profileResponse.json();
+    expect(profile.fields.name.stringValue).toBe("Setup Test User");
+    expect(profile.fields.onboardingCompleted.booleanValue).toBe(true);
+
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await expect(page.getByText("Setup Test Page", { exact: true })).toBeVisible({ timeout: 15000 });
   });
 
   test("dashboard renders the greeting, live clock, and primary navigation", async ({ page }) => {
