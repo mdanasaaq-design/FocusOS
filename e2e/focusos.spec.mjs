@@ -394,8 +394,9 @@ test.describe("FocusOS core regression", () => {
     expect(sidebarPageOrder.indexOf(secondPageName)).toBeGreaterThan(-1);
     expect(sidebarPageOrder.indexOf(secondPageName)).toBeLessThan(sidebarPageOrder.indexOf(pageName));
     await page.getByRole("link", { name: "Dashboard", exact: true }).click();
-    await expect(page.getByRole("link", { name: pageName, exact: true })).toHaveCount(2, { timeout: 15000 });
+    await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
     const dashboardPagesCard = page.locator(".card").filter({ has: page.getByRole("heading", { name: "Pages", exact: true }) });
+    await expect(dashboardPagesCard.getByRole("link")).toHaveCount(2, { timeout: 15000 });
     const dashboardPageNames = await dashboardPagesCard.getByRole("link").evaluateAll((links) => links.map((link) => link.querySelectorAll("span")[1]?.textContent?.trim()));
     expect(dashboardPageNames.indexOf(secondPageName)).toBeGreaterThan(-1);
     expect(dashboardPageNames.indexOf(secondPageName)).toBeLessThan(dashboardPageNames.indexOf(pageName));
