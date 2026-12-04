@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
 import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
 import { getLegacyCounts, migrateHabits } from "../data/legacyMigration.js";
+import { usePreferences } from "./PreferenceRuntime.jsx";
 import { calculateHabitStreak, getHabitCheckinId, getHabitPeriodProgress, normalizeHabitCadence, normalizeHabitTargetCount } from "../data/habitRules.js";
 import { todayKey, formatDate } from "../lib/dates";
 import { createSchedule, createTarget, nextScheduledDate, summarizeInsights } from "../data/planning";
@@ -314,6 +315,8 @@ function Habits({ user, pageId, items, config }) {
   const [legacyImporting, setLegacyImporting] = useState(false);
   const busyRef = useRef(false);
   const today = todayKey(new Date(), getConfiguredTimeZone());
+  const preferences = usePreferences();
+  const weekStartsOn = Number.isInteger(preferences.weekStartsOn) ? preferences.weekStartsOn : 0;
 
   useEffect(() => {
     setCadence(normalizeHabitCadence(config.period));
@@ -343,11 +346,11 @@ function Habits({ user, pageId, items, config }) {
   }
 
   function progress(habit) {
-    return getHabitPeriodProgress(checkins, habit.id, habitCadence(habit), today, habitTarget(habit));
+    return getHabitPeriodProgress(checkins, habit.id, habitCadence(habit), today, habitTarget(habit), weekStartsOn);
   }
 
   function streak(habit) {
-    return calculateHabitStreak(checkins, habit.id, habitCadence(habit), today, habitTarget(habit));
+    return calculateHabitStreak(checkins, habit.id, habitCadence(habit), today, habitTarget(habit), weekStartsOn);
   }
 
   async function add(e) {
