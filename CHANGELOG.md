@@ -3,7 +3,7 @@
 **Branch:** `feat/p2a-01-page-builder-runtime`
 
 - Added Page custom-field configuration to the canonical Pages Builder, reusing the existing field builder and validating field names, stable IDs and Select options before save.
-- Added the Page runtime's child-content configuration control.
+- Added Page child-content and collapsed-by-default sidebar configuration, plus independent Dashboard ordering for pinned Pages.
 - Added loading, subscription-error and Page-field save feedback for Page Builder/runtime data.
 - Extended authenticated Playwright coverage for the empty Page state; field validation and persistence across refresh/re-login; capability navigation; sidebar and Dashboard visibility/order; child Node association; and configured Task tool-view rendering.
 - Added optional Firestore subscription error callbacks for Pages, Nodes and user capabilities.
