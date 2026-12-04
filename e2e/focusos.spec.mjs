@@ -1314,18 +1314,19 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Create Page", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Page: " + pageName, exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByLabel("Sidebar order").fill("7");
-    await page.route("**/google.firestore.v1.Firestore/Write/channel**", (route) =>
-      route.fulfill({
-        status: 403,
-        contentType: "text/plain",
-        body: "PERMISSION_DENIED: Missing or insufficient permissions.",
-      })
-    );
+    const sidebarOrder = page.getByLabel("Sidebar order");
+    const nextOrder = Number(await sidebarOrder.inputValue()) + 1;
+    await sidebarOrder.fill(String(nextOrder));
+    let blockedWrite = false;
+    await page.route(/google\.firestore\.v1\.Firestore\/Write\/channel/, (route) => {
+      blockedWrite = true;
+      return route.abort("failed");
+    });
 
     await page.getByRole("button", { name: "Save Page", exact: true }).click();
+    await expect.poll(() => blockedWrite).toBe(true);
     await expect(page.getByRole("alert")).toBeVisible({ timeout: 15000 });
-    await expect(page.getByLabel("Sidebar order")).toHaveValue("7");
+    await expect(sidebarOrder).toHaveValue(String(nextOrder));
   });
 
   test("language options match translations and RTL preferences persist", async ({ page }) => {
@@ -1428,20 +1429,20 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder("Event name").fill(title);
     await page.getByLabel("Repeat").selectOption("weekly");
     await page.getByRole("button", { name: "Save event", exact: true }).click();
-    await expect(page.getByText(title, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible({ timeout: 15000 });
 
     await page.reload();
-    const savedEvent = page.getByRole("button").filter({ hasText: title }).first();
+    const savedEvent = page.getByRole("button").filter({ hasText: title }).last();
     await expect(savedEvent).toBeVisible({ timeout: 15000 });
     await savedEvent.click();
     await expect(page.getByRole("heading", { name: "Edit event", exact: true })).toBeVisible();
     await page.getByPlaceholder("Event name").fill(updatedTitle);
     await page.getByRole("button", { name: "Save event", exact: true }).click();
-    await expect(page.getByText(updatedTitle, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button").filter({ hasText: updatedTitle }).last()).toBeVisible({ timeout: 15000 });
 
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Delete", exact: true }).click();
-    await expect(page.getByText(updatedTitle, { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button").filter({ hasText: updatedTitle })).toHaveCount(0);
   });
 
 });
