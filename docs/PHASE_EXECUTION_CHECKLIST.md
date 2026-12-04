@@ -12,7 +12,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2C-02 Habits and remaining Phase 2 packages |
-| 2 — Integrated product workflows | 42% | Active | P2C-02 Habits; P2C-01 residual failure/retry and association checks remain |
+| 2 — Integrated product workflows | 42% | Active | P2C-02 Habits implementation; P2C-01 residual failure/retry and association checks remain |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists | P3-01–P3-07 acceptance audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
