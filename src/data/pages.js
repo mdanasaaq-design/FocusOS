@@ -195,21 +195,21 @@ export async function purgeExpiredTrash(uid, pages = null) {
   return plan.expiredIds.length;
 }
 
-export function subscribePages(uid, cb, { includeArchived = false } = {}) {
+export function subscribePages(uid, cb, { includeArchived = false, onError } = {}) {
   if (!uid) return () => {};
   return onSnapshot(collection(db, ...pagesPath(uid)), (snap) => {
     let pages = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
     if (!includeArchived) pages = pages.filter((page) => !page.archived && !page.trashedAt);
     pages.sort((a, b) => (a.config?.navigationOrder ?? 0) - (b.config?.navigationOrder ?? 0) || a.name.localeCompare(b.name));
     cb(pages);
-  });
+  }, onError);
 }
 
-export function subscribePage(uid, pageId, cb) {
+export function subscribePage(uid, pageId, cb, onError) {
   if (!uid || !pageId) return () => {};
   return onSnapshot(doc(db, ...pagesPath(uid, pageId)), (snap) => {
     cb(snap.exists() ? { id: snap.id, ...snap.data() } : null);
-  });
+  }, onError);
 }
 
 export async function setPageValues(uid, pageId, dateKey, values) {
