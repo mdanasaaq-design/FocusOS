@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "vite";
-import { createUserWithEmailAndPassword, deleteApp } from "firebase/auth";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { deleteApp } from "firebase/app";
 import { collection, doc, getDoc, getDocs, runTransaction, setDoc } from "firebase/firestore";
 
 const projectId = "demo-focusos";
