@@ -68,7 +68,7 @@ P2A-01 remains open for explicit UI verification of save-error and permission-de
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; all P1-01–P1-05 gates verified | 0 h |
-| 2 — Integrated product workflows | 41% | Active; P2C-01 timer reliability fix on PR #89; browser/emulator acceptance pending | Package estimates under continuous review |
+| 2 — Integrated product workflows | 42% | Active; P2C-01 completion/reload verified in CI #818; P2C-02 Habits next | Package estimates under continuous review |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists, acceptance gates remain open | Package estimates under continuous review |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 | **Remaining focused engineering effort** | — | — | **Not reforecast; estimate package by package** |
