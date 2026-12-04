@@ -93,6 +93,8 @@ test.describe("FocusOS core regression", () => {
       if (!testAuth?.expireRefreshToken) throw new Error("Expired-session test helper was not available.");
       await testAuth.expireRefreshToken();
     });
+    // Reload to exercise AuthProvider's restored-session validation path.
+    await page.reload();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
