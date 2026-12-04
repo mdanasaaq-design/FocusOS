@@ -50,7 +50,7 @@ try {
     "FocusOS-page-lifecycle-2026!"
   );
   const uid = credential.user.uid;
-  const { addPage, permanentlyDeletePage, purgeExpiredTrash, reparentPage, restorePage, trashPage, updatePage } = pagesApi;
+  const { addPage, archivePage, permanentlyDeletePage, purgeExpiredTrash, reparentPage, restorePage, trashPage, updatePage } = pagesApi;
   const { PAGE_REFERENCE_COLLECTIONS } = lifecycleApi;
 
   // All test data belongs to this disposable Firebase Auth emulator account.
@@ -262,6 +262,15 @@ try {
 
   // Exercise the actual Firestore trash/restore path, not only the pure plan.
   const trashRoot = await addPage(uid, { name: "Emulator trash root" });
+  const defaultConfig = (await getDoc(pageRef(db, uid, trashRoot.id))).data().config;
+  assert.equal(defaultConfig.showInNavigation, false, "new Pages must not opt into navigation automatically");
+  assert.equal(defaultConfig.showOnDashboard, false, "new Pages must not opt into Dashboard automatically");
+  const archiveProbe = await addPage(uid, { name: "Emulator archive probe" });
+  await archivePage(uid, archiveProbe.id, true);
+  assert.equal((await getDoc(pageRef(db, uid, archiveProbe.id))).data().archived, true);
+  await archivePage(uid, archiveProbe.id, false);
+  assert.equal((await getDoc(pageRef(db, uid, archiveProbe.id))).data().archived, false);
+
   const trashChild = await addPage(uid, { name: "Emulator trash child", parentId: trashRoot.id });
   await trashPage(uid, trashRoot.id);
   const trashedRootData = (await getDoc(pageRef(db, uid, trashRoot.id))).data();
