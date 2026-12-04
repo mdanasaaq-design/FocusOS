@@ -144,7 +144,7 @@ The audited application could download a versioned JSON backup, but Settings had
 
 ## 10. Task-level planning handoff — 2026-12-04
 
-The task-level execution plan is now complete in `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`. Each remaining work package includes its intent, source areas to inspect, concrete scenarios and acceptance criteria. `tasks.md` is the ordered task register; `docs/PHASE_EXECUTION_CHECKLIST.md` is the execution gate. The next implementation task is P1-01, a disposable-account backup/restore rehearsal. No production data is to be used.
+At the time of the source audit, P1-01 was the next implementation task. The task-level plan remains in docs/PROJECT_AUDIT_AND_PHASE_PLAN.md, with tasks.md as the ordered register and docs/PHASE_EXECUTION_CHECKLIST.md as the execution gate. Phase 1 has since been completed; the current next task is P2A-01 Page Builder/runtime. No production data is to be used.
 
 
 ## Phase 1 verification closeout update — 2026-12-04
