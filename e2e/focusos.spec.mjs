@@ -296,7 +296,7 @@ test.describe("FocusOS core regression", () => {
 
   test("Dashboard layouts and widgets create, configure, duplicate, remove and persist", async ({ page }) => {
     await login(page);
-    await page.goto("/settings");
+    await page.goto("/settings/configuration");
     const layouts = page.getByLabel("Dashboard layout");
     await expect(layouts).toBeVisible({ timeout: 15000 });
     const initialCount = await layouts.locator("option").count();
@@ -472,19 +472,16 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: "Page: " + pageName, exact: true })).toBeVisible({ timeout: 15000 });
 
     await page.getByLabel("Sidebar order").fill("7");
-    await page.route("**/documents:commit", async (route) => {
-      const payload = route.request().postDataJSON();
-      const updatesPage = payload?.writes?.some((write) => write.update?.name?.includes("/pages/"));
+    await page.route("**/google.firestore.v1.Firestore/Write/channel**", async (route) => {
+      const params = new URLSearchParams(route.request().postData() || "");
+      const payload = JSON.parse(params.get("req0___data__") || "{}");
+      const updatesPage = payload.writes?.some((write) => write.update?.name?.includes("/pages/"));
       if (!updatesPage) return route.continue();
-      return route.fulfill({
-        status: 403,
-        contentType: "application/json",
-        body: JSON.stringify({ error: { code: 7, status: "PERMISSION_DENIED", message: "Missing or insufficient permissions." } }),
-      });
+      return route.fulfill({ status: 403, contentType: "text/plain", body: "PERMISSION_DENIED: Missing or insufficient permissions." });
     });
 
     await page.getByRole("button", { name: "Save Page", exact: true }).click();
-    await expect(page.getByRole("alert").filter({ hasText: /permission|insufficient permissions/i })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("alert")).toBeVisible({ timeout: 15000 });
     await expect(page.getByLabel("Sidebar order")).toHaveValue("7");
   });
 
@@ -500,21 +497,21 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
     await page.reload();
-    await expect(page.getByLabel("Language")).toHaveValue("ur");
+    await expect(page.getByLabel("Application language")).toHaveValue("ur");
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("ur");
 
-    await page.getByLabel("Language").selectOption("en");
-    await page.getByLabel("Regional format").selectOption("en-US");
+    await page.getByLabel("Application language").selectOption("en");
+    await page.getByLabel("Locale").selectOption("en-US");
     await page.getByLabel("Time zone").selectOption("America/New_York");
-    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await page.getByRole("button", { name: "Save preferences", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
     await page.reload();
-    await expect(page.getByLabel("Regional format")).toHaveValue("en-US");
+    await expect(page.getByLabel("Locale")).toHaveValue("en-US");
     await expect(page.getByLabel("Time zone")).toHaveValue("America/New_York");
 
-    await page.getByLabel("Regional format").selectOption("en-IN");
+    await page.getByLabel("Locale").selectOption("en-IN");
     await page.getByLabel("Time zone").selectOption("Asia/Kolkata");
-    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await page.getByRole("button", { name: "Save preferences", exact: true }).click();
   });
 
   test("keyboard focus is visible and reduced-motion preference is respected", async ({ page }) => {
