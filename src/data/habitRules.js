@@ -74,6 +74,34 @@ export function getHabitPeriodProgress(checkins, habitId, cadence, dateKey, targ
   return { periodKey, count, target, complete: count >= target, checkedInToday };
 }
 
+export function getHabitHistoryPeriods(checkins, habitId, cadence, dateKey, targetCount = 1, limit = 30, weekStartsOn = 0) {
+  let periodKey = getHabitPeriodKey(dateKey, cadence, weekStartsOn);
+  if (!periodKey) return [];
+  const normalizedCadence = normalizeHabitCadence(cadence);
+  const target = normalizeHabitTargetCount(normalizedCadence, targetCount);
+  const datesByPeriod = new Map();
+  for (const checkin of checkins || []) {
+    if (checkin.metadata?.habitId !== habitId || !checkin.date) continue;
+    const key = getHabitPeriodKey(checkin.date, normalizedCadence, weekStartsOn);
+    if (!key) continue;
+    if (!datesByPeriod.has(key)) datesByPeriod.set(key, new Set());
+    datesByPeriod.get(key).add(checkin.date);
+  }
+  const history = [];
+  const countLimit = Math.max(1, Math.min(520, Number(limit) || 30));
+  for (let index = 0; index < countLimit && periodKey; index += 1) {
+    const count = datesByPeriod.get(periodKey)?.size || 0;
+    history.push({
+      periodKey,
+      count,
+      target,
+      status: count >= target ? "complete" : index === 0 ? "pending" : "missed",
+    });
+    periodKey = shiftHabitPeriodKey(periodKey, normalizedCadence, -1);
+  }
+  return history;
+}
+
 export function calculateHabitStreak(checkins, habitId, cadence, dateKey, targetCount = 1, weekStartsOn = 0) {
   let periodKey = getHabitPeriodKey(dateKey, cadence, weekStartsOn);
   if (!periodKey) return 0;
