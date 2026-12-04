@@ -24,13 +24,13 @@ function Focus({ user, pageId, config, items }) {
   const [error, setError] = useState("");
   const [completing, setCompleting] = useState(false);
   const timer = useRef(null);
-  const completionGuardRef = useRef({ current: false });
+  const completionGuardRef = useRef(false);
   const sessionIdRef = useRef(null);
 
   useEffect(() => {
     const nextFocus = Number(config.focusMinutes) || 25;
     const nextBreak = Number(config.breakMinutes) || 5;
-    resetTimerCompletion(completionGuardRef.current);
+    resetTimerCompletion(completionGuardRef);
     sessionIdRef.current = null;
     setError("");
     setFocus(nextFocus);
@@ -66,7 +66,7 @@ function Focus({ user, pageId, config, items }) {
         setLeft(Number(breakMin) * 60);
       } catch (err) {
         setError(err.message || "Unable to save focus session. Start again to retry safely.");
-        resetTimerCompletion(completionGuardRef.current);
+        resetTimerCompletion(completionGuardRef);
       } finally {
         setCompleting(false);
       }
@@ -85,13 +85,13 @@ function Focus({ user, pageId, config, items }) {
   }, [run]);
 
   useEffect(() => {
-    if (!run || left !== 0 || !claimTimerCompletion(completionGuardRef.current)) return;
+    if (!run || left !== 0 || !claimTimerCompletion(completionGuardRef)) return;
     void complete();
   }, [complete, left, run]);
 
   function toggleRun() {
     if (!run) {
-      if (left > 0) resetTimerCompletion(completionGuardRef.current);
+      if (left > 0) resetTimerCompletion(completionGuardRef);
       if (phase === "focus" && !sessionIdRef.current) {
         sessionIdRef.current = createCapabilityActivityId(user.uid);
       }
@@ -101,7 +101,7 @@ function Focus({ user, pageId, config, items }) {
 
   function reset() {
     if (completing) return;
-    resetTimerCompletion(completionGuardRef.current);
+    resetTimerCompletion(completionGuardRef);
     sessionIdRef.current = null;
     setError("");
     setRun(false);
@@ -125,7 +125,7 @@ function Focus({ user, pageId, config, items }) {
     </div>}
     <div className="flex flex-wrap justify-center gap-1 mt-3">
       <span className="text-[10px] text-parchment-300/50 mr-1 self-center">Presets:</span>
-      {[[25,5],[50,10],[90,15]].map(([focusPreset, breakPreset]) => <button key={`${focusPreset}-${breakPreset}`} type="button" disabled={completing} onClick={() => { resetTimerCompletion(completionGuardRef.current); sessionIdRef.current = null; setError(""); setFocus(focusPreset); setBreakMin(breakPreset); setLeft(focusPreset * 60); setPhase("focus"); setRun(false); }} className="px-2 py-1 rounded border border-ink-600 text-[10px] hover:bg-ink-700 disabled:opacity-40">{focusPreset}/{breakPreset}</button>)}
+      {[[25,5],[50,10],[90,15]].map(([focusPreset, breakPreset]) => <button key={`${focusPreset}-${breakPreset}`} type="button" disabled={completing} onClick={() => { resetTimerCompletion(completionGuardRef); sessionIdRef.current = null; setError(""); setFocus(focusPreset); setBreakMin(breakPreset); setLeft(focusPreset * 60); setPhase("focus"); setRun(false); }} className="px-2 py-1 rounded border border-ink-600 text-[10px] hover:bg-ink-700 disabled:opacity-40">{focusPreset}/{breakPreset}</button>)}
     </div>
     <div className="text-5xl font-display text-center py-4 tabular-nums">{mm}:{ss}</div>
     <div className="flex justify-center gap-2">
