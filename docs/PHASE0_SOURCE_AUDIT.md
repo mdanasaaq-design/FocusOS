@@ -129,10 +129,14 @@ The audited application could download a versioned JSON backup, but Settings had
 - Accessibility, keyboard, reduced-motion, offline, permission-denied and save-failure checks.
 
 
-## 9. Implementation status update — 2026-12-03
+## 9. Implementation status update — 2026-12-04
 
-- PR #54 merged the P0 backup/migration fixes as 622495fe5ea86746a4a56ee100488b0ec5c05611; CI #591 passed.
-- PR #55 merged the opt-in Page navigation default as 198c0eb0cbcf41d569702d24f762b62ba29f6da3; CI #593 passed.
-- PR #57 merged Calendar recurrence and saved week-start behavior as 1b43f7adff151bde68c4d25449ba248dd992838c; CI #598 passed, including 18 browser tests.
-- PR #59 is addressing Node update name validation and adding the Node validation contract to npm test; full CI #602 passed on the documentation-reconciled head; merge pending.
-- Current main CI #599 and Cloud Smoke #69 are running. No production data or deployment has been changed.
+- PR #54 merged backup inventory and retry-safe legacy migration; CI #591 passed.
+- PR #55 merged the opt-in Page navigation default; CI #593 passed.
+- PR #57 merged Calendar recurrence and saved week-start behavior; CI #598 passed.
+- PR #59 merged Node update validation and standard test coverage; CI #606 passed.
+- PR #60 merged Timetable write/read error handling, strict time validation, single-active enforcement and authenticated persistence E2E; CI #613 passed with 19 browser tests. Main CI #614 and Cloud Smoke #71 passed after merge.
+- PR #61 implements additive v2/v3 JSON restore with preview, strict validation, skip-existing behavior, bounded transactions and retry coverage. Required PR CI is reported pending on head `600f0bcb1961cdd24b428cc9b48b3756db68bbb2`; verify the live PR before merge.
+- Safe-account restore rehearsal remains open. Deployed Hosting SHA and deployed Firestore rules remain unverified. No production data operation or deployment was performed.
+
+**Phase planning estimate (2026-12-04):** Phase 0 100%, Phase 1 75%, Phase 2 40%, Phase 3 10%, Phase 4 0%. These are planning estimates; the authoritative remaining scope and estimates are in [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md).
