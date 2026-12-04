@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
-**Last reconciled:** 2026-12-04 — P2C-01 implementation on PR #89; CI #814 verify passed. Browser test selector/phase-label assertions corrected in `bd49b82`; full E2E rerun #815 queued.
+**Last reconciled:** 2026-12-04 — P2C-01 completion and reload scenarios passed CI #818 (verify, emulator and browser regression). Three timer acceptance areas are verified; failure/retry injection, pause/resume/reset, associations and legacy preservation remain open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -11,8 +11,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 | Phase | Estimate | Status | Next gate |
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
-| 1 — Secure foundation and data integrity | 100% | Complete | P2C-01 Focus timer reliability and remaining Phase 2 packages |
-| 2 — Integrated product workflows | 41% | Active | Complete P2C-01 timer browser/retry acceptance and continue remaining Phase 2 packages |
+| 1 — Secure foundation and data integrity | 100% | Complete | P2C-02 Habits and remaining Phase 2 packages |
+| 2 — Integrated product workflows | 42% | Active | P2C-02 Habits; P2C-01 residual failure/retry and association checks remain |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists | P3-01–P3-07 acceptance audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
@@ -161,10 +161,12 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 #### P2C-01 Focus/Pomodoro
 - [ ] Start/pause/resume/complete/cancel and supported manual/expired cases.
 - [x] Countdown state updaters are pure; completion is triggered by a guarded effect; both timer surfaces use stable session IDs and idempotent Firestore writes for retry safety. Unit contract tests passed CI #808.
-- [ ] Authenticated browser/emulator verification of timer completion, failure/retry, and exactly one durable record. Runs #812/#813 exposed selector/phase-label issues; run #815 then exposed unsupported `page.clock.uninstall()` usage after both app flows reached their expected persisted state. Removed unsupported cleanup in `42c9c7d`; the next full E2E run is pending. Broader pause/resume/reset, association, refresh and legacy-preservation scenarios remain open.
+- [x] Authenticated browser tests verify completion writes exactly one durable session in standalone and Page Focus views. CI #818 passed emulator and all browser regression tests.
+- [ ] Inject an ambiguous write failure and verify retry reuses the same ID without duplicate history.
+- [ ] Start/pause/resume/reset and supported manual/expired cases.
 - [ ] Task/Node/Page association and standalone/Page-view consistency.
-- [ ] Navigation/refresh behavior matches documented persistence contract.
-- [ ] Legacy pomodoroSessions remain until replacement/migration verified.
+- [x] Refresh preserves completed session history in both timer surfaces (CI #818).
+- [ ] Legacy pomodoroSessions remain readable/exportable until replacement/migration is verified.
 
 #### P2C-02 Habits
 - [ ] Definition CRUD, cadence/schedule, targets and reminders.
