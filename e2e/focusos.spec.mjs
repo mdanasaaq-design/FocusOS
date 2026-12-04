@@ -378,6 +378,12 @@ test.describe("FocusOS core regression", () => {
     await page.reload();
     await expect(page.getByLabel(/Reference code/)).toHaveValue("FOCUS-001", { timeout: 15000 });
 
+    const itemName = "E2E Page Node " + Date.now();
+    const itemForm = page.locator("form").filter({ has: page.getByPlaceholder("New item") });
+    await itemForm.getByPlaceholder("New item").fill(itemName);
+    await itemForm.locator('button[type="submit"]').click();
+    await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
+
     // Configured Tool Views render inside the Page overview; they are not legacy capability routes.
     await expect(page.getByPlaceholder("Task name")).toBeVisible();
     await expect(page).toHaveURL(/\/page\/[^/]+$/);
