@@ -477,6 +477,7 @@ function Habits({ user, pageId, items, config }) {
   async function importLegacyHabits() {
     if (busyRef.current || !legacyCounts?.habits || legacyCounts.habitsImported) return;
     busyRef.current = true;
+    setBusy(true);
     setLegacyImporting(true);
     setError("");
     setMessage("");
@@ -486,11 +487,12 @@ function Habits({ user, pageId, items, config }) {
       setLegacyCounts(counts);
       setMessage(result.skipped
         ? "Legacy habits were already imported. Existing source data remains intact."
-        : `Imported ${result.count} legacy habit records. Original habit data remains intact.`);
+        : `Imported ${result.count} legacy habit and check-in records. Original habit data remains intact.`);
     } catch (err) {
       setError(err.message || "Unable to import legacy habits. You can retry safely.");
     } finally {
       busyRef.current = false;
+      setBusy(false);
       setLegacyImporting(false);
     }
   }
