@@ -15,7 +15,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 42% | Active; P2C-01 completion/reload verified, P2C-02 Habits next | Reforecast package by package |
+| 2 — Integrated workflows | 42% | Active; P2C-02 Habits implementation in PR #90, CI #825 verify passed and E2E pending | Reforecast package by package |
 | 3 — Quality/compatibility | 18% | Active tracking; partial implementation exists | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
