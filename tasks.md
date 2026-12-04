@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
-**Reconciled:** 2026-12-04  
-**Baseline:** main at bbcf471d0e98d3046742966a8fd6aaad6598e182  
+**Reconciled:** 2026-12-05  
+**Baseline:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -107,6 +107,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [ ] P2B-03 Timetable CRUD, strict time validation, conflict rules, single-active behavior, completion history, malformed data and read/write errors.
 
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
+
+**PR #91 integration state:** Goals CRUD/progress/status/archive and Workout/Measurement dated CRUD with Node/Goal associations are now implemented on the current-main integration branch. Dashboard layout/widget editing and Calendar/regional-quality slices are also integrated. These remain unchecked until the PR package-level CI gate passes; phase estimate remains 44% meanwhile.
 
 - [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 verify, emulator and browser regression all passed, including standalone and Page Focus completion with one persisted session after reload. Remaining: injected failure/retry, pause/resume/reset, associations and legacy preservation.
 - [x] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Verified CI #836:** definition add/edit/archive/restore; daily/weekly/monthly periods and targets; saved week-start and timezone-safe streak/history; deterministic per-day check-ins; optional reminder configuration; standalone/Page shared records; explicit additive legacy import with partial failure/retry and cross-Page association reuse. Original `meta/habitList` and `habitLogs` remain intact. Reminder delivery itself remains part of P2B Reminders.

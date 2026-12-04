@@ -1,8 +1,8 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
-**Last reconciled:** 2026-12-04 — P2C-01 completion and reload scenarios passed CI #818 (verify, emulator and browser regression). Three timer acceptance areas are verified; failure/retry injection, pause/resume/reset, associations and legacy preservation remain open.
+**Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
+**Last reconciled:** 2026-12-05 — PR #91 integrates Goals, Fitness, Dashboard, Calendar and Phase 3 quality slices on current main; package verification is pending.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -12,13 +12,13 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 44% | Active | P2A-01 residual states, then P2A-02 Node management; P2C-01 residual checks remain |
-| 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists | P3-01–P3-07 acceptance audit |
+| 2 — Integrated product workflows | 44% | Active; PR #91 implementation batch pending verification | PR #91 package CI, then P2A-02 Node management and P2C-01 residual checks |
+| 3 — Product quality and compatibility | 18% | Active; PR #91 quality slices pending verification | PR #91 package CI, then remaining P3 acceptance audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Verification baseline note:** current main is `bbcf471d0e98d3046742966a8fd6aaad6598e182` (PR #89 Focus timer correction merged). PR #89 CI #818 passed verify, Firestore Emulator regressions and all browser tests. Earlier PR #87 and local Windows runs remain historical evidence on their recorded SHAs.
+**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main; its verification is pending.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 
@@ -178,12 +178,16 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **Evidence:** CI #836 passed verify, Firestore emulator regressions and all Playwright browser tests. The authenticated Habits scenario verified add/edit/archive/restore, weekly target progress, optional reminder persistence, check-in idempotency, history, and the same habit record being edited in a Page view and reflected in standalone. The migration contract tests injected a partial write failure, retried without duplicates, verified legacy source retention and reused stable IDs across two Page associations. Reminder time is persisted configuration; actual notification delivery is provided by the Reminders workflow (P2B).
 
 #### P2C-03 Goals/Analytics
+
+**PR #91 implementation integrated; acceptance remains open pending package CI.** Goals now support edit, target progress, status changes, archive and retained progress history. Dashboard uses the shared Habit rules contract for cadence/target/week-start-derived metrics.
 - [ ] Goal CRUD/status/target/date range and supported source links.
 - [ ] Analytics derived from source records without duplicate/stale totals.
 - [ ] Empty/partial ranges and missing source behavior.
 - [ ] Date filters do not mutate source records.
 
 #### P2C-04 Workouts/Measurements
+
+**PR #91 implementation integrated; acceptance remains open pending package CI.** Dated Workout and Measurement records support edit/archive, units and Node/Goal associations; verify history, reload/re-login and preservation through the browser/emulator gate.
 - [ ] Workout/log and measurement CRUD/history, units and dates.
 - [ ] Supported Node/Goal links.
 - [ ] Summaries reconcile with source records.
@@ -199,6 +203,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ### 2D — Dashboard and cross-feature integration
 
 #### P2D-01 Dashboard Builder/layout
+
+**PR #91 implementation integrated; acceptance remains open pending package CI.** Dashboard layouts, widget configuration, duplication/removal/order and persistence have browser scenarios; verify selected-layout persistence and data integrity.
 - [ ] Create/rename/switch/delete layouts where supported.
 - [ ] Add/remove/enable/disable/configure/reorder/duplicate/collapse supported widgets.
 - [ ] Move/resize only where implemented by current layout contract.
@@ -223,22 +229,30 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ## Phase 3 — Product quality and compatibility (18%, active tracking)
 
 ### P3-01 Localization
+
+**PR #91 implementation integrated; acceptance remains open.** The language selector/catalogue is aligned to the six currently supported language entries; full application-copy translation coverage and fallback behavior still require review.
 - [ ] Compare selector choices with actual translation coverage.
 - [ ] Complete or accurately label partial translations; do not overstate support.
 - [ ] Verify RTL, pluralization, dates, numerals, fallback and persistence.
 
 ### P3-02 Regional settings/onboarding
+
+**PR #91 implementation integrated; acceptance remains open.** Regional format, timezone and week-start preferences are exposed in Settings; verify persistence and consistency across Calendar/Dashboard.
 - [ ] First-login onboarding, completion and resume.
 - [ ] Greeting/profile/clock/date preferences persist.
 - [ ] Locale/timezone/date/time/calendar/Hijri/week-start consistent across surfaces.
 - [ ] Legacy/missing/invalid preference normalization.
 
 ### P3-03 Responsive UX
+
+**PR #91 implementation integrated; acceptance remains open.** A 375px primary-surface browser check is added; tablet, large-mobile and desktop layout review remain.
 - [ ] Narrow mobile, large mobile, tablet and desktop.
 - [ ] Sidebar/bottom nav, builders, tool forms, Calendar, Dashboard and dialogs.
 - [ ] No critical clipped controls, lost actions or horizontal overflow.
 
 ### P3-04 Accessibility
+
+**PR #91 implementation integrated; acceptance remains open.** Keyboard focus and reduced-motion checks are added; screen-reader, contrast and touch-target review remain.
 - [ ] Keyboard-only flows, focus order/visibility, dialogs/menus/popovers/forms.
 - [ ] Semantic structure, accessible names, status announcements and error associations.
 - [ ] Contrast, target sizes and reduced motion.

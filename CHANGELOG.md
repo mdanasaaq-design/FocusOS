@@ -1,3 +1,16 @@
+## 2026-12-05 — Phase 2/3 current-main integration batch (PR #91)
+
+- Integrated editable Goals with measurable targets, progress history, status changes and archive behavior.
+- Expanded Workout and Measurement workflows with dated records, units, editing/archive and Node/Goal associations.
+- Integrated Dashboard layout/widget configuration, ordering, duplication/removal and saved-layout handling; made the selected layout persist even if state updates race with save.
+- Integrated Calendar recurrence and regional preferences, aligned the language selector with the currently supported catalogue, and retained the shared habit cadence/target/week-start rules in `src/data/habitRules.js`.
+- Added contextual button attribute forwarding, Node activity subscription error handling, and browser coverage for Goals/Fitness, Dashboard persistence, Task archive/search, Page save failure, regional settings, responsive layout, keyboard focus and reduced motion.
+- Added `docs/testing.md` with the package-level verification contract.
+
+**Verification:** pending. No local tests, lint or build are claimed; no GitHub Actions result is currently visible for PR #91. The phase estimates remain 44% / 18% until package acceptance gates pass. No Firestore rules, dependencies, production data or deployment changed.
+
+---
+
 ## 2026-12-04 — P2C-02 Habits completed
 
 - Added calendar-period habit rules for daily/weekly/monthly cadence, target counts, deterministic check-in IDs and streak calculations using the saved week-start preference.

@@ -1,8 +1,8 @@
 # FocusOS — Project Status
 
-**Last updated:** 2026-12-04  
-**Verified application baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
-**Implementation branch:** `work/p2c-02-habits-integrity` — PR #90; P2C-02 Habits implementation  
+**Last updated:** 2026-12-05  
+**Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; Phase 2/3 integration batch  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
@@ -13,8 +13,8 @@ This is the current handoff. Historical sections below are retained for traceabi
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
-| 2 — Integrated product workflows | 44% | Active; P2C-02 Habits passed CI #836; next P2A-01 residual states and P2A-02 | Reforecast package by package |
-| 3 — Product quality and compatibility | 18% | Active tracking; P3-01–P3-07 partially implemented, acceptance mostly open | Reforecast after package audits |
+| 2 — Integrated product workflows | 44% | Active; P2C-02 Habits passed CI #836; PR #91 integrates Goals, Fitness and Dashboard workflows; package verification pending | Reforecast after package gates |
+| 3 — Product quality and compatibility | 18% | Active; PR #91 adds localization, regional settings, responsive and accessibility checks; acceptance pending | Reforecast after package gates |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
 **Remaining engineering effort:** not yet reforecast. The earlier 28–50 hour estimate predates the full source-level Phase 2/3 audit and is no longer treated as reliable. Remaining scope will be estimated package by package. Percentages are phase-scope estimates, not a weighted product completion score.
@@ -23,7 +23,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
 
-**Next execution:** resume dependency-ordered P2A work: close P2A-01 save-error/permission-denied UI acceptance, then P2A-02 Node management/capabilities. P2C-01 Focus remains partial for injected failure/retry, pause/resume/reset, associations and legacy `pomodoroSessions` preservation. Broader P2A-04 acceptance remains open.
+**Next execution:** verify PR #91 as one package batch (lint, full unit/domain suite, production build, Firestore Emulator and Playwright). The branch integrates Goals, Workouts, Measurements, Dashboard layout/widget editing, Calendar recurrence, regional preferences/localization, responsive checks and keyboard/reduced-motion checks. These packages remain open until their CI acceptance gates pass. Then continue P2A-02 Node management/capabilities and P2C-01 residual timer reliability. P2C-01 Focus remains partial for injected failure/retry, pause/resume/reset, associations and legacy `pomodoroSessions` preservation. Broader P2A-04 acceptance remains open.
 
 ### Latest evidence and known gaps
 
@@ -39,7 +39,7 @@ P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain t
 - Local Windows verification on main 283fb2f: `npm ci`, `npm test` and `npm run build` passed; lint completed with 25 warnings and 0 errors. The install audit reported 11 vulnerabilities (1 critical); detailed advisories still need inspection.
 - PR #87 is merged to main as `8024862f392fd21ac9066cc222a0dc1db99d6dcf`; CI #726 passed verify, emulator regression and 24 Playwright tests. P2A-01 remains open only for explicit save-error and permission-state UI verification.
 - A full source-level Phase 2/3 audit on main `8024862` estimates Phase 2 at 40% and Phase 3 at 18%. These are acceptance-scope estimates, not code-volume or checklist ratios; partially implemented packages remain open until their gates are verified.
-- PR #89 implements P2C-01 timer reliability: pure countdown updaters, guarded completion effects, stable Firestore session IDs, retry-safe idempotent writes and focused unit tests. CI #818 passed verify, emulator and browser regression; both standalone and Page Focus sessions were persisted exactly once and survived reload. P2C-01 remains partial for failure/retry injection, pause/resume/reset, associations and legacy preservation.
+- PR #91 (`work/phase-2-3-mainline-integration`) is based on current main `1aa2fbf` and integrates P2C-03 Goals CRUD/progress/status/archive, P2C-04 Workout/Measurement CRUD with Node/Goal associations, P2D-01 Dashboard layout/widget editing, Calendar recurrence, six-language catalogue alignment, regional preferences, Node activity error handling, and responsive/accessibility browser scenarios. The code and tests are committed on the PR branch; no local verification or CI run is recorded yet, so all related acceptance gates remain open and phase estimates stay at 44% / 18% pending evidence.\n- PR #89 implements P2C-01 timer reliability: pure countdown updaters, guarded completion effects, stable Firestore session IDs, retry-safe idempotent writes and focused unit tests. CI #818 passed verify, emulator and browser regression; both standalone and Page Focus sessions were persisted exactly once and survived reload. P2C-01 remains partial for failure/retry injection, pause/resume/reset, associations and legacy preservation.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 

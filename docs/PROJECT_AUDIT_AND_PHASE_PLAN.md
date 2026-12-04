@@ -1,7 +1,7 @@
 # FocusOS — Accelerated Completion Plan
 
-**Plan version:** 2026-12-04 (task-level specification)  
-**Planning baseline:** `main` at `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
+**Plan version:** 2026-12-05 (task-level specification)  
+**Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
 **Plan branch:** main (PR #64 merged; this is the active execution specification)  
 **Status:** Phase 0 and Phase 1 complete; Phase 2 is the active implementation phase; Phases 3–4 sequenced.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
@@ -36,12 +36,16 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
 | 1 — Secure foundation and data integrity | **100%** | Complete | 0 h |
-| 2 — Integrated product workflows | **44%** | Active; P2C-02 Habits acceptance passed CI #836; resume P2A-01 residual states and P2A-02 | Reforecast package by package |
+| 2 — Integrated product workflows | **44%** | Active; P2C-02 Habits acceptance passed CI #836; PR #91 integrates Goals/Fitness/Dashboard workflows pending verification | Reforecast package by package |
 | 3 — Product quality and compatibility | **18%** | Active tracking; partial implementation exists, acceptance gates remain open | Reforecast package by package |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
 | **Remaining** | — | — | **Not reforecast; estimate package by package** |
 
 The previous 28–50 hour estimate is retired because the source-level audit found additional partially implemented and unverified scope. Re-estimate the remaining effort from package-level acceptance criteria as each package is audited.
+
+### PR #91 implementation handoff (2026-12-05)
+
+PR #91 is based on current main `1aa2fbf` and integrates P2C-03 Goals, P2C-04 Workouts/Measurements, P2D-01 Dashboard layout/widget editing, Calendar recurrence, regional preferences, six-language catalogue alignment, responsive and keyboard/reduced-motion browser scenarios. These implementation slices are not yet verified; keep all related checklist gates open and retain Phase 2 at 44% / Phase 3 at 18% until package CI passes.
 
 ### Evidence behind current estimates
 

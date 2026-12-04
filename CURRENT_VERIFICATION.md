@@ -1,8 +1,8 @@
 # FocusOS — Current Verification
 
-**Reconciled:** 2026-12-04  
+**Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Main source audit baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -29,6 +29,19 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | Main CI #679 / Cloud Smoke #84 | Passed | Current-main verify/build/emulator/browser checks and existing Hosting URL smoke; not source-deployment proof |
 | Main CI #682 | In progress at snapshot | Verify/lint/test/build passed on application baseline eefc354; browser E2E was still running at the closeout snapshot. This is not a check on docs-only closeout 283fb2f |
 | Main Cloud Smoke #85 | Passed | Existing Hosting URL smoke on application baseline eefc354; not source-deployment proof and predates docs-only closeout 283fb2f |
+
+## PR #91 — Phase 2/3 integration batch (verification pending)
+
+**Branch:** `work/phase-2-3-mainline-integration`  
+**Base:** current main `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
+**PR:** [#91](https://github.com/mdanasaaq-design/FocusOS/pull/91)  
+**Implementation head at handoff:** `e8e5d58bdfd8af9035b3423d5e2607038b57f587`
+
+Integrated Goals CRUD/progress/status/archive; Workout and Measurement dated CRUD with Node/Goal associations; Dashboard layout/widget editing and persistence; Calendar recurrence and regional preferences; six-language catalogue alignment; Node activity subscription error handling; and browser scenarios for archive/search, Dashboard persistence, Goals/Fitness, Page save failure, RTL preferences, responsive layout, keyboard focus and reduced motion. The shared Dashboard habit calculations use the existing `src/data/habitRules.js` contract rather than adding a duplicate domain implementation.
+
+**Verification status:** no local test, lint or build result is claimed. No GitHub Actions run or check result is currently visible for PR #91. The package is therefore **implementation-integrated, not verified**; do not mark P2C-03, P2C-04, P2D-01 or P3-01–P3-05 complete yet. Next gate is one package-level run of lint, the full `npm test` suite, production build, Firestore Emulator regressions and all Playwright tests. No Firestore rules, dependencies, production data or deployment changed.
+
+---
 
 ## Local Windows verification — 2026-12-04
 
