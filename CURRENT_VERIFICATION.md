@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Verified application baseline:** eefc354c3644024d4429d79f2b2132630fec8582
+**Verified application baseline:** f94a8f4d6b1fb51876f4bbf1055f7d25da621b5a
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -25,6 +25,10 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | PR #78 / CI #667 | Passed | Clean-account restore, all 21 manifest families, singleton docs, nested Node data and Page associations |
 | PR #81 / main CI #679 | Passed | Authenticated shared-record emulator contract: stable Task ID across two Page views and standalone, edit propagation, isolated placement config and independent Page/Node trees |
 | PR #83 / CI #680 | Passed | Settings UI visibly presents the legacy v2 incomplete-inventory warning before restore |
+| PR #79 / CI #668 | Passed | Page lifecycle emulator: subtree trash/restore, expiry and malformed-timestamp safety |
+| PR #80 / CI #669 | Passed | Authenticated Node lifecycle and path-rebuild emulator regression |
+| PR #82 / CI #685 | Passed | Restored-session validation, expired-refresh recovery, transient network handling and actionable sign-in errors |
+| PR #84 / CI #683 | Passed | Page/Node association fields survive backup restore into a separate disposable account |
 | PR #70 / CI run [47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) | Passed | Task completion/reopen failure handling and persistence E2E; merged as bdef475 |
 | Main CI #679 / Cloud Smoke #84 | Passed | Current-main verify/build/emulator/browser checks and existing Hosting URL smoke; not source-deployment proof |
 | Main CI #682 | In progress | Verify/lint/test/build passed; post-merge browser E2E still running on current main |
@@ -50,7 +54,7 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 - PR #67 / CI #644 added a Firebase Auth + Firestore Emulator rehearsal with disposable source/target accounts. It seeds every one of the 21 v3 manifest collections, the three profile/config singleton documents, and nested Node values/activity.
 - The test verifies v3 export version, manifest counts, preview counts, Node subcollections, and legacy v2 incomplete-inventory warning. PR #83 / CI #680 additionally verifies the warning is visible in Settings before restore.
 - PR #78 / CI #667 adds a separate clean destination account. All expected records restore; Page associations and singleton docs are verified.
-- A second destination with an existing same-ID Page proves additive restore does not overwrite it. A repeated restore proves existing records are skipped without duplicates.
+- A second destination with an existing same-ID Page proves additive restore does not overwrite it. A repeated restore proves existing records are skipped without duplicates. PR #84 / CI #683 additionally asserts `pageId`, `pageIds` and `nodeId` associations survive restore.
 - scripts/test-backup-restore.mjs exercises an injected partial transaction failure and retry against fake Firestore; retry converges without duplicate writes.
 - No production account or data was used.
 
@@ -58,13 +62,13 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 
 - PR #72 / CI #656 verifies sign-in/out, protected-route behavior, profile setup, browser refresh/session restoration, and re-login.
 - The Firestore emulator matrix verifies own-user CRUD/list is allowed, while a second user is denied get/list/create/update/delete against the first user's path; unauthenticated reads/writes are denied.
-- PR #76 / CI #665 verifies a failed Auth network request produces a recoverable sign-in error.
-- PR #77 / CI #666 verifies cross-owner Page and Node parent IDs cannot be used to create children in another user's private hierarchy.
+- PR #76 / CI #665 verifies a failed Auth network request produces a recoverable sign-in error. PR #82 / CI #685 verifies invalid/expired refresh-token recovery on restored sessions and preserves a potentially valid session on transient network errors.
+- PR #77 / CI #666 verifies cross-owner Page and Node parent IDs cannot be used to create children in another user's private hierarchy. PR #80 / CI #669 adds authenticated Node CRUD, archive/restore, recursive reparenting and path-reconstruction coverage.
 
 ### P1-03 — Page lifecycle
 
 - PR #49 / CI #516 verifies Page lifecycle and recovery behavior on its tested PR head.
-- PR #67 / CI #644 and PR #72 / CI #656 rerun the current Page lifecycle emulator failure/retry and browser regression suites. Existing tests cover nested Pages, reparenting, trash/restore, 30-day retention, malformed timestamps, permanent deletion and data preservation.
+- PR #67 / CI #644 and PR #72 / CI #656 rerun the current Page lifecycle emulator failure/retry and browser regression suites. PR #79 / CI #668 adds explicit subtree trash/restore, 30-day expiry and malformed-timestamp fail-safe coverage. Existing tests cover nested Pages, reparenting, trash/restore, 30-day retention, malformed timestamps, permanent deletion and data preservation.
 
 ### P1-04 — Node lifecycle
 
