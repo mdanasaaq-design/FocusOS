@@ -4,6 +4,7 @@
 
 - Added Page custom-field configuration to the canonical Pages Builder, reusing the existing field builder and validating field names, stable IDs and Select options before save.
 - Added Page child-content and collapsed-by-default sidebar configuration, plus independent Dashboard ordering for pinned Pages.
+- Fixed Page Builder selection so an initial `?edit=<pageId>` is applied once and newly created Pages remain selected until the Firestore snapshot includes them.
 - Added loading, subscription-error and Page-field save feedback for Page Builder/runtime data.
 - Extended authenticated Playwright coverage for the empty Page state; field validation and persistence across refresh/re-login; capability navigation; sidebar and Dashboard visibility/order; child Node association; and configured Task tool-view rendering.
 - Added optional Firestore subscription error callbacks for Pages, Nodes and user capabilities.
