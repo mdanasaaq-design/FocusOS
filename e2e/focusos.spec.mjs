@@ -295,6 +295,31 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("Tasks can be searched and safely archived without losing other records", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/tasks");
+    await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const taskName = "E2E Search Archive Task " + Date.now();
+    const taskForm = page.locator("form").filter({ has: page.getByPlaceholder("Task name") }).first();
+    await taskForm.getByPlaceholder("Task name").fill(taskName);
+    await taskForm.getByLabel("Priority").selectOption("normal");
+    await taskForm.getByRole("button", { name: "Add task", exact: true }).click();
+
+    const task = page.getByTestId("task-record").filter({ hasText: taskName });
+    await expect(task).toBeVisible({ timeout: 15000 });
+    await page.getByLabel("Search tasks").fill("no matching task");
+    await expect(task).toHaveCount(0);
+    await page.getByLabel("Search tasks").fill(taskName);
+    await expect(task).toBeVisible();
+
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await page.getByRole("button", { name: "Archive task: " + taskName, exact: true }).click();
+    await expect(task).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(0);
+  });
+
   test("Dashboard layouts and widgets create, configure, duplicate, remove and persist", async ({ page }) => {
     await login(page);
     await page.goto("/settings/configuration");
