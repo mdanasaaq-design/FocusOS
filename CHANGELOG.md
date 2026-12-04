@@ -5,7 +5,7 @@
 - Added Page custom-field configuration to the canonical Pages Builder, reusing the existing field builder and validating field names, stable IDs and Select options before save.
 - Added the Page runtime's child-content configuration control.
 - Added loading, subscription-error and Page-field save feedback for Page Builder/runtime data.
-- Extended authenticated Playwright coverage for Page field validation and persistence, capability navigation, sidebar visibility and configured Task tool-view rendering.
+- Extended authenticated Playwright coverage for the empty Page state; field validation and persistence across refresh/re-login; capability navigation; sidebar and Dashboard visibility/order; child Node association; and configured Task tool-view rendering.
 - Added optional Firestore subscription error callbacks for Pages, Nodes and user capabilities.
 - Updated the phase handoff and verification record with the user's Windows results: install/tests/build passed; lint reported 25 warnings and 0 errors; npm reported 11 vulnerabilities including 1 critical.
 
