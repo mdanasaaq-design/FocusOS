@@ -24,6 +24,7 @@ function Focus({ user, pageId, config, items }) {
   const [label, setLabel] = useState("");
   const [error, setError] = useState("");
   const [sessionPending, setSessionPending] = useState(false);
+  const [sessionSaving, setSessionSaving] = useState(false);
   const timer = useRef(null);
   const completionInProgress = useRef(false);
   const pendingSession = useRef(null);
@@ -46,6 +47,7 @@ function Focus({ user, pageId, config, items }) {
   const complete = useCallback(async () => {
     if (completionInProgress.current) return;
     completionInProgress.current = true;
+    setSessionSaving(true);
     setRun(false);
 
     if (phase === "focus") {
@@ -79,6 +81,7 @@ function Focus({ user, pageId, config, items }) {
         setError(err.message || "Unable to save the completed focus session. Retry saving before continuing.");
       } finally {
         completionInProgress.current = false;
+        setSessionSaving(false);
       }
       return;
     }
@@ -86,6 +89,7 @@ function Focus({ user, pageId, config, items }) {
     setPhase("focus");
     setLeft(Number(focus) * 60);
     completionInProgress.current = false;
+    setSessionSaving(false);
   }, [breakMin, focus, label, pageId, phase, user.uid]);
 
   useEffect(() => {
@@ -119,7 +123,7 @@ function Focus({ user, pageId, config, items }) {
     {!validBreak && !run && !sessionPending && <p role="alert" className="text-xs text-clay-300 mt-2">Break duration must be between 1 and 60 whole minutes.</p>}
     <div className="text-5xl font-display text-center py-4 tabular-nums">{mm}:{ss}</div>
     <div className="flex justify-center gap-2">
-      <Button onClick={() => sessionPending ? void complete() : setRun((v) => !v)} disabled={sessionPending ? completionInProgress.current : !run && phase === "focus" && (!validFocus || !validBreak)}>{sessionPending ? "Retry saving session" : run ? "Pause" : "Start"}</Button>
+      <Button onClick={() => sessionPending ? void complete() : setRun((v) => !v)} disabled={sessionPending ? sessionSaving : !run && phase === "focus" && (!validFocus || !validBreak)}>{sessionPending ? "Retry saving session" : run ? "Pause" : "Start"}</Button>
       <Button secondary disabled={sessionPending} onClick={() => { setRun(false); setPhase("focus"); setLeft(Number(focus) * 60); setError(""); }}>Reset</Button>
     </div>
   </div>;
