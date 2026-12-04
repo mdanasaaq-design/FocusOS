@@ -311,6 +311,10 @@ test.describe("FocusOS core regression", () => {
     const counter = page.getByRole("group", { name: "Dashboard widget Counter" });
     await expect(counter).toBeVisible();
     await counter.getByPlaceholder("Counter").fill("E2E Daily Counter");
+    const widgetOrderBefore = await page.locator('[aria-label^="Dashboard widget "]').evaluateAll((elements) => elements.map((element) => element.getAttribute("aria-label")));
+    await counter.getByRole("button", { name: "Move Counter up", exact: true }).click();
+    const widgetOrderAfter = await page.locator('[aria-label^="Dashboard widget "]').evaluateAll((elements) => elements.map((element) => element.getAttribute("aria-label")));
+    expect(widgetOrderAfter.indexOf("Dashboard widget Counter")).toBe(widgetOrderBefore.indexOf("Dashboard widget Counter") - 1);
     await counter.getByLabel("Collapsed").check();
     await counter.getByRole("button", { name: "Duplicate Counter", exact: true }).click();
     await expect(page.getByRole("group", { name: "Dashboard widget Counter" })).toHaveCount(2);
