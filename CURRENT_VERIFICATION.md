@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Main source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `bd49b8288b0ac55d75718c5d084f7f068a1626f6`.
+**Main source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -78,15 +78,15 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 ## P2C-01 Focus timer correction — PR #89
 
 **Application code commit:** `64145ce80c37032ce6fed1de06eeca059f60eecd`  
-**Latest E2E test correction:** `bd49b8288b0ac55d75718c5d084f7f068a1626f6`  
-**CI:** #808 verify passed; #813 and #814 verify passed. Browser E2E runs #812/#813 exposed selector/phase-label assertion issues; corrected in `bd49b82`. Run #815 then confirmed both timer flows reached the expected persisted state but failed because Playwright 1.55 has no `page.clock.uninstall()` method. Removed those unsupported calls in `42c9c7d`; the next full E2E rerun is pending.
+**Latest E2E test correction:** `42c9c7daf72755fe9e8a362c10129a643e8f1fec`  
+**CI #818:** passed both verify and E2E jobs. The verify job passed install, lint, complete unit/domain tests and production build. The E2E job passed Firestore owner rules, backup/restore, Node/Page lifecycle and shared-record emulator regressions, plus all browser tests including standalone and Page Focus completion and history persistence after reload.
 
 - Both standalone and Page-based timers now use pure countdown state updaters; persistence no longer runs inside React state updater callbacks.
 - Completion is triggered by a guarded effect so repeated updater execution or repeated effect setup cannot initiate multiple writes for the same mounted completion.
 - Each focus session receives a stable Firestore document ID. Retrying an ambiguous failed write upserts the same record instead of creating a duplicate. Existing `createdAt` is preserved on retry.
 - Added `src/application/focusTimer.js` and `tests/focusTimer.test.js`; wired the contract test into `npm test`.
-- `npm run lint`, `npm test` and `npm run build` passed in CI #808, #813 and #814. The new standalone and Page Focus browser scenarios are present. Runs #812/#813/#815 reached expected application states but failed on test-harness selector/clock-cleanup issues; the latest correction is `42c9c7d`, and the next full rerun is pending.
-- Remaining P2C-01 acceptance: green authenticated completion/retry E2E, pause/resume/reset, Page/Node association consistency, refresh behavior and legacy `pomodoroSessions` preservation. No local Windows run or production deployment was performed.
+- CI #818 passed lint, tests, build, emulator regressions and all browser tests. Standalone and Page Focus each recorded one completed session and retained it after reload.
+- Remaining P2C-01 acceptance: injected ambiguous-write failure/retry, pause/resume/reset, Page/Node association consistency and legacy `pomodoroSessions` preservation. No local Windows run or production deployment was performed.
 
 ## Phase 1 verification closeout — 2026-12-04
 
