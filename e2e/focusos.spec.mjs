@@ -294,6 +294,38 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("Habits support create, edit, cadence-aware check-in, archive and history persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/habits");
+    await expect(page.getByText("Habits", { exact: true })).toBeVisible({ timeout: 15000 });
+
+    const habitName = "E2E Habit " + Date.now();
+    const updatedName = habitName + " updated";
+    await page.getByPlaceholder("Habit name").fill(habitName);
+    await page.getByLabel("Habit cadence").selectOption("monthly");
+    await page.getByLabel("Reminder time").fill("08:00");
+    await page.getByRole("button", { name: "Add habit", exact: true }).click();
+    await expect(page.getByText(habitName, { exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("button", { name: "Check in", exact: true }).first().click();
+    await expect(page.getByRole("button", { name: "Up to date", exact: true }).first()).toBeVisible({ timeout: 15000 });
+    const history = page.getByRole("region", { name: "Habit check-in history" });
+    await expect(history.getByText(habitName, { exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+    await page.getByPlaceholder("Habit name").fill(updatedName);
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(page.getByText(updatedName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(history.getByText(habitName, { exact: true })).toBeVisible();
+
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await page.getByRole("button", { name: "Archive", exact: true }).first().click();
+    await expect(page.getByText(updatedName, { exact: true })).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Habit check-in history" }).getByText(habitName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(updatedName, { exact: true })).toHaveCount(0);
+  });
+
   test("keyboard focus is visible and reduced-motion preference is respected", async ({ page }) => {
     await login(page);
     await page.goto("/pages");
