@@ -11,7 +11,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 | Phase | Estimate | Status | Next gate |
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
-| 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 Page Builder/runtime |
+| 1 — Secure foundation and data integrity | 100% | Complete | P2C-01 Focus timer reliability and remaining Phase 2 packages |
 | 2 — Integrated product workflows | 41% | Active | Complete P2C-01 timer browser/retry acceptance and continue remaining Phase 2 packages |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists | P3-01–P3-07 acceptance audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
@@ -92,7 +92,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **Phase 1 exit:** complete. All P1-01–P1-05 evidence is recorded in CURRENT_VERIFICATION.md. No production deployment is required for these test-account gates.
 
 
-## Phase 2 — Integrated product workflows (40%, active)
+## Phase 2 — Integrated product workflows (41%, active)
 
 ### 2A — Pages, Nodes, Tool platform and Tasks
 
