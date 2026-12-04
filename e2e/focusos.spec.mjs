@@ -424,6 +424,26 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(updatedName, { exact: true })).toHaveCount(0);
   });
 
+  test("language options match translations and RTL preferences persist", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    const language = page.getByLabel("Language");
+    await expect(language).toBeVisible({ timeout: 15000 });
+    const languageValues = await language.locator("option").evaluateAll((options) => options.map((option) => option.value));
+    expect(languageValues).toEqual(["en", "ur", "hi", "ar", "te", "bn"]);
+
+    await language.selectOption("ur");
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+    await page.reload();
+    await expect(page.getByLabel("Language")).toHaveValue("ur");
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("ur");
+
+    await page.getByLabel("Language").selectOption("en");
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
+  });
+
   test("keyboard focus is visible and reduced-motion preference is respected", async ({ page }) => {
     await login(page);
     await page.goto("/calendar");
