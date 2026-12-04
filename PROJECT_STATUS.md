@@ -2,13 +2,13 @@
 
 **Last updated:** 2026-12-04  
 **Baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
-**Implementation branch:** `feat/backup-restore-additive-mainline`
+**Implementation branch:** none — Phase 1 recovery verification is next
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
 
 ## Current execution state — 2026-12-04
 
-**Planning baseline:** `main` at `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
+**Planning baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
 **Documentation work:** `docs/remaining-work-plan-2026-12-04`  
 **Active implementation:** none; next work is Phase 1 recovery verification
 
@@ -27,7 +27,7 @@ PR #61 additive restore is merged on main (`6f1270d`) and main CI #617 plus Clou
 
 ### Confirmed baseline facts
 - Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
-- Main baseline: `be29e521d76b8a9ad059aacec275098a3fb3bb30`.
+- Main baseline: `6f1270d724a5b04e351200c889c56a4d80818e34`.
 - PR #54/#55/#57/#59/#60/#61 are merged; latest main CI #617 and Cloud Smoke #72 passed.
 - PR #61 additive, retry-safe JSON restore is merged; safe-account rehearsal remains open.
 - Deployed Hosting source SHA and deployed Firestore rules are not independently established.
