@@ -37,10 +37,12 @@ async function migrateOnce(uid, key, importer) {
  * This prevents a deployment during/after an old partial migration from adding
  * another copy. New imports use deterministic IDs for all future retries.
  */
-async function importActivity(uid, pageId, sourceCollection, sourceId, activity, existingActivities, relatedId = null) {
+async function importActivity(uid, pageId, sourceCollection, sourceId, activity, existingActivities, relatedId = null, shareAcrossPages = false) {
   const existing = existingActivities.find((item) => {
     const metadata = item.metadata || {};
-    return metadata.migratedFrom === sourceCollection
+    const belongsToPage = pageId === null || item.pageId === pageId || item.pageIds?.includes(pageId);
+    return (shareAcrossPages || belongsToPage)
+      && metadata.migratedFrom === sourceCollection
       && String(metadata.sourceId ?? "") === String(sourceId ?? "")
       && (relatedId === null || String(metadata.habitId ?? "") === String(relatedId));
   });
@@ -119,7 +121,7 @@ export async function migrateHabits(uid, pageId = null) {
         pageId: targetPageId, capability: "habits", type: "habit", title: habit.name || habit.title || "Imported habit",
         date: todayFromHabitLogs(logs), status: "active",
         metadata: { migratedFrom: "habitList", sourceId: habit.id, cadence: "daily", targetCount: 1, reminderTime: null },
-      }, existingActivities);
+      }, existingActivities, null, true);
       ids.set(habit.id, id);
     }
     let count = habitList.length;
@@ -131,7 +133,7 @@ export async function migrateHabits(uid, pageId = null) {
           pageId: targetPageId, capability: "habits", type: "habit_checkin", title: habit?.name || habit?.title || "Imported habit",
           date: log.id, status: "completed",
           metadata: { habitId: ids.get(habitId), migratedFrom: "habitLogs", sourceId: log.id, sourceHabitId: habitId },
-        }, existingActivities, ids.get(habitId));
+        }, existingActivities, ids.get(habitId), true);
         count += 1;
       }
     }
