@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** `main` at `1d47cce291d669bd7b767df030e937ab3f2c92e3`  
+**Baseline:** main at 0a2cc72349358df9eba905eb1b3288f591c56503  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -14,7 +14,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 | Phase | Estimate complete | Status | Remaining effort |
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
-| 1 — Secure foundation/data integrity | 85% | Active | 2–4 h |
+| 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
 | 2 — Integrated workflows | 40% | Planned after Phase 1 | 16–28 h |
 | 3 — Quality/compatibility | 10% | Planned | 8–14 h |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
@@ -28,7 +28,59 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [x] P0-05 Expand all remaining phases into task-level scenarios, source areas and acceptance criteria.
 - [ ] P0-D01 Historical PR/issue archaeology and old FOS-ID disposition — deferred unless an active task depends on it.
 
-## Phase 1 — Secure foundation and data integrity (85%)
+## Phase 1 — Secure foundation and data integrity (100%, complete)
+
+### P1-01 Disposable-account backup/restore rehearsal
+- [x] Seed every current/compatibility export manifest family, profile/config documents and nested Node values/activity.
+- [x] Verify v3 export completeness, manifest IDs, configuration and nested Node data.
+- [x] Verify legacy v2 preview and incomplete-inventory warning.
+- [x] Restore into a clean disposable Auth account and verify every family, singleton document and Page association.
+- [x] Restore into a second account with a same-ID existing Page; prove additive no-overwrite behavior.
+- [x] Repeat restore; prove idempotency and no duplicate records.
+- [x] Exercise partial transaction failure/retry and verify convergence without duplicate writes.
+- [x] Record evidence; no production data used.
+
+**Evidence:** PR #67 / CI #644 and PR #78 / CI #667. The emulator rehearsal verifies all 21 manifest collections, three singleton documents, two nested Node records, Page associations, clean restore counts, existing-record preservation and repeat-restore skip counts. The standard fake-Firestore test injects partial failure and verifies retry.
+
+### P1-02 Authentication and owner isolation
+- [x] Authenticated sign-in/out, protected routes, profile setup, refresh/session restoration and re-login.
+- [x] Invalid-credential and network-failure UI states.
+- [x] Emulator rules: unauthenticated reads/writes denied.
+- [x] Cross-owner get/list/create/update/delete denied; owner CRUD/list remains allowed.
+- [x] Cross-owner Page/Node parent references rejected by the data layer.
+
+**Evidence:** PR #72 / CI #656 and PR #76 / CI #665; cross-owner Page/Node parent checks also run in PR #77 / CI #666.
+
+### P1-03 Page lifecycle
+- [x] Create/edit/nest/reorder/reparent Pages and reject invalid parents/cycles.
+- [x] Verify opt-in navigation/Dashboard defaults and preservation of existing settings.
+- [x] Archive/trash/restore/expiry/permanent deletion and 30-day retention.
+- [x] Malformed/missing timestamps fail safe.
+- [x] Page moves preserve Node hierarchy and record associations.
+- [x] Page deletion detaches only deleted IDs; preserves records/history/surviving associations.
+- [x] Partial detach failure and retry preserve unrelated data.
+
+**Evidence:** PR #49 / CI #516; Page lifecycle emulator and browser regression also passed in PR #67 / CI #644 and PR #72 / CI #656.
+
+### P1-04 Node lifecycle
+- [x] Create/edit/order/archive/restore and authenticated persistence.
+- [x] Validate names, module keys, tracking, parent ownership/existence and cycles.
+- [x] Verify parentId/path invariant and descendant updates.
+- [x] Emulator partial chunk failure/readback/retry.
+- [x] Preserve custom fields, capability configuration, values and activity/history.
+
+**Evidence:** PR #77 / CI #666. The emulator test covers a 451-record partial-chunk failure/retry, authenticated Node CRUD, invalid-name rejection, archive/restore, recursive reparenting, path reconstruction, nested-data preservation and cross-owner parent rejection.
+
+### P1-05 Shared-record and hierarchy separation
+- [x] Page and Node hierarchies independently mutable.
+- [x] Page association defaults and general/unassociated records.
+- [x] One stable record shared by standalone and multiple Page views.
+- [x] Record edits propagate; per-view configuration remains isolated.
+- [x] Page move/delete does not orphan or duplicate records.
+
+**Evidence:** Existing shared-record and hierarchy browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
+
+**Phase 1 exit:** all P1-01–P1-05 acceptance checks have automated evidence. No production account, production data, production rules or deployment was used for Phase 1 verification.
 
 ### P1-01 Disposable-account backup/restore rehearsal
 - [ ] Seed disposable account with representative records from every export manifest family.
