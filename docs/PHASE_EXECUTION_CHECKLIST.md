@@ -175,7 +175,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Standalone/Page views share stable habit/check-in IDs and Page associations.
 - [ ] Explicit additive legacy import from meta/habitList and habitLogs; partial failure/retry and repeated imports preserve source records and avoid duplicates.
 
-**Verification checkpoint:** CI #825 verify passed lint, tests, migration partial-failure/retry and production build. The browser run failed on a test-only exact-text matcher for the reminder metadata; corrected in `5457efb`. Full E2E rerun pending; no P2C-02 acceptance item is checked until it passes.
+**Verification checkpoint:** CI #825 verify passed lint, tests, migration partial-failure/retry and production build. The browser run failed on test-only exact-text matchers for reminder metadata; the UI displayed the expected values inside the metadata line. Corrected in `5457efb` and `1b69437`. Full E2E rerun pending; no P2C-02 acceptance item is checked until it passes.
 
 #### P2C-03 Goals/Analytics
 - [ ] Goal CRUD/status/target/date range and supported source links.
