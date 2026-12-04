@@ -488,13 +488,13 @@ test.describe("FocusOS core regression", () => {
   test("language options match translations and RTL preferences persist", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
-    const language = page.getByLabel("Language");
+    const language = page.getByLabel("Application language");
     await expect(language).toBeVisible({ timeout: 15000 });
     const languageValues = await language.locator("option").evaluateAll((options) => options.map((option) => option.value));
     expect(languageValues).toEqual(["en", "ur", "hi", "ar", "te", "bn"]);
 
     await language.selectOption("ur");
-    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await page.getByRole("button", { name: "Save preferences", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
     await page.reload();
     await expect(page.getByLabel("Application language")).toHaveValue("ur");
