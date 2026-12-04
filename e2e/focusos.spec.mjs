@@ -858,6 +858,67 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
   });
 
+  test("Habits supports targets, idempotent check-ins, archive and shared Page views", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/habits");
+
+    const originalName = "E2E Shared Habit " + Date.now();
+    const editedName = originalName + " Updated";
+    await page.getByPlaceholder("Habit name").fill(originalName);
+    await page.getByLabel("Habit cadence").selectOption("weekly");
+    await page.getByLabel("Habit target per period").fill("2");
+    await page.getByRole("button", { name: "Add habit", exact: true }).click();
+    await expect(page.getByText(originalName, { exact: true })).toBeVisible();
+    await expect(page.getByText("0/2 this period", { exact: true })).toBeVisible();
+    await expect(page.getByText("No reminder", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Check in", exact: true }).click();
+    await expect(page.getByText("1/2 this period", { exact: true })).toBeVisible();
+    await expect(page.getByText("History (1 check-ins)", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Check in", exact: true })).toBeDisabled();
+
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByLabel("Edit habit name").fill(editedName);
+    await page.getByLabel("Edit habit target").fill("3");
+    await page.getByLabel("Edit habit reminder").fill("09:15");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText(editedName, { exact: true })).toBeVisible();
+    await expect(page.getByText("1/3 this period", { exact: true })).toBeVisible();
+    await expect(page.getByText("09:15", { exact: true })).toBeVisible();
+    await expect(page.getByText("History (1 check-ins)", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Archive", exact: true }).click();
+    await expect(page.getByText(editedName, { exact: true })).toHaveCount(0);
+    await page.getByLabel("Show archived").check();
+    await expect(page.getByText(editedName, { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(page.getByText(editedName, { exact: true })).toBeVisible();
+
+    const pageName = "E2E Habits Shared Page " + Date.now();
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.getByPlaceholder("New Page name...").fill(pageName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("combobox", { name: "Tool to add" }).selectOption("habits");
+    await page.getByRole("button", { name: "Add tool view" }).click();
+    await page.getByLabel("Record scope").selectOption("all");
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Open Page" }).click();
+    await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
+    await expect(page.getByText(editedName, { exact: true })).toBeVisible();
+    await expect(page.getByText("1/3 this period", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByLabel("Edit habit name").fill(originalName + " Page Edit");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText(originalName + " Page Edit", { exact: true })).toBeVisible();
+
+    await page.goto("/tools/habits");
+    await expect(page.getByText(originalName + " Page Edit", { exact: true })).toBeVisible();
+    await expect(page.getByText("1/3 this period", { exact: true })).toBeVisible();
+  });
+
   test("standalone Pomodoro persists one session after completion and reload", async ({ page }) => {
     await login(page);
     await page.goto("/pomodoro");
