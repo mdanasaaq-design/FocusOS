@@ -39,6 +39,7 @@ export default function UserPage() {
   const { pageId, viewKey } = useParams();
   const { user } = useAuth();
   const [page, setPage] = useState(undefined);
+  const [pageLoadError, setPageLoadError] = useState("");
   const [nodes, setNodes] = useState([]);
   const [pages, setPages] = useState([]);
   const [childName, setChildName] = useState("");
@@ -57,12 +58,13 @@ export default function UserPage() {
 
   useEffect(() => {
     if (!user || !pageId) return;
-    const unsubPage = subscribePage(user.uid, pageId, setPage);
-    const unsubNodes = subscribeNodes(user.uid, "core", setNodes);
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities);
-    const unsubPages = subscribePages(user.uid, setPages);
-    const unsubActivity = subscribeCapabilityActivity(user.uid, { pageId, limit: 0, onError: (err) => setError(err.message || "Unable to load Page activity.") }, setActivity);
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolConfig, (err) => setError(err.message || "Unable to load tool settings."));
+    const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page data. Check your connection and try again.");
+    const unsubPage = subscribePage(user.uid, pageId, setPage, (err) => setPageLoadError(err.message || "Unable to load this Page. Check your connection and try again."));
+    const unsubNodes = subscribeNodes(user.uid, "core", setNodes, { onError: handleRelatedDataError });
+    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
+    const unsubPages = subscribePages(user.uid, setPages, { onError: handleRelatedDataError });
+    const unsubActivity = subscribeCapabilityActivity(user.uid, { pageId, limit: 0, onError: handleRelatedDataError }, setActivity);
+    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolConfig, handleRelatedDataError);
     return () => { unsubPage(); unsubNodes(); unsubCapabilities(); unsubPages(); unsubActivity(); unsubToolSettings(); };
   }, [user, pageId]);
 
@@ -89,7 +91,8 @@ export default function UserPage() {
   const selectedNav = navItems.find((item) => item.key === selectedCapability);
   const showOverview = !selectedCapability || (!selectedNav && !showHistory);
 
-  if (page === undefined) return <div className="p-8 text-sm text-parchment-300/60">Loading page…</div>;
+  if (page === undefined && pageLoadError) return <div className="p-8 max-w-xl space-y-3"><p role="alert" className="text-sm text-clay-300">{pageLoadError}</p><button type="button" onClick={() => window.location.reload()} className="px-3 py-2 rounded-lg border border-ink-600 text-sm">Retry</button><Link to="/pages" className="block text-sm text-brass-400">Back to Pages</Link></div>;
+  if (page === undefined) return <div role="status" className="p-8 text-sm text-parchment-300/60">Loading page…</div>;
   if (!page) return <div className="p-8"><p className="text-lg font-semibold">Page not found</p><Link to="/pages" className="text-sm text-brass-400">Back to Pages</Link></div>;
 
   async function saveFields() {
@@ -110,6 +113,7 @@ export default function UserPage() {
     try {
       await setPageValues(user.uid, page.id, null, values);
       await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values } });
+      setError("");
     } catch (err) {
       setError(err.message || "Unable to save Page fields.");
     } finally { setSaving(false); }
