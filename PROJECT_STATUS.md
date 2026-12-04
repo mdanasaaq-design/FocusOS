@@ -13,7 +13,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
-| 2 — Integrated product workflows | 41% | Active; P2C-01 timer reliability fix implemented on PR #89, browser/emulator acceptance still running | Reforecast package by package |
+| 2 — Integrated product workflows | 42% | Active; P2C-01 completion/reload verified in CI #818; P2C-02 Habits next | Reforecast package by package |
 | 3 — Product quality and compatibility | 18% | Active tracking; P3-01–P3-07 partially implemented, acceptance mostly open | Reforecast after package audits |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
@@ -21,7 +21,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-P2C-01 — Focus/Pomodoro timer reliability is being implemented on PR #89. Both Page-based and standalone timers now decrement state without side effects, trigger completion from a guarded effect, and persist through stable Firestore document IDs so retrying an ambiguous write does not create duplicate sessions. The new unit contract test, lint and production build passed CI #808; the emulator/browser E2E job is still running. Remaining P2C-01 acceptance includes authenticated timer completion/retry, pause/resume/reset, association consistency, refresh behavior and legacy preservation. P2A-01 is merged as PR #87 with save-error and permission-denied UI checks still open; PR #70 is merged, while broader P2A-04 acceptance remains open.
+P2C-02 — Habits is the next implementation package. The audit found partial Page/standalone activity-based habit support, but missing definition edit/archive lifecycle, idempotent check-ins, accurate calendar-month cadence/streak handling, optional reminder behavior, explicit legacy import UI and migration tests. The legacy `/habits` page still uses separate `meta/habitList` and `habitLogs` records. Preserve these sources and add an explicit additive migration before retiring or redirecting that surface. P2C-01 is partially verified on PR #89: CI #818 passed lint, tests, build, emulator regressions and all browser tests for standalone/Page completion and history after reload. Remaining: failure/retry injection, pause/resume/reset, associations and legacy preservation. P2A-01 remains open only for save-error and permission-denied UI verification; broader P2A-04 acceptance remains open.
 
 ### Latest evidence and known gaps
 
@@ -37,7 +37,7 @@ P2C-01 — Focus/Pomodoro timer reliability is being implemented on PR #89. Both
 - Local Windows verification on main 283fb2f: `npm ci`, `npm test` and `npm run build` passed; lint completed with 25 warnings and 0 errors. The install audit reported 11 vulnerabilities (1 critical); detailed advisories still need inspection.
 - PR #87 is merged to main as `8024862f392fd21ac9066cc222a0dc1db99d6dcf`; CI #726 passed verify, emulator regression and 24 Playwright tests. P2A-01 remains open only for explicit save-error and permission-state UI verification.
 - A full source-level Phase 2/3 audit on main `8024862` estimates Phase 2 at 40% and Phase 3 at 18%. These are acceptance-scope estimates, not code-volume or checklist ratios; partially implemented packages remain open until their gates are verified.
-- PR #89 implements the P2C-01 timer correction: pure countdown updaters, guarded completion effects, stable Firestore session IDs, retry-safe idempotent writes and focused unit tests. CI #808 verify (lint, tests and build) passed; emulator/browser E2E remains in progress. The package is partial, not complete.
+- PR #89 implements P2C-01 timer reliability: pure countdown updaters, guarded completion effects, stable Firestore session IDs, retry-safe idempotent writes and focused unit tests. CI #818 passed verify, emulator and browser regression; both standalone and Page Focus sessions were persisted exactly once and survived reload. P2C-01 remains partial for failure/retry injection, pause/resume/reset, associations and legacy preservation.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
