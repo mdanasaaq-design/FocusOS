@@ -1,7 +1,8 @@
+import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
-import { collection, doc, getDoc, getDocs, writeBatch } from "firebase/firestore";
+import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";

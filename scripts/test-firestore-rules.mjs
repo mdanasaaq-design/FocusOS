@@ -26,27 +26,27 @@ function authHeaders(token) {
     ...(token ? { authorization: `Bearer ${token}` } : {}),
   };
 }
-function documentUrl(uid) {
-  return `${documentsBase}/users/${uid}/rulesTest/probe`;
+function documentUrl(uid, id = "probe") {
+  return `${documentsBase}/users/${uid}/rulesTest/${id}`;
 }
 function collectionUrl(uid) {
   return `${documentsBase}/users/${uid}/rulesTest`;
 }
-function writeProbe(uid, token, verified = true) {
-  return fetch(documentUrl(uid), {
+function writeProbe(uid, token, verified = true, id = "probe") {
+  return fetch(documentUrl(uid, id), {
     method: "PATCH",
     headers: authHeaders(token),
     body: JSON.stringify({ fields: { verified: { booleanValue: verified } } }),
   });
 }
-function readProbe(uid, token) {
-  return fetch(documentUrl(uid), { headers: authHeaders(token) });
+function readProbe(uid, token, id = "probe") {
+  return fetch(documentUrl(uid, id), { headers: authHeaders(token) });
 }
 function listProbes(uid, token) {
   return fetch(collectionUrl(uid), { headers: authHeaders(token) });
 }
-function deleteProbe(uid, token) {
-  return fetch(documentUrl(uid), { method: "DELETE", headers: authHeaders(token) });
+function deleteProbe(uid, token, id = "probe") {
+  return fetch(documentUrl(uid, id), { method: "DELETE", headers: authHeaders(token) });
 }
 async function expectAllowed(label, response) {
   if (!response.ok) throw new Error(`${label}: expected allowed, received ${response.status}: ${await response.text()}`);
@@ -69,7 +69,7 @@ await expectAllowed("owner B list", await listProbes(other.uid, other.token));
 // Owner A must not get, list, create, update or delete data in owner B's subtree.
 await expectDenied("cross-owner get", await readProbe(other.uid, owner.token));
 await expectDenied("cross-owner list", await listProbes(other.uid, owner.token));
-await expectDenied("cross-owner create", await writeProbe(`${other.uid}-foreign`, owner.token));
+await expectDenied("cross-owner create", await writeProbe(other.uid, owner.token, true, "foreign-create"));
 await expectDenied("cross-owner update", await writeProbe(other.uid, owner.token, false));
 await expectDenied("cross-owner delete", await deleteProbe(other.uid, owner.token));
 
