@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
-**Last reconciled:** 2026-12-04 — Phase 1 closeout; P2A-01 CI #726 passed, four of five acceptance bullets verified
+**Last reconciled:** 2026-12-04 — PR #87 merged; P2C-01 timer reliability fix on PR #89; CI #808 verify passed, emulator/browser E2E running
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -12,7 +12,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 Page Builder/runtime |
-| 2 — Integrated product workflows | 40% | Active | P2A-01 Page Builder/runtime |
+| 2 — Integrated product workflows | 41% | Active | Complete P2C-01 timer browser/retry acceptance and continue remaining Phase 2 packages |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists | P3-01–P3-07 acceptance audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
@@ -160,7 +160,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 #### P2C-01 Focus/Pomodoro
 - [ ] Start/pause/resume/complete/cancel and supported manual/expired cases.
-- [ ] Exactly-once durable session history; no side effects in React state updater. Source audit found this defect in both Page-based and standalone timer implementations; fix and regression verification are pending.
+- [x] Countdown state updaters are pure; completion is triggered by a guarded effect; both timer surfaces use stable session IDs and idempotent Firestore writes for retry safety. Unit contract tests passed CI #808.
+- [ ] Authenticated browser/emulator verification of timer completion, failure/retry, and exactly one durable record; broader pause/resume/reset, association, refresh and legacy-preservation scenarios remain open.
 - [ ] Task/Node/Page association and standalone/Page-view consistency.
 - [ ] Navigation/refresh behavior matches documented persistence contract.
 - [ ] Legacy pomodoroSessions remain until replacement/migration verified.
