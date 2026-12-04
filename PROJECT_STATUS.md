@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-04  
 **Verified application baseline:** 283fb2f68dbc4472d81357a3939917da2f1d4c7b  
-**Implementation branch:** `feat/p2a-01-page-builder-runtime` — P2A-01 active  
+**Implementation branch:** `feat/phase-2-3-completion` — PR #88 draft; Phase 2/3 incremental implementation active  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
@@ -21,7 +21,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`. Initial implementation adds Page custom fields, child-content and collapsed-navigation settings, independent sidebar/Dashboard ordering, correct pin/unpin promotion behavior, subscription error handling, and authenticated E2E coverage. PR #87 CI #726 passed the verify job, Firestore Emulator regression steps and all 24 Playwright browser tests. Four of five P2A-01 acceptance bullets are verified; explicit save-error and permission-denied UI verification remains open. PR #70 is merged, but full P2A-04 Task acceptance remains open. Continue in dependency order through P2A-05, then Phase 2B/2C and 2D.
+PR #88 (`feat/phase-2-3-completion`) is the active implementation branch. It adds incremental vertical slices for Node detail/error states, Calendar event persistence and Page filtering, idempotent Focus session completion, cadence-aware Habits, Goal lifecycle/progress, Workout and Measurement record management, translated-language coverage, regional preference persistence, mobile/accessibility regression tests, and Page save-error verification. Latest verify job passed on commit `974fc2c` (CI run #47356311657); authenticated Playwright E2E is still running. These packages remain open until their full acceptance gates pass. Continue with the remaining Phase 2 tool, Dashboard and integration work, then finish Phase 3 quality gates.
 
 ### Latest evidence and known gaps
 
@@ -41,9 +41,9 @@ P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`.
 
 ### Current risks
 
-1. Phase 2 feature workflows remain incomplete, especially Focus, Habits, Goals/Analytics, Workouts/Measurements, Study/Work and Dashboard integration.
-2. Translation catalogue is smaller than the available language choices imply.
-3. Responsive, accessibility, offline/error-state and measured-performance checks remain.
+1. Phase 2 feature workflows remain incomplete, especially remaining Node/Tool/Task acceptance, Calendar/Timetable integration, Study/Work and Dashboard integration.
+2. Language options have been aligned to the six translated languages; end-to-end language/RTL/regional persistence verification is pending.
+3. Responsive, accessibility, offline/error-state and measured-performance checks are being expanded; complete browser verification remains pending.
 4. Phase 4 must independently verify production source/rules provenance and obtain owner approval before deployment.
 5. Cloud Smoke is not deployment provenance; production source and rules remain unknown.
 
