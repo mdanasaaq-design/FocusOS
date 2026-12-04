@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** main at a47cd8e585e7c70e298b7809b6d3428ab1aa2776  
+**Baseline:** main at eefc354c3644024d4429d79f2b2132630fec8582  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -40,7 +40,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [x] Exercise partial transaction failure/retry and verify convergence without duplicate writes.
 - [x] Record evidence; no production data used.
 
-**Evidence:** PR #67 / CI #644 and PR #78 / CI #667. The emulator rehearsal verifies all 21 manifest collections, three singleton documents, two nested Node records, Page associations, clean restore counts, existing-record preservation and repeat-restore skip counts. The standard fake-Firestore test injects partial failure and verifies retry. Settings UI legacy-warning visibility is additionally covered by PR #83 / CI #680.
+**Evidence:** PR #67 / CI #644 and PR #78 / CI #667. The emulator rehearsal verifies all 21 manifest collections, three singleton documents, two nested Node records, Page associations, clean restore counts, existing-record preservation and repeat-restore skip counts. The standard fake-Firestore test injects partial failure and verifies retry. Settings UI legacy-warning visibility before restore is covered by PR #83 / CI #680 (passed).
 
 ### P1-02 Authentication and owner isolation
 - [x] Authenticated sign-in/out, protected routes, profile setup, refresh/session restoration and re-login.
@@ -78,7 +78,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [x] Record edits propagate; per-view configuration remains isolated.
 - [x] Page move/delete does not orphan or duplicate records.
 
-**Evidence:** PR #81 adds an authenticated Firestore Emulator contract for one stable Task record across two Page views and standalone, edit propagation, unassociated records, isolated placement configuration and independent Page/Node trees; PR #81 CI #679 is in progress. Existing browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
+**Evidence:** PR #81 adds an authenticated Firestore Emulator contract for one stable Task record across two Page views and standalone, edit propagation, unassociated records, isolated placement configuration and independent Page/Node trees; PR #81 / main CI #679 passed. Existing browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
 
 **Phase 1 exit:** all P1-01–P1-05 acceptance checks have automated evidence. No production account, production data, production rules or deployment was used for Phase 1 verification.
 
