@@ -341,13 +341,35 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
 
+    await page.getByRole("button", { name: "Add custom field" }).click();
+    await page.getByLabel("Field name").fill("Reference code");
+    await page.getByLabel("Required field").check();
+    await page.getByLabel("Focus Sessions").check();
+    await page.getByLabel("Show child content").check();
+    await page.getByLabel("Primary navigation").check();
+
     await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
     await page.getByRole("button", { name: "Add tool view" }).click();
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
 
+    await page.reload();
+    await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Focus Sessions", exact: true })).toBeVisible();
+
+    const field = page.getByLabel(/Reference code/);
+    await expect(field).toBeVisible();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("Complete the required Page fields before saving.");
+    await field.fill("FOCUS-001");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.reload();
+    await expect(page.getByLabel(/Reference code/)).toHaveValue("FOCUS-001", { timeout: 15000 });
+
     // Configured Tool Views render inside the Page overview; they are not legacy capability routes.
     await expect(page.getByPlaceholder("Task name")).toBeVisible();
     await expect(page).toHaveURL(/\/page\/[^/]+$/);
