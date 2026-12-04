@@ -4,7 +4,7 @@
 - Made legacy daily streak and 30-day history date-key calculations timezone-safe.
 - Expanded the shared Habits runtime with definition editing, archive/restore, optional reminders, target progress, idempotent check-ins and history.
 - Added explicit retry-safe legacy import from `meta/habitList` and `habitLogs`, preserving source records and reusing stable IDs across standalone/Page associations.
-- Added focused unit, migration and authenticated browser tests. CI verification is pending; Phase 2 remains 42% until acceptance evidence passes.
+- Added focused unit, migration failure/retry and authenticated browser tests. CI #825 verify passed lint, full test suite and production build; emulator/browser acceptance is still running. Phase 2 remains 42% until package acceptance checks pass.
 
 ---
 
