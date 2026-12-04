@@ -27,7 +27,7 @@ function Focus({ user, pageId, config, items }) {
   const pendingSession = useRef(null);
 
   useEffect(() => {
-    if (sessionPending) return;
+    if (pendingSession.current) return;
     const nextFocus = Number(config.focusMinutes) || 25;
     const nextBreak = Number(config.breakMinutes) || 5;
     setFocus(nextFocus);
@@ -35,7 +35,7 @@ function Focus({ user, pageId, config, items }) {
     setPhase("focus");
     setRun(false);
     setLeft(nextFocus * 60);
-  }, [config.focusMinutes, config.breakMinutes, sessionPending]);
+  }, [config.focusMinutes, config.breakMinutes]);
 
   const completed = items.filter((item) => item.capability === "focus" && item.type === "focus_completed");
 
