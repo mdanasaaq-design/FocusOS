@@ -51,7 +51,7 @@ try {
     const id = name === "pages" ? sourcePageId : `record-${name}`;
     const ref = doc(db, "users", sourceUid, name, id);
     if (name === "nodes") {
-      await setDoc(ref, { name: "Nested source node", moduleKey: "core", parentId: null, path: [], pageId: sourcePageId, pageIds: [sourcePageId], preserved: true });
+      await setDoc(ref, { name: "Nested source node", moduleKey: "core", parentId: null, path: [], pageId: sourcePageId, pageIds: [sourcePageId], marker: "source-nodes", preserved: true });
       await setDoc(doc(db, "users", sourceUid, "nodes", id, "values", "value-color"), { field: "color", value: "blue" });
       await setDoc(doc(db, "users", sourceUid, "nodes", id, "activity", "event-created"), { type: "created", note: "Node history survives backup" });
     } else {
