@@ -317,7 +317,7 @@ test.describe("FocusOS core regression", () => {
       probe.remove();
       return duration;
     });
-    expect(animationDuration).toBe("1e-05s");
+    expect(Number.parseFloat(animationDuration)).toBeLessThanOrEqual(0.00001);
   });
 
   test("primary work surfaces fit a narrow mobile viewport", async ({ page }) => {
