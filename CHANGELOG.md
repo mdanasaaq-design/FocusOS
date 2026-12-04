@@ -1,3 +1,13 @@
+## 2026-12-04 — Continuous Phase 2/3 progress reconciliation
+
+- Refreshed the source-of-truth baseline to main `8024862f392fd21ac9066cc222a0dc1db99d6dcf` after PR #87 merged.
+- Recorded evidence-based estimates: Phase 2 40%, Phase 3 18%. Estimates include partial implementation but do not count unverified acceptance criteria as complete.
+- Corrected stale P2A-01 branch and PR #70 review-state references; P2A-01 is merged with save-error and permission-state checks still open.
+- Identified P2C-01 Focus timer correctness as the next implementation slice: both timer surfaces persist completion from inside a React state updater. The defect is identified, not yet fixed or verified.
+- Established per-work-package progress reconciliation as a required implementation/documentation step.
+
+---
+
 ## 2026-12-04 — P2A-01 Page Builder/runtime (in progress)
 
 **Branch:** `feat/p2a-01-page-builder-runtime`
