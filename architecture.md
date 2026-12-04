@@ -309,6 +309,16 @@ A focus run receives a stable document ID before completion. The completion writ
 
 Legacy records remain readable and exportable until an explicit, additive migration has been implemented, rehearsed with disposable accounts, and verified. Do not auto-migrate or retire the legacy collection during login/startup.
 
+### 7.8 Habit definitions, check-ins and legacy migration
+
+Habit definitions and check-ins use the owner-scoped `activity` collection: definitions use `capability: "habits"` and `type: "habit"`; check-ins use `type: "habit_checkin"` and reference the definition through `metadata.habitId`. Standalone and Page views must retain the same activity IDs. A Page view may include unassociated records through its explicit `recordScope: "all"` configuration.
+
+Cadence periods are calendar-based: daily uses the configured local date key, weekly uses the user's saved `weekStartsOn` preference, and monthly uses the calendar month. Targets count distinct check-in dates within the period. Check-in document IDs are deterministic per habit and local date, so repeated clicks or multiple views converge on one daily record. Streaks count consecutive completed cadence periods and allow the current period to remain pending until it closes.
+
+Reminder time is optional configuration stored on the habit definition. A saved time is not itself proof that a notification was delivered; reminder delivery remains integrated with the Reminders workflow.
+
+Legacy `meta/habitList` and `habitLogs` are retained as source records. Import is explicit, additive and retry-safe. A migration marker is written only after the import completes. Re-importing the same source into another Page reuses the same activity IDs and adds the Page association rather than duplicating the habit or its check-ins. Never delete legacy definitions or logs as part of import.
+
 ## 8. Configuration Architecture
 
 Configuration has distinct scopes:
