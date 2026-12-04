@@ -86,7 +86,9 @@ export default function SettingsHub() {
           : kind === "habits"
             ? await migrateHabits(user.uid, target)
             : await migrateExerciseAndWeight(user.uid, target);
-      setMessage(result.skipped ? "Already migrated to this Page; no duplicate records were created." : `Imported ${result.count} records.`);
+      setMessage(result.skipped
+        ? kind === "study" ? "Study/Work data was already imported; no duplicate Nodes were created." : "Already migrated to this Page; no duplicate records were created."
+        : kind === "study" ? `Imported ${result.count} Study/Work Nodes.` : `Imported ${result.count} records.`);
       setError("");
     } catch (error) {
       setError(error.message || "Migration failed.");

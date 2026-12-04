@@ -1317,15 +1317,9 @@ test.describe("FocusOS core regression", () => {
     const sidebarOrder = page.getByLabel("Sidebar order");
     const nextOrder = Number(await sidebarOrder.inputValue()) + 1;
     await sidebarOrder.fill(String(nextOrder));
-    let blockedWrite = false;
-    await page.route(/google\.firestore\.v1\.Firestore\/Write\/channel/, (route) => {
-      blockedWrite = true;
-      return route.abort("failed");
-    });
-
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ = true; });
     await page.getByRole("button", { name: "Save Page", exact: true }).click();
-    await expect.poll(() => blockedWrite).toBe(true);
-    await expect(page.getByRole("alert")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("alert")).toContainText("PERMISSION_DENIED", { timeout: 15000 });
     await expect(sidebarOrder).toHaveValue(String(nextOrder));
   });
 
@@ -1440,6 +1434,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Save event", exact: true }).click();
     await expect(page.getByRole("button").filter({ hasText: updatedTitle }).last()).toBeVisible({ timeout: 15000 });
 
+    await expect(page.getByRole("button", { name: "Delete", exact: true })).toBeEnabled({ timeout: 15000 });
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(page.getByRole("button").filter({ hasText: updatedTitle })).toHaveCount(0);

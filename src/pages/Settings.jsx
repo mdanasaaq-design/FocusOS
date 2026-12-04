@@ -157,7 +157,7 @@ export default function Settings() {
     setSaveError("");
     try {
       await setProfile(user.uid, { name: name.trim(), hijriAdjustmentDays: Number(adjustment) });
-      const normalizedDashboard = normalizeDashboard(dashboard);
+      const normalizedDashboard = normalizeDashboard({ ...dashboard, id: activeDashboardId || dashboard.id });
       const nextLayouts = dashboardLayouts.map((layout) => layout.id === normalizedDashboard.id ? normalizedDashboard : layout);
       if (!nextLayouts.some((layout) => layout.id === normalizedDashboard.id)) {
         nextLayouts.push(normalizedDashboard);
