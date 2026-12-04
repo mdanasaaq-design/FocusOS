@@ -27,7 +27,7 @@ Execute **P1-01**, the backup/restore rehearsal using a dedicated disposable Fir
 
 - PRs #54/#55/#57/#59/#60/#61 are merged; PR #61 additive JSON restore is on main as `6f1270d`, with main CI #617 and Cloud Smoke #72 passing on that merge baseline.
 - PR #49 CI #516 passed Page lifecycle, Node path repair, Firestore rules and Playwright E2E on its tested PR head.
-- Planning baseline `edef7b4`: Cloud Smoke #74 passed; main CI #623 was in progress when checked.
+- Planning baseline `edef7b4`: main CI #623 and Cloud Smoke #74 passed.
 - A dedicated safe-account backup/restore rehearsal has not been performed.
 - Authenticated manual verification and explicit shared-record invariants still need closure on current main.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
