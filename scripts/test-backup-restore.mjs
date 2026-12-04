@@ -30,6 +30,13 @@ try {
   fake.seed("users/source/nodes/node-1", { name: "Source node", parentId: null, path: [] });
   fake.seed("users/source/nodes/node-1/values/value-1", { field: "color", value: "blue" });
   fake.seed("users/source/nodes/node-1/activity/node-event-1", { title: "Node history" });
+  for (const collectionName of BACKUP_COLLECTIONS) {
+    if (["pages", "activity", "nodes"].includes(collectionName)) continue;
+    fake.seed("users/source/" + collectionName + "/" + collectionName + "-1", {
+      marker: "fixture:" + collectionName,
+      payload: { stable: true, source: collectionName },
+    });
+  }
   fake.seed("users/source/profile/main", { displayName: "Source user" });
   fake.seed("users/source/config/main", { language: "en" });
   fake.seed("users/source/config/tools", { defaults: { tasks: "list" } });
@@ -37,7 +44,7 @@ try {
   const backup = await createFocusOSBackup("source");
   const preview = inspectFocusOSBackup(backup);
   assert.equal(backup.version, 3);
-  assert.equal(preview.totalRecords, 8);
+  assert.equal(preview.totalRecords, BACKUP_COLLECTIONS.length + 2 + 3);
   assert.equal(preview.collectionCounts.pages, 1);
   assert.equal(preview.nodeValues, 1);
   assert.equal(preview.nodeActivity, 1);
@@ -45,7 +52,7 @@ try {
 
   fake.seed("users/target/pages/page-1", { name: "Keep local page", parentId: null, order: 2, config: {} });
   const firstRestore = await restoreFocusOSData("target", backup);
-  assert.deepEqual(firstRestore, { restored: 7, skipped: 1, total: 8 });
+  assert.deepEqual(firstRestore, { restored: BACKUP_COLLECTIONS.length + 1, skipped: 1, total: BACKUP_COLLECTIONS.length + 2 + 3 });
   assert.equal(fake.read("users/target/pages/page-1").name, "Keep local page");
   assert.equal(fake.read("users/target/activity/activity-1").title, "Source activity");
   assert.equal(fake.read("users/target/nodes/node-1").name, "Source node");
@@ -55,9 +62,13 @@ try {
   assert.equal(fake.read("users/target/config/main").language, "en");
   assert.equal(fake.read("users/target/config/tools").defaults.tasks, "list");
   assert.equal(fake.has("users/source/pages/page-1"), true);
+  for (const collectionName of BACKUP_COLLECTIONS) {
+    const id = collectionName === "pages" ? "page-1" : collectionName === "activity" ? "activity-1" : collectionName === "nodes" ? "node-1" : collectionName + "-1";
+    assert.equal(fake.has("users/target/" + collectionName + "/" + id), true, "restore omitted " + collectionName);
+  }
 
   const repeatedRestore = await restoreFocusOSData("target", backup);
-  assert.deepEqual(repeatedRestore, { restored: 0, skipped: 8, total: 8 });
+  assert.deepEqual(repeatedRestore, { restored: 0, skipped: BACKUP_COLLECTIONS.length + 2 + 3, total: BACKUP_COLLECTIONS.length + 2 + 3 });
 
   const legacyV2Backup = {
     version: 2,
@@ -90,6 +101,11 @@ try {
   assert.throws(() => inspectFocusOSBackup({ ...backup, version: 1 }), /Unsupported backup version/);
   assert.throws(() => inspectFocusOSBackup({ ...backup, pages: null }), /missing the pages collection/);
   assert.throws(() => inspectFocusOSBackup({ ...backup, pages: [{ id: "../unsafe", name: "Invalid ID" }] }), /invalid document ID/);
+  assert.throws(() => inspectFocusOSBackup({ ...backup, pages: [...backup.pages, backup.pages[0]] }), /duplicate data/);
+  assert.throws(() => inspectFocusOSBackup({
+    ...backup,
+    nodes: [{ ...backup.nodes[0], values: [...backup.nodes[0].values, backup.nodes[0].values[0]] }],
+  }), /duplicate data/);
 
   fake.reset();
   const partialBackup = Object.fromEntries(BACKUP_COLLECTIONS.map((name) => [name, []]));
