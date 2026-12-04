@@ -361,6 +361,10 @@ For each tool, migrate incrementally:
 6. Verify old and new views against the same source records or validate the migrated result.
 7. Retire or redirect the legacy route only after replacement behavior and data integrity are verified.
 
+### Study/Work legacy import contract (implementation on PR #91; verification pending)
+
+Legacy `studyPrograms`, `subjects`, `studySubjects`, `studyContents`, and `study` rows are imported as general-purpose Nodes with `moduleKey: "study"`, not as Pages or activity records. The import uses deterministic IDs derived from source collection and source document ID, resolves parent references across the legacy collections to rebuild arbitrary-depth Node parent/path relationships, and stores `legacySourceCollection`, `legacySourceId`, and the original `legacyData` on each imported Node. Source collections are never deleted or modified. A completion marker makes completed imports no-ops; deterministic IDs make partial failures safe to retry. Broken/cyclic parent references are preserved in `legacyData` and imported at the root rather than silently dropped. Verify the hierarchy, retry and source-preservation contract before marking P2C-05 complete.
+
 Never silently discard history, duplicate records, or reassign records simply because a tool is moved into a Page. Maintain a rollback/recovery plan for data migrations.
 
 ## 11. Testing and Verification Strategy
