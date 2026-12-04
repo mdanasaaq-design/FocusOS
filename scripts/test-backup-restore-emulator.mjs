@@ -61,6 +61,7 @@ try {
 
   const backup = await createFocusOSBackup(sourceUid);
   const preview = inspectFocusOSBackup(backup);
+  assert.equal((await getDoc(doc(db, "users", sourceUid, "pages", "record-pages"))).data().name, "Backup source Page");
   assert.equal(backup.version, 3);
   assert.equal(preview.collectionCounts.pages, 1);
   assert.equal(preview.collectionCounts.nodes, 1);
@@ -124,7 +125,6 @@ try {
     () => getDoc(doc(db, "users", sourceUid, "profile", "main")),
     (error) => error.code === "permission-denied"
   );
-  assert.equal((await getDoc(doc(db, "users", sourceUid, "pages", "record-pages"))).data().name, "Backup source Page");
 
   console.log("PASS authenticated emulator backup/restore rehearsal: complete v3 inventory, nested Node history, v2 warning, additive restore, conflict preservation, repeat restore and owner isolation.");
 } finally {
