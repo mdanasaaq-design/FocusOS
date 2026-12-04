@@ -1,8 +1,8 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `eefc354c3644024d4429d79f2b2132630fec8582`  
-**Last reconciled:** 2026-12-04 — Phase 1 verification closeout
+**Planning baseline:** `main` at `283fb2f68dbc4472d81357a3939917da2f1d4c7b`  
+**Last reconciled:** 2026-12-04 — Phase 1 closeout; P2A-01 implementation started
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -94,7 +94,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 ### 2A — Pages, Nodes, Tool platform and Tasks
 
-#### P2A-01 Page Builder/runtime
+#### P2A-01 Page Builder/runtime — active on `feat/p2a-01-page-builder-runtime`
 - [ ] Empty/root/child Page create, edit, configure, open, navigate, refresh and re-login.
 - [ ] Fields/capabilities/placements render only when configured.
 - [ ] Navigation/Dashboard visibility and order persist.
