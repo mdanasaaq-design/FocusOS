@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main:** 0a2cc72349358df9eba905eb1b3288f591c56503
+**Current main:** a47cd8e585e7c70e298b7809b6d3428ab1aa2776
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -23,6 +23,8 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | PR #76 / CI #665 | Passed | Auth network-failure UI state and full CI verify/E2E |
 | PR #77 / CI #666 | Passed | Authenticated Node lifecycle, recursive reparent, 451-record failure/retry and cross-owner parent checks |
 | PR #78 / CI #667 | Passed | Clean-account restore, all 21 manifest families, singleton docs, nested Node data and Page associations |
+| PR #81 / main CI #679 | In progress | Authenticated shared-record emulator contract: stable Task ID across two Page views and standalone, edit propagation, isolated placement config and independent Page/Node trees |
+| PR #83 / CI #680 | In progress | Settings UI visibly presents the legacy v2 incomplete-inventory warning before restore |
 | PR #70 / CI run [47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) | Passed | Task completion/reopen failure handling and persistence E2E; merged as bdef475 |
 | Main Cloud Smoke #72 / #74 | Passed | Existing Hosting URL smoke only; not source-deployment proof |
 
@@ -71,7 +73,7 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 
 ### P1-05 — Shared records and hierarchy separation
 
-- PR #67 / CI #644 and PR #72 / CI #656 pass the existing authenticated browser scenarios for independent Page/Node hierarchies, Page association defaults, general/unassociated records, stable shared Task records across standalone/multiple Page views, edit propagation and per-view configuration isolation.
+- PR #81 adds an authenticated Firestore Emulator contract for one stable Task record across two Page views and standalone, edit propagation, unassociated records, isolated placement configuration and independent Page/Node trees. CI #679 is in progress. Existing browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
 
 ## Remaining verification gates
 
@@ -92,5 +94,5 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 ## Verification limitations
 
 - Verification was run through GitHub Actions CI; no local Windows/Termux test run was performed in this session.
-- Main CI #673 and Cloud Smoke #81 were triggered by the Phase 1 closeout merges; their post-merge completion status must be checked separately before relying on them as final-main evidence.
+- Main CI #673 and Cloud Smoke #81 passed on main 0a2cc7. Main CI #679 and Cloud Smoke #84 were triggered by the subsequent shared-record emulator merge and are in progress.
 - Cloud Smoke tests the existing Hosting URL. It does not establish the deployed source SHA or deployed Firestore rules.
