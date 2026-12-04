@@ -156,6 +156,9 @@ export default function Settings() {
       await setProfile(user.uid, { name: name.trim(), hijriAdjustmentDays: Number(adjustment) });
       const normalizedDashboard = normalizeDashboard(dashboard);
       const nextLayouts = dashboardLayouts.map((layout) => layout.id === normalizedDashboard.id ? normalizedDashboard : layout);
+      if (!nextLayouts.some((layout) => layout.id === normalizedDashboard.id)) {
+        nextLayouts.push(normalizedDashboard);
+      }
       await setConfig(user.uid, {
         dashboard: normalizedDashboard,
         dashboardLayouts: nextLayouts,
