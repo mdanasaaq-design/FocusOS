@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
-**Last reconciled:** 2026-12-04 — PR #87 merged; P2C-01 timer reliability fix on PR #89; CI #808 verify passed, emulator/browser E2E running
+**Last reconciled:** 2026-12-04 — P2C-01 implementation on PR #89; CI #814 verify passed. Browser test selector/phase-label assertions corrected in `bd49b82`; full E2E rerun #815 queued.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -161,7 +161,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 #### P2C-01 Focus/Pomodoro
 - [ ] Start/pause/resume/complete/cancel and supported manual/expired cases.
 - [x] Countdown state updaters are pure; completion is triggered by a guarded effect; both timer surfaces use stable session IDs and idempotent Firestore writes for retry safety. Unit contract tests passed CI #808.
-- [ ] Authenticated browser/emulator verification of timer completion, failure/retry, and exactly one durable record; broader pause/resume/reset, association, refresh and legacy-preservation scenarios remain open.
+- [ ] Authenticated browser/emulator verification of timer completion, failure/retry, and exactly one durable record. Initial browser runs #812/#813 failed on test selectors/phase-label expectations; corrected test selectors/assertions are queued in #815. Broader pause/resume/reset, association, refresh and legacy-preservation scenarios remain open.
 - [ ] Task/Node/Page association and standalone/Page-view consistency.
 - [ ] Navigation/refresh behavior matches documented persistence contract.
 - [ ] Legacy pomodoroSessions remain until replacement/migration verified.
