@@ -39,14 +39,27 @@ async function migrateOnce(uid, key, importer) {
  */
 async function importActivity(uid, pageId, sourceCollection, sourceId, activity, existingActivities, relatedId = null) {
   const existing = existingActivities.find((item) => {
-    const belongsToPage = pageId === null || item.pageId === pageId || item.pageIds?.includes(pageId);
     const metadata = item.metadata || {};
-    return belongsToPage
-      && metadata.migratedFrom === sourceCollection
+    return metadata.migratedFrom === sourceCollection
       && String(metadata.sourceId ?? "") === String(sourceId ?? "")
       && (relatedId === null || String(metadata.habitId ?? "") === String(relatedId));
   });
-  if (existing) return existing.id;
+  if (existing) {
+    if (pageId) {
+      const pageIds = [...new Set([
+        ...(Array.isArray(existing.pageIds) ? existing.pageIds : []),
+        ...(existing.pageId ? [existing.pageId] : []),
+        pageId,
+      ])];
+      const primaryPageId = existing.pageId || pageId;
+      if (primaryPageId !== existing.pageId || pageIds.length !== (existing.pageIds || []).length) {
+        await setImportedCapabilityActivity(uid, existing.id, { ...existing, pageId: primaryPageId, pageIds });
+        existing.pageId = primaryPageId;
+        existing.pageIds = pageIds;
+      }
+    }
+    return existing.id;
+  }
 
   const id = legacyMigrationActivityId(sourceCollection, pageId, sourceId, relatedId ?? "");
   await setImportedCapabilityActivity(uid, id, activity);
@@ -157,14 +170,16 @@ export async function migrateExerciseAndWeight(uid, pageId) {
   });
 }
 
-export async function getLegacyCounts(uid) {
+export async function getLegacyCounts(uid, pageId = null) {
+  if (!uid) throw new Error("uid is required.");
+  const migrationKey = pageId ? `habits-to-${pageId}` : "habits-to-standalone";
   const [pomodoro, tasks, exercise, weights, habits, habitsMigration] = await Promise.all([
     getCollection(uid, "pomodoroSessions"),
     getCollection(uid, "tasks"),
     getCollection(uid, "exerciseLogs"),
     getCollection(uid, "weightLogs"),
     getCollection(uid, "meta"),
-    getDoc(doc(db, ...userPath(uid, "migrations", "habits-to-standalone"))),
+    getDoc(doc(db, ...userPath(uid, "migrations", migrationKey))),
   ]);
   return {
     pomodoro: pomodoro.length,
