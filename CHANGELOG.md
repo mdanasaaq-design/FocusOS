@@ -1,3 +1,13 @@
+## 2026-12-04 — P2C-02 Habits implementation started
+
+- Added calendar-period habit rules for daily/weekly/monthly cadence, target counts, deterministic check-in IDs and streak calculations using the saved week-start preference.
+- Made legacy daily streak and 30-day history date-key calculations timezone-safe.
+- Expanded the shared Habits runtime with definition editing, archive/restore, optional reminders, target progress, idempotent check-ins and history.
+- Added explicit retry-safe legacy import from `meta/habitList` and `habitLogs`, preserving source records and reusing stable IDs across standalone/Page associations.
+- Added focused unit, migration and authenticated browser tests. CI verification is pending; Phase 2 remains 42% until acceptance evidence passes.
+
+---
+
 ## 2026-12-04 — Continuous Phase 2/3 progress reconciliation
 
 - Refreshed the source-of-truth baseline to main `8024862f392fd21ac9066cc222a0dc1db99d6dcf` after PR #87 merged.
