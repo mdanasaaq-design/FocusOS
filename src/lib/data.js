@@ -352,9 +352,9 @@ export async function getConfig(uid) {
   return snap.exists() ? snap.data() : null;
 }
 
-export function subscribeConfig(uid, cb) {
+export function subscribeConfig(uid, cb, onError) {
   const ref = doc(db, ...userPath(uid, "config", "main"));
-  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null));
+  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null), onError);
 }
 
 export const setConfig = (uid, data) =>
