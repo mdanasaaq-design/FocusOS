@@ -328,7 +328,23 @@ test.describe("FocusOS core regression", () => {
     const nextDay = page.locator(`[data-date-key="${dates.next}"]`);
     await expect(nextDay).toContainText(eventName, { timeout: 15000 });
     await nextDay.getByTestId("calendar-day-number").click();
-    await expect(page.locator("aside").getByRole("button").filter({ hasText: eventName })).toBeVisible({ timeout: 15000 });
+    const eventButton = page.locator("aside").getByRole("button").filter({ hasText: eventName });
+    await expect(eventButton).toBeVisible({ timeout: 15000 });
+
+    const updatedEventName = `${eventName} updated`;
+    await eventButton.click();
+    await dialog.getByPlaceholder("Event name").fill(updatedEventName);
+    await dialog.getByRole("button", { name: "Save event", exact: true }).click();
+    await expect(page.locator("aside").getByRole("button").filter({ hasText: updatedEventName })).toBeVisible({ timeout: 15000 });
+
+    await page.reload();
+    await page.locator(`[data-date-key="${dates.next}"]`).getByTestId("calendar-day-number").click();
+    const persistedEventButton = page.locator("aside").getByRole("button").filter({ hasText: updatedEventName });
+    await expect(persistedEventButton).toBeVisible({ timeout: 15000 });
+    await persistedEventButton.click();
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.locator("aside").getByRole("button").filter({ hasText: updatedEventName })).toHaveCount(0, { timeout: 15000 });
   });
 
   test("Pages can be created, configured with a Tool View, and opened", async ({ page }) => {
