@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Verified application baseline:** 283fb2f68dbc4472d81357a3939917da2f1d4c7b
+**Source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (no local test/lint/build run was performed on this SHA during the audit)
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -68,12 +68,12 @@ P2A-01 remains open for explicit UI verification of save-error and permission-de
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; all P1-01–P1-05 gates verified | 0 h |
-| 2 — Integrated product workflows | 40% | Active; next package P2A-01 | 16–28 h |
-| 3 — Product quality and compatibility | 10% | Planned | 8–14 h |
+| 2 — Integrated product workflows | 40% | Active; next implementation slice P2C-01 Focus timer correctness | Package estimates under continuous review |
+| 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists, acceptance gates remain open | Package estimates under continuous review |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 | **Remaining focused engineering effort** | — | — | **28–50 h** |
 
-Percentages are planning estimates, not test pass rates or a weighted overall score.
+Percentages are evidence-based acceptance-scope estimates, not test pass rates or a weighted overall score. The Phase 2/3 audit was source/test/documentation review on main `8024862`; it did not execute local tests, lint, build, emulator or browser checks on that SHA.
 
 ## Phase 1 verification closeout — 2026-12-04
 
