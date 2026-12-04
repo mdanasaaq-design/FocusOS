@@ -235,6 +235,7 @@ test.describe("FocusOS core regression", () => {
   test("JSON backup restore adds missing records and skips existing documents", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
+    await expect(page.getByText(/Version 3 is the complete current backup format/)).toBeVisible();
 
     const pageId = "backup-restore-page-" + Date.now();
     const collectionNames = [
