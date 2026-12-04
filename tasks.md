@@ -15,8 +15,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 40% | Active; next package P2A-01 | 16–28 h |
-| 3 — Quality/compatibility | 10% | Planned | 8–14 h |
+| 2 — Integrated workflows | 40% | Active; Phase 2A/2B/2C vertical slices underway | 16–28 h |
+| 3 — Quality/compatibility | 10% | Active; localization, regional, responsive and accessibility checks underway | 8–14 h |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
 ## Immediate security triage
@@ -91,8 +91,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2A — Pages, Nodes, Tools and Tasks
 
-- [ ] P2A-01 Page Builder/runtime (**active — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
-- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
+- [ ] P2A-01 Page Builder/runtime (**4/5 previously verified; closeout E2E added**): empty Page, configuration, fields/capabilities/placements, visibility, navigation and persistence. PR #87 CI #726 passed; PR #88 adds a permission-denied save regression that must pass before closing the final state gate.
+- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation. PR #88 improves Node detail identity/loading/error states and adds authenticated Node navigation coverage; full Node CRUD/capability acceptance remains open.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
 - **PR #70 implementation:** Task complete/reopen transitions are serialized, completion failures are surfaced, and authenticated E2E covers complete/reopen persistence across reloads. CI #47313103294 passed; broader P2A-04 acceptance remains open until merged and the remaining lifecycle cases are covered.
@@ -102,35 +102,35 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2B — Calendar, Reminders and Timetables
 
-- [ ] P2B-01 Event/reminder CRUD, selected-day details, navigation, visibility filters, associations and persistence.
+- [ ] P2B-01 Event/reminder CRUD, selected-day details, navigation, visibility filters, associations and persistence. PR #88 adds Calendar Page filtering, subscription/write error feedback, and recurring event create/edit/delete persistence coverage; remaining reminder association and error cases are open.
 - [ ] P2B-02 Recurrence (daily/weekly/monthly/yearly), month/leap-year boundaries, timezone, DST, locale, week start and Gregorian/Hijri behavior.
 - [ ] P2B-03 Timetable CRUD, strict time validation, conflict rules, single-active behavior, completion history, malformed data and read/write errors.
 
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
-- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation.
-- [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views.
-- [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
-- [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.
+- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. PR #88 removes side effects from React state updaters, uses stable idempotent activity IDs, adds retry for failed saves and tests timer completion/persistence; E2E acceptance is pending.
+- [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. PR #88 adds edit/archive, preserved check-in history, cadence-aware daily/weekly/monthly rules and unit tests; authenticated E2E is pending.
+- [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals. PR #88 adds goal edit/status/archive, validated progress entries and preserved history; E2E acceptance is pending.
+- [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation. PR #88 adds dated create/edit/archive flows, unit-aware workout volume and optional Node/Goal links; E2E acceptance is pending.
 - [ ] P2C-05 Arbitrary-depth Study/Work Nodes; explicit idempotent legacy import preserving IDs/history/sources.
 
 ### 2D — Dashboard and cross-feature integration
 
-- [ ] P2D-01 Dashboard layouts/widgets, supported editing actions, viewer/editor separation and persistence.
-- [ ] P2D-02 Widget source mapping and derived metric integrity; no source record mutation.
+- [ ] P2D-01 Dashboard layouts/widgets, supported editing actions, viewer/editor separation and persistence. PR #88 adds create/delete layout, widget duplicate/remove/configure/collapse controls and accessible labels; authenticated layout persistence E2E is pending.
+- [ ] P2D-02 Widget source mapping and derived metric integrity; no source record mutation. PR #88 updates Dashboard summaries/analytics to include owner-scoped Page activity for Focus, Habits and Workouts alongside legacy records, without writing duplicate specialist records; integration E2E remains open.
 - [ ] P2D-03 Cross-feature journeys and authenticated browser regression across refresh/re-login.
 
 **Phase 2 exit:** every supported workflow passes CRUD/archive, persistence, associations, shared-record and targeted browser/emulator checks.
 
 ## Phase 3 — Quality and compatibility (10%)
 
-- [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence.
+- [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence. PR #88 limits options to six translated languages and adds preference/RTL E2E coverage; CI pending.
 - [ ] P3-02 Onboarding and regional preferences consistent across all relevant surfaces.
-- [ ] P3-03 Responsive verification at narrow mobile, large mobile, tablet and desktop.
-- [ ] P3-04 Keyboard, focus, semantic labels, screen reader, contrast, touch targets and reduced motion (WCAG 2.2 AA review target).
-- [ ] P3-05 Loading/empty/success/validation/permission/offline/read/write/retry states; actionable lint-warning review.
+- [ ] P3-03 Responsive verification at narrow mobile, large mobile, tablet and desktop. PR #88 adds a 375px core-surface overflow regression; broader breakpoints remain.
+- [ ] P3-04 Keyboard, focus, semantic labels, screen reader, contrast, touch targets and reduced motion (WCAG 2.2 AA review target). PR #88 adds keyboard-visible focus and reduced-motion checks; full manual/automated accessibility review remains.
+- [ ] P3-05 Loading/empty/success/validation/permission/offline/read/write/retry states; actionable lint-warning review. PR #88 expands recoverable error handling in Calendar, Nodes, Habits, Goals, Workouts and Measurements and removes several lint warnings; full error matrix remains.
 - [ ] P3-06 Measure performance/query behavior; optimize only demonstrated bottlenecks; preserve legacy compatibility.
-- [ ] P3-07 Backup/restore help copy accurately explains v2/v3 and additive restore.
+- [ ] P3-07 Backup/restore help copy accurately explains v2/v3 and additive restore. PR #88 clarifies v3 completeness, legacy v2 inventory warnings, additive/no-overwrite semantics and safe retry; UI copy assertion added.
 
 **Phase 3 exit:** no known critical/high usability, accessibility, data-loss, reliability or performance defect remains.
 

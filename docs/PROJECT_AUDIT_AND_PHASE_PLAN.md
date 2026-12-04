@@ -3,7 +3,7 @@
 **Plan version:** 2026-12-04 (task-level specification)  
 **Planning baseline:** `main` at `eefc354c3644024d4429d79f2b2132630fec8582`  
 **Plan branch:** main (PR #64 merged; this is the active execution specification)  
-**Status:** Phase 0 and Phase 1 complete; Phase 2 is the active implementation phase; Phases 3–4 sequenced.  
+**Status:** Phase 0 and Phase 1 complete; Phase 2 is active; Phase 3 quality work is being implemented alongside feature slices; Phase 4 remains gated.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
 **Execution checklist:** [Phase Execution Checklist](PHASE_EXECUTION_CHECKLIST.md)  
 **Task register:** [tasks.md](../tasks.md)
@@ -180,6 +180,8 @@ Tasks:
 - Confirm Page runtime references Nodes/records without taking ownership or duplicating data.
 - Test loading, empty, validation, save success/failure and permission-denied states.
 
+**Implementation checkpoint (PR #88):** a permission-denied save regression now verifies that the error remains visible and the unsaved draft is retained; its E2E run is pending. The package remains open until the full browser acceptance gate passes.
+
 **Acceptance:** all visible Page Builder/runtime actions work and persisted Page configuration renders consistently after refresh/re-login.
 
 #### P2A-02 — Node management and capability configuration
@@ -188,6 +190,8 @@ Tasks:
 - Verify Node presentation/navigation is independent of Page navigation and Dashboard placement.
 - Verify activity/history and values are retained.
 - Keep specialist operational records in their own data model.
+
+**Implementation checkpoint (PR #88):** Node detail labels, loading/error feedback and activity subscription errors are improved; authenticated Node navigation coverage is added. Full Node CRUD, capability validation and value/history acceptance remain open.
 
 **Acceptance:** supported Node behaviors pass CRUD, hierarchy, validation and persistence checks without conflating Node and Page concepts.
 
@@ -231,6 +235,8 @@ Tasks:
 - Verify save/read failures and refresh/re-login persistence.
 - Confirm Page association is distinct from display-only linking.
 
+**Implementation checkpoint (PR #88):** Calendar Page filtering, subscription errors, write/delete failure feedback and recurring event CRUD/persistence coverage are added. Reminder associations and the remaining read/write error matrix remain open.
+
 **Acceptance:** supported event/reminder actions work, source records persist, and selected-day/calendar surfaces agree.
 
 #### P2B-02 — Recurrence and date/time correctness
@@ -262,6 +268,8 @@ Tasks:
 - Verify timer state across navigation, refresh and session transitions according to the intended persistence contract.
 - Preserve legacy `pomodoroSessions` until migration and replacement verification are complete.
 
+**Implementation checkpoint (PR #88):** Focus completion now writes outside state updaters with a stable activity ID and retry path; the authenticated timer/persistence E2E is pending.
+
 **Acceptance:** one intended session produces one durable history record; timer transitions and associations are correct; retry/re-render cannot duplicate completion.
 
 #### P2C-02 — Habits and routines
@@ -271,6 +279,8 @@ Tasks:
 - Verify standalone and Page views use the same habit/log records.
 - Preserve legacy `meta/habitList` and `habitLogs` until migration is explicitly validated.
 
+**Implementation checkpoint (PR #88):** daily/weekly/monthly cadence and streak helpers have unit coverage; definition edit/archive, check-in history and authenticated lifecycle E2E have been added. E2E acceptance is pending.
+
 **Acceptance:** habit definition and log lifecycle persist; cadence/streak calculations are deterministic; history survives edits and refresh.
 
 #### P2C-03 — Goals and Analytics
@@ -279,6 +289,8 @@ Tasks:
 - Verify empty ranges, partial data, date boundaries, and invalid/missing source records.
 - Verify filters and date ranges do not mutate source records.
 
+**Implementation checkpoint (PR #88):** goal edit/status/archive, validated progress writes and retained progress history are implemented; authenticated browser acceptance is pending.
+
 **Acceptance:** goal lifecycle and analytics match source data across refresh; calculations have pure unit tests and representative browser coverage.
 
 #### P2C-04 — Workouts, Measurements and weight history
@@ -286,6 +298,8 @@ Tasks:
 - Verify links to relevant Nodes/Goals when supported.
 - Verify summaries derive from underlying logs; changing a view does not mutate history.
 - Preserve legacy `exerciseLogs` and `weightLogs` until any migration is tested and approved.
+
+**Implementation checkpoint (PR #88):** dated Workout/Measurement edit flows, unit-aware volume, Node/Goal selectors and authenticated persistence tests are added. E2E acceptance is pending.
 
 **Acceptance:** records and measurement history persist with correct units/dates; summaries reconcile to source records.
 
@@ -339,6 +353,8 @@ Tasks:
 **Goal:** make implemented workflows reliable across devices, locales and failure conditions.
 
 ### P3-01 — Language and localization policy
+
+**Implementation checkpoint (PR #88):** selector choices are now limited to the six languages present in the translation catalogue; normalization accepts those six and preserves RTL for Urdu/Arabic. Authenticated language/RTL persistence E2E is pending.
 - Inventory selector options, locale normalization and actual translation catalogue coverage.
 - Ensure the selector offers only languages with a truthful supported experience, or clearly labels partial translations.
 - Complete translation coverage for all user-facing shared and feature strings for any language claimed as supported.
@@ -348,6 +364,8 @@ Tasks:
 **Acceptance:** language options match real coverage; language switching persists and updates the interface consistently; RTL is usable.
 
 ### P3-02 — Regional preferences and onboarding
+
+**Implementation checkpoint (PR #88):** authenticated E2E now exercises regional-format and timezone persistence, with restoration to the default India settings; CI acceptance is pending.
 - Verify first-login profile/onboarding completion and safe resume after interruption.
 - Verify display name and greeting options, clock/date visibility and format.
 - Verify language/region, timezone, date/time formats, Gregorian/Hijri primary/secondary settings and week start across Dashboard, Calendar, Timetables and reminders.
@@ -356,6 +374,8 @@ Tasks:
 **Acceptance:** onboarding and preferences persist; all relevant surfaces use the same normalized settings and timezone rules.
 
 ### P3-03 — Responsive UX
+
+**Implementation checkpoint (PR #88):** a 375px horizontal-overflow regression covers Dashboard, Pages and Calendar. Tablet/large-mobile/desktop coverage remains.
 - Test narrow mobile, larger mobile, tablet and desktop breakpoints.
 - Verify sidebar/mobile navigation, bottom navigation, Page/Node builders, tool forms, Calendar grids, Dashboard layouts and modal/popover overflow.
 - Verify touch targets, scrolling, focus behavior and no horizontal overflow on critical screens.
@@ -364,6 +384,8 @@ Tasks:
 **Acceptance:** critical workflows remain operable at supported widths without clipped controls, lost actions or horizontal overflow.
 
 ### P3-04 — Accessibility
+
+**Implementation checkpoint (PR #88):** keyboard-visible focus and reduced-motion browser checks are added. Screen-reader, contrast, touch-target and full WCAG review remain.
 - Audit keyboard-only navigation, logical focus order, visible focus, dialogs, menus, popovers and forms.
 - Verify semantic headings/landmarks, accessible names, status announcements and validation/error associations.
 - Check contrast, target sizes and reduced-motion behavior.
@@ -373,6 +395,8 @@ Tasks:
 **Acceptance:** no critical keyboard or screen-reader blocker remains in core workflows; audit findings and exceptions are recorded.
 
 ### P3-05 — Reliability and user feedback
+
+**Implementation checkpoint (PR #88):** recoverable loading/write feedback is expanded across Calendar, Nodes, Habits, Goals, Workouts and Measurements; Page save-error/draft-retention coverage is added. Full offline/permission/subscription matrix remains.
 - Verify loading, empty, success, validation, permission-denied, offline/network, read failure, write failure and retry states.
 - Ensure failed saves never appear successful and forms preserve user input after recoverable failures.
 - Verify subscriptions clean up on navigation/auth changes and stale async responses do not overwrite newer state.

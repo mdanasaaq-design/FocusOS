@@ -9,11 +9,9 @@ import { subscribeNodes } from "../data/nodes";
 import { CAPABILITIES, USER_CAPABILITY_PREFIX } from "../modules/capabilities";
 import { getDefaultDashboard, normalizeDashboard, normalizeDashboardLayouts } from "../modules/dashboard";
 import { normalizePreferences } from "../lib/preferences";
+import { LANGUAGE_OPTIONS } from "../lib/i18n";
 import NodeFieldBuilder from "../components/NodeFieldBuilder";
 import DashboardBuilder from "../components/DashboardBuilder";
-
-const LANGUAGE_OPTIONS = [["en","English"],["ar","العربية"],["bn","বাংলা"],["de","Deutsch"],["es","Español"],["fa","فارسی"],["fr","Français"],["gu","ગુજરાતી"],["he","עברית"],["hi","हिन्दी"],["id","Bahasa Indonesia"],["it","Italiano"],["ja","日本語"],["kn","ಕನ್ನಡ"],["ko","한국어"],["ml","മലയാളം"],["mr","मराठी"],["ne","नेपाली"],["nl","Nederlands"],["pa","ਪੰਜਾਬੀ"],["pl","Polski"],["pt","Português"],["ro","Română"],["ru","Русский"],["si","සිංහල"],["sv","Svenska"],["ta","தமிழ்"],["te","తెలుగు"],["th","ไทย"],["tr","Türkçe"],["uk","Українська"],["ur","اردو"],["vi","Tiếng Việt"],["zh","中文"]];
-const CALENDAR_OPTIONS = [["gregorian","Gregorian"],["hijri","Islamic Hijri"],["ummalqura","Islamic Umm al-Qura"],["persian","Persian"],["hebrew","Hebrew"],["buddhist","Buddhist"],["japanese","Japanese"],["indian","Indian National"],["chinese","Chinese"]];
 
 export default function Settings() {
   const { user } = useAuth();
@@ -22,7 +20,6 @@ export default function Settings() {
   const [adjustment, setAdjustment] = useState(0);
   const [language, setLanguage] = useState("en");
   const [locale, setLocale] = useState("en-IN");
-  const [newCalendarName, setNewCalendarName] = useState("");
   const [preferences, setPreferences] = useState(normalizePreferences());
   const [dashboard, setDashboard] = useState(getDefaultDashboard);
   const [dashboardLayouts, setDashboardLayouts] = useState([getDefaultDashboard()]);
@@ -81,6 +78,7 @@ export default function Settings() {
   }, [pages, selectedPageId]);
 
   const detectedLanguage = typeof navigator !== "undefined" ? (navigator.language || "en").split("-")[0] : "en";
+  const supportedDetectedLanguage = LANGUAGE_OPTIONS.some(([key]) => key === detectedLanguage) ? detectedLanguage : "en";
   const detectedLocale = typeof navigator !== "undefined" ? (navigator.language || "en-IN") : "en-IN";
   const detectedTimeZone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "Asia/Kolkata";
 
@@ -129,6 +127,25 @@ export default function Settings() {
     } finally {
       setPageSaving(false);
     }
+  }
+
+  function createDashboardLayout() {
+    const id = `dashboard-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const layout = normalizeDashboard({ ...getDefaultDashboard(), id, name: `Dashboard ${dashboardLayouts.length + 1}` });
+    setDashboardLayouts((current) => [...current, layout]);
+    setActiveDashboardId(id);
+    setDashboard(layout);
+  }
+
+  function deleteDashboardLayout() {
+    if (dashboardLayouts.length <= 1) return;
+    if (!window.confirm(`Delete the "${dashboard.name}" layout? This only removes its layout configuration.`)) return;
+    const remaining = dashboardLayouts.filter((layout) => layout.id !== activeDashboardId);
+    const next = remaining[0];
+    if (!next) return;
+    setDashboardLayouts(remaining);
+    setActiveDashboardId(next.id);
+    setDashboard(next);
   }
 
   async function handleSave(event) {
@@ -194,7 +211,7 @@ export default function Settings() {
       <form onSubmit={handleSave} className="space-y-6">
         <section className="card p-6 space-y-5">
           <div><h3 className="font-semibold text-lg">Personal preferences</h3><p className="text-xs text-parchment-300/70 mt-1">These preferences belong only to your account.</p></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Language<select value={language} onChange={(e) => setLanguage(e.target.value)} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{LANGUAGE_OPTIONS.map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select><span className="block text-[11px] text-parchment-300/50 mt-1">Default: device language when supported; otherwise English.</span></label><label className="block text-xs text-parchment-300 mb-1">Regional format<select value={locale} onChange={(e) => setLocale(e.target.value)} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="en-IN">India · English</option><option value="en-US">United States · English</option><option value="en-GB">United Kingdom · English</option><option value="ur-PK">Pakistan · Urdu</option><option value="ar-SA">Saudi Arabia · Arabic</option><option value="hi-IN">India · Hindi</option><option value="te-IN">India · Telugu</option><option value="bn-BD">Bangladesh · Bengali</option></select></label></div><div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Time zone<select value={preferences.timeZone} onChange={(e) => setPreferences((current) => ({ ...current, timeZone: e.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value={detectedTimeZone}>Device · {detectedTimeZone}</option><option value="Asia/Kolkata">Asia/Kolkata · India</option><option value="Asia/Dubai">Asia/Dubai · UAE</option><option value="Asia/Riyadh">Asia/Riyadh · Saudi Arabia</option><option value="Europe/London">Europe/London · UK</option><option value="America/New_York">America/New_York · US Eastern</option><option value="America/Los_Angeles">America/Los_Angeles · US Pacific</option><option value="Asia/Tokyo">Asia/Tokyo · Japan</option><option value="Australia/Sydney">Australia/Sydney · Australia</option></select><span className="block text-[11px] text-parchment-300/50 mt-1">Uses the device time zone by default; you can override it.</span></label><div className="rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-xs text-parchment-300/70 flex items-center justify-between gap-3"><span>Detected device<br/><span className="text-[11px] text-parchment-300/40">{detectedLanguage} · {detectedLocale} · {detectedTimeZone}</span></span><button type="button" onClick={() => { setLanguage(detectedLanguage); setLocale(detectedLocale); setPreferences((current) => ({ ...current, timeZone: detectedTimeZone })); }} className="px-3 py-2 rounded-lg border border-ink-600 text-xs">Use device</button></div></div><div><label className="block text-xs text-parchment-300 mb-1">Display name</label><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Enter your display name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Language<select value={language} onChange={(e) => setLanguage(e.target.value)} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{LANGUAGE_OPTIONS.map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select><span className="block text-[11px] text-parchment-300/50 mt-1">Only languages with an available translation are listed. Unsupported device languages use English.</span></label><label className="block text-xs text-parchment-300 mb-1">Regional format<select value={locale} onChange={(e) => setLocale(e.target.value)} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="en-IN">India · English</option><option value="en-US">United States · English</option><option value="en-GB">United Kingdom · English</option><option value="ur-PK">Pakistan · Urdu</option><option value="ar-SA">Saudi Arabia · Arabic</option><option value="hi-IN">India · Hindi</option><option value="te-IN">India · Telugu</option><option value="bn-BD">Bangladesh · Bengali</option></select></label></div><div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Time zone<select value={preferences.timeZone} onChange={(e) => setPreferences((current) => ({ ...current, timeZone: e.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value={detectedTimeZone}>Device · {detectedTimeZone}</option><option value="Asia/Kolkata">Asia/Kolkata · India</option><option value="Asia/Dubai">Asia/Dubai · UAE</option><option value="Asia/Riyadh">Asia/Riyadh · Saudi Arabia</option><option value="Europe/London">Europe/London · UK</option><option value="America/New_York">America/New_York · US Eastern</option><option value="America/Los_Angeles">America/Los_Angeles · US Pacific</option><option value="Asia/Tokyo">Asia/Tokyo · Japan</option><option value="Australia/Sydney">Australia/Sydney · Australia</option></select><span className="block text-[11px] text-parchment-300/50 mt-1">Uses the device time zone by default; you can override it.</span></label><div className="rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-xs text-parchment-300/70 flex items-center justify-between gap-3"><span>Detected device<br/><span className="text-[11px] text-parchment-300/40">{detectedLanguage} · {detectedLocale} · {detectedTimeZone}</span></span><button type="button" onClick={() => { setLanguage(supportedDetectedLanguage); setLocale(detectedLocale); setPreferences((current) => ({ ...current, timeZone: detectedTimeZone })); }} className="px-3 py-2 rounded-lg border border-ink-600 text-xs">Use device</button></div></div><div><label className="block text-xs text-parchment-300 mb-1">Display name</label><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Enter your display name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></div>
           <div><label className="block text-xs text-parchment-300 mb-1">Hijri date adjustment</label><select value={adjustment} onChange={(event) => setAdjustment(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none"><option value={-2}>-2 days</option><option value={-1}>-1 day</option><option value={0}>No adjustment</option><option value={1}>+1 day</option><option value={2}>+2 days</option></select></div>
         </section>
 
@@ -272,8 +289,10 @@ export default function Settings() {
         <section className="card p-6 space-y-4">
           <div><h3 className="font-semibold text-lg">Dashboard</h3><p className="text-xs text-parchment-300/70 mt-1">Dashboard is fixed, but its contents are completely configurable.</p></div>
           <div className="flex flex-wrap gap-2 items-end">
-            <label className="text-xs text-parchment-300 flex-1 min-w-[220px]">Layout<select value={activeDashboardId} onChange={(event) => { const nextId = event.target.value; const next = dashboardLayouts.find((layout) => layout.id === nextId); if (next) { setActiveDashboardId(nextId); setDashboard(next); } }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{dashboardLayouts.map((layout) => <option key={layout.id} value={layout.id}>{layout.name}</option>)}</select></label>
+            <label className="text-xs text-parchment-300 flex-1 min-w-[220px]">Layout<select aria-label="Dashboard layout" value={activeDashboardId} onChange={(event) => { const nextId = event.target.value; const next = dashboardLayouts.find((layout) => layout.id === nextId); if (next) { setActiveDashboardId(nextId); setDashboard(next); } }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{dashboardLayouts.map((layout) => <option key={layout.id} value={layout.id}>{layout.name}</option>)}</select></label>
+            <button type="button" onClick={createDashboardLayout} className="px-3 py-2 rounded-lg bg-ink-700 border border-ink-600 text-xs">New layout</button>
             <button type="button" onClick={() => { const id = `dashboard-${Date.now()}`; const copy = normalizeDashboard({ ...dashboard, id, name: `${dashboard.name} Copy` }); setDashboardLayouts((current) => [...current, copy]); setActiveDashboardId(id); setDashboard(copy); }} className="px-3 py-2 rounded-lg bg-ink-700 border border-ink-600 text-xs">Duplicate layout</button>
+            <button type="button" onClick={deleteDashboardLayout} disabled={dashboardLayouts.length <= 1} className="px-3 py-2 rounded-lg border border-clay-500/30 text-clay-300 text-xs disabled:opacity-40">Delete layout</button>
           </div>
           <DashboardBuilder dashboard={dashboard} onChange={setDashboard} nodes={nodes} pages={pages} trackers={pages.flatMap((page) => (page.config?.trackers || []).map((tracker) => ({ ...tracker, pageId: page.id, pageName: page.name })))} />
         </section>
