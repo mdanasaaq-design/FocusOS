@@ -51,11 +51,16 @@ try {
     const id = name === "pages" ? sourcePageId : `record-${name}`;
     const ref = doc(db, "users", sourceUid, name, id);
     if (name === "nodes") {
-      await setDoc(ref, { name: "Nested source node", moduleKey: "core", parentId: null, path: [], preserved: true });
+      await setDoc(ref, { name: "Nested source node", moduleKey: "core", parentId: null, path: [], pageId: sourcePageId, pageIds: [sourcePageId], preserved: true });
       await setDoc(doc(db, "users", sourceUid, "nodes", id, "values", "value-color"), { field: "color", value: "blue" });
       await setDoc(doc(db, "users", sourceUid, "nodes", id, "activity", "event-created"), { type: "created", note: "Node history survives backup" });
     } else {
-      await setDoc(ref, { family: name, marker: `source-${name}`, preserved: true });
+      await setDoc(ref, {
+        family: name,
+        marker: `source-${name}`,
+        ...(name === "activity" ? { pageId: sourcePageId, pageIds: [sourcePageId] } : {}),
+        preserved: true,
+      });
     }
   }
   for (const definition of BACKUP_DOCUMENTS) {
@@ -75,22 +80,22 @@ try {
   for (const name of BACKUP_COLLECTIONS) assert.equal(preview.collectionCounts[name], 1, `missing ${name} in export`);
 
   await signIn(targetUser);
-  await setDoc(doc(db, "users", targetUid, "pages", sourcePageId), { marker: "target-local", preserved: true });
   const restored = await restoreFocusOSData(targetUid, backup);
-  assert.deepEqual(restored, {
-    restored: preview.totalRecords - 1,
-    skipped: 1,
-    total: preview.totalRecords,
-  });
-  assert.equal((await getDoc(doc(db, "users", targetUid, "pages", sourcePageId))).data().marker, "target-local");
+  assert.deepEqual(restored, { restored: preview.totalRecords, skipped: 0, total: preview.totalRecords });
 
   for (const name of BACKUP_COLLECTIONS) {
-    if (name === "pages") continue;
-    const id = `record-${name}`;
+    const id = name === "pages" ? sourcePageId : `record-${name}`;
     const snapshot = await getDoc(doc(db, "users", targetUid, name, id));
     assert.equal(snapshot.exists(), true, `restore omitted ${name}/${id}`);
     assert.equal(snapshot.data().preserved, true);
+    assert.equal(snapshot.data().marker, `source-${name}`);
   }
+  const restoredNode = (await getDoc(doc(db, "users", targetUid, "nodes", "record-nodes"))).data();
+  assert.equal(restoredNode.pageId, sourcePageId);
+  assert.deepEqual(restoredNode.pageIds, [sourcePageId]);
+  const restoredActivity = (await getDoc(doc(db, "users", targetUid, "activity", "record-activity"))).data();
+  assert.equal(restoredActivity.pageId, sourcePageId);
+  assert.deepEqual(restoredActivity.pageIds, [sourcePageId]);
   assert.equal((await getDoc(doc(db, "users", targetUid, "nodes", "record-nodes", "values", "value-color"))).data().value, "blue");
   assert.equal((await getDoc(doc(db, "users", targetUid, "nodes", "record-nodes", "activity", "event-created"))).data().note, "Node history survives backup");
   for (const definition of BACKUP_DOCUMENTS) {
@@ -98,8 +103,10 @@ try {
     assert.equal(snapshot.data().marker, `source-${definition.key}`);
   }
 
+  await setDoc(doc(db, "users", targetUid, "pages", sourcePageId), { marker: "target-local-edit" }, { merge: true });
   const repeated = await restoreFocusOSData(targetUid, backup);
   assert.deepEqual(repeated, { restored: 0, skipped: preview.totalRecords, total: preview.totalRecords });
+  assert.equal((await getDoc(doc(db, "users", targetUid, "pages", sourcePageId))).data().marker, "target-local-edit", "repeat restore must not overwrite a local edit");
   for (const name of BACKUP_COLLECTIONS) {
     const snapshot = await getDocs(collection(db, "users", targetUid, name));
     assert.equal(snapshot.size, 1, `repeat restore duplicated ${name} records`);
