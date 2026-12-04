@@ -21,7 +21,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`. Initial work adds Page-level custom-field editing, child-content and collapsed-navigation settings, independent sidebar/Dashboard ordering, correct pin/unpin promotion behavior, subscription error handling, and authenticated E2E coverage for empty Pages, fields, Nodes, visibility and re-login. The package remains open until CI and its full acceptance matrix pass. PR #70 is merged, but full P2A-04 Task acceptance remains open. Continue in dependency order through P2A-05, then Phase 2B/2C and 2D.
+P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`. Initial implementation adds Page custom fields, child-content and collapsed-navigation settings, independent sidebar/Dashboard ordering, correct pin/unpin promotion behavior, subscription error handling, and authenticated E2E coverage. PR #87 CI #726 passed the verify job, Firestore Emulator regression steps and all 24 Playwright browser tests. Four of five P2A-01 acceptance bullets are verified; explicit save-error and permission-denied UI verification remains open. PR #70 is merged, but full P2A-04 Task acceptance remains open. Continue in dependency order through P2A-05, then Phase 2B/2C and 2D.
 
 ### Latest evidence and known gaps
 
@@ -35,7 +35,7 @@ P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`.
 - PR #70 merged Task completion/reopen reliability and persistence coverage as bdef475; its broader P2A-04 acceptance remains open.
 - Main CI #679 and Cloud Smoke #84 passed on application baseline a47cd8e. Main CI #682 verify/lint/test/build passed on eefc354; browser E2E was still running at the closeout snapshot and Cloud Smoke #85 passed on that application baseline. The later 283fb2f main commit is the docs/Phase 1 closeout; the user's Windows verification passed on 283fb2f.
 - Local Windows verification on main 283fb2f: `npm ci`, `npm test` and `npm run build` passed; lint completed with 25 warnings and 0 errors. The install audit reported 11 vulnerabilities (1 critical); detailed advisories still need inspection.
-- P2A-01 implementation is in progress on `feat/p2a-01-page-builder-runtime`; no CI result is claimed for this branch yet.
+- P2A-01 implementation is in progress on `feat/p2a-01-page-builder-runtime`; PR #87 CI #726 passed on code commit `588a95b` (verify, emulator and 24 Playwright tests). The package remains open for save-error and permission-state verification.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
