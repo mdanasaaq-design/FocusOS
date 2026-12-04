@@ -200,10 +200,16 @@ export default function Pages() {
   async function createChildPage(event) {
     event.preventDefault();
     if (!user || !selectedPage || !childName.trim()) return;
+    if (isDirty) {
+      setError("Save or discard this Page's changes before creating a child Page.");
+      return;
+    }
     setSaving(true); setMessage(""); setError("");
     try {
+      if (selectedPage.config?.showChildren !== true) {
+        await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
+      }
       const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
-      await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
       setChildName(""); setChildIcon("folder"); setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
       setSelectedPageId(ref.id); setMessage("Child Page created.");
     } catch (err) { setError(err.message || "Unable to create Child Page."); }
