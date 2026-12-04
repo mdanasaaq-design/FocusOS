@@ -358,10 +358,21 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Add tool view" }).click();
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    const secondPageName = "E2E Ordered Page " + Date.now();
+    await page.getByPlaceholder("New Page name...").fill(secondPageName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${secondPageName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByLabel("Primary navigation").check();
+    await page.getByLabel("Sidebar order").fill("1");
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
 
     await page.reload();
     await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
+    const sidebarPageOrder = await page.locator("aside nav a").evaluateAll((links) => links.map((link) => link.textContent.trim()));
+    expect(sidebarPageOrder.indexOf(secondPageName)).toBeGreaterThan(-1);
+    expect(sidebarPageOrder.indexOf(secondPageName)).toBeLessThan(sidebarPageOrder.indexOf(pageName));
     await page.getByRole("link", { name: "Dashboard", exact: true }).click();
     await expect(page.getByRole("link", { name: pageName, exact: true })).toHaveCount(2, { timeout: 15000 });
     await page.getByRole("link", { name: "Pages", exact: true }).click();
