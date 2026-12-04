@@ -1,5 +1,7 @@
 # FocusOS — Tasks and Roadmap
 
+**Execution status reconciled:** 2026-12-04. The five-phase sequence and completion estimates in [the accelerated completion plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) are authoritative. Detailed checklists below remain traceability material; do not infer phase completion from raw unchecked counts. Reconcile each task against current code and evidence before implementation.
+
 ## 1. How to Use This Roadmap
 
 This file tracks implementation work and its completion status. It is not the source of product requirements, architecture definitions, or release evidence.
@@ -18,12 +20,12 @@ A checked task means the scoped work described by that task was completed; it do
 The authoritative sequence is [`docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md); phase gates are in [`docs/PHASE_EXECUTION_CHECKLIST.md`](docs/PHASE_EXECUTION_CHECKLIST.md).
 
 1. **Phase 0 — Audit and scope lock:** current-source inventory and data-ownership audit completed on 2026-12-03; see `docs/PHASE0_SOURCE_AUDIT.md`. Historical PR/issue archaeology is deferred unless relevant to current code.
-2. **Phase 1 — Secure foundation:** P0 backup/export and retry-safe migration slice merged in PR #54 (CI #591 passed); new-Page navigation default correction merged in PR #55 (CI #593 passed). Node update name validation and standard test coverage merged in PR #59 (CI #606 passed verify and E2E). Remaining: implement and verify additive restore (PR #61 in progress), then safe-account backup/restore rehearsal, auth/ownership, and Page/Node invariants.
-3. **Phase 2 — Product workflows:** Calendar recurrence and configurable first-day-of-week behavior merged in PR #57 (CI #598 passed). Timetable write safety, malformed-time handling, and full CRUD/activation/completion browser coverage merged in PR #60 (full CI #613 passed); remaining Pages/Nodes/Tools/Tasks, Focus/Habits/Fitness/Study-Work, and Dashboard workflows require end-to-end verification.
-4. **Phase 3 — Product quality:** Settings, localization/timezone, responsive/accessibility, error/offline states, measured performance, and necessary legacy compatibility.
-5. **Phase 4 — Release verification:** full automated/authenticated verification, deployed-source/rules provenance, owner-approved deployment, and production smoke.
+2. **Phase 1 — Secure foundation (75% estimate):** PRs #54/#55/#59 are merged; additive restore is implemented in PR #61 but integration/required CI and safe-account rehearsal remain, together with explicit auth/ownership and Page/Node invariant closure.
+3. **Phase 2 — Integrated product workflows (40% estimate):** Calendar recurrence/week-start (PR #57) and Timetable integrity (PR #60) are merged with passing CI. Remaining Pages/Nodes/Tools/Tasks, Focus/Habits/Fitness/Study-Work, Dashboard and cross-view workflows need focused end-to-end verification.
+4. **Phase 3 — Product quality (10% estimate):** localization, regional settings, responsive/accessibility, offline/error states, measured performance and necessary legacy compatibility.
+5. **Phase 4 — Release verification (0% estimate):** full release-candidate verification, deployed-source/rules provenance, explicit owner approval, guarded deployment and production smoke.
 
-The older 9-phase sequence and package-point totals are historical artifacts, not the current schedule. Existing detailed checklists remain traceability material; reconcile their unchecked items against current source during Phase 0. An unchecked item may already be complete, and a checked item does not prove production behavior.
+The older 9-phase sequence and package-point totals are historical artifacts, not the current schedule. Existing detailed checklists remain traceability material; reconcile their unchecked items against current source before scheduling. An unchecked item may already be complete, and a checked item does not prove production behavior.
 
 ## 2. Priority Roadmap
 
