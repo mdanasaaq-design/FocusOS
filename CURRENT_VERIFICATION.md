@@ -27,8 +27,8 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | PR #83 / CI #680 | Passed | Settings UI visibly presents the legacy v2 incomplete-inventory warning before restore |
 | PR #70 / CI run [47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) | Passed | Task completion/reopen failure handling and persistence E2E; merged as bdef475 |
 | Main CI #679 / Cloud Smoke #84 | Passed | Current-main verify/build/emulator/browser checks and existing Hosting URL smoke; not source-deployment proof |
-| Main CI #682 | In progress | Verify/lint/test/build passed; post-merge browser E2E still running on current main |
-| Main Cloud Smoke #85 | Passed | Existing Hosting URL smoke; not source-deployment proof |
+| Main CI #682 | In progress at snapshot | Verify/lint/test/build passed on application baseline eefc354; browser E2E was still running at the closeout snapshot. This is not a check on docs-only closeout 283fb2f |
+| Main Cloud Smoke #85 | Passed | Existing Hosting URL smoke on application baseline eefc354; not source-deployment proof and predates docs-only closeout 283fb2f |
 
 ## Local Windows verification — 2026-12-04
 
@@ -115,5 +115,5 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 ## Verification limitations
 
 - Local Windows unit/domain tests, lint and production build were run on main 283fb2f as recorded above. Emulator and Playwright E2E were not run locally.
-- Main CI #679 and Cloud Smoke #84 passed on main a47cd8e. On current main eefc354, main CI #682 verify/lint/test/build passed and browser E2E is in progress; Cloud Smoke #85 passed.
+- Main CI #679 and Cloud Smoke #84 passed on application baseline a47cd8e. Main CI #682 verify/lint/test/build passed on application baseline eefc354; browser E2E was still running at the closeout snapshot. Cloud Smoke #85 passed on the same application baseline. The later 283fb2f commit is a documentation/closeout commit; local Windows tests, lint and build passed on 283fb2f as recorded above.
 - Cloud Smoke tests the existing Hosting URL. It does not establish the deployed source SHA or deployed Firestore rules.
