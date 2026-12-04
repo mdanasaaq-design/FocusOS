@@ -24,6 +24,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out
 
   useEffect(() => {
+    if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true") {
+      window.__FOCUSOS_E2E_AUTH__ = auth;
+    }
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (!u) {
         setUser(null);

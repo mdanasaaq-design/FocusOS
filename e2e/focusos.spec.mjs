@@ -52,12 +52,8 @@ test.describe("FocusOS core regression", () => {
     // Simulate an expired/revoked refresh token. Firebase must clear the stale
     // persisted session and return the user to the sign-in gate.
     await page.evaluate(async () => {
-      const authResource = performance.getEntriesByType("resource")
-        .map((entry) => entry.name)
-        .find((url) => url.includes("/firebase_auth.js")) || "/node_modules/.vite/deps/firebase_auth.js";
-      const { getAuth } = await import(authResource);
-      const currentAuth = getAuth();
-      const currentUser = currentAuth.currentUser;
+      const currentAuth = window.__FOCUSOS_E2E_AUTH__;
+      const currentUser = currentAuth?.currentUser;
       if (!currentUser) throw new Error("Firebase auth user was not available for the expired-session test.");
       currentUser.stsTokenManager.expirationTime = 0;
       currentUser.stsTokenManager.refreshToken = "invalid-refresh-token";
