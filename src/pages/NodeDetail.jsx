@@ -34,6 +34,9 @@ export default function NodeDetail() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [nodes, setNodes] = useState([]);
+  const [nodesLoading, setNodesLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [activityError, setActivityError] = useState("");
   const [customCapabilities, setCustomCapabilities] = useState([]);
   const [dateKey, setDateKey] = useState(todayKey);
   const [values, setValues] = useState({});
@@ -48,17 +51,17 @@ export default function NodeDetail() {
 
   useEffect(() => {
     if (!user) return;
-    return subscribeNodes(user.uid, "core", setNodes);
+    return subscribeNodes(user.uid, "core", (items) => { setNodes(items); setNodesLoading(false); setLoadError(""); }, { onError: (error) => { setNodesLoading(false); setLoadError(error.message || "Unable to load Nodes. Check your connection and try again."); } });
   }, [user]);
 
   useEffect(() => {
     if (!user) return;
-    return subscribeUserCapabilities(user.uid, setCustomCapabilities);
+    return subscribeUserCapabilities(user.uid, setCustomCapabilities, { onError: (error) => setLoadError(error.message || "Unable to load capability definitions.") });
   }, [user]);
 
   useEffect(() => {
     if (!user || !nodeId) return;
-    return subscribeNodeActivity(user.uid, nodeId, setActivity);
+    return subscribeNodeActivity(user.uid, nodeId, setActivity, 30, (error) => setActivityError(error.message || "Unable to load Node activity history."));
   }, [user, nodeId]);
 
   const node = useMemo(() => nodes.find((item) => item.id === nodeId) || null, [nodes, nodeId]);
@@ -111,7 +114,7 @@ export default function NodeDetail() {
   }
 
   if (!node) {
-    return <div className="px-4 sm:px-6 lg:px-8 py-8 max-w-5xl"><Link to="/pages" className="inline-flex items-center gap-2 text-sm text-brass-400 hover:text-brass-300"><ArrowLeft size={15} /> Back to Pages</Link><section className="card p-8 mt-5 text-center"><FolderTree size={30} className="mx-auto text-parchment-300/40 mb-3" /><h2 className="font-semibold">Page not found</h2><p className="text-sm text-parchment-300/60 mt-1">It may have been archived or removed.</p></section></div>;
+    return <div className="px-4 sm:px-6 lg:px-8 py-8 max-w-5xl"><Link to="/pages" className="inline-flex items-center gap-2 text-sm text-brass-400 hover:text-brass-300"><ArrowLeft size={15} /> Back to Pages</Link>{loadError && <p role="alert" className="mt-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{loadError}</p>}<section className="card p-8 mt-5 text-center">{nodesLoading ? <p role="status" className="text-sm text-parchment-300/60">Loading Node…</p> : <><FolderTree size={30} className="mx-auto text-parchment-300/40 mb-3" /><h2 className="font-semibold">Node not found</h2><p className="text-sm text-parchment-300/60 mt-1">It may have been archived or removed.</p></>}</section></div>;
   }
 
   return (
@@ -154,7 +157,7 @@ export default function NodeDetail() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <section className="lg:col-span-2 card p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold flex items-center gap-2"><Database size={16} className="text-brass-400" /> Page data</h2><p className="text-xs text-parchment-300/55 mt-1">Persistent values stored by this page and date.</p></div><input type="date" value={dateKey} onChange={(event) => setDateKey(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs outline-none" /></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold flex items-center gap-2"><Database size={16} className="text-brass-400" /> Node data</h2><p className="text-xs text-parchment-300/55 mt-1">Persistent values stored by this Node and date.</p></div><input type="date" value={dateKey} onChange={(event) => setDateKey(event.target.value)} aria-label="Value date" className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs outline-none" /></div>
 
           {loadingValues ? <p className="text-sm text-parchment-300/60">Loading saved data…</p> : (node.fields || []).length === 0 ? <div className="rounded-xl border border-dashed border-ink-600 p-6 text-center"><p className="text-sm">This node has no custom fields yet.</p><p className="text-xs text-parchment-300/55 mt-1">Open Configure to define the data and behavior this page should use.</p></div> : (
             <div className="space-y-4">{(node.fields || []).map((field) => <label key={field.id} className="block text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => setValues((current) => ({ ...current, [field.id]: value }))} />{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">Unit: {field.unit}</span>}</label>)}<div className="flex items-center justify-between gap-3 pt-2"><p className={message.includes("✓") ? "text-sm text-emerald-400" : "text-sm text-clay-400"}>{message}</p><button type="button" onClick={saveValues} disabled={savingValues} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingValues ? "Saving…" : "Save node data"}</button></div></div>
@@ -163,9 +166,9 @@ export default function NodeDetail() {
         </section>
 
         <aside className="space-y-5">
-          <section className="card p-5"><h2 className="font-semibold">Child pages</h2><p className="text-xs text-parchment-300/55 mt-1">{children.length} child page{children.length === 1 ? "" : "s"}</p><div className="mt-4 space-y-1.5">{children.length === 0 ? <p className="text-xs text-parchment-300/50">No child nodes yet.</p> : children.map((child) => <Link key={child.id} to={`/pages/node/${child.id}`} className="flex items-center gap-2 rounded-lg px-3 py-2 bg-ink-800/50 hover:bg-ink-800"><span style={{ color: child.color || "#428475" }}>{child.icon || "◆"}</span><span className="text-sm truncate">{child.name}</span><ChevronRight size={13} className="ml-auto text-parchment-300/40" /></Link>)}</div></section>
-<section className="card p-5"><h2 className="font-semibold">Activity history</h2><p className="text-xs text-parchment-300/55 mt-1">Recent changes to this page are preserved here.</p><div className="mt-4 space-y-3">{activity.length === 0 ? <p className="text-xs text-parchment-300/50">No activity recorded yet.</p> : activity.map((item) => { const stamp = item.createdAt?.toDate ? item.createdAt.toDate() : item.createdAt ? new Date(item.createdAt) : null; return <div key={item.id} className="border-l-2 border-ink-600 pl-3"><p className="text-sm">{item.message}</p><p className="text-[11px] text-parchment-300/45 mt-0.5">{stamp ? stamp.toLocaleString() : "Just now"}</p></div>; })}</div></section>
-                    <section className="card p-5"><h2 className="font-semibold">Page structure</h2><div className="mt-3 space-y-2 text-xs text-parchment-300/70"><p><span className="text-parchment-200">Parent page:</span> {parent?.name || "Root"}</p><p><span className="text-parchment-200">Child pages:</span> {children.length}</p><p><span className="text-parchment-200">Data fields:</span> {(node.fields || []).length}</p><p><span className="text-parchment-200">Capabilities:</span> {(node.capabilities || []).length}</p><p><span className="text-parchment-200">Status:</span> {node.archived ? "Archived" : "Active"}</p></div></section>
+          <section className="card p-5"><h2 className="font-semibold">Child Nodes</h2><p className="text-xs text-parchment-300/55 mt-1">{children.length} child node{children.length === 1 ? "" : "s"}</p><div className="mt-4 space-y-1.5">{children.length === 0 ? <p className="text-xs text-parchment-300/50">No child Nodes yet.</p> : children.map((child) => <Link key={child.id} to={`/pages/node/${child.id}`} className="flex items-center gap-2 rounded-lg px-3 py-2 bg-ink-800/50 hover:bg-ink-800"><span style={{ color: child.color || "#428475" }}>{child.icon || "◆"}</span><span className="text-sm truncate">{child.name}</span><ChevronRight size={13} className="ml-auto text-parchment-300/40" /></Link>)}</div></section>
+<section className="card p-5"><h2 className="font-semibold">Activity history</h2><p className="text-xs text-parchment-300/55 mt-1">Recent changes to this Node are preserved here.</p>{activityError && <p role="alert" className="mt-3 text-xs text-clay-300">{activityError}</p>}<div className="mt-4 space-y-3">{activity.length === 0 && !activityError ? <p className="text-xs text-parchment-300/50">No activity recorded yet.</p> : activity.map((item) => { const stamp = item.createdAt?.toDate ? item.createdAt.toDate() : item.createdAt ? new Date(item.createdAt) : null; return <div key={item.id} className="border-l-2 border-ink-600 pl-3"><p className="text-sm">{item.message}</p><p className="text-[11px] text-parchment-300/45 mt-0.5">{stamp ? stamp.toLocaleString() : "Just now"}</p></div>; })}</div></section>
+                    <section className="card p-5"><h2 className="font-semibold">Node structure</h2><div className="mt-3 space-y-2 text-xs text-parchment-300/70"><p><span className="text-parchment-200">Parent Node:</span> {parent?.name || "Root"}</p><p><span className="text-parchment-200">Child Nodes:</span> {children.length}</p><p><span className="text-parchment-200">Data fields:</span> {(node.fields || []).length}</p><p><span className="text-parchment-200">Capabilities:</span> {(node.capabilities || []).length}</p><p><span className="text-parchment-200">Status:</span> {node.archived ? "Archived" : "Active"}</p></div></section>
         </aside>
       </div>
 
