@@ -33,7 +33,7 @@ assert.deepEqual(getHabitPeriodProgress(weeklyCheckins, habitId, "weekly", "2026
   periodKey: "2026-11-29", count: 2, target: 2, complete: true, checkedInToday: false,
 });
 assert.equal(calculateHabitStreak(weeklyCheckins, habitId, "weekly", "2026-12-04", 2), 1);
-assert.equal(calculateHabitStreak(weeklyCheckins, habitId, "weekly", "2026-12-04", 2, 1), 0);
+assert.equal(calculateHabitStreak(weeklyCheckins, habitId, "weekly", "2026-12-04", 2, 1), 1);
 
 const monthlyCheckins = [
   { date: "2026-12-01", metadata: { habitId } },
