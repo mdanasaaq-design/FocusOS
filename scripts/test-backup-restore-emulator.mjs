@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createServer } from "vite";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
 import { collection, doc, getDoc, getDocs, runTransaction, setDoc } from "firebase/firestore";
 
@@ -32,16 +32,19 @@ try {
   firebaseAuth = auth;
 
   async function createDisposableUser(label) {
-    const credential = await createUserWithEmailAndPassword(
-      auth,
-      `backup-${label}-${Date.now()}-${Math.random().toString(16).slice(2)}@focusos.test`,
-      "FocusOS-backup-emulator-2026!"
-    );
-    return credential.user.uid;
+    const email = `backup-${label}-${Date.now()}-${Math.random().toString(16).slice(2)}@focusos.test`;
+    const credential = await createUserWithEmailAndPassword(auth, email, "FocusOS-backup-emulator-2026!");
+    return { uid: credential.user.uid, email };
+  }
+  async function signIn(user) {
+    await signInWithEmailAndPassword(auth, user.email, "FocusOS-backup-emulator-2026!");
   }
 
-  const sourceUid = await createDisposableUser("source");
-  const targetUid = await createDisposableUser("target");
+  const sourceUser = await createDisposableUser("source");
+  const targetUser = await createDisposableUser("target");
+  const sourceUid = sourceUser.uid;
+  const targetUid = targetUser.uid;
+  await signIn(sourceUser);
   const sourcePageId = "record-pages";
 
   for (const name of BACKUP_COLLECTIONS) {
@@ -71,6 +74,7 @@ try {
   assert.equal(preview.documentCount, BACKUP_DOCUMENTS.length);
   for (const name of BACKUP_COLLECTIONS) assert.equal(preview.collectionCounts[name], 1, `missing ${name} in export`);
 
+  await signIn(targetUser);
   await setDoc(doc(db, "users", targetUid, "pages", sourcePageId), { marker: "target-local", preserved: true });
   const restored = await restoreFocusOSData(targetUid, backup);
   assert.deepEqual(restored, {
@@ -100,6 +104,7 @@ try {
     const snapshot = await getDocs(collection(db, "users", targetUid, name));
     assert.equal(snapshot.size, 1, `repeat restore duplicated ${name} records`);
   }
+  await signIn(sourceUser);
   assert.equal((await getDoc(doc(db, "users", sourceUid, "pages", sourcePageId))).data().marker, "source-pages");
 
   const v2Collections = [
@@ -116,11 +121,13 @@ try {
   const v2Preview = inspectFocusOSBackup(legacyV2);
   assert.equal(v2Preview.legacy, true);
   assert.match(v2Preview.warning, /do not contain all compatibility collections or global Tool defaults/);
-  const v2Uid = await createDisposableUser("v2");
+  const v2User = await createDisposableUser("v2");
+  const v2Uid = v2User.uid;
   assert.deepEqual(await restoreFocusOSData(v2Uid, legacyV2), { restored: 2, skipped: 0, total: 2 });
   assert.equal((await getDoc(doc(db, "users", v2Uid, "profile", "main"))).data().marker, "legacy-profile");
 
-  const retryUid = await createDisposableUser("retry");
+  const retryUser = await createDisposableUser("retry");
+  const retryUid = retryUser.uid;
   const retryBackup = {
     version: 3,
     exportedAt: new Date().toISOString(),
