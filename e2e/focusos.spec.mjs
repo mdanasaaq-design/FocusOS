@@ -126,6 +126,41 @@ test.describe("FocusOS core regression", () => {
     await expect(record).toContainText("30 min");
   });
 
+  test("Task completion and reopening persist across reloads", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools");
+    const taskDefaults = page.locator(".card").filter({ has: page.getByRole("heading", { name: "Tasks", exact: true }) });
+    await taskDefaults.getByLabel("Task status").selectOption("all");
+    await taskDefaults.getByRole("button", { name: "Save defaults" }).click();
+    await expect(page.getByRole("status")).toContainText("Global defaults saved.");
+
+    await page.goto("/tools/tasks");
+    const taskName = "E2E Completion " + Date.now();
+    const taskForm = page.locator("form").filter({ has: page.getByPlaceholder("Task name") }).first();
+    await taskForm.getByPlaceholder("Task name").fill(taskName);
+    await taskForm.locator("select").first().selectOption("normal");
+    await taskForm.getByRole("button", { name: "Add task", exact: true }).click();
+    const record = page.getByTestId("task-record").filter({ hasText: taskName });
+    await expect(record).toBeVisible({ timeout: 15000 });
+
+    await record.getByRole("button", { name: `Complete task: ${taskName}` }).click();
+    await expect(record.getByRole("img", { name: `Completed task: ${taskName}` })).toBeVisible({ timeout: 15000 });
+    await page.reload();
+    const persistedCompleted = page.getByTestId("task-record").filter({ hasText: taskName });
+    await expect(persistedCompleted.getByRole("img", { name: `Completed task: ${taskName}` })).toBeVisible({ timeout: 15000 });
+
+    await persistedCompleted.getByRole("button", { name: `Reopen task: ${taskName}` }).click();
+    await expect(persistedCompleted.getByRole("button", { name: `Complete task: ${taskName}` })).toBeVisible({ timeout: 15000 });
+    await page.reload();
+    await expect(page.getByTestId("task-record").filter({ hasText: taskName }).getByRole("button", { name: `Complete task: ${taskName}` })).toBeVisible({ timeout: 15000 });
+
+    await page.goto("/tools");
+    const refreshedDefaults = page.locator(".card").filter({ has: page.getByRole("heading", { name: "Tasks", exact: true }) });
+    await refreshedDefaults.getByLabel("Task status").selectOption("open");
+    await refreshedDefaults.getByRole("button", { name: "Save defaults" }).click();
+    await expect(page.getByRole("status")).toContainText("Global defaults saved.");
+  });
+
   test("Timetable creation, conflict validation, activation and completion persist", async ({ page }) => {
     await login(page);
     await page.goto("/timetables");
