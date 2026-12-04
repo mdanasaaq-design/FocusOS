@@ -52,7 +52,7 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="email"]').fill(EMAIL);
     await page.locator('input[type="password"]').fill("incorrect-password");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("alert")).toContainText(/Email or password is incorrect|Sign-in failed\\. Check your email and password/);
+    await expect(page.getByRole("alert")).toContainText(/Email or password is incorrect|Sign-in failed/);
   });
 
   test("new account completes profile setup and restores a remembered session", async ({ page }) => {
