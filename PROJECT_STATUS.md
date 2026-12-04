@@ -1,8 +1,8 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Verified application baseline:** eefc354c3644024d4429d79f2b2132630fec8582  
-**Implementation branch:** none — Phase 1 complete; next work is P2A-01  
+**Verified application baseline:** 283fb2f68dbc4472d81357a3939917da2f1d4c7b  
+**Implementation branch:** `feat/p2a-01-page-builder-runtime` — P2A-01 active  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
@@ -21,7 +21,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-Start **P2A-01 — Page Builder/runtime**. Verify root/child Page creation, configuration, fields/capabilities/tool placements, visibility, navigation, refresh/re-login and Page-to-Node/record references. PR #70 is also merged with Task completion/reopen error handling and persistence E2E, but the full P2A-04 Task acceptance package remains open. Continue in dependency order through P2A-05, then Phase 2B/2C and 2D.
+P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`. Initial work adds Page-level custom-field editing to the canonical Pages Builder, child-content configuration, subscription error handling, and authenticated persistence/validation E2E coverage. The package remains open until CI and its full acceptance matrix pass. PR #70 is merged, but full P2A-04 Task acceptance remains open. Continue in dependency order through P2A-05, then Phase 2B/2C and 2D.
 
 ### Latest evidence and known gaps
 
@@ -34,6 +34,8 @@ Start **P2A-01 — Page Builder/runtime**. Verify root/child Page creation, conf
 - Page lifecycle and shared-record regression scenarios passed in PR #49 CI #516, PR #67 CI #644 and PR #72 CI #656.
 - PR #70 merged Task completion/reopen reliability and persistence coverage as bdef475; its broader P2A-04 acceptance remains open.
 - Main CI #679 and Cloud Smoke #84 passed on a47cd8e. Current main is eefc354c3644024d4429d79f2b2132630fec8582; main CI #682 browser E2E is in progress and Cloud Smoke #85 passed.
+- Local Windows verification on main 283fb2f: `npm ci`, `npm test` and `npm run build` passed; lint completed with 25 warnings and 0 errors. The install audit reported 11 vulnerabilities (1 critical); detailed advisories still need inspection.
+- P2A-01 implementation is in progress on `feat/p2a-01-page-builder-runtime`; no CI result is claimed for this branch yet.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
