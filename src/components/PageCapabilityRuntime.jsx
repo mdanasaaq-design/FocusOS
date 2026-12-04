@@ -372,7 +372,7 @@ function Habits({ user, pageId, items, config }) {
     try {
       const associatedPageIds = Array.isArray(habit.pageIds) ? habit.pageIds : (habit.pageId ? [habit.pageId] : (pageId ? [pageId] : []));
       await addCapabilityActivity(user.uid, {
-        pageId: habit.pageId || pageId || null,
+        pageId: habit.pageId || null,
         pageIds: associatedPageIds,
         capability: "habits",
         type: "habit_checkin",
