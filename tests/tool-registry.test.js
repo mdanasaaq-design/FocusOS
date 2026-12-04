@@ -86,14 +86,15 @@ assert.deepEqual(
 assert.deepEqual(
   normalizeToolViewConfig("habits", "default", {
     period: "weekly",
+    targetCount: 3,
     reminderTime: "09:30",
     unrecognized: "discard",
   }),
-  { recordScope: "associated", period: "weekly", reminderTime: "09:30" }
+  { recordScope: "associated", period: "weekly", targetCount: 3, reminderTime: "09:30" }
 );
 assert.deepEqual(
-  normalizeToolViewConfig("habits", "default", { period: "quarterly", reminderTime: "25:99" }),
-  { recordScope: "associated", period: "daily", reminderTime: "" }
+  normalizeToolViewConfig("habits", "default", { period: "quarterly", targetCount: 99, reminderTime: "25:99" }),
+  { recordScope: "associated", period: "daily", targetCount: 1, reminderTime: "" }
 );
 
 const placement = createToolViewPlacement({
