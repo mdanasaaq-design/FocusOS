@@ -56,14 +56,15 @@ export default function Pages() {
 
   useEffect(() => {
     if (!user) return undefined;
-    const handleLoadError = (err) => {
+    const handlePagesError = (err) => {
       setPagesLoading(false);
-      setError(err.message || "Unable to load Page data. Check your connection and try again.");
+      setError(err.message || "Unable to load Pages. Check your connection and try again.");
     };
-    const unsubPages = subscribePages(user.uid, (items) => { setPages(items); setPagesLoading(false); }, { onError: handleLoadError });
-    const unsubArchivedPages = subscribePages(user.uid, (items) => setArchivedPages(items.filter((page) => page.archived)), { includeArchived: true, onError: handleLoadError });
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleLoadError });
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolSettings, handleLoadError);
+    const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page configuration. Check your connection and try again.");
+    const unsubPages = subscribePages(user.uid, (items) => { setPages(items); setPagesLoading(false); }, { onError: handlePagesError });
+    const unsubArchivedPages = subscribePages(user.uid, (items) => setArchivedPages(items.filter((page) => page.archived)), { includeArchived: true, onError: handleRelatedDataError });
+    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
+    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolSettings, handleRelatedDataError);
     return () => { unsubPages(); unsubArchivedPages(); unsubCapabilities(); unsubToolSettings(); };
   }, [user]);
 
