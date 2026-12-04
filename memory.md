@@ -183,8 +183,8 @@ The active completion sequence is in `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and 
 - Current planning baseline: main `edef7b474e025382e855d241c98993c21c971318`.
 - Authoritative detailed execution plan: `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`; acceptance checklist: `docs/PHASE_EXECUTION_CHECKLIST.md`; ordered task register: `tasks.md`.
 - Phase estimates: 0 100%, 1 85%, 2 40%, 3 10%, 4 0%; remaining 30–54 focused engineering hours. Estimates are phase-scope estimates, not overall product percentage.
-- Remaining work is fully specified as P1-01–P1-05; P2A-01–P2A-05; P2B-01–P2B-03; P2C-01–P2C-05; P2D-01–P2D-03; P3-01–P3-07; P4-01–P4-05.
-- Immediate task: P1-01 safe-account backup/restore rehearsal using a disposable Firebase Auth account only; never use production data.
+- Historical planning note: P1-01–P1-05 have since been completed; the remaining register is P2A-01–P2A-05; P2B-01–P2B-03; P2C-01–P2C-05; P2D-01–P2D-03; P3-01–P3-07; P4-01–P4-05.
+- Historical next-task note at planning time: P1-01. Current next task is P2A-01 Page Builder/runtime.
 - PR #61 additive restore merged at `6f1270d`; main CI #617 and Cloud Smoke #72 passed. Main baseline `edef7b4`: main CI #623 and Cloud Smoke #74 passed.
 - Deployed Hosting SHA and deployed Firestore rules remain independently unverified. No deployment was authorized/performed.
 - Earlier 2026-12-04 plan notes that still say PR #61 is pending or list `be29e521` as the latest baseline are superseded by this section and current `PROJECT_STATUS.md`.
