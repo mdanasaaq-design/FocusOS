@@ -149,7 +149,7 @@ export default function Dashboard() {
     const date = new Date(); date.setDate(date.getDate() - (range - 1 - index));
     const key = todayKey(date, preferences.timeZone);
     const dayItems = activePageActivity.filter((item) => item.date === key);
-    if (source === "focusMinutes") return dayItems.filter((item) => item.capability === "focus").reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
+    if (source === "focusMinutes") return pomodoroSessions.filter((session) => session.date === key).reduce((sum, session) => sum + (Number(session.durationMinutes) || 0), 0) + dayItems.filter((item) => item.capability === "focus" && item.type === "focus_completed").reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
     if (source === "trackedMinutes") return dayItems.filter((item) => item.capability === "timeTracking").reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
     if (source === "deadlines") return deadlines.filter((item) => item.date === key).length;
     if (source === "tracker") return trackerEntries.filter((item) => item.date === key && (!trackerId || item.metadata?.trackerId === trackerId)).reduce((sum, item) => sum + (Number(item.value) || 0), 0);
