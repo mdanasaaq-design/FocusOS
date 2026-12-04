@@ -345,6 +345,16 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("link", { name: "Configure", exact: true }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
 
+    const childPageName = "E2E Child Page " + Date.now();
+    await page.getByPlaceholder(/New Page inside/).fill(childPageName);
+    await page.getByRole("button", { name: "Add child" }).click();
+    await expect(page.getByRole("heading", { name: `Child Page: ${childPageName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByLabel("Primary navigation").check();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
+    await page.getByLabel("Collapse child Pages by default").check();
+
     await page.getByRole("button", { name: "Add custom field" }).click();
     await page.getByLabel("Field name").fill("Reference code");
     await page.getByLabel("Required field").check();
@@ -373,6 +383,10 @@ test.describe("FocusOS core regression", () => {
 
     await page.reload();
     await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: "Expand page", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: childPageName, exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Expand page", exact: true }).click();
+    await expect(page.getByRole("link", { name: childPageName, exact: true })).toBeVisible();
     const sidebarPageOrder = await page.locator("aside nav a").evaluateAll((links) => links.map((link) => link.textContent.trim()));
     expect(sidebarPageOrder.indexOf(secondPageName)).toBeGreaterThan(-1);
     expect(sidebarPageOrder.indexOf(secondPageName)).toBeLessThan(sidebarPageOrder.indexOf(pageName));
@@ -387,6 +401,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Sidebar order")).toHaveValue("4");
     await expect(page.getByLabel("Pin to Dashboard")).toBeChecked();
     await expect(page.getByLabel("Dashboard order")).toHaveValue("4");
+    await expect(page.getByLabel("Collapse child Pages by default")).toBeChecked();
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
     const pageId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1);
