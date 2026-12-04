@@ -340,6 +340,10 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Open Page" }).click();
+    await expect(page.getByText("This Page is empty. Configure fields or capabilities in Pages.", { exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "Configure", exact: true }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("button", { name: "Add custom field" }).click();
     await page.getByLabel("Field name").fill("Reference code");
@@ -366,6 +370,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Pin to Dashboard")).toBeChecked();
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
+    const pageId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1);
     await expect(page.getByRole("link", { name: "Focus Sessions", exact: true })).toBeVisible();
 
     const field = page.getByLabel(/Reference code/);
@@ -387,6 +392,14 @@ test.describe("FocusOS core regression", () => {
     // Configured Tool Views render inside the Page overview; they are not legacy capability routes.
     await expect(page.getByPlaceholder("Task name")).toBeVisible();
     await expect(page).toHaveURL(/\/page\/[^/]+$/);
+
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await login(page);
+    await page.goto(`/page/${pageId}`);
+    await expect(page.getByLabel(/Reference code/)).toHaveValue("FOCUS-001", { timeout: 15000 });
+    await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByPlaceholder("Task name")).toBeVisible({ timeout: 15000 });
   });
 
   test("Trash restores Page subtrees and permanent deletion preserves underlying records", async ({ page }) => {
