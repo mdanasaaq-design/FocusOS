@@ -322,9 +322,9 @@ function Habits({ user, pageId, items, config }) {
   }, [config.period, config.targetCount, config.reminderTime]);
 
   useEffect(() => {
-    if (!user?.uid || pageId) return undefined;
+    if (!user?.uid) return undefined;
     let active = true;
-    getLegacyCounts(user.uid)
+    getLegacyCounts(user.uid, pageId || null)
       .then((counts) => { if (active) setLegacyCounts(counts); })
       .catch((err) => { if (active) setError(err.message || "Unable to inspect legacy habit data."); });
     return () => { active = false; };
@@ -457,7 +457,7 @@ function Habits({ user, pageId, items, config }) {
     try {
       await setCapabilityActivity(user.uid, getHabitCheckinId(habit.id, today), {
         pageId: habit.pageId || pageId || null,
-        pageIds: [...new Set([...(habit.pageIds || []), ...(habit.pageId ? [habit.pageId] : []), ...(pageId ? [pageId] : [])])],
+        pageIds: [...new Set([...(Array.isArray(habit.pageIds) ? habit.pageIds : []), ...(habit.pageId ? [habit.pageId] : []), ...(pageId ? [pageId] : [])])],
         capability: "habits",
         type: "habit_checkin",
         title: habit.title,
@@ -481,8 +481,8 @@ function Habits({ user, pageId, items, config }) {
     setError("");
     setMessage("");
     try {
-      const result = await migrateHabits(user.uid, null);
-      const counts = await getLegacyCounts(user.uid);
+      const result = await migrateHabits(user.uid, pageId || null);
+      const counts = await getLegacyCounts(user.uid, pageId || null);
       setLegacyCounts(counts);
       setMessage(result.skipped
         ? "Legacy habits were already imported. Existing source data remains intact."
@@ -510,9 +510,9 @@ function Habits({ user, pageId, items, config }) {
     {error && <p role="alert" className="mt-2 text-xs text-clay-300">{error}</p>}
     {message && <p role="status" className="mt-2 text-xs text-brass-300">{message}</p>}
 
-    {!pageId && legacyCounts?.habits > 0 && (
+    {legacyCounts?.habits > 0 && (
       <div className="mt-3 rounded-lg border border-ink-600 bg-ink-700/30 p-3">
-        <p className="text-xs">Found {legacyCounts.habits} legacy habit definitions. Import them into the shared Habits records; original definitions and logs will remain untouched.</p>
+        <p className="text-xs">Found {legacyCounts.habits} legacy habit definitions. Import them into the shared Habits records{pageId ? " for this Page" : ""}; original definitions and logs will remain untouched.</p>
         {legacyCounts.habitsImported
           ? <p className="mt-2 text-xs text-brass-300">Legacy habits already imported.</p>
           : <div className="mt-2"><Button type="button" disabled={legacyImporting || busy} onClick={importLegacyHabits}>{legacyImporting ? "Importing…" : "Import legacy habits"}</Button></div>}
