@@ -206,6 +206,8 @@ PR #88 adds dated Workout/Measurement create/edit/archive, units, workout Goal/N
 ### 2D — Dashboard and cross-feature integration
 
 #### P2D-01 Dashboard Builder/layout
+
+PR #88 adds layout creation/deletion and accessible widget duplicate/remove/configure/collapse controls; persistence E2E is pending.
 - [ ] Create/rename/switch/delete layouts where supported.
 - [ ] Add/remove/enable/disable/configure/reorder/duplicate/collapse supported widgets.
 - [ ] Move/resize only where implemented by current layout contract.
