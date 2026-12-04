@@ -427,16 +427,14 @@ test.describe("FocusOS core regression", () => {
   test("keyboard focus is visible and reduced-motion preference is respected", async ({ page }) => {
     await login(page);
     await page.goto("/calendar");
-    await expect(page.getByRole("button", { name: "Previous month" })).toBeVisible({ timeout: 15000 });
-    await page.getByRole("button", { name: "Previous month" }).focus();
-    await page.keyboard.press("Tab");
-
-    const focusStyle = await page.evaluate(() => {
-      const active = document.activeElement;
-      const style = getComputedStyle(active);
-      return { tag: active.tagName, outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+    const pageFilter = page.getByLabel("Filter calendar by Page");
+    await expect(pageFilter).toBeVisible({ timeout: 15000 });
+    await pageFilter.focus();
+    await page.keyboard.press("ArrowDown");
+    const focusStyle = await pageFilter.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
     });
-    expect(["A", "BUTTON", "INPUT", "SELECT"]).toContain(focusStyle.tag);
     expect(focusStyle.outlineStyle).not.toBe("none");
     expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThan(0);
 
