@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `a47cd8e585e7c70e298b7809b6d3428ab1aa2776`  
+**Planning baseline:** `main` at `eefc354c3644024d4429d79f2b2132630fec8582`  
 **Last reconciled:** 2026-12-04 — Phase 1 verification closeout
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -43,7 +43,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Exercise injected partial failure/retry in the standard contract test.
 - [x] Record exact counts and CI evidence in CURRENT_VERIFICATION.
 
-**Evidence:** PR #67 / CI #644; clean-account and association assertions in PR #78 / CI #667; Settings UI v2 warning in PR #83 / CI #680.
+**Evidence:** PR #67 / CI #644; clean-account and association assertions in PR #78 / CI #667; Settings UI v2 warning before restore in PR #83 / CI #680 (passed).
 
 ### P1-02 — Auth and owner isolation
 - [x] Sign-in, sign-out, protected routes, profile setup, refresh, session restoration and re-login.
@@ -85,7 +85,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Page move/delete preserves records and surviving associations.
 - [x] No duplicate specialist record store introduced.
 
-**Evidence:** PR #81 adds an authenticated Firestore Emulator shared-record contract; CI #679 is in progress. Browser regression passed in PR #67 / CI #644 and PR #72 / CI #656.
+**Evidence:** PR #81 adds an authenticated Firestore Emulator shared-record contract; main CI #679 passed. Browser regression passed in PR #67 / CI #644 and PR #72 / CI #656.
 
 **Phase 1 exit:** complete. All P1-01–P1-05 evidence is recorded in CURRENT_VERIFICATION.md. No production deployment is required for these test-account gates.
 
