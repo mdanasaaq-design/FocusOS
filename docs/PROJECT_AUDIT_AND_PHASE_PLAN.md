@@ -52,7 +52,7 @@ Estimates exclude CI/review waiting, access to a disposable test account, owner 
 - PR #60: Timetable validation/error handling and authenticated persistence E2E; CI #613 passed.
 - PR #61: additive v2/v3 JSON restore; merged as `6f1270d`, main CI #617 and Cloud Smoke #72 passed.
 - PR #49 / CI #516: Page lifecycle, Firestore rules, Node path-repair recovery and Playwright E2E passed on the tested PR head.
-- Latest planning baseline is `edef7b4`; Cloud Smoke #74 passed and main CI #623 was in progress when this plan was prepared.
+- Latest planning baseline is `edef7b4`; main CI #623 and Cloud Smoke #74 both passed on this baseline.
 - Safe-account restore rehearsal remains unperformed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
 
 ## 3. Execution order
