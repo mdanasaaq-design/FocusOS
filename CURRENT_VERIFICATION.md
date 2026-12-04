@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** `mdanasaaq-design/FocusOS`  
-**Planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`
+**Planning baseline:** `main` at `10475c7330c2086f73435541daacfa6a22d02d6b`
 
 This file records observed evidence only. Planned tasks and estimates belong in the phase plan/checklist. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -32,6 +32,11 @@ This file records observed evidence only. Planned tasks and estimates belong in 
 | 4 — Release candidate and production verification | 0% | Exact deployed Hosting SHA, deployed rules, owner approval and release sign-off |
 
 Percentages are planning estimates, not test pass rates or a weighted overall score.
+
+## Work in progress — not yet verification evidence
+
+- PR #66 (`test/phase1-backup-restore-emulator`) adds an authenticated emulator rehearsal using separate disposable source/target Auth accounts. It covers every v3 manifest collection, profile/config/tool defaults, nested Node values/activity, v2 warning, additive restore, pre-existing document preservation, repeat restore and cross-owner read denial.
+- CI run [#643](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47312158953) was queued/in progress at this update. Do not mark P1-01 verified until the complete run passes. Existing fake-Firestore interrupted-restore retry coverage remains in `npm test`.
 
 ## Open verification gates
 
