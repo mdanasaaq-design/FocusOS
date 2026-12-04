@@ -128,7 +128,7 @@ export default function SettingsHub() {
           <div>
             <h4 className="font-medium text-sm">Restore from JSON backup</h4>
             <p className="text-xs text-parchment-300/70 mt-1">
-              Restore only missing records into this account. Existing records are skipped and never overwritten or deleted. If a restore is interrupted, select the same backup again to resume safely.
+              Version 3 is the complete current backup format and includes supported collections plus nested Node values and activity. Version 2 is legacy and may omit data; review its preview warning before restoring. Restore is additive: only missing records are added, existing records are skipped, and nothing is overwritten or deleted. If a restore is interrupted, select the same file again to resume safely.
             </p>
           </div>
           <label className="block text-sm text-parchment-200 space-y-2">
