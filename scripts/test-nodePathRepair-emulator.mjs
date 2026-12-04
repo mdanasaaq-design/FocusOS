@@ -163,7 +163,39 @@ try {
     throw new Error("Reparent changed an unrelated root Node.");
   }
 
-  console.log("Firestore Node lifecycle passed: authenticated CRUD, validation, archive/restore, recursive reparent, path repair failure/retry, and nested data preservation.");
+  // A second authenticated owner cannot bind new Page or Node children
+  // to parent IDs that exist only inside the first owner's private subtree.
+  const { addPage } = await vite.ssrLoadModule("/src/data/pages.js");
+  const ownerPage = await addPage(uid, { name: "Private owner Page" });
+  const otherCredential = await createUserWithEmailAndPassword(
+    auth,
+    "node-other-" + suffix + "@focusos.test",
+    "FocusOS-node-repair-2026!"
+  );
+  const otherUid = otherCredential.user.uid;
+
+  let foreignNodeParentRejected = false;
+  try {
+    await addNode(otherUid, { name: "Foreign Node child", parentId: rootA.id });
+  } catch (error) {
+    foreignNodeParentRejected = error.message.includes("does not exist");
+  }
+  if (!foreignNodeParentRejected || (await getNodes(otherUid, "core", { includeArchived: true })).length !== 0) {
+    throw new Error("A Node hierarchy accepted a parent reference owned by another user.");
+  }
+
+  let foreignPageParentRejected = false;
+  try {
+    await addPage(otherUid, { name: "Foreign Page child", parentId: ownerPage.id });
+  } catch (error) {
+    foreignPageParentRejected = error.message.includes("parent Page does not exist");
+  }
+  const otherPages = await getDocs(collection(db, "users", otherUid, "pages"));
+  if (!foreignPageParentRejected || !otherPages.empty) {
+    throw new Error("A Page hierarchy accepted a parent reference owned by another user.");
+  }
+
+  console.log("Firestore Node lifecycle passed: authenticated CRUD, validation, archive/restore, recursive reparent, path repair failure/retry, nested data preservation, and cross-owner parent rejection.");
 } finally {
   if (firebaseAuth) await deleteApp(firebaseAuth.app);
   await vite.close();
