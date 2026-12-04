@@ -1,4 +1,4 @@
-## 2026-12-04 — P2C-02 Habits implementation started
+## 2026-12-04 — P2C-02 Habits completed
 
 - Added calendar-period habit rules for daily/weekly/monthly cadence, target counts, deterministic check-in IDs and streak calculations using the saved week-start preference.
 - Made legacy daily streak and 30-day history date-key calculations timezone-safe.
