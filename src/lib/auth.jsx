@@ -41,17 +41,18 @@ export function AuthProvider({ children }) {
         setUser(null);
         return;
       }
+      const isCurrentUser = () => auth.currentUser?.uid === u.uid;
       try {
         await u.getIdToken();
-        setUser(u);
+        if (isCurrentUser()) setUser(u);
       } catch (error) {
-        if (INVALID_SESSION_CODES.has(error?.code)) {
+        if (INVALID_SESSION_CODES.has(error?.code) && isCurrentUser()) {
           await signOut(auth);
           setUser(null);
           return;
         }
         // Preserve a potentially valid session on transient network failures.
-        setUser(u);
+        if (isCurrentUser()) setUser(u);
       }
     });
     return unsub;
