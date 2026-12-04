@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
+**Planning baseline:** `main` at `10475c7330c2086f73435541daacfa6a22d02d6b`  
 **Last reconciled:** 2026-12-04 — task-level specification
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -34,6 +34,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ## Phase 1 — Secure foundation and data integrity (85%, active)
 
 ### P1-01 — Disposable-account backup/restore rehearsal
+**Implementation under review:** PR #66 adds a real Auth/Firestore emulator rehearsal with disposable source and target accounts; CI #643 pending. Keep the acceptance boxes unchecked until the complete workflow passes.
+
 - [ ] Use a dedicated disposable Auth account; never production data.
 - [ ] Seed representative records from every current and compatibility manifest family.
 - [ ] Export v3 and verify manifest, document IDs, configuration and nested Node values/activity.
