@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
 import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
+import { getLegacyCounts, migrateHabits } from "../data/legacyMigration.js";
+import { calculateHabitStreak, getHabitCheckinId, getHabitPeriodProgress, normalizeHabitCadence, normalizeHabitTargetCount } from "../data/habitRules.js";
 import { todayKey, formatDate } from "../lib/dates";
 import { createSchedule, createTarget, nextScheduledDate, summarizeInsights } from "../data/planning";
 import { subscribePages } from "../data/pages";
@@ -298,18 +300,288 @@ function Timer({ user, pageId, items }) {
 }
 
 function Habits({ user, pageId, items, config }) {
-  const [name, setName] = useState(""), [cadence, setCadence] = useState(config.period || "daily"), [reminderTime, setReminderTime] = useState(config.reminderTime || "");
+  const [name, setName] = useState("");
+  const [cadence, setCadence] = useState(normalizeHabitCadence(config.period));
+  const [targetCount, setTargetCount] = useState(normalizeHabitTargetCount(config.period, config.targetCount));
+  const [reminderTime, setReminderTime] = useState(config.reminderTime || "");
+  const [editingHabitId, setEditingHabitId] = useState("");
+  const [editDraft, setEditDraft] = useState({ name: "", cadence: "daily", targetCount: 1, reminderTime: "" });
+  const [showArchived, setShowArchived] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [legacyCounts, setLegacyCounts] = useState(null);
+  const [legacyImporting, setLegacyImporting] = useState(false);
+  const busyRef = useRef(false);
+  const today = todayKey(new Date(), getConfiguredTimeZone());
+
   useEffect(() => {
-    setCadence(config.period || "daily");
+    setCadence(normalizeHabitCadence(config.period));
+    setTargetCount(normalizeHabitTargetCount(config.period, config.targetCount));
     setReminderTime(config.reminderTime || "");
-  }, [config.period, config.reminderTime]);
-  const habits = items.filter((i) => i.capability === "habits" && i.type === "habit");
-  const checkins = items.filter((i) => i.capability === "habits" && i.type === "habit_checkin");
-  function streak(id) { const habit = habits.find((item) => item.id === id); const cadence = habit?.metadata?.cadence || "daily"; const step = cadence === "weekly" ? 7 : cadence === "monthly" ? 28 : 1; let n = 0; const d = new Date(); for (let i = 0; i < 90; i += 1) { const key = todayKey(d, getConfiguredTimeZone()); if (checkins.some((x) => x.metadata?.habitId === id && x.date === key)) n += 1; else if (i > 0) break; d.setDate(d.getDate() - step); } return n; }
-  async function add(e) { e.preventDefault(); if (!name.trim() || !reminderTime) return; await addCapabilityActivity(user.uid, { pageId, capability: "habits", type: "habit", title: name, date: todayKey(new Date(), getConfiguredTimeZone()), status: "active", metadata: { cadence, reminderTime: reminderTime || null } }); setName(""); }
-  function due(h) { const cadence = h.metadata?.cadence || "daily"; const days = cadence === "weekly" ? 7 : cadence === "monthly" ? 28 : 1; const last = checkins.filter((x) => x.metadata?.habitId === h.id).map((x) => x.date).sort().at(-1); if (!last) return true; const today = new Date(todayKey(new Date(), getConfiguredTimeZone()) + "T00:00:00"); const previous = new Date(last + "T00:00:00"); const diff = Math.floor((today - previous) / 86400000); return diff >= days; }
-  async function check(h) { if (!due(h)) return; await addCapabilityActivity(user.uid, { pageId, capability: "habits", type: "habit_checkin", title: h.title, date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", metadata: { habitId: h.id, cadence: h.metadata?.cadence || "daily" } }); }
-  return <div className={card}><p className="text-sm font-semibold">Habits</p><p className="text-xs text-parchment-300/50">Cadence, adherence and streaks. Missed days remain in history.</p><form onSubmit={add} className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto_auto] gap-2 mt-3"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Habit name" className={input}/><select value={cadence} onChange={(e) => setCadence(e.target.value)} className={input}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select><input type="time" required value={reminderTime} onChange={(e) => setReminderTime(e.target.value)} className={input} aria-label="Reminder time"/><Button type="submit">Add habit</Button></form><div className="space-y-2 mt-4">{habits.map((h) => <div key={h.id} className="flex items-center gap-2"><button type="button" disabled={!due(h)} onClick={() => check(h)} className="h-5 w-5 rounded border border-ink-500 disabled:bg-brass-500"/><span className="flex-1 text-sm">{h.title}</span><span className="text-[10px] text-parchment-300/50">{h.metadata?.reminderTime || "No reminder"}</span><span className="text-xs text-brass-400">{streak(h.id)}d</span></div>)}</div></div>;
+  }, [config.period, config.targetCount, config.reminderTime]);
+
+  useEffect(() => {
+    if (!user?.uid || pageId) return undefined;
+    let active = true;
+    getLegacyCounts(user.uid)
+      .then((counts) => { if (active) setLegacyCounts(counts); })
+      .catch((err) => { if (active) setError(err.message || "Unable to inspect legacy habit data."); });
+    return () => { active = false; };
+  }, [user?.uid, pageId]);
+
+  const habits = items.filter((item) => item.capability === "habits" && item.type === "habit" && !item.deletedAt);
+  const checkins = items.filter((item) => item.capability === "habits" && item.type === "habit_checkin" && !item.deletedAt);
+  const visibleHabits = habits.filter((habit) => showArchived || habit.status !== "archived");
+
+  function habitCadence(habit) {
+    return normalizeHabitCadence(habit.metadata?.cadence);
+  }
+
+  function habitTarget(habit) {
+    return normalizeHabitTargetCount(habitCadence(habit), habit.metadata?.targetCount);
+  }
+
+  function progress(habit) {
+    return getHabitPeriodProgress(checkins, habit.id, habitCadence(habit), today, habitTarget(habit));
+  }
+
+  function streak(habit) {
+    return calculateHabitStreak(checkins, habit.id, habitCadence(habit), today, habitTarget(habit));
+  }
+
+  async function add(e) {
+    e.preventDefault();
+    if (busyRef.current) return;
+    if (!name.trim()) {
+      setError("Enter a habit name.");
+      return;
+    }
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const habitId = createCapabilityActivityId(user.uid);
+      await setCapabilityActivity(user.uid, habitId, {
+        pageId: pageId || null,
+        capability: "habits",
+        type: "habit",
+        title: name.trim(),
+        date: today,
+        status: "active",
+        metadata: {
+          cadence: normalizeHabitCadence(cadence),
+          targetCount: normalizeHabitTargetCount(cadence, targetCount),
+          reminderTime: reminderTime || null,
+        },
+      });
+      setName("");
+      setMessage("Habit saved.");
+    } catch (err) {
+      setError(err.message || "Unable to save habit.");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  function beginEdit(habit) {
+    setEditingHabitId(habit.id);
+    setEditDraft({
+      name: habit.title || "",
+      cadence: habitCadence(habit),
+      targetCount: habitTarget(habit),
+      reminderTime: habit.metadata?.reminderTime || "",
+    });
+    setError("");
+    setMessage("");
+  }
+
+  async function saveEdit(e, habit) {
+    e.preventDefault();
+    if (busyRef.current) return;
+    if (!editDraft.name.trim()) {
+      setError("Enter a habit name.");
+      return;
+    }
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await updateCapabilityActivity(user.uid, habit.id, {
+        title: editDraft.name.trim(),
+        status: "active",
+        metadata: {
+          ...(habit.metadata || {}),
+          cadence: normalizeHabitCadence(editDraft.cadence),
+          targetCount: normalizeHabitTargetCount(editDraft.cadence, editDraft.targetCount),
+          reminderTime: editDraft.reminderTime || null,
+        },
+      });
+      setEditingHabitId("");
+      setMessage("Habit updated. Existing check-in history was preserved.");
+    } catch (err) {
+      setError(err.message || "Unable to update habit.");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function setArchived(habit, archived) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      await updateCapabilityActivity(user.uid, habit.id, { status: archived ? "archived" : "active" });
+      setMessage(archived ? "Habit archived. Its history is preserved." : "Habit restored.");
+    } catch (err) {
+      setError(err.message || "Unable to update habit status.");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function check(habit) {
+    if (busyRef.current) return;
+    const current = progress(habit);
+    if (current.complete || current.checkedInToday) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      await setCapabilityActivity(user.uid, getHabitCheckinId(habit.id, today), {
+        pageId: habit.pageId || pageId || null,
+        pageIds: habit.pageIds || (pageId ? [pageId] : []),
+        capability: "habits",
+        type: "habit_checkin",
+        title: habit.title,
+        date: today,
+        status: "completed",
+        metadata: { habitId: habit.id, cadence: habitCadence(habit) },
+      });
+      setMessage("Check-in saved.");
+    } catch (err) {
+      setError(err.message || "Unable to save habit check-in.");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function importLegacyHabits() {
+    if (busyRef.current || !legacyCounts?.habits || legacyCounts.habitsImported) return;
+    busyRef.current = true;
+    setLegacyImporting(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await migrateHabits(user.uid, null);
+      const counts = await getLegacyCounts(user.uid);
+      setLegacyCounts(counts);
+      setMessage(result.skipped
+        ? "Legacy habits were already imported. Existing source data remains intact."
+        : `Imported ${result.count} legacy habit records. Original habit data remains intact.`);
+    } catch (err) {
+      setError(err.message || "Unable to import legacy habits. You can retry safely.");
+    } finally {
+      busyRef.current = false;
+      setLegacyImporting(false);
+    }
+  }
+
+  return <div className={card}>
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <p className="text-sm font-semibold">Habits</p>
+        <p className="text-xs text-parchment-300/50">Cadence, targets, adherence and streaks. Missed periods remain visible in history.</p>
+      </div>
+      <label className="flex items-center gap-2 text-xs text-parchment-300/70">
+        <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
+        Show archived
+      </label>
+    </div>
+
+    {error && <p role="alert" className="mt-2 text-xs text-clay-300">{error}</p>}
+    {message && <p role="status" className="mt-2 text-xs text-brass-300">{message}</p>}
+
+    {!pageId && legacyCounts?.habits > 0 && (
+      <div className="mt-3 rounded-lg border border-ink-600 bg-ink-700/30 p-3">
+        <p className="text-xs">Found {legacyCounts.habits} legacy habit definitions. Import them into the shared Habits records; original definitions and logs will remain untouched.</p>
+        {legacyCounts.habitsImported
+          ? <p className="mt-2 text-xs text-brass-300">Legacy habits already imported.</p>
+          : <div className="mt-2"><Button type="button" disabled={legacyImporting || busy} onClick={importLegacyHabits}>{legacyImporting ? "Importing…" : "Import legacy habits"}</Button></div>}
+      </div>
+    )}
+
+    <form onSubmit={add} className="grid grid-cols-1 md:grid-cols-[minmax(150px,1fr)_auto_auto_auto_auto] gap-2 mt-3">
+      <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Habit name" aria-label="Habit name" className={input}/>
+      <select value={cadence} onChange={(event) => { setCadence(event.target.value); setTargetCount(normalizeHabitTargetCount(event.target.value, targetCount)); }} aria-label="Habit cadence" className={input}>
+        <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+      </select>
+      <label className="text-[10px] text-parchment-300/60">Target / period
+        <input type="number" min="1" max={cadence === "weekly" ? 7 : cadence === "monthly" ? 31 : 1} disabled={cadence === "daily"} value={targetCount} onChange={(event) => setTargetCount(event.target.value)} aria-label="Habit target per period" className={input}/>
+      </label>
+      <label className="text-[10px] text-parchment-300/60">Reminder (optional)
+        <input type="time" value={reminderTime} onChange={(event) => setReminderTime(event.target.value)} aria-label="Habit reminder time" className={input}/>
+      </label>
+      <div className="flex items-end"><Button type="submit" disabled={busy}>Add habit</Button></div>
+    </form>
+
+    <div className="space-y-3 mt-4">
+      {visibleHabits.map((habit) => {
+        const cadenceValue = habitCadence(habit);
+        const target = habitTarget(habit);
+        const current = progress(habit);
+        const habitHistory = checkins.filter((item) => item.metadata?.habitId === habit.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+        const streakValue = streak(habit);
+        const periodUnit = cadenceValue === "weekly" ? "weeks" : cadenceValue === "monthly" ? "months" : "days";
+        const archived = habit.status === "archived";
+        return <div key={habit.id} className="rounded-lg border border-ink-700 p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">{habit.title}</p>
+              <p className="text-[10px] text-parchment-300/50">{cadenceValue} · target {target} per period · {habit.metadata?.reminderTime || "No reminder"}</p>
+            </div>
+            <span className="text-xs text-parchment-300/70">{current.count}/{target} this period</span>
+            <span className="text-xs text-brass-400">{streakValue} {periodUnit} streak</span>
+            {!archived && <Button type="button" disabled={busy || current.complete || current.checkedInToday} onClick={() => check(habit)}>Check in</Button>}
+            {!archived && <Button type="button" secondary disabled={busy} onClick={() => beginEdit(habit)}>Edit</Button>}
+            <Button type="button" secondary disabled={busy} onClick={() => setArchived(habit, !archived)}>{archived ? "Restore" : "Archive"}</Button>
+          </div>
+
+          {editingHabitId === habit.id && (
+            <form onSubmit={(event) => saveEdit(event, habit)} className="grid grid-cols-1 md:grid-cols-[minmax(150px,1fr)_auto_auto_auto_auto] gap-2 mt-3 border-t border-ink-700 pt-3">
+              <input value={editDraft.name} onChange={(event) => setEditDraft((currentDraft) => ({ ...currentDraft, name: event.target.value }))} aria-label="Edit habit name" className={input}/>
+              <select value={editDraft.cadence} onChange={(event) => setEditDraft((currentDraft) => ({ ...currentDraft, cadence: event.target.value, targetCount: normalizeHabitTargetCount(event.target.value, currentDraft.targetCount) }))} aria-label="Edit habit cadence" className={input}>
+                <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+              </select>
+              <label className="text-[10px] text-parchment-300/60">Target / period
+                <input type="number" min="1" max={editDraft.cadence === "weekly" ? 7 : editDraft.cadence === "monthly" ? 31 : 1} disabled={editDraft.cadence === "daily"} value={editDraft.targetCount} onChange={(event) => setEditDraft((currentDraft) => ({ ...currentDraft, targetCount: event.target.value }))} aria-label="Edit habit target" className={input}/>
+              </label>
+              <label className="text-[10px] text-parchment-300/60">Reminder (optional)
+                <input type="time" value={editDraft.reminderTime} onChange={(event) => setEditDraft((currentDraft) => ({ ...currentDraft, reminderTime: event.target.value }))} aria-label="Edit habit reminder" className={input}/>
+              </label>
+              <div className="flex items-end gap-2"><Button type="submit" disabled={busy}>Save</Button><Button type="button" secondary disabled={busy} onClick={() => setEditingHabitId("")}>Cancel</Button></div>
+            </form>
+          )}
+
+          <details className="mt-2 text-xs">
+            <summary className="cursor-pointer text-parchment-300/70">History ({habitHistory.length} check-ins)</summary>
+            {habitHistory.length
+              ? <ul className="mt-2 flex flex-wrap gap-2">{habitHistory.slice(0, 30).map((entry) => <li key={entry.id} className="rounded bg-ink-700/50 px-2 py-1">{entry.date}</li>)}</ul>
+              : <p className="mt-2 text-parchment-300/50">No check-ins yet. Missed periods remain unrecorded, not deleted.</p>}
+          </details>
+        </div>;
+      })}
+      {!visibleHabits.length && <p className="text-xs text-parchment-300/50">{showArchived ? "No habits to display." : "No active habits yet. Add one above."}</p>}
+    </div>
+  </div>;
 }
 
 function Goals({ user, pageId, items }) {
