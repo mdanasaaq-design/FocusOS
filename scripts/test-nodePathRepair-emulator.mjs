@@ -111,6 +111,7 @@ try {
     name: "Updated moving node",
     order: 9,
     fields: [{ id: "field-preserved", name: "Reference field", type: "text" }],
+    capabilityConfig: { retained: true },
   });
   const updatedNode = await getNode(uid, moving.id);
   if (updatedNode.name !== "Updated moving node" || updatedNode.order !== 9 || updatedNode.fields?.[0]?.id !== "field-preserved") {
@@ -147,7 +148,7 @@ try {
     }
   }
   if (byId.get(child.id).archived !== false) throw new Error("Reparent changed the restored Node's archive state.");
-  if (byId.get(moving.id).name !== "Updated moving node" || byId.get(moving.id).fields?.[0]?.id !== "field-preserved") {
+  if (byId.get(moving.id).name !== "Updated moving node" || byId.get(moving.id).fields?.[0]?.id !== "field-preserved" || byId.get(moving.id).capabilityConfig?.retained !== true) {
     throw new Error("Node reparent changed unrelated Node fields.");
   }
   const preservedValue = await getDoc(doc(db, "users", uid, "nodes", moving.id, "values", "value-preserved"));
