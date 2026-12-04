@@ -166,7 +166,7 @@ The active completion sequence is in `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and 
 
 ## Task-level completion plan — 2026-12-04 (current)
 
-- Current planning baseline: main `edef7b474e025382cbe7f02aef23ecde585331ee`.
+- Current planning baseline: main `edef7b474e025382e855d241c98993c21c971318`.
 - Authoritative detailed execution plan: `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`; acceptance checklist: `docs/PHASE_EXECUTION_CHECKLIST.md`; ordered task register: `tasks.md`.
 - Phase estimates: 0 100%, 1 85%, 2 40%, 3 10%, 4 0%; remaining 30–54 focused engineering hours. Estimates are phase-scope estimates, not overall product percentage.
 - Remaining work is fully specified as P1-01–P1-05; P2A-01–P2A-05; P2B-01–P2B-03; P2C-01–P2C-05; P2D-01–P2D-03; P3-01–P3-07; P4-01–P4-05.
