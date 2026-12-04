@@ -424,6 +424,31 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(updatedName, { exact: true })).toHaveCount(0);
   });
 
+  test("Page save failures remain visible and preserve the unsaved draft", async ({ page }) => {
+    await login(page);
+    await page.goto("/pages");
+    const pageName = "E2E Save Error " + Date.now();
+    await page.getByPlaceholder("New Page name...").fill(pageName);
+    await page.getByRole("button", { name: "Create Page", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Page: " + pageName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByLabel("Sidebar order").fill("7");
+    await page.route("**/documents:commit", async (route) => {
+      const payload = route.request().postDataJSON();
+      const updatesPage = payload?.writes?.some((write) => write.update?.name?.includes("/pages/"));
+      if (!updatesPage) return route.continue();
+      return route.fulfill({
+        status: 403,
+        contentType: "application/json",
+        body: JSON.stringify({ error: { code: 7, status: "PERMISSION_DENIED", message: "Missing or insufficient permissions." } }),
+      });
+    });
+
+    await page.getByRole("button", { name: "Save Page", exact: true }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /permission|insufficient permissions/i })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByLabel("Sidebar order")).toHaveValue("7");
+  });
+
   test("language options match translations and RTL preferences persist", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
