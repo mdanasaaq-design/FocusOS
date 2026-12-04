@@ -342,6 +342,10 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByText("This Page is empty. Configure fields or capabilities in Pages.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Page information", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Focus Sessions", exact: true })).toHaveCount(0);
+    await expect(page.getByPlaceholder("Task name")).toHaveCount(0);
+    await expect(page.getByPlaceholder("New item")).toHaveCount(0);
     await page.getByRole("link", { name: "Configure", exact: true }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
 
