@@ -1,3 +1,18 @@
+## 2026-12-04 — P2A-01 Page Builder/runtime (in progress)
+
+**Branch:** `feat/p2a-01-page-builder-runtime`
+
+- Added Page custom-field configuration to the canonical Pages Builder, reusing the existing field builder and validating field names, stable IDs and Select options before save.
+- Added the Page runtime's child-content configuration control.
+- Added loading, subscription-error and Page-field save feedback for Page Builder/runtime data.
+- Extended authenticated Playwright coverage for Page field validation and persistence, capability navigation, sidebar visibility and configured Task tool-view rendering.
+- Added optional Firestore subscription error callbacks for Pages, Nodes and user capabilities.
+- Updated the phase handoff and verification record with the user's Windows results: install/tests/build passed; lint reported 25 warnings and 0 errors; npm reported 11 vulnerabilities including 1 critical.
+
+**Verification:** the user's local Windows run on main `283fb2f` passed `npm ci`, `npm test` and `npm run build`. The new P2A-01 branch changes have not yet been run through CI; package acceptance remains open. No dependency/lockfile changes, Firestore rules, production data or deployment were changed.
+
+---
+
 ## 2026-12-04 — Phase 1 verification closeout
 
 - Closed P1-01 through P1-05; all Phase 1 acceptance packages now have automated evidence merged to main.
