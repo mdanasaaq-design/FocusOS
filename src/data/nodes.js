@@ -166,6 +166,17 @@ export function subscribeNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, cb, {
   }, onError);
 }
 
+export function subscribeAllNodes(uid, cb, { includeArchived = false, onError } = {}) {
+  if (!uid || typeof cb !== "function") return () => {};
+  const q = collection(db, ...nodesPath(uid));
+  return onSnapshot(q, (snap) => {
+    let nodes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (!includeArchived) nodes = nodes.filter((node) => !node.archived);
+    nodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    cb(nodes);
+  }, onError);
+}
+
 export const rootNodes = (allNodes) => allNodes.filter((n) => n.parentId === null);
 
 async function _allNodesInModuleIncludingArchived(uid, moduleKey) {

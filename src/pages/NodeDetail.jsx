@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ChevronRight, Database, FolderTree, Palette, Settings2 } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribeNodes, updateNode } from "../data/nodes";
+import { subscribeAllNodes, updateNode } from "../data/nodes";
 import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
 import { childrenOf } from "../domain/nodeTree";
 import { CAPABILITIES } from "../modules/capabilities";
@@ -51,7 +51,7 @@ export default function NodeDetail() {
 
   useEffect(() => {
     if (!user) return;
-    return subscribeNodes(user.uid, "core", (items) => { setNodes(items); setNodesLoading(false); setLoadError(""); }, { onError: (error) => { setNodesLoading(false); setLoadError(error.message || "Unable to load Nodes. Check your connection and try again."); } });
+    return subscribeAllNodes(user.uid, (items) => { setNodes(items); setNodesLoading(false); setLoadError(""); }, { onError: (error) => { setNodesLoading(false); setLoadError(error.message || "Unable to load Nodes. Check your connection and try again."); } });
   }, [user]);
 
   useEffect(() => {

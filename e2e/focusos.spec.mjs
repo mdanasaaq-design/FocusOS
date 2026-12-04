@@ -1440,4 +1440,42 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button").filter({ hasText: updatedTitle })).toHaveCount(0);
   });
 
+
+  test("Study Nodes open in Node detail and retain hierarchy and capability configuration", async ({ page }) => {
+    await login(page);
+    await page.goto("/study");
+    const parentName = "E2E Study Parent " + Date.now();
+    const childName = "E2E Study Child " + Date.now();
+    const updatedName = childName + " Updated";
+
+    await page.getByPlaceholder("e.g. Neural Networks").fill(parentName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("button", { name: parentName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("combobox").first().selectOption({ label: parentName });
+    await page.getByPlaceholder("e.g. Neural Networks").fill(childName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("button", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("button", { name: childName, exact: true }).click();
+    await page.getByRole("link", { name: "Open node", exact: true }).click();
+    await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("button", { name: /Identity/ }).click();
+    await page.getByLabel("Name", { exact: true }).fill(updatedName);
+    await page.getByLabel("Description", { exact: true }).fill("Node detail persistence regression.");
+    await page.getByLabel("Tasks", { exact: true }).check();
+    await page.getByRole("button", { name: "Save identity", exact: true }).click();
+    await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Tasks", { exact: true })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(parentName, { exact: true })).toBeVisible();
+
+    await page.goto("/study");
+    await expect(page.getByRole("button", { name: parentName, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: updatedName, exact: true })).toBeVisible();
+  });
+
 });
