@@ -1,49 +1,54 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Current planning baseline:** `main` at `1d47cce291d669bd7b767df030e937ab3f2c92e3`  
-**Implementation branch:** `fix/tasks-completion-feedback` (PR #70; CI passed)  
-**Planning branch:** `docs/complete-task-level-phase-plan-2026-12-04`
+**Verified application baseline:** eefc354c3644024d4429d79f2b2132630fec8582  
+**Implementation branch:** none — Phase 1 complete; next work is P2A-01  
+**Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
-This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by [the accelerated plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md), [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md), and [tasks.md](tasks.md).
+This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
 
 ## Current execution state — 2026-12-04
 
 | Phase | Estimate complete | Status | Remaining effort |
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
-| 1 — Secure foundation and data integrity | 85% | Active; safe-account rehearsal and invariants remain | 2–4 h |
-| 2 — Integrated product workflows | 40% | After Phase 1; packages 2A–2D fully specified | 16–28 h |
+| 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
+| 2 — Integrated product workflows | 40% | Active; next package P2A-01 | 16–28 h |
 | 3 — Product quality and compatibility | 10% | Planned; packages P3-01–P3-07 specified | 8–14 h |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
-**Estimated remaining engineering effort: 30–54 focused hours.** This excludes CI/review waiting, safe-account access, owner approval and newly discovered high-severity defects. Percentages are phase-scope estimates, not a weighted product completion score.
+**Estimated remaining engineering effort: 28–50 focused hours.** This excludes CI/review waiting, owner approval and newly discovered high-severity defects. Percentages are phase-scope estimates, not a weighted product completion score.
 
 ### Immediate next task
 
-P1-01 now has an authenticated disposable-account emulator rehearsal on main (PR #67; main CI and Cloud Smoke passed). Close the remaining P1-02 through P1-05 gates: owner isolation, Page lifecycle, Node lifecycle, and shared-record/hierarchy separation. In parallel, PR #70 hardens Task completion/reopen error handling and persistence. Never use production user data for verification.
+Start **P2A-01 — Page Builder/runtime**. Verify root/child Page creation, configuration, fields/capabilities/tool placements, visibility, navigation, refresh/re-login and Page-to-Node/record references. PR #70 is also merged with Task completion/reopen error handling and persistence E2E, but the full P2A-04 Task acceptance package remains open. Continue in dependency order through P2A-05, then Phase 2B/2C and 2D.
 
 ### Latest evidence and known gaps
 
-- PRs #54/#55/#57/#59/#60/#61 are merged; PR #61 additive JSON restore is on main as `6f1270d`, with main CI #617 and Cloud Smoke #72 passing on that merge baseline.
-- PR #49 CI #516 passed Page lifecycle, Node path repair, Firestore rules and Playwright E2E on its tested PR head.
-- Planning baseline `edef7b4`: main CI #623 and Cloud Smoke #74 passed.
-- PR #67 merged the authenticated backup/restore emulator rehearsal; main CI and Cloud Smoke passed on `1d47cce`. The existing fake-Firestore suite also verifies partial restore retry. UI-level legacy warning and explicit association assertions remain to be confirmed.
-- Authenticated manual verification and explicit shared-record invariants still need closure on current main.
+- PR #64 merged the complete task-level plan and 33 work packages.
+- PR #67 merged backup/restore emulator coverage; PR #78 added the clean-account restore and association assertions. CI #644 and #667 passed.
+- PR #72 merged the Auth/session and Firestore owner-isolation matrix; PR #76 added network-failure UI coverage. CI #656 and #665 passed.
+- PR #77 merged authenticated Node lifecycle, cross-owner parent rejection and 451-record failure/retry coverage. CI #666 passed.
+- PR #81 merged a Firestore Emulator contract for shared record identity across two Page views and standalone, edit propagation, unassociated records, isolated view configuration and Page/Node hierarchy separation. Main CI #679 passed.
+- PR #83 merged the Settings UI legacy v2 warning-before-restore test; CI #680 passed.
+- Page lifecycle and shared-record regression scenarios passed in PR #49 CI #516, PR #67 CI #644 and PR #72 CI #656.
+- PR #70 merged Task completion/reopen reliability and persistence coverage as bdef475; its broader P2A-04 acceptance remains open.
+- Main CI #679 and Cloud Smoke #84 passed on a47cd8e. Current main is eefc354c3644024d4429d79f2b2132630fec8582; main CI #682 browser E2E is in progress and Cloud Smoke #85 passed.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
-- No production deployment or production-data operation was performed as part of this planning work.
+- No production deployment or production-data operation was performed.
 
 ### Current risks
 
-1. Backup/restore code and an authenticated emulator rehearsal are merged; remaining P1-01 acceptance detail is explicit association and UI-warning verification.
-2. Tool runtime exists, but Focus/Habits/Goals/Fitness/Study and Dashboard workflows need broader authenticated E2E.
-3. Translation catalogue is smaller than the available language choices imply.
-4. Responsive, accessibility, offline/error-state and measured-performance checks remain.
+1. Phase 2 feature workflows remain incomplete, especially Focus, Habits, Goals/Analytics, Workouts/Measurements, Study/Work and Dashboard integration.
+2. Translation catalogue is smaller than the available language choices imply.
+3. Responsive, accessibility, offline/error-state and measured-performance checks remain.
+4. Phase 4 must independently verify production source/rules provenance and obtain owner approval before deployment.
 5. Cloud Smoke is not deployment provenance; production source and rules remain unknown.
 
-### Planning completion
+### Phase 1 closeout
 
-The task-level plan now specifies each remaining work package with scenarios, candidate source areas, dependencies and acceptance criteria. No application source, Firebase configuration, Firestore rules/indexes or production data were changed in this planning pass.
+All five Phase 1 work packages have implementation/test evidence merged to main. Backup recovery, Auth/owner isolation, Page lifecycle, Node lifecycle and shared-record/hierarchy invariants were exercised with disposable Firebase Emulator accounts and automated browser tests. No production user data was touched.
+
 
 ## Historical status and verification records
 
