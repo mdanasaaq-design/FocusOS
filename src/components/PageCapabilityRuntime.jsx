@@ -4,6 +4,7 @@ import { calculateHabitStreak, isHabitDue } from "../domain/habits.js";
 import { todayKey, formatDate } from "../lib/dates";
 import { createSchedule, createTarget, nextScheduledDate, summarizeInsights } from "../data/planning";
 import { subscribePages } from "../data/pages";
+import { subscribeNodes } from "../data/nodes";
 import { getPageRuntimeToolKeys, getToolDefinition, resolveToolViewConfig } from "../tools/registry.js";
 
 const card = "rounded-xl border border-ink-700 bg-ink-800/40 p-4";
@@ -621,19 +622,247 @@ function Goals({ user, pageId, items }) {
   </div>;
 }
 function Workout({ user, pageId, items }) {
-  const [exercise, setExercise] = useState(""), [sets, setSets] = useState(""), [reps, setReps] = useState(""), [load, setLoad] = useState(""), [duration, setDuration] = useState("");
-  const logs = items.filter((i) => i.capability === "workout" && i.type === "workout");
+  const [exercise, setExercise] = useState("");
+  const [sets, setSets] = useState("");
+  const [reps, setReps] = useState("");
+  const [load, setLoad] = useState("");
+  const [loadUnit, setLoadUnit] = useState("kg");
+  const [duration, setDuration] = useState("");
+  const [date, setDate] = useState(todayKey(new Date(), getConfiguredTimeZone()));
+  const [nodeId, setNodeId] = useState("");
+  const [goalId, setGoalId] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [archivingId, setArchivingId] = useState(null);
+  const [error, setError] = useState("");
+  const [nodes, setNodes] = useState([]);
+
+  useEffect(() => subscribeNodes(user.uid, "core", setNodes, {
+    onError: (err) => setError(err.message || "Unable to load Nodes for workout association."),
+  }), [user.uid]);
+
+  const logs = items.filter((item) => item.capability === "workout" && item.type === "workout").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const goals = items.filter((item) => item.capability === "goals" && item.type === "goal");
+  const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
   const sessions = new Set(logs.slice(0, 20).map((entry) => entry.date)).size;
-  const volume = logs.slice(0, 20).reduce((sum, entry) => sum + Number(entry.metadata?.sets || 0) * Number(entry.metadata?.reps || 0) * Number(entry.metadata?.load || 0), 0);
-  async function add(e) { e.preventDefault(); if (!exercise.trim()) return; await addCapabilityActivity(user.uid, { pageId, capability: "workout", type: "workout", title: exercise, date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", durationMinutes: Number(duration) || null, metadata: { sets: Number(sets) || null, reps: Number(reps) || null, load: Number(load) || null } }); setExercise(""); setSets(""); setReps(""); setLoad(""); setDuration(""); }
-  return <div className={card}><p className="text-sm font-semibold">Workouts</p><p className="text-xs text-parchment-300/50 mt-1">Log exercises and use sets × reps × load to see recent training volume.</p><div className="grid grid-cols-2 gap-2 mt-3"><div className="rounded bg-ink-700/50 p-2"><b>{sessions}</b><p className="text-[10px] text-parchment-300/50">Recent sessions</p></div><div className="rounded bg-ink-700/50 p-2"><b>{volume}</b><p className="text-[10px] text-parchment-300/50">Recent volume</p></div></div><form onSubmit={add} className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3"><input value={exercise} onChange={(e) => setExercise(e.target.value)} placeholder="Exercise" className={input}/><input type="number" value={sets} onChange={(e) => setSets(e.target.value)} placeholder="Sets" className={input}/><input type="number" value={reps} onChange={(e) => setReps(e.target.value)} placeholder="Reps" className={input}/><input type="number" value={load} onChange={(e) => setLoad(e.target.value)} placeholder="Load" className={input}/><input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="Minutes" className={input}/><div className="col-span-2 md:col-span-5"><Button type="submit">Add workout</Button></div></form><div className="space-y-2 mt-4">{logs.slice(0,8).map((l) => <div key={l.id} className="flex gap-3 text-sm border-b border-ink-700 pb-2"><span className="flex-1">{l.title}</span><span className="text-xs text-parchment-300/50">{l.metadata?.sets || "—"}×{l.metadata?.reps || "—"}{l.metadata?.load ? " · " + l.metadata.load : ""}{l.durationMinutes ? " · " + l.durationMinutes + "m" : ""}</span><span className="text-xs text-parchment-300/40">{formatDate(l.date)}</span></div>)}</div></div>;
+  const volumeByUnit = logs.slice(0, 20).reduce((totals, entry) => {
+    const unit = entry.metadata?.loadUnit || "kg";
+    totals[unit] = (totals[unit] || 0) + Number(entry.metadata?.sets || 0) * Number(entry.metadata?.reps || 0) * Number(entry.metadata?.load || 0);
+    return totals;
+  }, {});
+
+  function resetForm() {
+    setExercise("");
+    setSets("");
+    setReps("");
+    setLoad("");
+    setLoadUnit("kg");
+    setDuration("");
+    setDate(todayKey(new Date(), getConfiguredTimeZone()));
+    setNodeId("");
+    setGoalId("");
+    setEditingId(null);
+  }
+
+  function editWorkout(entry) {
+    setEditingId(entry.id);
+    setExercise(entry.title || "");
+    setSets(entry.metadata?.sets == null ? "" : String(entry.metadata.sets));
+    setReps(entry.metadata?.reps == null ? "" : String(entry.metadata.reps));
+    setLoad(entry.metadata?.load == null ? "" : String(entry.metadata.load));
+    setLoadUnit(entry.metadata?.loadUnit || "kg");
+    setDuration(entry.durationMinutes == null ? "" : String(entry.durationMinutes));
+    setDate(entry.date || todayKey(new Date(), getConfiguredTimeZone()));
+    setNodeId(entry.nodeId || "");
+    setGoalId(entry.metadata?.goalId || "");
+    setError("");
+  }
+
+  async function saveWorkout(event) {
+    event.preventDefault();
+    if (!exercise.trim() || !date || saving) return;
+    const numericFields = [["Sets", sets], ["Reps", reps], ["Load", load], ["Duration", duration]];
+    const invalid = numericFields.find(([, raw]) => raw !== "" && (!Number.isFinite(Number(raw)) || Number(raw) <= 0));
+    if (invalid) { setError(invalid[0] + " must be a positive number when provided."); return; }
+    setSaving(true);
+    setError("");
+    const metadata = {
+      sets: sets === "" ? null : Number(sets),
+      reps: reps === "" ? null : Number(reps),
+      load: load === "" ? null : Number(load),
+      loadUnit: load === "" ? null : loadUnit,
+      goalId: goalId || null,
+    };
+    try {
+      const payload = {
+        title: exercise.trim(),
+        date,
+        durationMinutes: duration === "" ? null : Number(duration),
+        nodeId: nodeId || null,
+        metadata,
+      };
+      if (editingId) await updateCapabilityActivity(user.uid, editingId, payload);
+      else await addCapabilityActivity(user.uid, { ...payload, pageId, capability: "workout", type: "workout", status: "completed" });
+      resetForm();
+    } catch (err) {
+      setError(err.message || "Unable to save this workout. Your changes are still available to retry.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function archiveWorkout(entry) {
+    if (archivingId || !window.confirm("Archive this workout entry? The stored record will be retained.")) return;
+    setArchivingId(entry.id);
+    setError("");
+    try {
+      await softDeleteCapabilityActivity(user.uid, entry.id);
+      if (editingId === entry.id) resetForm();
+    } catch (err) {
+      setError(err.message || "Unable to archive this workout entry.");
+    } finally {
+      setArchivingId(null);
+    }
+  }
+
+  return <div className={card}>
+    <p className="text-sm font-semibold">Workouts</p>
+    <p className="text-xs text-parchment-300/50 mt-1">Log dated sessions, associate them with Nodes or Goals, and retain a searchable training history.</p>
+    {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
+    <div className="grid grid-cols-2 gap-2 mt-3">
+      <div className="rounded bg-ink-700/50 p-2"><b>{sessions}</b><p className="text-[10px] text-parchment-300/50">Recent sessions</p></div>
+      <div className="rounded bg-ink-700/50 p-2"><b>{Object.entries(volumeByUnit).map(([unit, value]) => Math.round(value) + " " + unit).join(" · ") || "—"}</b><p className="text-[10px] text-parchment-300/50">Recent volume (last 20 logs)</p></div>
+    </div>
+    <form onSubmit={saveWorkout} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mt-3">
+      <input required value={exercise} onChange={(event) => setExercise(event.target.value)} placeholder="Exercise" className={input}/>
+      <input type="date" required aria-label="Workout date" value={date} onChange={(event) => setDate(event.target.value)} className={input}/>
+      <input type="number" min="0.01" step="any" value={sets} onChange={(event) => setSets(event.target.value)} placeholder="Sets" className={input}/>
+      <input type="number" min="0.01" step="any" value={reps} onChange={(event) => setReps(event.target.value)} placeholder="Reps" className={input}/>
+      <input type="number" min="0.01" step="any" value={load} onChange={(event) => setLoad(event.target.value)} placeholder="Load" className={input}/>
+      <select aria-label="Load unit" value={loadUnit} onChange={(event) => setLoadUnit(event.target.value)} className={input}><option value="kg">kg</option><option value="lb">lb</option></select>
+      <input type="number" min="0.01" step="any" value={duration} onChange={(event) => setDuration(event.target.value)} placeholder="Minutes" className={input}/>
+      <select aria-label="Workout Node" value={nodeId} onChange={(event) => setNodeId(event.target.value)} className={input}><option value="">No Node</option>{activeNodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select>
+      <select aria-label="Workout Goal" value={goalId} onChange={(event) => setGoalId(event.target.value)} className={input}><option value="">No Goal</option>{goals.map((goal) => <option key={goal.id} value={goal.id}>{goal.title}</option>)}</select>
+      <div className="sm:col-span-2 lg:col-span-4 flex gap-2"><Button type="submit" disabled={saving || !exercise.trim() || !date}>{saving ? "Saving…" : editingId ? "Save changes" : "Add workout"}</Button>{editingId && <Button type="button" secondary disabled={saving} onClick={resetForm}>Cancel</Button>}</div>
+    </form>
+    <div className="space-y-2 mt-4">
+      {logs.length === 0 ? <p className="text-xs text-parchment-300/50">No workout entries recorded yet.</p> : logs.slice(0, 10).map((entry) => <div key={entry.id} role="group" aria-label={"Workout " + entry.title + " " + entry.date} className="flex flex-wrap gap-3 text-sm border-b border-ink-700 pb-2">
+        <span className="flex-1 min-w-[100px]">{entry.title}</span>
+        <span className="text-xs text-parchment-300/50">{entry.metadata?.sets || "—"}×{entry.metadata?.reps || "—"}{entry.metadata?.load ? " · " + entry.metadata.load + " " + (entry.metadata.loadUnit || "kg") : ""}{entry.durationMinutes ? " · " + entry.durationMinutes + "m" : ""}</span>
+        <span className="text-xs text-parchment-300/40">{formatDate(entry.date)}</span>
+        <Button type="button" secondary disabled={saving || Boolean(archivingId)} onClick={() => editWorkout(entry)}>Edit</Button>
+        <Button type="button" secondary disabled={Boolean(archivingId) || saving} onClick={() => archiveWorkout(entry)}>{archivingId === entry.id ? "Archiving…" : "Archive"}</Button>
+      </div>)}
+    </div>
+  </div>;
 }
+
 function Measurements({ user, pageId, items }) {
-  const [name, setName] = useState("Weight"), [value, setValue] = useState(""), [unit, setUnit] = useState("kg");
-  const logs = items.filter((i) => i.capability === "measurements" && i.type === "measurement");
-  const latestByName = useMemo(() => { const map = new Map(); logs.forEach((entry) => { if (!map.has(entry.title)) map.set(entry.title, entry); }); return [...map.values()]; }, [logs]);
-  async function add(e) { e.preventDefault(); if (!value) return; await addCapabilityActivity(user.uid, { pageId, capability: "measurements", type: "measurement", title: name, date: todayKey(new Date(), getConfiguredTimeZone()), value: Number(value), unit, status: "completed" }); setValue(""); }
-  return <div className={card}><p className="text-sm font-semibold">Measurements</p><p className="text-xs text-parchment-300/50 mt-1">Record a value over time and compare the latest entry with the previous one.</p><form onSubmit={add} className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Measurement name" className={input}/><input type="number" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Value" className={input}/><input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="Unit" className={input}/><Button type="submit">Log</Button></form><div className="mt-4 space-y-2">{latestByName.map((latest) => { const previous = logs.filter((entry) => entry.title === latest.title && entry.id !== latest.id)[0]; const delta = previous ? Number(latest.value) - Number(previous.value) : null; return <div key={latest.id} className="rounded-lg bg-ink-700/40 p-3"><div className="flex justify-between gap-3 text-sm"><span>{latest.title}</span><span>{latest.value} {latest.unit}</span></div><p className="text-[10px] text-parchment-300/50 mt-1">{delta === null ? "First measurement" : `${delta > 0 ? "+" : ""}${delta} ${latest.unit || ""} since previous`} · {formatDate(latest.date)}</p></div>; })}</div></div>;
+  const [name, setName] = useState("Weight");
+  const [value, setValue] = useState("");
+  const [unit, setUnit] = useState("kg");
+  const [date, setDate] = useState(todayKey(new Date(), getConfiguredTimeZone()));
+  const [nodeId, setNodeId] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [archivingId, setArchivingId] = useState(null);
+  const [error, setError] = useState("");
+  const [nodes, setNodes] = useState([]);
+
+  useEffect(() => subscribeNodes(user.uid, "core", setNodes, {
+    onError: (err) => setError(err.message || "Unable to load Nodes for measurement association."),
+  }), [user.uid]);
+
+  const logs = items.filter((item) => item.capability === "measurements" && item.type === "measurement").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
+  const latestByName = useMemo(() => {
+    const map = new Map();
+    logs.forEach((entry) => { if (!map.has(entry.title)) map.set(entry.title, entry); });
+    return [...map.values()];
+  }, [logs]);
+
+  function resetForm() {
+    setName("Weight");
+    setValue("");
+    setUnit("kg");
+    setDate(todayKey(new Date(), getConfiguredTimeZone()));
+    setNodeId("");
+    setEditingId(null);
+  }
+
+  function editMeasurement(entry) {
+    setEditingId(entry.id);
+    setName(entry.title || "");
+    setValue(String(entry.value ?? ""));
+    setUnit(entry.unit || "");
+    setDate(entry.date || todayKey(new Date(), getConfiguredTimeZone()));
+    setNodeId(entry.nodeId || "");
+    setError("");
+  }
+
+  async function saveMeasurement(event) {
+    event.preventDefault();
+    const numericValue = Number(value);
+    if (!name.trim() || value === "" || !Number.isFinite(numericValue) || !date || saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      const payload = { title: name.trim(), value: numericValue, unit: unit.trim(), date, nodeId: nodeId || null };
+      if (editingId) await updateCapabilityActivity(user.uid, editingId, payload);
+      else await addCapabilityActivity(user.uid, { ...payload, pageId, capability: "measurements", type: "measurement", status: "completed" });
+      resetForm();
+    } catch (err) {
+      setError(err.message || "Unable to save this measurement. Your changes are still available to retry.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function archiveMeasurement(entry) {
+    if (archivingId || !window.confirm("Archive this measurement? The stored record will be retained.")) return;
+    setArchivingId(entry.id);
+    setError("");
+    try {
+      await softDeleteCapabilityActivity(user.uid, entry.id);
+      if (editingId === entry.id) resetForm();
+    } catch (err) {
+      setError(err.message || "Unable to archive this measurement.");
+    } finally {
+      setArchivingId(null);
+    }
+  }
+
+  return <div className={card}>
+    <p className="text-sm font-semibold">Measurements</p>
+    <p className="text-xs text-parchment-300/50 mt-1">Record dated values with units and optional Node associations. Previous entries remain in history.</p>
+    {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
+    <form onSubmit={saveMeasurement} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mt-3">
+      <input required value={name} onChange={(event) => setName(event.target.value)} placeholder="Measurement name" className={input}/>
+      <input required type="number" step="any" value={value} onChange={(event) => setValue(event.target.value)} placeholder="Value" className={input}/>
+      <input value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="Unit" className={input}/>
+      <input required type="date" aria-label="Measurement date" value={date} onChange={(event) => setDate(event.target.value)} className={input}/>
+      <select aria-label="Measurement Node" value={nodeId} onChange={(event) => setNodeId(event.target.value)} className={input}><option value="">No Node</option>{activeNodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select>
+      <div className="sm:col-span-2 lg:col-span-5 flex gap-2"><Button type="submit" disabled={saving || !name.trim() || value === "" || !Number.isFinite(Number(value)) || !date}>{saving ? "Saving…" : editingId ? "Save changes" : "Log measurement"}</Button>{editingId && <Button type="button" secondary disabled={saving} onClick={resetForm}>Cancel</Button>}</div>
+    </form>
+    <div className="mt-4 space-y-2">
+      {logs.length === 0 ? <p className="text-xs text-parchment-300/50">No measurements recorded yet.</p> : logs.slice(0, 12).map((entry) => {
+        const previous = logs.find((candidate) => candidate.title === entry.title && candidate.id !== entry.id);
+        const delta = previous ? Number(entry.value) - Number(previous.value) : null;
+        return <div key={entry.id} role="group" aria-label={"Measurement " + entry.title + " " + entry.date} className="flex flex-wrap justify-between items-center gap-2 border-b border-ink-700 pb-2">
+          <span className="text-sm flex-1 min-w-[100px]">{entry.title}</span>
+          <span className="text-sm">{entry.value} {entry.unit}</span>
+          <span className="text-xs text-parchment-300/50">{delta === null ? "First measurement" : (delta > 0 ? "+" : "") + delta + " " + (entry.unit || "") + " since previous"}</span>
+          <span className="text-xs text-parchment-300/40">{formatDate(entry.date)}</span>
+          <Button type="button" secondary disabled={saving || Boolean(archivingId)} onClick={() => editMeasurement(entry)}>Edit</Button>
+          <Button type="button" secondary disabled={Boolean(archivingId) || saving} onClick={() => archiveMeasurement(entry)}>{archivingId === entry.id ? "Archiving…" : "Archive"}</Button>
+        </div>;
+      })}
+    </div>
+    <section aria-label="Measurement history" className="mt-4 border-t border-ink-700 pt-3">
+      <p className="text-xs font-semibold text-parchment-200">Measurement history</p>
+      <p className="text-xs text-parchment-300/50 mt-1">{logs.length} stored active entries; archived entries remain in Firestore.</p>
+    </section>
+  </div>;
 }
 function Analytics({ items }) {
   const [range, setRange] = useState(7);
