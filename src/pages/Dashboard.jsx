@@ -23,6 +23,7 @@ import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { getDefaultDashboard, normalizeDashboardLayouts } from "../modules/dashboard";
 import { calculateHabitStreak, getHabitPeriodProgress } from "../data/habitRules.js";
+import { getUnmigratedLegacyRecords } from "../domain/dashboardMetrics.js";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -87,9 +88,12 @@ export default function Dashboard() {
   const activityHabitCheckins = activePageActivity.filter((item) => item.capability === "habits" && item.type === "habit_checkin");
   const activityWorkouts = activePageActivity.filter((item) => item.capability === "workout" && item.type === "workout");
   const activityFocusSessions = activePageActivity.filter((item) => item.capability === "focus" && item.type === "focus_completed");
-  const habitCount = habits.length + activityHabits.length;
+  const unimportedLegacyHabits = getUnmigratedLegacyRecords(habits, activityHabits, "habitList");
+  const unimportedLegacyFocusSessions = getUnmigratedLegacyRecords(pomodoroSessions, activityFocusSessions, "pomodoroSessions");
+  const unimportedLegacyExerciseLogs = getUnmigratedLegacyRecords(exerciseLogs, activityWorkouts, "exerciseLogs");
+  const habitCount = unimportedLegacyHabits.length + activityHabits.length;
   const habitDoneForDate = (dateKey) => {
-    const legacyDone = habits.filter((habit) => logs[dateKey]?.[habit.id]).length;
+    const legacyDone = unimportedLegacyHabits.filter((habit) => logs[dateKey]?.[habit.id]).length;
     const activityDone = activityHabits.filter((habit) => getHabitPeriodProgress(
       activityHabitCheckins,
       habit.id,
@@ -103,7 +107,7 @@ export default function Dashboard() {
   const habitsDoneToday = habitDoneForDate(today);
   const habitPercent = habitCount ? Math.round((habitsDoneToday / habitCount) * 100) : 0;
   const bestStreak = Math.max(
-    habits.reduce((max, habit) => Math.max(max, currentStreak(logs, habit.id, preferences.timeZone)), 0),
+    unimportedLegacyHabits.reduce((max, habit) => Math.max(max, currentStreak(logs, habit.id, preferences.timeZone)), 0),
     ...activityHabits.map((habit) => calculateHabitStreak(
       activityHabitCheckins,
       habit.id,
@@ -119,9 +123,9 @@ export default function Dashboard() {
   const ttEntries = activeTimetable?.entries || [];
   const ttDone = ttEntries.filter((entry) => todayTtCompletions[`${activeTimetable?.id}:${entry.id}`]).length;
   const ttPercent = ttEntries.length ? Math.round((ttDone / ttEntries.length) * 100) : 0;
-  const todayFocusMin = pomodoroSessions.filter((session) => session.date === today).reduce((sum, session) => sum + (session.durationMinutes || 0), 0)
+  const todayFocusMin = unimportedLegacyFocusSessions.filter((session) => session.date === today).reduce((sum, session) => sum + (session.durationMinutes || 0), 0)
     + activityFocusSessions.filter((session) => session.date === today).reduce((sum, session) => sum + (Number(session.durationMinutes) || 0), 0);
-  const legacyTodayExercise = exerciseLogs.filter((entry) => entry.date === today);
+  const legacyTodayExercise = unimportedLegacyExerciseLogs.filter((entry) => entry.date === today);
   const modernTodayExercise = activityWorkouts.filter((entry) => entry.date === today);
   const todayExercise = [...legacyTodayExercise, ...modernTodayExercise];
   const exerciseDone = legacyTodayExercise.filter((entry) => entry.completed).length
@@ -151,12 +155,12 @@ export default function Dashboard() {
     const date = new Date(); date.setDate(date.getDate() - (range - 1 - index));
     const key = todayKey(date, preferences.timeZone);
     const dayItems = activePageActivity.filter((item) => item.date === key);
-    if (source === "focusMinutes") return pomodoroSessions.filter((session) => session.date === key).reduce((sum, session) => sum + (Number(session.durationMinutes) || 0), 0) + dayItems.filter((item) => item.capability === "focus" && item.type === "focus_completed").reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
+    if (source === "focusMinutes") return unimportedLegacyFocusSessions.filter((session) => session.date === key).reduce((sum, session) => sum + (Number(session.durationMinutes) || 0), 0) + activityFocusSessions.filter((item) => item.date === key).reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
     if (source === "trackedMinutes") return dayItems.filter((item) => item.capability === "timeTracking").reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
     if (source === "deadlines") return deadlines.filter((item) => item.date === key).length;
     if (source === "tracker") return trackerEntries.filter((item) => item.date === key && (!trackerId || item.metadata?.trackerId === trackerId)).reduce((sum, item) => sum + (Number(item.value) || 0), 0);
     if (source === "habitCompletion") return habitCount ? Math.round((habitDoneForDate(key) / habitCount) * 100) : 0;
-    if (source === "exerciseCompletion") { const legacy = exerciseLogs.filter((entry) => entry.date === key); const modern = activityWorkouts.filter((entry) => entry.date === key); const total = legacy.length + modern.length; const done = legacy.filter((entry) => entry.completed).length + modern.filter((entry) => entry.status === "completed").length; return total ? Math.round((done / total) * 100) : 0; }
+    if (source === "exerciseCompletion") { const legacy = unimportedLegacyExerciseLogs.filter((entry) => entry.date === key); const modern = activityWorkouts.filter((entry) => entry.date === key); const total = legacy.length + modern.length; const done = legacy.filter((entry) => entry.completed).length + modern.filter((entry) => entry.status === "completed").length; return total ? Math.round((done / total) * 100) : 0; }
     if (source === "scheduleCompletion") { const completion = ttCompletions[key] || {}; return ttEntries.length ? Math.round((ttEntries.filter((entry) => completion[`${activeTimetable?.id}:${entry.id}`]).length / ttEntries.length) * 100) : 0; }
     return 0;
   });
