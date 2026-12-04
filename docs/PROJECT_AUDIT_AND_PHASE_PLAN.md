@@ -36,7 +36,7 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
 | 1 — Secure foundation and data integrity | **100%** | Complete | 0 h |
-| 2 — Integrated product workflows | **40%** | After Phase 1 | 16–28 h |
+| 2 — Integrated product workflows | **40%** | Active; next package P2A-01 | 16–28 h |
 | 3 — Product quality and compatibility | **10%** | Planned | 8–14 h |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
 | **Remaining** | — | — | **28–50 h** |
@@ -52,7 +52,7 @@ Estimates exclude CI/review waiting, access to a disposable test account, owner 
 - PR #60: Timetable validation/error handling and authenticated persistence E2E; CI #613 passed.
 - PR #61: additive v2/v3 JSON restore; merged as `6f1270d`, main CI #617 and Cloud Smoke #72 passed.
 - PR #49 / CI #516: Page lifecycle, Firestore rules, Node path-repair recovery and Playwright E2E passed on the tested PR head.
-- Latest planning baseline is `edef7b4`; main CI #623 and Cloud Smoke #74 both passed on this baseline.
+- Current main includes the Phase 1 closeout and shared-record emulator contract. Main CI #673 / Cloud Smoke #81 passed on `0a2cc7`; main CI #679 / Cloud Smoke #84 are running on the subsequent shared-record test merge.
 - Phase 1 is verified and merged: PRs #67, #72, #76, #77 and #78; CI #644, #656, #665, #666 and #667 passed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
 
 ## 3. Execution order
@@ -101,7 +101,7 @@ Tasks:
 Tasks:
 1. Verify signed-out access redirects/blocks protected routes and does not leak private content.
 2. Verify sign-in, sign-out, refresh, session restoration, profile setup and re-login.
-3. Verify expired/invalid session and Auth/network errors produce recoverable UI states.
+3. Verify invalid or signed-out session and Auth/network errors produce recoverable UI states; token-expiry edge cases remain part of final release verification if required by Firebase session behavior.
 4. In emulator rules tests, verify unauthenticated reads/writes are denied.
 5. Verify owner A can access only owner A data; owner B cannot get/list/create/update/delete owner A paths.
 6. Verify cross-owner references cannot be used to mutate another user's documents.
