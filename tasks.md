@@ -19,6 +19,10 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 | 3 — Quality/compatibility | 10% | Planned | 8–14 h |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
+## Immediate security triage
+
+- [ ] **SEC-01 npm dependency audit:** inspect the full `npm audit` advisory output and safely remediate the reported 11 vulnerabilities (2 moderate, 8 high, 1 critical). The Windows `npm ci` output reported counts only; affected packages, advisory IDs and compatible fixed versions are not yet known. Do not run `npm audit fix --force` or approve install scripts without reviewing the exact changes.
+
 ## Phase 0 — Audit and scope lock
 
 - [x] P0-01 Confirm current source baseline, repository rules and recent merged CI evidence.
