@@ -116,8 +116,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2D — Dashboard and cross-feature integration
 
-- [ ] P2D-01 Dashboard layouts/widgets, supported editing actions, viewer/editor separation and persistence.
-- [ ] P2D-02 Widget source mapping and derived metric integrity; no source record mutation.
+- [ ] P2D-01 Dashboard layouts/widgets, supported editing actions, viewer/editor separation and persistence. PR #88 adds create/delete layout, widget duplicate/remove/configure/collapse controls and accessible labels; authenticated layout persistence E2E is pending.
+- [ ] P2D-02 Widget source mapping and derived metric integrity; no source record mutation. PR #88 updates Dashboard summaries/analytics to include owner-scoped Page activity for Focus, Habits and Workouts alongside legacy records, without writing duplicate specialist records; integration E2E remains open.
 - [ ] P2D-03 Cross-feature journeys and authenticated browser regression across refresh/re-login.
 
 **Phase 2 exit:** every supported workflow passes CRUD/archive, persistence, associations, shared-record and targeted browser/emulator checks.
@@ -130,7 +130,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [ ] P3-04 Keyboard, focus, semantic labels, screen reader, contrast, touch targets and reduced motion (WCAG 2.2 AA review target). PR #88 adds keyboard-visible focus and reduced-motion checks; full manual/automated accessibility review remains.
 - [ ] P3-05 Loading/empty/success/validation/permission/offline/read/write/retry states; actionable lint-warning review. PR #88 expands recoverable error handling in Calendar, Nodes, Habits, Goals, Workouts and Measurements and removes several lint warnings; full error matrix remains.
 - [ ] P3-06 Measure performance/query behavior; optimize only demonstrated bottlenecks; preserve legacy compatibility.
-- [ ] P3-07 Backup/restore help copy accurately explains v2/v3 and additive restore.
+- [ ] P3-07 Backup/restore help copy accurately explains v2/v3 and additive restore. PR #88 clarifies v3 completeness, legacy v2 inventory warnings, additive/no-overwrite semantics and safe retry; UI copy assertion added.
 
 **Phase 3 exit:** no known critical/high usability, accessibility, data-loss, reliability or performance defect remains.
 
