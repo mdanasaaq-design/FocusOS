@@ -78,7 +78,6 @@ export default function Dashboard() {
   }, [user]);
 
   const today = todayKey(new Date(), preferences.timeZone);
-  const todayLog = logs[today] || {};
   const activePageIds = new Set(pages.filter((page) => !page.archived && !page.trashedAt).map((page) => page.id));
   const activePageActivity = activity.filter((item) => {
     const associatedPageIds = [...(Array.isArray(item.pageIds) ? item.pageIds : []), item.pageId].filter(Boolean);
