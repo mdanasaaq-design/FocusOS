@@ -37,7 +37,7 @@ try {
   );
   const uid = credential.user.uid;
   const { addPage, reparentPage, updatePage } = pagesApi;
-  const { addNode, getNode, reparentNode } = nodesApi;
+  const { addNode, getNode } = nodesApi;
   const { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity } = activityApi;
   const { createToolViewPlacement, resolveToolViewConfig } = toolRegistry;
 
