@@ -9,7 +9,7 @@
 - PR #81 added an authenticated shared-record Firestore Emulator contract; main CI #679 passed on main a47cd8e.
 - PR #83 added a Settings UI regression test proving the legacy v2 incomplete-inventory warning is visible before restore; CI #680 passed.
 - Updated phase estimate: Phase 1 100%; remaining focused engineering estimate 28–50 hours for Phases 2–4.
-- Current main at this reconciliation: eefc354c3644024d4429d79f2b2132630fec8582. Main CI #679 and Cloud Smoke #84 passed on a47cd8e; on current main eefc354, main CI #682 verify/lint/test/build passed and browser E2E is running, while Cloud Smoke #85 passed. See CURRENT_VERIFICATION for the evidence.
+- Verified application baseline at this reconciliation: eefc354c3644024d4429d79f2b2132630fec8582. Main CI #679 and Cloud Smoke #84 passed on a47cd8e; on current main eefc354, main CI #682 verify/lint/test/build passed and browser E2E is running, while Cloud Smoke #85 passed. See CURRENT_VERIFICATION for the evidence.
 - All verification used disposable emulator accounts and automated test fixtures. No production user data, Firestore rules, Firebase configuration or deployment was changed.
 
 ---
