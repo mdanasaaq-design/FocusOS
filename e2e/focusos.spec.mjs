@@ -353,7 +353,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder(/New Page inside/).fill(childPageName);
     await page.getByRole("button", { name: "Add child" }).click();
     await expect(page.getByRole("heading", { name: `Child Page: ${childPageName}` })).toBeVisible({ timeout: 15000 });
-    await page.getByLabel("Primary navigation").check();
+    await page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox").check();
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
@@ -377,7 +377,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder("New Page name...").fill(secondPageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${secondPageName}` })).toBeVisible({ timeout: 15000 });
-    await page.getByLabel("Primary navigation").check();
+    await page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox").check();
     await page.getByLabel("Pin to Dashboard").check();
     await page.getByLabel("Sidebar order").fill("1");
     await page.getByLabel("Dashboard order").fill("1");
@@ -407,13 +407,13 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Collapse child Pages by default")).toBeChecked();
 
     await page.getByLabel("Pin to Dashboard").uncheck();
-    await expect(page.getByLabel("Primary navigation")).not.toBeChecked();
+    await expect(page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox")).not.toBeChecked();
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("link", { name: pageName, exact: true })).toHaveCount(0);
 
     await page.getByLabel("Pin to Dashboard").check();
-    await expect(page.getByLabel("Primary navigation")).toBeChecked();
+    await expect(page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox")).toBeChecked();
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
