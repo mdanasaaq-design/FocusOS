@@ -33,6 +33,12 @@ test.describe("FocusOS core regression", () => {
     await signIn.click();
     await expect(page.getByRole("alert")).toContainText("Email or password is incorrect.");
 
+    await page.route("**/accounts:signInWithPassword**", (route) => route.abort());
+    await page.locator('input[type="password"]').fill(PASSWORD);
+    await signIn.click();
+    await expect(page.getByRole("alert")).toContainText("Sign-in failed. Check your email and password.");
+    await page.unroute("**/accounts:signInWithPassword**");
+
     await page.locator('input[type="password"]').fill(PASSWORD);
     await signIn.click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
