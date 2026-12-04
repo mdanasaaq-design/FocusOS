@@ -27,12 +27,15 @@ export function formatDate(dateStr) {
   });
 }
 
-export function last30Days() {
+export function last30Days(
+  timeZone = typeof document !== "undefined" ? document.documentElement.dataset.timeZone : undefined,
+  referenceDate = new Date()
+) {
+  const today = todayKey(referenceDate, timeZone);
+  if (!today) return [];
   const days = [];
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    days.push(todayKey(d));
+  for (let offset = 29; offset >= 0; offset -= 1) {
+    days.push(shiftDateKey(today, -offset));
   }
   return days;
 }
