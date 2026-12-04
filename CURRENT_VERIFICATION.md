@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** `mdanasaaq-design/FocusOS`  
-**Planning baseline:** `main` at `edef7b474e025382cbe7f02aef23ecde585331ee`
+**Planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`
 
 This file records observed evidence only. Planned tasks and estimates belong in the phase plan/checklist. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
