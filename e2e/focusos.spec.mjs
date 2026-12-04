@@ -294,6 +294,61 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("Workouts support dated records, units, editing and persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/workout");
+    await expect(page.getByRole("heading", { name: "Workouts", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const exercise = "E2E Workout " + Date.now();
+    const workoutDate = await page.getByLabel("Workout date").inputValue();
+    await page.getByPlaceholder("Exercise").fill(exercise);
+    await page.getByPlaceholder("Sets").fill("3");
+    await page.getByPlaceholder("Reps").fill("8");
+    await page.getByPlaceholder("Load").fill("40");
+    await page.getByLabel("Load unit").selectOption("lb");
+    await page.getByPlaceholder("Minutes").fill("30");
+    await page.getByRole("button", { name: "Add workout", exact: true }).click();
+
+    const workoutRow = page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate });
+    await expect(workoutRow).toBeVisible({ timeout: 15000 });
+    await expect(workoutRow).toContainText("3×8 · 40 lb · 30m");
+
+    await workoutRow.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByPlaceholder("Reps").fill("10");
+    await page.getByLabel("Load unit").selectOption("kg");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(workoutRow).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
+
+    await page.reload();
+    await expect(page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate })).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
+  });
+
+  test("Measurements support dated values, units, editing and persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/measurements");
+    await expect(page.getByRole("heading", { name: "Measurements", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const measurementName = "E2E Measurement " + Date.now();
+    const measurementDate = await page.getByLabel("Measurement date").inputValue();
+    await page.getByPlaceholder("Measurement name").fill(measurementName);
+    await page.getByPlaceholder("Value").fill("70");
+    await page.getByPlaceholder("Unit").fill("kg");
+    await page.getByRole("button", { name: "Log measurement", exact: true }).click();
+
+    const measurementRow = page.getByRole("group", { name: "Measurement " + measurementName + " " + measurementDate });
+    await expect(measurementRow).toBeVisible({ timeout: 15000 });
+    await expect(measurementRow).toContainText("70 kg");
+
+    await measurementRow.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByPlaceholder("Value").fill("69.5");
+    await page.getByPlaceholder("Unit").fill("kg");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(measurementRow).toContainText("69.5 kg", { timeout: 15000 });
+
+    await page.reload();
+    await expect(page.getByRole("group", { name: "Measurement " + measurementName + " " + measurementDate })).toContainText("69.5 kg", { timeout: 15000 });
+  });
+
   test("Goals support target progress, status, editing, archive and history persistence", async ({ page }) => {
     await login(page);
     await page.goto("/tools/goals");
