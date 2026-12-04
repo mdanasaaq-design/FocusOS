@@ -115,7 +115,7 @@ For each Page, the builder must make these controls understandable:
 
 A Page is only shown in the left sidebar when the user enables its navigation visibility. This keeps the sidebar user-defined instead of mirroring the entire hierarchy automatically.
 
-**Current implementation (source inspected 2026-12-04; P2A-01 branch pending CI verification):**
+**Current implementation (source inspected 2026-12-04; P2A-01 CI #726 passed, with save-error/permission UI verification still open):**
 
 - Pages are created and configured in the Pages area (`src/pages/Pages.jsx`), the canonical Page Builder: root/child Page creation, identity, Page custom fields, capabilities and their configuration, tool-view placements, child-content support, primary navigation, Dashboard pinning, independent sidebar/Dashboard ordering, and collapsed-by-default sidebar branches.
 - The Page runtime (`src/pages/UserPage.jsx`) renders only configured fields, capabilities and tool views. Page field values persist on the Page document; Nodes created from a Page carry a Page association but remain separate Node records.
