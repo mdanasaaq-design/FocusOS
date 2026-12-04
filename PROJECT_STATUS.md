@@ -33,7 +33,7 @@ P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`.
 - PR #83 merged the Settings UI legacy v2 warning-before-restore test; CI #680 passed.
 - Page lifecycle and shared-record regression scenarios passed in PR #49 CI #516, PR #67 CI #644 and PR #72 CI #656.
 - PR #70 merged Task completion/reopen reliability and persistence coverage as bdef475; its broader P2A-04 acceptance remains open.
-- Main CI #679 and Cloud Smoke #84 passed on a47cd8e. Current main is eefc354c3644024d4429d79f2b2132630fec8582; main CI #682 browser E2E is in progress and Cloud Smoke #85 passed.
+- Main CI #679 and Cloud Smoke #84 passed on application baseline a47cd8e. Main CI #682 verify/lint/test/build passed on eefc354; browser E2E was still running at the closeout snapshot and Cloud Smoke #85 passed on that application baseline. The later 283fb2f main commit is the docs/Phase 1 closeout; the user's Windows verification passed on 283fb2f.
 - Local Windows verification on main 283fb2f: `npm ci`, `npm test` and `npm run build` passed; lint completed with 25 warnings and 0 errors. The install audit reported 11 vulnerabilities (1 critical); detailed advisories still need inspection.
 - P2A-01 implementation is in progress on `feat/p2a-01-page-builder-runtime`; no CI result is claimed for this branch yet.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
