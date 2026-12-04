@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `283fb2f68dbc4472d81357a3939917da2f1d4c7b`  
-**Last reconciled:** 2026-12-04 — Phase 1 closeout; P2A-01 implementation started
+**Last reconciled:** 2026-12-04 — Phase 1 closeout; P2A-01 CI #726 passed, four of five acceptance bullets verified
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
