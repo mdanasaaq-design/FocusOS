@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword, deleteApp } from "firebase/auth";
-import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, runTransaction, setDoc } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
@@ -133,7 +133,7 @@ try {
       transactionRunner: async (...args) => {
         transactionCount += 1;
         if (transactionCount === 2) throw new Error("Injected second-chunk failure after first Firestore transaction");
-        return (await import("firebase/firestore")).runTransaction(...args);
+        return runTransaction(...args);
       },
     }),
     /Injected second-chunk failure/
