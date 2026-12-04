@@ -1,9 +1,9 @@
 # FocusOS — Accelerated Completion Plan
 
 **Plan version:** 2026-12-04 (task-level specification)  
-**Planning baseline:** `main` at `1d47cce291d669bd7b767df030e937ab3f2c92e3`  
-**Plan branch:** `docs/complete-task-level-phase-plan-2026-12-04`  
-**Status:** Phase 0 complete; Phase 1 verification active; Phases 2–4 sequenced.  
+**Planning baseline:** `main` at `eefc354c3644024d4429d79f2b2132630fec8582`  
+**Plan branch:** main (PR #64 merged; this is the active execution specification)  
+**Status:** Phase 0 and Phase 1 complete; Phase 2 is the active implementation phase; Phases 3–4 sequenced.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
 **Execution checklist:** [Phase Execution Checklist](PHASE_EXECUTION_CHECKLIST.md)  
 **Task register:** [tasks.md](../tasks.md)
@@ -35,11 +35,11 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 | Phase | Estimate complete | Status | Remaining focused effort |
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
-| 1 — Secure foundation and data integrity | **85%** | Active | 2–4 h |
-| 2 — Integrated product workflows | **40%** | After Phase 1 | 16–28 h |
+| 1 — Secure foundation and data integrity | **100%** | Complete | 0 h |
+| 2 — Integrated product workflows | **40%** | Active; next package P2A-01 | 16–28 h |
 | 3 — Product quality and compatibility | **10%** | Planned | 8–14 h |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
-| **Remaining** | — | — | **30–54 h** |
+| **Remaining** | — | — | **28–50 h** |
 
 Estimates exclude CI/review waiting, access to a disposable test account, owner approval, and newly discovered high-severity defects. Re-estimate only when a phase reveals material new scope.
 
@@ -52,12 +52,12 @@ Estimates exclude CI/review waiting, access to a disposable test account, owner 
 - PR #60: Timetable validation/error handling and authenticated persistence E2E; CI #613 passed.
 - PR #61: additive v2/v3 JSON restore; merged as `6f1270d`, main CI #617 and Cloud Smoke #72 passed.
 - PR #49 / CI #516: Page lifecycle, Firestore rules, Node path-repair recovery and Playwright E2E passed on the tested PR head.
-- Latest planning baseline is `edef7b4`; main CI #623 and Cloud Smoke #74 both passed on this baseline.
-- Safe-account restore rehearsal remains unperformed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
+- Current main includes the Phase 1 closeout, shared-record emulator contract and legacy v2 Settings warning test. Main CI #679 and Cloud Smoke #84 passed on `a47cd8e`; PR #83 / CI #680 passed. Main CI #682 and Cloud Smoke #85 are running on current main.
+- Phase 1 is verified and merged: PRs #67, #72, #76, #77, #78, #81 and #83; CI #644, #656, #665, #666, #667, #679 and #680 passed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
 
 ## 3. Execution order
 
-1. **Phase 1 closeout:** safe-account backup/restore rehearsal and remaining ownership/lifecycle invariants.
+1. **Phase 1 closeout:** complete — backup/restore, Auth/owner isolation, Page/Node lifecycle and shared-record invariants have automated evidence.
 2. **Phase 2A:** Page/Node/Tool/Tasks workflows and shared-record contract. This establishes the common workflow contract for later tool slices.
 3. **Phase 2B:** Calendar, reminders and Timetables. Can proceed after Phase 1; integrate with 2A shared records where relevant.
 4. **Phase 2C:** Focus, Habits, Goals/Analytics, Workouts/Measurements and Study/Work. Keep each tool a vertical slice; reuse 2A contracts.
@@ -71,12 +71,12 @@ Quality checks and regression tests are added alongside each feature; Phase 3 is
 
 ## 4. Phase 1 — Secure foundation and data integrity
 
-**Current estimate: 85% complete. Remaining: 2–4 focused hours.**  
+**Current estimate: 100% complete. Remaining: 0 hours.**  
 **Goal:** prove that identity, ownership, hierarchy, shared records and backup recovery protect user data.
 
 ### P1-01 — Disposable-account backup and restore rehearsal
 
-**State:** Implementation merged; rehearsal not performed.  
+**State:** Verified and merged. PR #67 / CI #644 and PR #78 / CI #667 cover emulator export/restore; PR #83 / CI #680 verifies the Settings UI v2 warning before restore. No production account or data was used.  
 **Source areas to inspect:** `src/data/export.js`, export manifest, `src/data/restore.js`, Settings backup UI, nested Node values/activity data, and existing export/restore tests.
 
 Tasks:
@@ -95,13 +95,13 @@ Tasks:
 
 ### P1-02 — Authentication, protected routes and owner isolation
 
-**State:** automated evidence exists; current full scenario closure is still required.  
+**State:** Verified by Auth/browser and Firestore Emulator owner-isolation matrices.  
 **Source areas:** `src/lib/auth.jsx`, route gate/App, profile setup, Firestore rules and emulator/browser test scripts.
 
 Tasks:
 1. Verify signed-out access redirects/blocks protected routes and does not leak private content.
 2. Verify sign-in, sign-out, refresh, session restoration, profile setup and re-login.
-3. Verify expired/invalid session and Auth/network errors produce recoverable UI states.
+3. Verify invalid or signed-out session and Auth/network errors produce recoverable UI states; token-expiry edge cases remain part of final release verification if required by Firebase session behavior.
 4. In emulator rules tests, verify unauthenticated reads/writes are denied.
 5. Verify owner A can access only owner A data; owner B cannot get/list/create/update/delete owner A paths.
 6. Verify cross-owner references cannot be used to mutate another user's documents.
@@ -111,7 +111,7 @@ Tasks:
 
 ### P1-03 — Page lifecycle and hierarchy invariants
 
-**State:** Page lifecycle emulator coverage exists on PR #49 CI #516; close remaining scenario matrix and record evidence against current main.  
+**State:** Verified by PR #49 CI #516 and current Page lifecycle emulator/browser regression in PR #67 CI #644 and PR #72 CI #656.  
 **Source areas:** `src/data/pages.js`, `src/application/pageLifecycle.js`, `src/domain/pageTree.js`, Pages/Trash UI, Page lifecycle tests.
 
 Tasks:
@@ -129,7 +129,7 @@ Tasks:
 
 ### P1-04 — Node lifecycle and hierarchy invariants
 
-**State:** pure hierarchy and path-repair emulator coverage exists; authenticated UI/data lifecycle needs closure.  
+**State:** Verified by authenticated Firestore Emulator lifecycle and path-repair failure/retry coverage in PR #77 CI #666.  
 **Source areas:** `src/data/nodes.js`, `src/domain/nodeTree.js`, `src/domain/progress.js`, `src/data/nodeValidation.js`, Node detail/Study UI and emulator tests.
 
 Tasks:
@@ -145,7 +145,7 @@ Tasks:
 
 ### P1-05 — Shared-record and hierarchy separation contract
 
-**State:** partial evidence; close explicitly before broad tool expansion.  
+**State:** Verified by PR #81 / main CI #679 authenticated shared-record emulator contract plus browser regression in PR #67 CI #644 and PR #72 CI #656.  
 **Source areas:** tool registry/runtime, Page placements, `src/data/capabilityActivity.js`, activity/Node/Page data APIs and current E2E tests.
 
 Tasks:
@@ -159,7 +159,7 @@ Tasks:
 
 **Acceptance:** tests prove one record across views, independent view configuration, correct association defaults and separation of Page/Node/record ownership.
 
-**Phase 1 exit gate:** P1-01 through P1-05 have evidence recorded in `CURRENT_VERIFICATION.md`; Auth/owner isolation, Page/Node lifecycle, shared-record integrity and recovery are demonstrated. No production deployment is required to close these test-account gates.
+**Phase 1 exit gate: COMPLETE.** P1-01 through P1-05 have evidence recorded in CURRENT_VERIFICATION.md; Auth/owner isolation, Page/Node lifecycle, shared-record integrity and backup/Node recovery are demonstrated. No production deployment was required or performed.
 
 ---
 
@@ -202,7 +202,7 @@ Tasks:
 **Acceptance:** supported tools launch standalone and embedded; placement configuration persists; multiple placements share records and remain independently configured.
 
 #### P2A-04 — Tasks complete workflow
-**Implementation under review:** PR #70 serializes Task completion/reopen writes, surfaces completion errors and adds authenticated persistence E2E. CI #47313103294 passed; the full Task acceptance package remains open.
+**Implemented:** PR #70 merged as bdef475; CI run [47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) passed. Task completion/reopen error handling and persistence are implemented; the full P2A-04 acceptance package remains open.
 
 - Verify create/read/edit/complete/reopen/archive/delete behavior where supported.
 - Verify title, status, priority, due date and any supported Node/Page associations.
