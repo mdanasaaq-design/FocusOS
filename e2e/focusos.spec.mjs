@@ -10,7 +10,7 @@ async function login(page) {
   await page.locator('input[type="email"]').fill(EMAIL);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await signIn.click();
-  await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
 }
 
 async function submitTaskForm(page, form = null) {
@@ -258,7 +258,7 @@ test.describe("FocusOS core regression", () => {
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Restore missing records" }).click();
     await expect(page.getByText("Backup restore complete: 1 added, 0 existing records skipped.")).toBeVisible();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await expect(page.getByText("Restored from JSON backup", { exact: true })).toBeVisible();
 
     await page.goto("/settings");
@@ -502,13 +502,13 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: "Page: " + pageName, exact: true })).toBeVisible({ timeout: 15000 });
 
     await page.getByLabel("Sidebar order").fill("7");
-    await page.route("**/google.firestore.v1.Firestore/Write/channel**", async (route) => {
-      const params = new URLSearchParams(route.request().postData() || "");
-      const payload = JSON.parse(params.get("req0___data__") || "{}");
-      const updatesPage = payload.writes?.some((write) => write.update?.name?.includes("/pages/"));
-      if (!updatesPage) return route.continue();
-      return route.fulfill({ status: 403, contentType: "text/plain", body: "PERMISSION_DENIED: Missing or insufficient permissions." });
-    });
+    await page.route("**/google.firestore.v1.Firestore/Write/channel**", (route) =>
+      route.fulfill({
+        status: 403,
+        contentType: "text/plain",
+        body: "PERMISSION_DENIED: Missing or insufficient permissions.",
+      })
+    );
 
     await page.getByRole("button", { name: "Save Page", exact: true }).click();
     await expect(page.getByRole("alert")).toBeVisible({ timeout: 15000 });
@@ -517,31 +517,31 @@ test.describe("FocusOS core regression", () => {
 
   test("language options match translations and RTL preferences persist", async ({ page }) => {
     await login(page);
-    await page.goto("/settings");
-    const language = page.getByLabel("Application language");
+    await page.goto("/settings/configuration");
+    const language = page.getByLabel("Language");
     await expect(language).toBeVisible({ timeout: 15000 });
     const languageValues = await language.locator("option").evaluateAll((options) => options.map((option) => option.value));
     expect(languageValues).toEqual(["en", "ur", "hi", "ar", "te", "bn"]);
 
     await language.selectOption("ur");
-    await page.getByRole("button", { name: "Save preferences", exact: true }).click();
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
     await page.reload();
-    await expect(page.getByLabel("Application language")).toHaveValue("ur");
+    await expect(page.getByLabel("Language")).toHaveValue("ur");
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("ur");
 
-    await page.getByLabel("Application language").selectOption("en");
-    await page.getByLabel("Locale").selectOption("en-US");
+    await page.getByLabel("Language").selectOption("en");
+    await page.getByLabel("Regional format").selectOption("en-US");
     await page.getByLabel("Time zone").selectOption("America/New_York");
-    await page.getByRole("button", { name: "Save preferences", exact: true }).click();
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
     await page.reload();
-    await expect(page.getByLabel("Locale")).toHaveValue("en-US");
+    await expect(page.getByLabel("Regional format")).toHaveValue("en-US");
     await expect(page.getByLabel("Time zone")).toHaveValue("America/New_York");
 
-    await page.getByLabel("Locale").selectOption("en-IN");
+    await page.getByLabel("Regional format").selectOption("en-IN");
     await page.getByLabel("Time zone").selectOption("Asia/Kolkata");
-    await page.getByRole("button", { name: "Save preferences", exact: true }).click();
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
   });
 
   test("keyboard focus is visible and reduced-motion preference is respected", async ({ page }) => {
@@ -604,7 +604,7 @@ test.describe("FocusOS core regression", () => {
 
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
     await login(page);
-    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    await page.locator('a[href="/calendar"]').first().click();
     await expect(page.getByText("Selected day", { exact: true })).toBeVisible();
     await expect(page.getByText("Deadlines", { exact: true })).toBeVisible();
     await expect(page.getByText("Events", { exact: true })).toBeVisible();
@@ -613,7 +613,7 @@ test.describe("FocusOS core regression", () => {
 
   test("Calendar expands recurring events on each matching day", async ({ page }) => {
     await login(page);
-    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    await page.locator('a[href="/calendar"]').first().click();
     const timeZone = await page.locator("html").getAttribute("data-time-zone");
     const dates = await page.evaluate((zone) => {
       const anchor = new Date();
@@ -660,7 +660,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Project " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
 
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
@@ -725,7 +725,7 @@ test.describe("FocusOS core regression", () => {
     const dashboardPageNames = await dashboardPagesCard.getByRole("link").evaluateAll((links) => links.map((link) => link.querySelectorAll("span")[1]?.textContent?.trim()));
     expect(dashboardPageNames.indexOf(secondPageName)).toBeGreaterThan(-1);
     expect(dashboardPageNames.indexOf(secondPageName)).toBeLessThan(dashboardPageNames.indexOf(pageName));
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await expect(page.getByLabel("Sidebar order")).toHaveValue("4");
     await expect(page.getByLabel("Pin to Dashboard")).toBeChecked();
@@ -793,7 +793,7 @@ test.describe("FocusOS core regression", () => {
     const childName = "E2E Trash Child " + stamp;
     const taskName = "E2E Preserved Task " + stamp;
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(rootName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
@@ -811,7 +811,7 @@ test.describe("FocusOS core regression", () => {
     await submitTaskForm(page, taskForm);
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(rootName) }).first().click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
@@ -843,7 +843,7 @@ test.describe("FocusOS core regression", () => {
     const survivingPageName = "E2E Lifecycle Survivor " + stamp;
 
     async function createAndOpenPage(name) {
-      await page.getByRole("link", { name: "Pages", exact: true }).click();
+      await page.locator('a[href="/pages"]').first().click();
       await page.getByPlaceholder("New Page name...").fill(name);
       await page.getByRole("button", { name: "Create Page" }).click();
       await expect(page.getByRole("heading", { name: `Page: ${name}` })).toBeVisible({ timeout: 15000 });
@@ -913,7 +913,7 @@ test.describe("FocusOS core regression", () => {
       values: { mapValue: { fields: { score: { integerValue: "42" } } } },
     });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(deletedPageName) }).first().click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
@@ -947,7 +947,7 @@ test.describe("FocusOS core regression", () => {
     const taskName = "E2E Shared Association Task " + stamp;
     const sentinelTaskName = "E2E First Page Only Task " + stamp;
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(firstPageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${firstPageName}` })).toBeVisible({ timeout: 15000 });
@@ -983,7 +983,7 @@ test.describe("FocusOS core regression", () => {
     await expect(firstRecord).toBeVisible({ timeout: 15000 });
     const recordId = await firstRecord.getAttribute("data-record-id");
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     const secondRecord = page.getByTestId("task-record").filter({ hasText: taskName });
@@ -996,13 +996,13 @@ test.describe("FocusOS core regression", () => {
     await expect(secondRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(secondRecord.getByText("Page links (1)", { exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await expect(page.getByTestId("task-record").filter({ hasText: sentinelTaskName })).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await secondRecord.getByText("Page links (1)", { exact: true }).click();
@@ -1010,12 +1010,12 @@ test.describe("FocusOS core regression", () => {
     await secondRecord.getByRole("button", { name: "Save links", exact: true }).click();
     await expect(secondRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(secondRecord.getByText("Page links (2)", { exact: true })).toBeVisible({ timeout: 15000 });
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
@@ -1038,7 +1038,7 @@ test.describe("FocusOS core regression", () => {
 
     const rootName = "E2E Archive Root " + Date.now();
     const childName = "E2E Archive Child " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(rootName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
@@ -1067,7 +1067,7 @@ test.describe("FocusOS core regression", () => {
     const rootName = "E2E Move Root " + Date.now();
     const childName = "E2E Move Child " + Date.now();
     const grandchildName = "E2E Move Grandchild " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(rootName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
@@ -1096,7 +1096,7 @@ test.describe("FocusOS core regression", () => {
     await expect(taskRecord).toBeVisible({ timeout: 15000 });
     const taskRecordId = await taskRecord.getAttribute("data-record-id");
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(childName) }).first().click();
     await expect(page.getByRole("heading", { name: `Child Page: ${childName}` })).toBeVisible();
     await page.getByRole("combobox", { name: "New parent Page" }).selectOption("");
@@ -1121,7 +1121,7 @@ test.describe("FocusOS core regression", () => {
     await submitTaskForm(page);
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     const pageName = "E2E Display Scope " + Date.now();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
@@ -1150,7 +1150,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Tool Views " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -1209,7 +1209,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Focus", { exact: true })).toHaveValue("40");
     await expect(page.getByLabel("Break", { exact: true })).toHaveValue("8");
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     const pageName = "E2E Focus Override " + Date.now();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
@@ -1229,7 +1229,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Configurable View " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -1269,7 +1269,7 @@ test.describe("FocusOS core regression", () => {
     const editedName = "E2E Task Edited " + stamp;
     const dueDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -1303,7 +1303,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: `Complete task: ${editedName}` }).click();
     await expect(editedRecord).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await page.getByLabel("Task status").selectOption("completed");
     await page.getByRole("button", { name: "Save Page" }).click();
@@ -1317,7 +1317,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: `Reopen task: ${editedName}` }).click();
     await expect(completedRecord).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await page.getByLabel("Task status").selectOption("open");
     await page.getByRole("button", { name: "Save Page" }).click();
