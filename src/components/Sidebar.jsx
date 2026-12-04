@@ -15,7 +15,7 @@ function PageTree({ pages, parentId = null, level = 0, collapsed, query, expande
     .filter((page) => !query || matchedIds.has(page.id));
   return items.map((page) => {
     const children = pages.some((item) => (item.parentId || null) === page.id);
-    const isExpanded = expanded[page.id] !== false;
+    const isExpanded = expanded[page.id] === undefined ? page.config?.collapsedByDefault !== true : expanded[page.id] !== false;
     const isActive = location.pathname === `/page/${page.id}`;
     const hasActiveChild = pages.some((item) => item.parentId === page.id && location.pathname === `/page/${item.id}`);
     return (
