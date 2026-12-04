@@ -27,12 +27,15 @@ export function formatDate(dateStr) {
   });
 }
 
-export function last30Days() {
+export function last30Days(
+  timeZone = typeof document !== "undefined" ? document.documentElement.dataset.timeZone : undefined,
+  referenceDate = new Date()
+) {
+  const today = todayKey(referenceDate, timeZone);
+  if (!today) return [];
   const days = [];
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    days.push(todayKey(d));
+  for (let offset = 29; offset >= 0; offset -= 1) {
+    days.push(shiftDateKey(today, -offset));
   }
   return days;
 }
@@ -77,19 +80,29 @@ export function timeOfDayGreeting(date = new Date()) {
   return "Good night";
 }
 
-// Longest current streak counting backwards from today across the given
-// habit's daily log entries. Stops at the first gap.
-export function currentStreak(logs, habitId, timeZone = typeof document !== "undefined" ? document.documentElement.dataset.timeZone : undefined) {
+function shiftDateKey(dateKey, amount) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ""));
+  if (!match) return null;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + amount));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
+// Daily streaks include the previous day when today's check-in is still
+// pending. Date-key arithmetic is UTC-based so DST and host-zone changes
+// cannot skip or duplicate a calendar day.
+export function currentStreak(
+  logs,
+  habitId,
+  timeZone = typeof document !== "undefined" ? document.documentElement.dataset.timeZone : undefined,
+  referenceDate = new Date()
+) {
+  let cursor = todayKey(referenceDate, timeZone);
+  if (!cursor) return 0;
+  if (!logs[cursor]?.[habitId]) cursor = shiftDateKey(cursor, -1);
   let streak = 0;
-  let cursor = new Date();
-  while (true) {
-    const key = todayKey(cursor, timeZone);
-    if (logs[key]?.[habitId]) {
-      streak += 1;
-      cursor.setDate(cursor.getDate() - 1);
-    } else {
-      break;
-    }
+  while (cursor && logs[cursor]?.[habitId]) {
+    streak += 1;
+    cursor = shiftDateKey(cursor, -1);
   }
   return streak;
 }

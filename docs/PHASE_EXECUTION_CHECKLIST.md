@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
+**Planning baseline:** `main` at `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
 **Last reconciled:** 2026-12-04 — P2C-01 completion and reload scenarios passed CI #818 (verify, emulator and browser regression). Three timer acceptance areas are verified; failure/retry injection, pause/resume/reset, associations and legacy preservation remain open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -11,14 +11,14 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 | Phase | Estimate | Status | Next gate |
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
-| 1 — Secure foundation and data integrity | 100% | Complete | P2C-02 Habits and remaining Phase 2 packages |
-| 2 — Integrated product workflows | 42% | Active | P2C-02 Habits; P2C-01 residual failure/retry and association checks remain |
+| 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
+| 2 — Integrated product workflows | 44% | Active | P2A-01 residual states, then P2A-02 Node management; P2C-01 residual checks remain |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists | P3-01–P3-07 acceptance audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Verification baseline note:** current main is `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (PR #87 merge). PR #87 CI #726 passed verify, Firestore Emulator regression and 24 Playwright tests. The prior local Windows run and main CI #682 / Cloud Smoke #85 are historical evidence on their explicitly recorded SHAs, not verification of `8024862`.
+**Verification baseline note:** current main is `bbcf471d0e98d3046742966a8fd6aaad6598e182` (PR #89 Focus timer correction merged). PR #89 CI #818 passed verify, Firestore Emulator regressions and all browser tests. Earlier PR #87 and local Windows runs remain historical evidence on their recorded SHAs.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 
@@ -92,7 +92,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **Phase 1 exit:** complete. All P1-01–P1-05 evidence is recorded in CURRENT_VERIFICATION.md. No production deployment is required for these test-account gates.
 
 
-## Phase 2 — Integrated product workflows (42%, active)
+## Phase 2 — Integrated product workflows (44%, active)
 
 ### 2A — Pages, Nodes, Tool platform and Tasks
 
@@ -168,12 +168,14 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Refresh preserves completed session history in both timer surfaces (CI #818).
 - [ ] Legacy pomodoroSessions remain readable/exportable until replacement/migration is verified.
 
-#### P2C-02 Habits
-- [ ] Definition CRUD, cadence/schedule, targets and reminders.
-- [ ] Daily logs, missed days, edits, streaks, date boundaries and history.
-- [ ] Summary derives from logs; logs/history are not overwritten.
-- [ ] Standalone/Page views share records.
-- [ ] Legacy meta/habitList and habitLogs retained pending validated migration.
+#### P2C-02 Habits — complete on PR #90
+- [x] Definition add/edit/archive/restore, cadence, target counts and optional reminder configuration.
+- [x] Daily/weekly/monthly calendar periods, saved week-start preference, timezone-safe due/progress/streak and missed-period history.
+- [x] Idempotent per-day check-ins; duplicate clicks/views converge on one record; edits preserve history.
+- [x] Standalone/Page views share stable habit/check-in IDs and Page associations.
+- [x] Explicit additive legacy import from `meta/habitList` and `habitLogs`; partial failure/retry, repeated imports and cross-Page association reuse preserve source records and avoid duplicates.
+
+**Evidence:** CI #836 passed verify, Firestore emulator regressions and all Playwright browser tests. The authenticated Habits scenario verified add/edit/archive/restore, weekly target progress, optional reminder persistence, check-in idempotency, history, and the same habit record being edited in a Page view and reflected in standalone. The migration contract tests injected a partial write failure, retried without duplicates, verified legacy source retention and reused stable IDs across two Page associations. Reminder time is persisted configuration; actual notification delivery is provided by the Reminders workflow (P2B).
 
 #### P2C-03 Goals/Analytics
 - [ ] Goal CRUD/status/target/date range and supported source links.

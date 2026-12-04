@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** main at 8024862f392fd21ac9066cc222a0dc1db99d6dcf  
+**Baseline:** main at bbcf471d0e98d3046742966a8fd6aaad6598e182  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -15,7 +15,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 42% | Active; P2C-01 completion/reload verified, P2C-02 Habits next | Reforecast package by package |
+| 2 — Integrated workflows | 44% | Active; P2C-02 Habits passed CI #836; resume P2A-01 residual states and P2A-02 | Reforecast package by package |
 | 3 — Quality/compatibility | 18% | Active tracking; partial implementation exists | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
@@ -87,7 +87,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 **Phase 1 exit:** all P1-01–P1-05 acceptance checks have automated evidence. No production account, production data, production rules or deployment was used for Phase 1 verification.
 
 
-## Phase 2 — Integrated workflows (42%)
+## Phase 2 — Integrated workflows (44%)
 
 ### 2A — Pages, Nodes, Tools and Tasks
 
@@ -109,7 +109,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
 - [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 verify, emulator and browser regression all passed, including standalone and Page Focus completion with one persisted session after reload. Remaining: injected failure/retry, pause/resume/reset, associations and legacy preservation.
-- [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Next implementation:** complete CRUD, correct calendar-period streak/due calculations, idempotent daily check-ins, explicit additive legacy import and shared standalone/Page views.
+- [x] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Verified CI #836:** definition add/edit/archive/restore; daily/weekly/monthly periods and targets; saved week-start and timezone-safe streak/history; deterministic per-day check-ins; optional reminder configuration; standalone/Page shared records; explicit additive legacy import with partial failure/retry and cross-Page association reuse. Original `meta/habitList` and `habitLogs` remain intact. Reminder delivery itself remains part of P2B Reminders.
 - [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
 - [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.
 - [ ] P2C-05 Arbitrary-depth Study/Work Nodes; explicit idempotent legacy import preserving IDs/history/sources.

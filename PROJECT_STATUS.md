@@ -1,8 +1,8 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Verified application baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
-**Implementation branch:** `work/phase-progress-and-p2c-01` — PR #89; P2C-01 Focus timer reliability implementation  
+**Verified application baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
+**Implementation branch:** `work/p2c-02-habits-integrity` — PR #90; P2C-02 Habits implementation  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
@@ -13,7 +13,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
-| 2 — Integrated product workflows | 42% | Active; P2C-01 completion/reload verified in CI #818; P2C-02 Habits next | Reforecast package by package |
+| 2 — Integrated product workflows | 44% | Active; P2C-02 Habits passed CI #836; next P2A-01 residual states and P2A-02 | Reforecast package by package |
 | 3 — Product quality and compatibility | 18% | Active tracking; P3-01–P3-07 partially implemented, acceptance mostly open | Reforecast after package audits |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
@@ -21,7 +21,9 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-P2C-02 — Habits is the next implementation package. The audit found partial Page/standalone activity-based habit support, but missing definition edit/archive lifecycle, idempotent check-ins, accurate calendar-month cadence/streak handling, optional reminder behavior, explicit legacy import UI and migration tests. The legacy `/habits` page still uses separate `meta/habitList` and `habitLogs` records. Preserve these sources and add an explicit additive migration before retiring or redirecting that surface. P2C-01 is partially verified on PR #89: CI #818 passed lint, tests, build, emulator regressions and all browser tests for standalone/Page completion and history after reload. Remaining: failure/retry injection, pause/resume/reset, associations and legacy preservation. P2A-01 remains open only for save-error and permission-denied UI verification; broader P2A-04 acceptance remains open.
+P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
+
+**Next execution:** resume dependency-ordered P2A work: close P2A-01 save-error/permission-denied UI acceptance, then P2A-02 Node management/capabilities. P2C-01 Focus remains partial for injected failure/retry, pause/resume/reset, associations and legacy `pomodoroSessions` preservation. Broader P2A-04 acceptance remains open.
 
 ### Latest evidence and known gaps
 

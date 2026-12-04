@@ -37,16 +37,31 @@ async function migrateOnce(uid, key, importer) {
  * This prevents a deployment during/after an old partial migration from adding
  * another copy. New imports use deterministic IDs for all future retries.
  */
-async function importActivity(uid, pageId, sourceCollection, sourceId, activity, existingActivities, relatedId = null) {
+async function importActivity(uid, pageId, sourceCollection, sourceId, activity, existingActivities, relatedId = null, shareAcrossPages = false) {
   const existing = existingActivities.find((item) => {
-    const belongsToPage = item.pageId === pageId || item.pageIds?.includes(pageId);
     const metadata = item.metadata || {};
-    return belongsToPage
+    const belongsToPage = pageId === null || item.pageId === pageId || item.pageIds?.includes(pageId);
+    return (shareAcrossPages || belongsToPage)
       && metadata.migratedFrom === sourceCollection
       && String(metadata.sourceId ?? "") === String(sourceId ?? "")
       && (relatedId === null || String(metadata.habitId ?? "") === String(relatedId));
   });
-  if (existing) return existing.id;
+  if (existing) {
+    if (pageId) {
+      const pageIds = [...new Set([
+        ...(Array.isArray(existing.pageIds) ? existing.pageIds : []),
+        ...(existing.pageId ? [existing.pageId] : []),
+        pageId,
+      ])];
+      const primaryPageId = existing.pageId || pageId;
+      if (primaryPageId !== existing.pageId || pageIds.length !== (existing.pageIds || []).length) {
+        await setImportedCapabilityActivity(uid, existing.id, { ...existing, pageId: primaryPageId, pageIds });
+        existing.pageId = primaryPageId;
+        existing.pageIds = pageIds;
+      }
+    }
+    return existing.id;
+  }
 
   const id = legacyMigrationActivityId(sourceCollection, pageId, sourceId, relatedId ?? "");
   await setImportedCapabilityActivity(uid, id, activity);
@@ -91,20 +106,22 @@ export async function migrateTasks(uid, pageId) {
   });
 }
 
-export async function migrateHabits(uid, pageId) {
-  if (!uid || !pageId) throw new Error("uid and pageId are required.");
+export async function migrateHabits(uid, pageId = null) {
+  if (!uid) throw new Error("uid is required.");
+  const targetPageId = typeof pageId === "string" && pageId.trim() ? pageId : null;
   const habits = await getCollection(uid, "meta");
   const habitList = habits.find((row) => row.id === "habitList")?.habits || [];
   const logs = await getCollection(uid, "habitLogs");
-  return migrateOnce(uid, `habits-to-${pageId}`, async () => {
+  const migrationKey = targetPageId ? `habits-to-${targetPageId}` : "habits-to-standalone";
+  return migrateOnce(uid, migrationKey, async () => {
     const existingActivities = await getCollection(uid, "activity");
     const ids = new Map();
     for (const habit of habitList) {
-      const id = await importActivity(uid, pageId, "habitList", habit.id, {
-        pageId, capability: "habits", type: "habit", title: habit.name || habit.title || "Imported habit",
+      const id = await importActivity(uid, targetPageId, "habitList", habit.id, {
+        pageId: targetPageId, capability: "habits", type: "habit", title: habit.name || habit.title || "Imported habit",
         date: todayFromHabitLogs(logs), status: "active",
-        metadata: { migratedFrom: "habitList", sourceId: habit.id, cadence: "daily" },
-      }, existingActivities);
+        metadata: { migratedFrom: "habitList", sourceId: habit.id, cadence: "daily", targetCount: 1, reminderTime: null },
+      }, existingActivities, null, true);
       ids.set(habit.id, id);
     }
     let count = habitList.length;
@@ -112,11 +129,11 @@ export async function migrateHabits(uid, pageId) {
       for (const [habitId, done] of Object.entries(log)) {
         if (habitId === "id" || !done || !ids.has(habitId)) continue;
         const habit = habitList.find((item) => item.id === habitId);
-        await importActivity(uid, pageId, "habitLogs", log.id, {
-          pageId, capability: "habits", type: "habit_checkin", title: habit?.name || habit?.title || "Imported habit",
+        await importActivity(uid, targetPageId, "habitLogs", log.id, {
+          pageId: targetPageId, capability: "habits", type: "habit_checkin", title: habit?.name || habit?.title || "Imported habit",
           date: log.id, status: "completed",
           metadata: { habitId: ids.get(habitId), migratedFrom: "habitLogs", sourceId: log.id, sourceHabitId: habitId },
-        }, existingActivities, ids.get(habitId));
+        }, existingActivities, ids.get(habitId), true);
         count += 1;
       }
     }
@@ -155,13 +172,16 @@ export async function migrateExerciseAndWeight(uid, pageId) {
   });
 }
 
-export async function getLegacyCounts(uid) {
-  const [pomodoro, tasks, exercise, weights, habits] = await Promise.all([
+export async function getLegacyCounts(uid, pageId = null) {
+  if (!uid) throw new Error("uid is required.");
+  const migrationKey = pageId ? `habits-to-${pageId}` : "habits-to-standalone";
+  const [pomodoro, tasks, exercise, weights, habits, habitsMigration] = await Promise.all([
     getCollection(uid, "pomodoroSessions"),
     getCollection(uid, "tasks"),
     getCollection(uid, "exerciseLogs"),
     getCollection(uid, "weightLogs"),
     getCollection(uid, "meta"),
+    getDoc(doc(db, ...userPath(uid, "migrations", migrationKey))),
   ]);
   return {
     pomodoro: pomodoro.length,
@@ -169,5 +189,6 @@ export async function getLegacyCounts(uid) {
     exercise: exercise.length,
     weights: weights.length,
     habits: habits.find((row) => row.id === "habitList")?.habits?.length || 0,
+    habitsImported: habitsMigration.exists() && habitsMigration.data()?.status === "completed",
   };
 }

@@ -75,6 +75,7 @@ export const TOOL_DEFINITIONS = [
   activityTool("timeTracking", "Timer", "Record elapsed time with a timer or manual entry.", ["time_entry"], ["start", "stop", "create"]),
   activityTool("habits", "Habits", "Create recurring habits, check them off and track streaks.", ["habit", "habit_checkin"], ["create", "checkIn"], {
     period: { type: "enum", default: "daily", values: ["daily", "weekly", "monthly"] },
+    targetCount: { type: "integer", default: 1, min: 1, max: 31 },
     reminderTime: { type: "time", default: "" },
   }),
   activityTool("goals", "Goals", "Define measurable targets and log progress.", ["goal", "goal_progress"], ["create", "logProgress"]),

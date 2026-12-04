@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Main source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
+**Main source audit baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -68,12 +68,24 @@ P2A-01 remains open for explicit UI verification of save-error and permission-de
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; all P1-01–P1-05 gates verified | 0 h |
-| 2 — Integrated product workflows | 42% | Active; P2C-01 completion/reload verified in CI #818; P2C-02 Habits next | Package estimates under continuous review |
+| 2 — Integrated product workflows | 44% | Active; P2C-02 Habits passed CI #836; next P2A-01 residual states and P2A-02 | Package estimates under continuous review |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists, acceptance gates remain open | Package estimates under continuous review |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 | **Remaining focused engineering effort** | — | — | **Not reforecast; estimate package by package** |
 
 Percentages are evidence-based acceptance-scope estimates, not test pass rates or a weighted overall score. The Phase 2/3 audit was source/test/documentation review on main `8024862`; it did not execute local tests, lint, build, emulator or browser checks on that SHA. PR #89 head `64145ce80c37032ce6fed1de06eeca059f60eecd` subsequently passed CI #808 verify (npm install, lint, complete test suite including `tests/focusTimer.test.js`, and production build). The emulator/browser E2E job was still running at this reconciliation.
+
+## P2C-02 Habits — verified complete on PR #90
+
+**Branch:** `work/p2c-02-habits-integrity`  
+**Base:** main `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
+**CI #836:** verify and E2E jobs passed.
+
+- Unit tests cover daily/weekly/monthly period keys, week-start boundaries, leap/month transitions, target normalization, distinct-date progress, streaks, missed-period history, daily streak grace and 30-day date-key history.
+- Fake-Firestore migration tests inject a partial write failure, retry without duplicates, verify source `meta/habitList` and `habitLogs` remain intact, and verify the same imported record IDs gain associations across multiple Pages.
+- Authenticated Playwright coverage verifies habit add/edit/archive/restore, weekly targets, optional reminder configuration, one check-in per date, history preservation and shared record identity between standalone and Page views.
+- The legacy `/habits` route and source records remain in place; no destructive migration or production-data operation was performed.
+- Reminder time is persisted configuration. Notification delivery remains part of the P2B Reminders workflow.
 
 ## P2C-01 Focus timer correction — PR #89
 
