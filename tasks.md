@@ -15,7 +15,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 41% | Active; P2C-01 Focus timer reliability implementation in progress | Reforecast package by package |
+| 2 — Integrated workflows | 42% | Active; P2C-01 completion/reload verified, P2C-02 Habits next | Reforecast package by package |
 | 3 — Quality/compatibility | 18% | Active tracking; partial implementation exists | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
@@ -87,7 +87,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 **Phase 1 exit:** all P1-01–P1-05 acceptance checks have automated evidence. No production account, production data, production rules or deployment was used for Phase 1 verification.
 
 
-## Phase 2 — Integrated workflows (41%)
+## Phase 2 — Integrated workflows (42%)
 
 ### 2A — Pages, Nodes, Tools and Tasks
 
@@ -108,8 +108,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
-- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Implementation in progress on PR #89:** both timer surfaces now use side-effect-free countdown updaters, a one-shot completion guard and stable Firestore session IDs for retry-safe writes. Unit contract tests, lint and build passed CI #808/#813/#814. Browser runs #812/#813 exposed test-only selector/phase-label assertions; run #815 reached expected app states but failed on unsupported `page.clock.uninstall()`. Removed unsupported cleanup in `42c9c7d`; full E2E rerun is pending. Remaining: green timer transition/retry browser coverage, associations, refresh behavior and legacy preservation.
-- [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views.
+- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 verify, emulator and browser regression all passed, including standalone and Page Focus completion with one persisted session after reload. Remaining: injected failure/retry, pause/resume/reset, associations and legacy preservation.
+- [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Next implementation:** complete CRUD, correct calendar-period streak/due calculations, idempotent daily check-ins, explicit additive legacy import and shared standalone/Page views.
 - [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
 - [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.
 - [ ] P2C-05 Arbitrary-depth Study/Work Nodes; explicit idempotent legacy import preserving IDs/history/sources.
