@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** main at eefc354c3644024d4429d79f2b2132630fec8582  
+**Baseline:** main at 283fb2f68dbc4472d81357a3939917da2f1d4c7b  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -87,7 +87,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2A — Pages, Nodes, Tools and Tasks
 
-- [ ] P2A-01 Page Builder/runtime: empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states.
+- [ ] P2A-01 Page Builder/runtime (**active**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. Implementation branch: `feat/p2a-01-page-builder-runtime`; do not close until the full acceptance matrix and CI pass.
 - [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
