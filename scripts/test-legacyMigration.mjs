@@ -110,9 +110,22 @@ try {
   const repeatedHabitImport = await migrateHabits(uid);
   assert.deepEqual(repeatedHabitImport, { skipped: true, count: 2 });
   assert.equal(fake.list(activityPath).length, 2, "repeated habit import must not duplicate records");
+
+  const firstPageImport = await migrateHabits(uid, pageId);
+  assert.deepEqual(firstPageImport, { skipped: false, count: 2 });
+  assert.equal(fake.list(activityPath).length, 2, "Page import must reuse standalone habit record IDs");
+  const secondPageImport = await migrateHabits(uid, "page-beta");
+  assert.deepEqual(secondPageImport, { skipped: false, count: 2 });
+  assert.equal(fake.list(activityPath).length, 2, "another Page import must still reuse the same habit records");
+  for (const path of fake.list(activityPath)) {
+    assert.deepEqual(fake.read(path).pageIds.sort(), [pageId, "page-beta"].sort());
+  }
+
   const legacyCounts = await getLegacyCounts(uid);
   assert.equal(legacyCounts.habits, 1);
   assert.equal(legacyCounts.habitsImported, true);
+  assert.equal((await getLegacyCounts(uid, pageId)).habitsImported, true);
+  assert.equal((await getLegacyCounts(uid, "page-beta")).habitsImported, true);
 
   console.log("PASS partial legacy migration retries without duplicates and preserves source records");
   console.log("PASS standalone legacy Habits import is idempotent and preserves source history");
