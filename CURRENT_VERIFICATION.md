@@ -27,7 +27,8 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | PR #83 / CI #680 | Passed | Settings UI visibly presents the legacy v2 incomplete-inventory warning before restore |
 | PR #70 / CI run [47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) | Passed | Task completion/reopen failure handling and persistence E2E; merged as bdef475 |
 | Main CI #679 / Cloud Smoke #84 | Passed | Current-main verify/build/emulator/browser checks and existing Hosting URL smoke; not source-deployment proof |
-| Main CI #682 / Cloud Smoke #85 | In progress | Triggered after PR #83 merged as current main; check before treating latest main as fully green |
+| Main CI #682 | In progress | Verify/lint/test/build passed; post-merge browser E2E still running on current main |
+| Main Cloud Smoke #85 | Passed | Existing Hosting URL smoke; not source-deployment proof |
 
 ## Phase estimates
 
@@ -47,7 +48,7 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 ### P1-01 — Backup and restore
 
 - PR #67 / CI #644 added a Firebase Auth + Firestore Emulator rehearsal with disposable source/target accounts. It seeds every one of the 21 v3 manifest collections, the three profile/config singleton documents, and nested Node values/activity.
-- The test verifies v3 export version, manifest counts, preview counts, Node subcollections, and legacy v2 incomplete-inventory warning.
+- The test verifies v3 export version, manifest counts, preview counts, Node subcollections, and legacy v2 incomplete-inventory warning. PR #83 / CI #680 additionally verifies the warning is visible in Settings before restore.
 - PR #78 / CI #667 adds a separate clean destination account. All expected records restore; Page associations and singleton docs are verified.
 - A second destination with an existing same-ID Page proves additive restore does not overwrite it. A repeated restore proves existing records are skipped without duplicates.
 - scripts/test-backup-restore.mjs exercises an injected partial transaction failure and retry against fake Firestore; retry converges without duplicate writes.
@@ -95,5 +96,5 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 ## Verification limitations
 
 - Verification was run through GitHub Actions CI; no local Windows/Termux test run was performed in this session.
-- Main CI #679 and Cloud Smoke #84 passed on main a47cd8e. Main CI #682 and Cloud Smoke #85 were triggered after PR #83 merged as current main and are in progress.
+- Main CI #679 and Cloud Smoke #84 passed on main a47cd8e. On current main eefc354, main CI #682 verify/lint/test/build passed and browser E2E is in progress; Cloud Smoke #85 passed.
 - Cloud Smoke tests the existing Hosting URL. It does not establish the deployed source SHA or deployed Firestore rules.
