@@ -11,12 +11,39 @@ import {
 import { auth } from "./firebase";
 
 const AuthContext = createContext(null);
+const INVALID_SESSION_CODES = new Set([
+  "auth/invalid-user-token",
+  "auth/user-token-expired",
+  "auth/invalid-refresh-token",
+  "auth/invalid-credential",
+  "auth/user-disabled",
+  "auth/user-not-found",
+]);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => setUser(u));
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      if (!u) {
+        setUser(null);
+        return;
+      }
+
+      try {
+        // Validate a restored session before exposing protected application data.
+        await u.getIdToken();
+        setUser(u);
+      } catch (error) {
+        if (INVALID_SESSION_CODES.has(error?.code)) {
+          await signOut(auth);
+          setUser(null);
+          return;
+        }
+        // Transient network errors must not silently destroy a valid session.
+        setUser(u);
+      }
+    });
     return unsub;
   }, []);
 

@@ -51,13 +51,17 @@ test.describe("FocusOS core regression", () => {
 
     // Simulate an expired/revoked refresh token. Firebase must clear the stale
     // persisted session and return the user to the sign-in gate.
-    await page.evaluate(() => {
-      const key = Object.keys(localStorage).find((item) => item.startsWith("firebase:authUser:"));
-      if (!key) throw new Error("Firebase local auth persistence was not found.");
-      const persisted = JSON.parse(localStorage.getItem(key));
-      persisted.stsTokenManager.expirationTime = 0;
-      persisted.stsTokenManager.refreshToken = "invalid-refresh-token";
-      localStorage.setItem(key, JSON.stringify(persisted));
+    await page.evaluate(async () => {
+      const authResource = performance.getEntriesByType("resource")
+        .map((entry) => entry.name)
+        .find((url) => url.includes("/firebase_auth.js")) || "/node_modules/.vite/deps/firebase_auth.js";
+      const { getAuth } = await import(authResource);
+      const currentAuth = getAuth();
+      const currentUser = currentAuth.currentUser;
+      if (!currentUser) throw new Error("Firebase auth user was not available for the expired-session test.");
+      currentUser.stsTokenManager.expirationTime = 0;
+      currentUser.stsTokenManager.refreshToken = "invalid-refresh-token";
+      await currentAuth._persistUserIfCurrentUser(currentUser);
     });
     await page.reload();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
