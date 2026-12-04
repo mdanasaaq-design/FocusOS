@@ -383,7 +383,7 @@ test.describe("FocusOS core regression", () => {
     await expect(sessionCount).toHaveText(`${before + 1} sessions`, { timeout: 15000 });
 
     await page.reload();
-    await expect(page.getByText("Focus Sessions", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Focus Sessions", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(`${before + 1} sessions`, { exact: true })).toBeVisible({ timeout: 15000 });
   });
 
