@@ -52,12 +52,14 @@ try {
       marker: "fixture:" + collectionName,
       payload: { stable: true, source: collectionName },
       pageId: "pages-fixture",
+      pageIds: ["pages-fixture"],
+      ...(collectionName === "activity" ? { nodeId: "node-fixture" } : {}),
     };
     if (collectionName === "pages") {
       data = { name: "Backup fixture page", parentId: null, config: { showInNavigation: false }, marker: "fixture:pages" };
     }
     if (collectionName === "nodes") {
-      data = { name: "Backup fixture node", moduleKey: "core", parentId: null, path: [], marker: "fixture:nodes" };
+      data = { name: "Backup fixture node", moduleKey: "core", parentId: null, path: [], pageId: "pages-fixture", pageIds: ["pages-fixture"], marker: "fixture:nodes" };
     }
     seed.set(doc(db, "users", sourceUid, collectionName, id), data);
   }
@@ -148,6 +150,13 @@ try {
   }
   assert.equal((await getDoc(doc(db, "users", targetUid, "nodes", "node-fixture", "values", "value-fixture"))).data().value, "blue");
   assert.equal((await getDoc(doc(db, "users", targetUid, "nodes", "node-fixture", "activity", "activity-fixture"))).data().value, "Nested Node history");
+  const restoredActivity = (await getDoc(doc(db, "users", targetUid, "activity", "activity-fixture"))).data();
+  assert.equal(restoredActivity.pageId, "pages-fixture");
+  assert.deepEqual(restoredActivity.pageIds, ["pages-fixture"]);
+  assert.equal(restoredActivity.nodeId, "node-fixture");
+  const restoredNode = (await getDoc(doc(db, "users", targetUid, "nodes", "node-fixture"))).data();
+  assert.equal(restoredNode.pageId, "pages-fixture");
+  assert.deepEqual(restoredNode.pageIds, ["pages-fixture"]);
   assert.equal((await getDoc(doc(db, "users", targetUid, "profile", "main"))).data().displayName, "Backup source");
   assert.equal((await getDoc(doc(db, "users", targetUid, "config", "main"))).data().timezone, "Asia/Kolkata");
   assert.deepEqual((await getDoc(doc(db, "users", targetUid, "config", "tools"))).data().defaults, { tasks: "list" });
