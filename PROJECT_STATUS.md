@@ -33,7 +33,7 @@ Start **P2A-01 — Page Builder/runtime**. Verify root/child Page creation, conf
 - PR #83 merged the Settings UI legacy v2 warning-before-restore test; CI #680 passed.
 - Page lifecycle and shared-record regression scenarios passed in PR #49 CI #516, PR #67 CI #644 and PR #72 CI #656.
 - PR #70 merged Task completion/reopen reliability and persistence coverage as bdef475; its broader P2A-04 acceptance remains open.
-- Main CI #679 and Cloud Smoke #84 passed on a47cd8e. Current main is eefc354c3644024d4429d79f2b2132630fec8582; main CI #682 and Cloud Smoke #85 are in progress.
+- Main CI #679 and Cloud Smoke #84 passed on a47cd8e. Current main is eefc354c3644024d4429d79f2b2132630fec8582; main CI #682 browser E2E is in progress and Cloud Smoke #85 passed.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
