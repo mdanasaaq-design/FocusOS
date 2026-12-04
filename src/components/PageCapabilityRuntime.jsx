@@ -457,7 +457,7 @@ function Habits({ user, pageId, items, config }) {
     try {
       await setCapabilityActivity(user.uid, getHabitCheckinId(habit.id, today), {
         pageId: habit.pageId || pageId || null,
-        pageIds: habit.pageIds || (pageId ? [pageId] : []),
+        pageIds: [...new Set([...(habit.pageIds || []), ...(habit.pageId ? [habit.pageId] : []), ...(pageId ? [pageId] : [])])],
         capability: "habits",
         type: "habit_checkin",
         title: habit.title,
