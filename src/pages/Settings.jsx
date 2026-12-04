@@ -26,6 +26,7 @@ export default function Settings() {
   const [activeDashboardId, setActiveDashboardId] = useState("dashboard");
   const [dashboardConfigLoaded, setDashboardConfigLoaded] = useState(false);
   const dashboardDirtyRef = useRef(false);
+  const expectedDashboardIdRef = useRef(null);
 
   const [pages, setPages] = useState([]);
   const [nodes, setNodes] = useState([]);
@@ -54,6 +55,7 @@ export default function Settings() {
   useEffect(() => {
     if (!user) return;
     dashboardDirtyRef.current = false;
+    expectedDashboardIdRef.current = null;
     setDashboardConfigLoaded(false);
     const unsubProfile = subscribeProfile(user.uid, (profile) => {
       if (profile) {
@@ -62,15 +64,17 @@ export default function Settings() {
       }
     });
     const unsubConfig = subscribeConfig(user.uid, (config) => {
-      if (!dashboardDirtyRef.current) {
       const layoutState = normalizeDashboardLayouts(config || {});
-      setDashboardLayouts(layoutState.layouts);
-      const prefs = normalizePreferences(config?.preferences);
-      setPreferences(prefs);
-      setLanguage(prefs.language);
-      setLocale(prefs.locale);
-      setActiveDashboardId(layoutState.activeDashboardId);
-      setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
+      const matchesSavedLayout = !expectedDashboardIdRef.current || layoutState.activeDashboardId === expectedDashboardIdRef.current;
+      if (!dashboardDirtyRef.current && matchesSavedLayout) {
+        if (expectedDashboardIdRef.current === layoutState.activeDashboardId) expectedDashboardIdRef.current = null;
+        setDashboardLayouts(layoutState.layouts);
+        const prefs = normalizePreferences(config?.preferences);
+        setPreferences(prefs);
+        setLanguage(prefs.language);
+        setLocale(prefs.locale);
+        setActiveDashboardId(layoutState.activeDashboardId);
+        setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
       }
       setDashboardConfigLoaded(true);
     });
@@ -174,6 +178,7 @@ export default function Settings() {
         activeDashboardId: normalizedDashboard.id,
         preferences: normalizePreferences({ ...preferences, language, locale }),
       });
+      expectedDashboardIdRef.current = normalizedDashboard.id;
       dashboardDirtyRef.current = false;
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);

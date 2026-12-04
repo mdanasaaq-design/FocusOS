@@ -251,7 +251,7 @@ export default function Pages() {
     }
     setSaving(true); setMessage(""); setError("");
     try {
-      if (import.meta.env.DEV && window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ === true) {
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ === true) {
         window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ = false;
         throw new Error("PERMISSION_DENIED: simulated Page save failure.");
       }
