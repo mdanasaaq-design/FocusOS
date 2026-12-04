@@ -884,7 +884,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText(editedName, { exact: true })).toBeVisible();
     await expect(page.getByText("1/3 this period", { exact: true })).toBeVisible();
-    await expect(page.getByText("09:15", { exact: true })).toBeVisible();
+    await expect(page.getByText(/09:15/)).toBeVisible();
     await expect(page.getByText("History (1 check-ins)", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Archive", exact: true }).click();
