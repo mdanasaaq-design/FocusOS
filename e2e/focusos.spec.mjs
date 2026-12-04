@@ -49,6 +49,23 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page).toHaveURL(/settings\/configuration$/);
 
+    // Simulate an expired/revoked refresh token. Firebase must clear the stale
+    // persisted session and return the user to the sign-in gate.
+    await page.evaluate(() => {
+      const key = Object.keys(localStorage).find((item) => item.startsWith("firebase:authUser:"));
+      if (!key) throw new Error("Firebase local auth persistence was not found.");
+      const persisted = JSON.parse(localStorage.getItem(key));
+      persisted.stsTokenManager.expirationTime = 0;
+      persisted.stsTokenManager.refreshToken = "invalid-refresh-token";
+      localStorage.setItem(key, JSON.stringify(persisted));
+    });
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.locator('input[type="email"]').fill(EMAIL);
+    await page.locator('input[type="password"]').fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.locator('input[type="password"]')).toBeVisible();
