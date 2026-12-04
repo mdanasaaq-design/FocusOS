@@ -440,8 +440,17 @@ test.describe("FocusOS core regression", () => {
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("ur");
 
     await page.getByLabel("Language").selectOption("en");
+    await page.getByLabel("Regional format").selectOption("en-US");
+    await page.getByLabel("Time zone").selectOption("America/New_York");
     await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
+    await page.reload();
+    await expect(page.getByLabel("Regional format")).toHaveValue("en-US");
+    await expect(page.getByLabel("Time zone")).toHaveValue("America/New_York");
+
+    await page.getByLabel("Regional format").selectOption("en-IN");
+    await page.getByLabel("Time zone").selectOption("Asia/Kolkata");
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
   });
 
   test("keyboard focus is visible and reduced-motion preference is respected", async ({ page }) => {
