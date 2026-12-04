@@ -79,7 +79,7 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 
 **Branch:** `work/p2c-02-habits-integrity`  
 **Base:** main `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
-**Verification:** pending; no CI run has completed for this branch at this snapshot.
+**CI #825:** verify passed (npm install, lint, complete test suite including habit cadence and legacy migration failure/retry tests, and production build). Authenticated emulator/browser E2E is still running.
 
 - Added pure calendar-period, target, deterministic check-in ID and streak rules with daily/weekly/monthly support and saved week-start preference.
 - Added timezone-safe daily streak grace and 30-day history date-key calculations.
