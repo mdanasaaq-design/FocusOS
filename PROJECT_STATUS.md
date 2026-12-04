@@ -21,7 +21,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`. Initial work adds Page-level custom-field editing to the canonical Pages Builder, child-content configuration, subscription error handling, and authenticated persistence/validation E2E coverage. The package remains open until CI and its full acceptance matrix pass. PR #70 is merged, but full P2A-04 Task acceptance remains open. Continue in dependency order through P2A-05, then Phase 2B/2C and 2D.
+P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`. Initial work adds Page-level custom-field editing, child-content and collapsed-navigation settings, independent sidebar/Dashboard ordering, correct pin/unpin promotion behavior, subscription error handling, and authenticated E2E coverage for empty Pages, fields, Nodes, visibility and re-login. The package remains open until CI and its full acceptance matrix pass. PR #70 is merged, but full P2A-04 Task acceptance remains open. Continue in dependency order through P2A-05, then Phase 2B/2C and 2D.
 
 ### Latest evidence and known gaps
 
