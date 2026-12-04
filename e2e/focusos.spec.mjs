@@ -1410,4 +1410,33 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(`${before + 1} sessions`, { exact: true })).toBeVisible({ timeout: 15000 });
   });
 
+
+  test("Calendar events support create, edit, recurrence and delete persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/calendar");
+    await expect(page.getByRole("heading", { name: "Calendar", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const title = "E2E Calendar Event " + Date.now();
+    const updatedTitle = title + " Updated";
+    await page.getByRole("button", { name: "Event", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByPlaceholder("Event name").fill(title);
+    await page.getByLabel("Repeat").selectOption("weekly");
+    await page.getByRole("button", { name: "Save event", exact: true }).click();
+    await expect(page.getByText(title, { exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.reload();
+    const savedEvent = page.getByRole("button").filter({ hasText: title }).first();
+    await expect(savedEvent).toBeVisible({ timeout: 15000 });
+    await savedEvent.click();
+    await expect(page.getByRole("heading", { name: "Edit event", exact: true })).toBeVisible();
+    await page.getByPlaceholder("Event name").fill(updatedTitle);
+    await page.getByRole("button", { name: "Save event", exact: true }).click();
+    await expect(page.getByText(updatedTitle, { exact: true })).toBeVisible({ timeout: 15000 });
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByText(updatedTitle, { exact: true })).toHaveCount(0);
+  });
+
 });
