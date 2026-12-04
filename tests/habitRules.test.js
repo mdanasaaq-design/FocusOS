@@ -7,6 +7,7 @@ import {
   normalizeHabitTargetCount,
   shiftHabitPeriodKey,
 } from "../src/data/habitRules.js";
+import { currentStreak } from "../src/lib/dates.js";
 
 assert.equal(getHabitPeriodKey("2026-12-04", "daily"), "2026-12-04");
 assert.equal(getHabitPeriodKey("2026-12-04", "weekly"), "2026-11-29");
@@ -45,5 +46,14 @@ assert.equal(calculateHabitStreak(monthlyCheckins, habitId, "monthly", "2026-12-
 const todayProgress = getHabitPeriodProgress(monthlyCheckins, habitId, "monthly", "2026-12-04", 2);
 assert.equal(todayProgress.complete, true);
 assert.equal(todayProgress.checkedInToday, true);
+
+const dailyLogs = {
+  "2026-12-04": { walk: true },
+  "2026-12-03": { walk: true },
+  "2026-12-02": { walk: true },
+};
+assert.equal(currentStreak(dailyLogs, "walk", "UTC", new Date("2026-12-04T12:00:00Z")), 3);
+assert.equal(currentStreak({ "2026-12-03": { walk: true }, "2026-12-02": { walk: true } }, "walk", "UTC", new Date("2026-12-04T12:00:00Z")), 2);
+assert.equal(currentStreak({ "2026-12-02": { walk: true } }, "walk", "UTC", new Date("2026-12-04T12:00:00Z")), 0);
 
 console.log("Habit cadence, target, check-in identity and streak tests passed.");
