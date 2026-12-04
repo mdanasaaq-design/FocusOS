@@ -1,7 +1,7 @@
 # FocusOS — Accelerated Completion Plan
 
 **Plan version:** 2026-12-04 (task-level specification)  
-**Planning baseline:** `main` at `a47cd8e585e7c70e298b7809b6d3428ab1aa2776`  
+**Planning baseline:** `main` at `eefc354c3644024d4429d79f2b2132630fec8582`  
 **Plan branch:** main (PR #64 merged; this is the active execution specification)  
 **Status:** Phase 0 and Phase 1 complete; Phase 2 is the active implementation phase; Phases 3–4 sequenced.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
@@ -52,8 +52,8 @@ Estimates exclude CI/review waiting, access to a disposable test account, owner 
 - PR #60: Timetable validation/error handling and authenticated persistence E2E; CI #613 passed.
 - PR #61: additive v2/v3 JSON restore; merged as `6f1270d`, main CI #617 and Cloud Smoke #72 passed.
 - PR #49 / CI #516: Page lifecycle, Firestore rules, Node path-repair recovery and Playwright E2E passed on the tested PR head.
-- Current main includes the Phase 1 closeout and shared-record emulator contract. Main CI #673 / Cloud Smoke #81 passed on `0a2cc7`; main CI #679 passed on `a47cd8e` and Cloud Smoke #84 passed on the same main commit.
-- Phase 1 is verified and merged: PRs #67, #72, #76, #77 and #78; CI #644, #656, #665, #666 and #667 passed. PR #81 adds the final shared-record emulator contract; its emulator step and main CI #679 passed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
+- Current main includes the Phase 1 closeout, shared-record emulator contract and legacy v2 Settings warning test. Main CI #679 and Cloud Smoke #84 passed on `a47cd8e`; PR #83 / CI #680 passed. Main CI #682 and Cloud Smoke #85 are running on current main.
+- Phase 1 is verified and merged: PRs #67, #72, #76, #77, #78, #81 and #83; CI #644, #656, #665, #666, #667, #679 and #680 passed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
 
 ## 3. Execution order
 
