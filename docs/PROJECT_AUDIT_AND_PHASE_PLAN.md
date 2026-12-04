@@ -76,7 +76,7 @@ Quality checks and regression tests are added alongside each feature; Phase 3 is
 
 ### P1-01 — Disposable-account backup and restore rehearsal
 
-**State:** Verified and merged. No production account or data was used.  
+**State:** Verified and merged. PR #67 / CI #644 and PR #78 / CI #667 cover emulator export/restore; PR #83 / CI #680 verifies the Settings UI v2 warning before restore. No production account or data was used.  
 **Source areas to inspect:** `src/data/export.js`, export manifest, `src/data/restore.js`, Settings backup UI, nested Node values/activity data, and existing export/restore tests.
 
 Tasks:
@@ -145,7 +145,7 @@ Tasks:
 
 ### P1-05 — Shared-record and hierarchy separation contract
 
-**State:** Verified by shared-record and hierarchy browser regression in PR #67 CI #644 and PR #72 CI #656.  
+**State:** Verified by PR #81 / main CI #679 authenticated shared-record emulator contract plus browser regression in PR #67 CI #644 and PR #72 CI #656.  
 **Source areas:** tool registry/runtime, Page placements, `src/data/capabilityActivity.js`, activity/Node/Page data APIs and current E2E tests.
 
 Tasks:
