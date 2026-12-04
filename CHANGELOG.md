@@ -1,3 +1,17 @@
+## 2026-12-04 — Phase 1 verification closeout
+
+- Closed P1-01 through P1-05; all Phase 1 acceptance packages now have automated evidence merged to main.
+- PR #67 / CI #644: all 21 backup manifest families, profile/config documents, nested Node values/activity, v2 warning, additive restore and partial retry contract.
+- PR #78 / CI #667: clean-account restore, Page association checks, same-ID no-overwrite and repeat-restore idempotency.
+- PR #72 / CI #656 and PR #76 / CI #665: Auth lifecycle, profile setup, session restoration, Firestore owner CRUD/list matrix, cross-owner/unauthenticated denial, invalid credential and network failure states.
+- PR #77 / CI #666: authenticated Node CRUD, validation, archive/restore, recursive reparent, path invariants, 451-record failure/retry, values/history preservation and cross-owner parent rejection.
+- Page lifecycle and shared-record/hierarchy browser/emulator regression passed in PR #49 CI #516, PR #67 CI #644 and PR #72 CI #656.
+- Updated phase estimate: Phase 1 100%; remaining focused engineering estimate 28–50 hours for Phases 2–4.
+- Current main after the Phase 1 merges: 0a2cc72349358df9eba905eb1b3288f591c56503. Main CI #673 and Cloud Smoke #81 were triggered after the final merge; see CURRENT_VERIFICATION for their status.
+- All verification used disposable emulator accounts and automated test fixtures. No production user data, Firestore rules, Firebase configuration or deployment was changed.
+
+---
+
 ## 2026-12-04 — Task completion reliability (PR #70; CI passed)
 
 - Serialized Task completion/reopen status writes to prevent concurrent status transitions.
