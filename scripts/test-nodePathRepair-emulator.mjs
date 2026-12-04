@@ -22,11 +22,13 @@ const vite = await createServer({
 });
 
 try {
-  const [{ auth, db }, nodeApi] = await Promise.all([
+  const [{ auth, db }, nodeApi, nodeValuesApi] = await Promise.all([
     vite.ssrLoadModule("/src/lib/firebase.js"),
     vite.ssrLoadModule("/src/data/nodes.js"),
+    vite.ssrLoadModule("/src/data/nodeValues.js"),
   ]);
-  const { addNode, archiveNode, getNode, getNodeValue, getNodes, repairNodePaths, reparentNode, setNodeValue, updateNode } = nodeApi;
+  const { addNode, archiveNode, getNode, getNodes, repairNodePaths, reparentNode, updateNode } = nodeApi;
+  const { getNodeFieldValues, setNodeFieldValues } = nodeValuesApi;
   const suffix = Date.now();
   const credential = await createUserWithEmailAndPassword(
     auth,
@@ -109,8 +111,8 @@ try {
     fields: [{ id: "field-score", name: "Score", type: "number" }],
   });
   const grandchild = await addNode(uid, { moduleKey: "core", parentId: child.id, name: "Node grandchild" });
-  await setNodeValue(uid, child.id, "blue", "2026-12-04");
-  assert.equal(await getNodeValue(uid, child.id, "2026-12-04"), "blue");
+  await setNodeFieldValues(uid, child.id, { color: "blue" }, "2026-12-04");
+  assert.deepEqual(await getNodeFieldValues(uid, child.id, "2026-12-04"), { color: "blue" });
 
   await updateNode(uid, child.id, {
     name: "Updated Node child",
@@ -132,7 +134,7 @@ try {
   assert.equal(movedGrandchild.parentId, child.id);
   assert.deepEqual(movedGrandchild.path, [parentB.id, child.id]);
   assert.equal((await getNode(uid, parentA.id)).parentId, null, "Node parent A remains independent");
-  assert.equal(await getNodeValue(uid, child.id, "2026-12-04"), "blue", "Node values survive reparenting");
+  assert.deepEqual(await getNodeFieldValues(uid, child.id, "2026-12-04"), { color: "blue" }, "Node values survive reparenting");
 
   await reparentNode(uid, child.id, null);
   assert.deepEqual((await getNode(uid, child.id)).path, []);
@@ -153,7 +155,7 @@ try {
   assert.equal((await getNode(uid, child.id)).archived, true);
   await archiveNode(uid, child.id, false);
   assert.equal((await getNode(uid, child.id)).archived, false);
-  assert.equal(await getNodeValue(uid, child.id, "2026-12-04"), "blue");
+  assert.deepEqual(await getNodeFieldValues(uid, child.id, "2026-12-04"), { color: "blue" });
   const childHistory = await getDocs(collection(db, "users", uid, "nodes", child.id, "activity"));
   const historyTypes = childHistory.docs.map((snapshot) => snapshot.data().type);
   for (const expectedType of ["created", "updated", "moved", "archived", "restored"]) {
