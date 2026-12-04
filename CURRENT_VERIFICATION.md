@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main:** a47cd8e585e7c70e298b7809b6d3428ab1aa2776
+**Current main:** eefc354c3644024d4429d79f2b2132630fec8582
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -23,10 +23,11 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | PR #76 / CI #665 | Passed | Auth network-failure UI state and full CI verify/E2E |
 | PR #77 / CI #666 | Passed | Authenticated Node lifecycle, recursive reparent, 451-record failure/retry and cross-owner parent checks |
 | PR #78 / CI #667 | Passed | Clean-account restore, all 21 manifest families, singleton docs, nested Node data and Page associations |
-| PR #81 / main CI #679 | In progress | Authenticated shared-record emulator contract: stable Task ID across two Page views and standalone, edit propagation, isolated placement config and independent Page/Node trees |
-| PR #83 / CI #680 | In progress | Settings UI visibly presents the legacy v2 incomplete-inventory warning before restore |
+| PR #81 / main CI #679 | Passed | Authenticated shared-record emulator contract: stable Task ID across two Page views and standalone, edit propagation, isolated placement config and independent Page/Node trees |
+| PR #83 / CI #680 | Passed | Settings UI visibly presents the legacy v2 incomplete-inventory warning before restore |
 | PR #70 / CI run [47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) | Passed | Task completion/reopen failure handling and persistence E2E; merged as bdef475 |
-| Main Cloud Smoke #72 / #74 | Passed | Existing Hosting URL smoke only; not source-deployment proof |
+| Main CI #679 / Cloud Smoke #84 | Passed | Current-main verify/build/emulator/browser checks and existing Hosting URL smoke; not source-deployment proof |
+| Main CI #682 / Cloud Smoke #85 | In progress | Triggered after PR #83 merged as current main; check before treating latest main as fully green |
 
 ## Phase estimates
 
@@ -73,7 +74,7 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 
 ### P1-05 — Shared records and hierarchy separation
 
-- PR #81 adds an authenticated Firestore Emulator contract for one stable Task record across two Page views and standalone, edit propagation, unassociated records, isolated placement configuration and independent Page/Node trees. CI #679 is in progress. Existing browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
+- PR #81 adds an authenticated Firestore Emulator contract for one stable Task record across two Page views and standalone, edit propagation, unassociated records, isolated placement configuration and independent Page/Node trees. Main CI #679 passed. Existing browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
 
 ## Remaining verification gates
 
@@ -94,5 +95,5 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 ## Verification limitations
 
 - Verification was run through GitHub Actions CI; no local Windows/Termux test run was performed in this session.
-- Main CI #673 and Cloud Smoke #81 passed on main 0a2cc7. Main CI #679 and Cloud Smoke #84 were triggered by the subsequent shared-record emulator merge and are in progress.
+- Main CI #679 and Cloud Smoke #84 passed on main a47cd8e. Main CI #682 and Cloud Smoke #85 were triggered after PR #83 merged as current main and are in progress.
 - Cloud Smoke tests the existing Hosting URL. It does not establish the deployed source SHA or deployed Firestore rules.
