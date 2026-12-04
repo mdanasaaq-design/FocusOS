@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity } from "../data/capabilityActivity";
+import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
+import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
 import { todayKey, formatDate } from "../lib/dates";
 import { createSchedule, createTarget, nextScheduledDate, summarizeInsights } from "../data/planning";
 import { subscribePages } from "../data/pages";
@@ -20,40 +21,118 @@ function Focus({ user, pageId, config, items }) {
   const [left, setLeft] = useState((Number(config.focusMinutes) || 25) * 60);
   const [run, setRun] = useState(false);
   const [label, setLabel] = useState("");
+  const [error, setError] = useState("");
+  const [completing, setCompleting] = useState(false);
   const timer = useRef(null);
+  const completionGuardRef = useRef({ current: false });
+  const sessionIdRef = useRef(null);
+
   useEffect(() => {
     const nextFocus = Number(config.focusMinutes) || 25;
     const nextBreak = Number(config.breakMinutes) || 5;
+    resetTimerCompletion(completionGuardRef.current);
+    sessionIdRef.current = null;
+    setError("");
     setFocus(nextFocus);
     setBreakMin(nextBreak);
     setPhase("focus");
     setRun(false);
     setLeft(nextFocus * 60);
   }, [config.focusMinutes, config.breakMinutes]);
+
   const completed = items.filter((item) => item.capability === "focus" && item.type === "focus_completed");
+
   const complete = useCallback(async () => {
     setRun(false);
     if (phase === "focus") {
-      await addCapabilityActivity(user.uid, { pageId, capability: "focus", type: "focus_completed", title: label || "Focus session", date: todayKey(new Date(), getConfiguredTimeZone()), durationMinutes: Number(focus), status: "completed", metadata: { taskTitle: label || null } });
-      setLabel("");
-      setPhase("break");
-      setLeft(Number(breakMin) * 60);
-    } else { setPhase("focus"); setLeft(Number(focus) * 60); }
+      setCompleting(true);
+      const sessionId = sessionIdRef.current || createCapabilityActivityId(user.uid);
+      sessionIdRef.current = sessionId;
+      try {
+        await setCapabilityActivity(user.uid, sessionId, {
+          pageId,
+          capability: "focus",
+          type: "focus_completed",
+          title: label || "Focus session",
+          date: todayKey(new Date(), getConfiguredTimeZone()),
+          durationMinutes: Number(focus),
+          status: "completed",
+          metadata: { taskTitle: label || null },
+        });
+        sessionIdRef.current = null;
+        setError("");
+        setLabel("");
+        setPhase("break");
+        setLeft(Number(breakMin) * 60);
+      } catch (err) {
+        setError(err.message || "Unable to save focus session. Start again to retry safely.");
+        resetTimerCompletion(completionGuardRef.current);
+      } finally {
+        setCompleting(false);
+      }
+    } else {
+      setPhase("focus");
+      setLeft(Number(focus) * 60);
+    }
   }, [breakMin, focus, label, pageId, phase, user.uid]);
+
   useEffect(() => {
     if (!run) return undefined;
-    const tick = () => setLeft((value) => {
-      if (value <= 1) {
-        void complete();
-        return 0;
-      }
-      return value - 1;
-    });
-    timer.current = setInterval(tick, 1000);
+    timer.current = setInterval(() => {
+      setLeft((value) => decrementTimer(value));
+    }, 1000);
     return () => clearInterval(timer.current);
-  }, [run, complete]);
-  const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
-  return <div className={card}><div className="flex justify-between"><div><p className="text-sm font-semibold">Focus Sessions</p><p className="text-xs text-parchment-300/50">{completed.reduce((s, x) => s + (x.durationMinutes || 0), 0)} min recorded.</p></div><span className="text-xs text-brass-400">{completed.length} sessions</span></div>{!run && phase === "focus" && <div className="grid grid-cols-3 gap-2 mt-3"><label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(e) => setFocus(e.target.value)} className={input}/></label><label className="text-xs">Break<input type="number" min="1" value={breakMin} onChange={(e) => setBreakMin(e.target.value)} className={input}/></label><label className="text-xs">Task / context<input value={label} onChange={(e) => setLabel(e.target.value)} className={input}/></label></div>}<div className="flex flex-wrap justify-center gap-1 mt-3"><span className="text-[10px] text-parchment-300/50 mr-1 self-center">Presets:</span>{[[25,5],[50,10],[90,15]].map(([f,b]) => <button key={`${f}-${b}`} type="button" onClick={() => { setFocus(f); setBreakMin(b); setLeft(f * 60); setPhase("focus"); setRun(false); }} className="px-2 py-1 rounded border border-ink-600 text-[10px] hover:bg-ink-700">{f}/{b}</button>)}</div><div className="text-5xl font-display text-center py-4 tabular-nums">{mm}:{ss}</div><div className="flex justify-center gap-2"><Button onClick={() => setRun((v) => !v)}>{run ? "Pause" : "Start"}</Button><Button secondary onClick={() => { setRun(false); setPhase("focus"); setLeft(Number(focus) * 60); }}>Reset</Button></div></div>;
+  }, [run]);
+
+  useEffect(() => {
+    if (!run || left !== 0 || !claimTimerCompletion(completionGuardRef.current)) return;
+    void complete();
+  }, [complete, left, run]);
+
+  function toggleRun() {
+    if (!run) {
+      if (left > 0) resetTimerCompletion(completionGuardRef.current);
+      if (phase === "focus" && !sessionIdRef.current) {
+        sessionIdRef.current = createCapabilityActivityId(user.uid);
+      }
+    }
+    setRun((value) => !value);
+  }
+
+  function reset() {
+    if (completing) return;
+    resetTimerCompletion(completionGuardRef.current);
+    sessionIdRef.current = null;
+    setError("");
+    setRun(false);
+    setPhase("focus");
+    setLeft(Number(focus) * 60);
+  }
+
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+
+  return <div className={card}>
+    <div className="flex justify-between">
+      <div><p className="text-sm font-semibold">Focus Sessions</p><p className="text-xs text-parchment-300/50">{completed.reduce((sum, item) => sum + (item.durationMinutes || 0), 0)} min recorded.</p></div>
+      <span className="text-xs text-brass-400">{completed.length} sessions</span>
+    </div>
+    {error && <p role="alert" className="mt-2 text-xs text-clay-300">{error}</p>}
+    {!run && !completing && phase === "focus" && left > 0 && <div className="grid grid-cols-3 gap-2 mt-3">
+      <label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(event) => setFocus(event.target.value)} className={input}/></label>
+      <label className="text-xs">Break<input type="number" min="1" value={breakMin} onChange={(event) => setBreakMin(event.target.value)} className={input}/></label>
+      <label className="text-xs">Task / context<input value={label} onChange={(event) => setLabel(event.target.value)} className={input}/></label>
+    </div>}
+    <div className="flex flex-wrap justify-center gap-1 mt-3">
+      <span className="text-[10px] text-parchment-300/50 mr-1 self-center">Presets:</span>
+      {[[25,5],[50,10],[90,15]].map(([focusPreset, breakPreset]) => <button key={`${focusPreset}-${breakPreset}`} type="button" disabled={completing} onClick={() => { resetTimerCompletion(completionGuardRef.current); sessionIdRef.current = null; setError(""); setFocus(focusPreset); setBreakMin(breakPreset); setLeft(focusPreset * 60); setPhase("focus"); setRun(false); }} className="px-2 py-1 rounded border border-ink-600 text-[10px] hover:bg-ink-700 disabled:opacity-40">{focusPreset}/{breakPreset}</button>)}
+    </div>
+    <div className="text-5xl font-display text-center py-4 tabular-nums">{mm}:{ss}</div>
+    <div className="flex justify-center gap-2">
+      <Button disabled={completing} onClick={toggleRun}>{completing ? "Saving…" : error && left === 0 ? "Retry save" : run ? "Pause" : "Start"}</Button>
+      <Button secondary disabled={completing} onClick={reset}>Reset</Button>
+    </div>
+  </div>;
 }
 
 function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
