@@ -15,7 +15,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 40% | Active; next package P2A-01 | 16–28 h |
+| 2 — Integrated workflows | 41% | Active; P2C-01 Focus timer reliability implementation in progress | Reforecast package by package |
 | 3 — Quality/compatibility | 18% | Active tracking; partial implementation exists | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
@@ -95,7 +95,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
-- **PR #70 is merged:** Task completion/reopen reliability and persistence coverage passed CI #47313103294; broader P2A-04 acceptance remains open.ons are serialized, completion failures are surfaced, and authenticated E2E covers complete/reopen persistence across reloads. CI #47313103294 passed; broader P2A-04 acceptance remains open until merged and the remaining lifecycle cases are covered.
+- **PR #70 is merged:** Task completion/reopen reliability and persistence coverage passed CI #47313103294; broader P2A-04 acceptance remains open.
 - [ ] P2A-05 Integrated Page/Node/Task journey proving stable shared record IDs, independent hierarchies and no configuration leakage.
 
 **Storage constraint:** current Tasks registry runtime uses generic `activity`; legacy `tasks` remains a compatibility/backup input. Do not introduce a second active store without an approved architecture decision.
@@ -108,7 +108,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
-- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Next implementation:** remove persistence side effects from React state updater callbacks in both timer implementations; add exactly-once completion/retry regression coverage.
+- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Implementation in progress on PR #89:** both timer surfaces now use side-effect-free countdown updaters, a one-shot completion guard and stable Firestore session IDs for retry-safe writes. Unit contract tests, lint and build passed CI #808; emulator/browser E2E is still running. Remaining: timer transition/retry browser coverage, associations, refresh behavior and legacy preservation.
 - [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views.
 - [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
 - [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.
@@ -122,7 +122,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 **Phase 2 exit:** every supported workflow passes CRUD/archive, persistence, associations, shared-record and targeted browser/emulator checks.
 
-## Phase 3 — Quality and compatibility (10%)
+## Phase 3 — Quality and compatibility (18%)
 
 - [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence.
 - [ ] P3-02 Onboarding and regional preferences consistent across all relevant surfaces.
