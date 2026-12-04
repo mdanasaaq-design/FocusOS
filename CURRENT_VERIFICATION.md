@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (no local test/lint/build run was performed on this SHA during the audit)
+**Main source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (Phase 2/3 source review). Current P2C-01 implementation is on PR #89 head `64145ce80c37032ce6fed1de06eeca059f60eecd`.
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -68,12 +68,24 @@ P2A-01 remains open for explicit UI verification of save-error and permission-de
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; all P1-01–P1-05 gates verified | 0 h |
-| 2 — Integrated product workflows | 40% | Active; next implementation slice P2C-01 Focus timer correctness | Package estimates under continuous review |
+| 2 — Integrated product workflows | 41% | Active; P2C-01 timer reliability fix on PR #89; browser/emulator acceptance pending | Package estimates under continuous review |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists, acceptance gates remain open | Package estimates under continuous review |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 | **Remaining focused engineering effort** | — | — | **28–50 h** |
 
-Percentages are evidence-based acceptance-scope estimates, not test pass rates or a weighted overall score. The Phase 2/3 audit was source/test/documentation review on main `8024862`; it did not execute local tests, lint, build, emulator or browser checks on that SHA.
+Percentages are evidence-based acceptance-scope estimates, not test pass rates or a weighted overall score. The Phase 2/3 audit was source/test/documentation review on main `8024862`; it did not execute local tests, lint, build, emulator or browser checks on that SHA. PR #89 head `64145ce80c37032ce6fed1de06eeca059f60eecd` subsequently passed CI #808 verify (npm install, lint, complete test suite including `tests/focusTimer.test.js`, and production build). The emulator/browser E2E job was still running at this reconciliation.
+
+## P2C-01 Focus timer correction — PR #89
+
+**Head commit:** `64145ce80c37032ce6fed1de06eeca059f60eecd`  
+**CI:** FocusOS CI run #808 (`47383711461`) — verify passed; emulator/browser E2E in progress at this snapshot.
+
+- Both standalone and Page-based timers now use pure countdown state updaters; persistence no longer runs inside React state updater callbacks.
+- Completion is triggered by a guarded effect so repeated updater execution or repeated effect setup cannot initiate multiple writes for the same mounted completion.
+- Each focus session receives a stable Firestore document ID. Retrying an ambiguous failed write upserts the same record instead of creating a duplicate. Existing `createdAt` is preserved on retry.
+- Added `src/application/focusTimer.js` and `tests/focusTimer.test.js`; wired the contract test into `npm test`.
+- `npm run lint`, `npm test` and `npm run build` passed in CI #808. No local Windows test run, dedicated Focus browser scenario or production deployment was performed.
+- Remaining P2C-01 acceptance: authenticated completion/retry E2E, pause/resume/reset, Page/Node association consistency, refresh behavior and legacy `pomodoroSessions` preservation.
 
 ## Phase 1 verification closeout — 2026-12-04
 
