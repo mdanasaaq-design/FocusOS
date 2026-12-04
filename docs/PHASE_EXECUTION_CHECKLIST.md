@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `0a2cc72349358df9eba905eb1b3288f591c56503`  
+**Planning baseline:** `main` at `a47cd8e585e7c70e298b7809b6d3428ab1aa2776`  
 **Last reconciled:** 2026-12-04 — Phase 1 verification closeout
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
