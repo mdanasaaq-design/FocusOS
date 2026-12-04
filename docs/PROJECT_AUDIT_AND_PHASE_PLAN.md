@@ -36,7 +36,7 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
 | 1 — Secure foundation and data integrity | **100%** | Complete | 0 h |
-| 2 — Integrated product workflows | **41%** | Active; P2C-01 timer reliability implementation is in PR #89; authenticated E2E acceptance remains | Reforecast package by package |
+| 2 — Integrated product workflows | **42%** | Active; P2C-01 completion/reload verified in CI #818; P2C-02 Habits next | Reforecast package by package |
 | 3 — Product quality and compatibility | **18%** | Active tracking; partial implementation exists, acceptance gates remain open | Reforecast package by package |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
 | **Remaining** | — | — | **Not reforecast; estimate package by package** |
@@ -53,7 +53,7 @@ The previous 28–50 hour estimate is retired because the source-level audit fou
 - PR #61: additive v2/v3 JSON restore; merged as `6f1270d`, main CI #617 and Cloud Smoke #72 passed.
 - PR #49 / CI #516: Page lifecycle, Firestore rules, Node path-repair recovery and Playwright E2E passed on the tested PR head.
 - Current main is `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (PR #87 merged). PR #87 CI #726 passed verify, emulator regression and all 24 Playwright tests. P2A-01 still has explicit save-error and permission-state UI acceptance checks open.
-- A source/test/documentation audit on `8024862` estimated Phase 2 at 40% and Phase 3 at 18%. Following the P2C-01 timer reliability implementation on PR #89, Phase 2 is estimated at 41%; Phase 3 remains 18%. These are acceptance-scope estimates, not code-volume or checkbox ratios. CI #808 verify passed for the timer fix; authenticated emulator/browser acceptance is still pending.
+- A source/test/documentation audit on `8024862` estimated Phase 2 at 40% and Phase 3 at 18%. After P2C-01 implementation and successful CI #818 verification of standalone/Page completion and history after reload, Phase 2 is estimated at 42%; Phase 3 remains 18%. P2C-01 remains partial for failure/retry injection, pause/resume/reset, associations and legacy preservation. These are acceptance-scope estimates, not code-volume or checkbox ratios.
 - Phase 1 is verified and merged: PRs #67, #72, #76, #77, #78, #81 and #83; CI #644, #656, #665, #666, #667, #679 and #680 passed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
 
 ## 3. Execution order
