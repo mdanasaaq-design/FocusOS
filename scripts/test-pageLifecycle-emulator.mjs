@@ -272,6 +272,7 @@ try {
   assert.equal((await getDoc(pageRef(db, uid, archiveProbe.id))).data().archived, false);
 
   const trashChild = await addPage(uid, { name: "Emulator trash child", parentId: trashRoot.id });
+  const trashGrandchild = await addPage(uid, { name: "Emulator trash grandchild", parentId: trashChild.id });
   await trashPage(uid, trashRoot.id);
   const trashedRootData = (await getDoc(pageRef(db, uid, trashRoot.id))).data();
   const trashedChildData = (await getDoc(pageRef(db, uid, trashChild.id))).data();
@@ -279,6 +280,10 @@ try {
   assert.ok(trashedRootData.trashedAt, "trash must persist a timestamp");
   assert.equal(trashedChildData.archived, true, "trash must include descendants");
   assert.ok(trashedChildData.trashedAt);
+  const trashedGrandchildData = (await getDoc(pageRef(db, uid, trashGrandchild.id))).data();
+  assert.equal(trashedGrandchildData.archived, true, "trash must include deep descendants");
+  assert.ok(trashedGrandchildData.trashedAt);
+  assert.equal((await getDoc(pageRef(db, uid, "survivor"))).data().archived, false, "trash must not affect siblings");
   await restorePage(uid, trashRoot.id);
   const restoredRootData = (await getDoc(pageRef(db, uid, trashRoot.id))).data();
   const restoredChildData = (await getDoc(pageRef(db, uid, trashChild.id))).data();
@@ -287,6 +292,10 @@ try {
   assert.equal(restoredChildData.archived, false);
   assert.equal(restoredChildData.trashedAt, null);
   assert.equal(restoredChildData.parentId, trashRoot.id, "restore must preserve the Page tree");
+  const restoredGrandchildData = (await getDoc(pageRef(db, uid, trashGrandchild.id))).data();
+  assert.equal(restoredGrandchildData.archived, false);
+  assert.equal(restoredGrandchildData.trashedAt, null);
+  assert.equal(restoredGrandchildData.parentId, trashChild.id);
 
   // Expiry is subtree-safe: only wholly expired subtrees are purged. Missing,
   // malformed and newer descendant timestamps fail safe and retain the Pages.
