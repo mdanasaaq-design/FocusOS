@@ -3,7 +3,7 @@
 - Refreshed the source-of-truth baseline to main `8024862f392fd21ac9066cc222a0dc1db99d6dcf` after PR #87 merged.
 - Recorded evidence-based estimates at the audit baseline: Phase 2 40%, Phase 3 18%. After the P2C-01 timer correction, Phase 2 is now estimated at 41%; Phase 3 remains 18%. Estimates include partial implementation but do not count unverified acceptance criteria as complete.
 - Corrected stale P2A-01 branch and PR #70 review-state references; P2A-01 is merged with save-error and permission-state checks still open.
-- Implemented P2C-01 Focus timer reliability on PR #89: both timer surfaces use pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. Added timer lifecycle unit tests and standalone/Page browser regression scenarios. CI #808 verify passed lint, tests and build; the latest browser run is pending.
+- Implemented P2C-01 Focus timer reliability on PR #89: both timer surfaces use pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. Added timer lifecycle unit tests and standalone/Page browser regression scenarios. CI #808/#813/#814 verify passed lint, tests and build. Browser runs #812/#813 exposed test-only selector/phase-label assertion issues; corrected in `bd49b82`, with full rerun #815 queued.
 - Established per-work-package progress reconciliation as a required implementation/documentation step.
 
 ---
