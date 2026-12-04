@@ -9,7 +9,7 @@
 - PR #81 added an authenticated shared-record Firestore Emulator contract; main CI #679 passed on main a47cd8e.
 - PR #83 added a Settings UI regression test proving the legacy v2 incomplete-inventory warning is visible before restore; CI #680 passed.
 - Updated phase estimate: Phase 1 100%; remaining focused engineering estimate 28–50 hours for Phases 2–4.
-- Verified application baseline at this reconciliation: eefc354c3644024d4429d79f2b2132630fec8582. Main CI #679 and Cloud Smoke #84 passed on a47cd8e; on current main eefc354, main CI #682 verify/lint/test/build passed and browser E2E is running, while Cloud Smoke #85 passed. See CURRENT_VERIFICATION for the evidence.
+- PR #79 / CI #668: explicit Page subtree trash/restore, 30-day expiry and malformed-timestamp safety. PR #80 / CI #669: authenticated Node lifecycle and path reconstruction. PR #82 / CI #685: restored-session validation and expired-refresh recovery. PR #84 / CI #683: explicit Page/Node association preservation in backup restore. Main CI #691 and Cloud Smoke #86 passed on `424bf1f`; current main `f94a8f4` is under CI #692 and Cloud Smoke #87. See CURRENT_VERIFICATION for the evidence.
 - All verification used disposable emulator accounts and automated test fixtures. No production user data, Firestore rules, Firebase configuration or deployment was changed.
 
 ---
