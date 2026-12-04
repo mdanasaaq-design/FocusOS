@@ -1,7 +1,7 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Current main:** a47cd8e585e7c70e298b7809b6d3428ab1aa2776  
+**Current main:** eefc354c3644024d4429d79f2b2132630fec8582  
 **Implementation branch:** none — Phase 1 complete; next work is P2A-01  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
@@ -29,10 +29,11 @@ Start **P2A-01 — Page Builder/runtime**. Verify root/child Page creation, conf
 - PR #67 merged backup/restore emulator coverage; PR #78 added the clean-account restore and association assertions. CI #644 and #667 passed.
 - PR #72 merged the Auth/session and Firestore owner-isolation matrix; PR #76 added network-failure UI coverage. CI #656 and #665 passed.
 - PR #77 merged authenticated Node lifecycle, cross-owner parent rejection and 451-record failure/retry coverage. CI #666 passed.
-- PR #81 merged a Firestore Emulator contract for shared record identity across two Page views and standalone, edit propagation, unassociated records, isolated view configuration and Page/Node hierarchy separation. Main CI #679 is running.
+- PR #81 merged a Firestore Emulator contract for shared record identity across two Page views and standalone, edit propagation, unassociated records, isolated view configuration and Page/Node hierarchy separation. Main CI #679 passed.
+- PR #83 merged the Settings UI legacy v2 warning-before-restore test; CI #680 passed.
 - Page lifecycle and shared-record regression scenarios passed in PR #49 CI #516, PR #67 CI #644 and PR #72 CI #656.
 - PR #70 merged Task completion/reopen reliability and persistence coverage as bdef475; its broader P2A-04 acceptance remains open.
-- Main CI #673 and Cloud Smoke #81 passed on 0a2cc7. Current main is a47cd8e; main CI #679 and Cloud Smoke #84 are in progress.
+- Main CI #679 and Cloud Smoke #84 passed on a47cd8e. Current main is eefc354c3644024d4429d79f2b2132630fec8582; main CI #682 and Cloud Smoke #85 are in progress.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
