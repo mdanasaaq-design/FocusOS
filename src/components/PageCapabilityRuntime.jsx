@@ -37,6 +37,8 @@ function Focus({ user, pageId, config, items }) {
     setLeft(nextFocus * 60);
   }, [config.focusMinutes, config.breakMinutes]);
 
+  const validFocus = Number.isInteger(Number(focus)) && Number(focus) >= 1 && Number(focus) <= 240;
+  const validBreak = Number.isInteger(Number(breakMin)) && Number(breakMin) >= 1 && Number(breakMin) <= 60;
   const completed = items.filter((item) => item.capability === "focus" && item.type === "focus_completed");
 
   const complete = useCallback(async () => {
@@ -111,9 +113,11 @@ function Focus({ user, pageId, config, items }) {
       <span className="text-[10px] text-parchment-300/50 mr-1 self-center">Presets:</span>
       {[[25,5],[50,10],[90,15]].map(([f,b]) => <button key={`${f}-${b}`} type="button" disabled={run || sessionPending} onClick={() => { setFocus(f); setBreakMin(b); setLeft(f * 60); setPhase("focus"); setRun(false); }} className="px-2 py-1 rounded border border-ink-600 text-[10px] hover:bg-ink-700 disabled:opacity-40">{f}/{b}</button>)}
     </div>
+    {!validFocus && !run && !sessionPending && <p role="alert" className="text-xs text-clay-300 mt-2">Focus duration must be between 1 and 240 whole minutes.</p>}
+    {!validBreak && !run && !sessionPending && <p role="alert" className="text-xs text-clay-300 mt-2">Break duration must be between 1 and 60 whole minutes.</p>}
     <div className="text-5xl font-display text-center py-4 tabular-nums">{mm}:{ss}</div>
     <div className="flex justify-center gap-2">
-      <Button onClick={() => sessionPending ? void complete() : setRun((v) => !v)} disabled={sessionPending && completionInProgress.current}>{sessionPending ? "Retry saving session" : run ? "Pause" : "Start"}</Button>
+      <Button onClick={() => sessionPending ? void complete() : setRun((v) => !v)} disabled={sessionPending ? completionInProgress.current : !run && phase === "focus" && (!validFocus || !validBreak)}>{sessionPending ? "Retry saving session" : run ? "Pause" : "Start"}</Button>
       <Button secondary disabled={sessionPending} onClick={() => { setRun(false); setPhase("focus"); setLeft(Number(focus) * 60); setError(""); }}>Reset</Button>
     </div>
   </div>;
