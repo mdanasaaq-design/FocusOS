@@ -1,7 +1,7 @@
 # FocusOS — Accelerated Completion Plan
 
 **Plan version:** 2026-12-04 (task-level specification)  
-**Planning baseline:** `main` at `eefc354c3644024d4429d79f2b2132630fec8582`  
+**Planning baseline:** `main` at `f94a8f4d6b1fb51876f4bbf1055f7d25da621b5a`  
 **Plan branch:** main (PR #64 merged; this is the active execution specification)  
 **Status:** Phase 0 and Phase 1 complete; Phase 2 is the active implementation phase; Phases 3–4 sequenced.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
@@ -52,8 +52,8 @@ Estimates exclude CI/review waiting, access to a disposable test account, owner 
 - PR #60: Timetable validation/error handling and authenticated persistence E2E; CI #613 passed.
 - PR #61: additive v2/v3 JSON restore; merged as `6f1270d`, main CI #617 and Cloud Smoke #72 passed.
 - PR #49 / CI #516: Page lifecycle, Firestore rules, Node path-repair recovery and Playwright E2E passed on the tested PR head.
-- Current main includes the Phase 1 closeout, shared-record emulator contract and legacy v2 Settings warning test. Main CI #679 and Cloud Smoke #84 passed on `a47cd8e`; PR #83 / CI #680 passed. Main CI #682 and Cloud Smoke #85 are running on current main.
-- Phase 1 is verified and merged: PRs #67, #72, #76, #77, #78, #81 and #83; CI #644, #656, #665, #666, #667, #679 and #680 passed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
+- Current main includes the Phase 1 closeout, shared-record emulator contract and legacy v2 Settings warning test. PR #79 / CI #668 adds explicit Page lifecycle expiry/trash safety; PR #80 / CI #669 adds Node lifecycle coverage; PR #82 / CI #685 verifies expired-session recovery; PR #84 / CI #683 asserts backup association preservation. Main CI #691 and Cloud Smoke #86 passed on `424bf1f`; main CI #692 and Cloud Smoke #87 are running on current main.
+- Phase 1 is verified and merged: PRs #67, #72, #76, #77, #78, #79, #80, #81, #82, #83 and #84; CI #644, #656, #665, #666, #667, #668, #669, #675, #680, #683 and #685 passed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
 
 ## 3. Execution order
 
@@ -76,7 +76,7 @@ Quality checks and regression tests are added alongside each feature; Phase 3 is
 
 ### P1-01 — Disposable-account backup and restore rehearsal
 
-**State:** Verified and merged. PR #67 / CI #644 and PR #78 / CI #667 cover emulator export/restore; PR #83 / CI #680 verifies the Settings UI v2 warning before restore. No production account or data was used.  
+**State:** Verified and merged. PR #67 / CI #644 and PR #78 / CI #667 cover emulator export/restore; PR #83 / CI #680 verifies the Settings UI v2 warning before restore; PR #84 / CI #683 explicitly asserts Page/Node association preservation. No production account or data was used.  
 **Source areas to inspect:** `src/data/export.js`, export manifest, `src/data/restore.js`, Settings backup UI, nested Node values/activity data, and existing export/restore tests.
 
 Tasks:
@@ -129,7 +129,7 @@ Tasks:
 
 ### P1-04 — Node lifecycle and hierarchy invariants
 
-**State:** Verified by authenticated Firestore Emulator lifecycle and path-repair failure/retry coverage in PR #77 CI #666.  
+**State:** Verified by authenticated Firestore Emulator lifecycle and path-repair failure/retry coverage in PR #77 CI #666 and PR #80 CI #669.  
 **Source areas:** `src/data/nodes.js`, `src/domain/nodeTree.js`, `src/domain/progress.js`, `src/data/nodeValidation.js`, Node detail/Study UI and emulator tests.
 
 Tasks:
