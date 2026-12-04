@@ -117,7 +117,7 @@ A Page is only shown in the left sidebar when the user enables its navigation vi
 
 **Current implementation (source inspected 2026-12-04; P2A-01 branch pending CI verification):**
 
-- Pages are created and configured in the Pages area (`src/pages/Pages.jsx`), the canonical Page Builder: root/child Page creation, identity, Page custom fields, capabilities and their configuration, tool-view placements, child-content support, primary navigation, Dashboard pinning and sidebar order.
+- Pages are created and configured in the Pages area (`src/pages/Pages.jsx`), the canonical Page Builder: root/child Page creation, identity, Page custom fields, capabilities and their configuration, tool-view placements, child-content support, primary navigation, Dashboard pinning, independent sidebar/Dashboard ordering, and collapsed-by-default sidebar branches.
 - The Page runtime (`src/pages/UserPage.jsx`) renders only configured fields, capabilities and tool views. Page field values persist on the Page document; Nodes created from a Page carry a Page association but remain separate Node records.
 - `/settings/configuration` (`src/pages/Settings.jsx`) still contains overlapping Page configuration controls. Treat Pages as the canonical Page Builder; avoid adding further duplicate Page-builder behavior to Settings while parity and consolidation are assessed.
 - **Resolved 2026-12-03:** new Pages default to `showInNavigation: false` and `showOnDashboard: false`. Users explicitly opt into sidebar or Dashboard visibility. Existing saved Page configuration is unchanged; regression coverage is in `scripts/test-pageLifecycle-data.mjs`.
