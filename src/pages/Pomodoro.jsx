@@ -27,7 +27,7 @@ export default function Pomodoro() {
   const [running, setRunning] = useState(false);
   const [remaining, setRemaining] = useState(25 * 60);
   const intervalRef = useRef(null);
-  const completionGuardRef = useRef({ current: false });
+  const completionGuardRef = useRef(false);
   const sessionIdRef = useRef(null);
   const [completing, setCompleting] = useState(false);
   const [error, setError] = useState("");
@@ -79,7 +79,7 @@ export default function Pomodoro() {
         sessionIdRef.current = null;
       } catch (err) {
         setError(err.message || "Unable to save focus session. Start again to retry safely.");
-        resetTimerCompletion(completionGuardRef.current);
+        resetTimerCompletion(completionGuardRef);
         return;
       } finally {
         setCompleting(false);
@@ -93,13 +93,13 @@ export default function Pomodoro() {
   }, [breakMin, focusMin, linkedNodeId, phase, user.uid]);
 
   useEffect(() => {
-    if (!running || remaining !== 0 || !claimTimerCompletion(completionGuardRef.current)) return;
+    if (!running || remaining !== 0 || !claimTimerCompletion(completionGuardRef)) return;
     void handlePhaseComplete();
   }, [handlePhaseComplete, remaining, running]);
 
   function toggleRunning() {
     if (!running) {
-      if (remaining > 0) resetTimerCompletion(completionGuardRef.current);
+      if (remaining > 0) resetTimerCompletion(completionGuardRef);
       if (phase === "focus" && !sessionIdRef.current) {
         sessionIdRef.current = createPomodoroSessionId(user.uid);
       }
@@ -109,7 +109,7 @@ export default function Pomodoro() {
 
   function reset() {
     if (completing) return;
-    resetTimerCompletion(completionGuardRef.current);
+    resetTimerCompletion(completionGuardRef);
     sessionIdRef.current = null;
     setError("");
     setRunning(false);
@@ -145,7 +145,7 @@ export default function Pomodoro() {
             <button
               key={p.id}
               disabled={running || completing}
-              onClick={() => { resetTimerCompletion(completionGuardRef.current); sessionIdRef.current = null; setError(""); setPresetId(p.id); setPhase("focus"); setRunning(false); }}
+              onClick={() => { resetTimerCompletion(completionGuardRef); sessionIdRef.current = null; setError(""); setPresetId(p.id); setPhase("focus"); setRunning(false); }}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors disabled:opacity-40 ${
                 presetId === p.id ? "bg-brass-500 text-ink-950" : "text-parchment-300 hover:text-parchment-100"
               }`}
