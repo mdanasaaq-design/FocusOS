@@ -1,3 +1,27 @@
+## 2026-12-04 — Backup restore merge and phase-plan reforecast
+
+- PR #61 additive JSON backup restore merged to main as `6f1270d724a5b04e351200c889c56a4d80818e34`.
+- Main FocusOS CI #617 and Cloud Smoke #72 passed on the merge commit.
+- Reforecast Phase 1 from 75% to 85%; remaining gate is the safe-account recovery rehearsal plus explicit lifecycle/shared-record invariants.
+- Reforecast remaining engineering effort from 32–58 to 30–54 focused hours.
+
+No production account was restored and no deployment was performed. The safe-account restore rehearsal remains open.
+---
+
+## 2026-12-04 — Remaining-work plan and phase estimates
+
+**Documentation-only update** on `docs/remaining-work-plan-2026-12-04`.
+
+- Reconciled the accelerated plan and phase checklist against main `be29e521d76b8a9ad059aacec275098a3fb3bb30`.
+- Recorded phase completion estimates: Phase 0 100%, Phase 1 75%, Phase 2 40%, Phase 3 10%, Phase 4 0%.
+- Added dependency-ordered work packages, acceptance gates and a 32–58 focused-hour remaining effort estimate.
+- Reconciled current project status, task ordering, verification snapshot and Phase 0 audit handoff.
+- Kept PR #61 restore integration/review/CI and safe-account rehearsal explicitly open.
+
+**Scope:** no application source, dependencies, Firebase configuration, Firestore rules/indexes, persisted data, CI workflows or deployment changed. No application tests/lint/build/emulator/browser checks were run in this documentation-only planning pass.
+
+---
+
 ## 2026-12-03 — Safe additive JSON backup restore (PR #61)
 
 - Refactored backup serialization into a testable v3 payload builder.

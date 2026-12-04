@@ -144,3 +144,21 @@ The Universal Node Builder now persists node identity, custom fields, capability
 ## Current phased execution model — 2026-12-03
 
 The active completion sequence is in `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md`: (0) audit/scope lock, (1) secure foundation, (2) product workflows, (3) quality/settings/compatibility, and (4) release verification. The old 23-package / 128-point schedule and calendar estimates are historical only. Revalidate old findings against current source; do not derive an overall completion percentage from relative effort points. Main baseline: `909080056b4290285e3b5fb9293dcea55618f532`. PR #49's Page lifecycle emulator verification is merged. Deployed Hosting SHA and Firestore rules remain unverified.
+
+
+## Remaining-work plan — 2026-12-04
+
+- Authoritative execution sequence: `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`; phase acceptance checklist: `docs/PHASE_EXECUTION_CHECKLIST.md`.
+- Planning baseline: main `be29e521d76b8a9ad059aacec275098a3fb3bb30`.
+- Estimated phase completion: Phase 0 100%; Phase 1 85%; Phase 2 40%; Phase 3 10%; Phase 4 0%. These are scope estimates, not test pass rates or a weighted overall score.
+- Estimated remaining effort: 30–54 focused engineering hours, subject to PR review/CI, safe-account access and discoveries.
+- Immediate dependency: finish PR #61 additive restore integration/CI, then safe-account recovery rehearsal and remaining Phase 1 invariants. Do not use production data.
+- PR #60 Timetable integrity is merged and CI #613 passed; post-merge main CI #614 and Cloud Smoke #71 passed.
+- Production Hosting SHA and deployed Firestore rules remain unverified; no deployment has been authorized/performed.
+
+
+### Reforecast after PR #61 merge — 2026-12-04
+
+- PR #61 additive JSON restore merged to main as `6f1270d724a5b04e351200c889c56a4d80818e34`; main CI #617 and Cloud Smoke #72 passed.
+- Phase 1 estimate is now 85%; the safe-account restore rehearsal and remaining Page/Node/shared-record invariants remain open.
+- Main baseline for the documentation plan is `6f1270d724a5b04e351200c889c56a4d80818e34`.

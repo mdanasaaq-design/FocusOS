@@ -1,7 +1,101 @@
+# Current verification status — 2026-12-04
+
+**Checked repository:** `mdanasaaq-design/FocusOS`  
+**Planning baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
+**Latest merged application verification:** PR #60, CI #613 passed verify and E2E (19 browser tests).  
+**Post-merge checks:** Main CI #617 and Cloud Smoke #72 passed on current main.  
+**Latest merged feature:** PR #61 additive JSON restore  
+**Documentation update branch:** `docs/remaining-work-plan-2026-12-04`
+
+## Phase completion estimates — planning only
+
+| Phase | Estimate | Evidence/state |
+|---|---:|---|
+| 0 — Audit and scope lock | 100% | Source/data audit completed 2026-12-03 |
+| 1 — Secure foundation and data integrity | 75% | PRs #54/#55/#59/#61 merged; main CI #617 and Cloud Smoke #72 passed; safe-account rehearsal and remaining invariants open |
+| 2 — Integrated product workflows | 40% | Calendar PR #57 and Timetable PR #60 merged; multiple feature workflows still need E2E closure |
+| 3 — Product quality and compatibility | 10% | Existing settings/preferences; quality verification and translation coverage remain |
+| 4 — Release candidate and production verification | 0% | No release sign-off or deployment provenance |
+
+Percentages are estimates of acceptance scope, not test pass rates or code volume. They are not a weighted overall product score.
+
+## Current observed evidence
+
+- PR #54 merged; CI #591 passed install, lint, tests, build, owner rules, Page/Node emulator checks and browser E2E.
+- PR #55 merged; CI #593 passed.
+- PR #57 merged; CI #598 passed, including recurrence and week-start coverage.
+- PR #59 merged; CI #606 passed, including Node update validation and standard test coverage.
+- PR #60 merged as `6f1270d724a5b04e351200c889c56a4d80818e34`; CI #613 passed verify and E2E, including 19 browser tests.
+- Post-merge main CI #614 and Cloud Smoke #71 passed.
+- PR #61 merged as `6f1270d724a5b04e351200c889c56a4d80818e34`; main CI #617 and Cloud Smoke #72 passed. It adds versioned v2/v3 validation, restore preview, additive-only writes, Node subcollection restore and retry-safe bounded transactions.
+- A separate safe-account backup/restore rehearsal has not been performed.
+- Production Hosting source SHA and deployed Firestore rules are not independently established.
+- No production deployment or production-data operation was performed.
+
+## Next required evidence
+
+1. PR #61 is merged and main CI #617 passed; next perform the disposable safe-account restore rehearsal.
+2. Run a disposable safe-account backup/restore rehearsal; verify representative data families, associations and restored/skipped counts.
+3. Close current Auth/owner-isolation, Page/Node lifecycle and hierarchy-separation evidence.
+4. Continue Phase 2 critical-path browser verification for tools, Dashboard and cross-feature record identity.
+5. Complete Phase 3 device/accessibility/localization/error-state checks.
+6. For release, verify exact deployed Hosting SHA and deployed Firestore rules independently and obtain explicit owner approval.
+
+**Verification discipline:** this planning/documentation update did not run application tests, lint, build, emulator checks, browser tests or deployment. It only reconciles existing repository evidence and planning status. Do not report these documents as a test result.
+
+---
+
+# Current verification status — 2026-12-04
+
+**Checked repository:** `mdanasaaq-design/FocusOS`  
+**Planning baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
+**Latest merged application verification:** PR #60, CI #613 passed verify and E2E (19 browser tests).  
+**Post-merge checks:** Main CI #614 and Cloud Smoke #71 passed on current main.  
+**Active implementation:** `feat/backup-restore-additive-mainline` (PR #61)  
+**Documentation update branch:** `docs/remaining-work-plan-2026-12-04`
+
+## Phase completion estimates — planning only
+
+| Phase | Estimate | Evidence/state |
+|---|---:|---|
+| 0 — Audit and scope lock | 100% | Source/data audit completed 2026-12-03 |
+| 1 — Secure foundation and data integrity | 75% | PRs #54/#55/#59 merged; PR #61 restore implementation awaiting integration/required CI; safe-account rehearsal and remaining invariants open |
+| 2 — Integrated product workflows | 40% | Calendar PR #57 and Timetable PR #60 merged; multiple feature workflows still need E2E closure |
+| 3 — Product quality and compatibility | 10% | Existing settings/preferences; quality verification and translation coverage remain |
+| 4 — Release candidate and production verification | 0% | No release sign-off or deployment provenance |
+
+Percentages are estimates of acceptance scope, not test pass rates or code volume. They are not a weighted overall product score.
+
+## Current observed evidence
+
+- PR #54 merged; CI #591 passed install, lint, tests, build, owner rules, Page/Node emulator checks and browser E2E.
+- PR #55 merged; CI #593 passed.
+- PR #57 merged; CI #598 passed, including recurrence and week-start coverage.
+- PR #59 merged; CI #606 passed, including Node update validation and standard test coverage.
+- PR #60 merged as `6f1270d724a5b04e351200c889c56a4d80818e34`; CI #613 passed verify and E2E, including 19 browser tests.
+- Post-merge main CI #614 and Cloud Smoke #71 passed.
+- PR #61 adds versioned v2/v3 validation, restore preview, additive-only writes, Node subcollection restore and retry-safe bounded transactions. Its latest PR description reports complete PR CI as pending on head `600f0bcb1961cdd24b428cc9b48b3756db68bbb2`; re-check the live PR before merge.
+- A separate safe-account backup/restore rehearsal has not been performed.
+- Production Hosting source SHA and deployed Firestore rules are not independently established.
+- No production deployment or production-data operation was performed.
+
+## Next required evidence
+
+1. Verify PR #61's current head, review and complete required CI; merge only when all required checks pass.
+2. Run a disposable safe-account backup/restore rehearsal; verify representative data families, associations and restored/skipped counts.
+3. Close current Auth/owner-isolation, Page/Node lifecycle and hierarchy-separation evidence.
+4. Continue Phase 2 critical-path browser verification for tools, Dashboard and cross-feature record identity.
+5. Complete Phase 3 device/accessibility/localization/error-state checks.
+6. For release, verify exact deployed Hosting SHA and deployed Firestore rules independently and obtain explicit owner approval.
+
+**Verification discipline:** this planning/documentation update did not run application tests, lint, build, emulator checks, browser tests or deployment. It only reconciles existing repository evidence and planning status. Do not report these documents as a test result.
+
+---
+
 # Current verification status — 2026-12-03
 
 **Checked repository:** `mdanasaaq-design/FocusOS`  
-**Current main:** `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
+**Current main:** `6f1270d724a5b04e351200c889c56a4d80818e34`  
 **Latest merged application verification:** PR #60 head `a3d6e4dad8ab32fb4db2d4f3fa18c4421fe8675f`, FocusOS CI run [#613](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47111001957) passed verify and E2E (19 browser tests).  
 **Post-merge checks:** FocusOS CI [#614](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47111746642) and Cloud Smoke [#71](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47111746670) passed on current main.  
 **Active implementation branch:** `feat/backup-restore-additive-mainline`
@@ -12,7 +106,7 @@
 - PR #55 merged as `198c0eb0cbcf41d569702d24f762b62ba29f6da3`; CI [#593](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47076122518) passed verify and E2E.
 - PR #57 merged as `1b43f7adff151bde68c4d25449ba248dd992838c`; CI [#598](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47078260313) passed verify and E2E (18 browser tests). It covers recurring event display and saved week-start preference behavior.
 - PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; CI [#606](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47107400083) passed verify and E2E, including Node update validation and the standard test script.
-- PR #60 merged as `be29e521d76b8a9ad059aacec275098a3fb3bb30`; CI [#613](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47111001957) passed verify and E2E, including 19 browser tests.
+- PR #60 merged as `6f1270d724a5b04e351200c889c56a4d80818e34`; CI [#613](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47111001957) passed verify and E2E, including 19 browser tests.
 - Additive JSON restore is under implementation on `feat/backup-restore-additive-mainline`; CI and PR review are pending.
 - The backup restore feature has not yet been rehearsed against a separate safe account; this remains a Phase 1 release gate.
 - Production Hosting source SHA and deployed Firestore rules remain unverified. No production deployment was performed.

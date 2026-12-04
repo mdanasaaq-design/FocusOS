@@ -1,44 +1,44 @@
 # FocusOS — Project Status
 
-**Last updated:** 2026-12-03  
-**Baseline:** `main` at `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
+**Last updated:** 2026-12-04  
+**Baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
 **Implementation branch:** `feat/backup-restore-additive-mainline`
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
 
-## Current execution state
+## Current execution state — 2026-12-04
 
-| Phase | Status | Meaning |
-|---|---|---|
-| 0 — Current-state audit and scope lock | Complete | Source inventory and data-ownership audit recorded in `docs/PHASE0_SOURCE_AUDIT.md` |
-| 1 — Secure foundation and core data workflows | Active — remaining verification | P0 backup/migration safety (PR #54) and Page navigation defaults (PR #55) are merged; Node update name validation is merged in PR #59; additive JSON restore is in implementation (PR #61 pending); safe-account restore rehearsal and remaining auth/ownership plus Page/Node invariants remain |
-| 2 — Complete product workflows | Active | Calendar recurrence and configurable first-day-of-week behavior merged in PR #57; Timetable persistence/error-handling and dedicated browser coverage merged in PR #60 (full CI #613 passed); other specialist workflows still need full end-to-end audit |
-| 3 — Product quality and compatibility | Planned | Localization coverage, responsive/accessibility, error/offline states, measured performance, and necessary legacy compatibility |
-| 4 — Release candidate and production verification | Blocked | Requires prior phase gates, current CI, deployment provenance, and explicit approval |
+**Planning baseline:** `main` at `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
+**Documentation work:** `docs/remaining-work-plan-2026-12-04`  
+**Active implementation:** none; next work is Phase 1 recovery verification
+
+| Phase | Estimate | Status |
+|---|---:|---|
+| 0 — Audit and scope lock | 100% | Complete |
+| 1 — Secure foundation and data integrity | 75% | Active; PR #61 integration and recovery/invariant gates remain |
+| 2 — Integrated product workflows | 40% | Next after Phase 1 |
+| 3 — Product quality and compatibility | 10% | Planned |
+| 4 — Release verification | 0% | Blocked by prior gates and owner approval |
+
+Estimated remaining engineering effort: **30–54 focused hours**. This excludes review/CI waiting, safe-account access, owner approval and newly discovered high-severity defects. See [the authoritative phase plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) for scope, sequencing and estimates.
+
+### Immediate next task
+PR #61 additive restore is merged on main (`6f1270d`) and main CI #617 plus Cloud Smoke #72 passed. Next, perform a restore rehearsal using a disposable safe account and close the remaining Page/Node/shared-record invariants. Do not use production data.
 
 ### Confirmed baseline facts
-
 - Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
-- Current main HEAD: `be29e521d76b8a9ad059aacec275098a3fb3bb30`.
-- PR #54 CI #591, PR #55 CI #593, and PR #57 CI #598 passed their full verify and E2E workflows on their respective PR heads.
-- PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; CI #606 passed verify and E2E.
-- PR #60 merged as `be29e521d76b8a9ad059aacec275098a3fb3bb30`; CI #613 passed verify and E2E (19 browser tests).
-- Post-merge main CI #614 and Cloud Smoke #71 passed.
-- Additive backup restore is being implemented on `feat/backup-restore-additive-mainline`; safe-account restore rehearsal remains a separate gate.
+- Main baseline: `be29e521d76b8a9ad059aacec275098a3fb3bb30`.
+- PR #54/#55/#57/#59/#60/#61 are merged; latest main CI #617 and Cloud Smoke #72 passed.
+- PR #61 additive, retry-safe JSON restore is merged; safe-account rehearsal remains open.
 - Deployed Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
 ### Current risks and unknowns
-
-- Phase 1 requires an additive restore path (PR #61 in progress), then a safe-account backup/restore rehearsal, plus remaining auth/ownership and Page/Node invariant verification.
-- The existing export is not proof of recoverability: the application had no JSON restore path. PR #61 is adding additive, retry-safe restore; the safe-account rehearsal must follow its merge.
-- Calendar recurrence behavior is verified on PR #57 head; timezone/date-boundary, Gregorian/Hijri, and daylight-saving edge cases remain open.
-- Historical findings F-05–F-14 are leads only unless reproduced on current source.
-- The former 23-package / 128-point portfolio is retired as an execution schedule, not an overall product-completion percentage.
-
-## Next task
-
-Complete and verify PR #61's additive restore. Then run the safe-account backup/restore rehearsal and continue remaining Phase 1 ownership/invariant checks.
+- Phase 1 safe-account restore rehearsal and explicit Page/Node hierarchy/shared-record invariants remain open.
+- Phase 2 feature runtime exists, but several tools and Dashboard workflows lack full end-to-end coverage.
+- Translation coverage is smaller than the available language selector implies.
+- Responsive, accessibility, offline/error-state and measured-performance checks remain.
+- Production provenance remains unknown; successful Cloud Smoke is not deployment proof.
 
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 
