@@ -145,7 +145,11 @@ function chunkRecords(records) {
   return chunks;
 }
 
-export async function restoreFocusOSData(uid, backup) {
+/**
+ * Restore missing records only. transactionRunner is injectable so emulator
+ * tests can fail a later chunk after earlier real Firestore transactions commit.
+ */
+export async function restoreFocusOSData(uid, backup, { transactionRunner = runTransaction } = {}) {
   if (!uid) throw new Error("uid is required.");
   const { records } = buildRestoreRecords(backup);
   const chunks = chunkRecords(records);
@@ -153,7 +157,7 @@ export async function restoreFocusOSData(uid, backup) {
   let skipped = 0;
 
   for (const chunk of chunks) {
-    const result = await runTransaction(db, async (transaction) => {
+    const result = await transactionRunner(db, async (transaction) => {
       const refs = chunk.map((record) => doc(db, "users", uid, ...record.path));
       const snapshots = await Promise.all(refs.map((ref) => transaction.get(ref)));
       let chunkRestored = 0;

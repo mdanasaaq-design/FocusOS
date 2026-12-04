@@ -75,6 +75,10 @@ jobs:
         run: node scripts/test-firestore-rules.mjs
         env:
           GCLOUD_PROJECT: demo-focusos
+      - name: Test backup/restore against Firestore emulator
+        run: node scripts/test-backup-restore-emulator.mjs
+        env:
+          GCLOUD_PROJECT: demo-focusos
       - name: Test Node path repair failure and retry against Firestore emulator
         run: node scripts/test-nodePathRepair-emulator.mjs
       - name: Test Page lifecycle failure and retry against Firestore emulator
