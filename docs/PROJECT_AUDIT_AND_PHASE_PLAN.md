@@ -1,8 +1,9 @@
 # FocusOS — Accelerated Completion Plan
 
-**Plan version:** 2026-12-03  
-**Baseline:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`  
-**Status:** Phase 0 source audit completed; Phase 1 data-protection slice selected.
+**Plan version:** 2026-12-04  
+**Planning baseline:** `main` at `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
+**Documentation branch:** `docs/remaining-work-plan-2026-12-04`  
+**Status:** Phase 0 complete; Phase 1 active; Phases 2–4 sequenced behind it.
 
 Evidence-backed inventory: [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md).
 
@@ -12,7 +13,24 @@ Complete the existing FocusOS product as a coherent, reliable personal operating
 
 The former 23-package / 128-point portfolio mixed product work, architecture, governance, cleanup, and release tasks. It is retired as an execution schedule. Package IDs remain traceability references, not mandatory separate work packages. Do not calculate overall product completion from those relative points.
 
-No fixed calendar estimate is committed before Phase 0. Reforecast after inspecting the actual source and measuring delivery velocity.
+The current-source audit is complete. Remaining effort is now estimated from the actual backlog and merged CI evidence; reforecast only if a phase reveals material new scope.
+
+
+## Current completion and effort estimate — 2026-12-04
+
+Percentages estimate completion of each phase's defined outcomes, not code volume or test pass rate.
+
+| Phase | Estimated complete | Status | Remaining effort |
+|---|---:|---|---:|
+| 0 — Audit and scope lock | **100%** | Complete | 0 h |
+| 1 — Secure foundation and data integrity | **75%** | Active | 4–8 h |
+| 2 — Integrated product workflows | **40%** | Next after Phase 1 | 16–28 h |
+| 3 — Product quality and compatibility | **10%** | Planned | 8–14 h |
+| 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
+
+**Estimated remaining engineering effort: 32–58 focused hours.** This excludes CI/review waiting, safe-account access, owner approval and newly discovered high-severity defects. Do not convert this into an overall product percentage; phase scopes and risks are not equally weighted.
+
+Phase 1 is not complete because PR #61 additive restore still needs required CI/integration and a safe-account rehearsal, plus explicit closure of remaining Page/Node/shared-record invariants. Phase 2 is partially implemented: Calendar recurrence/week-start (PR #57) and Timetable integrity (PR #60) are merged with passing CI, while multiple tool and Dashboard workflows still need E2E closure. Phase 3 has existing settings/preferences but incomplete translation coverage and unverified responsive/accessibility/error-state quality. Phase 4 has no verified deployed Hosting SHA or deployed Firestore-rules provenance.
 
 ## Execution rules
 
@@ -46,7 +64,7 @@ No fixed calendar estimate is committed before Phase 0. Reforecast after inspect
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**First implementation slice:** complete backup export and make legacy migration retries idempotent. These P0 data-protection defects must be fixed before further migration/legacy retirement.
+**Remaining implementation slice:** finish PR #61 additive JSON restore, verify its required CI, merge it only after review/checks pass, then perform a restore rehearsal with a disposable safe account. Backup export completeness and retry-safe legacy migration are already merged in PR #54.
 
 **Goal:** Make identity, ownership, Page/Node organization, and shared data operations dependable.
 
@@ -61,9 +79,11 @@ No fixed calendar estimate is committed before Phase 0. Reforecast after inspect
 
 **Exit:** Identity persists across sessions; owner isolation is tested; Page/Node operations preserve unrelated data and history; multiple views do not duplicate records; migration recovery is documented.
 
-**Existing evidence:** PR #49 is merged in main commit `909080056b4290285e3b5fb9293dcea55618f532`. Its final PR head passed CI run #516, including Page lifecycle emulator, Node path repair emulator, Firestore rules, and Playwright E2E. This closes the documented F-04 emulator gate on that tested PR head. It does not prove deployed Hosting or rules provenance.
+**Existing evidence:** PR #54/#55/#59/#60 are merged; their CI runs #591/#593/#606/#613 passed. PR #49 CI #516 passed Page lifecycle emulator, Node path repair emulator, Firestore rules and Playwright E2E. Main CI #614 and Cloud Smoke #71 passed after PR #60. PR #61 contains the additive restore implementation; required PR CI is pending per its latest recorded head. None of this proves deployed Hosting or deployed rules provenance.
 
 ## Phase 2 — Complete product workflows
+
+**Completion estimate: 40%.** Calendar recurrence/week-start and Timetable integrity are merged and verified (PR #57/#60); remaining work is listed below.
 
 **Goal:** Complete the user-visible product as integrated, persistent workflows. Reuse existing implementations where they meet requirements.
 
@@ -94,6 +114,8 @@ No fixed calendar estimate is committed before Phase 0. Reforecast after inspect
 
 ## Phase 3 — Product quality, settings, and compatibility
 
+**Completion estimate: 10%.** Existing settings/preferences provide a starting point; the quality gates below remain largely unverified.
+
 **Goal:** Make completed workflows usable and robust across real environments.
 
 **Work**
@@ -110,6 +132,8 @@ No fixed calendar estimate is committed before Phase 0. Reforecast after inspect
 **Exit:** No known critical/high UX, data, accessibility, or performance defect remains; limitations and legacy decisions are explicit.
 
 ## Phase 4 — Release candidate and production verification
+
+**Completion estimate: 0%.** No release sign-off or deployment-provenance evidence is established.
 
 **Goal:** Prove the exact release candidate is safe to deploy.
 
