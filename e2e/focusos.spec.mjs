@@ -353,6 +353,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Primary navigation").check();
     await page.getByLabel("Pin to Dashboard").check();
     await page.getByLabel("Sidebar order").fill("4");
+    await page.getByLabel("Dashboard order").fill("4");
 
     await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
     await page.getByRole("button", { name: "Add tool view" }).click();
@@ -364,7 +365,9 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${secondPageName}` })).toBeVisible({ timeout: 15000 });
     await page.getByLabel("Primary navigation").check();
+    await page.getByLabel("Pin to Dashboard").check();
     await page.getByLabel("Sidebar order").fill("1");
+    await page.getByLabel("Dashboard order").fill("1");
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
 
@@ -375,10 +378,15 @@ test.describe("FocusOS core regression", () => {
     expect(sidebarPageOrder.indexOf(secondPageName)).toBeLessThan(sidebarPageOrder.indexOf(pageName));
     await page.getByRole("link", { name: "Dashboard", exact: true }).click();
     await expect(page.getByRole("link", { name: pageName, exact: true })).toHaveCount(2, { timeout: 15000 });
+    const dashboardPagesCard = page.locator(".card").filter({ has: page.getByRole("heading", { name: "Pages", exact: true }) });
+    const dashboardPageNames = await dashboardPagesCard.getByRole("link").evaluateAll((links) => links.map((link) => link.querySelectorAll("span")[1]?.textContent?.trim()));
+    expect(dashboardPageNames.indexOf(secondPageName)).toBeGreaterThan(-1);
+    expect(dashboardPageNames.indexOf(secondPageName)).toBeLessThan(dashboardPageNames.indexOf(pageName));
     await page.getByRole("link", { name: "Pages", exact: true }).click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await expect(page.getByLabel("Sidebar order")).toHaveValue("4");
     await expect(page.getByLabel("Pin to Dashboard")).toBeChecked();
+    await expect(page.getByLabel("Dashboard order")).toHaveValue("4");
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
     const pageId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1);
