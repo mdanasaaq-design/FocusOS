@@ -20,7 +20,7 @@ A checked task means the scoped work described by that task was completed; it do
 The authoritative sequence is [`docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md); phase gates are in [`docs/PHASE_EXECUTION_CHECKLIST.md`](docs/PHASE_EXECUTION_CHECKLIST.md).
 
 1. **Phase 0 — Audit and scope lock:** current-source inventory and data-ownership audit completed on 2026-12-03; see `docs/PHASE0_SOURCE_AUDIT.md`. Historical PR/issue archaeology is deferred unless relevant to current code.
-2. **Phase 1 — Secure foundation (75% estimate):** PRs #54/#55/#59 are merged; additive restore is implemented in PR #61 but integration/required CI and safe-account rehearsal remain, together with explicit auth/ownership and Page/Node invariant closure.
+2. **Phase 1 — Secure foundation (85% estimate):** PRs #54/#55/#59 are merged; additive restore is merged in PR #61 (main CI #617 passed); safe-account rehearsal and remaining invariants remain, together with explicit auth/ownership and Page/Node invariant closure.
 3. **Phase 2 — Integrated product workflows (40% estimate):** Calendar recurrence/week-start (PR #57) and Timetable integrity (PR #60) are merged with passing CI. Remaining Pages/Nodes/Tools/Tasks, Focus/Habits/Fitness/Study-Work, Dashboard and cross-view workflows need focused end-to-end verification.
 4. **Phase 3 — Product quality (10% estimate):** localization, regional settings, responsive/accessibility, offline/error states, measured performance and necessary legacy compatibility.
 5. **Phase 4 — Release verification (0% estimate):** full release-candidate verification, deployed-source/rules provenance, explicit owner approval, guarded deployment and production smoke.
