@@ -13,7 +13,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
-| 2 — Integrated product workflows | 42% | Active; P2C-02 Habits implementation in PR #90, CI #825 verify passed and E2E pending | Reforecast package by package |
+| 2 — Integrated product workflows | 44% | Active; P2C-02 Habits passed CI #836; next P2A-01 residual states and P2A-02 | Reforecast package by package |
 | 3 — Product quality and compatibility | 18% | Active tracking; P3-01–P3-07 partially implemented, acceptance mostly open | Reforecast after package audits |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
@@ -21,7 +21,9 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-P2C-02 — Habits implementation is in progress on `work/p2c-02-habits-integrity`. The current slice adds daily/weekly/monthly calendar periods, target counts, timezone-safe streak/history calculations, idempotent per-day check-ins, definition edit/archive/restore, optional reminder configuration, explicit retry-safe legacy import and shared Page associations. Focused unit and migration tests plus a standalone-to-Page browser scenario have been added. CI #825 verify passed lint, tests and production build. The browser job failed on overly strict exact-text assertions for reminder metadata; the UI displayed the saved values correctly within the metadata line. Both matchers were corrected in `5457efb` and `1b69437`; full E2E rerun is pending. The legacy `/habits` route and source `meta/habitList`/`habitLogs` remain intact. Phase 2 remains 42% until acceptance checks pass. P2C-01 remains partially verified on PR #89: CI #818 passed lint, tests, build, emulator regressions and all browser tests for standalone/Page completion and history after reload. Remaining: failure/retry injection, pause/resume/reset, associations and legacy preservation. P2A-01 remains open only for save-error and permission-denied UI verification; broader P2A-04 acceptance remains open.
+P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
+
+**Next execution:** resume dependency-ordered P2A work: close P2A-01 save-error/permission-denied UI acceptance, then P2A-02 Node management/capabilities. P2C-01 Focus remains partial for injected failure/retry, pause/resume/reset, associations and legacy `pomodoroSessions` preservation. Broader P2A-04 acceptance remains open.
 
 ### Latest evidence and known gaps
 
