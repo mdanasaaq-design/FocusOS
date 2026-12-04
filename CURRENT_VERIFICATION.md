@@ -49,6 +49,19 @@ Additional observations:
 - The generated authentication chunk is 553.66 kB (162.39 kB gzip), above Vite's 500 kB warning threshold. The build still completed successfully.
 - This was a local unit/domain test, lint and build run. Firebase Emulator and Playwright E2E were not run locally; CI evidence remains separately listed above.
 
+## P2A-01 CI verification — 2026-12-04
+
+**PR:** #87 — `feat: start P2A-01 Page Builder/runtime`  
+**Code commit tested:** `588a95bbdd8778788c77c90212942c090d0539f7`  
+**Workflow:** FocusOS CI run #726 — passed.
+
+- Verify job passed: dependency installation, lint, automated tests and production build.
+- Firestore Emulator regression steps passed.
+- All 24 authenticated Playwright browser tests passed, including the expanded Page Builder scenario for empty/root/child Pages, Page fields, capability and tool-view rendering, Page-to-Node association, sidebar/Dashboard ordering, pin/unpin behavior, refresh and re-login.
+- The later branch commit `3e60ebc` only updates documentation after the tested code commit.
+
+P2A-01 remains open for explicit UI verification of save-error and permission-denied states. No production deployment or Firestore rules change was performed.
+
 ## Phase estimates
 
 | Phase | Estimate complete | Status | Remaining effort |
