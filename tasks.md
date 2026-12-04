@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** main at 8024862f392fd21ac9066cc222a0dc1db99d6dcf  
+**Baseline:** main at bbcf471d0e98d3046742966a8fd6aaad6598e182  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -109,7 +109,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
 - [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 verify, emulator and browser regression all passed, including standalone and Page Focus completion with one persisted session after reload. Remaining: injected failure/retry, pause/resume/reset, associations and legacy preservation.
-- [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Next implementation:** complete CRUD, correct calendar-period streak/due calculations, idempotent daily check-ins, explicit additive legacy import and shared standalone/Page views.
+- [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **In progress on `work/p2c-02-habits-integrity`:** definition edit/archive/restore; daily/weekly/monthly periods and target counts; week-start-aware streaks; deterministic per-day check-ins; optional reminder configuration; explicit additive legacy import with retry and cross-Page record reuse; history UI. New unit, migration and browser tests are pending CI.
 - [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
 - [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.
 - [ ] P2C-05 Arbitrary-depth Study/Work Nodes; explicit idempotent legacy import preserving IDs/history/sources.
