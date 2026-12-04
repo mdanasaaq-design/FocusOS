@@ -1,3 +1,14 @@
+## 2026-12-04 — Complete task-level phase planning
+
+- Expanded the remaining FocusOS phases into implementation-ready work packages with concrete scenarios, candidate source areas, dependencies and acceptance criteria.
+- Added P1-01–P1-05; P2A-01–P2A-05; P2B-01–P2B-03; P2C-01–P2C-05; P2D-01–P2D-03; P3-01–P3-07; and P4-01–P4-05.
+- Reconciled task register, phase checklist, project status, verification snapshot, Phase 0 audit handoff and memory against main `edef7b4`.
+- Corrected stale Phase 1 estimate/evidence and PR #61 restore status; recorded main CI #623 as in progress and Cloud Smoke #74 as passed at planning check.
+- Documentation-only: no application source, dependencies, Firebase configuration, Firestore rules/indexes, production data or deployment changed.
+- No application tests, lint, build, emulator or browser checks were run in this planning pass.
+
+---
+
 ## 2026-12-04 — Backup restore merge and phase-plan reforecast
 
 - PR #61 additive JSON backup restore merged to main as `6f1270d724a5b04e351200c889c56a4d80818e34`.
