@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
+**Planning baseline:** `main` at `1d47cce291d669bd7b767df030e937ab3f2c92e3`  
 **Last reconciled:** 2026-12-04 — task-level specification
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -103,6 +103,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Global defaults and per-view overrides persist and remain isolated.
 
 #### P2A-04 Tasks workflow
+**PR #70 implementation under review:** completion/reopen writes are serialized, errors are surfaced, and authenticated browser coverage verifies persistence across reloads (CI #47313103294 passed). Keep the full P2A-04 gate open until merge and remaining CRUD/filter/association/error scenarios are verified.
+
 - [ ] Create/read/edit/complete/reopen/archive/delete where supported.
 - [ ] Title/status/priority/due date and supported Page/Node associations.
 - [ ] Search/filter/completed visibility/sort/group/layout.
