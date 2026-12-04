@@ -1,7 +1,7 @@
 # FocusOS — Accelerated Completion Plan
 
 **Plan version:** 2026-12-04 (task-level specification)  
-**Planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
+**Planning baseline:** `main` at `10475c7330c2086f73435541daacfa6a22d02d6b`  
 **Plan branch:** `docs/complete-task-level-phase-plan-2026-12-04`  
 **Status:** Phase 0 complete; Phase 1 verification active; Phases 2–4 sequenced.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
@@ -75,6 +75,8 @@ Quality checks and regression tests are added alongside each feature; Phase 3 is
 **Goal:** prove that identity, ownership, hierarchy, shared records and backup recovery protect user data.
 
 ### P1-01 — Disposable-account backup and restore rehearsal
+**Implementation under review:** PR #66 adds an authenticated Firebase Auth/Firestore emulator rehearsal using separate disposable source and target accounts. It exercises the complete manifest, nested Node history, legacy v2 warning, additive restore, existing-record preservation, repeat restore and owner isolation. CI #643 is pending; this is not yet acceptance evidence.
+
 
 **State:** Implementation merged; rehearsal not performed.  
 **Source areas to inspect:** `src/data/export.js`, export manifest, `src/data/restore.js`, Settings backup UI, nested Node values/activity data, and existing export/restore tests.
