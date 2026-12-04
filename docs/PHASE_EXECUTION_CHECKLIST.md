@@ -18,6 +18,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
+**Verification baseline note:** main commit `283fb2f` is the Phase 1 documentation closeout. Main CI #682 and Cloud Smoke #85 tested application baseline `eefc354`; the user's local Windows tests, lint and build passed on `283fb2f`.
+
 ## Phase 0 — Audit and scope lock (100%, complete)
 
 - [x] Confirm repository identity, main baseline, recent merges and available CI evidence.
