@@ -29,6 +29,17 @@ function Focus({ user, pageId, config, items }) {
   const completionInProgress = useRef(false);
   const pendingSession = useRef(null);
 
+  useEffect(() => {
+    if (pendingSession.current) return;
+    const nextFocus = Number(config.focusMinutes) || 25;
+    const nextBreak = Number(config.breakMinutes) || 5;
+    setFocus(nextFocus);
+    setBreakMin(nextBreak);
+    setPhase("focus");
+    setRun(false);
+    setLeft(nextFocus * 60);
+  }, [config.focusMinutes, config.breakMinutes]);
+
   const validFocus = Number.isInteger(Number(focus)) && Number(focus) >= 1 && Number(focus) <= 240;
   const validBreak = Number.isInteger(Number(breakMin)) && Number(breakMin) >= 1 && Number(breakMin) <= 60;
   const completed = items.filter((item) => item.capability === "focus" && item.type === "focus_completed");
@@ -288,6 +299,11 @@ function Habits({ user, pageId, items, config }) {
   const [savingCheckinId, setSavingCheckinId] = useState(null);
   const [archivingId, setArchivingId] = useState(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setCadence(config.period || "daily");
+    setReminderTime(config.reminderTime || "");
+  }, [config.period, config.reminderTime]);
 
   const habits = items.filter((item) => item.capability === "habits" && item.type === "habit");
   const checkins = items.filter((item) => item.capability === "habits" && item.type === "habit_checkin");
@@ -911,9 +927,9 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
   if (!active.length) return null;
   return <section className="space-y-4">
     {has("tasks") && <Tasks user={user} pageId={pageId} items={itemsFor("tasks")} config={toolConfigs.tasks} availablePages={availablePages}/>}
-    {has("focus") && <Focus key={`${toolConfigs.focus.focusMinutes || 25}-${toolConfigs.focus.breakMinutes || 5}`} user={user} pageId={pageId} items={itemsFor("focus")} config={toolConfigs.focus}/>}
+    {has("focus") && <Focus user={user} pageId={pageId} items={itemsFor("focus")} config={toolConfigs.focus}/>}
     {has("timeTracking") && <Timer user={user} pageId={pageId} items={itemsFor("timeTracking")}/>}
-    {has("habits") && <Habits key={`${toolConfigs.habits.period || "daily"}-${toolConfigs.habits.reminderTime || ""}`} user={user} pageId={pageId} items={itemsFor("habits")} config={toolConfigs.habits}/>}
+    {has("habits") && <Habits user={user} pageId={pageId} items={itemsFor("habits")} config={toolConfigs.habits}/>}
     
     {has("goals") && <Goals user={user} pageId={pageId} items={itemsFor("goals")}/>}
     {has("workout") && <Workout user={user} pageId={pageId} items={itemsFor("workout")}/>}
