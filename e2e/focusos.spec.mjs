@@ -865,7 +865,7 @@ test.describe("FocusOS core regression", () => {
 
     const readTodayMinutes = async () => {
       const text = await page.locator("header p").first().innerText();
-      return Number(text.match(/Today:\\s*(\\d+)\\s*min/)?.[1] || 0);
+      return Number(text.match(/Today:\s*(\d+)\s*min/)?.[1] || 0);
     };
     const before = await readTodayMinutes();
 
