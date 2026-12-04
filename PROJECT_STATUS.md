@@ -40,40 +40,6 @@ Finish PR #61 additive restore: verify the current PR head and required CI, revi
 - Responsive, accessibility, offline/error-state and measured-performance checks remain.
 - Production provenance remains unknown; successful Cloud Smoke is not deployment proof.
 
-## Current execution state
-
-| Phase | Status | Meaning |
-|---|---|---|
-| 0 — Current-state audit and scope lock | Complete | Source inventory and data-ownership audit recorded in `docs/PHASE0_SOURCE_AUDIT.md` |
-| 1 — Secure foundation and core data workflows | Active — remaining verification | P0 backup/migration safety (PR #54) and Page navigation defaults (PR #55) are merged; Node update name validation is merged in PR #59; additive JSON restore is in implementation (PR #61 pending); safe-account restore rehearsal and remaining auth/ownership plus Page/Node invariants remain |
-| 2 — Complete product workflows | Active | Calendar recurrence and configurable first-day-of-week behavior merged in PR #57; Timetable persistence/error-handling and dedicated browser coverage merged in PR #60 (full CI #613 passed); other specialist workflows still need full end-to-end audit |
-| 3 — Product quality and compatibility | Planned | Localization coverage, responsive/accessibility, error/offline states, measured performance, and necessary legacy compatibility |
-| 4 — Release candidate and production verification | Blocked | Requires prior phase gates, current CI, deployment provenance, and explicit approval |
-
-### Confirmed baseline facts
-
-- Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
-- Current main HEAD: `be29e521d76b8a9ad059aacec275098a3fb3bb30`.
-- PR #54 CI #591, PR #55 CI #593, and PR #57 CI #598 passed their full verify and E2E workflows on their respective PR heads.
-- PR #59 merged as `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`; CI #606 passed verify and E2E.
-- PR #60 merged as `be29e521d76b8a9ad059aacec275098a3fb3bb30`; CI #613 passed verify and E2E (19 browser tests).
-- Post-merge main CI #614 and Cloud Smoke #71 passed.
-- Additive backup restore is being implemented on `feat/backup-restore-additive-mainline`; safe-account restore rehearsal remains a separate gate.
-- Deployed Hosting source SHA and deployed Firestore rules are not independently established.
-- No production deployment or production-data operation was performed.
-
-### Current risks and unknowns
-
-- Phase 1 requires an additive restore path (PR #61 in progress), then a safe-account backup/restore rehearsal, plus remaining auth/ownership and Page/Node invariant verification.
-- The existing export is not proof of recoverability: the application had no JSON restore path. PR #61 is adding additive, retry-safe restore; the safe-account rehearsal must follow its merge.
-- Calendar recurrence behavior is verified on PR #57 head; timezone/date-boundary, Gregorian/Hijri, and daylight-saving edge cases remain open.
-- Historical findings F-05–F-14 are leads only unless reproduced on current source.
-- The former 23-package / 128-point portfolio is retired as an execution schedule, not an overall product-completion percentage.
-
-## Next task
-
-Complete and verify PR #61's additive restore. Then run the safe-account backup/restore rehearsal and continue remaining Phase 1 ownership/invariant checks.
-
 ## Verified repository status — 2026-11-24 (Phase 0 reconciliation; local inspection 2026-11-23)
 
 Evidence classes used below: **Source** = read in the repository at the base commit; **Local run** = executed in the inspection session; **GitHub (reported)** = recorded from ChatGPT's independent check of GitHub (supplied to the implementation engineer; not observed directly in this session); **Inference** = reasoned, not demonstrated; **Owner** = needs an owner decision.
