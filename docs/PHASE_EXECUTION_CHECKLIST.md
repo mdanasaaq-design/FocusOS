@@ -1,8 +1,8 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `1d47cce291d669bd7b767df030e937ab3f2c92e3`  
-**Last reconciled:** 2026-12-04 — task-level specification
+**Planning baseline:** `main` at `0a2cc72349358df9eba905eb1b3288f591c56503`  
+**Last reconciled:** 2026-12-04 — Phase 1 verification closeout
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -11,7 +11,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 | Phase | Estimate | Status | Next gate |
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
-| 1 — Secure foundation and data integrity | 85% | Active | P1-01 safe-account rehearsal; P1-02–P1-05 invariant closure |
+| 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 Page Builder/runtime |
 | 2 — Integrated product workflows | 40% | Planned after Phase 1 | P2A → P2B/P2C → P2D |
 | 3 — Product quality and compatibility | 10% | Planned | P3-01–P3-07 |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
@@ -31,7 +31,63 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 **Exit evidence:** `docs/PHASE0_SOURCE_AUDIT.md`, this plan, and current repository baseline. The audit does not claim authenticated manual UX or production deployment verification.
 
-## Phase 1 — Secure foundation and data integrity (85%, active)
+## Phase 1 — Secure foundation and data integrity (100%, complete)
+
+### P1-01 — Disposable-account backup/restore rehearsal
+- [x] Use dedicated disposable Auth accounts; no production data.
+- [x] Seed and export all 21 current/compatibility manifest families, profile/config/tool defaults and nested Node values/activity.
+- [x] Verify v3 export manifest, IDs and preview; verify legacy v2 incomplete-inventory warning.
+- [x] Restore to a clean disposable account and verify all records, singleton documents and Page associations.
+- [x] Restore to a separate account with an existing same-ID Page; prove it is not overwritten.
+- [x] Repeat restore; prove existing IDs are skipped and no duplicates are created.
+- [x] Exercise injected partial failure/retry in the standard contract test.
+- [x] Record exact counts and CI evidence in CURRENT_VERIFICATION.
+
+**Evidence:** PR #67 / CI #644; clean-account and association assertions in PR #78 / CI #667.
+
+### P1-02 — Auth and owner isolation
+- [x] Sign-in, sign-out, protected routes, profile setup, refresh, session restoration and re-login.
+- [x] Invalid-credential and network-failure states display recoverable errors.
+- [x] Emulator: unauthenticated reads/writes denied.
+- [x] Emulator: owner CRUD/list allowed; second owner denied get/list/create/update/delete.
+- [x] Cross-owner Page/Node parent references rejected.
+
+**Evidence:** PR #72 / CI #656; PR #76 / CI #665; cross-owner parent checks in PR #77 / CI #666.
+
+### P1-03 — Page lifecycle
+- [x] Create root/child/deep Page; edit, reorder and reparent.
+- [x] Validate parent existence and reject cycles.
+- [x] New Page navigation/Dashboard visibility defaults remain opt-in; existing settings preserved.
+- [x] Archive/trash/restore/expiry/permanent delete; verify 30-day retention.
+- [x] Malformed/missing timestamps fail safe.
+- [x] Page moves do not rewrite Nodes or record associations.
+- [x] Permanent delete detaches only deleted Page IDs; preserves stable IDs, history and surviving associations.
+- [x] Partial detach failure/retry preserves unrelated data.
+
+**Evidence:** PR #49 / CI #516 and current Page lifecycle emulator/browser regressions in PR #67 / CI #644 and PR #72 / CI #656.
+
+### P1-04 — Node lifecycle
+- [x] Create/edit/order/archive/restore and authenticated persistence.
+- [x] Reject blank names, invalid module/tracking data, missing/cross-owner parents and cycles.
+- [x] Verify parentId source-of-truth and derived path invariant.
+- [x] Reparent descendants and verify every path.
+- [x] Emulator partial-chunk failure/readback/retry; unrelated fields preserved.
+- [x] Custom fields, capability config, values and activity/history preserved.
+
+**Evidence:** PR #77 / CI #666; 451-record failure/retry plus authenticated CRUD/archive/restore/reparent and cross-owner checks.
+
+### P1-05 — Shared-record and hierarchy separation
+- [x] Page and Node trees can be independently changed.
+- [x] Page-created record default association and general/unassociated creation verified.
+- [x] Same stable record ID shared by standalone tool and multiple Page views.
+- [x] Record edits propagate to all views.
+- [x] Per-view configuration changes do not affect records or other views.
+- [x] Page move/delete preserves records and surviving associations.
+- [x] No duplicate specialist record store introduced.
+
+**Evidence:** shared-record and hierarchy browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
+
+**Phase 1 exit:** complete. All P1-01–P1-05 evidence is recorded in CURRENT_VERIFICATION.md. No production deployment is required for these test-account gates.
 
 ### P1-01 — Disposable-account backup/restore rehearsal
 - [ ] Use a dedicated disposable Auth account; never production data.
