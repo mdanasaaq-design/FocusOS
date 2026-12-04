@@ -3,7 +3,7 @@ import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityAct
 import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
 import { getLegacyCounts, migrateHabits } from "../data/legacyMigration.js";
 import { usePreferences } from "./PreferenceRuntime.jsx";
-import { calculateHabitStreak, getHabitCheckinId, getHabitPeriodProgress, normalizeHabitCadence, normalizeHabitTargetCount } from "../data/habitRules.js";
+import { calculateHabitStreak, getHabitCheckinId, getHabitHistoryPeriods, getHabitPeriodProgress, normalizeHabitCadence, normalizeHabitTargetCount } from "../data/habitRules.js";
 import { todayKey, formatDate } from "../lib/dates";
 import { createSchedule, createTarget, nextScheduledDate, summarizeInsights } from "../data/planning";
 import { subscribePages } from "../data/pages";
@@ -544,6 +544,7 @@ function Habits({ user, pageId, items, config }) {
         const target = habitTarget(habit);
         const current = progress(habit);
         const habitHistory = checkins.filter((item) => item.metadata?.habitId === habit.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+        const periodHistory = getHabitHistoryPeriods(checkins, habit.id, cadenceValue, today, target, cadenceValue === "daily" ? 14 : 8, weekStartsOn);
         const streakValue = streak(habit);
         const periodUnit = cadenceValue === "weekly" ? "weeks" : cadenceValue === "monthly" ? "months" : "days";
         const archived = habit.status === "archived";
@@ -578,9 +579,9 @@ function Habits({ user, pageId, items, config }) {
 
           <details className="mt-2 text-xs">
             <summary className="cursor-pointer text-parchment-300/70">History ({habitHistory.length} check-ins)</summary>
-            {habitHistory.length
-              ? <ul className="mt-2 flex flex-wrap gap-2">{habitHistory.slice(0, 30).map((entry) => <li key={entry.id} className="rounded bg-ink-700/50 px-2 py-1">{entry.date}</li>)}</ul>
-              : <p className="mt-2 text-parchment-300/50">No check-ins yet. Missed periods remain unrecorded, not deleted.</p>}
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {periodHistory.map((period) => <li key={period.periodKey} className="rounded bg-ink-700/50 px-2 py-1">{period.periodKey} · {period.count}/{period.target} · {period.status}</li>)}
+            </ul>
           </details>
         </div>;
       })}
