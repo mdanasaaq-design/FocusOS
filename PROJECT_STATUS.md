@@ -15,7 +15,7 @@ This is the current handoff summary. Older dated sections below are historical e
 | Phase | Estimate | Status |
 |---|---:|---|
 | 0 — Audit and scope lock | 100% | Complete |
-| 1 — Secure foundation and data integrity | 75% | Active; PR #61 integration and recovery/invariant gates remain |
+| 1 — Secure foundation and data integrity | 85% | Active; safe-account recovery rehearsal and remaining invariants remain |
 | 2 — Integrated product workflows | 40% | Next after Phase 1 |
 | 3 — Product quality and compatibility | 10% | Planned |
 | 4 — Release verification | 0% | Blocked by prior gates and owner approval |
