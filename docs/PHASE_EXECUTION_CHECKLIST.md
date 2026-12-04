@@ -161,7 +161,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 #### P2C-01 Focus/Pomodoro
 - [ ] Start/pause/resume/complete/cancel and supported manual/expired cases.
 - [x] Countdown state updaters are pure; completion is triggered by a guarded effect; both timer surfaces use stable session IDs and idempotent Firestore writes for retry safety. Unit contract tests passed CI #808.
-- [ ] Authenticated browser/emulator verification of timer completion, failure/retry, and exactly one durable record. Initial browser runs #812/#813 failed on test selectors/phase-label expectations; corrected test selectors/assertions are queued in #815. Broader pause/resume/reset, association, refresh and legacy-preservation scenarios remain open.
+- [ ] Authenticated browser/emulator verification of timer completion, failure/retry, and exactly one durable record. Runs #812/#813 exposed selector/phase-label issues; run #815 then exposed unsupported `page.clock.uninstall()` usage after both app flows reached their expected persisted state. Removed unsupported cleanup in `42c9c7d`; the next full E2E run is pending. Broader pause/resume/reset, association, refresh and legacy-preservation scenarios remain open.
 - [ ] Task/Node/Page association and standalone/Page-view consistency.
 - [ ] Navigation/refresh behavior matches documented persistence contract.
 - [ ] Legacy pomodoroSessions remain until replacement/migration verified.
