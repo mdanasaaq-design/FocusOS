@@ -452,7 +452,7 @@ function Goals({ user, pageId, items }) {
   const [archivingId, setArchivingId] = useState(null);
   const [error, setError] = useState("");
 
-  const goals = items.filter((item) => item.capability === "goals" && item.type === "goal");
+  const goals = goalItems.filter((item) => item.type === "goal");
   const updates = items.filter((item) => item.capability === "goals" && item.type === "goal_progress");
 
   function current(goal) {
@@ -636,7 +636,9 @@ function Workout({ user, pageId, items }) {
   const [archivingId, setArchivingId] = useState(null);
   const [error, setError] = useState("");
   const [nodes, setNodes] = useState([]);
+  const [goalItems, setGoalItems] = useState([]);
 
+  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0 }, setGoalItems), [user.uid]);
   useEffect(() => subscribeNodes(user.uid, "core", setNodes, {
     onError: (err) => setError(err.message || "Unable to load Nodes for workout association."),
   }), [user.uid]);
@@ -775,12 +777,6 @@ function Measurements({ user, pageId, items }) {
 
   const logs = items.filter((item) => item.capability === "measurements" && item.type === "measurement").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
-  const latestByName = useMemo(() => {
-    const map = new Map();
-    logs.forEach((entry) => { if (!map.has(entry.title)) map.set(entry.title, entry); });
-    return [...map.values()];
-  }, [logs]);
-
   function resetForm() {
     setName("Weight");
     setValue("");
