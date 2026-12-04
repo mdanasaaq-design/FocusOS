@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** `main` at `edef7b474e025382cbe7f02aef23ecde585331ee`  
+**Baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
