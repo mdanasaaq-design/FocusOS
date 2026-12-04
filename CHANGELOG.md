@@ -1,3 +1,12 @@
+## 2026-12-04 — Task completion reliability (PR #70; CI passed)
+
+- Serialized Task completion/reopen status writes to prevent concurrent status transitions.
+- Added visible error handling for completion failures, including a distinct message when the task completes but recurring occurrence creation fails.
+- Added authenticated Playwright coverage for completing/reopening a Task and persistence across reloads.
+- PR CI #47313103294 passed verify, emulator checks and browser regression. No schema, rules, production data or deployment changes.
+
+---
+
 ## 2026-12-04 — Complete task-level phase planning
 
 - Expanded the remaining FocusOS phases into implementation-ready work packages with concrete scenarios, candidate source areas, dependencies and acceptance criteria.
