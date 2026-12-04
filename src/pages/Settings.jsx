@@ -129,6 +129,25 @@ export default function Settings() {
     }
   }
 
+  function createDashboardLayout() {
+    const id = `dashboard-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const layout = normalizeDashboard({ ...getDefaultDashboard(), id, name: `Dashboard ${dashboardLayouts.length + 1}` });
+    setDashboardLayouts((current) => [...current, layout]);
+    setActiveDashboardId(id);
+    setDashboard(layout);
+  }
+
+  function deleteDashboardLayout() {
+    if (dashboardLayouts.length <= 1) return;
+    if (!window.confirm(`Delete the "${dashboard.name}" layout? This only removes its layout configuration.`)) return;
+    const remaining = dashboardLayouts.filter((layout) => layout.id !== activeDashboardId);
+    const next = remaining[0];
+    if (!next) return;
+    setDashboardLayouts(remaining);
+    setActiveDashboardId(next.id);
+    setDashboard(next);
+  }
+
   async function handleSave(event) {
     event.preventDefault();
     setSaved(false);
@@ -270,8 +289,10 @@ export default function Settings() {
         <section className="card p-6 space-y-4">
           <div><h3 className="font-semibold text-lg">Dashboard</h3><p className="text-xs text-parchment-300/70 mt-1">Dashboard is fixed, but its contents are completely configurable.</p></div>
           <div className="flex flex-wrap gap-2 items-end">
-            <label className="text-xs text-parchment-300 flex-1 min-w-[220px]">Layout<select value={activeDashboardId} onChange={(event) => { const nextId = event.target.value; const next = dashboardLayouts.find((layout) => layout.id === nextId); if (next) { setActiveDashboardId(nextId); setDashboard(next); } }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{dashboardLayouts.map((layout) => <option key={layout.id} value={layout.id}>{layout.name}</option>)}</select></label>
+            <label className="text-xs text-parchment-300 flex-1 min-w-[220px]">Layout<select aria-label="Dashboard layout" value={activeDashboardId} onChange={(event) => { const nextId = event.target.value; const next = dashboardLayouts.find((layout) => layout.id === nextId); if (next) { setActiveDashboardId(nextId); setDashboard(next); } }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{dashboardLayouts.map((layout) => <option key={layout.id} value={layout.id}>{layout.name}</option>)}</select></label>
+            <button type="button" onClick={createDashboardLayout} className="px-3 py-2 rounded-lg bg-ink-700 border border-ink-600 text-xs">New layout</button>
             <button type="button" onClick={() => { const id = `dashboard-${Date.now()}`; const copy = normalizeDashboard({ ...dashboard, id, name: `${dashboard.name} Copy` }); setDashboardLayouts((current) => [...current, copy]); setActiveDashboardId(id); setDashboard(copy); }} className="px-3 py-2 rounded-lg bg-ink-700 border border-ink-600 text-xs">Duplicate layout</button>
+            <button type="button" onClick={deleteDashboardLayout} disabled={dashboardLayouts.length <= 1} className="px-3 py-2 rounded-lg border border-clay-500/30 text-clay-300 text-xs disabled:opacity-40">Delete layout</button>
           </div>
           <DashboardBuilder dashboard={dashboard} onChange={setDashboard} nodes={nodes} pages={pages} trackers={pages.flatMap((page) => (page.config?.trackers || []).map((tracker) => ({ ...tracker, pageId: page.id, pageName: page.name })))} />
         </section>
