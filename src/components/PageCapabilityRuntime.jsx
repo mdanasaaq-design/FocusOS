@@ -123,7 +123,7 @@ function Focus({ user, pageId, config, items }) {
     </div>
     {error && <p role="alert" className="mt-2 text-xs text-clay-300">{error}</p>}
     {!run && !completing && phase === "focus" && left > 0 && <div className="grid grid-cols-3 gap-2 mt-3">
-      <label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(event) => setFocus(event.target.value)} className={input}/></label>
+      <label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(event) => { setFocus(event.target.value); if (!run && phase === "focus") setLeft(Math.max(1, Number(event.target.value) || 1) * 60); }} className={input}/></label>
       <label className="text-xs">Break<input type="number" min="1" value={breakMin} onChange={(event) => setBreakMin(event.target.value)} className={input}/></label>
       <label className="text-xs">Task / context<input value={label} onChange={(event) => setLabel(event.target.value)} className={input}/></label>
     </div>}

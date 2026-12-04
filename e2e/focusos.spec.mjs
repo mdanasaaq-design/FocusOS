@@ -1160,6 +1160,11 @@ test.describe("FocusOS core regression", () => {
     await expect(task).toHaveCount(0);
     await page.reload();
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(0);
+    await page.getByLabel("Show archived").check();
+    const archivedTask = page.getByTestId("task-record").filter({ hasText: taskName });
+    await expect(archivedTask).toBeVisible();
+    await archivedTask.getByRole("button", { name: "Restore task: " + taskName, exact: true }).click();
+    await expect(archivedTask).toBeVisible();
   });
 
   test("Dashboard layouts and widgets create, configure, duplicate, remove and persist", async ({ page }) => {

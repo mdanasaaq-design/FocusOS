@@ -58,7 +58,7 @@ const activityTool = (key, label, description, recordTypes, actions, viewConfigS
 export const TOOL_REGISTRY_VERSION = 1;
 
 export const TOOL_DEFINITIONS = [
-  activityTool("tasks", "Tasks", "Create, prioritize, schedule and complete tasks.", ["task"], ["create", "complete"], {
+  activityTool("tasks", "Tasks", "Create, prioritize, schedule, complete and archive tasks.", ["task"], ["create", "edit", "complete", "archive", "restore", "search"], {
     statusFilter: { type: "enum", default: "open", values: ["open", "completed", "all"] },
     priorityFilter: { type: "enum", default: "all", values: ["all", "high", "normal", "low", "unassigned"] },
     sortBy: { type: "enum", default: "dueDate", values: ["dueDate", "title", "priority", "createdAt"] },

@@ -24,6 +24,7 @@ export default function Settings() {
   const [dashboard, setDashboard] = useState(getDefaultDashboard);
   const [dashboardLayouts, setDashboardLayouts] = useState([getDefaultDashboard()]);
   const [activeDashboardId, setActiveDashboardId] = useState("dashboard");
+  const [dashboardConfigLoaded, setDashboardConfigLoaded] = useState(false);
 
   const [pages, setPages] = useState([]);
   const [nodes, setNodes] = useState([]);
@@ -51,6 +52,7 @@ export default function Settings() {
 
   useEffect(() => {
     if (!user) return;
+    setDashboardConfigLoaded(false);
     const unsubProfile = subscribeProfile(user.uid, (profile) => {
       if (profile) {
         setName(profile.name || "");
@@ -66,6 +68,7 @@ export default function Settings() {
       setLocale(prefs.locale);
       setActiveDashboardId(layoutState.activeDashboardId);
       setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
+      setDashboardConfigLoaded(true);
     });
     const unsubPages = subscribePages(user.uid, (nextPages) => setPages(nextPages));
     const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities);
@@ -162,7 +165,7 @@ export default function Settings() {
       await setConfig(user.uid, {
         dashboard: normalizedDashboard,
         dashboardLayouts: nextLayouts,
-        activeDashboardId,
+        activeDashboardId: normalizedDashboard.id,
         preferences: normalizePreferences({ ...preferences, language, locale }),
       });
       setSaved(true);
@@ -291,13 +294,13 @@ export default function Settings() {
 
         <section className="card p-6 space-y-4">
           <div><h3 className="font-semibold text-lg">Dashboard</h3><p className="text-xs text-parchment-300/70 mt-1">Dashboard is fixed, but its contents are completely configurable.</p></div>
-          <div className="flex flex-wrap gap-2 items-end">
+          {dashboardConfigLoaded ? <><div className="flex flex-wrap gap-2 items-end">
             <label className="text-xs text-parchment-300 flex-1 min-w-[220px]">Layout<select aria-label="Dashboard layout" value={activeDashboardId} onChange={(event) => { const nextId = event.target.value; const next = dashboardLayouts.find((layout) => layout.id === nextId); if (next) { setActiveDashboardId(nextId); setDashboard(next); } }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{dashboardLayouts.map((layout) => <option key={layout.id} value={layout.id}>{layout.name}</option>)}</select></label>
             <button type="button" onClick={createDashboardLayout} className="px-3 py-2 rounded-lg bg-ink-700 border border-ink-600 text-xs">New layout</button>
             <button type="button" onClick={() => { const id = `dashboard-${Date.now()}`; const copy = normalizeDashboard({ ...dashboard, id, name: `${dashboard.name} Copy` }); setDashboardLayouts((current) => [...current, copy]); setActiveDashboardId(id); setDashboard(copy); }} className="px-3 py-2 rounded-lg bg-ink-700 border border-ink-600 text-xs">Duplicate layout</button>
             <button type="button" onClick={deleteDashboardLayout} disabled={dashboardLayouts.length <= 1} className="px-3 py-2 rounded-lg border border-clay-500/30 text-clay-300 text-xs disabled:opacity-40">Delete layout</button>
           </div>
-          <DashboardBuilder dashboard={dashboard} onChange={setDashboard} nodes={nodes} pages={pages} trackers={pages.flatMap((page) => (page.config?.trackers || []).map((tracker) => ({ ...tracker, pageId: page.id, pageName: page.name })))} />
+          <DashboardBuilder dashboard={dashboard} onChange={setDashboard} nodes={nodes} pages={pages} trackers={pages.flatMap((page) => (page.config?.trackers || []).map((tracker) => ({ ...tracker, pageId: page.id, pageName: page.name })))} /></> : <p role="status" className="text-xs text-parchment-300/50">Loading dashboard configuration…</p>}
         </section>
 
         <section className="card p-6 space-y-5">
