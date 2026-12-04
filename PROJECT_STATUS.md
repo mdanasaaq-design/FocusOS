@@ -13,7 +13,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
-| 2 — Integrated product workflows | 42% | Active; P2C-01 completion/reload verified in CI #818; P2C-02 Habits next | Reforecast package by package |
+| 2 — Integrated product workflows | 42% | Active; P2C-02 Habits implementation in PR #90, CI #825 verify passed and E2E pending | Reforecast package by package |
 | 3 — Product quality and compatibility | 18% | Active tracking; P3-01–P3-07 partially implemented, acceptance mostly open | Reforecast after package audits |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
