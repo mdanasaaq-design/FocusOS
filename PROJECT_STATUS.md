@@ -1,7 +1,7 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Current main:** eefc354c3644024d4429d79f2b2132630fec8582  
+**Verified application baseline:** eefc354c3644024d4429d79f2b2132630fec8582  
 **Implementation branch:** none — Phase 1 complete; next work is P2A-01  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
