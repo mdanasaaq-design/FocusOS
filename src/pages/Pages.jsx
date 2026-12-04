@@ -36,6 +36,7 @@ export default function Pages() {
   const [searchParams] = useSearchParams();
   const requestedPageId = searchParams.get("edit") || "";
   const appliedRequestedPageId = useRef("");
+  const pendingSelectedPageId = useRef("");
   const [pages, setPages] = useState([]);
   const [pagesLoading, setPagesLoading] = useState(true);
   const [pagesLoadError, setPagesLoadError] = useState("");
@@ -123,6 +124,13 @@ export default function Pages() {
         return;
       }
     }
+    if (pendingSelectedPageId.current) {
+      if (!pages.some((page) => page.id === pendingSelectedPageId.current)) return;
+      const pendingPageId = pendingSelectedPageId.current;
+      pendingSelectedPageId.current = "";
+      if (selectedPageId !== pendingPageId) setSelectedPageId(pendingPageId);
+      return;
+    }
     if (!selectedPageId || !pages.some((page) => page.id === selectedPageId)) setSelectedPageId(pages[0].id);
   }, [pages, selectedPageId, requestedPageId]);
 
@@ -197,6 +205,7 @@ export default function Pages() {
     setSaving(true); setMessage(""); setError("");
     try {
       const ref = await addPage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null });
+      pendingSelectedPageId.current = ref.id;
       setNewPageName(""); setNewPageIcon("home"); setSelectedPageId(ref.id); setMessage("Page created.");
     } catch (err) { setError(err.message || "Unable to create Page."); }
     finally { setSaving(false); }
@@ -215,6 +224,7 @@ export default function Pages() {
         await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
       }
       const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
+      pendingSelectedPageId.current = ref.id;
       setChildName(""); setChildIcon("folder"); setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
       setSelectedPageId(ref.id); setMessage("Child Page created.");
     } catch (err) { setError(err.message || "Unable to create Child Page."); }
