@@ -59,7 +59,11 @@ export async function setImportedCapabilityActivity(uid, activityId, activity = 
 
 export async function setCapabilityActivity(uid, activityId, activity = {}) {
   if (!uid || !activityId) throw new Error("uid and activityId are required.");
-  return setDoc(doc(db, ...path(uid), activityId), { ...normalizeActivity(activity), updatedAt: serverTimestamp() }, { merge: true });
+  const ref = doc(db, ...path(uid), activityId);
+  const existing = await getDoc(ref);
+  const data = { ...normalizeActivity(activity), updatedAt: serverTimestamp() };
+  if (!existing.exists()) data.createdAt = serverTimestamp();
+  return setDoc(ref, data, { merge: true });
 }
 
 export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit = 0, sinceDate = null, onError } = {}, cb) {
