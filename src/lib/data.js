@@ -210,15 +210,19 @@ export function createPomodoroSessionId(uid) {
   return doc(collection(db, ...userPath(uid, "pomodoroSessions"))).id;
 }
 
-export const addPomodoroSession = (uid, data) => {
+export async function addPomodoroSession(uid, data) {
+  if (!uid) throw new Error("uid is required.");
   const { sessionId, ...sessionData } = data || {};
   const sessions = collection(db, ...userPath(uid, "pomodoroSessions"));
-  const sessionRef = sessionId ? doc(sessions, sessionId) : doc(sessions);
-  return setDoc(sessionRef, {
-    ...sessionData,
-    createdAt: serverTimestamp(),
-  }, sessionId ? { merge: true } : undefined);
-};
+  if (!sessionId) {
+    return addDoc(sessions, { ...sessionData, createdAt: serverTimestamp() });
+  }
+  const sessionRef = doc(sessions, sessionId);
+  const existing = await getDoc(sessionRef);
+  const record = { ...sessionData, updatedAt: serverTimestamp() };
+  if (!existing.exists()) record.createdAt = serverTimestamp();
+  return setDoc(sessionRef, record, { merge: true });
+}
 
 export function subscribePomodoroSessions(uid, cb) {
   return subscribeCollection(uid, "pomodoroSessions", cb);
