@@ -1,3 +1,13 @@
+## 2026-12-04 — Continuous Phase 2/3 progress reconciliation
+
+- Refreshed the source-of-truth baseline to main `8024862f392fd21ac9066cc222a0dc1db99d6dcf` after PR #87 merged.
+- Recorded evidence-based estimates at the audit baseline: Phase 2 40%, Phase 3 18%. After the P2C-01 timer correction and successful CI #818 browser verification, Phase 2 is now estimated at 42%; Phase 3 remains 18%. Estimates include partial implementation but do not count unverified acceptance criteria as complete.
+- Corrected stale P2A-01 branch and PR #70 review-state references; P2A-01 is merged with save-error and permission-state checks still open.
+- Implemented P2C-01 Focus timer reliability on PR #89: both timer surfaces use pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. Added timer lifecycle unit tests and standalone/Page browser regression scenarios. CI #818 passed lint, tests, build, emulator regressions and all browser tests, including one-session completion and history persistence after reload in standalone and Page Focus. P2C-01 remains partial for failure/retry injection, pause/resume/reset, associations and legacy preservation.
+- Established per-work-package progress reconciliation as a required implementation/documentation step.
+
+---
+
 ## 2026-12-04 — P2A-01 Page Builder/runtime (in progress)
 
 **Branch:** `feat/p2a-01-page-builder-runtime`

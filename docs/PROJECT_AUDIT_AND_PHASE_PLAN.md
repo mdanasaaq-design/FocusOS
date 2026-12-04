@@ -1,7 +1,7 @@
 # FocusOS — Accelerated Completion Plan
 
 **Plan version:** 2026-12-04 (task-level specification)  
-**Planning baseline:** `main` at `eefc354c3644024d4429d79f2b2132630fec8582`  
+**Planning baseline:** `main` at `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
 **Plan branch:** main (PR #64 merged; this is the active execution specification)  
 **Status:** Phase 0 and Phase 1 complete; Phase 2 is the active implementation phase; Phases 3–4 sequenced.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
@@ -36,12 +36,12 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
 | 1 — Secure foundation and data integrity | **100%** | Complete | 0 h |
-| 2 — Integrated product workflows | **40%** | Active; next package P2A-01 | 16–28 h |
-| 3 — Product quality and compatibility | **10%** | Planned | 8–14 h |
+| 2 — Integrated product workflows | **42%** | Active; P2C-01 completion/reload verified in CI #818; P2C-02 Habits next | Reforecast package by package |
+| 3 — Product quality and compatibility | **18%** | Active tracking; partial implementation exists, acceptance gates remain open | Reforecast package by package |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
-| **Remaining** | — | — | **28–50 h** |
+| **Remaining** | — | — | **Not reforecast; estimate package by package** |
 
-Estimates exclude CI/review waiting, access to a disposable test account, owner approval, and newly discovered high-severity defects. Re-estimate only when a phase reveals material new scope.
+The previous 28–50 hour estimate is retired because the source-level audit found additional partially implemented and unverified scope. Re-estimate the remaining effort from package-level acceptance criteria as each package is audited.
 
 ### Evidence behind current estimates
 
@@ -52,7 +52,8 @@ Estimates exclude CI/review waiting, access to a disposable test account, owner 
 - PR #60: Timetable validation/error handling and authenticated persistence E2E; CI #613 passed.
 - PR #61: additive v2/v3 JSON restore; merged as `6f1270d`, main CI #617 and Cloud Smoke #72 passed.
 - PR #49 / CI #516: Page lifecycle, Firestore rules, Node path-repair recovery and Playwright E2E passed on the tested PR head.
-- Current main includes the Phase 1 closeout, shared-record emulator contract and legacy v2 Settings warning test. Main CI #679 and Cloud Smoke #84 passed on `a47cd8e`; PR #83 / CI #680 passed. Main CI #682 and Cloud Smoke #85 are running on current main.
+- Current main is `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (PR #87 merged). PR #87 CI #726 passed verify, emulator regression and all 24 Playwright tests. P2A-01 still has explicit save-error and permission-state UI acceptance checks open.
+- A source/test/documentation audit on `8024862` estimated Phase 2 at 40% and Phase 3 at 18%. After P2C-01 implementation and successful CI #818 verification of standalone/Page completion and history after reload, Phase 2 is estimated at 42%; Phase 3 remains 18%. P2C-01 remains partial for failure/retry injection, pause/resume/reset, associations and legacy preservation. These are acceptance-scope estimates, not code-volume or checkbox ratios.
 - Phase 1 is verified and merged: PRs #67, #72, #76, #77, #78, #81 and #83; CI #644, #656, #665, #666, #667, #679 and #680 passed. Deployed Hosting SHA and deployed Firestore rules remain independently unverified.
 
 ## 3. Execution order

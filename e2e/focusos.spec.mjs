@@ -858,6 +858,65 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
   });
 
+  test("standalone Pomodoro persists one session after completion and reload", async ({ page }) => {
+    await login(page);
+    await page.goto("/pomodoro");
+    await expect(page.getByRole("heading", { name: "Pomodoro", exact: true })).toBeVisible();
+
+    const readTodayMinutes = async () => {
+      const text = await page.locator("header p").first().innerText();
+      return Number(text.match(/Today:\s*(\d+)\s*min/)?.[1] || 0);
+    };
+    const before = await readTodayMinutes();
+
+    await page.getByRole("button", { name: "Custom", exact: true }).click();
+    await page.getByRole("spinbutton", { name: "Focus min" }).fill("1");
+    await page.getByRole("spinbutton", { name: "Break min" }).fill("1");
+    await expect(page.locator(".text-6xl")).toHaveText("01:00");
+
+    await page.clock.install();
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.clock.runFor(60_000);
+    await expect(page.getByText("Break", { exact: true })).toBeVisible();
+    await expect.poll(readTodayMinutes).toBe(before + 1);
+
+    await page.reload();
+    await expect.poll(readTodayMinutes).toBe(before + 1);
+  });
+
+  test("Page Focus view persists one completed session after reload", async ({ page }) => {
+    await login(page);
+
+    const pageName = "E2E Focus Timer " + Date.now();
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.getByPlaceholder("New Page name...").fill(pageName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("combobox", { name: "Tool to add" }).selectOption("focus");
+    await page.getByRole("button", { name: "Add tool view" }).click();
+    await page.getByLabel("Focus minutes").fill("1");
+    await page.getByLabel("Break minutes").fill("1");
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Open Page" }).click();
+    await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
+    await expect(page.getByText("0 sessions", { exact: true })).toBeVisible();
+    await expect(page.locator(".text-5xl")).toHaveText("01:00");
+
+    await page.clock.install();
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.clock.runFor(60_000);
+    await expect(page.locator(".text-5xl")).toHaveText("01:00");
+    await expect(page.getByText("1 sessions", { exact: true })).toBeVisible();
+    await expect(page.getByText("1 min recorded.", { exact: true })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
+    await expect(page.getByText("1 sessions", { exact: true })).toBeVisible();
+    await expect(page.getByText("1 min recorded.", { exact: true })).toBeVisible();
+  });
+
   test("global tool defaults persist and Page views override them independently", async ({ page }) => {
     await login(page);
 

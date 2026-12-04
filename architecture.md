@@ -299,6 +299,16 @@ A successful export or an additive restore test is not, by itself, proof of acco
 
 Persistent user data must be scoped to its owner. Domain validation and Firestore security rules must both enforce the intended access model; client-side checks alone are insufficient. Cross-record references must not permit a user to reference or mutate another user's private data.
 
+### 7.7 Focus session completion and persistence
+
+The current standalone Pomodoro surface stores completed sessions in `users/{uid}/pomodoroSessions/{sessionId}`. The Page/standalone registry-based Focus capability stores completed sessions as `focus_completed` records in the owner-scoped `activity` collection. These are existing compatibility surfaces; do not silently delete or rewrite legacy `pomodoroSessions` data when improving the Page-based runtime.
+
+A timer tick may update countdown state, but persistence and other side effects must never run inside a React state updater. Completion is coordinated outside the updater and guarded so repeated updater execution or effect setup cannot initiate duplicate completion work.
+
+A focus run receives a stable document ID before completion. The completion write uses that ID as the Firestore document key and an idempotent upsert; retrying an ambiguous network failure must converge on the same record rather than create a second session. Preserve the original `createdAt` timestamp on retries. Keep session history owner-scoped and retain Page/Node association metadata where the record type supports it.
+
+Legacy records remain readable and exportable until an explicit, additive migration has been implemented, rehearsed with disposable accounts, and verified. Do not auto-migrate or retire the legacy collection during login/startup.
+
 ## 8. Configuration Architecture
 
 Configuration has distinct scopes:

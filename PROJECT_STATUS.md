@@ -1,8 +1,8 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Verified application baseline:** 283fb2f68dbc4472d81357a3939917da2f1d4c7b  
-**Implementation branch:** `feat/p2a-01-page-builder-runtime` — P2A-01 active  
+**Verified application baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
+**Implementation branch:** `work/phase-progress-and-p2c-01` — PR #89; P2C-01 Focus timer reliability implementation  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
@@ -13,15 +13,15 @@ This is the current handoff. Historical sections below are retained for traceabi
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
-| 2 — Integrated product workflows | 40% | Active; next package P2A-01 | 16–28 h |
-| 3 — Product quality and compatibility | 10% | Planned; packages P3-01–P3-07 specified | 8–14 h |
+| 2 — Integrated product workflows | 42% | Active; P2C-01 completion/reload verified in CI #818; P2C-02 Habits next | Reforecast package by package |
+| 3 — Product quality and compatibility | 18% | Active tracking; P3-01–P3-07 partially implemented, acceptance mostly open | Reforecast after package audits |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
-**Estimated remaining engineering effort: 28–50 focused hours.** This excludes CI/review waiting, owner approval and newly discovered high-severity defects. Percentages are phase-scope estimates, not a weighted product completion score.
+**Remaining engineering effort:** not yet reforecast. The earlier 28–50 hour estimate predates the full source-level Phase 2/3 audit and is no longer treated as reliable. Remaining scope will be estimated package by package. Percentages are phase-scope estimates, not a weighted product completion score.
 
 ### Immediate next task
 
-P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`. Initial implementation adds Page custom fields, child-content and collapsed-navigation settings, independent sidebar/Dashboard ordering, correct pin/unpin promotion behavior, subscription error handling, and authenticated E2E coverage. PR #87 CI #726 passed the verify job, Firestore Emulator regression steps and all 24 Playwright browser tests. Four of five P2A-01 acceptance bullets are verified; explicit save-error and permission-denied UI verification remains open. PR #70 is merged, but full P2A-04 Task acceptance remains open. Continue in dependency order through P2A-05, then Phase 2B/2C and 2D.
+P2C-02 — Habits is the next implementation package. The audit found partial Page/standalone activity-based habit support, but missing definition edit/archive lifecycle, idempotent check-ins, accurate calendar-month cadence/streak handling, optional reminder behavior, explicit legacy import UI and migration tests. The legacy `/habits` page still uses separate `meta/habitList` and `habitLogs` records. Preserve these sources and add an explicit additive migration before retiring or redirecting that surface. P2C-01 is partially verified on PR #89: CI #818 passed lint, tests, build, emulator regressions and all browser tests for standalone/Page completion and history after reload. Remaining: failure/retry injection, pause/resume/reset, associations and legacy preservation. P2A-01 remains open only for save-error and permission-denied UI verification; broader P2A-04 acceptance remains open.
 
 ### Latest evidence and known gaps
 
@@ -35,7 +35,9 @@ P2A-01 — Page Builder/runtime is active on `feat/p2a-01-page-builder-runtime`.
 - PR #70 merged Task completion/reopen reliability and persistence coverage as bdef475; its broader P2A-04 acceptance remains open.
 - Main CI #679 and Cloud Smoke #84 passed on application baseline a47cd8e. Main CI #682 verify/lint/test/build passed on eefc354; browser E2E was still running at the closeout snapshot and Cloud Smoke #85 passed on that application baseline. The later 283fb2f main commit is the docs/Phase 1 closeout; the user's Windows verification passed on 283fb2f.
 - Local Windows verification on main 283fb2f: `npm ci`, `npm test` and `npm run build` passed; lint completed with 25 warnings and 0 errors. The install audit reported 11 vulnerabilities (1 critical); detailed advisories still need inspection.
-- P2A-01 implementation is in progress on `feat/p2a-01-page-builder-runtime`; PR #87 CI #726 passed on code commit `588a95b` (verify, emulator and 24 Playwright tests). The package remains open for save-error and permission-state verification.
+- PR #87 is merged to main as `8024862f392fd21ac9066cc222a0dc1db99d6dcf`; CI #726 passed verify, emulator regression and 24 Playwright tests. P2A-01 remains open only for explicit save-error and permission-state UI verification.
+- A full source-level Phase 2/3 audit on main `8024862` estimates Phase 2 at 40% and Phase 3 at 18%. These are acceptance-scope estimates, not code-volume or checklist ratios; partially implemented packages remain open until their gates are verified.
+- PR #89 implements P2C-01 timer reliability: pure countdown updaters, guarded completion effects, stable Firestore session IDs, retry-safe idempotent writes and focused unit tests. CI #818 passed verify, emulator and browser regression; both standalone and Page Focus sessions were persisted exactly once and survived reload. P2C-01 remains partial for failure/retry injection, pause/resume/reset, associations and legacy preservation.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 

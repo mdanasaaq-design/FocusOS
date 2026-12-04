@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Verified application baseline:** 283fb2f68dbc4472d81357a3939917da2f1d4c7b
+**Main source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -68,12 +68,25 @@ P2A-01 remains open for explicit UI verification of save-error and permission-de
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; all P1-01–P1-05 gates verified | 0 h |
-| 2 — Integrated product workflows | 40% | Active; next package P2A-01 | 16–28 h |
-| 3 — Product quality and compatibility | 10% | Planned | 8–14 h |
+| 2 — Integrated product workflows | 42% | Active; P2C-01 completion/reload verified in CI #818; P2C-02 Habits next | Package estimates under continuous review |
+| 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists, acceptance gates remain open | Package estimates under continuous review |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
-| **Remaining focused engineering effort** | — | — | **28–50 h** |
+| **Remaining focused engineering effort** | — | — | **Not reforecast; estimate package by package** |
 
-Percentages are planning estimates, not test pass rates or a weighted overall score.
+Percentages are evidence-based acceptance-scope estimates, not test pass rates or a weighted overall score. The Phase 2/3 audit was source/test/documentation review on main `8024862`; it did not execute local tests, lint, build, emulator or browser checks on that SHA. PR #89 head `64145ce80c37032ce6fed1de06eeca059f60eecd` subsequently passed CI #808 verify (npm install, lint, complete test suite including `tests/focusTimer.test.js`, and production build). The emulator/browser E2E job was still running at this reconciliation.
+
+## P2C-01 Focus timer correction — PR #89
+
+**Application code commit:** `64145ce80c37032ce6fed1de06eeca059f60eecd`  
+**Latest E2E test correction:** `42c9c7daf72755fe9e8a362c10129a643e8f1fec`  
+**CI #818:** passed both verify and E2E jobs. The verify job passed install, lint, complete unit/domain tests and production build. The E2E job passed Firestore owner rules, backup/restore, Node/Page lifecycle and shared-record emulator regressions, plus all browser tests including standalone and Page Focus completion and history persistence after reload.
+
+- Both standalone and Page-based timers now use pure countdown state updaters; persistence no longer runs inside React state updater callbacks.
+- Completion is triggered by a guarded effect so repeated updater execution or repeated effect setup cannot initiate multiple writes for the same mounted completion.
+- Each focus session receives a stable Firestore document ID. Retrying an ambiguous failed write upserts the same record instead of creating a duplicate. Existing `createdAt` is preserved on retry.
+- Added `src/application/focusTimer.js` and `tests/focusTimer.test.js`; wired the contract test into `npm test`.
+- CI #818 passed lint, tests, build, emulator regressions and all browser tests. Standalone and Page Focus each recorded one completed session and retained it after reload.
+- Remaining P2C-01 acceptance: injected ambiguous-write failure/retry, pause/resume/reset, Page/Node association consistency and legacy `pomodoroSessions` preservation. No local Windows run or production deployment was performed.
 
 ## Phase 1 verification closeout — 2026-12-04
 

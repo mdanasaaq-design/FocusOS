@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** main at 283fb2f68dbc4472d81357a3939917da2f1d4c7b  
+**Baseline:** main at 8024862f392fd21ac9066cc222a0dc1db99d6dcf  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -15,8 +15,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 40% | Active; next package P2A-01 | 16–28 h |
-| 3 — Quality/compatibility | 10% | Planned | 8–14 h |
+| 2 — Integrated workflows | 42% | Active; P2C-01 completion/reload verified, P2C-02 Habits next | Reforecast package by package |
+| 3 — Quality/compatibility | 18% | Active tracking; partial implementation exists | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
 ## Immediate security triage
@@ -87,15 +87,15 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 **Phase 1 exit:** all P1-01–P1-05 acceptance checks have automated evidence. No production account, production data, production rules or deployment was used for Phase 1 verification.
 
 
-## Phase 2 — Integrated workflows (40%)
+## Phase 2 — Integrated workflows (42%)
 
 ### 2A — Pages, Nodes, Tools and Tasks
 
-- [ ] P2A-01 Page Builder/runtime (**active — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
+- [ ] P2A-01 Page Builder/runtime (**merged in PR #87 — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
 - [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
-- **PR #70 implementation:** Task complete/reopen transitions are serialized, completion failures are surfaced, and authenticated E2E covers complete/reopen persistence across reloads. CI #47313103294 passed; broader P2A-04 acceptance remains open until merged and the remaining lifecycle cases are covered.
+- **PR #70 is merged:** Task completion/reopen reliability and persistence coverage passed CI #47313103294; broader P2A-04 acceptance remains open.
 - [ ] P2A-05 Integrated Page/Node/Task journey proving stable shared record IDs, independent hierarchies and no configuration leakage.
 
 **Storage constraint:** current Tasks registry runtime uses generic `activity`; legacy `tasks` remains a compatibility/backup input. Do not introduce a second active store without an approved architecture decision.
@@ -108,8 +108,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
-- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation.
-- [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views.
+- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 verify, emulator and browser regression all passed, including standalone and Page Focus completion with one persisted session after reload. Remaining: injected failure/retry, pause/resume/reset, associations and legacy preservation.
+- [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Next implementation:** complete CRUD, correct calendar-period streak/due calculations, idempotent daily check-ins, explicit additive legacy import and shared standalone/Page views.
 - [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
 - [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.
 - [ ] P2C-05 Arbitrary-depth Study/Work Nodes; explicit idempotent legacy import preserving IDs/history/sources.
@@ -122,7 +122,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 **Phase 2 exit:** every supported workflow passes CRUD/archive, persistence, associations, shared-record and targeted browser/emulator checks.
 
-## Phase 3 — Quality and compatibility (10%)
+## Phase 3 — Quality and compatibility (18%)
 
 - [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence.
 - [ ] P3-02 Onboarding and regional preferences consistent across all relevant surfaces.

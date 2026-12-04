@@ -205,11 +205,24 @@ export async function migrateAcademicsToStudy_DISABLED_DO_NOT_CALL(uid) {
 // ---------- Pomodoro ----------
 // users/{uid}/pomodoroSessions/{id} -> { date, durationMinutes, label,
 //                                         studyContentId, completedAt }
-export const addPomodoroSession = (uid, data) =>
-  addDoc(collection(db, ...userPath(uid, "pomodoroSessions")), {
-    ...data,
-    createdAt: serverTimestamp(),
-  });
+export function createPomodoroSessionId(uid) {
+  if (!uid) throw new Error("uid is required.");
+  return doc(collection(db, ...userPath(uid, "pomodoroSessions"))).id;
+}
+
+export async function addPomodoroSession(uid, data) {
+  if (!uid) throw new Error("uid is required.");
+  const { sessionId, ...sessionData } = data || {};
+  const sessions = collection(db, ...userPath(uid, "pomodoroSessions"));
+  if (!sessionId) {
+    return addDoc(sessions, { ...sessionData, createdAt: serverTimestamp() });
+  }
+  const sessionRef = doc(sessions, sessionId);
+  const existing = await getDoc(sessionRef);
+  const record = { ...sessionData, updatedAt: serverTimestamp() };
+  if (!existing.exists()) record.createdAt = serverTimestamp();
+  return setDoc(sessionRef, record, { merge: true });
+}
 
 export function subscribePomodoroSessions(uid, cb) {
   return subscribeCollection(uid, "pomodoroSessions", cb);

@@ -1,8 +1,8 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `283fb2f68dbc4472d81357a3939917da2f1d4c7b`  
-**Last reconciled:** 2026-12-04 — Phase 1 closeout; P2A-01 CI #726 passed, four of five acceptance bullets verified
+**Planning baseline:** `main` at `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
+**Last reconciled:** 2026-12-04 — P2C-01 completion and reload scenarios passed CI #818 (verify, emulator and browser regression). Three timer acceptance areas are verified; failure/retry injection, pause/resume/reset, associations and legacy preservation remain open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -11,14 +11,14 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 | Phase | Estimate | Status | Next gate |
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
-| 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 Page Builder/runtime |
-| 2 — Integrated product workflows | 40% | Active | P2A-01 Page Builder/runtime |
-| 3 — Product quality and compatibility | 10% | Planned | P3-01–P3-07 |
+| 1 — Secure foundation and data integrity | 100% | Complete | P2C-02 Habits and remaining Phase 2 packages |
+| 2 — Integrated product workflows | 42% | Active | P2C-02 Habits; P2C-01 residual failure/retry and association checks remain |
+| 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists | P3-01–P3-07 acceptance audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Verification baseline note:** main commit `283fb2f` is the Phase 1 documentation closeout. Main CI #682 and Cloud Smoke #85 tested application baseline `eefc354`; the user's local Windows tests, lint and build passed on `283fb2f`.
+**Verification baseline note:** current main is `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (PR #87 merge). PR #87 CI #726 passed verify, Firestore Emulator regression and 24 Playwright tests. The prior local Windows run and main CI #682 / Cloud Smoke #85 are historical evidence on their explicitly recorded SHAs, not verification of `8024862`.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 
@@ -92,11 +92,11 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **Phase 1 exit:** complete. All P1-01–P1-05 evidence is recorded in CURRENT_VERIFICATION.md. No production deployment is required for these test-account gates.
 
 
-## Phase 2 — Integrated product workflows (40%, active)
+## Phase 2 — Integrated product workflows (42%, active)
 
 ### 2A — Pages, Nodes, Tool platform and Tasks
 
-#### P2A-01 Page Builder/runtime — active on `feat/p2a-01-page-builder-runtime`
+#### P2A-01 Page Builder/runtime — merged to main in PR #87; residual acceptance checks open
 - [x] Empty/root/child Page create, edit, configure, open, navigate, refresh and re-login.
 - [x] Fields/capabilities/placements render only when configured.
 - [x] Navigation/Dashboard visibility and order persist.
@@ -118,7 +118,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Global defaults and per-view overrides persist and remain isolated.
 
 #### P2A-04 Tasks workflow
-**PR #70 implementation under review:** completion/reopen writes are serialized, errors are surfaced, and authenticated browser coverage verifies persistence across reloads (CI #47313103294 passed). Keep the full P2A-04 gate open until merge and remaining CRUD/filter/association/error scenarios are verified.
+**PR #70 is merged** (Task completion/reopen reliability and persistence coverage; CI #47313103294 passed). Keep the full P2A-04 gate open until remaining CRUD/filter/association/error scenarios are verified.
 
 - [ ] Create/read/edit/complete/reopen/archive/delete where supported.
 - [ ] Title/status/priority/due date and supported Page/Node associations.
@@ -160,10 +160,13 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 #### P2C-01 Focus/Pomodoro
 - [ ] Start/pause/resume/complete/cancel and supported manual/expired cases.
-- [ ] Exactly-once durable session history; no side effects in React state updater.
+- [x] Countdown state updaters are pure; completion is triggered by a guarded effect; both timer surfaces use stable session IDs and idempotent Firestore writes for retry safety. Unit contract tests passed CI #808.
+- [x] Authenticated browser tests verify completion writes exactly one durable session in standalone and Page Focus views. CI #818 passed emulator and all browser regression tests.
+- [ ] Inject an ambiguous write failure and verify retry reuses the same ID without duplicate history.
+- [ ] Start/pause/resume/reset and supported manual/expired cases.
 - [ ] Task/Node/Page association and standalone/Page-view consistency.
-- [ ] Navigation/refresh behavior matches documented persistence contract.
-- [ ] Legacy pomodoroSessions remain until replacement/migration verified.
+- [x] Refresh preserves completed session history in both timer surfaces (CI #818).
+- [ ] Legacy pomodoroSessions remain readable/exportable until replacement/migration is verified.
 
 #### P2C-02 Habits
 - [ ] Definition CRUD, cadence/schedule, targets and reminders.
@@ -215,7 +218,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 **Phase 2 exit:** supported workflows pass CRUD/archive, persistence, associations, shared-record consistency and targeted authenticated browser/emulator tests.
 
-## Phase 3 — Product quality and compatibility (10%)
+## Phase 3 — Product quality and compatibility (18%, active tracking)
 
 ### P3-01 Localization
 - [ ] Compare selector choices with actual translation coverage.

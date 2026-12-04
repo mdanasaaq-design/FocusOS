@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Pause, RotateCcw } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { addPomodoroSession, subscribePomodoroSessions } from "../lib/data";
+import { addPomodoroSession, createPomodoroSessionId, subscribePomodoroSessions } from "../lib/data";
+import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
 import { subscribeNodes } from "../data/nodes";
 import { todayKey } from "../lib/dates";
 
@@ -26,6 +27,9 @@ export default function Pomodoro() {
   const [running, setRunning] = useState(false);
   const [remaining, setRemaining] = useState(25 * 60);
   const intervalRef = useRef(null);
+  const completionGuardRef = useRef(false);
+  const sessionIdRef = useRef(null);
+  const [completing, setCompleting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -50,33 +54,35 @@ export default function Pomodoro() {
   useEffect(() => {
     if (!running) {
       clearInterval(intervalRef.current);
-      return;
+      return undefined;
     }
     intervalRef.current = setInterval(() => {
-      setRemaining((r) => {
-        if (r <= 1) {
-          handlePhaseComplete();
-          return 0;
-        }
-        return r - 1;
-      });
+      setRemaining((current) => decrementTimer(current));
     }, 1000);
     return () => clearInterval(intervalRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
 
-  async function handlePhaseComplete() {
+  const handlePhaseComplete = useCallback(async () => {
     setRunning(false);
     if (phase === "focus") {
       setError("");
+      setCompleting(true);
+      const sessionId = sessionIdRef.current || createPomodoroSessionId(user.uid);
+      sessionIdRef.current = sessionId;
       try {
         await addPomodoroSession(user.uid, {
+          sessionId,
           date: todayKey(),
           durationMinutes: focusMin,
           linkedNodeId: linkedNodeId || null,
         });
+        sessionIdRef.current = null;
       } catch (err) {
-        setError(err.message || "Unable to save focus session.");
+        setError(err.message || "Unable to save focus session. Start again to retry safely.");
+        resetTimerCompletion(completionGuardRef);
+        return;
+      } finally {
+        setCompleting(false);
       }
       setPhase("break");
       setRemaining(breakMin * 60);
@@ -84,13 +90,28 @@ export default function Pomodoro() {
       setPhase("focus");
       setRemaining(focusMin * 60);
     }
-  }
+  }, [breakMin, focusMin, linkedNodeId, phase, user.uid]);
+
+  useEffect(() => {
+    if (!running || remaining !== 0 || !claimTimerCompletion(completionGuardRef)) return;
+    void handlePhaseComplete();
+  }, [handlePhaseComplete, remaining, running]);
 
   function toggleRunning() {
-    setRunning((r) => !r);
+    if (!running) {
+      if (remaining > 0) resetTimerCompletion(completionGuardRef);
+      if (phase === "focus" && !sessionIdRef.current) {
+        sessionIdRef.current = createPomodoroSessionId(user.uid);
+      }
+    }
+    setRunning((current) => !current);
   }
 
   function reset() {
+    if (completing) return;
+    resetTimerCompletion(completionGuardRef);
+    sessionIdRef.current = null;
+    setError("");
     setRunning(false);
     setPhase("focus");
     setRemaining(focusMin * 60);
@@ -123,8 +144,8 @@ export default function Pomodoro() {
           {PRESETS.map((p) => (
             <button
               key={p.id}
-              disabled={running}
-              onClick={() => { setPresetId(p.id); setPhase("focus"); setRunning(false); }}
+              disabled={running || completing}
+              onClick={() => { resetTimerCompletion(completionGuardRef); sessionIdRef.current = null; setError(""); setPresetId(p.id); setPhase("focus"); setRunning(false); }}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors disabled:opacity-40 ${
                 presetId === p.id ? "bg-brass-500 text-ink-950" : "text-parchment-300 hover:text-parchment-100"
               }`}
@@ -159,6 +180,7 @@ export default function Pomodoro() {
         <div className="flex items-center gap-3 mb-6">
           <button
             onClick={toggleRunning}
+            disabled={completing}
             className="flex items-center gap-2 bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-5 py-2.5 text-sm"
           >
             {running ? <Pause size={16} /> : <Play size={16} />}
@@ -166,6 +188,7 @@ export default function Pomodoro() {
           </button>
           <button
             onClick={reset}
+            disabled={completing}
             className="flex items-center gap-2 border border-ink-600 hover:border-parchment-300 text-parchment-300 rounded-lg px-4 py-2.5 text-sm"
           >
             <RotateCcw size={15} /> Reset
