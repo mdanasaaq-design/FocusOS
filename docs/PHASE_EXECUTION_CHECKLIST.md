@@ -12,7 +12,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 Page Builder/runtime |
-| 2 — Integrated product workflows | 40% | Planned after Phase 1 | P2A → P2B/P2C → P2D |
+| 2 — Integrated product workflows | 40% | Active | P2A-01 Page Builder/runtime |
 | 3 — Product quality and compatibility | 10% | Planned | P3-01–P3-07 |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
@@ -36,14 +36,14 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ### P1-01 — Disposable-account backup/restore rehearsal
 - [x] Use dedicated disposable Auth accounts; no production data.
 - [x] Seed and export all 21 current/compatibility manifest families, profile/config/tool defaults and nested Node values/activity.
-- [x] Verify v3 export manifest, IDs and preview; verify legacy v2 incomplete-inventory warning.
+- [x] Verify v3 export manifest, IDs and preview; verify legacy v2 incomplete-inventory warning in the Settings UI.
 - [x] Restore to a clean disposable account and verify all records, singleton documents and Page associations.
 - [x] Restore to a separate account with an existing same-ID Page; prove it is not overwritten.
 - [x] Repeat restore; prove existing IDs are skipped and no duplicates are created.
 - [x] Exercise injected partial failure/retry in the standard contract test.
 - [x] Record exact counts and CI evidence in CURRENT_VERIFICATION.
 
-**Evidence:** PR #67 / CI #644; clean-account and association assertions in PR #78 / CI #667.
+**Evidence:** PR #67 / CI #644; clean-account and association assertions in PR #78 / CI #667; Settings UI v2 warning in PR #83 / CI #680.
 
 ### P1-02 — Auth and owner isolation
 - [x] Sign-in, sign-out, protected routes, profile setup, refresh, session restoration and re-login.
@@ -85,57 +85,12 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Page move/delete preserves records and surviving associations.
 - [x] No duplicate specialist record store introduced.
 
-**Evidence:** shared-record and hierarchy browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
+**Evidence:** PR #81 adds an authenticated Firestore Emulator shared-record contract; CI #679 is in progress. Browser regression passed in PR #67 / CI #644 and PR #72 / CI #656.
 
 **Phase 1 exit:** complete. All P1-01–P1-05 evidence is recorded in CURRENT_VERIFICATION.md. No production deployment is required for these test-account gates.
 
-### P1-01 — Disposable-account backup/restore rehearsal
-- [ ] Use a dedicated disposable Auth account; never production data.
-- [ ] Seed representative records from every current and compatibility manifest family.
-- [ ] Export v3 and verify manifest, document IDs, configuration and nested Node values/activity.
-- [ ] Preview and validate legacy v2 warning behavior.
-- [ ] Restore v3 into clean account and compare expected record families/associations.
-- [ ] Restore the same backup again; prove existing IDs are skipped and not overwritten.
-- [ ] Exercise partial-failure/retry path; prove no duplicates and eventual completion.
-- [ ] Record restored/skipped/failed counts and exact evidence in CURRENT_VERIFICATION.
 
-### P1-02 — Auth and owner isolation
-- [ ] Sign-in, sign-out, protected-route, profile setup, refresh, session restoration and re-login.
-- [ ] Auth/network/expired-session failure states.
-- [ ] Emulator: unauthenticated reads/writes denied.
-- [ ] Emulator: owner A can access own data; owner B cannot get/list/create/update/delete owner A data.
-- [ ] Cross-owner references rejected at data/rules boundaries.
-
-### P1-03 — Page lifecycle
-- [ ] Create root/child/deep Page; edit, reorder and reparent.
-- [ ] Validate parent existence and reject cycles.
-- [ ] New Page navigation/Dashboard visibility defaults remain opt-in; existing settings preserved.
-- [ ] Archive/trash/restore/expiry/permanent delete; verify 30-day retention.
-- [ ] Malformed/missing timestamps fail safe.
-- [ ] Page moves do not rewrite Nodes or record associations.
-- [ ] Permanent delete detaches only deleted Page IDs; preserves stable IDs, history and surviving associations.
-- [ ] Inject partial detach failure; retry completes without deleting unrelated records.
-
-### P1-04 — Node lifecycle
-- [ ] Create/edit/order/archive/restore and authenticated persistence.
-- [ ] Reject blank names, invalid module/tracking data, missing/cross-owner parents and cycles.
-- [ ] Verify parentId source-of-truth and derived path invariant.
-- [ ] Reparent descendants and verify every path.
-- [ ] Emulator partial-chunk failure/readback/retry; unrelated fields preserved.
-- [ ] Custom fields, capability config, values and activity/history preserved.
-
-### P1-05 — Shared-record and hierarchy separation
-- [ ] Page and Node trees can be independently changed.
-- [ ] Page-created record gets default Page association where supported; general/unassociated creation remains possible.
-- [ ] Same stable record ID shown in standalone tool and two Page views.
-- [ ] Record edits propagate to all views.
-- [ ] Per-view configuration changes do not affect records or other views.
-- [ ] Page move/delete preserves records and surviving associations.
-- [ ] No duplicate specialist record store introduced.
-
-**Phase 1 exit:** P1-01–P1-05 acceptance evidence is recorded; Auth/owner isolation, Page/Node lifecycle, shared-record invariants and backup recovery are demonstrated.
-
-## Phase 2 — Integrated product workflows (40%, sequenced after Phase 1)
+## Phase 2 — Integrated product workflows (40%, active)
 
 ### 2A — Pages, Nodes, Tool platform and Tasks
 
