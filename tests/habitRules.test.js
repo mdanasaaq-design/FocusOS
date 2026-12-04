@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   calculateHabitStreak,
   getHabitCheckinId,
+  getHabitHistoryPeriods,
   getHabitPeriodKey,
   getHabitPeriodProgress,
   normalizeHabitTargetCount,
@@ -34,6 +35,10 @@ assert.deepEqual(getHabitPeriodProgress(weeklyCheckins, habitId, "weekly", "2026
   periodKey: "2026-11-29", count: 2, target: 2, complete: true, checkedInToday: false,
 });
 assert.equal(calculateHabitStreak(weeklyCheckins, habitId, "weekly", "2026-12-04", 2), 1);
+assert.deepEqual(
+  getHabitHistoryPeriods(weeklyCheckins, habitId, "weekly", "2026-12-04", 2, 2).map((period) => period.status),
+  ["complete", "missed"],
+);
 assert.equal(calculateHabitStreak(weeklyCheckins, habitId, "weekly", "2026-12-04", 2, 1), 1);
 
 const monthlyCheckins = [
