@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
+import { createServer } from "vite";
+
+const projectId = "demo-focusos";
+const password = "FocusOS-backup-rehearsal-2026!";
+const suffix = randomUUID();
+process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
+process.env.VITE_FIREBASE_AUTH_DOMAIN = projectId + ".firebaseapp.com";
+process.env.VITE_FIREBASE_PROJECT_ID = projectId;
+process.env.VITE_FIREBASE_STORAGE_BUCKET = projectId + ".appspot.com";
+process.env.VITE_FIREBASE_MESSAGING_SENDER_ID = "demo-sender";
+process.env.VITE_FIREBASE_APP_ID = "demo-app";
+process.env.VITE_FIREBASE_EMULATORS = "true";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const vite = await createServer({
+  configFile: "vite.config.js",
+  root,
+  server: { middlewareMode: true },
+  appType: "custom",
+  logLevel: "error",
+});
+
+try {
+  const [{ auth, db }, manifest, exportApi, restoreApi] = await Promise.all([
+    vite.ssrLoadModule("/src/lib/firebase.js"),
+    vite.ssrLoadModule("/src/data/exportManifest.js"),
+    vite.ssrLoadModule("/src/data/export.js"),
+    vite.ssrLoadModule("/src/data/restore.js"),
+  ]);
+  const { BACKUP_COLLECTIONS, BACKUP_DOCUMENTS } = manifest;
+  const { createFocusOSBackup } = exportApi;
+  const { inspectFocusOSBackup, restoreFocusOSData } = restoreApi;
+
+  const sourceEmail = "backup-source-" + suffix + "@focusos.test";
+  const targetEmail = "backup-target-" + suffix + "@focusos.test";
+  const sourceCredential = await createUserWithEmailAndPassword(auth, sourceEmail, password);
+  const sourceUid = sourceCredential.user.uid;
+
+  // Seed one representative document in every current and compatibility
+  // collection, plus nested Node values/activity and all singleton documents.
+  const seed = writeBatch(db);
+  for (const collectionName of BACKUP_COLLECTIONS) {
+    const id = collectionName === "nodes" ? "node-fixture" : collectionName + "-fixture";
+    let data = {
+      marker: "fixture:" + collectionName,
+      payload: { stable: true, source: collectionName },
+      pageId: "pages-fixture",
+    };
+    if (collectionName === "pages") {
+      data = { name: "Backup fixture page", parentId: null, config: { showInNavigation: false }, marker: "fixture:pages" };
+    }
+    if (collectionName === "nodes") {
+      data = { name: "Backup fixture node", moduleKey: "core", parentId: null, path: [], marker: "fixture:nodes" };
+    }
+    seed.set(doc(db, "users", sourceUid, collectionName, id), data);
+  }
+  seed.set(doc(db, "users", sourceUid, "nodes", "node-fixture", "values", "value-fixture"), {
+    field: "colour", value: "blue", marker: "fixture:node-value",
+  });
+  seed.set(doc(db, "users", sourceUid, "nodes", "node-fixture", "activity", "activity-fixture"), {
+    type: "note", value: "Nested Node history", marker: "fixture:node-activity",
+  });
+  seed.set(doc(db, "users", sourceUid, "profile", "main"), { displayName: "Backup source", locale: "en-IN" });
+  seed.set(doc(db, "users", sourceUid, "config", "main"), { language: "en", timezone: "Asia/Kolkata" });
+  seed.set(doc(db, "users", sourceUid, "config", "tools"), { defaults: { tasks: "list" } });
+  await seed.commit();
+
+  const backup = await createFocusOSBackup(sourceUid);
+  const preview = inspectFocusOSBackup(backup);
+  const expectedTotal = BACKUP_COLLECTIONS.length + 2 + BACKUP_DOCUMENTS.length;
+  assert.equal(backup.version, 3, "export must create a v3 backup");
+  assert.equal(preview.totalRecords, expectedTotal, "preview must count all manifest records and nested Node records");
+  assert.equal(preview.nodeValues, 1);
+  assert.equal(preview.nodeActivity, 1);
+  assert.equal(preview.documentCount, BACKUP_DOCUMENTS.length);
+  for (const collectionName of BACKUP_COLLECTIONS) {
+    assert.equal(preview.collectionCounts[collectionName], 1, "missing backup family: " + collectionName);
+  }
+  assert.equal(backup.nodes[0].values[0].marker, "fixture:node-value");
+  assert.equal(backup.nodes[0].activity[0].marker, "fixture:node-activity");
+
+  // Legacy v2 preview must clearly disclose that it is a partial inventory.
+  const legacyNames = [
+    "pages", "activity", "nodes", "capabilities", "reminders", "timetables",
+    "timetableCompletions", "deadlines", "habits", "habitLogs", "pomodoroSessions", "exerciseLogs",
+  ];
+  const legacyBackup = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    profile: null,
+    config: null,
+  };
+  for (const name of legacyNames) legacyBackup[name] = [];
+  const legacyPreview = inspectFocusOSBackup(legacyBackup);
+  assert.equal(legacyPreview.legacy, true);
+  assert.match(legacyPreview.warning, /do not contain all compatibility collections/);
+
+  await signOut(auth);
+  const targetCredential = await createUserWithEmailAndPassword(auth, targetEmail, password);
+  const targetUid = targetCredential.user.uid;
+  await setDoc(doc(db, "users", targetUid, "pages", "pages-fixture"), {
+    name: "Keep existing target page",
+    marker: "existing-target",
+  });
+
+  const firstRestore = await restoreFocusOSData(targetUid, backup);
+  assert.deepEqual(firstRestore, { restored: expectedTotal - 1, skipped: 1, total: expectedTotal });
+  for (const collectionName of BACKUP_COLLECTIONS) {
+    const id = collectionName === "nodes" ? "node-fixture" : collectionName + "-fixture";
+    const snapshot = await getDoc(doc(db, "users", targetUid, collectionName, id));
+    assert.equal(snapshot.exists(), true, "restore omitted collection family: " + collectionName);
+    if (collectionName === "pages") {
+      assert.equal(snapshot.data().marker, "existing-target", "restore must not overwrite an existing document");
+    } else {
+      assert.equal(snapshot.data().marker, "fixture:" + collectionName, "restored data mismatch: " + collectionName);
+    }
+  }
+  assert.equal((await getDoc(doc(db, "users", targetUid, "nodes", "node-fixture", "values", "value-fixture"))).data().value, "blue");
+  assert.equal((await getDoc(doc(db, "users", targetUid, "nodes", "node-fixture", "activity", "activity-fixture"))).data().value, "Nested Node history");
+  assert.equal((await getDoc(doc(db, "users", targetUid, "profile", "main"))).data().displayName, "Backup source");
+  assert.equal((await getDoc(doc(db, "users", targetUid, "config", "main"))).data().timezone, "Asia/Kolkata");
+  assert.deepEqual((await getDoc(doc(db, "users", targetUid, "config", "tools"))).data().defaults, { tasks: "list" });
+
+  const repeatedRestore = await restoreFocusOSData(targetUid, backup);
+  assert.deepEqual(repeatedRestore, { restored: 0, skipped: expectedTotal, total: expectedTotal });
+  for (const collectionName of BACKUP_COLLECTIONS) {
+    const snapshot = await getDocs(collection(db, "users", targetUid, collectionName));
+    assert.equal(snapshot.size, 1, "repeated restore created duplicate records in " + collectionName);
+  }
+
+  // Confirm export did not mutate or delete the source account's records.
+  await signOut(auth);
+  await signInWithEmailAndPassword(auth, sourceEmail, password);
+  for (const collectionName of BACKUP_COLLECTIONS) {
+    const snapshot = await getDocs(collection(db, "users", sourceUid, collectionName));
+    assert.equal(snapshot.size, 1, "source account data changed during restore: " + collectionName);
+  }
+  assert.equal((await getDoc(doc(db, "users", sourceUid, "nodes", "node-fixture", "values", "value-fixture"))).exists(), true);
+  assert.equal((await getDoc(doc(db, "users", sourceUid, "nodes", "node-fixture", "activity", "activity-fixture"))).exists(), true);
+
+  console.log("PASS emulator backup/restore rehearsal: all " + BACKUP_COLLECTIONS.length + " collection families, singleton documents, nested Node data, additive restore and repeat restore.");
+} finally {
+  await signOut((await vite.ssrLoadModule("/src/lib/firebase.js")).auth).catch(() => {});
+  await vite.close();
+}
