@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-04  
 **Verified application baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
-**Implementation branch:** `work/phase-progress-and-p2c-01` — PR #89; P2C-01 Focus timer reliability implementation  
+**Implementation branch:** `work/p2c-02-habits-integrity` — PR #90; P2C-02 Habits implementation  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
