@@ -294,6 +294,45 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("Dashboard layouts and widgets create, configure, duplicate, remove and persist", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    const layouts = page.getByLabel("Dashboard layout");
+    await expect(layouts).toBeVisible({ timeout: 15000 });
+    const initialCount = await layouts.locator("option").count();
+
+    await page.getByRole("button", { name: "New layout", exact: true }).click();
+    await expect(layouts.locator("option")).toHaveCount(initialCount + 1);
+    const newLayoutId = await layouts.inputValue();
+    await page.getByPlaceholder("Dashboard").fill("E2E Dashboard Layout");
+    await page.getByLabel("Add dashboard widget").selectOption("counter");
+
+    const counter = page.getByRole("group", { name: "Dashboard widget Counter" });
+    await expect(counter).toBeVisible();
+    await counter.getByPlaceholder("Counter").fill("E2E Daily Counter");
+    await counter.getByLabel("Collapsed").check();
+    await counter.getByRole("button", { name: "Duplicate Counter", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Dashboard widget Counter" })).toHaveCount(2);
+    await page.getByRole("group", { name: "Dashboard widget Counter" }).nth(1).getByRole("button", { name: "Remove Counter", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Dashboard widget Counter" })).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await page.reload();
+    await expect(page.getByLabel("Dashboard layout")).toHaveValue(newLayoutId);
+    await expect(page.getByPlaceholder("Dashboard")).toHaveValue("E2E Dashboard Layout");
+    const persistedCounter = page.getByRole("group", { name: "Dashboard widget Counter" });
+    await expect(persistedCounter.getByPlaceholder("Counter")).toHaveValue("E2E Daily Counter");
+    await expect(persistedCounter.getByLabel("Collapsed")).toBeChecked();
+
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await page.getByRole("button", { name: "Delete layout", exact: true }).click();
+    await expect(page.getByLabel("Dashboard layout").locator("option")).toHaveCount(initialCount);
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await page.reload();
+    await expect(page.getByLabel("Dashboard layout").locator("option")).toHaveCount(initialCount);
+    await expect(page.getByLabel("Dashboard layout").locator("option")).not.toContainText("E2E Dashboard Layout");
+  });
+
   test("Workouts support dated records, units, editing and persistence", async ({ page }) => {
     await login(page);
     await page.goto("/tools/workout");
