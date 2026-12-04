@@ -79,7 +79,7 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 
 **Branch:** `work/p2c-02-habits-integrity`  
 **Base:** main `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
-**CI #825 verify passed (npm install, lint, complete test suite including habit cadence and legacy migration failure/retry tests, and production build). Its browser job failed on a test-only exact-text matcher for the optional reminder label; the UI displayed the reminder text as part of the habit metadata line. Corrected the matcher in commit `5457efb`; a full rerun is pending.
+**CI #825 verify passed (npm install, lint, complete test suite including habit cadence and legacy migration failure/retry tests, and production build). Its browser job failed on test-only exact-text matchers for reminder metadata: both the empty label and saved time are rendered inside the habit metadata line. The UI showed the expected values; corrected both matchers in `5457efb` and `1b69437`. Full emulator/browser rerun is pending.
 
 - Added pure calendar-period, target, deterministic check-in ID and streak rules with daily/weekly/monthly support and saved week-start preference.
 - Added timezone-safe daily streak grace and 30-day history date-key calculations.
