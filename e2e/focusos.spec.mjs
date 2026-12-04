@@ -454,7 +454,14 @@ test.describe("FocusOS core regression", () => {
     const itemForm = page.locator("form").filter({ has: page.getByPlaceholder("New item") });
     await itemForm.getByPlaceholder("New item").fill(itemName);
     await itemForm.locator('button[type="submit"]').click();
-    await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
+    const nodeLink = page.getByRole("link", { name: new RegExp(itemName) });
+    await expect(nodeLink).toBeVisible({ timeout: 15000 });
+    await nodeLink.click();
+    await expect(page.getByRole("heading", { name: itemName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Node data", exact: false })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Child Nodes", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "Back to Pages", exact: true }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
 
     // Configured Tool Views render inside the Page overview; they are not legacy capability routes.
     await expect(page.getByPlaceholder("Task name")).toBeVisible();
