@@ -97,11 +97,13 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ### 2A — Pages, Nodes, Tool platform and Tasks
 
 #### P2A-01 Page Builder/runtime — active on `feat/p2a-01-page-builder-runtime`
-- [ ] Empty/root/child Page create, edit, configure, open, navigate, refresh and re-login.
-- [ ] Fields/capabilities/placements render only when configured.
-- [ ] Navigation/Dashboard visibility and order persist.
-- [ ] Page runtime links Nodes/records without taking ownership.
-- [ ] Loading/empty/validation/success/save-error/permission states.
+- [x] Empty/root/child Page create, edit, configure, open, navigate, refresh and re-login.
+- [x] Fields/capabilities/placements render only when configured.
+- [x] Navigation/Dashboard visibility and order persist.
+- [x] Page runtime links Nodes/records without taking ownership.
+- [ ] Loading/empty/validation/success/save-error/permission states (loading/empty/validation/success are covered; save-error and permission-specific UI verification remain open).
+
+**P2A-01 evidence:** PR #87, CI run #726 passed the verify job, Firestore emulator regression steps and all 24 Playwright browser tests. The package remains active until save-error and permission-specific UI states are exercised.
 
 #### P2A-02 Node management/capabilities
 - [ ] Node CRUD, recursive hierarchy, custom fields and values.
