@@ -46,9 +46,11 @@ try {
     const data = collectionName === "pages"
       ? { name: "Backup source Page", parentId: null, config: { showInNavigation: false } }
       : collectionName === "nodes"
-        ? { name: "Backup source Node", moduleKey: "core", parentId: null, path: [] }
+        ? { name: "Backup source Node", moduleKey: "core", parentId: null, path: [], pageId: "record-pages", pageIds: ["record-pages"] }
         : collectionName === "meta"
           ? { habits: [{ id: "habit-1", name: "Read" }] }
+          : collectionName === "activity"
+          ? { backupMarker: collectionName, pageId: "record-pages", pageIds: ["record-pages"], nodeId: "record-nodes" }
           : { backupMarker: collectionName };
     seed.set(doc(db, "users", sourceUid, collectionName, id), data);
   }
@@ -94,7 +96,13 @@ try {
     name: "Target's existing Page",
     preserved: true,
   });
-  assert.equal((await getDoc(doc(db, "users", targetUid, "activity", "record-activity"))).data().backupMarker, "activity");
+  const restoredActivity = (await getDoc(doc(db, "users", targetUid, "activity", "record-activity"))).data();
+  assert.equal(restoredActivity.backupMarker, "activity");
+  assert.deepEqual(restoredActivity.pageIds, ["record-pages"]);
+  assert.equal(restoredActivity.nodeId, "record-nodes");
+  const restoredNode = (await getDoc(doc(db, "users", targetUid, "nodes", "record-nodes"))).data();
+  assert.equal(restoredNode.pageId, "record-pages");
+  assert.deepEqual(restoredNode.pageIds, ["record-pages"]);
   assert.equal((await getDoc(doc(db, "users", targetUid, "nodes", "record-nodes", "values", "2026-12-04"))).data().value, true);
   assert.equal((await getDoc(doc(db, "users", targetUid, "nodes", "record-nodes", "activity", "node-event-1"))).data().message, "History survives");
   assert.equal((await getDoc(doc(db, "users", targetUid, "profile", "main"))).data().name, "Disposable source");
