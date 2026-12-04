@@ -347,6 +347,8 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Focus Sessions").check();
     await page.getByLabel("Show child content").check();
     await page.getByLabel("Primary navigation").check();
+    await page.getByLabel("Pin to Dashboard").check();
+    await page.getByLabel("Sidebar order").fill("4");
 
     await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
     await page.getByRole("button", { name: "Add tool view" }).click();
@@ -356,7 +358,12 @@ test.describe("FocusOS core regression", () => {
 
     await page.reload();
     await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+    await expect(page.getByRole("link", { name: pageName, exact: true })).toHaveCount(2, { timeout: 15000 });
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
+    await expect(page.getByLabel("Sidebar order")).toHaveValue("4");
+    await expect(page.getByLabel("Pin to Dashboard")).toBeChecked();
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Focus Sessions", exact: true })).toBeVisible();
