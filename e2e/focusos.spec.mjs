@@ -330,7 +330,9 @@ test.describe("FocusOS core regression", () => {
 
   test("keyboard focus is visible and reduced-motion preference is respected", async ({ page }) => {
     await login(page);
-    await page.goto("/pages");
+    await page.goto("/calendar");
+    await expect(page.getByRole("button", { name: "Previous month" })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: "Previous month" }).focus();
     await page.keyboard.press("Tab");
 
     const focusStyle = await page.evaluate(() => {
@@ -369,7 +371,7 @@ test.describe("FocusOS core regression", () => {
   test("Focus sessions complete once and persist across reloads", async ({ page }) => {
     await login(page);
     await page.goto("/tools/focus");
-    await expect(page.getByText("Focus Sessions", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Focus Sessions", exact: true })).toBeVisible({ timeout: 15000 });
 
     const sessionCount = page.getByText(/^\d+ sessions$/);
     const before = Number((await sessionCount.innerText()).split(" ")[0]);
