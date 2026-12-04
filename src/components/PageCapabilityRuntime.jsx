@@ -107,7 +107,7 @@ function Focus({ user, pageId, config, items }) {
     </div>
     {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
     {!run && phase === "focus" && !sessionPending && <div className="grid grid-cols-3 gap-2 mt-3">
-      <label className="text-xs">Focus<input type="number" min="1" max="240" value={focus} onChange={(e) => setFocus(e.target.value)} className={input}/></label>
+      <label className="text-xs">Focus<input type="number" min="1" max="240" value={focus} onChange={(e) => { setFocus(e.target.value); if (!run) setLeft(Math.max(0, Number(e.target.value) || 0) * 60); }} className={input}/></label>
       <label className="text-xs">Break<input type="number" min="1" max="60" value={breakMin} onChange={(e) => setBreakMin(e.target.value)} className={input}/></label>
       <label className="text-xs">Task / context<input value={label} onChange={(e) => setLabel(e.target.value)} className={input}/></label>
     </div>}
