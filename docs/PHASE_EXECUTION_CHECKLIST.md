@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `283fb2f68dbc4472d81357a3939917da2f1d4c7b`  
-**Last reconciled:** 2026-12-04 — Phase 1 closeout; P2A-01 CI #726 passed, four of five acceptance bullets verified
+**Last reconciled:** 2026-12-04 — PR #88 Phase 2/3 vertical slices implemented; verify passed, authenticated E2E pending
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -96,16 +96,18 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 ### 2A — Pages, Nodes, Tool platform and Tasks
 
-#### P2A-01 Page Builder/runtime — active on `feat/p2a-01-page-builder-runtime`
+#### P2A-01 Page Builder/runtime — closeout coverage added on `feat/phase-2-3-completion`
 - [x] Empty/root/child Page create, edit, configure, open, navigate, refresh and re-login.
 - [x] Fields/capabilities/placements render only when configured.
 - [x] Navigation/Dashboard visibility and order persist.
 - [x] Page runtime links Nodes/records without taking ownership.
-- [ ] Loading/empty/validation/success/save-error/permission states (loading/empty/validation/success are covered; save-error and permission-specific UI verification remain open).
+- [ ] Loading/empty/validation/success/save-error/permission states (the PR #88 E2E now injects a permission-denied Page write and checks that the draft remains editable; CI acceptance is pending).
 
-**P2A-01 evidence:** PR #87, CI run #726 passed the verify job, Firestore emulator regression steps and all 24 Playwright browser tests. The package remains active until save-error and permission-specific UI states are exercised.
+**P2A-01 evidence:** PR #87 / CI #726 passed verify, emulator regression and 24 Playwright tests. PR #88 adds the final save-error/permission-denied browser case; keep the package open until that test passes.
 
 #### P2A-02 Node management/capabilities
+
+PR #88 improves Node identity labels and load/activity error feedback and adds authenticated Node-detail navigation coverage. The full hierarchy, capability binding and values/history checklist remains open.
 - [ ] Node CRUD, recursive hierarchy, custom fields and values.
 - [ ] Capability binding/config validation and unsupported-key behavior.
 - [ ] Node presentation independent from Page navigation/Dashboard placement.
@@ -136,6 +138,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ### 2B — Calendar, Reminders and Timetables
 
 #### P2B-01 Event/reminder lifecycle
+
+PR #88 adds Calendar Page filtering, recoverable subscription/write errors and recurring-event create/edit/delete persistence coverage. Remaining reminder association and full failure-state checks remain open.
 - [ ] Create/edit/delete supported standalone and linked events/reminders.
 - [ ] Selected-day details, calendar navigation and available views.
 - [ ] Node/Page association distinct from display-only linking.
@@ -159,6 +163,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
 #### P2C-01 Focus/Pomodoro
+
+PR #88 replaces state-updater side effects with a stable idempotent activity write and retry path; authenticated timer/persistence E2E is pending.
 - [ ] Start/pause/resume/complete/cancel and supported manual/expired cases.
 - [ ] Exactly-once durable session history; no side effects in React state updater.
 - [ ] Task/Node/Page association and standalone/Page-view consistency.
@@ -166,6 +172,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Legacy pomodoroSessions remain until replacement/migration verified.
 
 #### P2C-02 Habits
+
+PR #88 adds daily/weekly/monthly cadence rules, definition edit/archive, preserved check-in history and unit tests; authenticated lifecycle E2E is pending.
 - [ ] Definition CRUD, cadence/schedule, targets and reminders.
 - [ ] Daily logs, missed days, edits, streaks, date boundaries and history.
 - [ ] Summary derives from logs; logs/history are not overwritten.
@@ -173,12 +181,16 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Legacy meta/habitList and habitLogs retained pending validated migration.
 
 #### P2C-03 Goals/Analytics
+
+PR #88 adds goal edit/status/archive, validated progress writes and retained progress history; authenticated lifecycle E2E is pending.
 - [ ] Goal CRUD/status/target/date range and supported source links.
 - [ ] Analytics derived from source records without duplicate/stale totals.
 - [ ] Empty/partial ranges and missing source behavior.
 - [ ] Date filters do not mutate source records.
 
 #### P2C-04 Workouts/Measurements
+
+PR #88 adds dated Workout/Measurement create/edit/archive, units, workout Goal/Node association and Measurement Node association; authenticated persistence E2E is pending.
 - [ ] Workout/log and measurement CRUD/history, units and dates.
 - [ ] Supported Node/Goal links.
 - [ ] Summaries reconcile with source records.
@@ -218,28 +230,38 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ## Phase 3 — Product quality and compatibility (10%)
 
 ### P3-01 Localization
+
+PR #88 aligns the selector with six translated languages and adds RTL/language persistence coverage; E2E pending.
 - [ ] Compare selector choices with actual translation coverage.
 - [ ] Complete or accurately label partial translations; do not overstate support.
 - [ ] Verify RTL, pluralization, dates, numerals, fallback and persistence.
 
 ### P3-02 Regional settings/onboarding
+
+PR #88 adds regional-format/timezone persistence coverage; broader onboarding and cross-surface checks remain.
 - [ ] First-login onboarding, completion and resume.
 - [ ] Greeting/profile/clock/date preferences persist.
 - [ ] Locale/timezone/date/time/calendar/Hijri/week-start consistent across surfaces.
 - [ ] Legacy/missing/invalid preference normalization.
 
 ### P3-03 Responsive UX
+
+PR #88 adds 375px Dashboard/Pages/Calendar overflow coverage; remaining breakpoints remain.
 - [ ] Narrow mobile, large mobile, tablet and desktop.
 - [ ] Sidebar/bottom nav, builders, tool forms, Calendar, Dashboard and dialogs.
 - [ ] No critical clipped controls, lost actions or horizontal overflow.
 
 ### P3-04 Accessibility
+
+PR #88 adds keyboard-focus and reduced-motion browser checks; screen-reader and WCAG review remain.
 - [ ] Keyboard-only flows, focus order/visibility, dialogs/menus/popovers/forms.
 - [ ] Semantic structure, accessible names, status announcements and error associations.
 - [ ] Contrast, target sizes and reduced motion.
 - [ ] Screen-reader test on a supported environment; WCAG 2.2 AA review target.
 
 ### P3-05 Reliability/error states
+
+PR #88 expands recoverable error states in Calendar, Nodes, Habits, Goals and Fitness, plus Page save-error draft retention. Full offline/permission/read/write matrix remains.
 - [ ] Loading/empty/success/validation/permission/offline/read/write/retry states.
 - [ ] Failed saves never appear successful; preserve form input on recoverable errors.
 - [ ] Subscription cleanup and stale async response handling.
