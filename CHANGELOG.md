@@ -1,3 +1,13 @@
+## 2026-12-04 — Backup restore merge and phase-plan reforecast
+
+- PR #61 additive JSON backup restore merged to main as `6f1270d724a5b04e351200c889c56a4d80818e34`.
+- Main FocusOS CI #617 and Cloud Smoke #72 passed on the merge commit.
+- Reforecast Phase 1 from 75% to 85%; remaining gate is the safe-account recovery rehearsal plus explicit lifecycle/shared-record invariants.
+- Reforecast remaining engineering effort from 32–58 to 30–54 focused hours.
+
+No production account was restored and no deployment was performed. The safe-account restore rehearsal remains open.
+---
+
 ## 2026-12-04 — Remaining-work plan and phase estimates
 
 **Documentation-only update** on `docs/remaining-work-plan-2026-12-04`.
