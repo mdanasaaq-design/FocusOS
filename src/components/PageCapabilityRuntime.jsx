@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity } from "../data/capabilityActivity";
+import { addCapabilityActivity, setCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { todayKey, formatDate } from "../lib/dates";
 import { createSchedule, createTarget, nextScheduledDate, summarizeInsights } from "../data/planning";
 import { subscribePages } from "../data/pages";
@@ -20,8 +20,14 @@ function Focus({ user, pageId, config, items }) {
   const [left, setLeft] = useState((Number(config.focusMinutes) || 25) * 60);
   const [run, setRun] = useState(false);
   const [label, setLabel] = useState("");
+  const [error, setError] = useState("");
+  const [sessionPending, setSessionPending] = useState(false);
   const timer = useRef(null);
+  const completionInProgress = useRef(false);
+  const pendingSession = useRef(null);
+
   useEffect(() => {
+    if (sessionPending) return;
     const nextFocus = Number(config.focusMinutes) || 25;
     const nextBreak = Number(config.breakMinutes) || 5;
     setFocus(nextFocus);
@@ -29,33 +35,89 @@ function Focus({ user, pageId, config, items }) {
     setPhase("focus");
     setRun(false);
     setLeft(nextFocus * 60);
-  }, [config.focusMinutes, config.breakMinutes]);
+  }, [config.focusMinutes, config.breakMinutes, sessionPending]);
+
   const completed = items.filter((item) => item.capability === "focus" && item.type === "focus_completed");
+
   const complete = useCallback(async () => {
+    if (completionInProgress.current) return;
+    completionInProgress.current = true;
     setRun(false);
+
     if (phase === "focus") {
-      await addCapabilityActivity(user.uid, { pageId, capability: "focus", type: "focus_completed", title: label || "Focus session", date: todayKey(new Date(), getConfiguredTimeZone()), durationMinutes: Number(focus), status: "completed", metadata: { taskTitle: label || null } });
-      setLabel("");
-      setPhase("break");
-      setLeft(Number(breakMin) * 60);
-    } else { setPhase("focus"); setLeft(Number(focus) * 60); }
+      if (!pendingSession.current) {
+        const randomId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        pendingSession.current = {
+          id: `focus-${randomId}`,
+          data: {
+            pageId,
+            capability: "focus",
+            type: "focus_completed",
+            title: label || "Focus session",
+            date: todayKey(new Date(), getConfiguredTimeZone()),
+            durationMinutes: Number(focus),
+            status: "completed",
+            metadata: { taskTitle: label || null },
+          },
+        };
+      }
+
+      setSessionPending(true);
+      setError("");
+      try {
+        await setCapabilityActivity(user.uid, pendingSession.current.id, pendingSession.current.data);
+        pendingSession.current = null;
+        setSessionPending(false);
+        setLabel("");
+        setPhase("break");
+        setLeft(Number(breakMin) * 60);
+      } catch (err) {
+        setError(err.message || "Unable to save the completed focus session. Retry saving before continuing.");
+      } finally {
+        completionInProgress.current = false;
+      }
+      return;
+    }
+
+    setPhase("focus");
+    setLeft(Number(focus) * 60);
+    completionInProgress.current = false;
   }, [breakMin, focus, label, pageId, phase, user.uid]);
+
   useEffect(() => {
     if (!run) return undefined;
-    const tick = () => setLeft((value) => {
-      if (value <= 1) {
-        void complete();
-        return 0;
-      }
-      return value - 1;
-    });
+    const tick = () => setLeft((value) => Math.max(0, value - 1));
     timer.current = setInterval(tick, 1000);
     return () => clearInterval(timer.current);
-  }, [run, complete]);
-  const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
-  return <div className={card}><div className="flex justify-between"><div><p className="text-sm font-semibold">Focus Sessions</p><p className="text-xs text-parchment-300/50">{completed.reduce((s, x) => s + (x.durationMinutes || 0), 0)} min recorded.</p></div><span className="text-xs text-brass-400">{completed.length} sessions</span></div>{!run && phase === "focus" && <div className="grid grid-cols-3 gap-2 mt-3"><label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(e) => setFocus(e.target.value)} className={input}/></label><label className="text-xs">Break<input type="number" min="1" value={breakMin} onChange={(e) => setBreakMin(e.target.value)} className={input}/></label><label className="text-xs">Task / context<input value={label} onChange={(e) => setLabel(e.target.value)} className={input}/></label></div>}<div className="flex flex-wrap justify-center gap-1 mt-3"><span className="text-[10px] text-parchment-300/50 mr-1 self-center">Presets:</span>{[[25,5],[50,10],[90,15]].map(([f,b]) => <button key={`${f}-${b}`} type="button" onClick={() => { setFocus(f); setBreakMin(b); setLeft(f * 60); setPhase("focus"); setRun(false); }} className="px-2 py-1 rounded border border-ink-600 text-[10px] hover:bg-ink-700">{f}/{b}</button>)}</div><div className="text-5xl font-display text-center py-4 tabular-nums">{mm}:{ss}</div><div className="flex justify-center gap-2"><Button onClick={() => setRun((v) => !v)}>{run ? "Pause" : "Start"}</Button><Button secondary onClick={() => { setRun(false); setPhase("focus"); setLeft(Number(focus) * 60); }}>Reset</Button></div></div>;
-}
+  }, [run]);
 
+  useEffect(() => {
+    if (run && left === 0) void complete();
+  }, [run, left, complete]);
+
+  const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
+  return <div className={card}>
+    <div className="flex justify-between">
+      <div><p className="text-sm font-semibold">Focus Sessions</p><p className="text-xs text-parchment-300/50">{completed.reduce((s, x) => s + (x.durationMinutes || 0), 0)} min recorded.</p></div>
+      <span className="text-xs text-brass-400">{completed.length} sessions</span>
+    </div>
+    {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
+    {!run && phase === "focus" && !sessionPending && <div className="grid grid-cols-3 gap-2 mt-3">
+      <label className="text-xs">Focus<input type="number" min="1" max="240" value={focus} onChange={(e) => setFocus(e.target.value)} className={input}/></label>
+      <label className="text-xs">Break<input type="number" min="1" max="60" value={breakMin} onChange={(e) => setBreakMin(e.target.value)} className={input}/></label>
+      <label className="text-xs">Task / context<input value={label} onChange={(e) => setLabel(e.target.value)} className={input}/></label>
+    </div>}
+    <div className="flex flex-wrap justify-center gap-1 mt-3">
+      <span className="text-[10px] text-parchment-300/50 mr-1 self-center">Presets:</span>
+      {[[25,5],[50,10],[90,15]].map(([f,b]) => <button key={`${f}-${b}`} type="button" disabled={run || sessionPending} onClick={() => { setFocus(f); setBreakMin(b); setLeft(f * 60); setPhase("focus"); setRun(false); }} className="px-2 py-1 rounded border border-ink-600 text-[10px] hover:bg-ink-700 disabled:opacity-40">{f}/{b}</button>)}
+    </div>
+    <div className="text-5xl font-display text-center py-4 tabular-nums">{mm}:{ss}</div>
+    <div className="flex justify-center gap-2">
+      <Button onClick={() => sessionPending ? void complete() : setRun((v) => !v)} disabled={sessionPending && completionInProgress.current}>{sessionPending ? "Retry saving session" : run ? "Pause" : "Start"}</Button>
+      <Button secondary disabled={sessionPending} onClick={() => { setRun(false); setPhase("focus"); setLeft(Number(focus) * 60); setError(""); }}>Reset</Button>
+    </div>
+  </div>;
+}
 function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
   const [title, setTitle] = useState("");
   const [due, setDue] = useState(todayKey(new Date(), getConfiguredTimeZone()));
