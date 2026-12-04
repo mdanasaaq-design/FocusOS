@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
+**Planning baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
 **Last reconciled:** 2026-12-04
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -11,7 +11,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 | Phase | Completion estimate | Status | Next gate |
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
-| 1 — Secure foundation and data integrity | 75% | Active | PR #61 CI/merge, safe-account rehearsal, remaining invariants |
+| 1 — Secure foundation and data integrity | 75% | Active | safe-account rehearsal, safe-account rehearsal, remaining invariants |
 | 2 — Integrated product workflows | 40% | Next | Complete targeted workflows after Phase 1 |
 | 3 — Product quality and compatibility | 10% | Planned | Responsive/accessibility/localization/error-state checks |
 | 4 — Release verification | 0% | Blocked | Prior phase gates and explicit owner approval |
@@ -34,7 +34,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**Completion estimate: 75% — Active.** PRs #54/#55/#57/#59/#60 are merged with CI passing. PR #61 additive restore implementation and required CI/integration remain, followed by a safe-account rehearsal and explicit closure of remaining invariants.
+**Completion estimate: 85% — Active.** PR #54/#55/#57/#59/#60/#61 are merged with CI passing (latest main CI #617). The safe-account restore rehearsal and explicit closure of remaining Page/Node/shared-record invariants remain.
 
 - [ ] Verify sign-in/out, protected routes, profile setup, session restoration, errors, and re-login.
 - [ ] Verify Firestore owner isolation and rules against current source.
@@ -45,7 +45,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 - [ ] Map data API ownership and verify stable records across views.
 - [x] Complete backup inventory and add export-manifest test (PR #54; CI #591).
 - [x] Make legacy migration retries idempotent; cover partial failure, prior auto-ID recovery, and source preservation (PR #54; CI #591).
-- [ ] Implement and verify additive, idempotent JSON restore that skips existing documents and resumes safely after partial failure (PR #61 in progress; CI pending).
+- [x] Implement and verify additive, idempotent JSON restore that skips existing documents and resumes safely after partial failure (PR #61 merged; main CI #617 passed).
 - [ ] Verify export/backup with a separate safe-account restore rehearsal before production migrations or legacy retirement.
 - [x] Align new Page navigation default with opt-in PRD behavior while preserving existing saved Page settings (PR #55; CI #593).
 
