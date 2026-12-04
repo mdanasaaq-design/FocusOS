@@ -53,7 +53,7 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="email"]').fill(EMAIL);
     await page.locator('input[type="password"]').fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("alert")).toContainText("Sign-in failed");
+    await expect(page.getByRole("alert")).toContainText("Unable to connect. Check your internet connection and try again.");
   });
 
   test("invalid credentials show a recoverable sign-in error", async ({ page }) => {
@@ -62,15 +62,6 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="password"]').fill("incorrect-password");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText(/Email or password is incorrect|Sign-in failed/);
-  });
-
-  test("network failure shows a recoverable sign-in error", async ({ page }) => {
-    await page.goto("/");
-    await page.route("**/accounts:signInWithPassword**", (route) => route.abort());
-    await page.locator('input[type="email"]').fill(EMAIL);
-    await page.locator('input[type="password"]').fill(PASSWORD);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("alert")).toContainText("Unable to connect. Check your internet connection and try again.");
   });
 
   test("new account completes profile setup and restores a remembered session", async ({ page }) => {
