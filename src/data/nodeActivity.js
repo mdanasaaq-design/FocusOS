@@ -13,7 +13,7 @@ export async function logNodeActivity(uid, nodeId, { type, message, changes = []
   });
 }
 
-export function subscribeNodeActivity(uid, nodeId, cb, maxItems = 30) {
+export function subscribeNodeActivity(uid, nodeId, cb, maxItems = 30, onError) {
   if (!uid || !nodeId) return () => {};
   const q = query(
     collection(db, ...activityPath(uid, nodeId)),
@@ -22,5 +22,5 @@ export function subscribeNodeActivity(uid, nodeId, cb, maxItems = 30) {
   );
   return onSnapshot(q, (snap) => {
     cb(snap.docs.map((item) => ({ id: item.id, ...item.data() })));
-  });
+  }, onError);
 }
