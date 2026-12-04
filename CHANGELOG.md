@@ -11,7 +11,7 @@
 - Preserved the distinction between explicit sidebar visibility and automatic navigation promotion from Dashboard pinning, including when a Page is unpinned.
 - Updated the phase handoff and verification record with the user's Windows results: install/tests/build passed; lint reported 25 warnings and 0 errors; npm reported 11 vulnerabilities including 1 critical.
 
-**Verification:** the user's local Windows run on main `283fb2f` passed `npm ci`, `npm test` and `npm run build`. The new P2A-01 branch changes have not yet been run through CI; package acceptance remains open. No dependency/lockfile changes, Firestore rules, production data or deployment were changed.
+**Verification:** the user's local Windows run on main `283fb2f` passed `npm ci`, `npm test` and `npm run build`. PR #87 CI #726 passed verification, Firestore Emulator regression steps and all 24 Playwright tests. Four of five P2A-01 acceptance bullets are verified; save-error and permission-specific UI verification remain open. No dependency/lockfile changes, Firestore rules, production data or deployment were changed.
 
 ---
 
