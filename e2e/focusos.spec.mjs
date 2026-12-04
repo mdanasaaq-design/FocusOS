@@ -526,6 +526,7 @@ test.describe("FocusOS core regression", () => {
     await page.clock.install();
     await page.getByLabel("Focus", { exact: true }).fill("1");
     await page.getByLabel("Break", { exact: true }).fill("1");
+    await expect(page.getByText("01:00", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await page.clock.runFor(65000);
     await expect(sessionCount).toHaveText(`${before + 1} sessions`, { timeout: 15000 });
