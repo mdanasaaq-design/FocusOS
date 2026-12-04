@@ -1,7 +1,7 @@
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
-import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
@@ -21,7 +21,7 @@ const vite = await createServer({
 });
 
 try {
-  const [{ auth, db }, { repairNodePaths, getNodes }] = await Promise.all([
+  const [{ auth, db }, { repairNodePaths, getNodes, addNode, getNode, updateNode, archiveNode, reparentNode }] = await Promise.all([
     vite.ssrLoadModule("/src/lib/firebase.js"),
     vite.ssrLoadModule("/src/data/nodes.js"),
   ]);
@@ -92,7 +92,78 @@ try {
     throw new Error("Unrelated Node fields changed during retry.");
   }
 
-  console.log("Firestore Node path repair failure/retry passed: 450 persisted, second chunk failed, retry repaired the remaining Node, and unrelated fields were preserved.");
+  // Exercise the real Node data layer with an authenticated emulator user:
+  // CRUD, archive/restore, recursive reparenting, and nested data preservation.
+  const rootA = await addNode(uid, { name: "Node root A", order: 500 });
+  const rootB = await addNode(uid, { name: "Node root B", order: 501 });
+  const moving = await addNode(uid, { name: "Moving node", parentId: rootA.id, order: 1 });
+  const child = await addNode(uid, { name: "Child node", parentId: moving.id, order: 2 });
+  const leaf = await addNode(uid, { name: "Leaf node", parentId: child.id, order: 3 });
+
+  await setDoc(doc(db, "users", uid, "nodes", moving.id, "values", "value-preserved"), {
+    field: "status", value: "keep-this-value",
+  });
+  await setDoc(doc(db, "users", uid, "nodes", moving.id, "activity", "history-preserved"), {
+    type: "note", message: "Keep this history entry",
+  });
+
+  await updateNode(uid, moving.id, {
+    name: "Updated moving node",
+    order: 9,
+    fields: [{ id: "field-preserved", name: "Reference field", type: "text" }],
+    capabilityConfig: { retained: true },
+  });
+  const updatedNode = await getNode(uid, moving.id);
+  if (updatedNode.name !== "Updated moving node" || updatedNode.order !== 9 || updatedNode.fields?.[0]?.id !== "field-preserved") {
+    throw new Error("Authenticated Node update did not persist its editable fields.");
+  }
+
+  let invalidNameRejected = false;
+  try {
+    await updateNode(uid, moving.id, { name: "   " });
+  } catch (error) {
+    invalidNameRejected = error.message.includes("non-empty string");
+  }
+  if (!invalidNameRejected || (await getNode(uid, moving.id)).name !== "Updated moving node") {
+    throw new Error("Invalid Node update was not rejected without changing the existing record.");
+  }
+
+  await archiveNode(uid, child.id, true);
+  if (!(await getNode(uid, child.id)).archived) throw new Error("Node archive did not persist.");
+  await archiveNode(uid, child.id, false);
+  if ((await getNode(uid, child.id)).archived) throw new Error("Node restore did not persist.");
+
+  await reparentNode(uid, moving.id, rootB.id);
+  const hierarchy = await getNodes(uid, "core", { includeArchived: true });
+  const byId = new Map(hierarchy.map((node) => [node.id, node]));
+  const expectedPaths = [
+    [moving.id, rootB.id, [rootB.id]],
+    [child.id, moving.id, [rootB.id, moving.id]],
+    [leaf.id, child.id, [rootB.id, moving.id, child.id]],
+  ];
+  for (const [id, parentId, path] of expectedPaths) {
+    const node = byId.get(id);
+    if (!node || node.parentId !== parentId || JSON.stringify(node.path) !== JSON.stringify(path)) {
+      throw new Error("Node reparent did not rebuild the expected parent/path for " + id + ".");
+    }
+  }
+  if (byId.get(child.id).archived !== false) throw new Error("Reparent changed the restored Node's archive state.");
+  if (byId.get(moving.id).name !== "Updated moving node" || byId.get(moving.id).fields?.[0]?.id !== "field-preserved" || byId.get(moving.id).capabilityConfig?.retained !== true) {
+    throw new Error("Node reparent changed unrelated Node fields.");
+  }
+  const preservedValue = await getDoc(doc(db, "users", uid, "nodes", moving.id, "values", "value-preserved"));
+  const preservedHistory = await getDoc(doc(db, "users", uid, "nodes", moving.id, "activity", "history-preserved"));
+  if (!preservedValue.exists() || preservedValue.data().value !== "keep-this-value") {
+    throw new Error("Node reparent did not preserve the Node's stored values.");
+  }
+  if (!preservedHistory.exists() || preservedHistory.data().message !== "Keep this history entry") {
+    throw new Error("Node reparent did not preserve the Node's activity history.");
+  }
+  if (byId.get(rootA.id).parentId !== null || byId.get(rootB.id).parentId !== null) {
+    throw new Error("Reparent changed an unrelated root Node.");
+  }
+
+  console.log("Firestore Node lifecycle passed: authenticated CRUD, validation, archive/restore, recursive reparent, path repair failure/retry, and nested data preservation.");
 } finally {
   if (firebaseAuth) await deleteApp(firebaseAuth.app);
   await vite.close();
