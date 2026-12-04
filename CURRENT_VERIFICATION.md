@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** `mdanasaaq-design/FocusOS`  
-**Planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`
+**Planning baseline:** `main` at `1d47cce291d669bd7b767df030e937ab3f2c92e3`
 
 This file records observed evidence only. Planned tasks and estimates belong in the phase plan/checklist. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -33,9 +33,14 @@ This file records observed evidence only. Planned tasks and estimates belong in 
 
 Percentages are planning estimates, not test pass rates or a weighted overall score.
 
+## Latest implementation evidence — 2026-12-04
+
+- PR #67 merged backup/restore emulator rehearsal as `1d47cce291d669bd7b767df030e937ab3f2c92e3`. Main CI [run #47313186098](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313186098) and Cloud Smoke [run #47313186145](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313186145) passed. The emulator test seeds every v3 manifest family, singleton profile/config/tool documents and nested Node values/activity; it verifies export counts, v2 warning, additive restore, repeat restore and source preservation. `npm test` includes fake-Firestore partial restore failure/retry coverage. Explicit restored Page/Node association assertions and Settings UI warning visibility remain open.
+- PR #70 (`fix/tasks-completion-feedback`) adds serialized Task status transitions, visible completion errors and authenticated completion/reopen persistence E2E. PR CI [run #47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) passed verify and emulator/browser E2E on head `2830983499ad932ba0d068e8cfe9b0dea0fa3380`; PR is not yet merged.
+
 ## Open verification gates
 
-1. P1-01: safe-account backup/export/restore/repeat/retry rehearsal with representative data families.
+1. P1-01: finish explicit association and Settings UI legacy-warning assertions; authenticated emulator export/restore and unit-level retry coverage are now passing on main.
 2. P1-02: current Auth/session and Firestore owner-isolation scenario matrix.
 3. P1-03/P1-04: current Page and Node lifecycle invariants, including recovery and preservation.
 4. P1-05: independent Page/Node hierarchies, stable shared record IDs, and per-view configuration isolation.
