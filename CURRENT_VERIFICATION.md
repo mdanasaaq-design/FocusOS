@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Main source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (Phase 2/3 source review). Current P2C-01 implementation is on PR #89 head `64145ce80c37032ce6fed1de06eeca059f60eecd`.
+**Main source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `bd49b8288b0ac55d75718c5d084f7f068a1626f6`.
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -77,15 +77,16 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 
 ## P2C-01 Focus timer correction — PR #89
 
-**Head commit:** `64145ce80c37032ce6fed1de06eeca059f60eecd`  
-**CI:** FocusOS CI run #808 (`47383711461`) — verify passed; emulator/browser E2E in progress at this snapshot.
+**Application code commit:** `64145ce80c37032ce6fed1de06eeca059f60eecd`  
+**Latest E2E test correction:** `bd49b8288b0ac55d75718c5d084f7f068a1626f6`  
+**CI:** #808 verify passed; #813 and #814 verify passed. Browser E2E runs #812 and #813 exposed test-only selector/assertion errors: the standalone inputs are labelled `Focus min`/`Break min`, and the Page Focus surface does not render a phase label. The Page snapshot showed one persisted session and one recorded minute. These test assertions were corrected in `bd49b82`; CI #815 is queued to rerun the full suite.
 
 - Both standalone and Page-based timers now use pure countdown state updaters; persistence no longer runs inside React state updater callbacks.
 - Completion is triggered by a guarded effect so repeated updater execution or repeated effect setup cannot initiate multiple writes for the same mounted completion.
 - Each focus session receives a stable Firestore document ID. Retrying an ambiguous failed write upserts the same record instead of creating a duplicate. Existing `createdAt` is preserved on retry.
 - Added `src/application/focusTimer.js` and `tests/focusTimer.test.js`; wired the contract test into `npm test`.
-- `npm run lint`, `npm test` and `npm run build` passed in CI #808. No local Windows test run, dedicated Focus browser scenario or production deployment was performed.
-- Remaining P2C-01 acceptance: authenticated completion/retry E2E, pause/resume/reset, Page/Node association consistency, refresh behavior and legacy `pomodoroSessions` preservation.
+- `npm run lint`, `npm test` and `npm run build` passed in CI #808, #813 and #814. The new standalone and Page Focus browser scenarios are present; earlier runs failed on test selectors/assertions rather than a reported application exception. Latest full rerun #815 is queued.
+- Remaining P2C-01 acceptance: green authenticated completion/retry E2E, pause/resume/reset, Page/Node association consistency, refresh behavior and legacy `pomodoroSessions` preservation. No local Windows run or production deployment was performed.
 
 ## Phase 1 verification closeout — 2026-12-04
 
