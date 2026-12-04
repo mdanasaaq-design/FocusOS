@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** main at eefc354c3644024d4429d79f2b2132630fec8582  
+**Baseline:** main at f94a8f4d6b1fb51876f4bbf1055f7d25da621b5a  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -40,7 +40,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [x] Exercise partial transaction failure/retry and verify convergence without duplicate writes.
 - [x] Record evidence; no production data used.
 
-**Evidence:** PR #67 / CI #644 and PR #78 / CI #667. The emulator rehearsal verifies all 21 manifest collections, three singleton documents, two nested Node records, Page associations, clean restore counts, existing-record preservation and repeat-restore skip counts. The standard fake-Firestore test injects partial failure and verifies retry. Settings UI legacy-warning visibility before restore is covered by PR #83 / CI #680 (passed).
+**Evidence:** PR #67 / CI #644 and PR #78 / CI #667. The emulator rehearsal verifies all 21 manifest collections, three singleton documents, two nested Node records, Page associations, clean restore counts, existing-record preservation and repeat-restore skip counts. The standard fake-Firestore test injects partial failure and verifies retry. Settings UI legacy-warning visibility before restore is covered by PR #83 / CI #680 (passed); PR #84 / CI #683 explicitly asserts Page and Node associations survive restore.
 
 ### P1-02 Authentication and owner isolation
 - [x] Authenticated sign-in/out, protected routes, profile setup, refresh/session restoration and re-login.
@@ -49,7 +49,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [x] Cross-owner get/list/create/update/delete denied; owner CRUD/list remains allowed.
 - [x] Cross-owner Page/Node parent references rejected by the data layer.
 
-**Evidence:** PR #72 / CI #656 and PR #76 / CI #665; cross-owner Page/Node parent checks also run in PR #77 / CI #666.
+**Evidence:** PR #72 / CI #656, PR #76 / CI #665 and PR #82 / CI #685; cross-owner Page/Node parent checks also run in PR #77 / CI #666.
 
 ### P1-03 Page lifecycle
 - [x] Create/edit/nest/reorder/reparent Pages and reject invalid parents/cycles.
@@ -60,7 +60,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [x] Page deletion detaches only deleted IDs; preserves records/history/surviving associations.
 - [x] Partial detach failure and retry preserve unrelated data.
 
-**Evidence:** PR #49 / CI #516; Page lifecycle emulator and browser regression also passed in PR #67 / CI #644 and PR #72 / CI #656.
+**Evidence:** PR #49 / CI #516, PR #67 / CI #644, PR #72 / CI #656 and PR #79 / CI #668 (subtree trash/restore, 30-day expiry and malformed timestamp safety).
 
 ### P1-04 Node lifecycle
 - [x] Create/edit/order/archive/restore and authenticated persistence.
@@ -69,7 +69,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [x] Emulator partial chunk failure/readback/retry.
 - [x] Preserve custom fields, capability configuration, values and activity/history.
 
-**Evidence:** PR #77 / CI #666. The emulator test covers a 451-record partial-chunk failure/retry, authenticated Node CRUD, invalid-name rejection, archive/restore, recursive reparenting, path reconstruction, nested-data preservation and cross-owner parent rejection.
+**Evidence:** PR #77 / CI #666 and PR #80 / CI #669. The emulator tests cover a 451-record partial-chunk failure/retry, authenticated Node CRUD, invalid-name rejection, archive/restore, recursive reparenting, path reconstruction, nested-data preservation and cross-owner parent rejection.
 
 ### P1-05 Shared-record and hierarchy separation
 - [x] Page and Node hierarchies independently mutable.
