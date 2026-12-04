@@ -78,11 +78,11 @@ export default function DashboardBuilder({ dashboard, onChange, nodes = [], page
       <div className="border border-ink-600 rounded-xl p-4 space-y-3">
         <div><p className="text-sm font-medium">Page dashboard binding</p><p className="text-[11px] text-parchment-300/60">Bind a live capability from any Page to the Dashboard.</p></div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <select value={selectedPageId} onChange={(event) => { setSelectedPageId(event.target.value); setSelectedPageCapability(""); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">
+          <select aria-label="Dashboard Page" value={selectedPageId} onChange={(event) => { setSelectedPageId(event.target.value); setSelectedPageCapability(""); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">
             <option value="">Select a Page</option>
             {pages.filter((page) => !page.archived && !page.trashedAt).map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}
           </select>
-          <select value={selectedPageCapability} onChange={(event) => setSelectedPageCapability(event.target.value)} disabled={!selectedPageId} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm disabled:opacity-40">
+          <select aria-label="Page capability" value={selectedPageCapability} onChange={(event) => setSelectedPageCapability(event.target.value)} disabled={!selectedPageId} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm disabled:opacity-40">
             <option value="">{selectedPage ? "Select capability" : "Select a Page first"}</option>
             {selectedPageCapabilities.map((key) => <option key={key} value={key}>{key}</option>)}
           </select>
@@ -93,11 +93,11 @@ export default function DashboardBuilder({ dashboard, onChange, nodes = [], page
       <div className="border border-ink-600 rounded-xl p-4 space-y-3">
         <div><p className="text-sm font-medium">Node dashboard binding</p><p className="text-[11px] text-parchment-300/60">Bind a capability from a specific Node to the Dashboard. This does not change the Node hierarchy.</p></div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <select value={selectedNodeId} onChange={(event) => { setSelectedNodeId(event.target.value); setSelectedNodeCapability(""); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">
+          <select aria-label="Dashboard Node" value={selectedNodeId} onChange={(event) => { setSelectedNodeId(event.target.value); setSelectedNodeCapability(""); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">
             <option value="">Select a node</option>
             {nodes.filter((node) => !node.archived && node.presentation?.showOnDashboard !== false).sort((a,b) => (a.presentation?.dashboardOrder ?? 0) - (b.presentation?.dashboardOrder ?? 0) || a.name.localeCompare(b.name)).map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}
           </select>
-          <select id="dashboard-capability" value={selectedNodeCapability} onChange={(event) => setSelectedNodeCapability(event.target.value)} disabled={!selectedNodeId} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm disabled:opacity-40">
+          <select aria-label="Node capability" id="dashboard-capability" value={selectedNodeCapability} onChange={(event) => setSelectedNodeCapability(event.target.value)} disabled={!selectedNodeId} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm disabled:opacity-40">
             <option value="">Select capability</option>
             {(Array.isArray(selectedNode?.capabilities) ? selectedNode.capabilities : []).map((key) => <option key={key} value={key}>{key}</option>)}
           </select>
@@ -108,7 +108,7 @@ export default function DashboardBuilder({ dashboard, onChange, nodes = [], page
       <div>
         <div className="flex items-center justify-between mb-2">
           <div><p className="text-sm font-medium">Widgets</p><p className="text-[11px] text-parchment-300/60">Configure visibility, order, position, size and presentation.</p></div>
-          <select value="" onChange={(event) => event.target.value && toggleWidget(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-2 py-1.5 text-xs">
+          <select aria-label="Add dashboard widget" value="" onChange={(event) => event.target.value && toggleWidget(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-2 py-1.5 text-xs">
             <option value="">Add widget…</option>
             {DASHBOARD_WIDGETS.filter((definition) => !ordered.some((widget) => widget.key === definition.key)).map((definition) => <option key={definition.key} value={definition.key}>{definition.label}</option>)}
           </select>
@@ -123,15 +123,15 @@ export default function DashboardBuilder({ dashboard, onChange, nodes = [], page
             const maxX = Math.max(0, current.columns - width);
             const id = widget.id || widget.key;
             return (
-              <div key={id} className="border border-ink-600 rounded-xl p-4 space-y-3">
+              <div key={id} role="group" aria-label={`Dashboard widget ${label}`} className="border border-ink-600 rounded-xl p-4 space-y-3">
                 <div className="flex items-start gap-3">
                   <input type="checkbox" aria-label={`Enable ${label}`} checked={widget.enabled} onChange={() => toggleWidget(id)} className="mt-1 h-4 w-4 accent-brass-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70" />
                   <div className="flex-1"><p className="text-sm font-medium">{label}</p><p className="text-[11px] text-parchment-300/60">{definition?.description || "Node-bound capability presentation."}</p></div>
-                  <button type="button" disabled={index === 0} onClick={() => moveWidget(id, -1)} className="px-2 py-1 rounded bg-ink-700 text-xs disabled:opacity-30">↑</button>
-                  <button type="button" disabled={index === ordered.length - 1} onClick={() => moveWidget(id, 1)} className="px-2 py-1 rounded bg-ink-700 text-xs disabled:opacity-30">↓</button><button type="button" onClick={() => {
+                  <button type="button" disabled={index === 0} aria-label={`Move ${label} up`} onClick={() => moveWidget(id, -1)} className="px-2 py-1 rounded bg-ink-700 text-xs disabled:opacity-30">↑</button>
+                  <button type="button" disabled={index === ordered.length - 1} aria-label={`Move ${label} down`} onClick={() => moveWidget(id, 1)} className="px-2 py-1 rounded bg-ink-700 text-xs disabled:opacity-30">↓</button><button type="button" onClick={() => {
                     const clone = { ...widget, id: `${id}:copy:${Date.now()}`, key: widget.key, order: ordered.length, y: ordered.reduce((max, item) => Math.max(max, item.y + item.h), 0) };
                     updateDashboard({ widgets: [...ordered, clone] });
-                  }} className="px-2 py-1 rounded bg-ink-700 text-xs">Duplicate</button><button type="button" onClick={() => removeWidget(id)} className="px-2 py-1 rounded bg-clay-500/10 text-clay-300 text-xs">Remove</button>
+                  }} aria-label={`Duplicate ${label}`} className="px-2 py-1 rounded bg-ink-700 text-xs">Duplicate</button><button type="button" aria-label={`Remove ${label}`} onClick={() => removeWidget(id)} className="px-2 py-1 rounded bg-clay-500/10 text-clay-300 text-xs">Remove</button>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <label className="text-[11px] text-parchment-300/70">X<input type="number" min="0" max={maxX} value={clamp(widget.x,0,maxX)} onChange={(e)=>updateWidget(id,{x:clamp(Number(e.target.value)||0,0,maxX),w:width})} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-2 py-1.5 text-xs" /></label>
