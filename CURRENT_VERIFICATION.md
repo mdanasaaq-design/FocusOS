@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Main source audit baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
+**Main source audit baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -74,6 +74,19 @@ P2A-01 remains open for explicit UI verification of save-error and permission-de
 | **Remaining focused engineering effort** | — | — | **Not reforecast; estimate package by package** |
 
 Percentages are evidence-based acceptance-scope estimates, not test pass rates or a weighted overall score. The Phase 2/3 audit was source/test/documentation review on main `8024862`; it did not execute local tests, lint, build, emulator or browser checks on that SHA. PR #89 head `64145ce80c37032ce6fed1de06eeca059f60eecd` subsequently passed CI #808 verify (npm install, lint, complete test suite including `tests/focusTimer.test.js`, and production build). The emulator/browser E2E job was still running at this reconciliation.
+
+## P2C-02 Habits — implementation in progress
+
+**Branch:** `work/p2c-02-habits-integrity`  
+**Base:** main `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
+**Verification:** pending; no CI run has completed for this branch at this snapshot.
+
+- Added pure calendar-period, target, deterministic check-in ID and streak rules with daily/weekly/monthly support and saved week-start preference.
+- Added timezone-safe daily streak grace and 30-day history date-key calculations.
+- Expanded the shared Habits runtime with edit/archive/restore, target progress, optional reminder time, per-day idempotent check-ins and check-in history.
+- Added explicit additive legacy habit import for standalone and Page views; retry reuses stable IDs, preserves original records and adds Page associations without duplicate records.
+- Added unit, migration failure/retry and authenticated browser coverage. These tests are not yet verified.
+- The legacy `/habits` route and `meta/habitList` / `habitLogs` source records remain in place; no destructive migration was performed.
 
 ## P2C-01 Focus timer correction — PR #89
 
