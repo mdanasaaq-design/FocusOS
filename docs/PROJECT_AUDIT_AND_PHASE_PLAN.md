@@ -45,7 +45,7 @@ The previous 28–50 hour estimate is retired because the source-level audit fou
 
 ### PR #91 implementation handoff (2026-12-05)
 
-PR #91 is based on current main `1aa2fbf` and integrates P2C-03 Goals, P2C-04 Workouts/Measurements, P2D-01 Dashboard layout/widget editing, Calendar recurrence, regional preferences, six-language catalogue alignment, responsive and keyboard/reduced-motion browser scenarios. These implementation slices are not yet verified; keep all related checklist gates open and retain Phase 2 at 44% / Phase 3 at 18% until package CI passes.
+PR #91 is based on current main `1aa2fbf` and integrates P2C-03 Goals, P2C-04 Workouts/Measurements, P2C-05 deterministic Study/Work-to-Node migration, P2D-01 Dashboard layout/widget editing, Calendar recurrence, regional preferences, six-language catalogue alignment, responsive and keyboard/reduced-motion browser scenarios, and duplicate-safe Dashboard metrics for legacy imports. These implementation slices are not yet verified; keep all related checklist gates open and retain Phase 2 at 44% / Phase 3 at 18% until package CI passes.
 
 ### Evidence behind current estimates
 
