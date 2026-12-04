@@ -36,7 +36,7 @@ test.describe("FocusOS core regression", () => {
     await page.route("**/accounts:signInWithPassword**", (route) => route.abort());
     await page.locator('input[type="password"]').fill(PASSWORD);
     await signIn.click();
-    await expect(page.getByRole("alert")).toContainText("Sign-in failed. Check your email and password.");
+    await expect(page.getByRole("alert")).toContainText("Unable to connect. Check your internet connection and try again.");
     await page.unroute("**/accounts:signInWithPassword**");
 
     await page.locator('input[type="password"]').fill(PASSWORD);
