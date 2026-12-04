@@ -294,6 +294,47 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("Goals support target progress, status, editing, archive and history persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/goals");
+    await expect(page.getByRole("heading", { name: "Goals", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const goalName = "E2E Goal " + Date.now();
+    const updatedName = goalName + " updated";
+    await page.getByPlaceholder("Goal").fill(goalName);
+    await page.getByPlaceholder("Target").fill("10");
+    await page.getByPlaceholder("Unit").fill("pages");
+    await page.getByLabel("Goal period").selectOption("monthly");
+    await page.getByRole("button", { name: "Add goal", exact: true }).click();
+
+    const goalRow = page.getByRole("group", { name: "Goal " + goalName });
+    await expect(goalRow).toBeVisible({ timeout: 15000 });
+    await goalRow.getByLabel("Progress for " + goalName).fill("5");
+    await goalRow.getByRole("button", { name: "Log", exact: true }).click();
+    await expect(goalRow).toContainText("5 / 10 pages", { timeout: 15000 });
+
+    await goalRow.getByRole("button", { name: "Complete", exact: true }).click();
+    await expect(goalRow).toContainText("Completed", { timeout: 15000 });
+    await goalRow.getByRole("button", { name: "Reopen", exact: true }).click();
+    await expect(goalRow).toContainText("Active", { timeout: 15000 });
+
+    await goalRow.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByPlaceholder("Goal").fill(updatedName);
+    await page.getByPlaceholder("Target").fill("20");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    const updatedGoalRow = page.getByRole("group", { name: "Goal " + updatedName });
+    await expect(updatedGoalRow).toBeVisible({ timeout: 15000 });
+    const history = page.getByRole("region", { name: "Goal progress history" });
+    await expect(history.getByText(goalName, { exact: true })).toBeVisible();
+
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await updatedGoalRow.getByRole("button", { name: "Archive", exact: true }).click();
+    await expect(updatedGoalRow).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Goal progress history" }).getByText(goalName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("group", { name: "Goal " + updatedName })).toHaveCount(0);
+  });
+
   test("Habits support create, edit, cadence-aware check-in, archive and history persistence", async ({ page }) => {
     await login(page);
     await page.goto("/tools/habits");
