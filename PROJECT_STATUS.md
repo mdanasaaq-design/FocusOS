@@ -1,7 +1,7 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Verified application baseline:** `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
+**Verified application baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
 **Implementation branch:** `work/phase-progress-and-p2c-01` — PR #89; P2C-01 Focus timer reliability implementation  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
@@ -21,7 +21,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 ### Immediate next task
 
-P2C-02 — Habits is the next implementation package. The audit found partial Page/standalone activity-based habit support, but missing definition edit/archive lifecycle, idempotent check-ins, accurate calendar-month cadence/streak handling, optional reminder behavior, explicit legacy import UI and migration tests. The legacy `/habits` page still uses separate `meta/habitList` and `habitLogs` records. Preserve these sources and add an explicit additive migration before retiring or redirecting that surface. P2C-01 is partially verified on PR #89: CI #818 passed lint, tests, build, emulator regressions and all browser tests for standalone/Page completion and history after reload. Remaining: failure/retry injection, pause/resume/reset, associations and legacy preservation. P2A-01 remains open only for save-error and permission-denied UI verification; broader P2A-04 acceptance remains open.
+P2C-02 — Habits implementation is in progress on `work/p2c-02-habits-integrity`. The current slice adds daily/weekly/monthly calendar periods, target counts, timezone-safe streak/history calculations, idempotent per-day check-ins, definition edit/archive/restore, optional reminder configuration, explicit retry-safe legacy import and shared Page associations. Focused unit and migration tests plus a standalone-to-Page browser scenario have been added; verification is pending CI. The legacy `/habits` route and source `meta/habitList`/`habitLogs` remain intact. Phase 2 remains 42% until acceptance checks pass. P2C-01 remains partially verified on PR #89: CI #818 passed lint, tests, build, emulator regressions and all browser tests for standalone/Page completion and history after reload. Remaining: failure/retry injection, pause/resume/reset, associations and legacy preservation. P2A-01 remains open only for save-error and permission-denied UI verification; broader P2A-04 acceptance remains open.
 
 ### Latest evidence and known gaps
 
