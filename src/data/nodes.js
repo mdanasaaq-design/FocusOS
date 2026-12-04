@@ -154,7 +154,8 @@ export async function getNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, { inc
   return nodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
-export function subscribeNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, cb, { includeArchived = false } = {}) {
+export function subscribeNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, cb, { includeArchived = false, onError } = {}) {
+  if (!uid || typeof cb !== "function") return () => {};
   assertValidModuleKey(moduleKey);
   const q = query(collection(db, ...nodesPath(uid)), where("moduleKey", "==", moduleKey));
   return onSnapshot(q, (snap) => {
@@ -162,7 +163,7 @@ export function subscribeNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, cb, {
     if (!includeArchived) nodes = nodes.filter((n) => !n.archived);
     nodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     cb(nodes);
-  });
+  }, onError);
 }
 
 export const rootNodes = (allNodes) => allNodes.filter((n) => n.parentId === null);
