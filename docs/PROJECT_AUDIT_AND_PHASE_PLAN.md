@@ -1,7 +1,7 @@
 # FocusOS — Accelerated Completion Plan
 
 **Plan version:** 2026-12-04  
-**Planning baseline:** `main` at `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
+**Planning baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
 **Documentation branch:** `docs/remaining-work-plan-2026-12-04`  
 **Status:** Phase 0 complete; Phase 1 active; Phases 2–4 sequenced behind it.
 
@@ -23,14 +23,14 @@ Percentages estimate completion of each phase's defined outcomes, not code volum
 | Phase | Estimated complete | Status | Remaining effort |
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
-| 1 — Secure foundation and data integrity | **75%** | Active | 4–8 h |
+| 1 — Secure foundation and data integrity | **85%** | Active | 2–4 h |
 | 2 — Integrated product workflows | **40%** | Next after Phase 1 | 16–28 h |
 | 3 — Product quality and compatibility | **10%** | Planned | 8–14 h |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
 
-**Estimated remaining engineering effort: 32–58 focused hours.** This excludes CI/review waiting, safe-account access, owner approval and newly discovered high-severity defects. Do not convert this into an overall product percentage; phase scopes and risks are not equally weighted.
+**Estimated remaining engineering effort: 30–54 focused hours.** This excludes CI/review waiting, safe-account access, owner approval and newly discovered high-severity defects. Do not convert this into an overall product percentage; phase scopes and risks are not equally weighted.
 
-Phase 1 is not complete because PR #61 additive restore still needs required CI/integration and a safe-account rehearsal, plus explicit closure of remaining Page/Node/shared-record invariants. Phase 2 is partially implemented: Calendar recurrence/week-start (PR #57) and Timetable integrity (PR #60) are merged with passing CI, while multiple tool and Dashboard workflows still need E2E closure. Phase 3 has existing settings/preferences but incomplete translation coverage and unverified responsive/accessibility/error-state quality. Phase 4 has no verified deployed Hosting SHA or deployed Firestore-rules provenance.
+Phase 1 is not complete because the additive restore is merged and CI #617 passed, but the safe-account rehearsal and explicit closure of remaining Page/Node/shared-record invariants are still open. Phase 2 is partially implemented: Calendar recurrence/week-start (PR #57) and Timetable integrity (PR #60) are merged with passing CI, while multiple tool and Dashboard workflows still need E2E closure. Phase 3 has existing settings/preferences but incomplete translation coverage and unverified responsive/accessibility/error-state quality. Phase 4 has no verified deployed Hosting SHA or deployed Firestore-rules provenance.
 
 ## Execution rules
 
@@ -64,7 +64,7 @@ Phase 1 is not complete because PR #61 additive restore still needs required CI/
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**Remaining implementation slice:** finish PR #61 additive JSON restore, verify its required CI, merge it only after review/checks pass, then perform a restore rehearsal with a disposable safe account. Backup export completeness and retry-safe legacy migration are already merged in PR #54.
+**Remaining verification slice:** perform a restore rehearsal with a disposable safe account, then close remaining authentication/owner-isolation and Page/Node/shared-record invariants. Backup export, retry-safe legacy migration and additive JSON restore are now merged (PR #54 and PR #61).
 
 **Goal:** Make identity, ownership, Page/Node organization, and shared data operations dependable.
 
@@ -79,7 +79,7 @@ Phase 1 is not complete because PR #61 additive restore still needs required CI/
 
 **Exit:** Identity persists across sessions; owner isolation is tested; Page/Node operations preserve unrelated data and history; multiple views do not duplicate records; migration recovery is documented.
 
-**Existing evidence:** PR #54/#55/#59/#60 are merged; their CI runs #591/#593/#606/#613 passed. PR #49 CI #516 passed Page lifecycle emulator, Node path repair emulator, Firestore rules and Playwright E2E. Main CI #614 and Cloud Smoke #71 passed after PR #60. PR #61 contains the additive restore implementation; required PR CI is pending per its latest recorded head. None of this proves deployed Hosting or deployed rules provenance.
+**Existing evidence:** PR #54/#55/#59/#60/#61 are merged; CI #591/#593/#606/#613/#617 passed on their respective heads. PR #49 CI #516 passed Page lifecycle emulator, Node path repair emulator, Firestore rules and Playwright E2E. Main CI #617 and Cloud Smoke #72 passed on main `6f1270d`. The safe-account restore rehearsal remains open. None of this proves deployed Hosting or deployed rules provenance.
 
 ## Phase 2 — Complete product workflows
 
