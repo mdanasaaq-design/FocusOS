@@ -294,6 +294,18 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("primary work surfaces fit a narrow mobile viewport", async ({ page }) => {
+    await login(page);
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    for (const route of ["/", "/pages", "/calendar"]) {
+      await page.goto(route);
+      await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `Unexpected horizontal page overflow on ${route}`).toBeLessThanOrEqual(1);
+    }
+  });
+
   test("Focus sessions complete once and persist across reloads", async ({ page }) => {
     await login(page);
     await page.goto("/tools/focus");
