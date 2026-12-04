@@ -108,7 +108,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
-- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Implementation in progress on PR #89:** both timer surfaces now use side-effect-free countdown updaters, a one-shot completion guard and stable Firestore session IDs for retry-safe writes. Unit contract tests, lint and build passed CI #808; emulator/browser E2E is still running. Remaining: timer transition/retry browser coverage, associations, refresh behavior and legacy preservation.
+- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Implementation in progress on PR #89:** both timer surfaces now use side-effect-free countdown updaters, a one-shot completion guard and stable Firestore session IDs for retry-safe writes. Unit contract tests, lint and build passed CI #808/#813/#814. Browser runs #812/#813 exposed test-only selector/phase-label assertion failures; corrected selectors/assertions are in commit `bd49b82` and full E2E rerun #815 is queued. Remaining: green timer transition/retry browser coverage, associations, refresh behavior and legacy preservation.
 - [ ] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views.
 - [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
 - [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.
