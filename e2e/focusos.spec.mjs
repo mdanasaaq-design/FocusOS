@@ -294,6 +294,25 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("Focus sessions complete once and persist across reloads", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/focus");
+    await expect(page.getByText("Focus Sessions", { exact: true })).toBeVisible({ timeout: 15000 });
+
+    const sessionCount = page.getByText(/^\\d+ sessions$/);
+    const before = Number((await sessionCount.innerText()).split(" ")[0]);
+    await page.clock.install();
+    await page.getByLabel("Focus", { exact: true }).fill("1");
+    await page.getByLabel("Break", { exact: true }).fill("1");
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.clock.runFor(65000);
+    await expect(sessionCount).toHaveText(`${before + 1} sessions`, { timeout: 15000 });
+
+    await page.reload();
+    await expect(page.getByText("Focus Sessions", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(`${before + 1} sessions`, { exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
     await login(page);
     await page.getByRole("link", { name: "Calendar", exact: true }).click();
