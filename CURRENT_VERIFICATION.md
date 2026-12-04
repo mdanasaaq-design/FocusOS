@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Verified application baseline:** eefc354c3644024d4429d79f2b2132630fec8582
+**Verified application baseline:** 283fb2f68dbc4472d81357a3939917da2f1d4c7b
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -29,6 +29,25 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | Main CI #679 / Cloud Smoke #84 | Passed | Current-main verify/build/emulator/browser checks and existing Hosting URL smoke; not source-deployment proof |
 | Main CI #682 | In progress | Verify/lint/test/build passed; post-merge browser E2E still running on current main |
 | Main Cloud Smoke #85 | Passed | Existing Hosting URL smoke; not source-deployment proof |
+
+## Local Windows verification — 2026-12-04
+
+**Checkout:** `main` at `283fb2f68dbc4472d81357a3939917da2f1d4c7b`; clean working tree after pull.  
+**Environment:** Windows PowerShell; Node/npm versions were not included in the supplied output.
+
+| Command | Observed result |
+|---|---|
+| `npm ci` | Passed; 191 packages added, 192 audited |
+| `npm test` | Passed; all configured test groups reported PASS |
+| `npm run lint` | Completed with 25 warnings and 0 errors |
+| `npm run build` | Passed; Vite 8.2.2 transformed 1,894 modules |
+
+Additional observations:
+- npm reported 11 dependency vulnerabilities: 2 moderate, 8 high and 1 critical. The supplied output did not include the detailed `npm audit` advisory/package report, so affected packages and safe fixed versions are **not yet established**. No dependency or lockfile changes were made.
+- npm install-script policy warned that `@firebase/util@1.15.3` and `protobufjs@7.6.5` are not yet covered by the allowlist. No scripts were approved as part of this verification.
+- The lint warnings include unused declarations/imports, React Fast Refresh export warnings, React state-in-effect warnings and a missing hook dependency. They are warnings, not lint errors.
+- The generated authentication chunk is 553.66 kB (162.39 kB gzip), above Vite's 500 kB warning threshold. The build still completed successfully.
+- This was a local unit/domain test, lint and build run. Firebase Emulator and Playwright E2E were not run locally; CI evidence remains separately listed above.
 
 ## Phase estimates
 
@@ -95,6 +114,6 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 
 ## Verification limitations
 
-- Verification was run through GitHub Actions CI; no local Windows/Termux test run was performed in this session.
+- Local Windows unit/domain tests, lint and production build were run on main 283fb2f as recorded above. Emulator and Playwright E2E were not run locally.
 - Main CI #679 and Cloud Smoke #84 passed on main a47cd8e. On current main eefc354, main CI #682 verify/lint/test/build passed and browser E2E is in progress; Cloud Smoke #85 passed.
 - Cloud Smoke tests the existing Hosting URL. It does not establish the deployed source SHA or deployed Firestore rules.
