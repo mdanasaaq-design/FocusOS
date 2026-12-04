@@ -1,7 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `eefc354c3644024d4429d79f2b2132630fec8582`  
+**Planning baseline:** `main` at `f94a8f4d6b1fb51876f4bbf1055f7d25da621b5a`  
 **Last reconciled:** 2026-12-04 — Phase 1 verification closeout
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
@@ -43,7 +43,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Exercise injected partial failure/retry in the standard contract test.
 - [x] Record exact counts and CI evidence in CURRENT_VERIFICATION.
 
-**Evidence:** PR #67 / CI #644; clean-account and association assertions in PR #78 / CI #667; Settings UI v2 warning before restore in PR #83 / CI #680 (passed).
+**Evidence:** PR #67 / CI #644; clean-account and association assertions in PR #78 / CI #667; Settings UI v2 warning before restore in PR #83 / CI #680 (passed); Page/Node association preservation in PR #84 / CI #683.
 
 ### P1-02 — Auth and owner isolation
 - [x] Sign-in, sign-out, protected routes, profile setup, refresh, session restoration and re-login.
@@ -52,7 +52,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Emulator: owner CRUD/list allowed; second owner denied get/list/create/update/delete.
 - [x] Cross-owner Page/Node parent references rejected.
 
-**Evidence:** PR #72 / CI #656; PR #76 / CI #665; cross-owner parent checks in PR #77 / CI #666.
+**Evidence:** PR #72 / CI #656; PR #76 / CI #665; restored-session expiry/network handling in PR #82 / CI #685; cross-owner parent checks in PR #77 / CI #666.
 
 ### P1-03 — Page lifecycle
 - [x] Create root/child/deep Page; edit, reorder and reparent.
@@ -64,7 +64,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Permanent delete detaches only deleted Page IDs; preserves stable IDs, history and surviving associations.
 - [x] Partial detach failure/retry preserves unrelated data.
 
-**Evidence:** PR #49 / CI #516 and current Page lifecycle emulator/browser regressions in PR #67 / CI #644 and PR #72 / CI #656.
+**Evidence:** PR #49 / CI #516, PR #67 / CI #644, PR #72 / CI #656 and PR #79 / CI #668 (subtree trash/restore, expiry and malformed-timestamp fail-safe).
 
 ### P1-04 — Node lifecycle
 - [x] Create/edit/order/archive/restore and authenticated persistence.
@@ -74,7 +74,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Emulator partial-chunk failure/readback/retry; unrelated fields preserved.
 - [x] Custom fields, capability config, values and activity/history preserved.
 
-**Evidence:** PR #77 / CI #666; 451-record failure/retry plus authenticated CRUD/archive/restore/reparent and cross-owner checks.
+**Evidence:** PR #77 / CI #666 and PR #80 / CI #669; 451-record failure/retry plus authenticated CRUD/archive/restore/reparent and cross-owner checks.
 
 ### P1-05 — Shared-record and hierarchy separation
 - [x] Page and Node trees can be independently changed.
