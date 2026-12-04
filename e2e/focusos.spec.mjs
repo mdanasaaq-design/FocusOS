@@ -307,20 +307,22 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Add habit", exact: true }).click();
     await expect(page.getByText(habitName, { exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("button", { name: "Check in", exact: true }).first().click();
-    await expect(page.getByRole("button", { name: "Up to date", exact: true }).first()).toBeVisible({ timeout: 15000 });
+    const habitRow = page.getByRole("group", { name: "Habit " + habitName });
+    await habitRow.getByRole("button", { name: "Check in", exact: true }).click();
+    await expect(habitRow.getByRole("button", { name: "Up to date", exact: true })).toBeVisible({ timeout: 15000 });
     const history = page.getByRole("region", { name: "Habit check-in history" });
     await expect(history.getByText(habitName, { exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+    await habitRow.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByPlaceholder("Habit name").fill(updatedName);
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
-    await expect(page.getByText(updatedName, { exact: true })).toBeVisible({ timeout: 15000 });
+    const updatedHabitRow = page.getByRole("group", { name: "Habit " + updatedName });
+    await expect(updatedHabitRow).toBeVisible({ timeout: 15000 });
     await expect(history.getByText(habitName, { exact: true })).toBeVisible();
 
     page.once("dialog", (confirmation) => confirmation.accept());
-    await page.getByRole("button", { name: "Archive", exact: true }).first().click();
-    await expect(page.getByText(updatedName, { exact: true })).toHaveCount(0);
+    await updatedHabitRow.getByRole("button", { name: "Archive", exact: true }).click();
+    await expect(updatedHabitRow).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole("region", { name: "Habit check-in history" }).getByText(habitName, { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(updatedName, { exact: true })).toHaveCount(0);
