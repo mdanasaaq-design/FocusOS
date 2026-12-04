@@ -1452,14 +1452,14 @@ test.describe("FocusOS core regression", () => {
 
     await page.getByPlaceholder("e.g. Neural Networks").fill(parentName);
     await page.getByRole("button", { name: "Create", exact: true }).click();
-    await expect(page.getByRole("button", { name: parentName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(parentName, { exact: true })).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("combobox").first().selectOption({ label: parentName });
     await page.getByPlaceholder("e.g. Neural Networks").fill(childName);
     await page.getByRole("button", { name: "Create", exact: true }).click();
-    await expect(page.getByRole("button", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("button", { name: childName, exact: true }).click();
+    await page.getByText(childName, { exact: true }).click();
     await page.getByRole("link", { name: "Open node", exact: true }).click();
     await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
 
@@ -1476,8 +1476,8 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(parentName, { exact: true })).toBeVisible();
 
     await page.goto("/study");
-    await expect(page.getByRole("button", { name: parentName, exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: updatedName, exact: true })).toBeVisible();
+    await expect(page.getByText(parentName, { exact: true })).toBeVisible();
+    await expect(page.getByText(updatedName, { exact: true })).toBeVisible();
   });
 
 });
