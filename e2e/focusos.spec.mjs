@@ -1433,6 +1433,8 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder("Event name").fill(updatedTitle);
     await page.getByRole("button", { name: "Save event", exact: true }).click();
     await expect(page.getByRole("button").filter({ hasText: updatedTitle }).last()).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button").filter({ hasText: updatedTitle }).last().click();
+    await expect(page.getByRole("heading", { name: "Edit event", exact: true })).toBeVisible();
 
     await expect(page.getByRole("button", { name: "Delete", exact: true })).toBeEnabled({ timeout: 15000 });
     page.once("dialog", (dialog) => dialog.accept());

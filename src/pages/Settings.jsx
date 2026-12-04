@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Plus, Archive, Save } from "lucide-react";
 import { useAuth } from "../lib/auth";
@@ -25,6 +25,7 @@ export default function Settings() {
   const [dashboardLayouts, setDashboardLayouts] = useState([getDefaultDashboard()]);
   const [activeDashboardId, setActiveDashboardId] = useState("dashboard");
   const [dashboardConfigLoaded, setDashboardConfigLoaded] = useState(false);
+  const dashboardDirtyRef = useRef(false);
 
   const [pages, setPages] = useState([]);
   const [nodes, setNodes] = useState([]);
@@ -52,6 +53,7 @@ export default function Settings() {
 
   useEffect(() => {
     if (!user) return;
+    dashboardDirtyRef.current = false;
     setDashboardConfigLoaded(false);
     const unsubProfile = subscribeProfile(user.uid, (profile) => {
       if (profile) {
@@ -60,6 +62,7 @@ export default function Settings() {
       }
     });
     const unsubConfig = subscribeConfig(user.uid, (config) => {
+      if (!dashboardDirtyRef.current) {
       const layoutState = normalizeDashboardLayouts(config || {});
       setDashboardLayouts(layoutState.layouts);
       const prefs = normalizePreferences(config?.preferences);
@@ -68,6 +71,7 @@ export default function Settings() {
       setLocale(prefs.locale);
       setActiveDashboardId(layoutState.activeDashboardId);
       setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
+      }
       setDashboardConfigLoaded(true);
     });
     const unsubPages = subscribePages(user.uid, (nextPages) => setPages(nextPages));
@@ -133,6 +137,7 @@ export default function Settings() {
   }
 
   function createDashboardLayout() {
+    dashboardDirtyRef.current = true;
     const id = `dashboard-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const layout = normalizeDashboard({ ...getDefaultDashboard(), id, name: `Dashboard ${dashboardLayouts.length + 1}` });
     setDashboardLayouts((current) => [...current, layout]);
@@ -143,6 +148,7 @@ export default function Settings() {
   function deleteDashboardLayout() {
     if (dashboardLayouts.length <= 1) return;
     if (!window.confirm(`Delete the "${dashboard.name}" layout? This only removes its layout configuration.`)) return;
+    dashboardDirtyRef.current = true;
     const remaining = dashboardLayouts.filter((layout) => layout.id !== activeDashboardId);
     const next = remaining[0];
     if (!next) return;
@@ -168,6 +174,7 @@ export default function Settings() {
         activeDashboardId: normalizedDashboard.id,
         preferences: normalizePreferences({ ...preferences, language, locale }),
       });
+      dashboardDirtyRef.current = false;
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
@@ -295,12 +302,12 @@ export default function Settings() {
         <section className="card p-6 space-y-4">
           <div><h3 className="font-semibold text-lg">Dashboard</h3><p className="text-xs text-parchment-300/70 mt-1">Dashboard is fixed, but its contents are completely configurable.</p></div>
           {dashboardConfigLoaded ? <><div className="flex flex-wrap gap-2 items-end">
-            <label className="text-xs text-parchment-300 flex-1 min-w-[220px]">Layout<select aria-label="Dashboard layout" value={activeDashboardId} onChange={(event) => { const nextId = event.target.value; const next = dashboardLayouts.find((layout) => layout.id === nextId); if (next) { setActiveDashboardId(nextId); setDashboard(next); } }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{dashboardLayouts.map((layout) => <option key={layout.id} value={layout.id}>{layout.name}</option>)}</select></label>
+            <label className="text-xs text-parchment-300 flex-1 min-w-[220px]">Layout<select aria-label="Dashboard layout" value={activeDashboardId} onChange={(event) => { const nextId = event.target.value; const next = dashboardLayouts.find((layout) => layout.id === nextId); if (next) { dashboardDirtyRef.current = true; setActiveDashboardId(nextId); setDashboard(next); } }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{dashboardLayouts.map((layout) => <option key={layout.id} value={layout.id}>{layout.name}</option>)}</select></label>
             <button type="button" onClick={createDashboardLayout} className="px-3 py-2 rounded-lg bg-ink-700 border border-ink-600 text-xs">New layout</button>
-            <button type="button" onClick={() => { const id = `dashboard-${Date.now()}`; const copy = normalizeDashboard({ ...dashboard, id, name: `${dashboard.name} Copy` }); setDashboardLayouts((current) => [...current, copy]); setActiveDashboardId(id); setDashboard(copy); }} className="px-3 py-2 rounded-lg bg-ink-700 border border-ink-600 text-xs">Duplicate layout</button>
+            <button type="button" onClick={() => { const id = `dashboard-${Date.now()}`; const copy = normalizeDashboard({ ...dashboard, id, name: `${dashboard.name} Copy` }); dashboardDirtyRef.current = true; setDashboardLayouts((current) => [...current, copy]); setActiveDashboardId(id); setDashboard(copy); }} className="px-3 py-2 rounded-lg bg-ink-700 border border-ink-600 text-xs">Duplicate layout</button>
             <button type="button" onClick={deleteDashboardLayout} disabled={dashboardLayouts.length <= 1} className="px-3 py-2 rounded-lg border border-clay-500/30 text-clay-300 text-xs disabled:opacity-40">Delete layout</button>
           </div>
-          <DashboardBuilder dashboard={dashboard} onChange={setDashboard} nodes={nodes} pages={pages} trackers={pages.flatMap((page) => (page.config?.trackers || []).map((tracker) => ({ ...tracker, pageId: page.id, pageName: page.name })))} /></> : <p role="status" className="text-xs text-parchment-300/50">Loading dashboard configuration…</p>}
+          <DashboardBuilder dashboard={dashboard} onChange={(next) => { dashboardDirtyRef.current = true; setDashboard(next); }} nodes={nodes} pages={pages} trackers={pages.flatMap((page) => (page.config?.trackers || []).map((tracker) => ({ ...tracker, pageId: page.id, pageName: page.name })))} /></> : <p role="status" className="text-xs text-parchment-300/50">Loading dashboard configuration…</p>}
         </section>
 
         <section className="card p-6 space-y-5">

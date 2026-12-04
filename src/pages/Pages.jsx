@@ -221,11 +221,7 @@ export default function Pages() {
     setSaving(true); setMessage(""); setError("");
     try {
       if (selectedPage.config?.showChildren !== true) {
-        if (import.meta.env.DEV && window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ === true) {
-        window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ = false;
-        throw new Error("PERMISSION_DENIED: simulated Page save failure.");
-      }
-      await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
+        await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
       }
       const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
       pendingSelectedPageId.current = ref.id;
@@ -255,6 +251,10 @@ export default function Pages() {
     }
     setSaving(true); setMessage(""); setError("");
     try {
+      if (import.meta.env.DEV && window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ = false;
+        throw new Error("PERMISSION_DENIED: simulated Page save failure.");
+      }
       await updatePage(user.uid, selectedPage.id, {
         name: draft.name.trim(), description: draft.description.trim(), icon: draft.icon, color: draft.color,
         config: normalizePageConfig(draft.config),
