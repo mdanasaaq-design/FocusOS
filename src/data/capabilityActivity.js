@@ -30,6 +30,11 @@ function normalizeActivity(activity = {}) {
   };
 }
 
+export function createCapabilityActivityId(uid) {
+  if (!uid) throw new Error("uid is required.");
+  return doc(collection(db, ...path(uid))).id;
+}
+
 export async function addCapabilityActivity(uid, activity = {}) {
   if (!uid) throw new Error("uid is required.");
   if (!activity.type) throw new Error("activity.type is required.");
