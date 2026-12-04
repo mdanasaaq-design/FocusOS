@@ -880,7 +880,6 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText("Break", { exact: true })).toBeVisible();
     await expect.poll(readTodayMinutes).toBe(before + 1);
 
-    await page.clock.uninstall();
     await page.reload();
     await expect.poll(readTodayMinutes).toBe(before + 1);
   });
@@ -912,7 +911,6 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText("1 sessions", { exact: true })).toBeVisible();
     await expect(page.getByText("1 min recorded.", { exact: true })).toBeVisible();
 
-    await page.clock.uninstall();
     await page.reload();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
     await expect(page.getByText("1 sessions", { exact: true })).toBeVisible();
