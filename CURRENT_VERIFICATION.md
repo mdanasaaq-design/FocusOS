@@ -9,11 +9,12 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 ## PR #88 — Phase 2/3 incremental implementation checkpoint
 
 **Branch:** `feat/phase-2-3-completion`  
-**Latest checkpoint commit:** `974fc200d67f1e4fb8888149c21fc9024847a7f9`  
-**CI run:** [#47356311657](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47356311657)
+**Latest code checkpoint:** `76e3361d91548b4c5a3b003cab2892e49b717f24`  
+**CI run:** [#47358692697](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47358692697)
 
 - Verify job: **passed** — dependency install, lint, configured unit/domain tests and production build.
-- Authenticated Playwright E2E: **in progress at this checkpoint**; do not treat new browser acceptance cases as passed until the job completes.
+- Authenticated Playwright E2E: **queued at this checkpoint**; do not treat new browser acceptance cases as passed until the job completes.
+- The E2E harness was corrected to intercept Firestore Emulator WebChannel writes (rather than REST `documents:commit`) and to use the actual Settings/Settings Configuration routes and controls. A new run is validating those corrections.
 - Added test coverage includes Page save-error draft retention, language/RTL and regional preference persistence, mobile-width overflow, keyboard focus/reduced motion, Focus session completion/persistence, Calendar recurring-event CRUD, Node detail navigation, Habit lifecycle/history, Goal progress/status/history, and Workout/Measurement editing/persistence.
 - No production deployment, Firestore rules change, migration, or production-data operation was performed.
 
