@@ -422,7 +422,7 @@ function Habits({ user, pageId, items, config }) {
     <div className="space-y-2 mt-4">
       {habits.length === 0 ? <p className="text-xs text-parchment-300/50">No habits yet. Add your first habit above.</p> : habits.map((habit) => {
         const isDue = due(habit);
-        return <div key={habit.id} className="flex flex-wrap items-center gap-2 border-b border-ink-700 pb-2">
+        return <div key={habit.id} role="group" aria-label={"Habit " + habit.title} className="flex flex-wrap items-center gap-2 border-b border-ink-700 pb-2">
           <Button type="button" secondary disabled={!isDue || savingCheckinId === habit.id || Boolean(savingCheckinId)} onClick={() => checkIn(habit)}>{savingCheckinId === habit.id ? "Saving…" : isDue ? "Check in" : "Up to date"}</Button>
           <span className="flex-1 min-w-[100px] text-sm">{habit.title}</span>
           <span className="text-[10px] text-parchment-300/50">{habit.metadata?.cadence || "daily"} · {habit.metadata?.reminderTime || "No reminder"}</span>
