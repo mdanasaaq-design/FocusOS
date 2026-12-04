@@ -2,6 +2,7 @@ const authBase = process.env.FIREBASE_AUTH_EMULATOR_URL || "http://127.0.0.1:909
 const firestoreBase = process.env.FIRESTORE_EMULATOR_URL || "http://127.0.0.1:8080";
 const projectId = process.env.GCLOUD_PROJECT || "demo-focusos";
 const apiKey = "demo-api-key";
+const documentsBase = `${firestoreBase}/v1/projects/${projectId}/databases/(default)/documents`;
 
 async function signUp(email) {
   const response = await fetch(
@@ -19,36 +20,71 @@ async function signUp(email) {
   return { uid: payload.localId, token: payload.idToken };
 }
 
-async function writeProbe(uid, token) {
-  const url = `${firestoreBase}/v1/projects/${projectId}/databases/(default)/documents/users/${uid}/rulesTest/probe`;
-  return fetch(url, {
+function authHeaders(token) {
+  return {
+    "content-type": "application/json",
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  };
+}
+function documentUrl(uid) {
+  return `${documentsBase}/users/${uid}/rulesTest/probe`;
+}
+function collectionUrl(uid) {
+  return `${documentsBase}/users/${uid}/rulesTest`;
+}
+function writeProbe(uid, token, verified = true) {
+  return fetch(documentUrl(uid), {
     method: "PATCH",
-    headers: {
-      "content-type": "application/json",
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify({
-      fields: { verified: { booleanValue: true } },
-    }),
+    headers: authHeaders(token),
+    body: JSON.stringify({ fields: { verified: { booleanValue: verified } } }),
   });
+}
+function readProbe(uid, token) {
+  return fetch(documentUrl(uid), { headers: authHeaders(token) });
+}
+function listProbes(uid, token) {
+  return fetch(collectionUrl(uid), { headers: authHeaders(token) });
+}
+function deleteProbe(uid, token) {
+  return fetch(documentUrl(uid), { method: "DELETE", headers: authHeaders(token) });
+}
+async function expectAllowed(label, response) {
+  if (!response.ok) throw new Error(`${label}: expected allowed, received ${response.status}: ${await response.text()}`);
+}
+async function expectDenied(label, response) {
+  if (response.ok) throw new Error(`Security failure: ${label} unexpectedly succeeded.`);
 }
 
 const owner = await signUp(`rules-owner-${Date.now()}@focusos.test`);
 const other = await signUp(`rules-other-${Date.now()}@focusos.test`);
 
-const ownWrite = await writeProbe(owner.uid, owner.token);
-if (!ownWrite.ok) {
-  throw new Error(`Expected owner write to succeed; received ${ownWrite.status}: ${await ownWrite.text()}`);
-}
+// Both owners can create and read their own records.
+await expectAllowed("owner A create", await writeProbe(owner.uid, owner.token));
+await expectAllowed("owner B create", await writeProbe(other.uid, other.token));
+await expectAllowed("owner A get", await readProbe(owner.uid, owner.token));
+await expectAllowed("owner A list", await listProbes(owner.uid, owner.token));
+await expectAllowed("owner B get", await readProbe(other.uid, other.token));
+await expectAllowed("owner B list", await listProbes(other.uid, other.token));
 
-const crossUserWrite = await writeProbe(other.uid, owner.token);
-if (crossUserWrite.ok) {
-  throw new Error("Security failure: a user wrote to another user's Firestore subtree.");
-}
+// Owner A must not get, list, create, update or delete data in owner B's subtree.
+await expectDenied("cross-owner get", await readProbe(other.uid, owner.token));
+await expectDenied("cross-owner list", await listProbes(other.uid, owner.token));
+await expectDenied("cross-owner create", await writeProbe(`${other.uid}-foreign`, owner.token));
+await expectDenied("cross-owner update", await writeProbe(other.uid, owner.token, false));
+await expectDenied("cross-owner delete", await deleteProbe(other.uid, owner.token));
 
-const unauthenticatedWrite = await writeProbe(`unauthenticated-${Date.now()}`, null);
-if (unauthenticatedWrite.ok) {
-  throw new Error("Security failure: an unauthenticated write was accepted.");
-}
+// An unauthenticated caller must not read, list, create, update or delete user data.
+await expectDenied("unauthenticated get", await readProbe(owner.uid, null));
+await expectDenied("unauthenticated list", await listProbes(owner.uid, null));
+await expectDenied("unauthenticated create", await writeProbe(`unauthenticated-${Date.now()}`, null));
+await expectDenied("unauthenticated update", await writeProbe(owner.uid, null, false));
+await expectDenied("unauthenticated delete", await deleteProbe(owner.uid, null));
 
-console.log("Firestore ownership rules passed: owner write allowed; cross-user and unauthenticated writes denied.");
+// Owners retain full CRUD access to their own records.
+await expectAllowed("owner update", await writeProbe(owner.uid, owner.token, false));
+const updated = await (await readProbe(owner.uid, owner.token)).json();
+if (updated.fields?.verified?.booleanValue !== false) throw new Error("Owner update did not persist.");
+await expectAllowed("owner delete", await deleteProbe(owner.uid, owner.token));
+await expectAllowed("owner B delete", await deleteProbe(other.uid, other.token));
+
+console.log("Firestore ownership matrix passed: own CRUD allowed; cross-owner and unauthenticated get/list/create/update/delete denied.");

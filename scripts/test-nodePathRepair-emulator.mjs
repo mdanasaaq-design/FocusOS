@@ -1,7 +1,7 @@
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
-import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, writeBatch } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
@@ -21,10 +21,11 @@ const vite = await createServer({
 });
 
 try {
-  const [{ auth, db }, { repairNodePaths, getNodes }] = await Promise.all([
+  const [{ auth, db }, nodeApi] = await Promise.all([
     vite.ssrLoadModule("/src/lib/firebase.js"),
     vite.ssrLoadModule("/src/data/nodes.js"),
   ]);
+  const { addNode, archiveNode, getNode, getNodeValue, getNodes, repairNodePaths, reparentNode, setNodeValue, updateNode } = nodeApi;
   const suffix = Date.now();
   const credential = await createUserWithEmailAndPassword(
     auth,
@@ -91,6 +92,73 @@ try {
   if (!afterRetry.every((node) => node.customData?.stable === true && node.customData.index === node.order)) {
     throw new Error("Unrelated Node fields changed during retry.");
   }
+
+  // Exercise Node CRUD, independent hierarchy, descendant path rebuilding,
+  // namespace/parent validation, values and activity preservation in Firestore.
+  const parentA = await addNode(uid, {
+    moduleKey: "core",
+    name: "Node parent A",
+    fields: [{ id: "field-a", name: "Stable field", type: "text" }],
+  });
+  const parentB = await addNode(uid, { moduleKey: "core", name: "Node parent B" });
+  const child = await addNode(uid, {
+    moduleKey: "core",
+    parentId: parentA.id,
+    name: "Node child",
+    fields: [{ id: "field-score", name: "Score", type: "number" }],
+  });
+  const grandchild = await addNode(uid, { moduleKey: "core", parentId: child.id, name: "Node grandchild" });
+  await setNodeValue(uid, child.id, "blue", "2026-12-04");
+  assert.equal(await getNodeValue(uid, child.id, "2026-12-04"), "blue");
+
+  await updateNode(uid, child.id, {
+    name: "Updated Node child",
+    order: 8,
+    fields: [{ id: "field-score", name: "Score", type: "number" }, { id: "field-note", name: "Note", type: "text" }],
+    capabilityConfig: { progress: { enabled: true } },
+  });
+  const updatedChild = await getNode(uid, child.id);
+  assert.equal(updatedChild.name, "Updated Node child");
+  assert.equal(updatedChild.order, 8);
+  assert.equal(updatedChild.fields.length, 2);
+  assert.deepEqual(updatedChild.capabilityConfig, { progress: { enabled: true } });
+
+  await reparentNode(uid, child.id, parentB.id);
+  const movedChild = await getNode(uid, child.id);
+  const movedGrandchild = await getNode(uid, grandchild.id);
+  assert.equal(movedChild.parentId, parentB.id);
+  assert.deepEqual(movedChild.path, [parentB.id]);
+  assert.equal(movedGrandchild.parentId, child.id);
+  assert.deepEqual(movedGrandchild.path, [parentB.id, child.id]);
+  assert.equal((await getNode(uid, parentA.id)).parentId, null, "Node parent A remains independent");
+  assert.equal(await getNodeValue(uid, child.id, "2026-12-04"), "blue", "Node values survive reparenting");
+
+  await reparentNode(uid, child.id, null);
+  assert.deepEqual((await getNode(uid, child.id)).path, []);
+  assert.deepEqual((await getNode(uid, grandchild.id)).path, [child.id]);
+  await assert.rejects(() => reparentNode(uid, child.id, grandchild.id), /itself or one of its descendants/);
+  await assert.rejects(() => reparentNode(uid, child.id, "missing-parent"), /not found/);
+  await assert.rejects(() => addNode(uid, { moduleKey: "core", parentId: "missing-parent", name: "Invalid child" }), /does not exist/);
+  await assert.rejects(() => updateNode(uid, child.id, { path: ["forged"] }), /cannot change parentId\/path\/moduleKey/);
+
+  const legacyParent = await addNode(uid, { moduleKey: "study", name: "Legacy Study parent" });
+  await assert.rejects(() => reparentNode(uid, child.id, legacyParent.id), /different namespace/);
+  await archiveNode(uid, parentB.id, true);
+  await assert.rejects(() => reparentNode(uid, child.id, parentB.id), /archived parent/);
+  await assert.rejects(() => addNode(uid, { moduleKey: "core", parentId: parentB.id, name: "Archived parent child" }), /archived node/);
+  await archiveNode(uid, parentB.id, false);
+
+  await archiveNode(uid, child.id, true);
+  assert.equal((await getNode(uid, child.id)).archived, true);
+  await archiveNode(uid, child.id, false);
+  assert.equal((await getNode(uid, child.id)).archived, false);
+  assert.equal(await getNodeValue(uid, child.id, "2026-12-04"), "blue");
+  const childHistory = await getDocs(collection(db, "users", uid, "nodes", child.id, "activity"));
+  const historyTypes = childHistory.docs.map((snapshot) => snapshot.data().type);
+  for (const expectedType of ["created", "updated", "moved", "archived", "restored"]) {
+    if (!historyTypes.includes(expectedType)) throw new Error(`Node history is missing ${expectedType}.`);
+  }
+  assert.deepEqual((await getNode(uid, grandchild.id)).path, [child.id], "descendant path remains correct after restore");
 
   console.log("Firestore Node path repair failure/retry passed: 450 persisted, second chunk failed, retry repaired the remaining Node, and unrelated fields were preserved.");
 } finally {

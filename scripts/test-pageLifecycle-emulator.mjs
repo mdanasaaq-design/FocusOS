@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
-import { collection, doc, getDoc, getDocs, writeBatch } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
@@ -50,7 +50,7 @@ try {
     "FocusOS-page-lifecycle-2026!"
   );
   const uid = credential.user.uid;
-  const { permanentlyDeletePage, reparentPage, updatePage } = pagesApi;
+  const { addPage, permanentlyDeletePage, purgeExpiredTrash, reparentPage, restorePage, trashPage, updatePage } = pagesApi;
   const { PAGE_REFERENCE_COLLECTIONS } = lifecycleApi;
 
   // All test data belongs to this disposable Firebase Auth emulator account.
@@ -253,6 +253,49 @@ try {
         `${collectionName}/${snapshot.id} must not reference a deleted Page`
       );
     }
+  }
+
+  // Page hierarchy validation rejects missing parents and cycles before writes.
+  await assert.rejects(() => reparentPage(uid, "moving-page", "missing-parent"), /does not exist/);
+  await assert.rejects(() => reparentPage(uid, "target-parent", "moving-child"), /itself or one of its descendants/);
+  assert.equal((await getDoc(pageRef(db, uid, "target-parent"))).data().parentId, null, "rejected Page cycle must not change the parent");
+
+  // Exercise the actual Firestore trash/restore path, not only the pure plan.
+  const trashRoot = await addPage(uid, { name: "Emulator trash root" });
+  const trashChild = await addPage(uid, { name: "Emulator trash child", parentId: trashRoot.id });
+  await trashPage(uid, trashRoot.id);
+  const trashedRootData = (await getDoc(pageRef(db, uid, trashRoot.id))).data();
+  const trashedChildData = (await getDoc(pageRef(db, uid, trashChild.id))).data();
+  assert.equal(trashedRootData.archived, true);
+  assert.ok(trashedRootData.trashedAt, "trash must persist a timestamp");
+  assert.equal(trashedChildData.archived, true, "trash must include descendants");
+  assert.ok(trashedChildData.trashedAt);
+  await restorePage(uid, trashRoot.id);
+  const restoredRootData = (await getDoc(pageRef(db, uid, trashRoot.id))).data();
+  const restoredChildData = (await getDoc(pageRef(db, uid, trashChild.id))).data();
+  assert.equal(restoredRootData.archived, false);
+  assert.equal(restoredRootData.trashedAt, null);
+  assert.equal(restoredChildData.archived, false);
+  assert.equal(restoredChildData.trashedAt, null);
+  assert.equal(restoredChildData.parentId, trashRoot.id, "restore must preserve the Page tree");
+
+  // Expiry is subtree-safe: only wholly expired subtrees are purged. Missing,
+  // malformed and newer descendant timestamps fail safe and retain the Pages.
+  const retentionDay = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const expiredAt = new Date(now - 31 * retentionDay);
+  await setDoc(pageRef(db, uid, "expired-root"), { name: "Expired root", parentId: null, archived: true, trashedAt: expiredAt });
+  await setDoc(pageRef(db, uid, "expired-child"), { name: "Expired child", parentId: "expired-root", archived: true, trashedAt: expiredAt });
+  await setDoc(pageRef(db, uid, "malformed-trash"), { name: "Malformed timestamp", parentId: null, archived: true, trashedAt: "not-a-date" });
+  await setDoc(pageRef(db, uid, "missing-trash-time"), { name: "Missing timestamp", parentId: null, archived: true });
+  await setDoc(pageRef(db, uid, "mixed-expired-root"), { name: "Mixed root", parentId: null, archived: true, trashedAt: expiredAt });
+  await setDoc(pageRef(db, uid, "mixed-new-child"), { name: "New child", parentId: "mixed-expired-root", archived: true, trashedAt: new Date(now - retentionDay) });
+  const purgedCount = await purgeExpiredTrash(uid);
+  assert.equal(purgedCount, 2, "only the fully expired two-Page subtree should be purged");
+  assert.equal((await getDoc(pageRef(db, uid, "expired-root"))).exists(), false);
+  assert.equal((await getDoc(pageRef(db, uid, "expired-child"))).exists(), false);
+  for (const retainedId of ["malformed-trash", "missing-trash-time", "mixed-expired-root", "mixed-new-child"]) {
+    assert.equal((await getDoc(pageRef(db, uid, retainedId))).exists(), true, `${retainedId} must fail safe and remain`);
   }
 
   console.log("Firestore Page lifecycle emulator tests passed: Page reparent/reorder preservation, legacy association queries, partial detach failure, persisted partial state, retry, and record preservation.");
