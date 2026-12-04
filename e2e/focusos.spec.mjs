@@ -250,6 +250,32 @@ test.describe("FocusOS core regression", () => {
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Restore missing records" }).click();
     await expect(page.getByText("Backup restore complete: 0 added, 1 existing records skipped.")).toBeVisible();
+
+    const legacyBackup = {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      profile: null,
+      config: null,
+      pages: [],
+      activity: [],
+      nodes: [],
+      capabilities: [],
+      reminders: [],
+      timetables: [],
+      timetableCompletions: [],
+      deadlines: [],
+      habits: [],
+      habitLogs: [],
+      pomodoroSessions: [],
+      exerciseLogs: [],
+    };
+    const legacyFile = {
+      name: "focusos-legacy-v2-restore-test.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(legacyBackup)),
+    };
+    await page.getByLabel("Select FocusOS JSON backup").setInputFiles(legacyFile);
+    await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
