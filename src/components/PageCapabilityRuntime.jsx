@@ -370,7 +370,7 @@ function Habits({ user, pageId, items, config }) {
     setSavingCheckinId(habit.id);
     setError("");
     try {
-      const associatedPageIds = Array.isArray(habit.pageIds) ? habit.pageIds : (habit.pageId ? [habit.pageId] : (pageId ? [pageId] : []));
+      const associatedPageIds = Array.isArray(habit.pageIds) ? habit.pageIds : (habit.pageId ? [habit.pageId] : []);
       await addCapabilityActivity(user.uid, {
         pageId: habit.pageId || null,
         pageIds: associatedPageIds,
