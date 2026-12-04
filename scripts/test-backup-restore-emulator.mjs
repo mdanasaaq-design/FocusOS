@@ -38,7 +38,8 @@ try {
   const { inspectFocusOSBackup, restoreFocusOSData } = restoreApi;
 
   const sourceEmail = "backup-source-" + suffix + "@focusos.test";
-  const targetEmail = "backup-target-" + suffix + "@focusos.test";
+  const cleanEmail = "backup-clean-target-" + suffix + "@focusos.test";
+  const targetEmail = "backup-merge-target-" + suffix + "@focusos.test";
   const sourceCredential = await createUserWithEmailAndPassword(auth, sourceEmail, password);
   const sourceUid = sourceCredential.user.uid;
 
@@ -101,6 +102,30 @@ try {
   assert.equal(legacyPreview.legacy, true);
   assert.match(legacyPreview.warning, /do not contain all compatibility collections/);
 
+  // First restore into a completely clean disposable account and verify
+  // every collection family, every singleton document and all associations.
+  await signOut(auth);
+  const cleanCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+  const cleanUid = cleanCredential.user.uid;
+  const cleanRestore = await restoreFocusOSData(cleanUid, backup);
+  assert.deepEqual(cleanRestore, { restored: expectedTotal, skipped: 0, total: expectedTotal });
+  for (const collectionName of BACKUP_COLLECTIONS) {
+    const id = collectionName === "nodes" ? "node-fixture" : collectionName + "-fixture";
+    const snapshot = await getDoc(doc(db, "users", cleanUid, collectionName, id));
+    assert.equal(snapshot.exists(), true, "clean restore omitted collection family: " + collectionName);
+    assert.equal(snapshot.data().marker, "fixture:" + collectionName, "clean restore data mismatch: " + collectionName);
+    if (!["pages", "nodes"].includes(collectionName)) {
+      assert.equal(snapshot.data().pageId, "pages-fixture", "clean restore lost Page association: " + collectionName);
+    }
+  }
+  assert.equal((await getDoc(doc(db, "users", cleanUid, "nodes", "node-fixture", "values", "value-fixture"))).data().value, "blue");
+  assert.equal((await getDoc(doc(db, "users", cleanUid, "nodes", "node-fixture", "activity", "activity-fixture"))).data().value, "Nested Node history");
+  assert.equal((await getDoc(doc(db, "users", cleanUid, "profile", "main"))).data().displayName, "Backup source");
+  assert.equal((await getDoc(doc(db, "users", cleanUid, "config", "main"))).data().timezone, "Asia/Kolkata");
+  assert.deepEqual((await getDoc(doc(db, "users", cleanUid, "config", "tools"))).data().defaults, { tasks: "list" });
+
+  // Then restore into a separate account with an existing same-ID Page to
+  // prove additive restore does not overwrite user-owned destination data.
   await signOut(auth);
   const targetCredential = await createUserWithEmailAndPassword(auth, targetEmail, password);
   const targetUid = targetCredential.user.uid;
