@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
 import { DEFAULT_PREFERENCES, normalizePreferences, formatConfiguredTime, getConfiguredTimeGreeting } from "../src/lib/preferences.js";
+import { SUPPORTED_LANGUAGES, translations } from "../src/lib/i18n.js";
+
+assert.deepEqual(SUPPORTED_LANGUAGES, Object.keys(translations));
+assert.deepEqual(SUPPORTED_LANGUAGES, ["en", "ur", "hi", "ar", "te", "bn"]);
+for (const language of SUPPORTED_LANGUAGES) {
+  assert.equal(normalizePreferences({ language }).language, language);
+}
+assert.equal(normalizePreferences({ language: "ur" }).direction, "rtl");
+assert.equal(normalizePreferences({ language: "ar" }).direction, "rtl");
+assert.equal(normalizePreferences({ language: "hi" }).direction, "ltr");
 
 const defaults = normalizePreferences();
 assert.equal(defaults.timeFormat, "24h");
