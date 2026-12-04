@@ -149,12 +149,14 @@ The task-level execution plan is now complete in `docs/PROJECT_AUDIT_AND_PHASE_P
 
 ## Phase 1 verification closeout update — 2026-12-04
 
-The source audit above remains a historical inventory snapshot; implementation and verification status has since advanced through main a47cd8e585e7c70e298b7809b6d3428ab1aa2776.
+The source audit above remains a historical inventory snapshot; implementation and verification status has since advanced through main eefc354c3644024d4429d79f2b2132630fec8582.
 
 - **Backup/restore (P1-01):** PR #67 CI #644 and PR #78 CI #667 passed. The emulator rehearsal covers all 21 manifest families, three singleton documents, nested Node values/activity, clean-account restore, Page associations, additive no-overwrite, repeat restore and source preservation. The standard fake-Firestore test covers injected partial failure/retry.
 - **Auth/ownership (P1-02):** PR #72 CI #656 and PR #76 CI #665 passed the Auth/session/browser and Firestore owner CRUD/list matrices, including invalid credentials, network failure, unauthenticated denial and cross-owner denial.
 - **Page lifecycle (P1-03):** PR #49 CI #516 and current PR #67 CI #644 / PR #72 CI #656 passed Page lifecycle emulator and browser regression scenarios.
 - **Node lifecycle (P1-04):** PR #77 CI #666 passed authenticated Node CRUD, validation, archive/restore, recursive reparent, path integrity, nested data preservation, cross-owner parent rejection and 451-record failure/retry.
 - **Shared records (P1-05):** PR #67 CI #644 and PR #72 CI #656 passed the shared-record browser scenarios; PR #81 added an authenticated Firestore Emulator contract for stable record identity across Page/standalone views, edit propagation, unassociated records, per-view configuration and Page/Node independence. Main CI #679 passed.
+
+- **Legacy backup preview UI:** PR #83 / CI #680 verifies the incomplete-inventory warning is visible in Settings before restore.
 
 All five Phase 1 packages are closed. These checks used disposable Auth/Firestore Emulator accounts; they do not establish the deployed Hosting SHA or deployed Firestore rules and do not imply a production deployment.
