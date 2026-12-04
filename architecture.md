@@ -175,6 +175,10 @@ The Page/standalone Tool runtime stores these records in the owner-scoped `activ
 
 These contracts are implemented incrementally and remain subject to the package acceptance tests recorded in `tasks.md` and `CURRENT_VERIFICATION.md`.
 
+### Dashboard source mapping
+
+Dashboard is a read-only projection over source records. For Focus, Habits and Workouts it may read the current owner-scoped `activity` records alongside legacy `pomodoroSessions`, `habitList/habitLogs` and `exerciseLogs` while compatibility data remains active. It must not write a second copy of source events or mutate source records to calculate a widget. Page filtering must consider all IDs in the record's `pageIds` association as well as its primary `pageId`; unassociated records remain available to the general view. Metrics and charts are derived from the records at render/query time, with their query horizon and count limits documented and tested.
+
 The registry and unified runtime are target architecture; they are not assumed to exist fully in the current codebase. Introduce them incrementally, starting with a small number of tools and preserving existing behavior.
 
 ## 6. System Layers
