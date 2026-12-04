@@ -13,8 +13,6 @@ import { LANGUAGE_OPTIONS } from "../lib/i18n";
 import NodeFieldBuilder from "../components/NodeFieldBuilder";
 import DashboardBuilder from "../components/DashboardBuilder";
 
-const CALENDAR_OPTIONS = [["gregorian","Gregorian"],["hijri","Islamic Hijri"],["ummalqura","Islamic Umm al-Qura"],["persian","Persian"],["hebrew","Hebrew"],["buddhist","Buddhist"],["japanese","Japanese"],["indian","Indian National"],["chinese","Chinese"]];
-
 export default function Settings() {
   const { user } = useAuth();
 
@@ -22,7 +20,6 @@ export default function Settings() {
   const [adjustment, setAdjustment] = useState(0);
   const [language, setLanguage] = useState("en");
   const [locale, setLocale] = useState("en-IN");
-  const [newCalendarName, setNewCalendarName] = useState("");
   const [preferences, setPreferences] = useState(normalizePreferences());
   const [dashboard, setDashboard] = useState(getDefaultDashboard);
   const [dashboardLayouts, setDashboardLayouts] = useState([getDefaultDashboard()]);
