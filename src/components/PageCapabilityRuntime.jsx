@@ -439,15 +439,187 @@ function Habits({ user, pageId, items, config }) {
   </div>;
 }
 function Goals({ user, pageId, items }) {
-  const [title, setTitle] = useState(""), [target, setTarget] = useState(""), [unit, setUnit] = useState(""), [period, setPeriod] = useState("open"), [progress, setProgress] = useState({});
-  const goals = items.filter((i) => i.capability === "goals" && i.type === "goal");
-  const updates = items.filter((i) => i.capability === "goals" && i.type === "goal_progress");
-  async function add(e) { e.preventDefault(); if (!title.trim() || !target) return; await addCapabilityActivity(user.uid, { pageId, capability: "goals", type: "goal", title, date: todayKey(new Date(), getConfiguredTimeZone()), status: "active", value: Number(target), unit, metadata: { period, target: createTarget({ title, target, unit, period, type: "value" }) } }); setTitle(""); setTarget(""); setUnit(""); }
-  async function log(g) { const value = Number(progress[g.id]); if (!Number.isFinite(value)) return; await addCapabilityActivity(user.uid, { pageId, capability: "goals", type: "goal_progress", title: g.title, date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", value, unit: g.unit, metadata: { goalId: g.id }, targetId: g.id }); setProgress((p) => ({ ...p, [g.id]: "" })); }
-  function current(g) { return updates.filter((u) => u.metadata?.goalId === g.id).reduce((sum, u) => sum + Number(u.value || 0), 0); }
-  return <div className={card}><p className="text-sm font-semibold">Goals</p><p className="text-xs text-parchment-300/50 mt-1">Use this when you have a measurable outcome. The target is the destination; each progress entry moves the goal toward it.</p><form onSubmit={add} className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3"><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Goal" className={input}/><input type="number" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Target" className={input}/><input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="Unit" className={input}/><select value={period} onChange={(e) => setPeriod(e.target.value)} className={input}><option value="open">Open</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select><div className="md:col-span-4"><Button type="submit">Add goal</Button></div></form><div className="mt-4 space-y-3">{goals.map((g) => { const currentValue = current(g); const pct = Math.min(100, Math.round((currentValue / Math.max(1, Number(g.value))) * 100)); return <div key={g.id} className="border-b border-ink-700 pb-3"><div className="flex justify-between text-sm"><span>{g.title}</span><span>{currentValue} / {g.value} {g.unit}</span></div><div className="h-2 bg-ink-700 rounded mt-2"><div className="h-full bg-brass-500 rounded" style={{ width: pct + "%" }}/></div><div className="flex gap-2 mt-2"><input type="number" value={progress[g.id] || ""} onChange={(e) => setProgress((p) => ({ ...p, [g.id]: e.target.value }))} placeholder="Add progress" className={input}/><Button secondary onClick={() => log(g)}>Log</Button></div></div>; })}</div></div>;
-}
+  const [title, setTitle] = useState("");
+  const [target, setTarget] = useState("");
+  const [unit, setUnit] = useState("");
+  const [period, setPeriod] = useState("open");
+  const [progress, setProgress] = useState({});
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [savingProgressId, setSavingProgressId] = useState(null);
+  const [statusId, setStatusId] = useState(null);
+  const [archivingId, setArchivingId] = useState(null);
+  const [error, setError] = useState("");
 
+  const goals = items.filter((item) => item.capability === "goals" && item.type === "goal");
+  const updates = items.filter((item) => item.capability === "goals" && item.type === "goal_progress");
+
+  function current(goal) {
+    return updates.filter((update) => update.metadata?.goalId === goal.id).reduce((sum, update) => sum + Number(update.value || 0), 0);
+  }
+
+  function resetForm() {
+    setTitle("");
+    setTarget("");
+    setUnit("");
+    setPeriod("open");
+    setEditingId(null);
+  }
+
+  function editGoal(goal) {
+    setEditingId(goal.id);
+    setTitle(goal.title || "");
+    setTarget(String(goal.value ?? ""));
+    setUnit(goal.unit || "");
+    setPeriod(goal.metadata?.period || "open");
+    setError("");
+  }
+
+  async function saveGoal(event) {
+    event.preventDefault();
+    const targetValue = Number(target);
+    if (!title.trim() || !Number.isFinite(targetValue) || targetValue <= 0 || saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      const targetDefinition = createTarget({ title: title.trim(), target: targetValue, unit, period, type: "value" });
+      if (editingId) {
+        const existing = goals.find((goal) => goal.id === editingId);
+        await updateCapabilityActivity(user.uid, editingId, {
+          title: title.trim(),
+          value: targetValue,
+          unit,
+          metadata: { ...(existing?.metadata || {}), period, target: targetDefinition },
+        });
+      } else {
+        await addCapabilityActivity(user.uid, {
+          pageId,
+          capability: "goals",
+          type: "goal",
+          title: title.trim(),
+          date: todayKey(new Date(), getConfiguredTimeZone()),
+          status: "active",
+          value: targetValue,
+          unit,
+          metadata: { period, target: targetDefinition },
+        });
+      }
+      resetForm();
+    } catch (err) {
+      setError(err.message || "Unable to save this goal. Your changes are still available to retry.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function logProgress(goal) {
+    const value = Number(progress[goal.id]);
+    if (!Number.isFinite(value) || value <= 0 || savingProgressId) return;
+    setSavingProgressId(goal.id);
+    setError("");
+    try {
+      await addCapabilityActivity(user.uid, {
+        pageId: goal.pageId || null,
+        pageIds: Array.isArray(goal.pageIds) ? goal.pageIds : (goal.pageId ? [goal.pageId] : []),
+        capability: "goals",
+        type: "goal_progress",
+        title: goal.title,
+        date: todayKey(new Date(), getConfiguredTimeZone()),
+        status: "completed",
+        value,
+        unit: goal.unit,
+        metadata: { goalId: goal.id },
+        targetId: goal.id,
+      });
+      setProgress((currentProgress) => ({ ...currentProgress, [goal.id]: "" }));
+    } catch (err) {
+      setError(err.message || "Unable to save goal progress. Please retry.");
+    } finally {
+      setSavingProgressId(null);
+    }
+  }
+
+  async function toggleGoalStatus(goal) {
+    if (statusId) return;
+    const nextStatus = goal.status === "completed" ? "active" : "completed";
+    setStatusId(goal.id);
+    setError("");
+    try {
+      await updateCapabilityActivity(user.uid, goal.id, {
+        status: nextStatus,
+        completedAt: nextStatus === "completed" ? todayKey(new Date(), getConfiguredTimeZone()) : null,
+      });
+    } catch (err) {
+      setError(err.message || "Unable to update goal status.");
+    } finally {
+      setStatusId(null);
+    }
+  }
+
+  async function archiveGoal(goal) {
+    if (archivingId || !window.confirm("Archive " + goal.title + "? Its progress history will be preserved.")) return;
+    setArchivingId(goal.id);
+    setError("");
+    try {
+      await softDeleteCapabilityActivity(user.uid, goal.id);
+      if (editingId === goal.id) resetForm();
+    } catch (err) {
+      setError(err.message || "Unable to archive this goal.");
+    } finally {
+      setArchivingId(null);
+    }
+  }
+
+  const recentProgress = [...updates].sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 10);
+
+  return <div className={card}>
+    <p className="text-sm font-semibold">Goals</p>
+    <p className="text-xs text-parchment-300/50 mt-1">Set measurable targets, record progress, change status and preserve progress history.</p>
+    {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
+    <form onSubmit={saveGoal} className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3">
+      <input required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Goal" className={input}/>
+      <input required type="number" min="0.01" step="any" value={target} onChange={(event) => setTarget(event.target.value)} placeholder="Target" className={input}/>
+      <input value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="Unit" className={input}/>
+      <select aria-label="Goal period" value={period} onChange={(event) => setPeriod(event.target.value)} className={input}>
+        <option value="open">Open</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+      </select>
+      <div className="md:col-span-4 flex gap-2">
+        <Button type="submit" disabled={saving || !title.trim() || !Number.isFinite(Number(target)) || Number(target) <= 0}>{saving ? "Saving…" : editingId ? "Save changes" : "Add goal"}</Button>
+        {editingId && <Button type="button" secondary disabled={saving} onClick={resetForm}>Cancel</Button>}
+      </div>
+    </form>
+    <div className="mt-4 space-y-3">
+      {goals.length === 0 ? <p className="text-xs text-parchment-300/50">No goals yet. Add a measurable target above.</p> : goals.map((goal) => {
+        const currentValue = current(goal);
+        const targetValue = Math.max(0, Number(goal.value) || 0);
+        const percentage = targetValue > 0 ? Math.min(100, Math.round((currentValue / targetValue) * 100)) : 0;
+        return <div key={goal.id} role="group" aria-label={"Goal " + goal.title} className="border-b border-ink-700 pb-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 text-sm">
+            <span>{goal.title}</span>
+            <span>{currentValue} / {goal.value} {goal.unit}</span>
+          </div>
+          <div className="h-2 bg-ink-700 rounded mt-2" role="progressbar" aria-label={goal.title + " progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentage}>
+            <div className="h-full bg-brass-500 rounded" style={{ width: percentage + "%" }}/>
+          </div>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <span className="text-[10px] text-parchment-300/50">{goal.status === "completed" ? "Completed" : currentValue >= targetValue ? "Target reached" : "Active"} · {percentage}%</span>
+            <Button type="button" secondary disabled={statusId === goal.id} onClick={() => toggleGoalStatus(goal)}>{statusId === goal.id ? "Saving…" : goal.status === "completed" ? "Reopen" : "Complete"}</Button>
+            <Button type="button" secondary disabled={saving || Boolean(archivingId)} onClick={() => editGoal(goal)}>Edit</Button>
+            <Button type="button" secondary disabled={Boolean(archivingId) || saving} onClick={() => archiveGoal(goal)}>{archivingId === goal.id ? "Archiving…" : "Archive"}</Button>
+          </div>
+          <form onSubmit={(event) => { event.preventDefault(); void logProgress(goal); }} className="flex gap-2 mt-2">
+            <input type="number" min="0.01" step="any" required value={progress[goal.id] || ""} onChange={(event) => setProgress((currentProgress) => ({ ...currentProgress, [goal.id]: event.target.value }))} placeholder="Add progress" aria-label={"Progress for " + goal.title} className={input}/>
+            <Button type="submit" disabled={savingProgressId === goal.id || !Number.isFinite(Number(progress[goal.id])) || Number(progress[goal.id]) <= 0}>{savingProgressId === goal.id ? "Saving…" : "Log"}</Button>
+          </form>
+        </div>;
+      })}
+    </div>
+    <section aria-label="Goal progress history" className="mt-4 border-t border-ink-700 pt-3">
+      <p className="text-xs font-semibold text-parchment-200">Recent progress</p>
+      {recentProgress.length === 0 ? <p className="text-xs text-parchment-300/50 mt-2">No progress entries recorded yet.</p> : <ul className="mt-2 space-y-1">{recentProgress.map((entry) => <li key={entry.id} className="flex justify-between gap-3 text-xs"><span>{entry.title}</span><span className="text-parchment-300/50">{entry.value} {entry.unit || ""} · {entry.date ? formatDate(entry.date) : "Date unavailable"}</span></li>)}</ul>}
+    </section>
+  </div>;
+}
 function Workout({ user, pageId, items }) {
   const [exercise, setExercise] = useState(""), [sets, setSets] = useState(""), [reps, setReps] = useState(""), [load, setLoad] = useState(""), [duration, setDuration] = useState("");
   const logs = items.filter((i) => i.capability === "workout" && i.type === "workout");
