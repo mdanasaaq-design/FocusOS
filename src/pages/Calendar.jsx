@@ -98,7 +98,7 @@ export default function CalendarPage() {
           <h1 className="text-2xl font-display font-semibold">Calendar</h1>
           <p className="text-xs text-parchment-300/50 mt-1">Plan, schedule and manage events across your calendar.</p>
         </div>
-        <button type="button" onClick={() => openAdd()} className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-xs"><Plus size={14}/> Event</button>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto"><select aria-label="Filter calendar by Page" value={pageFilter} onChange={(event) => setPageFilter(event.target.value)} className="w-full sm:w-auto bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="all">All Pages</option>{activePages.map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}</select><button type="button" onClick={() => openAdd()} className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-xs"><Plus size={14}/> Event</button></div>
       </header>
 
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
