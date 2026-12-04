@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main:** eefc354c3644024d4429d79f2b2132630fec8582
+**Verified application baseline:** eefc354c3644024d4429d79f2b2132630fec8582
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
