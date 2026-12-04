@@ -15,7 +15,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 40% | Planned after Phase 1 | 16–28 h |
+| 2 — Integrated workflows | 40% | Active; next package P2A-01 | 16–28 h |
 | 3 — Quality/compatibility | 10% | Planned | 8–14 h |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
@@ -40,7 +40,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [x] Exercise partial transaction failure/retry and verify convergence without duplicate writes.
 - [x] Record evidence; no production data used.
 
-**Evidence:** PR #67 / CI #644 and PR #78 / CI #667. The emulator rehearsal verifies all 21 manifest collections, three singleton documents, two nested Node records, Page associations, clean restore counts, existing-record preservation and repeat-restore skip counts. The standard fake-Firestore test injects partial failure and verifies retry.
+**Evidence:** PR #67 / CI #644 and PR #78 / CI #667. The emulator rehearsal verifies all 21 manifest collections, three singleton documents, two nested Node records, Page associations, clean restore counts, existing-record preservation and repeat-restore skip counts. The standard fake-Firestore test injects partial failure and verifies retry. Settings UI legacy-warning visibility is additionally covered by PR #83 / CI #680.
 
 ### P1-02 Authentication and owner isolation
 - [x] Authenticated sign-in/out, protected routes, profile setup, refresh/session restoration and re-login.
@@ -78,49 +78,10 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [x] Record edits propagate; per-view configuration remains isolated.
 - [x] Page move/delete does not orphan or duplicate records.
 
-**Evidence:** Existing shared-record and hierarchy browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
+**Evidence:** PR #81 adds an authenticated Firestore Emulator contract for one stable Task record across two Page views and standalone, edit propagation, unassociated records, isolated placement configuration and independent Page/Node trees; PR #81 CI #679 is in progress. Existing browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
 
 **Phase 1 exit:** all P1-01–P1-05 acceptance checks have automated evidence. No production account, production data, production rules or deployment was used for Phase 1 verification.
 
-### P1-01 Disposable-account backup/restore rehearsal
-- [ ] Seed disposable account with representative records from every export manifest family.
-- [ ] Verify v3 export completeness, IDs, config and nested Node values/activity.
-- [ ] Verify v2 warning and restore preview.
-- [ ] Restore v3 into clean disposable account; compare expected records and associations.
-- [ ] Repeat restore; prove skip-existing/no-overwrite/no-duplicate behavior.
-- [ ] Exercise partial failure/retry and compare added/skipped/failed counts.
-- [ ] Record exact reproducible evidence; no production data.
-
-### P1-02 Authentication and owner isolation
-- [ ] Authenticated sign-in/out, protected routes, profile, refresh/session restore and re-login.
-- [ ] Auth/network failure handling.
-- [ ] Emulator rules: unauthenticated denied; cross-owner get/list/create/update/delete denied.
-- [ ] Validate cross-owner references are rejected at rules/data boundaries.
-
-### P1-03 Page lifecycle
-- [ ] Create/edit/nest/reorder/reparent Pages and reject invalid parents/cycles.
-- [ ] Verify opt-in navigation/Dashboard defaults and preservation of existing settings.
-- [ ] Archive/trash/restore/expiry/permanent deletion and 30-day retention.
-- [ ] Malformed timestamps fail safe.
-- [ ] Page moves preserve Node hierarchy and record associations.
-- [ ] Page deletion detaches only deleted IDs; preserves records/history/surviving associations.
-- [ ] Partial detach failure and retry preserve all unrelated data.
-
-### P1-04 Node lifecycle
-- [ ] Create/edit/order/archive/restore and persistence.
-- [ ] Validate names, module keys, tracking, parent ownership/existence and cycles.
-- [ ] Verify parentId/path invariant and descendant updates.
-- [ ] Emulator partial chunk failure/readback/retry.
-- [ ] Preserve custom fields, capabilities, values and activity/history.
-
-### P1-05 Shared-record and hierarchy separation
-- [ ] Page and Node hierarchies independently mutable.
-- [ ] Page association defaults and general/unassociated records.
-- [ ] One stable record shared by standalone and multiple Page views.
-- [ ] Record edits propagate; per-view config remains isolated.
-- [ ] Page move/delete does not orphan or duplicate records.
-
-**Phase 1 exit:** all P1 tasks have evidence in CURRENT_VERIFICATION.
 
 ## Phase 2 — Integrated workflows (40%)
 
