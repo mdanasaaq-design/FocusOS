@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import {
+  calculateHabitStreak,
+  getHabitCheckinId,
+  getHabitPeriodKey,
+  getHabitPeriodProgress,
+  normalizeHabitTargetCount,
+  shiftHabitPeriodKey,
+} from "../src/data/habitRules.js";
+
+assert.equal(getHabitPeriodKey("2026-12-04", "daily"), "2026-12-04");
+assert.equal(getHabitPeriodKey("2026-12-04", "weekly"), "2026-11-29");
+assert.equal(getHabitPeriodKey("2026-12-04", "weekly", 1), "2026-11-30");
+assert.equal(getHabitPeriodKey("2026-12-04", "monthly"), "2026-12");
+assert.equal(shiftHabitPeriodKey("2026-03", "monthly", -1), "2026-02");
+assert.equal(shiftHabitPeriodKey("2026-01", "monthly", -1), "2025-12");
+assert.equal(shiftHabitPeriodKey("2026-03-01", "daily", -1), "2026-02-28");
+assert.equal(shiftHabitPeriodKey("2024-03-01", "daily", -1), "2024-02-29");
+assert.equal(normalizeHabitTargetCount("daily", 4), 1);
+assert.equal(normalizeHabitTargetCount("weekly", 99), 7);
+assert.equal(normalizeHabitTargetCount("monthly", 0), 1);
+
+const habitId = "habit/a";
+assert.equal(getHabitCheckinId(habitId, "2026-12-04"), getHabitCheckinId(habitId, "2026-12-04"));
+assert.notEqual(getHabitCheckinId(habitId, "2026-12-04"), getHabitCheckinId(habitId, "2026-12-05"));
+
+const weeklyCheckins = [
+  { date: "2026-11-30", metadata: { habitId } },
+  { date: "2026-12-02", metadata: { habitId } },
+  { date: "2026-11-24", metadata: { habitId } },
+];
+assert.deepEqual(getHabitPeriodProgress(weeklyCheckins, habitId, "weekly", "2026-12-04", 2), {
+  periodKey: "2026-11-29", count: 2, target: 2, complete: true, checkedInToday: false,
+});
+assert.equal(calculateHabitStreak(weeklyCheckins, habitId, "weekly", "2026-12-04", 2), 1);
+assert.equal(calculateHabitStreak(weeklyCheckins, habitId, "weekly", "2026-12-04", 2, 1), 0);
+
+const monthlyCheckins = [
+  { date: "2026-12-01", metadata: { habitId } },
+  { date: "2026-12-04", metadata: { habitId } },
+  { date: "2026-11-02", metadata: { habitId } },
+  { date: "2026-11-18", metadata: { habitId } },
+];
+assert.equal(calculateHabitStreak(monthlyCheckins, habitId, "monthly", "2026-12-04", 2), 2);
+const todayProgress = getHabitPeriodProgress(monthlyCheckins, habitId, "monthly", "2026-12-04", 2);
+assert.equal(todayProgress.complete, true);
+assert.equal(todayProgress.checkedInToday, true);
+
+console.log("Habit cadence, target, check-in identity and streak tests passed.");
