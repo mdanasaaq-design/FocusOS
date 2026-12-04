@@ -145,3 +145,16 @@ The audited application could download a versioned JSON backup, but Settings had
 ## 10. Task-level planning handoff — 2026-12-04
 
 The task-level execution plan is now complete in `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`. Each remaining work package includes its intent, source areas to inspect, concrete scenarios and acceptance criteria. `tasks.md` is the ordered task register; `docs/PHASE_EXECUTION_CHECKLIST.md` is the execution gate. The next implementation task is P1-01, a disposable-account backup/restore rehearsal. No production data is to be used.
+
+
+## Phase 1 verification closeout update — 2026-12-04
+
+The source audit above remains a historical inventory snapshot; implementation and verification status has since advanced through main 0a2cc72349358df9eba905eb1b3288f591c56503.
+
+- **Backup/restore (P1-01):** PR #67 CI #644 and PR #78 CI #667 passed. The emulator rehearsal covers all 21 manifest families, three singleton documents, nested Node values/activity, clean-account restore, Page associations, additive no-overwrite, repeat restore and source preservation. The standard fake-Firestore test covers injected partial failure/retry.
+- **Auth/ownership (P1-02):** PR #72 CI #656 and PR #76 CI #665 passed the Auth/session/browser and Firestore owner CRUD/list matrices, including invalid credentials, network failure, unauthenticated denial and cross-owner denial.
+- **Page lifecycle (P1-03):** PR #49 CI #516 and current PR #67 CI #644 / PR #72 CI #656 passed Page lifecycle emulator and browser regression scenarios.
+- **Node lifecycle (P1-04):** PR #77 CI #666 passed authenticated Node CRUD, validation, archive/restore, recursive reparent, path integrity, nested data preservation, cross-owner parent rejection and 451-record failure/retry.
+- **Shared records (P1-05):** PR #67 CI #644 and PR #72 CI #656 passed the existing shared-record, multiple-view and independent configuration browser scenarios.
+
+All five Phase 1 packages are closed. These checks used disposable Auth/Firestore Emulator accounts; they do not establish the deployed Hosting SHA or deployed Firestore rules and do not imply a production deployment.
