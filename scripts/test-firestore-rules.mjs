@@ -19,36 +19,74 @@ async function signUp(email) {
   return { uid: payload.localId, token: payload.idToken };
 }
 
-async function writeProbe(uid, token) {
-  const url = `${firestoreBase}/v1/projects/${projectId}/databases/(default)/documents/users/${uid}/rulesTest/probe`;
+function documentUrl(uid) {
+  return `${firestoreBase}/v1/projects/${projectId}/databases/(default)/documents/users/${uid}/rulesTest/probe`;
+}
+
+function collectionUrl(uid) {
+  return `${firestoreBase}/v1/projects/${projectId}/databases/(default)/documents/users/${uid}/rulesTest`;
+}
+
+async function request(url, method, token, fields) {
   return fetch(url, {
-    method: "PATCH",
+    method,
     headers: {
       "content-type": "application/json",
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify({
-      fields: { verified: { booleanValue: true } },
-    }),
+    ...(fields ? { body: JSON.stringify({ fields }) } : {}),
   });
+}
+
+async function expectAllowed(response, label) {
+  if (!response.ok) throw new Error(`Expected ${label} to be allowed; received ${response.status}: ${await response.text()}`);
+}
+
+async function expectDenied(response, label) {
+  if (response.ok) throw new Error(`Security failure: ${label} was allowed.`);
 }
 
 const owner = await signUp(`rules-owner-${Date.now()}@focusos.test`);
 const other = await signUp(`rules-other-${Date.now()}@focusos.test`);
 
-const ownWrite = await writeProbe(owner.uid, owner.token);
-if (!ownWrite.ok) {
-  throw new Error(`Expected owner write to succeed; received ${ownWrite.status}: ${await ownWrite.text()}`);
-}
+// Owner CRUD: create, get, list, update and delete must remain available.
+await expectAllowed(
+  await request(documentUrl(owner.uid), "PATCH", owner.token, { verified: { booleanValue: true } }),
+  "owner create"
+);
+await expectAllowed(await request(documentUrl(owner.uid), "GET", owner.token), "owner get");
+await expectAllowed(await request(collectionUrl(owner.uid), "GET", owner.token), "owner list");
+await expectAllowed(
+  await request(`${documentUrl(owner.uid)}?updateMask.fieldPaths=verified`, "PATCH", owner.token, { verified: { booleanValue: false } }),
+  "owner update"
+);
 
-const crossUserWrite = await writeProbe(other.uid, owner.token);
-if (crossUserWrite.ok) {
-  throw new Error("Security failure: a user wrote to another user's Firestore subtree.");
-}
+// A different authenticated user must be denied every document operation,
+// including reads and collection listing (not just writes).
+await expectDenied(await request(documentUrl(owner.uid), "GET", other.token), "cross-owner get");
+await expectDenied(await request(collectionUrl(owner.uid), "GET", other.token), "cross-owner list");
+await expectDenied(
+  await request(`${documentUrl(owner.uid)}?updateMask.fieldPaths=verified`, "PATCH", other.token, { verified: { booleanValue: false } }),
+  "cross-owner update"
+);
+await expectDenied(await request(documentUrl(owner.uid), "DELETE", other.token), "cross-owner delete");
+await expectDenied(
+  await request(documentUrl(other.uid), "PATCH", owner.token, { verified: { booleanValue: true } }),
+  "cross-owner create"
+);
 
-const unauthenticatedWrite = await writeProbe(`unauthenticated-${Date.now()}`, null);
-if (unauthenticatedWrite.ok) {
-  throw new Error("Security failure: an unauthenticated write was accepted.");
-}
+// Unauthenticated users must not read, list, create, update or delete.
+await expectDenied(await request(documentUrl(owner.uid), "GET", null), "unauthenticated get");
+await expectDenied(await request(collectionUrl(owner.uid), "GET", null), "unauthenticated list");
+await expectDenied(
+  await request(documentUrl(`unauthenticated-${Date.now()}`), "PATCH", null, { verified: { booleanValue: true } }),
+  "unauthenticated create"
+);
+await expectDenied(
+  await request(`${documentUrl(owner.uid)}?updateMask.fieldPaths=verified`, "PATCH", null, { verified: { booleanValue: false } }),
+  "unauthenticated update"
+);
+await expectDenied(await request(documentUrl(owner.uid), "DELETE", null), "unauthenticated delete");
 
-console.log("Firestore ownership rules passed: owner write allowed; cross-user and unauthenticated writes denied.");
+await expectAllowed(await request(documentUrl(owner.uid), "DELETE", owner.token), "owner delete");
+console.log("Firestore ownership rules passed: owner CRUD allowed; cross-owner and unauthenticated get/list/create/update/delete denied.");
