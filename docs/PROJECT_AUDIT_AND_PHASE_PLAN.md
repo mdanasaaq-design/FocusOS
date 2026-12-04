@@ -1,7 +1,7 @@
 # FocusOS — Accelerated Completion Plan
 
 **Plan version:** 2026-12-04 (task-level specification)  
-**Planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
+**Planning baseline:** `main` at `1d47cce291d669bd7b767df030e937ab3f2c92e3`  
 **Plan branch:** `docs/complete-task-level-phase-plan-2026-12-04`  
 **Status:** Phase 0 complete; Phase 1 verification active; Phases 2–4 sequenced.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
@@ -202,6 +202,8 @@ Tasks:
 **Acceptance:** supported tools launch standalone and embedded; placement configuration persists; multiple placements share records and remain independently configured.
 
 #### P2A-04 — Tasks complete workflow
+**Implementation under review:** PR #70 serializes Task completion/reopen writes, surfaces completion errors and adds authenticated persistence E2E. CI #47313103294 passed; the full Task acceptance package remains open.
+
 - Verify create/read/edit/complete/reopen/archive/delete behavior where supported.
 - Verify title, status, priority, due date and any supported Node/Page associations.
 - Verify search/filter by status/priority/due date, completed visibility, sorting, grouping and compact/list layout.
