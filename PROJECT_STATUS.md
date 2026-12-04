@@ -1,7 +1,7 @@
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-04  
-**Baseline:** `main` at `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
+**Baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
 **Implementation branch:** `feat/backup-restore-additive-mainline`
 
 This is the current handoff summary. Older dated sections below are historical evidence and must not override this summary. Execution order is defined by [the accelerated phased plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [phase checklist](docs/PHASE_EXECUTION_CHECKLIST.md).
@@ -10,7 +10,7 @@ This is the current handoff summary. Older dated sections below are historical e
 
 **Planning baseline:** `main` at `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
 **Documentation work:** `docs/remaining-work-plan-2026-12-04`  
-**Active implementation:** `feat/backup-restore-additive-mainline` (PR #61)
+**Active implementation:** none; next work is Phase 1 recovery verification
 
 | Phase | Estimate | Status |
 |---|---:|---|
@@ -20,21 +20,21 @@ This is the current handoff summary. Older dated sections below are historical e
 | 3 — Product quality and compatibility | 10% | Planned |
 | 4 — Release verification | 0% | Blocked by prior gates and owner approval |
 
-Estimated remaining engineering effort: **32–58 focused hours**. This excludes review/CI waiting, safe-account access, owner approval and newly discovered high-severity defects. See [the authoritative phase plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) for scope, sequencing and estimates.
+Estimated remaining engineering effort: **30–54 focused hours**. This excludes review/CI waiting, safe-account access, owner approval and newly discovered high-severity defects. See [the authoritative phase plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) for scope, sequencing and estimates.
 
 ### Immediate next task
-Finish PR #61 additive restore: verify the current PR head and required CI, review the diff, merge only when checks pass, then perform a restore rehearsal using a disposable safe account. Do not use production data.
+PR #61 additive restore is merged on main (`6f1270d`) and main CI #617 plus Cloud Smoke #72 passed. Next, perform a restore rehearsal using a disposable safe account and close the remaining Page/Node/shared-record invariants. Do not use production data.
 
 ### Confirmed baseline facts
 - Repository: `mdanasaaq-design/FocusOS`; default branch: `main`.
 - Main baseline: `be29e521d76b8a9ad059aacec275098a3fb3bb30`.
-- PR #54/#55/#57/#59/#60 are merged; latest main CI #614 and Cloud Smoke #71 passed.
-- PR #61 contains additive, retry-safe JSON restore implementation; PR integration/CI and safe-account rehearsal remain open.
+- PR #54/#55/#57/#59/#60/#61 are merged; latest main CI #617 and Cloud Smoke #72 passed.
+- PR #61 additive, retry-safe JSON restore is merged; safe-account rehearsal remains open.
 - Deployed Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
 ### Current risks and unknowns
-- Phase 1 restore rehearsal and explicit Page/Node hierarchy/shared-record invariants remain open.
+- Phase 1 safe-account restore rehearsal and explicit Page/Node hierarchy/shared-record invariants remain open.
 - Phase 2 feature runtime exists, but several tools and Dashboard workflows lack full end-to-end coverage.
 - Translation coverage is smaller than the available language selector implies.
 - Responsive, accessibility, offline/error-state and measured-performance checks remain.
