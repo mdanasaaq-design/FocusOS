@@ -91,7 +91,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2A — Pages, Nodes, Tools and Tasks
 
-- [ ] P2A-01 Page Builder/runtime (**active**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. Implementation branch: `feat/p2a-01-page-builder-runtime`; do not close until the full acceptance matrix and CI pass.
+- [ ] P2A-01 Page Builder/runtime (**active — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
 - [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
