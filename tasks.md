@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
+**Baseline:** `main` at `10475c7330c2086f73435541daacfa6a22d02d6b`  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -31,6 +31,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 ## Phase 1 — Secure foundation and data integrity (85%)
 
 ### P1-01 Disposable-account backup/restore rehearsal
+- **Implementation in PR #66:** authenticated emulator test seeds every manifest family and nested Node history, restores between disposable Auth accounts, checks conflict preservation/repeat restore/v2 warning/owner isolation. CI #643 pending; acceptance items remain unchecked until pass.
+
 - [ ] Seed disposable account with representative records from every export manifest family.
 - [ ] Verify v3 export completeness, IDs, config and nested Node values/activity.
 - [ ] Verify v2 warning and restore preview.
