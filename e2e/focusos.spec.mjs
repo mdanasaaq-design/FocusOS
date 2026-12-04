@@ -297,7 +297,7 @@ test.describe("FocusOS core regression", () => {
   test("Habits support create, edit, cadence-aware check-in, archive and history persistence", async ({ page }) => {
     await login(page);
     await page.goto("/tools/habits");
-    await expect(page.getByText("Habits", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Habits", exact: true })).toBeVisible({ timeout: 15000 });
 
     const habitName = "E2E Habit " + Date.now();
     const updatedName = habitName + " updated";
