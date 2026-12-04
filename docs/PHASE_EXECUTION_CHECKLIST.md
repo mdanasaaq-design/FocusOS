@@ -11,8 +11,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 | Phase | Estimate | Status | Next gate |
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
-| 1 — Secure foundation and data integrity | 100% | Complete | P2C-02 Habits and remaining Phase 2 packages |
-| 2 — Integrated product workflows | 42% | Active | P2C-02 Habits implementation; P2C-01 residual failure/retry and association checks remain |
+| 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
+| 2 — Integrated product workflows | 44% | Active | P2A-01 residual states, then P2A-02 Node management; P2C-01 residual checks remain |
 | 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists | P3-01–P3-07 acceptance audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
@@ -168,14 +168,14 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Refresh preserves completed session history in both timer surfaces (CI #818).
 - [ ] Legacy pomodoroSessions remain readable/exportable until replacement/migration is verified.
 
-#### P2C-02 Habits — implementation in progress on `work/p2c-02-habits-integrity`
-- [ ] Definition add/edit/archive/restore, cadence, target counts and optional reminder configuration.
-- [ ] Daily/weekly/monthly calendar periods, week-start preference, timezone-safe due/progress/streak and missed-period history.
-- [ ] Idempotent per-day check-ins; duplicate clicks/views do not create extra records; edits preserve history.
-- [ ] Standalone/Page views share stable habit/check-in IDs and Page associations.
-- [ ] Explicit additive legacy import from meta/habitList and habitLogs; partial failure/retry and repeated imports preserve source records and avoid duplicates.
+#### P2C-02 Habits — complete on PR #90
+- [x] Definition add/edit/archive/restore, cadence, target counts and optional reminder configuration.
+- [x] Daily/weekly/monthly calendar periods, saved week-start preference, timezone-safe due/progress/streak and missed-period history.
+- [x] Idempotent per-day check-ins; duplicate clicks/views converge on one record; edits preserve history.
+- [x] Standalone/Page views share stable habit/check-in IDs and Page associations.
+- [x] Explicit additive legacy import from `meta/habitList` and `habitLogs`; partial failure/retry, repeated imports and cross-Page association reuse preserve source records and avoid duplicates.
 
-**Verification checkpoint:** CI #825 verify passed lint, tests, migration partial-failure/retry and production build. The browser run failed on test-only exact-text matchers for reminder metadata; the UI displayed the expected values inside the metadata line. Corrected in `5457efb` and `1b69437`. Full E2E rerun pending; no P2C-02 acceptance item is checked until it passes.
+**Evidence:** CI #836 passed verify, Firestore emulator regressions and all Playwright browser tests. The authenticated Habits scenario verified add/edit/archive/restore, weekly target progress, optional reminder persistence, check-in idempotency, history, and the same habit record being edited in a Page view and reflected in standalone. The migration contract tests injected a partial write failure, retried without duplicates, verified legacy source retention and reused stable IDs across two Page associations. Reminder time is persisted configuration; actual notification delivery is provided by the Reminders workflow (P2B).
 
 #### P2C-03 Goals/Analytics
 - [ ] Goal CRUD/status/target/date range and supported source links.
