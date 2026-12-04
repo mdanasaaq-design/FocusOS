@@ -1,3 +1,12 @@
+## 2026-12-04 — Phase 1 backup/restore emulator rehearsal (verification pending)
+
+- Added `scripts/test-backup-restore-emulator.mjs`, using disposable Firebase Auth emulator accounts and the real Firestore SDK/data-layer export and restore functions.
+- Covers every v3 backup manifest family, profile/config/tool defaults, nested Node values/activity, v2 warning, additive restore, existing-document preservation, idempotent repeat restore and cross-owner read denial.
+- Added the rehearsal to the CI emulator job. CI #643 is pending; P1-01 remains open until the full workflow passes. Existing fake-Firestore failure-injection coverage continues to test interrupted restore retry.
+- No production Firebase account, data, rules, or deployment was touched.
+
+---
+
 ## 2026-12-04 — Complete task-level phase planning
 
 - Expanded the remaining FocusOS phases into implementation-ready work packages with concrete scenarios, candidate source areas, dependencies and acceptance criteria.
