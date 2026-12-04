@@ -17,7 +17,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 | 3 — Product quality and compatibility | 18% | Active tracking; P3-01–P3-07 partially implemented, acceptance mostly open | Reforecast after package audits |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
-**Estimated remaining engineering effort: 28–50 focused hours.** This excludes CI/review waiting, owner approval and newly discovered high-severity defects. Percentages are phase-scope estimates, not a weighted product completion score.
+**Remaining engineering effort:** not yet reforecast. The earlier 28–50 hour estimate predates the full source-level Phase 2/3 audit and is no longer treated as reliable. Remaining scope will be estimated package by package. Percentages are phase-scope estimates, not a weighted product completion score.
 
 ### Immediate next task
 
