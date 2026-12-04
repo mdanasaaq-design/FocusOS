@@ -10,7 +10,7 @@ async function login(page) {
   await page.locator('input[type="email"]').fill(EMAIL);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await signIn.click();
-  await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
 }
 
 async function submitTaskForm(page, form = null) {
@@ -257,7 +257,7 @@ test.describe("FocusOS core regression", () => {
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Restore missing records" }).click();
     await expect(page.getByText("Backup restore complete: 1 added, 0 existing records skipped.")).toBeVisible();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await expect(page.getByText("Restored from JSON backup", { exact: true })).toBeVisible();
 
     await page.goto("/settings");
@@ -296,7 +296,7 @@ test.describe("FocusOS core regression", () => {
 
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
     await login(page);
-    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    await page.locator('a[href="/calendar"]').first().click();
     await expect(page.getByText("Selected day", { exact: true })).toBeVisible();
     await expect(page.getByText("Deadlines", { exact: true })).toBeVisible();
     await expect(page.getByText("Events", { exact: true })).toBeVisible();
@@ -304,7 +304,7 @@ test.describe("FocusOS core regression", () => {
 
   test("Calendar expands recurring events on each matching day", async ({ page }) => {
     await login(page);
-    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    await page.locator('a[href="/calendar"]').first().click();
     const timeZone = await page.locator("html").getAttribute("data-time-zone");
     const dates = await page.evaluate((zone) => {
       const anchor = new Date();
@@ -335,7 +335,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Project " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
 
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
@@ -400,7 +400,7 @@ test.describe("FocusOS core regression", () => {
     const dashboardPageNames = await dashboardPagesCard.getByRole("link").evaluateAll((links) => links.map((link) => link.querySelectorAll("span")[1]?.textContent?.trim()));
     expect(dashboardPageNames.indexOf(secondPageName)).toBeGreaterThan(-1);
     expect(dashboardPageNames.indexOf(secondPageName)).toBeLessThan(dashboardPageNames.indexOf(pageName));
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await expect(page.getByLabel("Sidebar order")).toHaveValue("4");
     await expect(page.getByLabel("Pin to Dashboard")).toBeChecked();
@@ -461,7 +461,7 @@ test.describe("FocusOS core regression", () => {
     const childName = "E2E Trash Child " + stamp;
     const taskName = "E2E Preserved Task " + stamp;
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(rootName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
@@ -479,7 +479,7 @@ test.describe("FocusOS core regression", () => {
     await submitTaskForm(page, taskForm);
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(rootName) }).first().click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
@@ -511,7 +511,7 @@ test.describe("FocusOS core regression", () => {
     const survivingPageName = "E2E Lifecycle Survivor " + stamp;
 
     async function createAndOpenPage(name) {
-      await page.getByRole("link", { name: "Pages", exact: true }).click();
+      await page.locator('a[href="/pages"]').first().click();
       await page.getByPlaceholder("New Page name...").fill(name);
       await page.getByRole("button", { name: "Create Page" }).click();
       await expect(page.getByRole("heading", { name: `Page: ${name}` })).toBeVisible({ timeout: 15000 });
@@ -581,7 +581,7 @@ test.describe("FocusOS core regression", () => {
       values: { mapValue: { fields: { score: { integerValue: "42" } } } },
     });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(deletedPageName) }).first().click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
@@ -615,7 +615,7 @@ test.describe("FocusOS core regression", () => {
     const taskName = "E2E Shared Association Task " + stamp;
     const sentinelTaskName = "E2E First Page Only Task " + stamp;
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(firstPageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${firstPageName}` })).toBeVisible({ timeout: 15000 });
@@ -651,7 +651,7 @@ test.describe("FocusOS core regression", () => {
     await expect(firstRecord).toBeVisible({ timeout: 15000 });
     const recordId = await firstRecord.getAttribute("data-record-id");
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     const secondRecord = page.getByTestId("task-record").filter({ hasText: taskName });
@@ -664,13 +664,13 @@ test.describe("FocusOS core regression", () => {
     await expect(secondRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(secondRecord.getByText("Page links (1)", { exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await expect(page.getByTestId("task-record").filter({ hasText: sentinelTaskName })).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await secondRecord.getByText("Page links (1)", { exact: true }).click();
@@ -678,12 +678,12 @@ test.describe("FocusOS core regression", () => {
     await secondRecord.getByRole("button", { name: "Save links", exact: true }).click();
     await expect(secondRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(secondRecord.getByText("Page links (2)", { exact: true })).toBeVisible({ timeout: 15000 });
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
@@ -706,7 +706,7 @@ test.describe("FocusOS core regression", () => {
 
     const rootName = "E2E Archive Root " + Date.now();
     const childName = "E2E Archive Child " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(rootName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
@@ -735,7 +735,7 @@ test.describe("FocusOS core regression", () => {
     const rootName = "E2E Move Root " + Date.now();
     const childName = "E2E Move Child " + Date.now();
     const grandchildName = "E2E Move Grandchild " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(rootName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
@@ -764,7 +764,7 @@ test.describe("FocusOS core regression", () => {
     await expect(taskRecord).toBeVisible({ timeout: 15000 });
     const taskRecordId = await taskRecord.getAttribute("data-record-id");
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(childName) }).first().click();
     await expect(page.getByRole("heading", { name: `Child Page: ${childName}` })).toBeVisible();
     await page.getByRole("combobox", { name: "New parent Page" }).selectOption("");
@@ -789,7 +789,7 @@ test.describe("FocusOS core regression", () => {
     await submitTaskForm(page);
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     const pageName = "E2E Display Scope " + Date.now();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
@@ -818,7 +818,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Tool Views " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -895,7 +895,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(editedName, { exact: true })).toBeVisible();
 
     const pageName = "E2E Habits Shared Page " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -949,7 +949,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Focus Timer " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -997,7 +997,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Focus", { exact: true })).toHaveValue("40");
     await expect(page.getByLabel("Break", { exact: true })).toHaveValue("8");
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     const pageName = "E2E Focus Override " + Date.now();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
@@ -1017,7 +1017,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Configurable View " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -1057,7 +1057,7 @@ test.describe("FocusOS core regression", () => {
     const editedName = "E2E Task Edited " + stamp;
     const dueDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -1091,7 +1091,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: `Complete task: ${editedName}` }).click();
     await expect(editedRecord).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await page.getByLabel("Task status").selectOption("completed");
     await page.getByRole("button", { name: "Save Page" }).click();
@@ -1105,7 +1105,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: `Reopen task: ${editedName}` }).click();
     await expect(completedRecord).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('a[href="/pages"]').first().click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await page.getByLabel("Task status").selectOption("open");
     await page.getByRole("button", { name: "Save Page" }).click();
@@ -1136,4 +1136,278 @@ test.describe("FocusOS core regression", () => {
     await page.goto("/calendar");
     await expect(page.getByTestId("calendar-weekday-header").locator("div")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
+
+  test("Tasks can be searched and safely archived without losing other records", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/tasks");
+    await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const taskName = "E2E Search Archive Task " + Date.now();
+    const taskForm = page.locator("form").filter({ has: page.getByPlaceholder("Task name") }).first();
+    await taskForm.getByPlaceholder("Task name").fill(taskName);
+    await taskForm.getByLabel("Priority").selectOption("normal");
+    await taskForm.getByRole("button", { name: "Add task", exact: true }).click();
+
+    const task = page.getByTestId("task-record").filter({ hasText: taskName });
+    await expect(task).toBeVisible({ timeout: 15000 });
+    await page.getByLabel("Search tasks").fill("no matching task");
+    await expect(task).toHaveCount(0);
+    await page.getByLabel("Search tasks").fill(taskName);
+    await expect(task).toBeVisible();
+
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await page.getByRole("button", { name: "Archive task: " + taskName, exact: true }).click();
+    await expect(task).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(0);
+  });
+
+  test("Dashboard layouts and widgets create, configure, duplicate, remove and persist", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings/configuration");
+    const layouts = page.getByLabel("Dashboard layout");
+    await expect(layouts).toBeVisible({ timeout: 15000 });
+    const initialCount = await layouts.locator("option").count();
+
+    await page.getByRole("button", { name: "New layout", exact: true }).click();
+    await expect(layouts.locator("option")).toHaveCount(initialCount + 1);
+    const newLayoutId = await layouts.inputValue();
+    await page.getByPlaceholder("Dashboard").fill("E2E Dashboard Layout");
+    await page.getByLabel("Add dashboard widget").selectOption("counter");
+
+    const counter = page.getByRole("group", { name: "Dashboard widget Counter" });
+    await expect(counter).toBeVisible();
+    await counter.getByPlaceholder("Counter").fill("E2E Daily Counter");
+    const widgetOrderBefore = await page.locator('[aria-label^="Dashboard widget "]').evaluateAll((elements) => elements.map((element) => element.getAttribute("aria-label")));
+    await counter.getByRole("button", { name: "Move Counter up", exact: true }).click();
+    const widgetOrderAfter = await page.locator('[aria-label^="Dashboard widget "]').evaluateAll((elements) => elements.map((element) => element.getAttribute("aria-label")));
+    expect(widgetOrderAfter.indexOf("Dashboard widget Counter")).toBe(widgetOrderBefore.indexOf("Dashboard widget Counter") - 1);
+    await counter.getByLabel("Collapsed").check();
+    await counter.getByRole("button", { name: "Duplicate Counter", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Dashboard widget Counter" })).toHaveCount(2);
+    await page.getByRole("group", { name: "Dashboard widget Counter" }).nth(1).getByRole("button", { name: "Remove Counter", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Dashboard widget Counter" })).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await page.reload();
+    await expect(page.getByLabel("Dashboard layout")).toHaveValue(newLayoutId);
+    await expect(page.getByPlaceholder("Dashboard")).toHaveValue("E2E Dashboard Layout");
+    const persistedCounter = page.getByRole("group", { name: "Dashboard widget Counter" });
+    await expect(persistedCounter.getByPlaceholder("Counter")).toHaveValue("E2E Daily Counter");
+    await expect(persistedCounter.getByLabel("Collapsed")).toBeChecked();
+
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await page.getByRole("button", { name: "Delete layout", exact: true }).click();
+    await expect(page.getByLabel("Dashboard layout").locator("option")).toHaveCount(initialCount);
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await page.reload();
+    await expect(page.getByLabel("Dashboard layout").locator("option")).toHaveCount(initialCount);
+    await expect(page.getByLabel("Dashboard layout").locator("option")).not.toContainText("E2E Dashboard Layout");
+  });
+
+  test("Workouts support dated records, units, editing and persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/workout");
+    await expect(page.getByRole("heading", { name: "Workouts", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const exercise = "E2E Workout " + Date.now();
+    const workoutDate = await page.getByLabel("Workout date").inputValue();
+    await page.getByPlaceholder("Exercise").fill(exercise);
+    await page.getByPlaceholder("Sets").fill("3");
+    await page.getByPlaceholder("Reps").fill("8");
+    await page.getByPlaceholder("Load").fill("40");
+    await page.getByLabel("Load unit").selectOption("lb");
+    await page.getByPlaceholder("Minutes").fill("30");
+    await page.getByRole("button", { name: "Add workout", exact: true }).click();
+
+    const workoutRow = page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate });
+    await expect(workoutRow).toBeVisible({ timeout: 15000 });
+    await expect(workoutRow).toContainText("3×8 · 40 lb · 30m");
+
+    await workoutRow.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByPlaceholder("Reps").fill("10");
+    await page.getByLabel("Load unit").selectOption("kg");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(workoutRow).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
+
+    await page.reload();
+    await expect(page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate })).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
+  });
+
+  test("Measurements support dated values, units, editing and persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/measurements");
+    await expect(page.getByRole("heading", { name: "Measurements", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const measurementName = "E2E Measurement " + Date.now();
+    const measurementDate = await page.getByLabel("Measurement date").inputValue();
+    await page.getByPlaceholder("Measurement name").fill(measurementName);
+    await page.getByPlaceholder("Value").fill("70");
+    await page.getByPlaceholder("Unit").fill("kg");
+    await page.getByRole("button", { name: "Log measurement", exact: true }).click();
+
+    const measurementRow = page.getByRole("group", { name: "Measurement " + measurementName + " " + measurementDate });
+    await expect(measurementRow).toBeVisible({ timeout: 15000 });
+    await expect(measurementRow).toContainText("70 kg");
+
+    await measurementRow.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByPlaceholder("Value").fill("69.5");
+    await page.getByPlaceholder("Unit").fill("kg");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(measurementRow).toContainText("69.5 kg", { timeout: 15000 });
+
+    await page.reload();
+    await expect(page.getByRole("group", { name: "Measurement " + measurementName + " " + measurementDate })).toContainText("69.5 kg", { timeout: 15000 });
+  });
+
+  test("Goals support target progress, status, editing, archive and history persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/goals");
+    await expect(page.getByRole("heading", { name: "Goals", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const goalName = "E2E Goal " + Date.now();
+    const updatedName = goalName + " updated";
+    await page.getByPlaceholder("Goal").fill(goalName);
+    await page.getByPlaceholder("Target").fill("10");
+    await page.getByPlaceholder("Unit").fill("pages");
+    await page.getByLabel("Goal period").selectOption("monthly");
+    await page.getByRole("button", { name: "Add goal", exact: true }).click();
+
+    const goalRow = page.getByRole("group", { name: "Goal " + goalName });
+    await expect(goalRow).toBeVisible({ timeout: 15000 });
+    await goalRow.getByLabel("Progress for " + goalName).fill("5");
+    await goalRow.getByRole("button", { name: "Log", exact: true }).click();
+    await expect(goalRow).toContainText("5 / 10 pages", { timeout: 15000 });
+
+    await goalRow.getByRole("button", { name: "Complete", exact: true }).click();
+    await expect(goalRow).toContainText("Completed", { timeout: 15000 });
+    await goalRow.getByRole("button", { name: "Reopen", exact: true }).click();
+    await expect(goalRow).toContainText("Active", { timeout: 15000 });
+
+    await goalRow.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByPlaceholder("Goal").fill(updatedName);
+    await page.getByPlaceholder("Target").fill("20");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    const updatedGoalRow = page.getByRole("group", { name: "Goal " + updatedName });
+    await expect(updatedGoalRow).toBeVisible({ timeout: 15000 });
+    const history = page.getByRole("region", { name: "Goal progress history" });
+    await expect(history.getByText(goalName, { exact: true })).toBeVisible();
+
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await updatedGoalRow.getByRole("button", { name: "Archive", exact: true }).click();
+    await expect(updatedGoalRow).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Goal progress history" }).getByText(goalName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("group", { name: "Goal " + updatedName })).toHaveCount(0);
+  });
+
+  test("Page save failures remain visible and preserve the unsaved draft", async ({ page }) => {
+    await login(page);
+    await page.goto("/pages");
+    const pageName = "E2E Save Error " + Date.now();
+    await page.getByPlaceholder("New Page name...").fill(pageName);
+    await page.getByRole("button", { name: "Create Page", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Page: " + pageName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByLabel("Sidebar order").fill("7");
+    await page.route("**/google.firestore.v1.Firestore/Write/channel**", (route) =>
+      route.fulfill({
+        status: 403,
+        contentType: "text/plain",
+        body: "PERMISSION_DENIED: Missing or insufficient permissions.",
+      })
+    );
+
+    await page.getByRole("button", { name: "Save Page", exact: true }).click();
+    await expect(page.getByRole("alert")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByLabel("Sidebar order")).toHaveValue("7");
+  });
+
+  test("language options match translations and RTL preferences persist", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings/configuration");
+    const language = page.getByLabel("Language");
+    await expect(language).toBeVisible({ timeout: 15000 });
+    const languageValues = await language.locator("option").evaluateAll((options) => options.map((option) => option.value));
+    expect(languageValues).toEqual(["en", "ur", "hi", "ar", "te", "bn"]);
+
+    await language.selectOption("ur");
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+    await page.reload();
+    await expect(page.getByLabel("Language")).toHaveValue("ur");
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("ur");
+
+    await page.getByLabel("Language").selectOption("en");
+    await page.getByLabel("Regional format").selectOption("en-US");
+    await page.getByLabel("Time zone").selectOption("America/New_York");
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
+    await page.reload();
+    await expect(page.getByLabel("Regional format")).toHaveValue("en-US");
+    await expect(page.getByLabel("Time zone")).toHaveValue("America/New_York");
+
+    await page.getByLabel("Regional format").selectOption("en-IN");
+    await page.getByLabel("Time zone").selectOption("Asia/Kolkata");
+    await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+  });
+
+  test("keyboard focus is visible and reduced-motion preference is respected", async ({ page }) => {
+    await login(page);
+    await page.goto("/calendar");
+    const pageFilter = page.getByLabel("Filter calendar by Page");
+    await expect(pageFilter).toBeVisible({ timeout: 15000 });
+    await pageFilter.focus();
+    await page.keyboard.press("ArrowDown");
+    const focusStyle = await pageFilter.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+    });
+    expect(focusStyle.outlineStyle).not.toBe("none");
+    expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThan(0);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const animationDuration = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.className = "focusos-page-enter";
+      document.body.append(probe);
+      const duration = getComputedStyle(probe).animationDuration;
+      probe.remove();
+      return duration;
+    });
+    expect(Number.parseFloat(animationDuration)).toBeLessThanOrEqual(0.00001);
+  });
+
+  test("primary work surfaces fit a narrow mobile viewport", async ({ page }) => {
+    await login(page);
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    for (const route of ["/", "/pages", "/calendar"]) {
+      await page.goto(route);
+      await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `Unexpected horizontal page overflow on ${route}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("Focus sessions complete once and persist across reloads", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/focus");
+    await expect(page.getByRole("heading", { name: "Focus Sessions", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const sessionCount = page.getByText(/^\d+ sessions$/);
+    const before = Number((await sessionCount.innerText()).split(" ")[0]);
+    await page.clock.install();
+    await page.getByLabel("Focus", { exact: true }).fill("1");
+    await page.getByLabel("Break", { exact: true }).fill("1");
+    await expect(page.getByText("01:00", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.clock.runFor(65000);
+    await expect(sessionCount).toHaveText(`${before + 1} sessions`, { timeout: 15000 });
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Focus Sessions", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(`${before + 1} sessions`, { exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
 });
