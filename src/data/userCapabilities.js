@@ -51,12 +51,12 @@ export async function updateUserCapability(uid, capabilityId, data) {
   return updateDoc(doc(db, ...capabilitiesPath(uid, capabilityId)), patch);
 }
 
-export function subscribeUserCapabilities(uid, cb, { includeArchived = false } = {}) {
+export function subscribeUserCapabilities(uid, cb, { includeArchived = false, onError } = {}) {
   if (!uid) return () => {};
   const q = query(collection(db, ...capabilitiesPath(uid)), orderBy("createdAt", "asc"));
   return onSnapshot(q, (snap) => {
     let capabilities = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
     if (!includeArchived) capabilities = capabilities.filter((capability) => !capability.archived);
     cb(capabilities);
-  });
+  }, onError);
 }
