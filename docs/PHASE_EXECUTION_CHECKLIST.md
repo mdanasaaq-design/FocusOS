@@ -1,140 +1,280 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `6f1270d724a5b04e351200c889c56a4d80818e34`  
-**Last reconciled:** 2026-12-04
+**Planning baseline:** `main` at `edef7b474e025382e855d241c98993c21c971318`  
+**Last reconciled:** 2026-12-04 — task-level specification
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
 ## Phase status summary
 
-| Phase | Completion estimate | Status | Next gate |
+| Phase | Estimate | Status | Next gate |
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
-| 1 — Secure foundation and data integrity | 75% | Active | safe-account rehearsal, safe-account rehearsal, remaining invariants |
-| 2 — Integrated product workflows | 40% | Next | Complete targeted workflows after Phase 1 |
-| 3 — Product quality and compatibility | 10% | Planned | Responsive/accessibility/localization/error-state checks |
-| 4 — Release verification | 0% | Blocked | Prior phase gates and explicit owner approval |
+| 1 — Secure foundation and data integrity | 85% | Active | P1-01 safe-account rehearsal; P1-02–P1-05 invariant closure |
+| 2 — Integrated product workflows | 40% | Planned after Phase 1 | P2A → P2B/P2C → P2D |
+| 3 — Product quality and compatibility | 10% | Planned | P3-01–P3-07 |
+| 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
-## Phase 0 — Current-state audit and scope lock
+Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Status: Source audit completed 2026-12-03.** See [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md).
+## Phase 0 — Audit and scope lock (100%, complete)
 
-- [x] Confirm current main HEAD, recent merges, and CI evidence.
-- [x] Inspect routes, navigation, visible controls, feature implementations, tests, and callers.
-- [x] Build the feature matrix; see [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md).
-- [x] Map Firestore collections, ownership, reads/writes, associations, rules, export coverage, and migrations.
-- [ ] Revalidate historical findings F-05–F-14 individually; defer until after the P0 data-protection slice unless a finding overlaps it.
-- [x] Resolve capability/Node documentation conflict; record Page navigation default discrepancy for Phase 1.
-- [ ] Compare stale PRs/issues with current main; deferred unless they map to an active source finding.
-- [x] Classify remaining work; P0 data-protection fixes selected first, quality and historical cleanup deferred.
-- [x] Select the first vertical implementation slice: complete backup export and make legacy migrations retry-safe.
+- [x] Confirm repository identity, main baseline, recent merges and available CI evidence.
+- [x] Inventory routes, navigation, feature surfaces, tests and principal data callers.
+- [x] Map Firestore data families, owner scope, backup inventory and migration surfaces.
+- [x] Reconcile accepted Page/Node/capability architecture decisions.
+- [x] Classify remaining work and dependencies.
+- [x] Select the accelerated dependency-ordered phase sequence.
+- [x] Expand every remaining phase into task IDs, source areas, scenarios and acceptance gates.
+- [ ] Historical PR/issue archaeology and FOS-001–FOS-038 mapping — deferred unless a current task depends on it.
 
-**Exit:** Source inventory and data ownership are documented, stale findings are not assumed active, and the first data-protection slice is selected. Historical PR/issue archaeology is deferred unless relevant to current source findings.
+**Exit evidence:** `docs/PHASE0_SOURCE_AUDIT.md`, this plan, and current repository baseline. The audit does not claim authenticated manual UX or production deployment verification.
 
-## Phase 1 — Secure foundation and core data workflows
+## Phase 1 — Secure foundation and data integrity (85%, active)
 
-**Completion estimate: 85% — Active.** PR #54/#55/#57/#59/#60/#61 are merged with CI passing (latest main CI #617). The safe-account restore rehearsal and explicit closure of remaining Page/Node/shared-record invariants remain.
+### P1-01 — Disposable-account backup/restore rehearsal
+- [ ] Use a dedicated disposable Auth account; never production data.
+- [ ] Seed representative records from every current and compatibility manifest family.
+- [ ] Export v3 and verify manifest, document IDs, configuration and nested Node values/activity.
+- [ ] Preview and validate legacy v2 warning behavior.
+- [ ] Restore v3 into clean account and compare expected record families/associations.
+- [ ] Restore the same backup again; prove existing IDs are skipped and not overwritten.
+- [ ] Exercise partial-failure/retry path; prove no duplicates and eventual completion.
+- [ ] Record restored/skipped/failed counts and exact evidence in CURRENT_VERIFICATION.
 
-- [ ] Verify sign-in/out, protected routes, profile setup, session restoration, errors, and re-login.
-- [ ] Verify Firestore owner isolation and rules against current source.
-- [ ] Verify Page lifecycle: create/edit/nest/navigate/move/archive/trash/restore/expiry/delete.
-- [ ] Verify Node lifecycle: create/edit/nest/reparent/path repair/fields/values/history.
-- [x] Validate Node names on update and include the Node validation contract in standard `npm test` (PR #59; CI #606).
-- [ ] Verify Page and Node hierarchies remain independent.
-- [ ] Map data API ownership and verify stable records across views.
-- [x] Complete backup inventory and add export-manifest test (PR #54; CI #591).
-- [x] Make legacy migration retries idempotent; cover partial failure, prior auto-ID recovery, and source preservation (PR #54; CI #591).
-- [x] Implement and verify additive, idempotent JSON restore that skips existing documents and resumes safely after partial failure (PR #61 merged; main CI #617 passed).
-- [ ] Verify export/backup with a separate safe-account restore rehearsal before production migrations or legacy retirement.
-- [x] Align new Page navigation default with opt-in PRD behavior while preserving existing saved Page settings (PR #55; CI #593).
+### P1-02 — Auth and owner isolation
+- [ ] Sign-in, sign-out, protected-route, profile setup, refresh, session restoration and re-login.
+- [ ] Auth/network/expired-session failure states.
+- [ ] Emulator: unauthenticated reads/writes denied.
+- [ ] Emulator: owner A can access own data; owner B cannot get/list/create/update/delete owner A data.
+- [ ] Cross-owner references rejected at data/rules boundaries.
 
-**Existing evidence:** PR #49 merged in main commit `909080056b4290285e3b5fb9293dcea55618f532`; PR-head CI run #516 passed verify and E2E, including Page lifecycle emulator, Node path repair, Firestore rules, and Playwright. This closes the prior F-04 emulator gate on that tested PR head. It does not establish deployed rules or Hosting provenance.
+### P1-03 — Page lifecycle
+- [ ] Create root/child/deep Page; edit, reorder and reparent.
+- [ ] Validate parent existence and reject cycles.
+- [ ] New Page navigation/Dashboard visibility defaults remain opt-in; existing settings preserved.
+- [ ] Archive/trash/restore/expiry/permanent delete; verify 30-day retention.
+- [ ] Malformed/missing timestamps fail safe.
+- [ ] Page moves do not rewrite Nodes or record associations.
+- [ ] Permanent delete detaches only deleted Page IDs; preserves stable IDs, history and surviving associations.
+- [ ] Inject partial detach failure; retry completes without deleting unrelated records.
 
-**Exit:** Identity, owner isolation, hierarchy/lifecycle integrity, and shared-record invariants are verified.
+### P1-04 — Node lifecycle
+- [ ] Create/edit/order/archive/restore and authenticated persistence.
+- [ ] Reject blank names, invalid module/tracking data, missing/cross-owner parents and cycles.
+- [ ] Verify parentId source-of-truth and derived path invariant.
+- [ ] Reparent descendants and verify every path.
+- [ ] Emulator partial-chunk failure/readback/retry; unrelated fields preserved.
+- [ ] Custom fields, capability config, values and activity/history preserved.
 
-## Phase 2 — Complete product workflows
+### P1-05 — Shared-record and hierarchy separation
+- [ ] Page and Node trees can be independently changed.
+- [ ] Page-created record gets default Page association where supported; general/unassociated creation remains possible.
+- [ ] Same stable record ID shown in standalone tool and two Page views.
+- [ ] Record edits propagate to all views.
+- [ ] Per-view configuration changes do not affect records or other views.
+- [ ] Page move/delete preserves records and surviving associations.
+- [ ] No duplicate specialist record store introduced.
 
-**Completion estimate: 40%.** Calendar recurrence/week-start (PR #57; CI #598) and Timetable integrity (PR #60; CI #613) are merged. Other product workflows need end-to-end closure.
+**Phase 1 exit:** P1-01–P1-05 acceptance evidence is recorded; Auth/owner isolation, Page/Node lifecycle, shared-record invariants and backup recovery are demonstrated.
 
-### Slice A — Pages, Nodes, Tools, Tasks
-- [ ] Page Builder and runtime end-to-end.
-- [ ] Node management and supported capability configuration end-to-end.
-- [ ] Tool launcher, standalone launch, Page placements, and multiple views.
-- [ ] Tasks CRUD, status, priority, due dates, filters, sorting/grouping, associations, and history.
-- [ ] Shared records across views; view configuration isolation.
+## Phase 2 — Integrated product workflows (40%, sequenced after Phase 1)
 
-### Slice B — Calendar and planning
-- [ ] Calendar event/reminder create/edit/delete and selected-day details.
-- [x] Recurring event expansion for daily, weekly, monthly, and yearly reminders (PR #57; unit + browser coverage, CI #598).
-- [ ] Date-boundary and timezone recurrence cases.
-- [ ] Timetable CRUD, validation, active schedule, and completion history.
-- [x] Timetable write/read error handling, strict time validation, single-active enforcement, and create/edit/completion persistence regression (PR #60; CI #613).
-- [x] Saved first-day-of-week preference drives Settings and Calendar weekday order (PR #57; CI #598).
-- [ ] Gregorian/Hijri and daylight/date-boundary cases.
+### 2A — Pages, Nodes, Tool platform and Tasks
 
-### Slice C — Tracking and specialist tools
-- [ ] Focus/Pomodoro sessions, task/Node associations, and history.
-- [ ] Habits cadence, reminders, logs, streaks, and history.
-- [ ] Workouts, measurements, and weight history.
-- [ ] Goals/Analytics derived from source records without duplicate totals.
-- [ ] Study/Work hierarchy and legacy-data preservation.
+#### P2A-01 Page Builder/runtime
+- [ ] Empty/root/child Page create, edit, configure, open, navigate, refresh and re-login.
+- [ ] Fields/capabilities/placements render only when configured.
+- [ ] Navigation/Dashboard visibility and order persist.
+- [ ] Page runtime links Nodes/records without taking ownership.
+- [ ] Loading/empty/validation/success/save-error/permission states.
 
-### Slice D — Dashboard and integration
-- [ ] Dashboard widgets/configuration/layout persistence.
-- [ ] Cross-feature links and history remain consistent.
-- [ ] Every visible control performs its advertised action.
-- [ ] Loading, empty, success, validation, and error states work.
+#### P2A-02 Node management/capabilities
+- [ ] Node CRUD, recursive hierarchy, custom fields and values.
+- [ ] Capability binding/config validation and unsupported-key behavior.
+- [ ] Node presentation independent from Page navigation/Dashboard placement.
+- [ ] Activity/history and persistence.
 
-**Exit:** Supported workflows pass CRUD/archive, refresh/re-login persistence, and appropriate automated/browser regression.
+#### P2A-03 Tool Registry/launcher/placements
+- [ ] Stable supported tool keys, supported actions/views and safe malformed-config handling.
+- [ ] Tool discovery, standalone launch and navigation.
+- [ ] Add/configure/duplicate/remove Page placements; multiple views share records.
+- [ ] Global defaults and per-view overrides persist and remain isolated.
 
-## Phase 3 — Product quality, settings, and compatibility
+#### P2A-04 Tasks workflow
+- [ ] Create/read/edit/complete/reopen/archive/delete where supported.
+- [ ] Title/status/priority/due date and supported Page/Node associations.
+- [ ] Search/filter/completed visibility/sort/group/layout.
+- [ ] Standalone and multiple Page views use one stable activity record.
+- [ ] Save/validation/empty/error states and refresh/re-login persistence.
+- [ ] Legacy tasks collection remains compatibility input; do not create a second active store without an approved decision.
 
-**Completion estimate: 10% — Planned**
+#### P2A-05 Integration regression
+- [ ] Page tree and Node tree remain independent through Task view operations.
+- [ ] One Task edited in a second view is updated everywhere.
+- [ ] Page reparent does not rewrite record associations or per-view configuration.
+- [ ] Authenticated Playwright + relevant emulator/data tests pass.
 
-- [ ] Language selector reflects supported translations.
-- [ ] Locale, timezone, date/time, calendar, Hijri, and week-start behavior verified.
-- [ ] Responsive checks at narrow mobile, tablet, and desktop widths.
-- [ ] Keyboard navigation, focus, labels, contrast, touch targets, and reduced motion.
-- [ ] Offline, permission-denied, validation, and save-failure behavior.
-- [ ] Measure bundle, route, and Firestore query performance before optimizing.
-- [ ] Export/backup and recovery instructions complete.
-- [ ] Revalidate legacy routes/migrations; retire only verified replacements.
-- [ ] Fix only historical findings reproduced on current source.
+### 2B — Calendar, Reminders and Timetables
 
-**Exit:** No known critical/high UX, data, accessibility, or performance defect remains; limitations are explicit.
+#### P2B-01 Event/reminder lifecycle
+- [ ] Create/edit/delete supported standalone and linked events/reminders.
+- [ ] Selected-day details, calendar navigation and available views.
+- [ ] Node/Page association distinct from display-only linking.
+- [ ] Event visibility filters and refresh/re-login persistence.
+- [ ] Read/write errors visible and recoverable.
 
-## Phase 4 — Release candidate and production verification
+#### P2B-02 Recurrence/date-time
+- [ ] Daily/weekly/monthly/yearly recurrence including supported month-end/leap-year cases.
+- [ ] Month/year boundaries, timezone, local-midnight and daylight-saving cases.
+- [ ] First-day-of-week and locale behavior.
+- [ ] Gregorian/Hijri primary/secondary behavior using shared Hijri implementation.
+- [ ] Recurrence rendering does not create duplicate persisted events.
 
-**Completion estimate: 0% — Blocked until prior gates and explicit owner approval**
+#### P2B-03 Timetable
+- [ ] Create/edit/delete, strict time validation and overlap/conflict handling.
+- [ ] Single-active timetable and active schedule selection.
+- [ ] Completion writes/history persist after refresh/re-login.
+- [ ] Malformed data, subscription read errors and write failures render safely.
+- [ ] Calendar integration is consistent where supported.
 
-- [ ] Clean install with supported Node version.
-- [ ] Lint, all tests, domain scripts, production build.
-- [ ] Firestore rules, emulator integration, and authenticated browser E2E.
-- [ ] Review diff, dependencies/security findings, secrets, rules/index changes, and migration/rollback plans.
-- [ ] Record exact release SHA and CI run IDs.
-- [ ] Independently verify deployed Hosting SHA and deployed Firestore rules.
-- [ ] Obtain explicit owner approval for deployment and production-data operations.
-- [ ] Deploy guarded Hosting build; deploy rules separately only if changed and approved.
-- [ ] Run production smoke and safe authenticated spot checks.
-- [ ] Record deployed SHA, rules evidence, test results, rollback instructions, and residual risks.
+### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
-**Exit:** Approved release candidate is deployed and verified; no CI-only or inferred deployment claims.
+#### P2C-01 Focus/Pomodoro
+- [ ] Start/pause/resume/complete/cancel and supported manual/expired cases.
+- [ ] Exactly-once durable session history; no side effects in React state updater.
+- [ ] Task/Node/Page association and standalone/Page-view consistency.
+- [ ] Navigation/refresh behavior matches documented persistence contract.
+- [ ] Legacy pomodoroSessions remain until replacement/migration verified.
 
-## Deferred / not a release blocker by default
+#### P2C-02 Habits
+- [ ] Definition CRUD, cadence/schedule, targets and reminders.
+- [ ] Daily logs, missed days, edits, streaks, date boundaries and history.
+- [ ] Summary derives from logs; logs/history are not overwritten.
+- [ ] Standalone/Page views share records.
+- [ ] Legacy meta/habitList and habitLogs retained pending validated migration.
 
-- Awwab and autonomous assistant behavior.
-- Speculative architecture rewrites and abstractions without demonstrated need.
-- Historical PR/issue cleanup unrelated to current code, security, or release.
-- Unconfirmed audit findings and optimizations without measured impact.
-- New capabilities outside the current FocusOS product contract.
+#### P2C-03 Goals/Analytics
+- [ ] Goal CRUD/status/target/date range and supported source links.
+- [ ] Analytics derived from source records without duplicate/stale totals.
+- [ ] Empty/partial ranges and missing source behavior.
+- [ ] Date filters do not mutate source records.
 
-## Phase status summary
+#### P2C-04 Workouts/Measurements
+- [ ] Workout/log and measurement CRUD/history, units and dates.
+- [ ] Supported Node/Goal links.
+- [ ] Summaries reconcile with source records.
+- [ ] Legacy exerciseLogs/weightLogs retained pending verified migration.
 
-| Phase | Status | Dependency |
-|---|---|---|
-| 0 — Audit and scope lock | 100% — Complete | Source/data inventory completed |
-| 1 — Secure foundation | 75% — Active | PR #61, safe-account rehearsal and invariants |
-| 2 — Product workflows | 40% — Next | Phase 1 exit |
-| 3 — Quality and compatibility | 10% — Planned | Phase 2 exit |
-| 4 — Release verification | 0% — Blocked | Prior gates + explicit owner approval |
+#### P2C-05 Study/Work
+- [ ] Arbitrary-depth generic Node hierarchy; no fixed academic levels/content enum.
+- [ ] Legacy subjects/studyPrograms/studySubjects/studyContents/study namespace remain readable/backed up.
+- [ ] Explicit import tested against disposable representative data.
+- [ ] Import is repeatable/idempotent; IDs/history/owner preserved; sources retained.
+- [ ] Legacy routes/data retired only after replacement and migration verified.
+
+### 2D — Dashboard and cross-feature integration
+
+#### P2D-01 Dashboard Builder/layout
+- [ ] Create/rename/switch/delete layouts where supported.
+- [ ] Add/remove/enable/disable/configure/reorder/duplicate/collapse supported widgets.
+- [ ] Move/resize only where implemented by current layout contract.
+- [ ] Homepage remains viewer; edit in designated surface.
+- [ ] Layout/widget configuration persists after refresh/re-login.
+
+#### P2D-02 Dashboard source integrity
+- [ ] Widgets reference correct tool/Node/record source.
+- [ ] Derived metrics reconcile to source records.
+- [ ] Missing/archived sources have safe fallback states.
+- [ ] Widget changes do not mutate source records or other widgets.
+
+#### P2D-03 Cross-feature journeys
+- [ ] Page → Task → Reminder/Calendar → Focus → Dashboard journey where supported.
+- [ ] Node → capability → tool view → record → Analytics journey.
+- [ ] Habit/Workout/Measurement history consistent across views.
+- [ ] Navigation/refresh/re-login preserve context and do not duplicate records.
+- [ ] All visible controls have loading/empty/success/validation/error states.
+
+**Phase 2 exit:** supported workflows pass CRUD/archive, persistence, associations, shared-record consistency and targeted authenticated browser/emulator tests.
+
+## Phase 3 — Product quality and compatibility (10%)
+
+### P3-01 Localization
+- [ ] Compare selector choices with actual translation coverage.
+- [ ] Complete or accurately label partial translations; do not overstate support.
+- [ ] Verify RTL, pluralization, dates, numerals, fallback and persistence.
+
+### P3-02 Regional settings/onboarding
+- [ ] First-login onboarding, completion and resume.
+- [ ] Greeting/profile/clock/date preferences persist.
+- [ ] Locale/timezone/date/time/calendar/Hijri/week-start consistent across surfaces.
+- [ ] Legacy/missing/invalid preference normalization.
+
+### P3-03 Responsive UX
+- [ ] Narrow mobile, large mobile, tablet and desktop.
+- [ ] Sidebar/bottom nav, builders, tool forms, Calendar, Dashboard and dialogs.
+- [ ] No critical clipped controls, lost actions or horizontal overflow.
+
+### P3-04 Accessibility
+- [ ] Keyboard-only flows, focus order/visibility, dialogs/menus/popovers/forms.
+- [ ] Semantic structure, accessible names, status announcements and error associations.
+- [ ] Contrast, target sizes and reduced motion.
+- [ ] Screen-reader test on a supported environment; WCAG 2.2 AA review target.
+
+### P3-05 Reliability/error states
+- [ ] Loading/empty/success/validation/permission/offline/read/write/retry states.
+- [ ] Failed saves never appear successful; preserve form input on recoverable errors.
+- [ ] Subscription cleanup and stale async response handling.
+- [ ] Destructive confirmations and actionable lint-warning review.
+
+### P3-06 Performance/compatibility
+- [ ] Record build/chunk/route/query baseline before optimization.
+- [ ] Measure Firestore query limits, pagination, indexes and client filtering.
+- [ ] Optimize demonstrated bottlenecks only; verify no route/auth regression.
+- [ ] Revalidate legacy routes/data shapes; remove only verified unused code.
+- [ ] No broad data API extraction without concrete benefit and caller map.
+
+### P3-07 Backup/recovery guidance
+- [ ] Settings/help copy matches v2/v3 export and additive restore behavior.
+- [ ] Explain warning, preview, skip-existing, limitations and safe rehearsal.
+
+**Phase 3 exit:** no known critical/high UX, accessibility, data-loss, reliability or performance issue remains; support limitations are explicit.
+
+## Phase 4 — Release candidate and production verification (0%)
+
+### P4-01 Release candidate checks
+- [ ] Freeze exact SHA; inspect full diff and clean repository state.
+- [ ] Clean install, lint, npm test, standalone domain scripts, build.
+- [ ] Firestore rules/emulator and authenticated Playwright E2E.
+- [ ] Record versions, run IDs, warnings and skipped checks.
+
+### P4-02 Security/data review
+- [ ] Dependency/advisory triage and environment/secret review.
+- [ ] Firestore rules/index/owner-scope review.
+- [ ] Migration/restore preconditions, idempotency, backup and rollback.
+- [ ] Explicit approval for production-sensitive changes.
+
+### P4-03 Deployment provenance
+- [ ] Independently identify deployed Hosting source SHA.
+- [ ] Independently inspect deployed Firestore rules and compare with repository.
+- [ ] Record Firebase project, target, deployment time and evidence.
+
+### P4-04 Owner approval and deployment
+- [ ] Present release SHA, verification, security findings, data/rules changes and rollback plan.
+- [ ] Obtain explicit owner approval before production deploy.
+- [ ] Deploy Hosting from approved SHA; deploy rules separately only if required and approved.
+- [ ] No destructive production-data operation as part of routine deploy.
+
+### P4-05 Post-deployment verification
+- [ ] Cloud Smoke against deployed URL.
+- [ ] Safe authenticated spot checks: auth, Dashboard, Pages, Calendar, tools, persistence and backup UI.
+- [ ] Confirm deployed source/rules align with approved candidate.
+- [ ] Record residual risks, rollback readiness and owner sign-off.
+
+**Phase 4 exit:** required checks pass on exact SHA, deployed source/rules match approval, post-deployment checks pass and rollback/residual risk are documented.
+
+## Deferred scope
+
+Awwab, multi-user collaboration, arbitrary executable plugins, speculative integrations, broad compatibility API rewrites, and unrelated historical PR archaeology are not part of this completion plan.
+
