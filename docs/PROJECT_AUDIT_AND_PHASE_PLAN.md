@@ -39,9 +39,9 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 | 2 — Integrated product workflows | **41%** | Active; P2C-01 timer reliability implementation is in PR #89; authenticated E2E acceptance remains | Reforecast package by package |
 | 3 — Product quality and compatibility | **18%** | Active tracking; partial implementation exists, acceptance gates remain open | Reforecast package by package |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
-| **Remaining** | — | — | **28–50 h** |
+| **Remaining** | — | — | **Not reforecast; estimate package by package** |
 
-Estimates exclude CI/review waiting, access to a disposable test account, owner approval, and newly discovered high-severity defects. Re-estimate only when a phase reveals material new scope.
+The previous 28–50 hour estimate is retired because the source-level audit found additional partially implemented and unverified scope. Re-estimate the remaining effort from package-level acceptance criteria as each package is audited.
 
 ### Evidence behind current estimates
 
