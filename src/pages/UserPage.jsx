@@ -121,9 +121,13 @@ export default function UserPage() {
     setError("");
     try {
       await setPageValues(user.uid, page.id, null, values);
-      await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values } });
       setError("");
       setFieldSaved(true);
+      try {
+        await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values } });
+      } catch (historyError) {
+        setError(historyError.message || "Page information was saved, but its history entry could not be recorded.");
+      }
     } catch (err) {
       setError(err.message || "Unable to save Page fields.");
     } finally { setSaving(false); }
