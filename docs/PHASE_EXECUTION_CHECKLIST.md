@@ -1,8 +1,8 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `eefc354c3644024d4429d79f2b2132630fec8582`  
-**Last reconciled:** 2026-12-04 — Phase 1 verification closeout
+**Planning baseline:** `main` at `283fb2f68dbc4472d81357a3939917da2f1d4c7b`  
+**Last reconciled:** 2026-12-04 — Phase 1 closeout; P2A-01 CI #726 passed, four of five acceptance bullets verified
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -17,6 +17,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
+
+**Verification baseline note:** main commit `283fb2f` is the Phase 1 documentation closeout. Main CI #682 and Cloud Smoke #85 tested application baseline `eefc354`; the user's local Windows tests, lint and build passed on `283fb2f`.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 
@@ -94,12 +96,14 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 ### 2A — Pages, Nodes, Tool platform and Tasks
 
-#### P2A-01 Page Builder/runtime
-- [ ] Empty/root/child Page create, edit, configure, open, navigate, refresh and re-login.
-- [ ] Fields/capabilities/placements render only when configured.
-- [ ] Navigation/Dashboard visibility and order persist.
-- [ ] Page runtime links Nodes/records without taking ownership.
-- [ ] Loading/empty/validation/success/save-error/permission states.
+#### P2A-01 Page Builder/runtime — active on `feat/p2a-01-page-builder-runtime`
+- [x] Empty/root/child Page create, edit, configure, open, navigate, refresh and re-login.
+- [x] Fields/capabilities/placements render only when configured.
+- [x] Navigation/Dashboard visibility and order persist.
+- [x] Page runtime links Nodes/records without taking ownership.
+- [ ] Loading/empty/validation/success/save-error/permission states (loading/empty/validation/success are covered; save-error and permission-specific UI verification remain open).
+
+**P2A-01 evidence:** PR #87, CI run #726 passed the verify job, Firestore emulator regression steps and all 24 Playwright browser tests. The package remains active until save-error and permission-specific UI states are exercised.
 
 #### P2A-02 Node management/capabilities
 - [ ] Node CRUD, recursive hierarchy, custom fields and values.

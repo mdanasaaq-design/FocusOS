@@ -102,7 +102,15 @@ export default function Dashboard() {
   const noteItems = activePageActivity.filter((item) => item.capability === "notes" && item.type === "note");
   const calendarCount = reminders.filter((item) => nextOccurrence(item)).length;
   const activePages = pages.filter((page) => !page.archived && !page.trashedAt);
-  const visiblePages = activePages.filter((page) => page.config?.showOnDashboard === true).slice(0, 8);
+  const visiblePages = activePages
+    .filter((page) => page.config?.showOnDashboard === true)
+    .sort((a, b) => {
+      const orderDifference = (Number(a.config?.dashboardOrder) || 0) - (Number(b.config?.dashboardOrder) || 0);
+      if (orderDifference) return orderDifference;
+      const createdDifference = (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0);
+      return createdDifference || a.name.localeCompare(b.name);
+    })
+    .slice(0, 8);
 
   const analysisSeries = (source, trackerId = null, range = 7) => Array.from({ length: range }, (_, index) => {
     const date = new Date(); date.setDate(date.getDate() - (range - 1 - index));

@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
 **Reconciled:** 2026-12-04  
-**Baseline:** main at eefc354c3644024d4429d79f2b2132630fec8582  
+**Baseline:** main at 283fb2f68dbc4472d81357a3939917da2f1d4c7b  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -18,6 +18,10 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 | 2 — Integrated workflows | 40% | Active; next package P2A-01 | 16–28 h |
 | 3 — Quality/compatibility | 10% | Planned | 8–14 h |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
+
+## Immediate security triage
+
+- [ ] **SEC-01 npm dependency audit:** inspect the full `npm audit` advisory output and safely remediate the reported 11 vulnerabilities (2 moderate, 8 high, 1 critical). The Windows `npm ci` output reported counts only; affected packages, advisory IDs and compatible fixed versions are not yet known. Do not run `npm audit fix --force` or approve install scripts without reviewing the exact changes.
 
 ## Phase 0 — Audit and scope lock
 
@@ -87,7 +91,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2A — Pages, Nodes, Tools and Tasks
 
-- [ ] P2A-01 Page Builder/runtime: empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states.
+- [ ] P2A-01 Page Builder/runtime (**active — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
 - [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.

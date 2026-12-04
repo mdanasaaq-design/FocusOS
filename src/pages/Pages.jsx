@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, Plus, Save, Trash2, Home, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Circle, CircleDot, Diamond, Triangle, Cloud, Zap, Coffee, BookOpen, Briefcase, House, Target, Dumbbell, FileText, CalendarDays, Lightbulb, Wrench, Palette, Music, Wallet, Sprout, Rocket, Brain, BadgeCheck, Folder, ChevronDown, ChevronRight, FolderOpen } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ExternalLink, Plus, Save, Trash2, Home, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Circle, CircleDot, Diamond, Triangle, Cloud, Zap, Coffee, BookOpen, Briefcase, House, Target, Dumbbell, FileText, CalendarDays, Lightbulb, Wrench, Palette, Music, Wallet, Sprout, Rocket, Brain, BadgeCheck, Folder, ChevronDown, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { addPage, normalizePageConfig, subscribePages, updatePage, reparentPage, archivePage, trashPage, restorePage, permanentlyDeletePage } from "../data/pages";
@@ -8,6 +8,7 @@ import { CAPABILITIES, USER_CAPABILITY_PREFIX } from "../modules/capabilities";
 import { collectPageSubtreeIds } from "../domain/pageLifecycle.js";
 import { TOOL_DEFINITIONS, createToolViewPlacement, getToolViewDefinition } from "../tools/registry.js";
 import { subscribeToolSettings } from "../data/toolSettings.js";
+import NodeFieldBuilder from "../components/NodeFieldBuilder.jsx";
 
 const PAGE_ICONS = [
   ["home", Home], ["check", CheckSquare], ["clock", Clock3], ["star", Star], ["heart", Heart], ["sun", Sun],
@@ -34,7 +35,11 @@ export default function Pages() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const requestedPageId = searchParams.get("edit") || "";
+  const appliedRequestedPageId = useRef("");
+  const pendingSelectedPageId = useRef("");
   const [pages, setPages] = useState([]);
+  const [pagesLoading, setPagesLoading] = useState(true);
+  const [pagesLoadError, setPagesLoadError] = useState("");
   const [archivedPages, setArchivedPages] = useState([]);
   const [userCapabilities, setUserCapabilities] = useState([]);
   const [selectedPageId, setSelectedPageId] = useState("");
@@ -54,10 +59,15 @@ export default function Pages() {
 
   useEffect(() => {
     if (!user) return undefined;
-    const unsubPages = subscribePages(user.uid, setPages);
-    const unsubArchivedPages = subscribePages(user.uid, (items) => setArchivedPages(items.filter((page) => page.archived)), { includeArchived: true });
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities);
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolSettings, (err) => setError(err.message || "Unable to load tool settings."));
+    const handlePagesError = (err) => {
+      setPagesLoading(false);
+      setPagesLoadError(err.message || "Unable to load Pages. Check your connection and try again.");
+    };
+    const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page configuration. Check your connection and try again.");
+    const unsubPages = subscribePages(user.uid, (items) => { setPages(items); setPagesLoading(false); setPagesLoadError(""); }, { onError: handlePagesError });
+    const unsubArchivedPages = subscribePages(user.uid, (items) => setArchivedPages(items.filter((page) => page.archived)), { includeArchived: true, onError: handleRelatedDataError });
+    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
+    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolSettings, handleRelatedDataError);
     return () => { unsubPages(); unsubArchivedPages(); unsubCapabilities(); unsubToolSettings(); };
   }, [user]);
 
@@ -107,8 +117,18 @@ export default function Pages() {
 
   useEffect(() => {
     if (!pages.length) { setSelectedPageId(""); return; }
-    if (requestedPageId && pages.some((page) => page.id === requestedPageId)) {
-      if (selectedPageId !== requestedPageId) setSelectedPageId(requestedPageId);
+    if (requestedPageId !== appliedRequestedPageId.current) {
+      appliedRequestedPageId.current = requestedPageId;
+      if (requestedPageId && pages.some((page) => page.id === requestedPageId)) {
+        if (selectedPageId !== requestedPageId) setSelectedPageId(requestedPageId);
+        return;
+      }
+    }
+    if (pendingSelectedPageId.current) {
+      if (!pages.some((page) => page.id === pendingSelectedPageId.current)) return;
+      const pendingPageId = pendingSelectedPageId.current;
+      pendingSelectedPageId.current = "";
+      if (selectedPageId !== pendingPageId) setSelectedPageId(pendingPageId);
       return;
     }
     if (!selectedPageId || !pages.some((page) => page.id === selectedPageId)) setSelectedPageId(pages[0].id);
@@ -185,7 +205,8 @@ export default function Pages() {
     setSaving(true); setMessage(""); setError("");
     try {
       const ref = await addPage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null });
-      setNewPageName(""); setNewPageIcon("home"); setSelectedPageId(ref.id); setMessage("Page created ✓");
+      pendingSelectedPageId.current = ref.id;
+      setNewPageName(""); setNewPageIcon("home"); setSelectedPageId(ref.id); setMessage("Page created.");
     } catch (err) { setError(err.message || "Unable to create Page."); }
     finally { setSaving(false); }
   }
@@ -193,18 +214,41 @@ export default function Pages() {
   async function createChildPage(event) {
     event.preventDefault();
     if (!user || !selectedPage || !childName.trim()) return;
+    if (isDirty) {
+      setError("Save or discard this Page's changes before creating a child Page.");
+      return;
+    }
     setSaving(true); setMessage(""); setError("");
     try {
+      if (selectedPage.config?.showChildren !== true) {
+        await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
+      }
       const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
-      await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
+      pendingSelectedPageId.current = ref.id;
       setChildName(""); setChildIcon("folder"); setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
-      setSelectedPageId(ref.id); setMessage("Child Page created ✓");
+      setSelectedPageId(ref.id); setMessage("Child Page created.");
     } catch (err) { setError(err.message || "Unable to create Child Page."); }
     finally { setSaving(false); }
   }
 
   async function savePage() {
     if (!user || !selectedPage) return;
+    const fields = Array.isArray(draft.config.fields) ? draft.config.fields : [];
+    const invalidField = fields.find((field) => (
+      !String(field?.name || "").trim()
+      || !String(field?.id || "").trim()
+      || (field.type === "select" && (!Array.isArray(field.options) || field.options.length === 0))
+    ));
+    if (invalidField) {
+      setError(invalidField.type === "select" && !invalidField.options?.length
+        ? "Add at least one option to each Select field."
+        : "Every custom field needs a name and a stable ID.");
+      return;
+    }
+    if (new Set(fields.map((field) => field.id)).size !== fields.length) {
+      setError("Custom field IDs must be unique. Remove and re-add the duplicated field.");
+      return;
+    }
     setSaving(true); setMessage(""); setError("");
     try {
       await updatePage(user.uid, selectedPage.id, {
@@ -314,6 +358,10 @@ export default function Pages() {
         </form>
       </section>
 
+      {message && <p role="status" className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-300">{message}</p>}
+      {pagesLoadError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{pagesLoadError}</span><button type="button" onClick={() => window.location.reload()} className="shrink-0 underline underline-offset-2">Retry</button></div>}
+      {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
+
       {activeArchivedPages.length > 0 && <section className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Archived Pages</p><p className="text-xs text-parchment-300/50">Archive hides a Page without deleting its data.</p></div><span className="text-xs text-parchment-300/50">{activeArchivedPages.length}</span></div><div className="space-y-2">{activeArchivedPages.map((page) => <div key={page.id} className="flex items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm">{page.name}</span><button type="button" onClick={async () => { setSaving(true); try { await restorePage(user.uid, page.id); setMessage(`Restored ${page.name} ✓`); } catch (err) { setError(err.message || "Unable to restore Page."); } finally { setSaving(false); } }} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400">Restore</button></div>)}</div></section>}
 
       {trashedPages.length > 0 && <section aria-label="Trash" className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Trash</p><p className="text-xs text-parchment-300/50">Restore a Page subtree or permanently remove its workspace. Underlying records are preserved.</p></div><span className="text-xs text-parchment-300/50">{trashedPages.length}</span></div><div className="space-y-2">{trashedPages.map((page) => <div key={page.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm min-w-0 flex-1">{page.name}</span><div className="flex gap-2"><button type="button" disabled={saving} onClick={() => handleRestoreTrash(page)} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400 disabled:opacity-40">Restore</button><button type="button" disabled={saving} onClick={() => handlePermanentDelete(page)} className="text-xs px-3 py-1.5 rounded-lg border border-clay-500/40 text-clay-300 disabled:opacity-40">Delete permanently</button></div></div>)}</div></section>}
@@ -322,7 +370,7 @@ export default function Pages() {
         <section className="card p-3 h-fit">
           <div className="px-3 py-2"><p className="text-xs uppercase tracking-wider text-parchment-300/40">Pages</p><input value={pageQuery} onChange={(event) => setPageQuery(event.target.value)} placeholder="Search Pages..." aria-label="Search Pages" className="mt-2 w-full bg-ink-800 border border-ink-700 rounded-lg px-2.5 py-2 text-xs text-parchment-100 outline-none focus:border-brass-500" /></div>
           <div className="space-y-1">{renderTree()}</div>
-          {visiblePageList.length === 0 && <p className="px-3 py-5 text-sm text-parchment-300/60">No Pages yet.</p>}
+          {pagesLoading ? <p role="status" className="px-3 py-5 text-sm text-parchment-300/60">Loading Pages…</p> : !pagesLoadError && visiblePageList.length === 0 && <p className="px-3 py-5 text-sm text-parchment-300/60">No Pages yet.</p>}
         </section>
 
         {selectedPage ? <section className="card p-5 sm:p-6 space-y-6">
@@ -336,6 +384,19 @@ export default function Pages() {
             <div className="space-y-3"><input value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /><textarea value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} rows={2} placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></div>
             <input type="color" value={draft.color} onChange={(event) => setDraft((current) => ({ ...current, color: event.target.value }))} className="h-10 w-14 bg-transparent border-0" />
           </div>
+
+          <section className="border-t border-ink-700 pt-5 space-y-3">
+            <div><p className="text-sm font-semibold">Page fields</p><p className="text-xs text-parchment-300/55 mt-1">Define the information this Page collects. Fields are stored with this Page, not as separate Nodes.</p></div>
+            <NodeFieldBuilder
+              fields={draft.config.fields || []}
+              onChange={(fields) => setDraft((current) => ({ ...current, config: { ...current.config, fields } }))}
+              emptyMessage="This Page has no custom fields. Add fields only when you want to collect structured information."
+            />
+            <label className="flex items-center justify-between gap-4 text-sm">
+              <span><span className="block">Show child content</span><span className="block text-[11px] text-parchment-300/50">Allow this Page runtime to create child Pages and Nodes.</span></span>
+              <input type="checkbox" checked={draft.config.showChildren === true} onChange={(event) => setDraft((current) => ({ ...current, config: { ...current.config, showChildren: event.target.checked } }))} className="h-4 w-4 accent-brass-500"/>
+            </label>
+          </section>
 
           <section className="border-t border-ink-700 pt-5 space-y-3">
             <div><p className="text-sm font-semibold">Child Pages</p><p className="text-xs text-parchment-300/55 mt-1">Create folders inside this Page. Each child is a complete Page with its own capabilities, items and history.</p></div>
@@ -405,9 +466,15 @@ export default function Pages() {
 
           <section className="border-t border-ink-700 pt-5 space-y-3">
             <p className="text-sm font-semibold">Visibility & navigation</p>
-            <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Primary navigation</span><span className="block text-[11px] text-parchment-300/50">Show this Page in the main sidebar.</span></span><input type="checkbox" checked={draft.config.showInNavigation === true} onChange={(event) => setDraft((current) => ({ ...current, config: { ...current.config, showInNavigation: event.target.checked } }))} className="h-4 w-4 accent-brass-500" /></label>
-            <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Pin to Dashboard</span><span className="block text-[11px] text-parchment-300/50">Pinning adds this Page to Dashboard and primary navigation. Unpinning removes the automatic navigation promotion.</span></span><input type="checkbox" checked={draft.config.showOnDashboard === true} onChange={(event) => setDraft((current) => ({ ...current, config: { ...current.config, showOnDashboard: event.target.checked, showInNavigation: event.target.checked ? true : (current.config.navigationPromotedByDashboard ? false : current.config.showInNavigation), navigationPromotedByDashboard: event.target.checked ? true : false } }))} className="h-4 w-4 accent-brass-500" /></label>
+            <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Primary navigation</span><span className="block text-[11px] text-parchment-300/50">Show this Page in the main sidebar. Dashboard pinning enables this automatically.</span></span><input type="checkbox" checked={draft.config.showInNavigation === true} disabled={draft.config.showOnDashboard === true} onChange={(event) => setDraft((current) => ({ ...current, config: { ...current.config, showInNavigation: event.target.checked, navigationPromotedByDashboard: false } }))} className="h-4 w-4 accent-brass-500" /></label>
+            <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Pin to Dashboard</span><span className="block text-[11px] text-parchment-300/50">Pinning adds this Page to Dashboard and primary navigation. Unpinning removes the automatic navigation promotion.</span></span><input type="checkbox" checked={draft.config.showOnDashboard === true} onChange={(event) => setDraft((current) => {
+              const enabled = event.target.checked;
+              const wasVisible = current.config.showInNavigation === true;
+              return { ...current, config: { ...current.config, showOnDashboard: enabled, showInNavigation: enabled ? true : (current.config.navigationPromotedByDashboard ? false : wasVisible), navigationPromotedByDashboard: enabled ? !wasVisible : false } };
+            })} className="h-4 w-4 accent-brass-500" /></label>
+            <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Collapse child Pages by default</span><span className="block text-[11px] text-parchment-300/50">Start this Page's sidebar branch collapsed. Users can still expand it.</span></span><input type="checkbox" checked={draft.config.collapsedByDefault === true} onChange={(event) => setDraft((current) => ({ ...current, config: { ...current.config, collapsedByDefault: event.target.checked } }))} className="h-4 w-4 accent-brass-500" /></label>
             <label className="text-xs text-parchment-300 block">Sidebar order<input type="number" min="0" value={draft.config.navigationOrder} onChange={(event) => setDraft((current) => ({ ...current, config: { ...current.config, navigationOrder: Math.max(0, Number(event.target.value) || 0) } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></label>
+            {draft.config.showOnDashboard && <label className="text-xs text-parchment-300 block">Dashboard order<input type="number" min="0" value={draft.config.dashboardOrder} onChange={(event) => setDraft((current) => ({ ...current, config: { ...current.config, dashboardOrder: Math.max(0, Number(event.target.value) || 0) } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></label>}
           </section>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -415,8 +482,7 @@ export default function Pages() {
             <button type="button" onClick={handleArchive} disabled={saving} className="px-4 py-2 rounded-lg border border-ink-600 text-sm">{selectedPage.archived ? "Restore Page" : "Archive Page"}</button>
             <button type="button" onClick={handleTrash} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-ink-600 text-clay-400 text-sm"><Trash2 size={15} /> Move to Trash</button>
           </div>
-          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-        </section> : <section className="card p-10 text-center text-sm text-parchment-300/60">Create a Page to start building FocusOS.</section>}
+        </section> : <section className="card p-10 text-center text-sm text-parchment-300/60">{pagesLoading ? "Loading your Pages…" : pagesLoadError ? "Unable to load your Pages." : "Create a Page to start building FocusOS."}</section>}
       </div>
     </div>
   );

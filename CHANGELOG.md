@@ -1,3 +1,20 @@
+## 2026-12-04 — P2A-01 Page Builder/runtime (in progress)
+
+**Branch:** `feat/p2a-01-page-builder-runtime`
+
+- Added Page custom-field configuration to the canonical Pages Builder, reusing the existing field builder and validating field names, stable IDs and Select options before save.
+- Added Page child-content and collapsed-by-default sidebar configuration, plus independent Dashboard ordering for pinned Pages.
+- Fixed Page Builder selection so an initial `?edit=<pageId>` is applied once and newly created Pages remain selected until the Firestore snapshot includes them.
+- Added loading, subscription-error and Page-field save feedback for Page Builder/runtime data.
+- Extended authenticated Playwright coverage for the empty Page state; field validation and persistence across refresh/re-login; capability navigation; sidebar and Dashboard visibility/order; child Node association; and configured Task tool-view rendering.
+- Added optional Firestore subscription error callbacks for Pages, Nodes and user capabilities.
+- Preserved the distinction between explicit sidebar visibility and automatic navigation promotion from Dashboard pinning, including when a Page is unpinned.
+- Updated the phase handoff and verification record with the user's Windows results: install/tests/build passed; lint reported 25 warnings and 0 errors; npm reported 11 vulnerabilities including 1 critical.
+
+**Verification:** the user's local Windows run on main `283fb2f` passed `npm ci`, `npm test` and `npm run build`. PR #87 CI #726 passed verification, Firestore Emulator regression steps and all 24 Playwright tests. Four of five P2A-01 acceptance bullets are verified; save-error and permission-specific UI verification remain open. No dependency/lockfile changes, Firestore rules, production data or deployment were changed.
+
+---
+
 ## 2026-12-04 — Phase 1 verification closeout
 
 - Closed P1-01 through P1-05; all Phase 1 acceptance packages now have automated evidence merged to main.

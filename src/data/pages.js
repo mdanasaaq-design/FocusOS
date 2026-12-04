@@ -12,8 +12,11 @@ export const EMPTY_PAGE_CONFIG = {
   capabilities: [],
   showChildren: false,
   showInNavigation: false,
+  navigationPromotedByDashboard: false,
   navigationOrder: 0,
   showOnDashboard: false,
+  dashboardOrder: 0,
+  collapsedByDefault: false,
   dashboardWidgets: [],
   trackers: [],
   toolViews: [],
@@ -25,8 +28,11 @@ export function normalizePageConfig(config = {}) {
     capabilities: Array.isArray(config.capabilities) ? config.capabilities : [],
     showChildren: config.showChildren === true,
     showInNavigation: config.showInNavigation === true || config.showOnDashboard === true,
+    navigationPromotedByDashboard: config.navigationPromotedByDashboard === true,
     navigationOrder: Number.isFinite(config.navigationOrder) ? Math.max(0, config.navigationOrder) : 0,
     showOnDashboard: config.showOnDashboard === true,
+    dashboardOrder: Number.isFinite(config.dashboardOrder) ? Math.max(0, config.dashboardOrder) : 0,
+    collapsedByDefault: config.collapsedByDefault === true,
     dashboardWidgets: Array.isArray(config.dashboardWidgets) ? config.dashboardWidgets : [],
     trackers: Array.isArray(config.trackers) ? config.trackers.map((tracker, index) => ({ id: tracker.id || `tracker-${index + 1}`, name: String(tracker.name || `Tracker ${index + 1}`), type: tracker.type || "number", unit: String(tracker.unit || ""), target: tracker.target ?? "", color: tracker.color || "#428475" })) : [],
     capabilityConfig: config.capabilityConfig && typeof config.capabilityConfig === "object" && !Array.isArray(config.capabilityConfig) ? config.capabilityConfig : {},
@@ -195,21 +201,21 @@ export async function purgeExpiredTrash(uid, pages = null) {
   return plan.expiredIds.length;
 }
 
-export function subscribePages(uid, cb, { includeArchived = false } = {}) {
+export function subscribePages(uid, cb, { includeArchived = false, onError } = {}) {
   if (!uid) return () => {};
   return onSnapshot(collection(db, ...pagesPath(uid)), (snap) => {
     let pages = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
     if (!includeArchived) pages = pages.filter((page) => !page.archived && !page.trashedAt);
     pages.sort((a, b) => (a.config?.navigationOrder ?? 0) - (b.config?.navigationOrder ?? 0) || a.name.localeCompare(b.name));
     cb(pages);
-  });
+  }, onError);
 }
 
-export function subscribePage(uid, pageId, cb) {
+export function subscribePage(uid, pageId, cb, onError) {
   if (!uid || !pageId) return () => {};
   return onSnapshot(doc(db, ...pagesPath(uid, pageId)), (snap) => {
     cb(snap.exists() ? { id: snap.id, ...snap.data() } : null);
-  });
+  }, onError);
 }
 
 export async function setPageValues(uid, pageId, dateKey, values) {

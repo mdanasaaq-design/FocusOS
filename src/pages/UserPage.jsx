@@ -39,12 +39,14 @@ export default function UserPage() {
   const { pageId, viewKey } = useParams();
   const { user } = useAuth();
   const [page, setPage] = useState(undefined);
+  const [pageLoadError, setPageLoadError] = useState("");
   const [nodes, setNodes] = useState([]);
   const [pages, setPages] = useState([]);
   const [childName, setChildName] = useState("");
   const [values, setValues] = useState({});
   const [newChild, setNewChild] = useState("");
   const [saving, setSaving] = useState(false);
+  const [fieldSaved, setFieldSaved] = useState(false);
   const [userCapabilities, setUserCapabilities] = useState([]);
   const [globalToolConfig, setGlobalToolConfig] = useState({});
   const [activity, setActivity] = useState([]);
@@ -57,12 +59,20 @@ export default function UserPage() {
 
   useEffect(() => {
     if (!user || !pageId) return;
-    const unsubPage = subscribePage(user.uid, pageId, setPage);
-    const unsubNodes = subscribeNodes(user.uid, "core", setNodes);
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities);
-    const unsubPages = subscribePages(user.uid, setPages);
-    const unsubActivity = subscribeCapabilityActivity(user.uid, { pageId, limit: 0, onError: (err) => setError(err.message || "Unable to load Page activity.") }, setActivity);
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolConfig, (err) => setError(err.message || "Unable to load tool settings."));
+    setPage(undefined);
+    setPageLoadError("");
+    setError("");
+    const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page data. Check your connection and try again.");
+    const unsubPage = subscribePage(user.uid, pageId, setPage, (err) => {
+      const message = err.message || "Unable to load this Page. Check your connection and try again.";
+      setPageLoadError(message);
+      setError(message);
+    });
+    const unsubNodes = subscribeNodes(user.uid, "core", setNodes, { onError: handleRelatedDataError });
+    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
+    const unsubPages = subscribePages(user.uid, setPages, { onError: handleRelatedDataError });
+    const unsubActivity = subscribeCapabilityActivity(user.uid, { pageId, limit: 0, onError: handleRelatedDataError }, setActivity);
+    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolConfig, handleRelatedDataError);
     return () => { unsubPage(); unsubNodes(); unsubCapabilities(); unsubPages(); unsubActivity(); unsubToolSettings(); };
   }, [user, pageId]);
 
@@ -89,7 +99,8 @@ export default function UserPage() {
   const selectedNav = navItems.find((item) => item.key === selectedCapability);
   const showOverview = !selectedCapability || (!selectedNav && !showHistory);
 
-  if (page === undefined) return <div className="p-8 text-sm text-parchment-300/60">Loading page…</div>;
+  if (page === undefined && pageLoadError) return <div className="p-8 max-w-xl space-y-3"><p role="alert" className="text-sm text-clay-300">{pageLoadError}</p><button type="button" onClick={() => window.location.reload()} className="px-3 py-2 rounded-lg border border-ink-600 text-sm">Retry</button><Link to="/pages" className="block text-sm text-brass-400">Back to Pages</Link></div>;
+  if (page === undefined) return <div role="status" className="p-8 text-sm text-parchment-300/60">Loading page…</div>;
   if (!page) return <div className="p-8"><p className="text-lg font-semibold">Page not found</p><Link to="/pages" className="text-sm text-brass-400">Back to Pages</Link></div>;
 
   async function saveFields() {
@@ -101,6 +112,7 @@ export default function UserPage() {
       if (empty) nextErrors[field.id] = "This field is required.";
     }
     setFieldErrors(nextErrors);
+    setFieldSaved(false);
     if (Object.keys(nextErrors).length > 0) {
       setError("Complete the required Page fields before saving.");
       return;
@@ -109,7 +121,13 @@ export default function UserPage() {
     setError("");
     try {
       await setPageValues(user.uid, page.id, null, values);
-      await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values } });
+      setError("");
+      setFieldSaved(true);
+      try {
+        await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values } });
+      } catch (historyError) {
+        setError(historyError.message || "Page information was saved, but its history entry could not be recorded.");
+      }
     } catch (err) {
       setError(err.message || "Unable to save Page fields.");
     } finally { setSaving(false); }
@@ -167,8 +185,8 @@ export default function UserPage() {
           <div className="space-y-6">
             {fields.length > 0 && (
               <section className="card p-6">
-                <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_auto] gap-2 mb-4"><input value={historyQuery} onChange={(e) => setHistoryQuery(e.target.value)} placeholder="Search history…" aria-label="Search Page history" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><select value={historyCapability} onChange={(e) => setHistoryCapability(e.target.value)} aria-label="Filter history by capability" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All capabilities</option>{historyCapabilities.map((key) => <option key={key} value={key}>{key}</option>)}</select><select value={historyStatus} onChange={(e) => setHistoryStatus(e.target.value)} aria-label="Filter history by status" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All statuses</option>{historyStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</select><button type="button" onClick={() => { setHistoryQuery(""); setHistoryCapability("all"); setHistoryStatus("all"); }} className="rounded-lg border border-ink-600 px-3 py-2 text-xs hover:bg-ink-800">Reset</button></div><div className="flex items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold">Page information</h2><p className="text-xs text-parchment-300/50 mt-1">Your configured fields.</p></div><button type="button" onClick={saveFields} disabled={saving} className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">{saving ? "Saving…" : "Save"}</button></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{fields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => { setValues((current) => ({ ...current, [field.id]: value })); setFieldErrors((current) => ({ ...current, [field.id]: "" })); }}/>{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">{field.unit}</span>}{fieldErrors[field.id] && <span className="block text-[11px] text-clay-300 mt-1" role="alert">{fieldErrors[field.id]}</span>}</label>)}</div>
+                <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_auto] gap-2 mb-4"><input value={historyQuery} onChange={(e) => setHistoryQuery(e.target.value)} placeholder="Search history…" aria-label="Search Page history" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><select value={historyCapability} onChange={(e) => setHistoryCapability(e.target.value)} aria-label="Filter history by capability" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All capabilities</option>{historyCapabilities.map((key) => <option key={key} value={key}>{key}</option>)}</select><select value={historyStatus} onChange={(e) => setHistoryStatus(e.target.value)} aria-label="Filter history by status" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All statuses</option>{historyStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</select><button type="button" onClick={() => { setHistoryQuery(""); setHistoryCapability("all"); setHistoryStatus("all"); }} className="rounded-lg border border-ink-600 px-3 py-2 text-xs hover:bg-ink-800">Reset</button></div><div className="flex items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold">Page information</h2><p className="text-xs text-parchment-300/50 mt-1">Your configured fields.</p></div><div className="flex items-center gap-3"><button type="button" onClick={saveFields} disabled={saving} className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">{saving ? "Saving…" : "Save"}</button>{fieldSaved && <span role="status" className="text-xs text-emerald-300">Page information saved.</span>}</div></div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{fields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => { setValues((current) => ({ ...current, [field.id]: value })); setFieldSaved(false); setFieldErrors((current) => ({ ...current, [field.id]: "" })); }}/>{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">{field.unit}</span>}{fieldErrors[field.id] && <span className="block text-[11px] text-clay-300 mt-1" role="alert">{fieldErrors[field.id]}</span>}</label>)}</div>
               </section>
             )}
 

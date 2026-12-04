@@ -26,7 +26,7 @@ function createField(index) {
   };
 }
 
-export default function NodeFieldBuilder({ fields, onChange }) {
+export default function NodeFieldBuilder({ fields, onChange, emptyMessage = "No custom fields yet. Add fields to define the data this node stores." }) {
   function updateField(index, patch) {
     onChange(fields.map((field, fieldIndex) => (
       fieldIndex === index ? { ...field, ...patch } : field
@@ -51,7 +51,7 @@ export default function NodeFieldBuilder({ fields, onChange }) {
     <div className="space-y-3">
       {fields.length === 0 && (
         <p className="text-xs text-parchment-300/60 border border-dashed border-ink-600 rounded-lg p-4">
-          No custom fields yet. Add fields to define the data this node stores.
+          {emptyMessage}
         </p>
       )}
 

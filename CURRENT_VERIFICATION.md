@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-04  
 **Repository:** mdanasaaq-design/FocusOS  
-**Verified application baseline:** eefc354c3644024d4429d79f2b2132630fec8582
+**Verified application baseline:** 283fb2f68dbc4472d81357a3939917da2f1d4c7b
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -27,8 +27,40 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | PR #83 / CI #680 | Passed | Settings UI visibly presents the legacy v2 incomplete-inventory warning before restore |
 | PR #70 / CI run [47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) | Passed | Task completion/reopen failure handling and persistence E2E; merged as bdef475 |
 | Main CI #679 / Cloud Smoke #84 | Passed | Current-main verify/build/emulator/browser checks and existing Hosting URL smoke; not source-deployment proof |
-| Main CI #682 | In progress | Verify/lint/test/build passed; post-merge browser E2E still running on current main |
-| Main Cloud Smoke #85 | Passed | Existing Hosting URL smoke; not source-deployment proof |
+| Main CI #682 | In progress at snapshot | Verify/lint/test/build passed on application baseline eefc354; browser E2E was still running at the closeout snapshot. This is not a check on docs-only closeout 283fb2f |
+| Main Cloud Smoke #85 | Passed | Existing Hosting URL smoke on application baseline eefc354; not source-deployment proof and predates docs-only closeout 283fb2f |
+
+## Local Windows verification — 2026-12-04
+
+**Checkout:** `main` at `283fb2f68dbc4472d81357a3939917da2f1d4c7b`; clean working tree after pull.  
+**Environment:** Windows PowerShell; Node/npm versions were not included in the supplied output.
+
+| Command | Observed result |
+|---|---|
+| `npm ci` | Passed; 191 packages added, 192 audited |
+| `npm test` | Passed; all configured test groups reported PASS |
+| `npm run lint` | Completed with 25 warnings and 0 errors |
+| `npm run build` | Passed; Vite 8.2.2 transformed 1,894 modules |
+
+Additional observations:
+- npm reported 11 dependency vulnerabilities: 2 moderate, 8 high and 1 critical. The supplied output did not include the detailed `npm audit` advisory/package report, so affected packages and safe fixed versions are **not yet established**. No dependency or lockfile changes were made.
+- npm install-script policy warned that `@firebase/util@1.15.3` and `protobufjs@7.6.5` are not yet covered by the allowlist. No scripts were approved as part of this verification.
+- The lint warnings include unused declarations/imports, React Fast Refresh export warnings, React state-in-effect warnings and a missing hook dependency. They are warnings, not lint errors.
+- The generated authentication chunk is 553.66 kB (162.39 kB gzip), above Vite's 500 kB warning threshold. The build still completed successfully.
+- This was a local unit/domain test, lint and build run. Firebase Emulator and Playwright E2E were not run locally; CI evidence remains separately listed above.
+
+## P2A-01 CI verification — 2026-12-04
+
+**PR:** #87 — `feat: start P2A-01 Page Builder/runtime`  
+**Code commit tested:** `588a95bbdd8778788c77c90212942c090d0539f7`  
+**Workflow:** FocusOS CI run #726 — passed.
+
+- Verify job passed: dependency installation, lint, automated tests and production build.
+- Firestore Emulator regression steps passed.
+- All 24 authenticated Playwright browser tests passed, including the expanded Page Builder scenario for empty/root/child Pages, Page fields, capability and tool-view rendering, Page-to-Node association, sidebar/Dashboard ordering, pin/unpin behavior, refresh and re-login.
+- The later branch commit `3e60ebc` only updates documentation after the tested code commit.
+
+P2A-01 remains open for explicit UI verification of save-error and permission-denied states. No production deployment or Firestore rules change was performed.
 
 ## Phase estimates
 
@@ -95,6 +127,6 @@ Percentages are planning estimates, not test pass rates or a weighted overall sc
 
 ## Verification limitations
 
-- Verification was run through GitHub Actions CI; no local Windows/Termux test run was performed in this session.
-- Main CI #679 and Cloud Smoke #84 passed on main a47cd8e. On current main eefc354, main CI #682 verify/lint/test/build passed and browser E2E is in progress; Cloud Smoke #85 passed.
+- Local Windows unit/domain tests, lint and production build were run on main 283fb2f as recorded above. Emulator and Playwright E2E were not run locally.
+- Main CI #679 and Cloud Smoke #84 passed on application baseline a47cd8e. Main CI #682 verify/lint/test/build passed on application baseline eefc354; browser E2E was still running at the closeout snapshot. Cloud Smoke #85 passed on the same application baseline. The later 283fb2f commit is a documentation/closeout commit; local Windows tests, lint and build passed on 283fb2f as recorded above.
 - Cloud Smoke tests the existing Hosting URL. It does not establish the deployed source SHA or deployed Firestore rules.

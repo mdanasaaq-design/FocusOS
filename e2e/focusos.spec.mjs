@@ -340,17 +340,117 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Open Page" }).click();
+    await expect(page.getByText("This Page is empty. Configure fields or capabilities in Pages.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Page information", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Focus Sessions", exact: true })).toHaveCount(0);
+    await expect(page.getByPlaceholder("Task name")).toHaveCount(0);
+    await expect(page.getByPlaceholder("New item")).toHaveCount(0);
+    await page.getByRole("link", { name: "Configure", exact: true }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
+
+    const childPageName = "E2E Child Page " + Date.now();
+    await page.getByPlaceholder(/New Page inside/).fill(childPageName);
+    await page.getByRole("button", { name: "Add child" }).click();
+    await expect(page.getByRole("heading", { name: `Child Page: ${childPageName}` })).toBeVisible({ timeout: 15000 });
+    await page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
+    await page.getByLabel("Collapse child Pages by default").check();
+
+    await page.getByRole("button", { name: "Add custom field" }).click();
+    await page.getByLabel("Field name").fill("Reference code");
+    await page.getByLabel("Required field").check();
+    await page.getByLabel("Focus Sessions").check();
+    await page.getByLabel("Show child content").check();
+    await page.getByLabel("Pin to Dashboard").check();
+    await page.getByLabel("Sidebar order").fill("4");
+    await page.getByLabel("Dashboard order").fill("4");
 
     await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
     await page.getByRole("button", { name: "Add tool view" }).click();
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
 
+    const secondPageName = "E2E Ordered Page " + Date.now();
+    await page.getByPlaceholder("New Page name...").fill(secondPageName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${secondPageName}` })).toBeVisible({ timeout: 15000 });
+    await page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox").check();
+    await page.getByLabel("Pin to Dashboard").check();
+    await page.getByLabel("Sidebar order").fill("1");
+    await page.getByLabel("Dashboard order").fill("1");
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+
+    await page.reload();
+    await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: "Expand page", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: childPageName, exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Expand page", exact: true }).click();
+    await expect(page.getByRole("link", { name: childPageName, exact: true })).toBeVisible();
+    const sidebarPageOrder = await page.locator("aside nav a").evaluateAll((links) => links.map((link) => link.textContent.trim()));
+    expect(sidebarPageOrder.indexOf(secondPageName)).toBeGreaterThan(-1);
+    expect(sidebarPageOrder.indexOf(secondPageName)).toBeLessThan(sidebarPageOrder.indexOf(pageName));
+    await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+    await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
+    const dashboardPagesCard = page.locator(".card").filter({ has: page.getByRole("heading", { name: "Pages", exact: true }) });
+    await expect(dashboardPagesCard.getByRole("link")).toHaveCount(2, { timeout: 15000 });
+    const dashboardPageNames = await dashboardPagesCard.getByRole("link").evaluateAll((links) => links.map((link) => link.querySelectorAll("span")[1]?.textContent?.trim()));
+    expect(dashboardPageNames.indexOf(secondPageName)).toBeGreaterThan(-1);
+    expect(dashboardPageNames.indexOf(secondPageName)).toBeLessThan(dashboardPageNames.indexOf(pageName));
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
+    await expect(page.getByLabel("Sidebar order")).toHaveValue("4");
+    await expect(page.getByLabel("Pin to Dashboard")).toBeChecked();
+    await expect(page.getByLabel("Dashboard order")).toHaveValue("4");
+    await expect(page.getByLabel("Collapse child Pages by default")).toBeChecked();
+
+    await page.getByLabel("Pin to Dashboard").uncheck();
+    await expect(page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox")).not.toBeChecked();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("link", { name: pageName, exact: true })).toHaveCount(0);
+
+    await page.getByLabel("Pin to Dashboard").check();
+    await expect(page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox")).toBeChecked();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
+
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
+    const pageId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1);
+    await expect(page.getByRole("link", { name: "Focus Sessions", exact: true })).toBeVisible();
+
+    const field = page.getByLabel(/Reference code/);
+    await expect(field).toBeVisible();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Complete the required Page fields before saving." })).toBeVisible();
+    await field.fill("FOCUS-001");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Page information saved." })).toBeVisible({ timeout: 15000 });
+    await page.reload();
+    await expect(page.getByLabel(/Reference code/)).toHaveValue("FOCUS-001", { timeout: 15000 });
+
+    const itemName = "E2E Page Node " + Date.now();
+    const itemForm = page.locator("form").filter({ has: page.getByPlaceholder("New item") });
+    await itemForm.getByPlaceholder("New item").fill(itemName);
+    await itemForm.locator('button[type="submit"]').click();
+    await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
+
     // Configured Tool Views render inside the Page overview; they are not legacy capability routes.
     await expect(page.getByPlaceholder("Task name")).toBeVisible();
     await expect(page).toHaveURL(/\/page\/[^/]+$/);
+
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await login(page);
+    await page.goto(`/page/${pageId}`);
+    await expect(page.getByLabel(/Reference code/)).toHaveValue("FOCUS-001", { timeout: 15000 });
+    await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByPlaceholder("Task name")).toBeVisible({ timeout: 15000 });
   });
 
   test("Trash restores Page subtrees and permanent deletion preserves underlying records", async ({ page }) => {

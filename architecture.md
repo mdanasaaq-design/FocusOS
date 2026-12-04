@@ -248,6 +248,16 @@ Conceptually, a Page includes:
 
 The current implementation uses a `config` object and fields including `parentId`, `archived`, `trashedAt`, timestamps, and navigation/presentation options. Do not rename or migrate fields merely to match this conceptual vocabulary; use adapters or a planned migration when necessary.
 
+The current normalized Page `config` includes:
+- `fields`, `capabilities`, `capabilityConfig`, and `toolViews` for Page-specific data and behavior.
+- `showChildren` to enable child-content creation in the Page runtime.
+- `showInNavigation` and `navigationOrder` for sidebar visibility and ordering.
+- `showOnDashboard` and `dashboardOrder` for Dashboard pinning and independent ordering.
+- `navigationPromotedByDashboard` to distinguish automatic sidebar promotion from an explicit navigation choice when a Page is pinned.
+- `collapsedByDefault` to set the initial expansion state of a Page's sidebar branch; an explicit user expansion/collapse preference takes precedence.
+
+Missing configuration keys are normalized to safe defaults (`false` for visibility/toggles and `0` for order values). These are additive Page configuration fields; existing Page documents require no destructive migration.
+
 ### 7.2 Node contract
 
 Conceptually, a Node includes:
