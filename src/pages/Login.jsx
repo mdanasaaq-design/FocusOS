@@ -7,6 +7,10 @@ const AUTH_ERRORS = {
   "auth/invalid-email": "Enter a valid email address.",
   "auth/weak-password": "Use a stronger password with at least 6 characters.",
   "auth/invalid-credential": "Email or password is incorrect.",
+  "auth/invalid-login-credentials": "Email or password is incorrect.",
+  "auth/wrong-password": "Email or password is incorrect.",
+  "auth/network-request-failed": "Unable to connect. Check your internet connection and try again.",
+  "auth/user-disabled": "This account is disabled. Contact support if you think this is a mistake.",
   "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
 };
 

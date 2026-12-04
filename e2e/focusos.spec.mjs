@@ -53,7 +53,7 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="email"]').fill(EMAIL);
     await page.locator('input[type="password"]').fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("alert")).toContainText("Sign-in failed");
+    await expect(page.getByRole("alert")).toContainText("Unable to connect. Check your internet connection and try again.");
   });
 
   test("invalid credentials show a recoverable sign-in error", async ({ page }) => {
@@ -86,6 +86,22 @@ test.describe("FocusOS core regression", () => {
     await page.reload();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
+
+    // Persist a deliberately invalid refresh token using the public Auth API.
+    await page.evaluate(async () => {
+      const testAuth = window.__FOCUSOS_E2E_AUTH__;
+      if (!testAuth?.expireRefreshToken) throw new Error("Expired-session test helper was not available.");
+      await testAuth.expireRefreshToken();
+    });
+    // Reload to exercise AuthProvider's restored-session validation path.
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.locator('input[type="email"]').fill(EMAIL);
+    await page.locator('input[type="password"]').fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
