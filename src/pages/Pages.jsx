@@ -37,6 +37,7 @@ export default function Pages() {
   const requestedPageId = searchParams.get("edit") || "";
   const [pages, setPages] = useState([]);
   const [pagesLoading, setPagesLoading] = useState(true);
+  const [pagesLoadError, setPagesLoadError] = useState("");
   const [archivedPages, setArchivedPages] = useState([]);
   const [userCapabilities, setUserCapabilities] = useState([]);
   const [selectedPageId, setSelectedPageId] = useState("");
@@ -58,10 +59,10 @@ export default function Pages() {
     if (!user) return undefined;
     const handlePagesError = (err) => {
       setPagesLoading(false);
-      setError(err.message || "Unable to load Pages. Check your connection and try again.");
+      setPagesLoadError(err.message || "Unable to load Pages. Check your connection and try again.");
     };
     const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page configuration. Check your connection and try again.");
-    const unsubPages = subscribePages(user.uid, (items) => { setPages(items); setPagesLoading(false); }, { onError: handlePagesError });
+    const unsubPages = subscribePages(user.uid, (items) => { setPages(items); setPagesLoading(false); setPagesLoadError(""); }, { onError: handlePagesError });
     const unsubArchivedPages = subscribePages(user.uid, (items) => setArchivedPages(items.filter((page) => page.archived)), { includeArchived: true, onError: handleRelatedDataError });
     const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
     const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolSettings, handleRelatedDataError);
@@ -344,6 +345,7 @@ export default function Pages() {
       </section>
 
       {message && <p role="status" className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-300">{message}</p>}
+      {pagesLoadError && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{pagesLoadError}</p>}
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
 
       {activeArchivedPages.length > 0 && <section className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Archived Pages</p><p className="text-xs text-parchment-300/50">Archive hides a Page without deleting its data.</p></div><span className="text-xs text-parchment-300/50">{activeArchivedPages.length}</span></div><div className="space-y-2">{activeArchivedPages.map((page) => <div key={page.id} className="flex items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm">{page.name}</span><button type="button" onClick={async () => { setSaving(true); try { await restorePage(user.uid, page.id); setMessage(`Restored ${page.name} ✓`); } catch (err) { setError(err.message || "Unable to restore Page."); } finally { setSaving(false); } }} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400">Restore</button></div>)}</div></section>}
@@ -354,7 +356,7 @@ export default function Pages() {
         <section className="card p-3 h-fit">
           <div className="px-3 py-2"><p className="text-xs uppercase tracking-wider text-parchment-300/40">Pages</p><input value={pageQuery} onChange={(event) => setPageQuery(event.target.value)} placeholder="Search Pages..." aria-label="Search Pages" className="mt-2 w-full bg-ink-800 border border-ink-700 rounded-lg px-2.5 py-2 text-xs text-parchment-100 outline-none focus:border-brass-500" /></div>
           <div className="space-y-1">{renderTree()}</div>
-          {pagesLoading ? <p role="status" className="px-3 py-5 text-sm text-parchment-300/60">Loading Pages…</p> : visiblePageList.length === 0 && <p className="px-3 py-5 text-sm text-parchment-300/60">No Pages yet.</p>}
+          {pagesLoading ? <p role="status" className="px-3 py-5 text-sm text-parchment-300/60">Loading Pages…</p> : !pagesLoadError && visiblePageList.length === 0 && <p className="px-3 py-5 text-sm text-parchment-300/60">No Pages yet.</p>}
         </section>
 
         {selectedPage ? <section className="card p-5 sm:p-6 space-y-6">
@@ -466,7 +468,7 @@ export default function Pages() {
             <button type="button" onClick={handleArchive} disabled={saving} className="px-4 py-2 rounded-lg border border-ink-600 text-sm">{selectedPage.archived ? "Restore Page" : "Archive Page"}</button>
             <button type="button" onClick={handleTrash} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-ink-600 text-clay-400 text-sm"><Trash2 size={15} /> Move to Trash</button>
           </div>
-        </section> : <section className="card p-10 text-center text-sm text-parchment-300/60">{pagesLoading ? "Loading your Pages…" : "Create a Page to start building FocusOS."}</section>}
+        </section> : <section className="card p-10 text-center text-sm text-parchment-300/60">{pagesLoading ? "Loading your Pages…" : pagesLoadError ? "Unable to load your Pages." : "Create a Page to start building FocusOS."}</section>}
       </div>
     </div>
   );
