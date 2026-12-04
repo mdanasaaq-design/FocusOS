@@ -1,6 +1,6 @@
 ## Current execution snapshot — 2026-12-04
 
-- Current repository: mdanasaaq-design/FocusOS, main eefc354c3644024d4429d79f2b2132630fec8582; Firebase project focusos-7cd08.
+- Current repository: mdanasaaq-design/FocusOS; verified application baseline eefc354c3644024d4429d79f2b2132630fec8582; Firebase project focusos-7cd08.
 - Phase 0 and Phase 1 are complete. P1-01–P1-05 verification evidence is recorded in CURRENT_VERIFICATION.md.
 - Phase 1 merges: PR #67 (backup/restore emulator), #72 (Auth/owner isolation), #76 (network failure), #77 (Node lifecycle/cross-owner boundaries), #78 (clean-account restore), #81 (shared-record emulator contract), and #83 (legacy v2 Settings warning). All corresponding CI checks passed.
 - Page lifecycle and shared-record separation are verified by the Page lifecycle and browser regression suites (PR #49 CI #516, PR #67 CI #644, PR #72 CI #656) plus the shared-record emulator contract (PR #81, main CI #679) and the legacy v2 warning-before-restore UI test (PR #83, CI #680).
