@@ -367,7 +367,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("alert").filter({ hasText: "Complete the required Page fields before saving." })).toBeVisible();
     await field.fill("FOCUS-001");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByRole("status")).toContainText("Page information saved.", { timeout: 15000 });
+    await expect(page.getByRole("status").filter({ hasText: "Page information saved." })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByLabel(/Reference code/)).toHaveValue("FOCUS-001", { timeout: 15000 });
 
