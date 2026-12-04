@@ -64,6 +64,15 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("alert")).toContainText(/Email or password is incorrect|Sign-in failed/);
   });
 
+  test("network failure shows a recoverable sign-in error", async ({ page }) => {
+    await page.goto("/");
+    await page.route("**/accounts:signInWithPassword**", (route) => route.abort());
+    await page.locator('input[type="email"]').fill(EMAIL);
+    await page.locator('input[type="password"]').fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("Unable to connect. Check your internet connection and try again.");
+  });
+
   test("new account completes profile setup and restores a remembered session", async ({ page }) => {
     const email = "profile-setup-" + Date.now() + "@focusos.test";
     const password = "FocusOS-profile-test-2026!";
@@ -86,6 +95,20 @@ test.describe("FocusOS core regression", () => {
     await page.reload();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
+
+    // Persist a deliberately invalid refresh token using the public Auth API.
+    await page.evaluate(async () => {
+      const testAuth = window.__FOCUSOS_E2E_AUTH__;
+      if (!testAuth?.expireRefreshToken) throw new Error("Expired-session test helper was not available.");
+      await testAuth.expireRefreshToken();
+    });
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.locator('input[type="email"]').fill(EMAIL);
+    await page.locator('input[type="password"]').fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
