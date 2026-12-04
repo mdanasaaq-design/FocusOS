@@ -1,10 +1,20 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Baseline:** `main` at `7ca9ef5a906d99634aa2d5acabd6251b8ed054a1`  
-**Last reconciled:** 2026-12-03
+**Planning baseline:** `main` at `be29e521d76b8a9ad059aacec275098a3fb3bb30`  
+**Last reconciled:** 2026-12-04
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
+
+## Phase status summary
+
+| Phase | Completion estimate | Status | Next gate |
+|---|---:|---|---|
+| 0 — Audit and scope lock | 100% | Complete | None |
+| 1 — Secure foundation and data integrity | 75% | Active | PR #61 CI/merge, safe-account rehearsal, remaining invariants |
+| 2 — Integrated product workflows | 40% | Next | Complete targeted workflows after Phase 1 |
+| 3 — Product quality and compatibility | 10% | Planned | Responsive/accessibility/localization/error-state checks |
+| 4 — Release verification | 0% | Blocked | Prior phase gates and explicit owner approval |
 
 ## Phase 0 — Current-state audit and scope lock
 
@@ -24,7 +34,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 1 — Secure foundation and core data workflows
 
-**Status: P0 data-protection, Page navigation-default, Calendar recurrence/week-start, Node update-validation, and Timetable integrity slices merged (PR #54/#55/#57/#59/#60; CI #591/#593/#598/#606/#613 passed). Additive restore and safe-account rehearsal plus core ownership/invariant verification remain.**
+**Completion estimate: 75% — Active.** PRs #54/#55/#57/#59/#60 are merged with CI passing. PR #61 additive restore implementation and required CI/integration remain, followed by a safe-account rehearsal and explicit closure of remaining invariants.
 
 - [ ] Verify sign-in/out, protected routes, profile setup, session restoration, errors, and re-login.
 - [ ] Verify Firestore owner isolation and rules against current source.
@@ -45,7 +55,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 2 — Complete product workflows
 
-**Status: Calendar recurrence/week-start merged (PR #57; CI #598 passed); Timetable persistence/error handling and CRUD/activation/completion E2E merged in PR #60 (full CI #613 passed).**
+**Completion estimate: 40%.** Calendar recurrence/week-start (PR #57; CI #598) and Timetable integrity (PR #60; CI #613) are merged. Other product workflows need end-to-end closure.
 
 ### Slice A — Pages, Nodes, Tools, Tasks
 - [ ] Page Builder and runtime end-to-end.
@@ -80,7 +90,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 3 — Product quality, settings, and compatibility
 
-**Status: Planned**
+**Completion estimate: 10% — Planned**
 
 - [ ] Language selector reflects supported translations.
 - [ ] Locale, timezone, date/time, calendar, Hijri, and week-start behavior verified.
@@ -96,7 +106,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 ## Phase 4 — Release candidate and production verification
 
-**Status: Blocked until prior gates**
+**Completion estimate: 0% — Blocked until prior gates and explicit owner approval**
 
 - [ ] Clean install with supported Node version.
 - [ ] Lint, all tests, domain scripts, production build.
@@ -123,8 +133,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 
 | Phase | Status | Dependency |
 |---|---|---|
-| 0 — Audit and scope lock | Planned | Fresh source/workflow audit |
-| 1 — Secure foundation | Partially evidenced | Phase 0 inventory and current auth/data checks |
-| 2 — Product workflows | Not re-audited | Phase 1 invariants |
-| 3 — Quality and compatibility | Planned | Workflow inventory |
-| 4 — Release verification | Blocked | Prior exit gates and explicit deployment approval |
+| 0 — Audit and scope lock | 100% — Complete | Source/data inventory completed |
+| 1 — Secure foundation | 75% — Active | PR #61, safe-account rehearsal and invariants |
+| 2 — Product workflows | 40% — Next | Phase 1 exit |
+| 3 — Quality and compatibility | 10% — Planned | Phase 2 exit |
+| 4 — Release verification | 0% — Blocked | Prior gates + explicit owner approval |
