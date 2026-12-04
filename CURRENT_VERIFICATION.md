@@ -19,7 +19,7 @@ This file records observed evidence only. Planned tasks and estimates belong in 
 | PR #49 / CI #516 | Passed on tested PR head | Page lifecycle emulator, Node path repair, Firestore rules and Playwright E2E |
 | Main Cloud Smoke #72 | Passed | Existing Hosting URL smoke; not source-deployment proof |
 | Main Cloud Smoke #74 | Passed | Existing Hosting URL smoke; not source-deployment proof |
-| Main CI #623 | In progress at planning check | Do not treat as passed until completed |
+| Main CI #623 | Passed | Push-triggered CI on planning baseline `edef7b4` |
 
 ## Phase estimates — planning only
 
