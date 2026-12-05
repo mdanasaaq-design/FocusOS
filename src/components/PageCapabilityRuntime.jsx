@@ -1075,8 +1075,41 @@ function Analytics({ items }) {
 function CustomCapability({ user, pageId, definition }) {
   const fields = Array.isArray(definition?.fields) ? definition.fields : [];
   const [values, setValues] = useState({});
-  async function save(e) { e.preventDefault(); if (!Object.values(values).some((v) => v !== "" && v !== undefined)) return; await addCapabilityActivity(user.uid, { pageId, capability: "custom:" + definition.id, type: "custom_record", title: definition.name, date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", metadata: { values } }); setValues({}); }
-  return <div className={card}><p className="text-sm font-semibold">{definition?.name || "Custom capability"}</p><p className="text-xs text-parchment-300/50">{definition?.description || "Reusable user-defined records."}</p>{fields.length ? <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">{fields.map((f) => <label key={f.id} className="text-xs">{f.name}<input value={values[f.id] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))} className={input} placeholder={f.unit || ""}/></label>)}<div className="md:col-span-2"><Button type="submit">Record</Button></div></form> : <p className="text-xs text-parchment-300/50 mt-3">Configure fields for this capability in Settings.</p>}</div>;
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save(event) {
+    event.preventDefault();
+    if (saving || !definition?.id || !Object.values(values).some((value) => value !== "" && value !== undefined)) return;
+    setSaving(true);
+    setError("");
+    try {
+      await addCapabilityActivity(user.uid, {
+        pageId,
+        capability: "custom:" + definition.id,
+        type: "custom_record",
+        title: definition.name,
+        date: todayKey(new Date(), getConfiguredTimeZone()),
+        status: "completed",
+        metadata: { values },
+      });
+      setValues({});
+    } catch (err) {
+      setError(err.message || "Unable to save this record. Your entries are still available to retry.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return <div className={card}>
+    <p className="text-sm font-semibold">{definition?.name || "Custom capability"}</p>
+    <p className="text-xs text-parchment-300/50">{definition?.description || "Reusable user-defined records."}</p>
+    {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
+    {fields.length ? <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">
+      {fields.map((field) => <label key={field.id} className="text-xs">{field.name}<input value={values[field.id] ?? ""} onChange={(event) => setValues((current) => ({ ...current, [field.id]: event.target.value }))} className={input} placeholder={field.unit || ""}/></label>)}
+      <div className="md:col-span-2"><Button type="submit" disabled={saving || !Object.values(values).some((value) => value !== "" && value !== undefined)}>{saving ? "Saving…" : "Record"}</Button></div>
+    </form> : <p className="text-xs text-parchment-300/50 mt-3">Configure fields for this capability in Settings.</p>}
+  </div>;
 }
 
 export default function PageCapabilityRuntime({ user, pageId, capabilities, capabilityConfig = {}, globalToolConfig = {}, userCapabilities = [], onlyCapability = null, viewKey = "default", pageOptions = null }) {
