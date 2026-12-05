@@ -1959,7 +1959,7 @@ test.describe("FocusOS core regression", () => {
     await page.reload();
     const archived = page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) });
     await expect(archived.getByText(nodeName, { exact: true })).toBeVisible({ timeout: 15000 });
-    await archived.getByRole("button", { name: "Restore", exact: true }).click();
+    await archived.getByText(nodeName, { exact: true }).locator("xpath=..").getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(nodeName) })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByRole("button", { name: new RegExp(nodeName) })).toBeVisible({ timeout: 15000 });
