@@ -1,3 +1,11 @@
+## 2026-12-06 — Study and Node Detail subscription recovery
+
+- Study now separates Node subscription read failures from mutation errors and provides a Retry action that recreates the Node listener.
+- Node Detail now exposes a Retry action for Node, custom-capability and activity subscriptions; activity read errors clear when a later snapshot succeeds.
+- Retry only re-establishes listeners and does not mutate Node data. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Correct Study Node parent choices
 
 - Fixed the Study move selector's ancestry check: it previously excluded ancestors (which are valid destinations) instead of excluding descendants (which would create cycles).
