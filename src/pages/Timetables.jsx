@@ -115,6 +115,7 @@ export default function Timetables() {
 
   async function handleDelete(id) {
     if (deletingTimetable) return;
+    if (!window.confirm("Delete this timetable? This cannot be undone.")) return;
     setError("");
     setDeletingTimetable(true);
     try {
