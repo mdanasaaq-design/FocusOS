@@ -76,6 +76,28 @@ export function isValidFieldType(type) {
   return FIELD_TYPES.includes(type);
 }
 
+export function assertValidFields(fields) {
+  if (!Array.isArray(fields)) throw new Error("Node fields must be an array.");
+  const ids = new Set(); const names = new Set();
+  fields.forEach((field, index) => {
+    if (!field || typeof field !== "object" || Array.isArray(field)) throw new Error(`Node field ${index + 1} is invalid.`);
+    if (typeof field.id !== "string" || !field.id.trim()) throw new Error(`Node field ${index + 1} needs a stable ID.`);
+    if (ids.has(field.id)) throw new Error(`Duplicate Node field ID: ${field.id}.`);
+    ids.add(field.id);
+    if (typeof field.name !== "string" || !field.name.trim()) throw new Error(`Node field ${index + 1} needs a name.`);
+    const name = field.name.trim().toLocaleLowerCase();
+    if (names.has(name)) throw new Error(`Node field names must be unique: ${field.name.trim()}.`);
+    names.add(name);
+    if (!isValidFieldType(field.type)) throw new Error(`Unsupported Node field type: ${field.type}.`);
+    if (field.type === "select") {
+      const options = Array.isArray(field.options) ? field.options.map((option) => typeof option === "string" ? option.trim() : "") : [];
+      if (!options.length || options.some((option) => !option)) throw new Error(`Select field "${field.name.trim()}" needs non-empty options.`);
+      if (new Set(options.map((option) => option.toLocaleLowerCase())).size !== options.length) throw new Error(`Select field "${field.name.trim()}" has duplicate options.`);
+    }
+  });
+  return fields;
+}
+
 export function normalizeField(field, index = 0) {
   const type = isValidFieldType(field?.type) ? field.type : "text";
   return {

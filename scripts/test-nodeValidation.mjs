@@ -13,6 +13,7 @@ import {
   assertValidTracking,
   normalizeTracking,
   isValidNodeName,
+  assertValidFields,
 } from "../src/data/nodeValidation.js";
 import { NODE_MODULE_KEYS, MODULES } from "../src/modules/registry.js";
 
@@ -100,3 +101,13 @@ check("isValidNodeName false for a number", isValidNodeName(42), false);
 
 console.log(`\n${failures === 0 ? "ALL PASS" : `${failures} FAILURE(S)`}`);
 process.exit(failures === 0 ? 0 : 1);
+
+const validFields = [{ id: "title", name: "Title", type: "text" }, { id: "status", name: "Status", type: "select", options: ["Todo", "Done"] }];
+checkNoThrow("assertValidFields accepts valid text and select fields", () => assertValidFields(validFields));
+checkNoThrow("assertValidFields accepts an empty schema", () => assertValidFields([]));
+checkThrows("assertValidFields rejects a missing field name", () => assertValidFields([{ id: "a", name: " ", type: "text" }]));
+checkThrows("assertValidFields rejects duplicate field IDs", () => assertValidFields([{ id: "a", name: "First", type: "text" }, { id: "a", name: "Second", type: "text" }]));
+checkThrows("assertValidFields rejects duplicate field names ignoring case", () => assertValidFields([{ id: "a", name: "Status", type: "text" }, { id: "b", name: " status ", type: "text" }]));
+checkThrows("assertValidFields rejects unsupported field types", () => assertValidFields([{ id: "a", name: "Bad", type: "arbitrary" }]));
+checkThrows("assertValidFields rejects select fields without options", () => assertValidFields([{ id: "a", name: "Status", type: "select", options: [] }]));
+checkThrows("assertValidFields rejects duplicate select options", () => assertValidFields([{ id: "a", name: "Status", type: "select", options: ["Open", "open"] }]));

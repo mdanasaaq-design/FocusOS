@@ -35,6 +35,7 @@ import {
   normalizeFields,
   normalizeNodeIdentity,
   normalizeNodePresentation,
+  assertValidFields,
 } from "./nodeValidation";
 import { normalizeCapabilities } from "../modules/capabilities";
 import { logNodeActivity } from "./nodeActivity";
@@ -61,6 +62,7 @@ export async function addNode(
   }
 ) {
   assertValidModuleKey(moduleKey);
+  assertValidFields(fields);
   if (!isValidNodeName(name)) {
     throw new Error("addNode: name is required and must be a non-empty string.");
   }
@@ -119,6 +121,7 @@ export async function updateNode(uid, nodeId, data) {
       "updateNode: cannot change parentId/path/moduleKey here — use reparentNode() for parent changes."
     );
   }
+  if (data.fields !== undefined) assertValidFields(data.fields);
   if (data.name !== undefined && !isValidNodeName(data.name)) {
     throw new Error("updateNode: name is required and must be a non-empty string.");
   }

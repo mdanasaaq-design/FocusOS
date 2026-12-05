@@ -8,6 +8,7 @@ import { childrenOf } from "../domain/nodeTree";
 import { CAPABILITIES } from "../modules/capabilities";
 import { subscribeUserCapabilities, userCapabilityKey } from "../data/userCapabilities";
 import NodeCapabilityDataEditor from "../components/NodeCapabilityDataEditor";
+import NodeFieldBuilder from "../components/NodeFieldBuilder";
 import { subscribeNodeActivity } from "../data/nodeActivity";
 
 function todayKey() {
@@ -47,6 +48,8 @@ export default function NodeDetail() {
   const [identity, setIdentity] = useState({ name: "", description: "", icon: "◆", color: "#428475" });
   const [capabilityDraft, setCapabilityDraft] = useState([]);
   const [savingIdentity, setSavingIdentity] = useState(false);
+  const [editingSchema, setEditingSchema] = useState(false);
+  const [schemaDraft, setSchemaDraft] = useState({ fields: [], tracking: { type: "derived", target: null, unit: null, period: "daily" } });
   const [activity, setActivity] = useState([]);
 
   useEffect(() => {
@@ -72,6 +75,7 @@ export default function NodeDetail() {
     if (!node) return;
     setIdentity({ name: node.name || "", description: node.description || "", icon: node.icon || "◆", color: node.color || "#428475" });
     setCapabilityDraft(Array.isArray(node.capabilities) ? node.capabilities : []);
+    setSchemaDraft({ fields: Array.isArray(node.fields) ? node.fields : [], tracking: { type: "derived", target: null, unit: null, period: "daily", ...(node.tracking || {}) } });
   }, [node]);
 
   useEffect(() => {
@@ -103,6 +107,13 @@ export default function NodeDetail() {
     finally { setSavingValues(false); }
   }
 
+  async function saveSchema() {
+    setSavingIdentity(true); setMessage("");
+    try { await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking }); setEditingSchema(false); setMessage("Node schema saved ✓"); }
+    catch (error) { setMessage(error.message || "Unable to save Node schema."); }
+    finally { setSavingIdentity(false); }
+  }
+
   async function saveIdentity() {
     if (!identity.name.trim()) return;
     setSavingIdentity(true); setMessage("");
@@ -127,9 +138,19 @@ export default function NodeDetail() {
             <div className="h-14 w-14 rounded-2xl bg-ink-800 border border-ink-600 flex items-center justify-center text-2xl" style={{ color: node.color || "#428475" }}>{node.icon || "◆"}</div>
             <div className="min-w-0"><p className="text-xs text-brass-500 uppercase tracking-wider">Node</p><h1 className="text-2xl font-display font-semibold truncate">{node.name}</h1>{node.description && <p className="text-sm text-parchment-300/65 mt-1 max-w-2xl">{node.description}</p>}<div className="flex flex-wrap gap-2 mt-3">{capabilityLabels.map((capability) => <CapabilityBadge key={capability.key} label={capability.label} />)}{capabilityLabels.length === 0 && <span className="text-xs text-parchment-300/50">No capabilities attached yet.</span>}</div></div>
           </div>
-          <div className="flex items-center gap-2"><button type="button" onClick={() => setEditingIdentity((current) => !current)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Palette size={14} /> Identity</button><button type="button" onClick={() => navigate(node.pageId ? `/pages?edit=${node.pageId}` : "/pages")} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Settings2 size={14} /> Configure source Page</button></div>
+          <div className="flex items-center gap-2"><button type="button" onClick={() => setEditingIdentity((current) => !current)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Palette size={14} /> Identity</button><button type="button" onClick={() => setEditingSchema((current) => !current)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm">Configure schema</button><button type="button" onClick={() => navigate(node.pageId ? `/pages?edit=${node.pageId}` : "/pages")} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Settings2 size={14} /> Configure source Page</button></div>
         </div>
 
+        {editingSchema && <div className="mt-5 pt-5 border-t border-ink-700 space-y-4">
+          <div><h2 className="font-semibold">Node schema</h2><p className="text-xs text-parchment-300/60 mt-1">Define the fields and progress rule this Node uses. Existing dated values and activity remain attached to this Node.</p></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="text-xs text-parchment-300">Progress tracking<select aria-label="Progress tracking" value={schemaDraft.tracking.type} onChange={(event) => setSchemaDraft((current) => ({ ...current, tracking: { ...current.tracking, type: event.target.value } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{["checkbox", "count", "duration", "target", "percentage", "manual", "derived"].map((type) => <option key={type} value={type}>{type[0].toUpperCase() + type.slice(1)}</option>)}</select></label>
+            {["count", "duration", "target"].includes(schemaDraft.tracking.type) && <label className="text-xs text-parchment-300">Progress target<input aria-label="Progress target" type="number" min="1" value={schemaDraft.tracking.target ?? ""} onChange={(event) => setSchemaDraft((current) => ({ ...current, tracking: { ...current.tracking, target: event.target.value === "" ? null : Number(event.target.value) } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></label>}
+            {["count", "duration", "target"].includes(schemaDraft.tracking.type) && <label className="text-xs text-parchment-300">Progress unit<input aria-label="Progress unit" value={schemaDraft.tracking.unit || ""} onChange={(event) => setSchemaDraft((current) => ({ ...current, tracking: { ...current.tracking, unit: event.target.value } }))} placeholder="e.g. pages, minutes" className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></label>}
+          </div>
+          <div><h3 className="text-sm font-semibold mb-2">Custom data fields</h3><NodeFieldBuilder fields={schemaDraft.fields} onChange={(fields) => setSchemaDraft((current) => ({ ...current, fields }))} /></div>
+          <div className="flex items-center justify-between gap-3"><p className={message.includes("✓") ? "text-sm text-emerald-400" : "text-sm text-clay-400"}>{message}</p><button type="button" onClick={saveSchema} disabled={savingIdentity} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 disabled:opacity-50 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save Node schema"}</button></div>
+        </div>}
         {editingIdentity && <div className="mt-5 pt-5 border-t border-ink-700 grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="text-xs text-parchment-300">Name<input value={identity.name} onChange={(event) => setIdentity((current) => ({ ...current, name: event.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></label>
           <label className="text-xs text-parchment-300">Description<textarea value={identity.description} onChange={(event) => setIdentity((current) => ({ ...current, description: event.target.value }))} rows={2} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500 resize-y" /></label>
