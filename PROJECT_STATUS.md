@@ -23,15 +23,17 @@ CI audit reports four high vulnerabilities in production Firebase/Firestore depe
 
 **Remaining engineering effort:** not yet reforecast. The earlier 28–50 hour estimate predates the full source-level Phase 2/3 audit and is no longer treated as reliable. Remaining scope will be estimated package by package. Percentages are phase-scope estimates, not a weighted product completion score.
 
-### Immediate next task
+### Latest completed milestone — P2C-02 Habits
 
 P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
 
-**Latest completed regression:** [CI #47537472785](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47537472785) passed verify, all five emulator regressions and **46/46 Playwright tests**. It verified the Task Priority accessible-name correction, Focus Task/Node association, malformed reminder-date guards, and timetable deletion confirmation/cancel behavior. Newer malformed-timetable normalization and an emulator-test lint cleanup are under CI #47538117159.
+**Latest completed regression:** [CI #47537472785](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47537472785) passed verify, all five emulator regressions and **46/46 Playwright tests**. It verified the Task Priority accessible-name correction, Focus Task/Node association, malformed reminder-date guards, and timetable deletion confirmation/cancel behavior. Newer malformed-timetable normalization and the emulator-test lint cleanup passed the verify job in CI #47538117159; its browser suite is pending. Sidebar navigation subscription error/retry handling is under CI #47538555091.
 
 The verified Node slice now includes schema/tracking editing, required-field validation, built-in/custom capability assignment and configuration, Node presentation independence, dated leaf progress/derived child aggregation, activity history and archive/restore. Calendar events now persist independent Page and Node associations. Tool launcher/settings error handling, timer reset/pause/resume/break transitions and four responsive viewport widths are covered.
 
-**Next execution:** finish verification of malformed timetable recovery, then continue independent P2A-02 Node subtree/error coverage, P2B recurrence and Timetable error paths, P2C Focus ambiguous-write/legacy preservation, P2D cross-feature journeys and P3 accessibility/reliability work in parallel. Phase 2 remains 44% and Phase 3 remains 18% until full package gates are closed; this CI pass verifies the current slices, not the whole phases.
+### Current next execution
+
+Finish CI #47538117159 and #47538555091, then continue independent P2A-02 Node subtree/error coverage, P2B recurrence and Timetable error paths, P2C Focus ambiguous-write/legacy preservation, P2D cross-feature journeys and P3 accessibility/reliability work in parallel. Phase 2 remains 44% and Phase 3 remains 18% until full package gates are closed; this CI pass verifies the current slices, not the whole phases.
 
 ### Latest evidence and known gaps
 
