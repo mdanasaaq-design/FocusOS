@@ -1610,6 +1610,19 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Save event", exact: true }).click();
     await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible({ timeout: 15000 });
 
+    const generalTitle = "E2E General Event " + Date.now();
+    await page.getByRole("button", { name: "Event", exact: true }).click();
+    await page.getByPlaceholder("Event name").fill(generalTitle);
+    await page.getByRole("button", { name: "Save event", exact: true }).click();
+    await expect(page.getByRole("button").filter({ hasText: generalTitle }).last()).toBeVisible({ timeout: 15000 });
+
+    const pageFilter = page.getByLabel("Filter calendar by Page", { exact: true });
+    await pageFilter.selectOption({ label: linkedPageName });
+    await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible();
+    await expect(page.getByRole("button").filter({ hasText: generalTitle })).toHaveCount(0);
+    await pageFilter.selectOption("all");
+    await expect(page.getByRole("button").filter({ hasText: generalTitle }).last()).toBeVisible();
+
     await page.reload();
     const savedEvent = page.getByRole("button").filter({ hasText: title }).last();
     await expect(savedEvent).toBeVisible({ timeout: 15000 });
