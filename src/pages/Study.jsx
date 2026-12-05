@@ -24,7 +24,7 @@ export default function Study() {
   const [name, setName] = useState("");
   const [parentId, setParentId] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => user ? subscribeNodes(user.uid, "study", setNodes, { includeArchived: true }) : undefined, [user]);
+  useEffect(() => user ? subscribeNodes(user.uid, "study", setNodes, { includeArchived: true, onError: (err) => setError(err.message || "Unable to load Study Nodes. Check your connection and try again.") }) : undefined, [user]);
   const active = useMemo(() => nodes.filter(n => !n.archived), [nodes]);
   const archivedNodes = useMemo(() => nodes.filter((node) => node.archived), [nodes]);
   const selected = nodes.find(n => n.id === selectedId) || null;

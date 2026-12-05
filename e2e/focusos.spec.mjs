@@ -1537,6 +1537,8 @@ test.describe("FocusOS core regression", () => {
     await page.reload();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(parentName, { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Activity history", exact: true })).toBeVisible();
+    await expect(page.getByText("Updated node settings.", { exact: true }).first()).toBeVisible();
     await page.getByRole("button", { name: "Configure schema", exact: true }).click();
     await expect(page.getByLabel("Progress tracking", { exact: true })).toHaveValue("count");
     await expect(page.getByLabel("Progress target", { exact: true })).toHaveValue("10");

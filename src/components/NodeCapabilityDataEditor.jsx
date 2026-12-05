@@ -47,7 +47,7 @@ export default function NodeCapabilityDataEditor({ node, user, dateKey }) {
     return subscribeUserCapabilities(user.uid, (all) => {
       const allowed = new Set(assignedCustomKeys);
       setCapabilities(all.filter((capability) => allowed.has(userCapabilityKey(capability.id))));
-    });
+    }, { onError: (error) => setMessage(error.message || "Unable to load custom capability definitions.") });
   }, [user, assignedCustomKeys]);
 
   useEffect(() => {
