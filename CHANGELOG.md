@@ -1,3 +1,11 @@
+## 2026-12-06 — Capability configuration hardening
+
+- Added a shared capability-key normalizer that ignores malformed non-string/blank entries, trims valid strings and removes duplicates while preserving unknown string keys for forward compatibility.
+- Page configuration and Node Detail/custom-capability rendering now use the safe normalizer, preventing malformed legacy capability arrays from crashing render paths.
+- Node custom-capability data now exposes a retry action for definition/value read failures. Pure assertions cover malformed and duplicate keys. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Idempotent recurring Task generation
 
 - Recurring Task completion now derives a deterministic next-occurrence ID from the source Task ID and next due date, preventing duplicate occurrences after an ambiguous write response and user retry.
