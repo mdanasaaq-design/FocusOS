@@ -286,6 +286,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Contrast, target sizes and reduced motion.
 - [ ] Screen-reader test on a supported environment; WCAG 2.2 AA review target.
 
+**Calendar dialog keyboard implementation added 2026-12-06; verification pending:** event dialog now moves initial focus to the title, traps Tab/Shift+Tab, closes on Escape, restores focus to the trigger and has an explicit accessible title. Browser regression added.
+
 ### P3-05 Reliability/error states
 **Verified slices on PR #91 / CI #474911:** Node/Study and standalone Tool settings subscriptions surface read errors; required-field validation blocks incomplete saves; selected auth/Page/Node flows retain actionable error feedback. Additional implementation now surfaces Page-navigation subscription failures in the Sidebar with a retry action and keys cached navigation state to the authenticated UID so prior-account Pages are not rendered after an account switch; CI #47538555091 passed verify, all five emulator regressions and Playwright 46/46. Full permission/offline/read/write/retry matrix remains open.
 
