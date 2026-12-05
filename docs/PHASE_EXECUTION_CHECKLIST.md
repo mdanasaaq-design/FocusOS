@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Last reconciled:** 2026-12-05 — PR #91 head `d5dcc03`; CI #47539522208 passed verify, all five emulator regressions and Playwright 46/46, with 17 lint warnings / 0 errors. CI #47540000993 exposed a missing import in the Node archive guard; corrected in `d5dcc03`, fresh CI pending. Keep integrated package gates open.
+**Last reconciled:** 2026-12-05 — PR #91 head `345a93f`; CI #47539522208 passed verify, all five emulator regressions and Playwright 46/46, with 17 lint warnings / 0 errors. Node archive guard is implemented; its existing emulator scenario was adapted to assert the new guard and independent restore after CI #475402 exposed the outdated assumption. Updated code/tests are under CI #475405. Keep integrated package gates open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
