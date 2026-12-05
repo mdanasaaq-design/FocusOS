@@ -1426,8 +1426,13 @@ test.describe("FocusOS core regression", () => {
   });
 
 
-  test("Calendar events support create, edit, recurrence and delete persistence", async ({ page }) => {
+  test("Calendar events support create, edit, recurrence, Node association and delete persistence", async ({ page }) => {
     await login(page);
+    await page.goto("/study");
+    const linkedNodeName = "E2E Calendar Node " + Date.now();
+    await page.getByPlaceholder("e.g. Neural Networks").fill(linkedNodeName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: linkedNodeName, exact: true })).toBeVisible({ timeout: 15000 });
     await page.goto("/calendar");
     await expect(page.getByRole("heading", { name: "Calendar", exact: true })).toBeVisible({ timeout: 15000 });
 
@@ -1437,6 +1442,9 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByPlaceholder("Event name").fill(title);
     await page.getByLabel("Repeat").selectOption("weekly");
+    const nodeSelect = page.getByLabel("Node", { exact: true });
+    await expect(nodeSelect.locator("option")).toContainText(linkedNodeName);
+    await nodeSelect.selectOption({ label: linkedNodeName });
     await page.getByRole("button", { name: "Save event", exact: true }).click();
     await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible({ timeout: 15000 });
 
@@ -1445,6 +1453,7 @@ test.describe("FocusOS core regression", () => {
     await expect(savedEvent).toBeVisible({ timeout: 15000 });
     await savedEvent.click();
     await expect(page.getByRole("heading", { name: "Edit event", exact: true })).toBeVisible();
+    await expect(page.getByLabel("Node", { exact: true }).locator("option:checked")).toHaveText(linkedNodeName);
     await page.getByPlaceholder("Event name").fill(updatedTitle);
     await page.getByRole("button", { name: "Save event", exact: true }).click();
     await expect(page.getByRole("button").filter({ hasText: updatedTitle }).last()).toBeVisible({ timeout: 15000 });
