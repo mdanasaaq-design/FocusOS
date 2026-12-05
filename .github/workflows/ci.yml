@@ -16,6 +16,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Preview semver-compatible dependency fixes
+        run: npm audit fix --package-lock-only --ignore-scripts || true
+      - name: Install dependency fix preview
+        run: npm ci
       - name: Report dependency vulnerability inventory
         continue-on-error: true
         run: |
@@ -35,6 +39,12 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Upload dependency fix preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: focusos-dependency-fix-preview
+          path: package-lock.json
+          if-no-files-found: error
 
   e2e:
     runs-on: ubuntu-24.04
