@@ -1,3 +1,4 @@
+import { getRecurringTaskId } from "../src/domain/taskSchedule.js";
 import assert from "node:assert/strict";
 import { createTarget, createSchedule, nextScheduledDate, summarizeInsights, periodStart, periodEnd, isInTargetPeriod } from "../src/data/planning.js";
 
@@ -28,3 +29,9 @@ assert.equal(insights.minutes, 30);
 assert.equal(insights.percent, 50);
 
 console.log("Planning contract tests passed.");
+
+assert.equal(getRecurringTaskId("task-123", "2026-12-07"), "recurring-task-123-2026-12-07");
+assert.equal(getRecurringTaskId("task/legacy", "2026-12-07"), "recurring-task%2Flegacy-2026-12-07");
+assert.equal(getRecurringTaskId("task-123", "2026-12-07"), getRecurringTaskId("task-123", "2026-12-07"), "retry IDs must be deterministic");
+assert.throws(() => getRecurringTaskId("", "2026-12-07"), /source Task ID/);
+assert.throws(() => getRecurringTaskId("task-123", "not-a-date"), /valid next due date/);
