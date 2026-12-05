@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; latest code commit `4518f32a` pending CI  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; latest code commit `819fdc4b` pending CI  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.

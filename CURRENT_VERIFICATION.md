@@ -198,3 +198,11 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 - `assertValidFields` is enforced by Node create/update data operations and has pure tests for valid schemas, blank names, duplicate IDs/names, unsupported types, missing select options and duplicate select options.
 - Authenticated Study Node E2E now verifies schema and presentation settings persist after reload. Latest implementation/test head: `4518f32a6508070177c2bc5fb3a121918d45beb9`.
 - No CI result for this exact head is recorded yet; package remains open.
+
+
+## P2A-02 Node archive recovery — implementation pending CI
+
+- Study now lists archived Nodes separately from the active hierarchy, preserving discoverability after navigation/reload.
+- Restore actions catch and display errors instead of creating unhandled promise rejections.
+- Added authenticated browser coverage for archive, reload, restore, reload and active-tree reappearance.
+- Latest code head: `819fdc4b69a51ec4d3ffa854efd878d8e3251b51`; CI run [#47487304698](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47487304698) is queued. No Node package item is marked complete yet.

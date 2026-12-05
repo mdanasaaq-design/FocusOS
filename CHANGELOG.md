@@ -1,3 +1,14 @@
+## 2026-12-05 — Node schema, presentation and archive recovery
+
+- Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.
+- Added strict Node field-schema validation at the Firestore data boundary and pure tests for malformed, duplicate and unsupported field definitions.
+- Added independent Node navigation/Dashboard visibility, collapse default and ordering controls; these do not mutate Page navigation.
+- Added an Archived Nodes list and error-safe restore action so archived Study Nodes remain recoverable after reload.
+- Expanded authenticated browser coverage for schema/presentation persistence and archive/restore across reloads.
+- Latest code head `819fdc4b`; CI #47487304698 is queued.
+
+---
+
 ## 2026-12-05 — Node schema and presentation controls
 
 - Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.

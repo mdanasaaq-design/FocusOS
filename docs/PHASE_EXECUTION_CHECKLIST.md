@@ -106,7 +106,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **P2A-01 evidence:** PR #87, CI run #726 passed the verify job, Firestore emulator regression steps and all 24 Playwright browser tests. The package remains active until save-error and permission-specific UI states are exercised.
 
 #### P2A-02 Node management/capabilities
-**In progress:** Node detail schema editor, strict field-schema validation and independent Node presentation controls are implemented on PR #91. Awaiting authenticated browser and full CI verification; do not check package items yet.
+**In progress:** Node detail schema editor, strict field-schema validation, independent Node presentation controls, and archived-Node restore UI are implemented on PR #91. Authenticated browser scenarios cover schema/presentation persistence and archive/restore; awaiting the latest full CI gate; do not check package items yet.
 - [ ] Node CRUD, recursive hierarchy, custom fields and values.
 - [ ] Capability binding/config validation and unsupported-key behavior.
 - [ ] Node presentation independent from Page navigation/Dashboard placement.
