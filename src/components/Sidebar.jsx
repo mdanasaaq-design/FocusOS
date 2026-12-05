@@ -46,6 +46,7 @@ export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(LS_KEY) === "1");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pageState, setPageState] = useState({ uid: null, pages: [], error: "" });
+  const [pagesRetryKey, setPagesRetryKey] = useState(0);
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(() => {
     try { return JSON.parse(localStorage.getItem(EXPANDED_KEY) || "{}"); } catch { return {}; }
@@ -62,7 +63,7 @@ export default function Sidebar() {
         error: error?.message || "Unable to load Page navigation. Check your connection and try again.",
       }) }
     );
-  }, [user]);
+  }, [user, pagesRetryKey]);
 
   const pages = pageState.uid === user?.uid ? pageState.pages : [];
   const pagesError = pageState.uid === user?.uid ? pageState.error : "";
@@ -120,7 +121,7 @@ export default function Sidebar() {
 
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:top-2 focus:left-2 focus:bg-brass-500 focus:text-ink-950 focus:px-3 focus:py-2 focus:rounded-lg">Skip to content</a>
         <nav className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto space-y-1 overscroll-contain">
-          {pagesError && <p role="alert" className={collapsed ? "sr-only" : "rounded-lg border border-clay-500/30 bg-clay-500/10 px-3 py-2 text-xs text-clay-300"}>{pagesError}</p>}
+          {pagesError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-2 py-2 text-xs text-clay-300"><p className={collapsed ? "sr-only" : ""}>{pagesError}</p><button type="button" onClick={() => setPagesRetryKey((current) => current + 1)} aria-label="Retry Page navigation" className="mt-1 underline underline-offset-2">Retry</button></div>}
           {fixedLinks.map((link) => { const Icon = link.icon; return <NavLink key={link.key} to={link.route} end={link.end} onClick={closeMobile} title={collapsed ? link.label : undefined} className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${collapsed ? "justify-center" : ""} ${isActive ? "bg-brass-500/15 text-brass-400" : "text-parchment-300 hover:bg-ink-800 hover:text-parchment-100"}`}><Icon size={17}/>{!collapsed && <span>{link.label}</span>}</NavLink>; })}
           <div className="pt-1 space-y-1">
             <PageTree pages={visiblePages} collapsed={collapsed} query={query} expanded={expanded} setExpanded={setExpanded} closeMobile={closeMobile} matchedIds={matchedIds} location={location}/>
