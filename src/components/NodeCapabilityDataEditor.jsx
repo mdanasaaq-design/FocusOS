@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
+import { getMissingRequiredFields } from "../data/nodeValidation";
 import { subscribeUserCapabilities, userCapabilityKey } from "../data/userCapabilities";
 
 function CapabilityFieldInput({ field, value, onChange, id }) {

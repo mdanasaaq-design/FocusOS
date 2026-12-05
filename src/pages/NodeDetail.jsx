@@ -5,6 +5,7 @@ import { useAuth } from "../lib/auth";
 import { subscribeAllNodes, updateNode } from "../data/nodes";
 import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
 import { childrenOf } from "../domain/nodeTree";
+import { getMissingRequiredFields } from "../data/nodeValidation";
 import { CAPABILITIES } from "../modules/capabilities";
 import { subscribeUserCapabilities, userCapabilityKey } from "../data/userCapabilities";
 import NodeCapabilityDataEditor from "../components/NodeCapabilityDataEditor";
