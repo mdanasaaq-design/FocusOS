@@ -1,3 +1,11 @@
+## 2026-12-06 — Node Detail hierarchy management
+
+- Added an explicit parent selector and Move Node action to Node Detail, complementing the Study tree's immediate move selector.
+- Candidate parents are restricted to active Nodes in the same module and exclude the current Node and its descendants. The data layer remains authoritative and validates the move, rebuilding derived descendant paths and preserving Node values/activity.
+- Added browser coverage to move a nested Node from Node Detail, reload, and confirm the new parent and grandchild hierarchy persist. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Page Tool View placement management
 
 - Added placement duplication with a new stable ID and a copy of the original view-local configuration; records remain shared and are not copied.
