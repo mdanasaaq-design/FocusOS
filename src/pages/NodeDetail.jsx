@@ -50,6 +50,7 @@ export default function NodeDetail() {
   const [capabilityConfigDraft, setCapabilityConfigDraft] = useState({});
   const [savingIdentity, setSavingIdentity] = useState(false);
   const [editingSchema, setEditingSchema] = useState(false);
+  const [schemaMessage, setSchemaMessage] = useState("");
   const [schemaDraft, setSchemaDraft] = useState({ fields: [], tracking: { type: "derived", target: null, unit: null, period: "daily" } });
   const [activity, setActivity] = useState([]);
 
@@ -110,9 +111,9 @@ export default function NodeDetail() {
   }
 
   async function saveSchema() {
-    setSavingIdentity(true); setMessage("");
-    try { await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking, presentation: schemaDraft.presentation }); setMessage("Node schema saved ✓"); }
-    catch (error) { setMessage(error.message || "Unable to save Node schema."); }
+    setSavingIdentity(true); setSchemaMessage("");
+    try { await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking, presentation: schemaDraft.presentation }); setSchemaMessage("Node schema saved ✓"); }
+    catch (error) { setSchemaMessage(error.message || "Unable to save Node schema."); }
     finally { setSavingIdentity(false); }
   }
 
@@ -162,7 +163,7 @@ export default function NodeDetail() {
               <label className="text-xs text-parchment-300">Dashboard order<input aria-label="Node Dashboard order" type="number" min="0" value={schemaDraft.presentation.dashboardOrder} onChange={(event) => setSchemaDraft((current) => ({ ...current, presentation: { ...current.presentation, dashboardOrder: Math.max(0, Number(event.target.value) || 0) } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></label>
             </div>
           </div>
-          <div className="flex items-center justify-between gap-3"><p className={message.includes("✓") ? "text-sm text-emerald-400" : "text-sm text-clay-400"}>{message}</p><button type="button" onClick={saveSchema} disabled={savingIdentity} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 disabled:opacity-50 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save Node schema"}</button></div>
+          <div className="flex items-center justify-between gap-3"><p role="status" className={schemaMessage.includes("✓") ? "text-sm text-emerald-400" : "text-sm text-clay-400"}>{schemaMessage}</p><button type="button" onClick={saveSchema} disabled={savingIdentity} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 disabled:opacity-50 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save Node schema"}</button></div>
         </div>}
         {editingIdentity && <div className="mt-5 pt-5 border-t border-ink-700 grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="text-xs text-parchment-300">Name<input value={identity.name} onChange={(event) => setIdentity((current) => ({ ...current, name: event.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></label>
