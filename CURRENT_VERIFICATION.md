@@ -30,6 +30,13 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 
 **Verified by CI #47538555091:** Sidebar Page-navigation subscriptions surface an error alert with a Retry action. Cached navigation state is keyed by authenticated UID, so a previous account's Page tree is not rendered after sign-out/account switch while the next subscription is loading. CI #475385 passed verify, all five emulator regressions and Playwright 46/46.
 
+## CI #475402 — Node archive emulator scenario updated
+
+- The missing `descendantsOf` import was fixed, and the verify job passed. The emulator job then correctly rejected archiving a Node that still had an active child; the existing path-repair emulator script had assumed single-node archive semantics and was not updated for the new invariant.
+- Updated the emulator scenario to assert the rejection, archive the leaf first, archive/restore the parent, verify the independently archived leaf stays archived, then restore the leaf.
+- The authenticated browser test also verifies parent/child discoverability and independent restore after reload. The updated emulator and browser scenarios are under CI #475405.
+
+---
 ## CI #475400 — Node archive guard import correction
 
 - Verify job passed, but the emulator job stopped at the Node path-repair script because `archiveNode` referenced `descendantsOf` without importing it. This is an implementation integration error introduced by the archive guard, not a failure of the path-repair behavior.
