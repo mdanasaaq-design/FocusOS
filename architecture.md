@@ -27,7 +27,7 @@ When implementation differs from the target, record the difference as implementa
 3. **One source of truth:** A record displayed in multiple places remains one record. A view or Page must not create an accidental duplicate.
 4. **Separate hierarchies:** Page parent-child relationships and Node parent-child relationships serve different purposes and remain separate.
 5. **Configurable composition:** A Page may combine information and multiple tool views. A tool may also run independently.
-6. **Local presentation, shared data:** A view may have its own filters and layout without changing the underlying records or other views.
+6. **Local presentation, shared data:** A view may have its own filters and layout without changing the underlying records or other views. Calendar Page and Node filters are independent constraints; combining or clearing them is presentation state only and never rewrites event/Task associations.
 7. **Safe lifecycle operations:** Moving, hiding, archiving, or deleting a workspace must not silently reassign or destroy underlying records.
 8. **Incremental evolution:** Preserve working features and user data. Introduce the target architecture in verifiable steps rather than rewriting the application solely for conceptual consistency.
 9. **Explicit contracts:** Built-in and future tools must integrate through documented contracts, not arbitrary coupling to Page internals.
