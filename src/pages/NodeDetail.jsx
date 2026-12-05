@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ChevronRight, Database, FolderTree, Palette, Settings2 } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribeAllNodes, updateNode } from "../data/nodes";
+import { subscribeAllNodes, updateNode, reparentNode } from "../data/nodes";
 import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
-import { childrenOf } from "../domain/nodeTree";
+import { childrenOf, descendantsOf } from "../domain/nodeTree";
 import { calculateLeafProgress } from "../domain/progress";
 import { todayKey as getTodayKey } from "../lib/dates";
 import { getMissingRequiredFields } from "../data/nodeValidation";
@@ -53,6 +53,9 @@ export default function NodeDetail() {
   const [schemaMessage, setSchemaMessage] = useState("");
   const [schemaDraft, setSchemaDraft] = useState({ fields: [], tracking: { type: "derived", target: null, unit: null, period: "daily" } });
   const [activity, setActivity] = useState([]);
+  const [parentDraft, setParentDraft] = useState("");
+  const [movingNode, setMovingNode] = useState(false);
+  const [moveMessage, setMoveMessage] = useState("");
 
   useEffect(() => {
     if (!user) return;
@@ -72,12 +75,23 @@ export default function NodeDetail() {
   const node = useMemo(() => nodes.find((item) => item.id === nodeId) || null, [nodes, nodeId]);
   const children = useMemo(() => node ? childrenOf(nodes, node.id) : [], [nodes, node]);
   const parent = useMemo(() => node?.parentId ? nodes.find((item) => item.id === node.parentId) : null, [nodes, node]);
+  const availableParents = useMemo(() => {
+    if (!node) return [];
+    const descendantIds = new Set(descendantsOf(nodes, node.id).map((item) => item.id));
+    return nodes.filter((item) => item.id !== node.id
+      && !descendantIds.has(item.id)
+      && item.moduleKey === node.moduleKey
+      && !item.archived
+      && !item.trashedAt);
+  }, [nodes, node]);
 
   useEffect(() => {
     if (!node) return;
     setIdentity({ name: node.name || "", description: node.description || "", icon: node.icon || "◆", color: node.color || "#428475" });
     setCapabilityDraft(Array.isArray(node.capabilities) ? node.capabilities : []);
     setCapabilityConfigDraft(node.capabilityConfig && typeof node.capabilityConfig === "object" ? node.capabilityConfig : {});
+    setParentDraft(node.parentId || "");
+    setMoveMessage("");
     setSchemaDraft({ fields: Array.isArray(node.fields) ? node.fields : [], tracking: { type: "derived", target: null, unit: null, period: "daily", ...(node.tracking || {}) }, presentation: { showInNavigation: false, showOnDashboard: false, navigationOrder: 0, dashboardOrder: 0, collapsedByDefault: false, ...(node.presentation || {}) } });
   }, [node]);
 
@@ -117,6 +131,20 @@ export default function NodeDetail() {
     try { await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking, presentation: schemaDraft.presentation }); setSchemaMessage("Node schema saved ✓"); }
     catch (error) { setSchemaMessage(error.message || "Unable to save Node schema."); }
     finally { setSavingIdentity(false); }
+  }
+
+  async function moveNode() {
+    if (!user || !node || movingNode || parentDraft === (node.parentId || "")) return;
+    setMovingNode(true);
+    setMoveMessage("");
+    try {
+      await reparentNode(user.uid, node.id, parentDraft || null);
+      setMoveMessage("Node moved successfully.");
+    } catch (error) {
+      setMoveMessage(error.message || "Unable to move this Node. Your hierarchy has not been changed.");
+    } finally {
+      setMovingNode(false);
+    }
   }
 
   async function saveIdentity() {
@@ -239,7 +267,18 @@ export default function NodeDetail() {
         <aside className="space-y-5">
           <section className="card p-5"><h2 className="font-semibold">Child Nodes</h2><p className="text-xs text-parchment-300/55 mt-1">{children.length} child node{children.length === 1 ? "" : "s"}</p><div className="mt-4 space-y-1.5">{children.length === 0 ? <p className="text-xs text-parchment-300/50">No child Nodes yet.</p> : children.map((child) => <Link key={child.id} to={`/pages/node/${child.id}`} className="flex items-center gap-2 rounded-lg px-3 py-2 bg-ink-800/50 hover:bg-ink-800"><span style={{ color: child.color || "#428475" }}>{child.icon || "◆"}</span><span className="text-sm truncate">{child.name}</span><ChevronRight size={13} className="ml-auto text-parchment-300/40" /></Link>)}</div></section>
 <section className="card p-5"><h2 className="font-semibold">Activity history</h2><p className="text-xs text-parchment-300/55 mt-1">Recent changes to this Node are preserved here.</p>{activityError && <p role="alert" className="mt-3 text-xs text-clay-300">{activityError}</p>}<div className="mt-4 space-y-3">{activity.length === 0 && !activityError ? <p className="text-xs text-parchment-300/50">No activity recorded yet.</p> : activity.map((item) => { const stamp = item.createdAt?.toDate ? item.createdAt.toDate() : item.createdAt ? new Date(item.createdAt) : null; return <div key={item.id} className="border-l-2 border-ink-600 pl-3"><p className="text-sm">{item.message}</p><p className="text-[11px] text-parchment-300/45 mt-0.5">{stamp ? stamp.toLocaleString() : "Just now"}</p></div>; })}</div></section>
-                    <section className="card p-5"><h2 className="font-semibold">Node structure</h2><div className="mt-3 space-y-2 text-xs text-parchment-300/70"><p><span className="text-parchment-200">Parent Node:</span> {parent?.name || "Root"}</p><p><span className="text-parchment-200">Child Nodes:</span> {children.length}</p><p><span className="text-parchment-200">Data fields:</span> {(node.fields || []).length}</p><p><span className="text-parchment-200">Capabilities:</span> {(node.capabilities || []).length}</p><p><span className="text-parchment-200">Status:</span> {node.archived ? "Archived" : "Active"}</p></div></section>
+                    <section className="card p-5"><h2 className="font-semibold">Node structure</h2><div className="mt-3 space-y-2 text-xs text-parchment-300/70"><p><span className="text-parchment-200">Parent Node:</span> {parent?.name || "Root"}</p><p><span className="text-parchment-200">Child Nodes:</span> {children.length}</p><p><span className="text-parchment-200">Data fields:</span> {(node.fields || []).length}</p><p><span className="text-parchment-200">Capabilities:</span> {(node.capabilities || []).length}</p><p><span className="text-parchment-200">Status:</span> {node.archived ? "Archived" : "Active"}</p></div>
+                      <div className="mt-4 border-t border-ink-700 pt-4 space-y-2">
+                        <label className="block text-xs text-parchment-300" htmlFor="node-parent-select">Move Node to parent
+                          <select id="node-parent-select" aria-label="Move Node to parent" value={parentDraft} onChange={(event) => { setParentDraft(event.target.value); setMoveMessage(""); }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">
+                            <option value="">Root level</option>
+                            {availableParents.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+                          </select>
+                        </label>
+                        {moveMessage && <p role="status" className="text-xs text-clay-300">{moveMessage}</p>}
+                        <button type="button" onClick={moveNode} disabled={movingNode || parentDraft === (node.parentId || "")} className="w-full px-3 py-2 rounded-lg border border-ink-600 text-xs font-semibold hover:bg-ink-800 disabled:opacity-40">{movingNode ? "Moving…" : "Move Node"}</button>
+                      </div>
+                    </section>
         </aside>
       </div>
 
