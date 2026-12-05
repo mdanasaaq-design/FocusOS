@@ -1454,9 +1454,10 @@ test.describe("FocusOS core regression", () => {
     const fieldName = "Reference code";
 
     await page.goto("/settings/configuration");
-    await page.getByPlaceholder("Capability name").fill(capabilityName);
-    await page.getByRole("button", { name: "Add custom field", exact: true }).click();
-    await page.getByLabel("Field name", { exact: true }).fill(fieldName);
+    const capabilitySection = page.locator("section").filter({ has: page.getByRole("heading", { name: "Create your own capability", exact: true }) });
+    await capabilitySection.getByPlaceholder("Capability name").fill(capabilityName);
+    await capabilitySection.getByRole("button", { name: "Add custom field", exact: true }).click();
+    await capabilitySection.getByLabel("Field name", { exact: true }).fill(fieldName);
     await page.getByRole("button", { name: "Create capability", exact: true }).click();
     await expect(page.getByRole("button", { name: "Created ✓", exact: true })).toBeVisible({ timeout: 10000 });
 
