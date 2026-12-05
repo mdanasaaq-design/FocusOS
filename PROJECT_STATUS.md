@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `df1f79f` (Node restore hierarchy validation and regression coverage; preceded by E2E archive selector corrections).
+- Latest known CI before these changes: #47541826419, verify passed; browser suite 44 passed / 3 failed. The failures were traced to one undefined Page archive fixture variable and two Study archived-row locator mistakes; fixes are committed but not yet verified.
+- New Node lifecycle invariant: a Node cannot be restored while an ancestor remains archived. Restore parent-first. Missing ancestors and cycles fail closed; values/activity remain preserved.
+- The user requested implementation-first work and one consolidated local PC verification session. Do not run repeated full CI/test cycles during routine coding; continue independent implementation and clearly label new changes as unverified until the consolidated local run.
+- Phase 2/3 percentages remain provisional at 44% / 18% until acceptance criteria are reconciled consistently. Do not imply that these are freshly recalculated figures.
+
 # FocusOS — Project Status
 
 **Last updated:** 2026-12-05  
