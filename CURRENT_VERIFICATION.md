@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `e927c8ee2d123c60e9b7eaeb9b76b89de1677bde` (CI #47541324367 is verifying the selected-Node wait and scoped archive-row locators; its verify job passed. CI #47541298183 is also running. CI #47540501219 passed verify and all five emulator regressions but reported 45/47 browser tests; both browser test sequencing issues have been corrected).
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `86620b5c9a31868800c3b39df2e53c8f7bdc079c` (CI #47541298183 and #47541324367 verify jobs passed, and all five emulator regressions passed in both runs; browser suites are still running with the selected-Node wait and scoped archive-row locator corrections).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 ## Dependency audit — CI #47535990227
