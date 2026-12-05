@@ -1934,12 +1934,12 @@ test.describe("FocusOS core regression", () => {
     await expect(archived.getByText(parentName, { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(archived.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
 
-    const parentArchiveRow = archived.getByText(parentName, { exact: true }).locator("..");
+    const parentArchiveRow = archived.getByText(parentName, { exact: true }).locator("xpath=..");
     await parentArchiveRow.getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible({ timeout: 15000 });
     await expect(archived.getByText(childName, { exact: true })).toBeVisible();
 
-    const childArchiveRow = archived.getByText(childName, { exact: true }).locator("..");
+    const childArchiveRow = archived.getByText(childName, { exact: true }).locator("xpath=..");
     await childArchiveRow.getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(childName) })).toBeVisible({ timeout: 15000 });
   });
