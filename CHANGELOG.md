@@ -1,3 +1,10 @@
+## 2026-12-06 — Node Detail read-error isolation
+
+- Separated Node collection errors from custom-capability definition errors so a successful Node snapshot cannot hide a failing capability listener.
+- Added a dedicated retry action for Node activity history; retry recreates the listeners and a successful history snapshot clears its error.
+
+---
+
 ## 2026-12-06 — Calendar dialog keyboard accessibility
 
 - Calendar's event dialog now receives initial focus, traps Tab/Shift+Tab within the dialog, closes on Escape, and restores focus to the opening control when dismissed.
