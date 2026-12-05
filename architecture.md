@@ -95,7 +95,7 @@ Not all specialized records should be forced into the Node schema. Tools may use
 
 A **Capability** is a defined behavior or operation a tool or Node can support. Capability concepts can describe reusable behavior, but they must not blur the distinction between a tool implementation, a record, a Page placement, and a Node.
 
-The target architecture uses a controlled registry for built-in tools and capabilities. Future extensions must use validated schemas and defined interfaces rather than arbitrary executable code supplied as configuration.
+The target architecture uses a controlled registry for built-in tools and capabilities. Future extensions must use validated schemas and defined interfaces rather than arbitrary executable code supplied as configuration. Persisted capability-key arrays are normalized to unique, trimmed, non-empty strings; malformed non-string values are ignored, while unknown string keys are preserved so newer or legacy capability identifiers are not silently erased by an older client.
 
 ### 3.7 Fixed System Areas
 
