@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; latest code commit `f51c76a5` pending CI  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; latest code commit `4518f32a` pending CI  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
@@ -23,7 +23,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
 
-**Next execution:** CI #47484387198 passed verification and Firestore Emulator regressions but Playwright failed 1 of 40 tests (39 passed). The failure was the new custom-capability scenario opening `/settings` (Settings hub) instead of `/settings/configuration` (configuration surface). Corrected the route in commit `d364cd34`. Continued P2A-02 and found Node detail lacked a direct editor for the Node custom field schema and progress tracking. Added schema editing, strict field-schema validation at the Firestore data boundary, pure validation tests and authenticated browser persistence assertions in `f51c76a5`. CI #47486461465 was still running against the route correction when the schema batch was pushed; verify the latest head with a fresh full run before closing any package. Phase estimates remain 44% / 18% until acceptance gates pass.
+**Next execution:** CI #47484387198 passed verification and Firestore Emulator regressions but Playwright failed 1 of 40 tests (39 passed). The failure was the new custom-capability scenario opening `/settings` (Settings hub) instead of `/settings/configuration` (configuration surface). Corrected the route in commit `d364cd34`. Continued P2A-02 and found Node detail lacked a direct editor for the Node custom field schema and progress tracking. Added schema editing, strict field-schema validation at the Firestore data boundary, pure validation tests, independent Node navigation/Dashboard presentation controls, and authenticated browser persistence assertions. Latest code head is `4518f32a`; the prior verification run is not sufficient for this head, so a fresh full run is required before closing any package. Phase estimates remain 44% / 18% until acceptance gates pass.
 
 ### Latest evidence and known gaps
 

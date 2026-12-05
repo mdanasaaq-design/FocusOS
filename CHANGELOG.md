@@ -1,3 +1,13 @@
+## 2026-12-05 — Node schema and presentation controls
+
+- Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.
+- Added strict Node field-schema validation at the Firestore data boundary and pure tests for malformed, duplicate and unsupported field definitions.
+- Added independent Node navigation/Dashboard visibility, collapse default and ordering controls; these do not mutate Page navigation.
+- Expanded authenticated Study Node browser coverage to verify schema and presentation settings persist after reload.
+- Corrected the custom-capability E2E route to `/settings/configuration`; CI #47484387198 was 39/40 Playwright tests. Latest implementation head requires a fresh full run.
+
+---
+
 ## 2026-12-05 — Node schema editing and validation
 
 - Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.

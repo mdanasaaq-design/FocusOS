@@ -179,8 +179,8 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 - Verify job passed: install, lint, automated tests and production build.
 - Firestore Emulator regressions passed: owner-only rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry and shared-record/view configuration.
 - Playwright: **39 passed / 1 failed** out of 40. The failure was the new custom-capability E2E opening `/settings` (Settings hub) instead of `/settings/configuration` (configuration surface containing capability creation). The test timed out waiting for the capability-name input.
-- Corrected the route in commit `d364cd34fd3eefe17b064518021f446a0cf20b59`. Added Node schema editing, strict field validation, unit tests and browser persistence assertions in `f51c76a5c6a353c217bf95fdc8b4da046e8a7cb2`.
-- CI #47486461465 was running against the route correction; it does not include the later schema commit. A fresh run on the latest head is required.
+- Corrected the route in commit `d364cd34fd3eefe17b064518021f446a0cf20b59`. Added Node schema editing, strict field validation, unit tests, independent presentation controls and browser persistence assertions in `f51c76a5c6a353c217bf95fdc8b4da046e8a7cb2`, `f30856f7676ddd1341187de15bf1f505fa2cc29d` and `4518f32a6508070177c2bc5fb3a121918d45beb9`.
+- CI #47486461465 was running against the route correction; it does not include the later schema commit. A fresh run on latest head `4518f32a6508070177c2bc5fb3a121918d45beb9` is required; run #47486982366 started on the earlier documentation commit and is not evidence for the later presentation/E2E additions.
 - No production data, Firestore rules, dependencies or deployment changed.
 
 ## P2A-02 Node schema editor — implementation pending verification
@@ -189,3 +189,12 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 - The data layer validates stable unique field IDs, non-empty unique names, supported field types, and non-empty unique select options before Node create/update writes.
 - Added pure validation tests and expanded authenticated Study Node browser coverage to save a schema, reload and verify tracking and field definitions.
 - P2A-02 remains open pending CI on the latest head and remaining CRUD, hierarchy, presentation and activity/history acceptance.
+
+
+## P2A-02 Node schema and presentation implementation — pending latest-head verification
+
+- Node detail exposes custom field schema editing and all supported progress tracking types, including target/unit settings for count, duration and target tracking.
+- Node presentation controls independently configure navigation visibility, Dashboard visibility, collapsed-by-default behavior and separate navigation/Dashboard order. They do not change Page hierarchy or Page navigation.
+- `assertValidFields` is enforced by Node create/update data operations and has pure tests for valid schemas, blank names, duplicate IDs/names, unsupported types, missing select options and duplicate select options.
+- Authenticated Study Node E2E now verifies schema and presentation settings persist after reload. Latest implementation/test head: `4518f32a6508070177c2bc5fb3a121918d45beb9`.
+- No CI result for this exact head is recorded yet; package remains open.
