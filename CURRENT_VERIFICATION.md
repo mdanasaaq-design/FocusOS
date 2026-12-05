@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `6725678cc982252e36715d424439e801dc7d2653` (CI #47538117159 is running; earlier code head `83aa43d` passed all jobs in CI #47537472785, including 46/46 Playwright).
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `bbf62050cd7dfb271ef1c73b7713864c4480a73f` (CI #47538555091 is running; CI #47538117159 verify passed for malformed-timetable changes, browser suite pending; earlier CI #47537472785 passed all jobs including 46/46 Playwright).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 ## Dependency audit — CI #47535990227
