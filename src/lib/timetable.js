@@ -24,6 +24,22 @@ export function formatDuration(minutes) {
   return `${h}h ${m}m`;
 }
 
+export function normalizeTimetableEntries(entries) {
+  if (entries == null) return [];
+  const source = Array.isArray(entries) ? entries : [null];
+  return source.map((entry, index) => {
+    const validObject = entry && typeof entry === "object" && !Array.isArray(entry);
+    const value = validObject ? entry : {};
+    return {
+      ...value,
+      id: typeof value.id === "string" && value.id.trim() ? value.id : `malformed-entry-${index}`,
+      from: typeof value.from === "string" ? value.from : "",
+      to: typeof value.to === "string" ? value.to : "",
+      task: typeof value.task === "string" ? value.task : "",
+    };
+  });
+}
+
 export function entryDuration(entry) {
   const start = timeToMinutes(entry?.from);
   const end = timeToMinutes(entry?.to);
@@ -37,11 +53,14 @@ export function validateEntries(entries) {
   const invalidIds = new Set();
   const conflictIds = new Set();
   const conflicts = [];
+  const source = Array.isArray(entries) ? entries : [];
+  if (!Array.isArray(entries)) invalidIds.add("invalid-entries");
 
-  const valid = entries.filter((e) => {
-    const d = entryDuration(e);
-    if (d === null) {
-      invalidIds.add(e.id);
+  const valid = source.filter((entry, index) => {
+    const duration = entryDuration(entry);
+    const hasStableId = typeof entry?.id === "string" && entry.id.trim().length > 0;
+    if (duration === null || !hasStableId) {
+      invalidIds.add(hasStableId ? entry.id : `invalid-entry-${index}`);
       return false;
     }
     return true;
