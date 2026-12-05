@@ -70,7 +70,7 @@ export default function NodeDetail() {
 
   useEffect(() => {
     if (!user || !nodeId) return;
-    return subscribeNodeActivity(user.uid, nodeId, setActivity, 30, (error) => setActivityError(error.message || "Unable to load Node activity history."));
+    return subscribeNodeActivity(user.uid, nodeId, (items) => { setActivity(items); setActivityError(""); }, 30, (error) => setActivityError(error.message || "Unable to load Node activity history."));
   }, [user, nodeId, reloadKey]);
 
   const node = useMemo(() => nodes.find((item) => item.id === nodeId) || null, [nodes, nodeId]);
