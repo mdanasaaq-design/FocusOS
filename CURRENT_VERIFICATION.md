@@ -37,7 +37,7 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 - Verify job passed: lint, full `npm test` (including malformed timetable collection/row tests), and production build. Lint now reports 18 warnings / 0 errors after removing one unused emulator-test import.
 - All five Firestore Emulator regression steps passed.
 - Playwright: **45 passed / 1 failed**. The remaining failure was the Node Detail capability-configuration test reopening the Identity editor immediately after save and not finding its `Default view` combobox. The first open and save worked; the failure occurred on the immediate close/reopen assertion.
-- The test now verifies the saved Default view after a full page reload, which is the actual persistence acceptance and avoids coupling the test to the immediate editor transition. This correction is under CI #47539207924.
+- The test now verifies the saved Default view after a full page reload, which is the actual persistence acceptance and avoids coupling the test to the immediate editor transition. Verified by CI #47539207924: verify and all five emulator regressions passed; Playwright 46/46.
 - Sidebar navigation error/retry and Focus stable-ID retry changes are also being verified in later CI runs.
 
 ---
