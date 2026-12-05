@@ -9,7 +9,7 @@
 
 - Added safe normalization for malformed timetable entry collections and null/non-object legacy rows so timetable list/editor/active views can render without throwing.
 - Invalid placeholders are visibly flagged in the active schedule, cannot receive completion check-ins, and must be repaired before the timetable can be saved from the editor.
-- Added domain tests for non-array collections and malformed rows. CI verification is pending.
+- Added domain tests for non-array collections and malformed rows. Verification is pending in CI #47538117159.
 
 ---
 
@@ -17,7 +17,7 @@
 
 - Added an explicit confirmation before deleting a timetable, preventing accidental removal from the editor.
 - Extended authenticated Playwright coverage to verify cancellation leaves the timetable intact, confirmation deletes it, and deleting the active timetable removes the active schedule panel.
-- CI verification is pending; remaining malformed-data and read/write failure cases stay open.
+- Verified by CI #47537472785: Playwright 46/46 passed, including cancel/confirm and active schedule cleanup. Malformed-data and read/write failure cases remain open.
 
 ---
 
@@ -25,7 +25,7 @@
 
 - Made `nextOccurrence` return `null` for missing reminder data, malformed/invalid anchor dates and invalid reference dates instead of entering a futile recurrence scan.
 - Added core regression assertions for each malformed-input case. Existing recurrence tests continue to cover daily/weekly/monthly/yearly behavior, leap-day search and DST boundaries.
-- CI verification is pending; no recurrence package is marked complete from this code change alone.
+- Verified by CI #47537472785: verify, all emulator regressions and Playwright 46/46 passed. The wider recurrence package remains open.
 
 ---
 
