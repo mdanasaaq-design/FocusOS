@@ -111,7 +111,7 @@ export default function NodeDetail() {
 
   async function saveSchema() {
     setSavingIdentity(true); setMessage("");
-    try { await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking, presentation: schemaDraft.presentation }); setEditingSchema(false); setMessage("Node schema saved ✓"); }
+    try { await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking, presentation: schemaDraft.presentation }); setMessage("Node schema saved ✓"); }
     catch (error) { setMessage(error.message || "Unable to save Node schema."); }
     finally { setSavingIdentity(false); }
   }
