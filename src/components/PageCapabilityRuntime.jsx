@@ -25,6 +25,10 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
   const [left, setLeft] = useState((Number(config.focusMinutes) || 25) * 60);
   const [run, setRun] = useState(false);
   const [label, setLabel] = useState("");
+  const [nodeId, setNodeId] = useState("");
+  const [taskId, setTaskId] = useState("");
+  const [nodes, setNodes] = useState([]);
+  const [taskItems, setTaskItems] = useState([]);
   const [error, setError] = useState("");
   const [completing, setCompleting] = useState(false);
   const timer = useRef(null);
@@ -44,6 +48,11 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
     setLeft(nextFocus * 60);
   }, [config.focusMinutes, config.breakMinutes]);
 
+  useEffect(() => subscribeAllNodes(user.uid, setNodes, { onError: (err) => setError(err.message || "Unable to load Nodes for Focus association.") }), [user.uid]);
+  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["tasks"], limit: 500, onError: (err) => setError(err.message || "Unable to load Tasks for Focus association.") }, setTaskItems), [user.uid]);
+
+  const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
+  const availableTasks = taskItems.filter((item) => item.capability === "tasks" && item.type === "task" && item.status !== "archived");
   const completed = items.filter((item) => item.capability === "focus" && item.type === "focus_completed");
 
   const complete = useCallback(async () => {
@@ -55,13 +64,14 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
       try {
         await setCapabilityActivity(user.uid, sessionId, {
           pageId,
+          nodeId: nodeId || null,
           capability: "focus",
           type: "focus_completed",
           title: label || "Focus session",
           date: todayKey(new Date(), getConfiguredTimeZone()),
           durationMinutes: Number(focus),
           status: "completed",
-          metadata: { taskTitle: label || null },
+          metadata: { taskId: taskId || null, taskTitle: label || null },
         });
         sessionIdRef.current = null;
         setError("");
@@ -78,7 +88,7 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
       setPhase("focus");
       setLeft(Number(focus) * 60);
     }
-  }, [breakMin, focus, label, pageId, phase, user.uid]);
+  }, [breakMin, focus, label, nodeId, pageId, phase, taskId, user.uid]);
 
   useEffect(() => {
     if (!run) return undefined;
@@ -122,10 +132,12 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
       <span data-testid="focus-session-count" aria-busy={!itemsLoaded} className="text-xs text-brass-400">{completed.length} sessions</span>
     </div>
     {error && <p role="alert" className="mt-2 text-xs text-clay-300">{error}</p>}
-    {!run && !completing && phase === "focus" && left > 0 && <div className="grid grid-cols-3 gap-2 mt-3">
+    {!run && !completing && phase === "focus" && left > 0 && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mt-3">
       <label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(event) => { setFocus(event.target.value); if (!run && phase === "focus") setLeft(Math.max(1, Number(event.target.value) || 1) * 60); }} className={input}/></label>
       <label className="text-xs">Break<input type="number" min="1" value={breakMin} onChange={(event) => setBreakMin(event.target.value)} className={input}/></label>
-      <label className="text-xs">Task / context<input value={label} onChange={(event) => setLabel(event.target.value)} className={input}/></label>
+      <label className="text-xs">Focus Task<select aria-label="Focus Task" value={taskId} onChange={(event) => { const nextId = event.target.value; setTaskId(nextId); setLabel(availableTasks.find((task) => task.id === nextId)?.title || ""); }} className={input}><option value="">No Task</option>{availableTasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select></label>
+      <label className="text-xs">Focus Node<select aria-label="Focus Node" value={nodeId} onChange={(event) => setNodeId(event.target.value)} className={input}><option value="">No Node</option>{activeNodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select></label>
+      <label className="text-xs">Task / context<input value={label} onChange={(event) => { setLabel(event.target.value); if (taskId) setTaskId(""); }} className={input}/></label>
     </div>}
     <div className="flex flex-wrap justify-center gap-1 mt-3">
       <span className="text-[10px] text-parchment-300/50 mr-1 self-center">Presets:</span>
@@ -136,6 +148,7 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
       <Button disabled={completing} onClick={toggleRun}>{completing ? "Saving…" : error && left === 0 ? "Retry save" : run ? "Pause" : "Start"}</Button>
       <Button secondary disabled={completing} onClick={reset}>Reset</Button>
     </div>
+    {completed.length > 0 && <div role="region" aria-label="Focus session history" className="mt-4 border-t border-ink-700 pt-3 space-y-2">{completed.slice(0, 5).map((session) => <div key={session.id} role="group" aria-label={"Focus session " + (session.title || "Focus session")} className="text-xs text-parchment-300/70"><span className="font-medium">{session.title || "Focus session"}</span>{session.metadata?.taskTitle && <span> · {session.metadata.taskTitle}</span>}{session.nodeId && <span> · {nodes.find((node) => node.id === session.nodeId)?.name || "Linked Node"}</span>}</div>)}</div>}
   </div>;
 }
 
