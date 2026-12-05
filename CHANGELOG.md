@@ -1,3 +1,10 @@
+## 2026-12-06 — Tool Launcher settings read recovery
+
+- Tool Launcher now separates global-settings subscription failures from save errors and provides a Retry action that re-establishes the settings listener.
+- The retry preserves any locally edited defaults and does not write settings; successful snapshots clear the read error. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Page capability runtime read recovery
 
 - Page-embedded tool runtime now reports Firestore read failures for capability activity and Page association subscriptions instead of silently rendering empty tool data.
