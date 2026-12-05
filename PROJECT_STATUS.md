@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Calendar keyboard accessibility)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `c888801` (Calendar dialog keyboard-accessibility browser coverage; preceded by focus trap/restore implementation).
+- Calendar event dialog now supports initial focus, Tab/Shift+Tab containment, Escape dismissal and focus restoration to the invoking control.
+- Browser coverage is added but unverified. Phase estimates remain provisional at 44% / 18%; consolidated local verification remains pending.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (capability configuration hardening)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
