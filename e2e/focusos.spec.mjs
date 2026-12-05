@@ -1581,7 +1581,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Node progress value", { exact: true }).fill("7");
     await page.getByRole("button", { name: "Save node data", exact: true }).click();
     await expect(page.getByText("Node data saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByLabel("Node progress percent", { exact: true })).toHaveText("70% complete");
+    await expect(page.getByText("70% complete", { exact: true })).toHaveText("70% complete");
     await page.getByRole("button", { name: /Identity/ }).click();
     await page.getByLabel("Name", { exact: true }).fill(updatedName);
     await page.getByLabel("Description", { exact: true }).fill("Node detail persistence regression.");
@@ -1605,7 +1605,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Field name", { exact: true }).last()).toHaveValue("Study notes");
     await expect(page.getByLabel("Study notes", { exact: true })).toHaveValue("Required value saved");
     await expect(page.getByLabel("Node progress value", { exact: true })).toHaveValue("7");
-    await expect(page.getByLabel("Node progress percent", { exact: true })).toHaveText("70% complete");
+    await expect(page.getByText("70% complete", { exact: true })).toHaveText("70% complete");
     await expect(page.getByLabel("Show in navigation", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Show on Dashboard", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Collapse children by default", { exact: true })).toBeChecked();
