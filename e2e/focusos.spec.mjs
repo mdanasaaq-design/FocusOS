@@ -1306,17 +1306,31 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Measurement Goal", { exact: true })).toHaveValue(goalId);
   });
 
-  test("Goals support target progress, status, editing, archive and history persistence", async ({ page }) => {
+  test("Goals support target progress, date range, Node association, status, editing, archive and history persistence", async ({ page }) => {
     await login(page);
+    const nodeName = "E2E Goal Node " + Date.now();
+    await page.goto("/study");
+    await page.getByPlaceholder("e.g. Neural Networks").fill(nodeName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: nodeName, exact: true })).toBeVisible({ timeout: 15000 });
+
     await page.goto("/tools/goals");
     await expect(page.getByRole("heading", { name: "Goals", exact: true })).toBeVisible({ timeout: 15000 });
 
     const goalName = "E2E Goal " + Date.now();
     const updatedName = goalName + " updated";
+    const startDate = await page.getByLabel("Goal start date").inputValue();
+    const end = new Date(startDate + "T00:00:00.000Z");
+    end.setUTCDate(end.getUTCDate() + 30);
+    const targetDate = end.toISOString().slice(0, 10);
+    const goalNode = page.getByLabel("Goal Node", { exact: true });
+    await goalNode.selectOption({ label: nodeName });
+    const nodeId = await goalNode.inputValue();
     await page.getByPlaceholder("Goal").fill(goalName);
     await page.getByPlaceholder("Target").fill("10");
     await page.getByPlaceholder("Unit").fill("pages");
     await page.getByLabel("Goal period").selectOption("monthly");
+    await page.getByLabel("Goal target date").fill(targetDate);
     await page.getByRole("button", { name: "Add goal", exact: true }).click();
 
     const goalRow = page.getByRole("group", { name: "Goal " + goalName });
@@ -1333,15 +1347,26 @@ test.describe("FocusOS core regression", () => {
     await goalRow.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByPlaceholder("Goal").fill(updatedName);
     await page.getByPlaceholder("Target").fill("20");
+    await expect(page.getByLabel("Goal start date")).toHaveValue(startDate);
+    await expect(page.getByLabel("Goal target date")).toHaveValue(targetDate);
+    await expect(goalNode).toHaveValue(nodeId);
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
     const updatedGoalRow = page.getByRole("group", { name: "Goal " + updatedName });
     await expect(updatedGoalRow).toBeVisible({ timeout: 15000 });
     const history = page.getByRole("region", { name: "Goal progress history" });
     await expect(history.getByText(goalName, { exact: true })).toBeVisible();
 
+    await page.reload();
+    const persistedGoal = page.getByRole("group", { name: "Goal " + updatedName });
+    await expect(persistedGoal).toBeVisible({ timeout: 15000 });
+    await persistedGoal.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(page.getByLabel("Goal start date")).toHaveValue(startDate);
+    await expect(page.getByLabel("Goal target date")).toHaveValue(targetDate);
+    await expect(page.getByLabel("Goal Node", { exact: true })).toHaveValue(nodeId);
+
     page.once("dialog", (confirmation) => confirmation.accept());
-    await updatedGoalRow.getByRole("button", { name: "Archive", exact: true }).click();
-    await expect(updatedGoalRow).toHaveCount(0);
+    await persistedGoal.getByRole("button", { name: "Archive", exact: true }).click();
+    await expect(persistedGoal).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole("region", { name: "Goal progress history" }).getByText(goalName, { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("group", { name: "Goal " + updatedName })).toHaveCount(0);
