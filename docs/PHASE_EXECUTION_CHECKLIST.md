@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Last reconciled:** 2026-12-05 — PR #91 code head `83aa43d`; CI #47537472785 passed verify, all five emulator regressions and Playwright 46/46. The Task Priority accessible-name/Focus association scenario and timetable deletion confirmation scenario now pass. Later malformed-timetable normalization is under CI #47538117159. Keep integrated package gates open.
+**Last reconciled:** 2026-12-05 — PR #91 head `7942bd1`; CI #47538792879 passed verify, all five emulator regressions and Playwright 46/46, including malformed timetable recovery and Focus stable-ID retry. CI #47539522208 verify passed with 17 lint warnings / 0 errors, unit/domain tests and build; its browser suite is running the Node Detail persistence-test correction. Keep integrated package gates open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -12,13 +12,13 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 44% | Active; PR #91 CI #475359 verify/emulator passed; Playwright 45/46 with one Task locator correction awaiting rerun | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
-| 3 — Product quality and compatibility | 18% | Active; PR #91 verified slices; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
+| 2 — Integrated product workflows | 44% | Active; PR #91 CI #475387 verify/emulator passed and Playwright 46/46; newer Node Detail persistence-test correction is under CI #475395 | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
+| 3 — Product quality and compatibility | 18% | Active; Sidebar navigation error/retry passed CI #475385; lint 17 warnings / 0 errors in CI #475395; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main. Exact PR head 1def93f passed CI #474911: verify, emulator regressions and all 42 authenticated Playwright tests. The subsequent head 4316a02 passed verify and emulator in CI #475359 but had one Playwright failure in the Focus Task/Node association fixture due to a brittle Priority locator; a shared-helper correction is committed and awaits fresh CI.
+**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main. Exact PR head 1def93f passed CI #474911: verify, emulator regressions and all 42 authenticated Playwright tests. Subsequent CI #475374 and #475387 passed verify, all five emulator regressions and Playwright 46/46, resolving the Priority-label/Focus association failure and verifying the new recurrence, timetable, Sidebar retry and stable-ID retry slices. Later malformed timetable changes are included in #475387; the latest Node Detail persistence-test adjustment is under CI #475395.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 
