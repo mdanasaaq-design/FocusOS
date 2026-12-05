@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
-import { createTarget, createSchedule, nextScheduledDate, summarizeInsights } from "../src/data/planning.js";
+import { createTarget, createSchedule, nextScheduledDate, summarizeInsights, periodStart, periodEnd, isInTargetPeriod } from "../src/data/planning.js";
 
 assert.equal(createTarget({ title: "Study", target: 10, unit: "hours", period: "weekly" }).target, 10);
 assert.equal(createSchedule({ recurrence: "daily", startDate: "2026-10-03" }).recurrence, "daily");
 assert.equal(nextScheduledDate("2026-10-03", "daily"), "2026-10-04");
 assert.equal(nextScheduledDate("2026-10-03", "weekly"), "2026-10-10");
+assert.equal(periodStart("weekly", new Date("2026-10-07T12:00:00.000Z"), "UTC", 1), "2026-10-05");
+assert.equal(periodEnd("weekly", new Date("2026-10-07T12:00:00.000Z"), "UTC", 1), "2026-10-11");
+assert.equal(periodStart("monthly", new Date("2026-10-07T12:00:00.000Z"), "UTC"), "2026-10-01");
+assert.equal(periodEnd("monthly", new Date("2026-10-07T12:00:00.000Z"), "UTC"), "2026-10-31");
+assert.equal(isInTargetPeriod("2026-10-05", "weekly", new Date("2026-10-07T12:00:00.000Z"), "UTC", 1), true);
+assert.equal(isInTargetPeriod("2026-10-04", "weekly", new Date("2026-10-07T12:00:00.000Z"), "UTC", 1), false);
 
 const insights = summarizeInsights([
   { date: "2026-10-02", value: 3, durationMinutes: 20 },
