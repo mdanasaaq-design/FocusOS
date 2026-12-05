@@ -1660,6 +1660,17 @@ test.describe("FocusOS core regression", () => {
     await pageFilter.selectOption("all");
     await expect(page.getByRole("button").filter({ hasText: generalTitle }).last()).toBeVisible();
 
+    const nodeFilter = page.getByLabel("Filter calendar by Node", { exact: true });
+    await nodeFilter.selectOption({ label: linkedNodeName });
+    await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible();
+    await expect(page.getByRole("button").filter({ hasText: generalTitle })).toHaveCount(0);
+    await pageFilter.selectOption({ label: linkedPageName });
+    await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible();
+    await pageFilter.selectOption("all");
+    await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible();
+    await nodeFilter.selectOption("all");
+    await expect(page.getByRole("button").filter({ hasText: generalTitle }).last()).toBeVisible();
+
     await page.reload();
     const savedEvent = page.getByRole("button").filter({ hasText: title }).last();
     await expect(savedEvent).toBeVisible({ timeout: 15000 });
