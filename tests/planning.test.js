@@ -5,6 +5,11 @@ assert.equal(createTarget({ title: "Study", target: 10, unit: "hours", period: "
 assert.equal(createSchedule({ recurrence: "daily", startDate: "2026-10-03" }).recurrence, "daily");
 assert.equal(nextScheduledDate("2026-10-03", "daily"), "2026-10-04");
 assert.equal(nextScheduledDate("2026-10-03", "weekly"), "2026-10-10");
+assert.equal(nextScheduledDate("2026-01-31", "monthly", "UTC"), "2026-02-28");
+assert.equal(nextScheduledDate("2026-02-28", "monthly", "UTC", "2026-01-31"), "2026-03-31");
+assert.equal(nextScheduledDate("2026-03-31", "monthly", "America/Los_Angeles", "2026-01-31"), "2026-04-30");
+assert.equal(nextScheduledDate("2026-03-07", "daily", "America/Los_Angeles"), "2026-03-08");
+assert.equal(nextScheduledDate("not-a-date", "daily", "UTC"), null);
 assert.equal(periodStart("weekly", new Date("2026-10-07T12:00:00.000Z"), "UTC", 1), "2026-10-05");
 assert.equal(periodEnd("weekly", new Date("2026-10-07T12:00:00.000Z"), "UTC", 1), "2026-10-11");
 assert.equal(periodStart("monthly", new Date("2026-10-07T12:00:00.000Z"), "UTC"), "2026-10-01");
