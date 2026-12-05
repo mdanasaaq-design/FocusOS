@@ -10,7 +10,7 @@
 
 - CI #475381 passed lint, unit/domain tests, build and all five emulator regressions, but Playwright reported 45/46 due to an immediate Identity editor close/reopen assertion after saving Node capability configuration.
 - Reworked the browser test to verify the persisted Default view after a full page reload, directly testing the persistence contract instead of an immediate component transition.
-- CI #475392 is running the corrected browser suite.
+- Verified by CI #47539207924: verify, all five emulator regressions and Playwright 46/46 passed.
 
 ---
 ## 2026-12-05 — Focus stable-ID retry emulator coverage
