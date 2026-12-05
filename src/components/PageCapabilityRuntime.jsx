@@ -335,7 +335,8 @@ function Timer({ user, pageId, items }) {
   const [manual, setManual] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const entryIdRef = useRef(null);
+  const timerEntryIdRef = useRef(null);
+  const manualEntryIdRef = useRef(null);
 
   useEffect(() => {
     if (!run) return undefined;
@@ -348,6 +349,7 @@ function Timer({ user, pageId, items }) {
     setSaving(true);
     setError("");
     try {
+      const entryIdRef = startedAt ? timerEntryIdRef : manualEntryIdRef;
       const entryId = entryIdRef.current || createCapabilityActivityId(user.uid);
       entryIdRef.current = entryId;
       await setCapabilityActivity(user.uid, entryId, {
