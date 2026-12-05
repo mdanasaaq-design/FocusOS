@@ -7,6 +7,10 @@
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
 
+## Current security risk — 2026-12-05
+
+CI audit reports four high vulnerabilities in production Firebase/Firestore dependencies through the pinned gRPC 1.9.x line. The automated proposed Firebase 9.14.0 fix is a semver-major downgrade and has not been accepted. Evaluate a compatible SDK update or a tested narrow override before changing dependencies; no dependency/lockfile change or deployment was made.
+
 ## Current execution state — 2026-12-05
 
 | Phase | Estimate complete | Status | Remaining effort |
