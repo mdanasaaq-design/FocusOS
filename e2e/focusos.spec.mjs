@@ -1610,8 +1610,8 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toHaveValue("board");
 
     await page.goto("/study");
-    await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible();
-    await expect(page.getByRole("button", { name: new RegExp(updatedName) })).toBeVisible();
+    await expect(page.getByRole("button", { name: new RegExp(parentName) })).toContainText("70%", { timeout: 15000 });
+    await expect(page.getByRole("button", { name: new RegExp(updatedName) })).toContainText("70%", { timeout: 15000 });
   });
 
   test("archived Study Nodes remain discoverable and can be restored after reload", async ({ page }) => {
