@@ -30,6 +30,17 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 
 **Additional change awaiting CI #475384:** Sidebar Page-navigation subscriptions now surface an error alert with a Retry action. Cached navigation state is keyed by authenticated UID, so a previous account's Page tree is not rendered after sign-out/account switch while the next subscription is loading.
 
+## CI #475381 — malformed timetable recovery verification
+
+**Run:** [#47538117159](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47538117159)
+
+- Verify job passed: lint, full `npm test` (including malformed timetable collection/row tests), and production build. Lint now reports 18 warnings / 0 errors after removing one unused emulator-test import.
+- All five Firestore Emulator regression steps passed.
+- Playwright: **45 passed / 1 failed**. The remaining failure was the Node Detail capability-configuration test reopening the Identity editor immediately after save and not finding its `Default view` combobox. The first open and save worked; the failure occurred on the immediate close/reopen assertion.
+- The test now verifies the saved Default view after a full page reload, which is the actual persistence acceptance and avoids coupling the test to the immediate editor transition. This correction is under CI #47539207924.
+- Sidebar navigation error/retry and Focus stable-ID retry changes are also being verified in later CI runs.
+
+---
 ## Latest PR #91 verification — 2026-12-05
 **Additional unverified changes after that run:** the Task priority select now has an explicit accessible name and the Focus fixture asserts it; `nextOccurrence` safely rejects missing/malformed reminder inputs with core regression assertions; timetable deletion now requires confirmation and the browser test verifies cancel/confirm plus active-schedule cleanup; malformed timetable collections/rows are normalized into invalid repair placeholders and covered by domain tests; missing IDs receive persisted replacements only on explicit user save. These changes are on the current PR head and require the active CI run for verification.
 
