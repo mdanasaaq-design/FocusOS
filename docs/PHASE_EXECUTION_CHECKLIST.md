@@ -117,6 +117,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Node activity/history and dated values persist across reload; daily leaf progress and derived child aggregation are rendered.
 - [ ] Explicit permission/read/write failure and retry states for all Node mutations.
 
+**Read-retry implementation added 2026-12-06; verification pending:** Study and Node Detail now show dedicated subscription errors and Retry actions. Node Detail re-subscribes Node, custom-capability and activity listeners; Study re-subscribes the Study Node listener. Mutation-specific permission/write retry coverage remains open.
+
 #### P2A-03 Tool Registry/launcher/placements
 - [ ] Stable supported tool keys, supported actions/views and safe malformed-config handling.
 - [ ] Tool discovery, standalone launch and navigation.
