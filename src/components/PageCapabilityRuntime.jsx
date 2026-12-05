@@ -631,6 +631,10 @@ function Goals({ user, pageId, items }) {
   const [target, setTarget] = useState("");
   const [unit, setUnit] = useState("");
   const [period, setPeriod] = useState("open");
+  const [startDate, setStartDate] = useState(todayKey(new Date(), getConfiguredTimeZone()));
+  const [targetDate, setTargetDate] = useState("");
+  const [nodeId, setNodeId] = useState("");
+  const [nodes, setNodes] = useState([]);
   const [progress, setProgress] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -639,11 +643,13 @@ function Goals({ user, pageId, items }) {
   const [archivingId, setArchivingId] = useState(null);
   const [error, setError] = useState("");
 
+  useEffect(() => subscribeAllNodes(user.uid, setNodes, { onError: (err) => setError(err.message || "Unable to load Nodes for Goal association.") }), [user.uid]);
+  const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
   const goals = items.filter((item) => item.capability === "goals" && item.type === "goal");
   const updates = items.filter((item) => item.capability === "goals" && item.type === "goal_progress");
 
   function current(goal) {
-    return updates.filter((update) => update.metadata?.goalId === goal.id).reduce((sum, update) => sum + Number(update.value || 0), 0);
+    return updates.filter((update) => update.metadata?.goalId === goal.id && (!goal.metadata?.startDate || String(update.date || "") >= goal.metadata.startDate) && (!goal.metadata?.targetDate || String(update.date || "") <= goal.metadata.targetDate)).reduce((sum, update) => sum + Number(update.value || 0), 0);
   }
 
   function resetForm() {
@@ -651,6 +657,9 @@ function Goals({ user, pageId, items }) {
     setTarget("");
     setUnit("");
     setPeriod("open");
+    setStartDate(todayKey(new Date(), getConfiguredTimeZone()));
+    setTargetDate("");
+    setNodeId("");
     setEditingId(null);
   }
 
@@ -660,6 +669,9 @@ function Goals({ user, pageId, items }) {
     setTarget(String(goal.value ?? ""));
     setUnit(goal.unit || "");
     setPeriod(goal.metadata?.period || "open");
+    setStartDate(goal.metadata?.startDate || todayKey(new Date(), getConfiguredTimeZone()));
+    setTargetDate(goal.metadata?.targetDate || "");
+    setNodeId(goal.nodeId || "");
     setError("");
   }
 
@@ -667,6 +679,7 @@ function Goals({ user, pageId, items }) {
     event.preventDefault();
     const targetValue = Number(target);
     if (!title.trim() || !Number.isFinite(targetValue) || targetValue <= 0 || saving) return;
+    if (!startDate || (targetDate && targetDate < startDate)) { setError("Goal target date must be on or after its start date."); return; }
     setSaving(true);
     setError("");
     try {
@@ -677,7 +690,8 @@ function Goals({ user, pageId, items }) {
           title: title.trim(),
           value: targetValue,
           unit,
-          metadata: { ...(existing?.metadata || {}), period, target: targetDefinition },
+          nodeId: nodeId || null,
+          metadata: { ...(existing?.metadata || {}), period, startDate, targetDate: targetDate || null, target: targetDefinition },
         });
       } else {
         await addCapabilityActivity(user.uid, {
@@ -689,7 +703,8 @@ function Goals({ user, pageId, items }) {
           status: "active",
           value: targetValue,
           unit,
-          metadata: { period, target: targetDefinition },
+          nodeId: nodeId || null,
+          metadata: { period, startDate, targetDate: targetDate || null, target: targetDefinition },
         });
       }
       resetForm();
@@ -764,14 +779,17 @@ function Goals({ user, pageId, items }) {
     <p className="text-sm font-semibold">Goals</p>
     <p className="text-xs text-parchment-300/50 mt-1">Set measurable targets, record progress, change status and preserve progress history.</p>
     {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
-    <form onSubmit={saveGoal} className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3">
+    <form onSubmit={saveGoal} className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
       <input required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Goal" className={input}/>
       <input required type="number" min="0.01" step="any" value={target} onChange={(event) => setTarget(event.target.value)} placeholder="Target" className={input}/>
       <input value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="Unit" className={input}/>
       <select aria-label="Goal period" value={period} onChange={(event) => setPeriod(event.target.value)} className={input}>
         <option value="open">Open</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
       </select>
-      <div className="md:col-span-4 flex gap-2">
+      <input type="date" aria-label="Goal start date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className={input}/>
+      <input type="date" aria-label="Goal target date" value={targetDate} min={startDate} onChange={(event) => setTargetDate(event.target.value)} className={input}/>
+      <select aria-label="Goal Node" value={nodeId} onChange={(event) => setNodeId(event.target.value)} className={input}><option value="">No Node</option>{activeNodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select>
+      <div className="md:col-span-3 flex gap-2">
         <Button type="submit" disabled={saving || !title.trim() || !Number.isFinite(Number(target)) || Number(target) <= 0}>{saving ? "Saving…" : editingId ? "Save changes" : "Add goal"}</Button>
         {editingId && <Button type="button" secondary disabled={saving} onClick={resetForm}>Cancel</Button>}
       </div>
@@ -790,7 +808,7 @@ function Goals({ user, pageId, items }) {
             <div className="h-full bg-brass-500 rounded" style={{ width: percentage + "%" }}/>
           </div>
           <div className="flex flex-wrap gap-2 mt-2">
-            <span className="text-[10px] text-parchment-300/50">{goal.status === "completed" ? "Completed" : currentValue >= targetValue ? "Target reached" : "Active"} · {percentage}%</span>
+            <span className="text-[10px] text-parchment-300/50">{goal.status === "completed" ? "Completed" : currentValue >= targetValue ? "Target reached" : "Active"} · {percentage}% · {goal.metadata?.startDate || "Any start"} – {goal.metadata?.targetDate || "No end date"}</span>
             <Button type="button" secondary disabled={statusId === goal.id} onClick={() => toggleGoalStatus(goal)}>{statusId === goal.id ? "Saving…" : goal.status === "completed" ? "Reopen" : "Complete"}</Button>
             <Button type="button" secondary disabled={saving || Boolean(archivingId)} onClick={() => editGoal(goal)}>Edit</Button>
             <Button type="button" secondary disabled={Boolean(archivingId) || saving} onClick={() => archiveGoal(goal)}>{archivingId === goal.id ? "Archiving…" : "Archive"}</Button>
