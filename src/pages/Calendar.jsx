@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { subscribeConfig, subscribeCollection, addReminder, updateReminder, deleteReminder } from "../lib/data";
@@ -32,6 +32,8 @@ export default function CalendarPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const dialogRef = useRef(null);
+  const returnFocusRef = useRef(null);
 
   useEffect(() => {
     if (!user) return;
@@ -71,8 +73,46 @@ export default function CalendarPage() {
   function goToday() { const now = new Date(); setCursor(now); setSelected(now); }
   function moveMonth(delta) { setCursor((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1)); }
 
-  function openAdd(date = selected) { setEditingId(null); setForm({ ...emptyEvent, date: dayKey(date, timeZone) }); setFormOpen(true); }
-  function openEdit(event) { setEditingId(event.id); setForm({ title: event.title || "", description: event.description || "", date: event.date || selectedKey, time: event.time || "", repeat: event.repeat || "never", pageId: event.pageId || "", nodeId: event.nodeId || "" }); setFormOpen(true); }
+  function openAdd(date = selected) { returnFocusRef.current = document.activeElement; setEditingId(null); setForm({ ...emptyEvent, date: dayKey(date, timeZone) }); setError(""); setFormOpen(true); }
+  function openEdit(event) { returnFocusRef.current = document.activeElement; setEditingId(event.id); setForm({ title: event.title || "", description: event.description || "", date: event.date || selectedKey, time: event.time || "", repeat: event.repeat || "never", pageId: event.pageId || "", nodeId: event.nodeId || "" }); setError(""); setFormOpen(true); }
+
+  useEffect(() => {
+    if (!formOpen) return undefined;
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+    const getFocusable = () => [...dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+    const focusable = getFocusable();
+    (dialog.querySelector('[data-autofocus="true"]') || focusable[0] || dialog).focus();
+    function handleDialogKeyDown(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setFormOpen(false);
+        setError("");
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const currentFocusable = getFocusable();
+      if (!currentFocusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = currentFocusable[0];
+      const last = currentFocusable[currentFocusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", handleDialogKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleDialogKeyDown);
+      returnFocusRef.current?.focus?.();
+    };
+  }, [formOpen]);
 
   async function save(event) {
     event.preventDefault();
@@ -164,11 +204,11 @@ export default function CalendarPage() {
         </aside>
       </div>
 
-      {formOpen && <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+      {formOpen && <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="calendar-event-dialog-title">
         <form onSubmit={save} className="w-full max-w-md card p-5 space-y-4">
-          <div className="flex items-center justify-between"><h2 className="font-semibold">{editingId ? "Edit event" : "Add event"}</h2><button type="button" onClick={() => { setFormOpen(false); setError(""); }} className="p-1 rounded hover:bg-ink-700" aria-label="Close"><X size={16}/></button></div>
+          <div className="flex items-center justify-between"><h2 id="calendar-event-dialog-title" className="font-semibold">{editingId ? "Edit event" : "Add event"}</h2><button type="button" onClick={() => { setFormOpen(false); setError(""); }} className="p-1 rounded hover:bg-ink-700" aria-label="Close"><X size={16}/></button></div>
           {error && <p role="alert" className="text-xs text-clay-300">{error}</p>}
-          <input required autoFocus value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Event name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/>
+          <input required data-autofocus="true" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Event name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/>
           <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description (optional)" rows="3" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/>
           <div className="grid grid-cols-2 gap-2"><label className="text-[11px] text-parchment-300/60">Date<input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/></label><label className="text-[11px] text-parchment-300/60">Time<input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/></label></div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2"><label className="text-[11px] text-parchment-300/60">Repeat<select value={form.repeat} onChange={(e) => setForm({ ...form, repeat: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="never">One time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><label className="text-[11px] text-parchment-300/60">Page<select value={form.pageId} onChange={(e) => setForm({ ...form, pageId: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="">General</option>{activePages.map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}</select></label><label className="text-[11px] text-parchment-300/60">Node<select aria-label="Node" value={form.nodeId} onChange={(e) => setForm({ ...form, nodeId: e.target.value })} className="w-full mt-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="">No Node</option>{activeNodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select></label></div>
