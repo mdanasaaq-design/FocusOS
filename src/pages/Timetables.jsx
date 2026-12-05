@@ -42,6 +42,8 @@ export default function Timetables() {
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(emptyTimetable);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [savingTimetable, setSavingTimetable] = useState(false);
   const [deletingTimetable, setDeletingTimetable] = useState(false);
   const [activatingId, setActivatingId] = useState(null);
@@ -50,7 +52,7 @@ export default function Timetables() {
   useEffect(() => {
     if (!user) return;
     const onSubscriptionError = (err) => {
-      setError(err?.message || "Unable to load timetable data. Check your connection and try again.");
+      setLoadError(err?.message || "Unable to load timetable data. Check your connection and try again.");
     };
     const u1 = subscribeCollection(user.uid, "timetables", setTimetables, undefined, onSubscriptionError);
     const u2 = subscribeTimetableCompletions(user.uid, setCompletions, onSubscriptionError);
@@ -58,11 +60,16 @@ export default function Timetables() {
       u1();
       u2();
     };
-  }, [user]);
+  }, [user, reloadKey]);
 
   const activeTimetable = timetables.find((t) => t.active);
   const today = todayKey();
   const todayCompletions = completions[today] || {};
+
+  function retryTimetableLoad() {
+    setLoadError("");
+    setReloadKey((key) => key + 1);
+  }
 
   function openNew() {
     setError("");
@@ -179,6 +186,7 @@ export default function Timetables() {
 
   return (
     <div className="p-8 space-y-6">
+      {loadError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300"><span>{loadError}</span><button type="button" onClick={retryTimetableLoad} className="rounded-md border border-clay-500/40 px-3 py-1.5 text-xs font-semibold">Retry loading timetables</button></div>}
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
 
       <header className="flex items-center justify-between">
