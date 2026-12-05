@@ -1669,8 +1669,17 @@ test.describe("FocusOS core regression", () => {
 
     const title = "E2E Calendar Event " + Date.now();
     const updatedTitle = title + " Updated";
-    await page.getByRole("button", { name: "Event", exact: true }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    const eventTrigger = page.getByRole("button", { name: "Event", exact: true });
+    await eventTrigger.focus();
+    await eventTrigger.click();
+    const eventDialog = page.getByRole("dialog");
+    await expect(eventDialog).toBeVisible();
+    await expect(page.getByPlaceholder("Event name")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(eventDialog).toHaveCount(0);
+    await expect(eventTrigger).toBeFocused();
+    await eventTrigger.click();
+    await expect(eventDialog).toBeVisible();
     await page.getByPlaceholder("Event name").fill(title);
     await page.getByLabel("Repeat").selectOption("weekly");
     const pageSelect = page.getByRole("combobox", { name: "Page", exact: true });
