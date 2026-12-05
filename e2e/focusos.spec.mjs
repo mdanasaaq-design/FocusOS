@@ -949,10 +949,10 @@ test.describe("FocusOS core regression", () => {
     const taskRows = page.getByTestId("task-record").filter({ hasText: taskName });
     await expect(taskRows).toHaveCount(1, { timeout: 15000 });
 
-    await page.getByRole("button", { name: `Complete task: ${taskName}` }).click();
+    await taskRows.first().getByRole("button", { name: `Complete task: ${taskName}` }).click();
     await expect(taskRows).toHaveCount(2, { timeout: 15000 });
     await page.getByRole("button", { name: `Reopen task: ${taskName}` }).click();
-    await page.getByRole("button", { name: `Complete task: ${taskName}` }).click();
+    await taskRows.first().getByRole("button", { name: `Complete task: ${taskName}` }).click();
     await expect(taskRows).toHaveCount(2, { timeout: 15000 });
   });
 
