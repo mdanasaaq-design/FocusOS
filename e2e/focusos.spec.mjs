@@ -1448,10 +1448,10 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByPlaceholder("Event name").fill(title);
     await page.getByLabel("Repeat").selectOption("weekly");
-    const pageSelect = page.getByLabel("Page", { exact: true });
+    const pageSelect = page.getByRole("combobox", { name: "Page", exact: true });
     await expect(pageSelect.locator("option")).toContainText(linkedPageName);
     await pageSelect.selectOption({ label: linkedPageName });
-    const nodeSelect = page.getByLabel("Node", { exact: true });
+    const nodeSelect = page.getByRole("combobox", { name: "Node", exact: true });
     await expect(nodeSelect.locator("option")).toContainText(linkedNodeName);
     await nodeSelect.selectOption({ label: linkedNodeName });
     await page.getByRole("button", { name: "Save event", exact: true }).click();
@@ -1556,7 +1556,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Description", { exact: true }).fill("Node detail persistence regression.");
     await page.getByLabel("Tasks", { exact: true }).check();
     await expect(page.getByTestId("node-capability-config-tasks")).toBeVisible({ timeout: 5000 });
-    await page.getByLabel("Default view", { exact: true }).selectOption("board");
+    await page.getByRole("combobox", { name: "Default view", exact: true }).selectOption("board");
     await page.getByRole("button", { name: "Save identity", exact: true }).click();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Tasks", { exact: true }).first()).toBeVisible();
