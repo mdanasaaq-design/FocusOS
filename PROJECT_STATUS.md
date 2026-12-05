@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; audited code head `4316a02`; CI #475359 passed verify/emulator and 45/46 Playwright tests. One brittle Priority locator in the Focus association fixture is corrected with the existing shared Task form helper; fresh CI is pending.  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `6725678`; CI #475374 verified the preceding code head with verify/emulator and 46/46 Playwright passing. Newer malformed-timetable hardening and lint cleanup are under CI #47538117159.  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
@@ -27,11 +27,11 @@ CI audit reports four high vulnerabilities in production Firebase/Firestore depe
 
 P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
 
-**Latest CI evidence:** PR #91 head `4316a02` was tested by [CI #47535990227](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47535990227). Verify and all five emulator regressions passed; Playwright reported 45 passed / 1 failed. The only failure was an exact Priority-label lookup in the Focus Task/Node association fixture. The Task priority select now exposes an explicit accessible name; the browser test asserts it and uses the existing `submitTaskForm` helper. Study reparent and Focus history readiness now pass. The selector correction awaits fresh CI.
+**Latest completed regression:** [CI #47537472785](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47537472785) passed verify, all five emulator regressions and **46/46 Playwright tests**. It verified the Task Priority accessible-name correction, Focus Task/Node association, malformed reminder-date guards, and timetable deletion confirmation/cancel behavior. Newer malformed-timetable normalization and an emulator-test lint cleanup are under CI #47538117159.
 
 The verified Node slice now includes schema/tracking editing, required-field validation, built-in/custom capability assignment and configuration, Node presentation independence, dated leaf progress/derived child aggregation, activity history and archive/restore. Calendar events now persist independent Page and Node associations. Tool launcher/settings error handling, timer reset/pause/resume/break transitions and four responsive viewport widths are covered.
 
-**Next execution:** verify the Task locator correction on a fresh CI run, while continuing independent P2A-02 subtree lifecycle, P2B recurrence/Timetable, P2C Focus retry/legacy preservation, P2D integration and P3 accessibility/reliability work in parallel. Phase 2 remains 44% and Phase 3 remains 18% until full package gates are closed; this CI pass verifies the current slices, not the whole phases.
+**Next execution:** finish verification of malformed timetable recovery, then continue independent P2A-02 Node subtree/error coverage, P2B recurrence and Timetable error paths, P2C Focus ambiguous-write/legacy preservation, P2D cross-feature journeys and P3 accessibility/reliability work in parallel. Phase 2 remains 44% and Phase 3 remains 18% until full package gates are closed; this CI pass verifies the current slices, not the whole phases.
 
 ### Latest evidence and known gaps
 
