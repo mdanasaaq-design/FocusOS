@@ -188,6 +188,8 @@ Tasks:
 **Acceptance:** all visible Page Builder/runtime actions work and persisted Page configuration renders consistently after refresh/re-login.
 
 #### P2A-02 — Node management and capability configuration
+**In progress on PR #91:** Node detail now exposes a schema editor for custom field definitions and supported progress tracking types/targets. The data layer rejects malformed field schemas (missing/duplicate IDs or names, unsupported types, and invalid select options). Authenticated browser coverage is being expanded to verify schema persistence after reload; the package remains open pending the full gate.
+
 - Verify Node creation/editing, recursive tree navigation, custom fields, tracking, capability binding and capability configuration.
 - Verify supported/unsupported capability keys and invalid configuration are handled safely.
 - Verify Node presentation/navigation is independent of Page navigation and Dashboard placement.

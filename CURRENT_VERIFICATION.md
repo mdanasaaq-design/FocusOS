@@ -168,3 +168,24 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 - Local Windows unit/domain tests, lint and production build were run on main 283fb2f as recorded above. Emulator and Playwright E2E were not run locally.
 - Main CI #679 and Cloud Smoke #84 passed on application baseline a47cd8e. Main CI #682 verify/lint/test/build passed on application baseline eefc354; browser E2E was still running at the closeout snapshot. Cloud Smoke #85 passed on the same application baseline. The later 283fb2f commit is a documentation/closeout commit; local Windows tests, lint and build passed on 283fb2f as recorded above.
 - Cloud Smoke tests the existing Hosting URL. It does not establish the deployed source SHA or deployed Firestore rules.
+
+
+## PR #91 browser verification — 2026-12-05
+
+**Branch:** `work/phase-2-3-mainline-integration`  
+**Commit tested:** `b5672cdf78459274d40e300a51ba51daf163536a`  
+**CI run:** [#47484387198](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47484387198)
+
+- Verify job passed: install, lint, automated tests and production build.
+- Firestore Emulator regressions passed: owner-only rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry and shared-record/view configuration.
+- Playwright: **39 passed / 1 failed** out of 40. The failure was the new custom-capability E2E opening `/settings` (Settings hub) instead of `/settings/configuration` (configuration surface containing capability creation). The test timed out waiting for the capability-name input.
+- Corrected the route in commit `d364cd34fd3eefe17b064518021f446a0cf20b59`. Added Node schema editing, strict field validation, unit tests and browser persistence assertions in `f51c76a5c6a353c217bf95fdc8b4da046e8a7cb2`.
+- CI #47486461465 was running against the route correction; it does not include the later schema commit. A fresh run on the latest head is required.
+- No production data, Firestore rules, dependencies or deployment changed.
+
+## P2A-02 Node schema editor — implementation pending verification
+
+- Node detail now exposes a schema editor for custom fields and supported progress tracking types/targets/units, reusing the existing `updateNode` contract.
+- The data layer validates stable unique field IDs, non-empty unique names, supported field types, and non-empty unique select options before Node create/update writes.
+- Added pure validation tests and expanded authenticated Study Node browser coverage to save a schema, reload and verify tracking and field definitions.
+- P2A-02 remains open pending CI on the latest head and remaining CRUD, hierarchy, presentation and activity/history acceptance.

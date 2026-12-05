@@ -92,7 +92,7 @@ A Node detail screen should present:
 - Relationships
 - Visibility and configuration controls
 
-The design must avoid assuming that all Nodes have the same fields or capabilities.
+The design must avoid assuming that all Nodes have the same fields or capabilities. Schema editing must preserve existing dated values and activity when fields or tracking rules change; field definitions require stable IDs and unambiguous names.
 
 ## 7. Page Builder UX
 

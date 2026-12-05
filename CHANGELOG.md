@@ -1,3 +1,12 @@
+## 2026-12-05 — Node schema editing and validation
+
+- Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.
+- Added strict Node field-schema validation at the Firestore data boundary and pure tests for malformed, duplicate and unsupported field definitions.
+- Expanded authenticated Study Node browser coverage to verify schema persistence after reload.
+- Corrected the custom-capability E2E route to `/settings/configuration`; `/settings` is the Settings hub. CI #47484387198 was 39/40 Playwright tests; the route correction and schema package require a fresh latest-head run.
+
+---
+
 ## 2026-12-05 — Node capability field accessibility
 
 - Connected custom capability field labels to their corresponding inputs with stable DOM IDs so assistive technology and Playwright can address fields by label.
