@@ -15,9 +15,9 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 - Verify job passed: `npm ci`, dependency-fix preview, `npm run lint`, `npm test`, and `npm run build`.
 - All five Firestore Emulator regression scripts passed: owner-only rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry, and shared-record/independent-view contracts.
 - Playwright: **45 passed / 1 failed** out of 46.
-- The sole failure is the Focus Task/Node association test. It timed out on a brittle `getByLabel("Priority", { exact: true })` locator while creating its fixture Task. The same Tasks form is successfully addressed by the existing shared `submitTaskForm` helper elsewhere in this suite. The test now reuses that helper; this is a test-selector correction, not evidence of a Tasks persistence defect.
+- The sole failure is the Focus Task/Node association test. It timed out on an exact `getByLabel("Priority")` lookup while creating its fixture Task. The Task priority select now exposes an explicit accessible name, and the browser test asserts that name while reusing the shared `submitTaskForm` helper already used by passing Task tests. This addresses the accessibility contract and removes the fixture’s brittle setup path; fresh CI is required to verify it.
 - Study reparent and Focus history readiness regressions from the prior CI run no longer fail; both scenarios passed on this head.
-- The selector correction is **pending fresh CI**. Phase estimates remain 44% / 18%; no additional package is marked complete from this run alone.
+- The explicit accessible-name and fixture corrections are **pending fresh CI**. Phase estimates remain 44% / 18%; no additional package is marked complete from this run alone.
 - The verify job reports a dependency-fix preview artifact; no dependency lockfile change is included in this test-selector correction.
 
 ---
