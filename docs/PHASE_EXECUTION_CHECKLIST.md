@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Last reconciled:** 2026-12-05 — PR #91 head `7942bd1`; CI #47538792879 passed verify, all five emulator regressions and Playwright 46/46, including malformed timetable recovery and Focus stable-ID retry. CI #47539522208 verify passed with 17 lint warnings / 0 errors, unit/domain tests and build; its browser suite is running the Node Detail persistence-test correction. Keep integrated package gates open.
+**Last reconciled:** 2026-12-05 — PR #91 head `d5dcc03`; CI #47539522208 passed verify, all five emulator regressions and Playwright 46/46, with 17 lint warnings / 0 errors. CI #47540000993 exposed a missing import in the Node archive guard; corrected in `d5dcc03`, fresh CI pending. Keep integrated package gates open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -12,7 +12,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 44% | Active; PR #91 CI #475387 verify/emulator passed and Playwright 46/46; newer Node Detail persistence-test correction is under CI #475395 | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
+| 2 — Integrated product workflows | 44% | Active; PR #91 CI #475395 passed verify/emulator and Playwright 46/46; Node archive guard import correction is awaiting fresh CI | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
 | 3 — Product quality and compatibility | 18% | Active; Sidebar navigation error/retry passed CI #475385; lint 17 warnings / 0 errors in CI #475395; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
