@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; latest verified code commit `1def93fd`; CI #474911 passed verify, emulator and 42 Playwright tests  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current code head `36042d7`; latest CI #475112 passed verify/emulator but Playwright had 41/43 passing. Two focused fixes are in this commit and await fresh CI.  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
@@ -23,11 +23,11 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
 
-**Latest verified integration:** PR #91 head `1def93fd0f6fd8ee0869f71e581a804ed5b41749` passed CI [#47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647). Verify passed `npm ci`, lint, `npm test` and production build. Emulator tests passed Firestore owner-only rules, backup/restore, Node path repair, Page lifecycle and shared-record contracts. All **42 Playwright browser tests passed**.
+**Latest fully verified integration baseline:** PR #91 head `1def93fd0f6fd8ee0869f71e581a804ed5b41749` passed CI [#47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647), including verify, emulator and 42 Playwright tests. The subsequent head `36042d7` was tested by CI [#47511216446](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47511216446): verify and all emulator regressions passed; Playwright reported 41 passed / 2 failed. The failures were (1) Study reparent selector reverting to “Move to root” during the Firestore snapshot/write window and (2) Focus session count being read before its initial activity snapshot settled. This commit addresses both; fresh CI is pending.
 
 The verified Node slice now includes schema/tracking editing, required-field validation, built-in/custom capability assignment and configuration, Node presentation independence, dated leaf progress/derived child aggregation, activity history and archive/restore. Calendar events now persist independent Page and Node associations. Tool launcher/settings error handling, timer reset/pause/resume/break transitions and four responsive viewport widths are covered.
 
-**Next execution:** continue P2A-02 with explicit Node reparent/subtree lifecycle and mutation failure/retry coverage, then close remaining P2B/P2C/P2D acceptance. Phase 2 remains 44% and Phase 3 remains 18% until full package gates are closed; this CI pass verifies the current slices, not the whole phases.
+**Next execution:** verify the two latest Playwright corrections on the exact new head, then continue P2A-02 subtree lifecycle and mutation failure/retry coverage before closing remaining P2B/P2C/P2D acceptance. Phase 2 remains 44% and Phase 3 remains 18% until full package gates are closed; this CI pass verifies the current slices, not the whole phases.
 
 ### Latest evidence and known gaps
 

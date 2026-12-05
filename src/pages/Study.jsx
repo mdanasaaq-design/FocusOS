@@ -23,14 +23,44 @@ function Tree({ nodes, parentId, selectedId, onSelect, progressById, level = 0 }
 export default function Study() {
   const { user } = useAuth();
   const [nodes, setNodes] = useState([]);
+  const [pendingParentById, setPendingParentById] = useState({});
   const [selectedId, setSelectedId] = useState(null);
   const [name, setName] = useState("");
   const [parentId, setParentId] = useState("");
   const [error, setError] = useState("");
   const [nodeProgressValues, setNodeProgressValues] = useState({});
-  useEffect(() => user ? subscribeNodes(user.uid, "study", setNodes, { includeArchived: true, onError: (err) => setError(err.message || "Unable to load Study Nodes. Check your connection and try again.") }) : undefined, [user]);
-  const active = useMemo(() => nodes.filter(n => !n.archived), [nodes]);
-  const archivedNodes = useMemo(() => nodes.filter((node) => node.archived), [nodes]);
+  useEffect(() => user ? subscribeNodes(user.uid, "study", (nextNodes) => {
+    setNodes(nextNodes);
+    setPendingParentById((current) => {
+      let changed = false;
+      const next = { ...current };
+      for (const [nodeId, expectedParentId] of Object.entries(current)) {
+        const persisted = nextNodes.find((node) => node.id === nodeId);
+        if (persisted && (persisted.parentId || null) === expectedParentId) {
+          delete next[nodeId];
+          changed = true;
+        }
+      }
+      return changed ? next : current;
+    });
+  }, {
+    includeArchived: true,
+    onError: (err) => {
+      setPendingParentById({});
+      setError(err.message || "Unable to load Study Nodes. Check your connection and try again.");
+    },
+  }) : undefined, [user]);
+  const visibleNodes = useMemo(() => {
+    if (!Object.keys(pendingParentById).length) return nodes;
+    const moved = nodes.map((node) => Object.prototype.hasOwnProperty.call(pendingParentById, node.id)
+      ? { ...node, parentId: pendingParentById[node.id] }
+      : node);
+    const rebuilt = rebuildNodePaths(moved);
+    const pathsById = new Map(rebuilt.map((node) => [node.id, node.path]));
+    return moved.map((node) => ({ ...node, path: pathsById.get(node.id) || [] }));
+  }, [nodes, pendingParentById]);
+  const active = useMemo(() => visibleNodes.filter(n => !n.archived), [visibleNodes]);
+  const archivedNodes = useMemo(() => visibleNodes.filter((node) => node.archived), [visibleNodes]);
   useEffect(() => {
     if (!user) return undefined;
     let current = true;
@@ -59,7 +89,7 @@ export default function Study() {
     active.forEach((node) => calculate(node));
     return Object.fromEntries(cache);
   }, [active, nodeProgressValues]);
-  const selected = nodes.find(n => n.id === selectedId) || null;
+  const selected = visibleNodes.find(n => n.id === selectedId) || null;
   async function createNode(e) {
     e.preventDefault(); if (!name.trim()) return; setError("");
     try { const ref = await addNode(user.uid, { moduleKey: "study", parentId: parentId || null, name: name.trim(), tracking: { type: "derived", period: "daily" } }); setName(""); setSelectedId(ref.id); }
@@ -78,24 +108,20 @@ export default function Study() {
   async function moveSelected(nextParent) {
     if (!selected) return;
     setError("");
-    const previousParent = selected.parentId || null;
     const optimisticParent = nextParent || null;
-    const updateParent = (parent) => setNodes((current) => {
-      const moved = current.map((node) => node.id === selected.id
-        ? { ...node, parentId: parent }
-        : node);
-      const rebuilt = rebuildNodePaths(moved);
-      const pathsById = new Map(rebuilt.map((node) => [node.id, node.path]));
-      return moved.map((node) => ({ ...node, path: pathsById.get(node.id) || [] }));
-    });
 
-    // Update the controlled selector immediately; Firestore remains the
-    // source of truth and a failed write restores the previous parent.
-    updateParent(optimisticParent);
+    // Keep the local parent override until the Firestore subscription confirms
+    // the committed parentId. This prevents an older snapshot from replacing
+    // the optimistic selector value while the subtree/path write is pending.
+    setPendingParentById((current) => ({ ...current, [selected.id]: optimisticParent }));
     try {
       await reparentNode(user.uid, selected.id, optimisticParent);
     } catch (err) {
-      updateParent(previousParent);
+      setPendingParentById((current) => {
+        const next = { ...current };
+        delete next[selected.id];
+        return next;
+      });
       setError(err.message || "Unable to move node.");
     }
   }
@@ -106,7 +132,7 @@ export default function Study() {
       <section className="card p-4"><div className="flex items-center justify-between mb-3"><h2 className="font-semibold flex items-center gap-2"><FolderTree size={16}/> Study tree</h2><span className="text-xs text-parchment-300/50">{active.length} active nodes</span></div><div className="rounded-xl border border-ink-700 p-2"><Tree nodes={active} parentId={null} selectedId={selectedId} onSelect={setSelectedId} progressById={progressById}/></div></section>
       <aside className="space-y-5">
         <form onSubmit={createNode} className="card p-5 space-y-3"><h2 className="font-semibold flex items-center gap-2"><Plus size={16}/> Add node</h2><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Neural Networks" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><select aria-label="Parent Node" value={parentId} onChange={e=>setParentId(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="">Root</option>{active.map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select><button className="w-full bg-brass-500 text-ink-950 font-semibold rounded-lg px-3 py-2 text-sm">Create</button></form>
-        {selected && <section className="card p-5 space-y-4"><div><p className="text-xs text-brass-500 uppercase">Selected</p><h2 className="font-semibold mt-1">{selected.name}</h2><p className="text-xs text-parchment-300/50 mt-1">{selected.path?.length || 0} ancestors</p></div><div className="flex gap-2"><Link to={"/pages/node/"+selected.id} className="flex-1 text-center border border-ink-600 rounded-lg px-3 py-2 text-xs">Open node</Link><button type="button" onClick={()=>toggleArchive(selected)} className="border border-ink-600 rounded-lg px-3 py-2 text-xs" aria-label={selected.archived ? "Restore selected Node" : "Archive selected Node"}>{selected.archived ? <RotateCcw size={14}/> : <Archive size={14}/>}</button></div><select aria-label="Move Node to parent" value={selected.parentId || ""} onChange={e=>moveSelected(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="">Move to root</option>{active.filter(n=>n.id!==selected.id && !(selected.path||[]).includes(n.id)).map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select></section>}
+        {selected && <section className="card p-5 space-y-4"><div><p className="text-xs text-brass-500 uppercase">Selected</p><h2 className="font-semibold mt-1">{selected.name}</h2><p className="text-xs text-parchment-300/50 mt-1">{selected.path?.length || 0} ancestors</p></div><div className="flex gap-2"><Link to={"/pages/node/"+selected.id} className="flex-1 text-center border border-ink-600 rounded-lg px-3 py-2 text-xs">Open node</Link><button type="button" onClick={()=>toggleArchive(selected)} className="border border-ink-600 rounded-lg px-3 py-2 text-xs" aria-label={selected.archived ? "Restore selected Node" : "Archive selected Node"}>{selected.archived ? <RotateCcw size={14}/> : <Archive size={14}/>}</button></div><select aria-label="Move Node to parent" value={selected.parentId || ""} disabled={Object.prototype.hasOwnProperty.call(pendingParentById, selected.id)} onChange={e=>moveSelected(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="">Move to root</option>{active.filter(n=>n.id!==selected.id && !(selected.path||[]).includes(n.id)).map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select></section>}
       </aside>
     </div>
     {archivedNodes.length > 0 && <section className="card p-4 space-y-3">

@@ -2,9 +2,23 @@
 
 **Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Verified PR #91 head:** `1def93fd0f6fd8ee0869f71e581a804ed5b41749` (CI #474911 passed verify, emulator and 42 Playwright tests).
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head at start of this fix:** `36042d70ee0e4ca2e1833058009eefdb3c1fcf4c` (CI #475112: verify/emulator passed; Playwright 41/43). The earlier fully verified head is `1def93fd0f6fd8ee0869f71e581a804ed5b41749` (CI #474911: 42 Playwright tests passed).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
+
+## Latest PR #91 regression batch — fixes awaiting CI
+
+**Tested head:** `36042d70ee0e4ca2e1833058009eefdb3c1fcf4c`  
+**CI:** [run #47511216446](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47511216446)
+
+- Verify passed: `npm ci`, lint, `npm test` and production build.
+- All five Firestore Emulator regression scripts passed, including owner-only rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry and shared-record/view contracts.
+- Playwright: **41 passed / 2 failed** out of 43.
+- Failure 1: Study Node reparent selector remained at “Move to root” after selecting a destination. The page's optimistic state could be replaced by a subscription snapshot before the write completed.
+- Failure 2: Focus session count was captured before the first activity subscription snapshot had loaded, so a later snapshot changed the baseline during the reset assertion.
+- The current commit adds a snapshot-confirmed pending-parent overlay, disables overlapping reparent actions while pending, and exposes an accessible busy state for Focus history; the E2E test now waits for the first activity snapshot before capturing its baseline.
+- These corrections are **not verified yet**. A fresh CI run on the new commit is required. Phase estimates remain 44% / 18%; no acceptance package is closed by this failed run.
+- The supplied local Windows Playwright output showed 42 failures at the shared login helper (`#main-content` absent) and one missing Sign in button. That is separate from the two CI failures; the local run's initial error context/screenshot was not included, so its cause remains undetermined.
 
 ## Current evidence snapshot
 

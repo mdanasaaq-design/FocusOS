@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Last reconciled:** 2026-12-05 — PR #91 CI #47414028362 passed verify and emulator jobs; browser suite reported 37 passed / 2 failed. Dashboard save synchronization and Study locator assertions are corrected on the branch; full rerun pending. Keep integrated package gates open.
+**Last reconciled:** 2026-12-05 — PR #91 CI #47511216446 passed verify and emulator jobs; browser suite reported 41 passed / 2 failed (Study reparent selector and Focus history-count readiness). Both corrections are in the current branch head and await a fresh full run. Keep integrated package gates open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -12,13 +12,13 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 44% | Active; PR #91 head 1def93f passed CI #474911 verify, emulator and 42 Playwright tests | P2A-02 recursive reparent/failure states, then remaining P2B/P2C/P2D acceptance |
+| 2 — Integrated product workflows | 44% | Active; PR #91 latest CI #475112 verify/emulator passed; Playwright 41/43 with two corrections awaiting rerun | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
 | 3 — Product quality and compatibility | 18% | Active; PR #91 verified slices; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main. Exact PR head 1def93f passed CI #474911: verify, emulator regressions and all 42 authenticated Playwright tests.
+**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main. Exact PR head 1def93f passed CI #474911: verify, emulator regressions and all 42 authenticated Playwright tests. The subsequent head 36042d7 passed verify and emulator in CI #475112 but had two Playwright failures; focused corrections are in the current branch head and remain pending fresh CI.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 

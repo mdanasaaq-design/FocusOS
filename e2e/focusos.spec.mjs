@@ -1423,7 +1423,8 @@ test.describe("FocusOS core regression", () => {
     await page.goto("/tools/focus");
     await expect(page.getByRole("heading", { name: "Focus Sessions", exact: true })).toBeVisible({ timeout: 15000 });
 
-    const sessionCount = page.getByText(/^\d+ sessions$/);
+    const sessionCount = page.getByTestId("focus-session-count");
+    await expect(sessionCount).toHaveAttribute("aria-busy", "false", { timeout: 15000 });
     const before = Number((await sessionCount.innerText()).split(" ")[0]);
     await page.clock.install();
     await page.getByLabel("Focus", { exact: true }).fill("1");

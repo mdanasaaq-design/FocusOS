@@ -1,3 +1,12 @@
+## 2026-12-05 — Focus timer readiness and Study reparent stabilization (verification pending)
+
+- Kept Study Node parent overrides visible until the Firestore subscription confirms the committed parent, preventing an older snapshot from reverting the controlled selector during a reparent write; overlapping moves are disabled while pending.
+- Added an explicit activity-snapshot readiness state to Focus views and an accessible `aria-busy` marker; the browser test now captures its session-count baseline only after the initial snapshot arrives.
+- Latest prior CI #475112 passed verify and emulator regressions but reported 41/43 Playwright tests. The two observed failures are addressed here; this commit requires a fresh full CI run before either regression is marked verified.
+- Phase 2/3 estimates remain 44% / 18%; no deployment, Firestore rules change, production-data operation or dependency change.
+
+---
+
 ## 2026-12-05 — Phase 2/3 verified integration milestone (CI #474911)
 
 - Added Node schema editing and strict field validation, including reserved progress-key protection and required-value enforcement for Node/custom-capability data.

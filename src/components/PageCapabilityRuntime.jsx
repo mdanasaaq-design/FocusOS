@@ -18,7 +18,7 @@ const Button = ({ children, onClick, disabled = false, secondary = false, type =
   <button type={type} onClick={onClick} disabled={disabled} {...props} className={secondary ? "px-3 py-2 rounded-lg border border-ink-600 text-sm disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70" : "px-3 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70"}>{children}</button>
 );
 
-function Focus({ user, pageId, config, items }) {
+function Focus({ user, pageId, config, items, itemsLoaded }) {
   const [focus, setFocus] = useState(Number(config.focusMinutes) || 25);
   const [breakMin, setBreakMin] = useState(Number(config.breakMinutes) || 5);
   const [phase, setPhase] = useState("focus");
@@ -119,7 +119,7 @@ function Focus({ user, pageId, config, items }) {
   return <div className={card}>
     <div className="flex justify-between">
       <div><p className="text-sm font-semibold">Focus Sessions</p><p className="text-xs text-parchment-300/50">{completed.reduce((sum, item) => sum + (item.durationMinutes || 0), 0)} min recorded.</p></div>
-      <span className="text-xs text-brass-400">{completed.length} sessions</span>
+      <span data-testid="focus-session-count" aria-busy={!itemsLoaded} className="text-xs text-brass-400">{completed.length} sessions</span>
     </div>
     {error && <p role="alert" className="mt-2 text-xs text-clay-300">{error}</p>}
     {!run && !completing && phase === "focus" && left > 0 && <div className="grid grid-cols-3 gap-2 mt-3">
@@ -1073,7 +1073,7 @@ function CustomCapability({ user, pageId, definition }) {
 }
 
 export default function PageCapabilityRuntime({ user, pageId, capabilities, capabilityConfig = {}, globalToolConfig = {}, userCapabilities = [], onlyCapability = null, viewKey = "default", pageOptions = null }) {
-  const [items, setItems] = useState([]);
+  const [activitySnapshot, setActivitySnapshot] = useState({ key: null, items: [] });
   const [subscribedPages, setSubscribedPages] = useState([]);
   const hasPageOptions = Array.isArray(pageOptions);
   const availablePages = hasPageOptions ? pageOptions : subscribedPages;
@@ -1085,6 +1085,9 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
       .map((key) => [key, resolveToolViewConfig(key, viewKey, globalToolConfig[key], capabilityConfig[key])])
   ), [active, viewKey, globalToolConfig, capabilityConfig]);
   const needsAllRecords = Object.values(toolConfigs).some((config) => config.recordScope === "all");
+  const activityKey = [user.uid, needsAllRecords ? "all" : (pageId || "all"), active.join(","), needsAllRecords ? "all-records" : "scoped-records"].join("|");
+  const itemsLoaded = activitySnapshot.key === activityKey;
+  const items = itemsLoaded ? activitySnapshot.items : [];
   const needsPages = active.includes("tasks");
   useEffect(() => {
     if (!needsPages || hasPageOptions) return undefined;
@@ -1093,8 +1096,8 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
   useEffect(() => subscribeCapabilityActivity(
     user.uid,
     { pageId: needsAllRecords ? null : pageId, capabilities: active.includes("analytics") ? [] : active, limit: 0 },
-    setItems
-  ), [user, pageId, active, needsAllRecords]);
+    (nextItems) => setActivitySnapshot({ key: activityKey, items: nextItems })
+  ), [user.uid, pageId, active, needsAllRecords, activityKey]);
   const itemsFor = (key) => {
     if (toolConfigs[key]?.recordScope === "all") return items;
     if (needsAllRecords && pageId) {
@@ -1110,7 +1113,7 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
   if (!active.length) return null;
   return <section className="space-y-4">
     {has("tasks") && <Tasks user={user} pageId={pageId} items={itemsFor("tasks")} config={toolConfigs.tasks} availablePages={availablePages}/>}
-    {has("focus") && <Focus user={user} pageId={pageId} items={itemsFor("focus")} config={toolConfigs.focus}/>}
+    {has("focus") && <Focus user={user} pageId={pageId} items={itemsFor("focus")} itemsLoaded={itemsLoaded} config={toolConfigs.focus}/>}
     {has("timeTracking") && <Timer user={user} pageId={pageId} items={itemsFor("timeTracking")}/>}
     {has("habits") && <Habits user={user} pageId={pageId} items={itemsFor("habits")} config={toolConfigs.habits}/>}
     
