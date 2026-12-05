@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `bbf6205`; CI #475381 verified malformed-timetable domain changes (verify passed; browser suite running), and CI #475385 is verifying Sidebar navigation error/retry handling. The preceding CI #475374 passed verify/emulator and 46/46 Playwright.  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `2c7ff14`; CI #475381 verify passed for malformed-timetable domain changes (browser suite running), and CI #475385 is verifying Sidebar navigation error/retry handling. The preceding CI #475374 passed verify/emulator and 46/46 Playwright.  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
