@@ -1,6 +1,6 @@
 ## 2026-12-05 — Sidebar navigation error feedback
 
-- Sidebar now surfaces Firestore Page-navigation subscription failures as an accessible alert.
+- Sidebar now surfaces Firestore Page-navigation subscription failures as an accessible alert with a Retry action.
 - Navigation cache is keyed by authenticated UID; stale Pages from a previous account are not rendered after sign-out or account switch.
 - CI verification is pending.
 
