@@ -30,6 +30,13 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 
 **Verified by CI #47538555091:** Sidebar Page-navigation subscriptions surface an error alert with a Retry action. Cached navigation state is keyed by authenticated UID, so a previous account's Page tree is not rendered after sign-out/account switch while the next subscription is loading. CI #475385 passed verify, all five emulator regressions and Playwright 46/46.
 
+## CI #475400 — Node archive guard import correction
+
+- Verify job passed, but the emulator job stopped at the Node path-repair script because `archiveNode` referenced `descendantsOf` without importing it. This is an implementation integration error introduced by the archive guard, not a failure of the path-repair behavior.
+- Added the missing domain import in commit `d5dcc03`. A fresh CI run is required before the Node archive guard can be accepted.
+
+---
+
 ## CI #475381 — malformed timetable recovery verification
 
 **Run:** [#47538117159](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47538117159)
