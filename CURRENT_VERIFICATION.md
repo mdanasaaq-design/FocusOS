@@ -2,9 +2,25 @@
 
 **Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head at start of this fix:** `36042d70ee0e4ca2e1833058009eefdb3c1fcf4c` (CI #475112: verify/emulator passed; Playwright 41/43). The earlier fully verified head is `1def93fd0f6fd8ee0869f71e581a804ed5b41749` (CI #474911: 42 Playwright tests passed).
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `4316a023eff19b8750caf563f8be99d3d469754a` (CI #47535990227: verify and all five emulator regressions passed; Playwright 45/46).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
+
+## Latest PR #91 verification — 2026-12-05
+
+**Branch:** `work/phase-2-3-mainline-integration`  
+**Head tested:** `4316a023eff19b8750caf563f8be99d3d469754a`  
+**CI:** [run #47535990227](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47535990227)
+
+- Verify job passed: `npm ci`, dependency-fix preview, `npm run lint`, `npm test`, and `npm run build`.
+- All five Firestore Emulator regression scripts passed: owner-only rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry, and shared-record/independent-view contracts.
+- Playwright: **45 passed / 1 failed** out of 46.
+- The sole failure is the Focus Task/Node association test. It timed out on a brittle `getByLabel("Priority", { exact: true })` locator while creating its fixture Task. The same Tasks form is successfully addressed by the existing shared `submitTaskForm` helper elsewhere in this suite. The test now reuses that helper; this is a test-selector correction, not evidence of a Tasks persistence defect.
+- Study reparent and Focus history readiness regressions from the prior CI run no longer fail; both scenarios passed on this head.
+- The selector correction is **pending fresh CI**. Phase estimates remain 44% / 18%; no additional package is marked complete from this run alone.
+- The verify job reports a dependency-fix preview artifact; no dependency lockfile change is included in this test-selector correction.
+
+---
 
 ## Latest PR #91 regression batch — fixes awaiting CI
 
