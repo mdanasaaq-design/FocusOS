@@ -34,7 +34,7 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 
 - The missing `descendantsOf` import was fixed, and the verify job passed. The emulator job then correctly rejected archiving a Node that still had an active child; the existing path-repair emulator script had assumed single-node archive semantics and was not updated for the new invariant.
 - Updated the emulator scenario to assert the rejection, archive the leaf first, archive/restore the parent, verify the independently archived leaf stays archived, then restore the leaf.
-- The authenticated browser test also verifies parent/child discoverability and independent restore after reload. The updated emulator and browser scenarios are under CI #475405.
+- The updated emulator scenario passed in CI #475405; all five emulator regressions completed successfully. The authenticated browser test verifies parent/child discoverability and independent restore after reload; the 47-test browser suite is still running.
 
 ---
 ## CI #475400 — Node archive guard import correction
