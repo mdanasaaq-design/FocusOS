@@ -7,6 +7,8 @@
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
 ## Latest PR #91 verification — 2026-12-05
+**Additional unverified changes after that run:** the Task priority select now has an explicit accessible name and the Focus fixture asserts it; `nextOccurrence` now safely rejects missing/malformed reminder inputs, with core regression assertions. These changes are on the current PR head and require the active CI run for verification.
+
 
 **Branch:** `work/phase-2-3-mainline-integration`  
 **Head tested:** `4316a023eff19b8750caf563f8be99d3d469754a`  
