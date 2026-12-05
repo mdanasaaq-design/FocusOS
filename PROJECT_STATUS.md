@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (consolidated Phase 2/3 batch)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest code commit: `f885350` (recurring Task E2E selector targets the source occurrence deterministically). Subsequent documentation commits record the current verification boundary and architecture contracts.
+- Implemented in this batch: Calendar Page/Node filters and subscription retry; Timetable subscription retry; Page Tool View duplicate/reorder; Node Detail reparent; corrected Study ancestor/descendant parent choices; Study/Node/embedded-runtime/Tool Launcher read retries; idempotent recurring Task generation; malformed capability-key normalization; Calendar dialog keyboard focus handling.
+- Regression coverage was added across pure and authenticated browser tests. Latest code has not been verified. Earlier CI #47559913871 passed its verify job at commit `833daa5`, but its E2E job was still running at last inspection and does not cover the current head. Full local PC verification remains deferred. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Node Detail error isolation)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
