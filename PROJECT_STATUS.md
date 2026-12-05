@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `cfc48ca`; CI #475395 verify passed with 17 lint warnings / 0 errors, full unit/domain tests and build; browser suite is running. CI #475387 passed verify, emulator and Playwright 46/46, including malformed timetable recovery and Focus stable-ID retry coverage. The Node Detail post-save editor assertion was moved to a reload-based persistence check and passed CI #47539207924 with 46/46 Playwright tests.  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `d5dcc03`; CI #475395 verify passed with 17 lint warnings / 0 errors, full unit/domain tests and build; browser suite is running. CI #475387 passed verify, emulator and Playwright 46/46, including malformed timetable recovery and Focus stable-ID retry coverage. The Node Detail reload-based persistence check passed CI #47539207924 with 46/46. CI #475400 exposed a missing `descendantsOf` import in the new Node archive guard; corrected in `d5dcc03`, fresh CI pending.  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
