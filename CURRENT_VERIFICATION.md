@@ -26,7 +26,7 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 - Phase estimates remain 44% / 18%; the passing regression batch does not close the wider P2A–P2D or P3 acceptance gates.
 
 ---
-**Additional Focus retry test awaiting CI:** the shared-record emulator scenario now writes a Focus session, repeats the same stable-ID write to model an ambiguous response, and asserts the same document retains its original `createdAt`, Task association and Node association. This validates same-ID idempotency but is not yet a true SDK transport-failure injection.
+**Focus stable-ID retry data contract verified by CI #47538792879:** the shared-record emulator scenario writes a Focus session, repeats the same stable-ID write to model an ambiguous response, and asserts the same document retains its original `createdAt`, Task association and Node association. Verify, emulator regressions and Playwright 46/46 passed. This validates same-ID idempotency but is not yet a true SDK transport-failure injection.
 
 **Verified by CI #47538555091:** Sidebar Page-navigation subscriptions surface an error alert with a Retry action. Cached navigation state is keyed by authenticated UID, so a previous account's Page tree is not rendered after sign-out/account switch while the next subscription is loading. CI #475385 passed verify, all five emulator regressions and Playwright 46/46.
 
