@@ -24,6 +24,7 @@ import { db } from "../lib/firebase";
 import { todayKey } from "../lib/dates";
 import {
   computeNodePathFromParentIds,
+  descendantsOf,
   validateNodeReparent,
   rebuildNodePaths,
   planNodePathRepair,
