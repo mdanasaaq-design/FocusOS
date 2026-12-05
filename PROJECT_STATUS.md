@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `2ee063c`; CI #475381 verify passed (malformed timetable tests included) but browser reported 45/46, with a Node Detail editor reopen assertion corrected in the current E2E test. CI #475392 is running that correction; earlier CI #475374 passed 46/46.  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `cfc48ca`; CI #475395 verify passed with 17 lint warnings / 0 errors, full unit/domain tests and build; browser suite is running. CI #475387 passed verify, emulator and Playwright 46/46, including malformed timetable recovery and Focus stable-ID retry coverage. The Node Detail post-save editor assertion was moved to a reload-based persistence check and is under the current browser run.  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
