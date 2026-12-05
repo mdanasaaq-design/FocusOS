@@ -1529,7 +1529,7 @@ test.describe("FocusOS core regression", () => {
 
   test("standalone Timer records manual entries and retains values after reload", async ({ page }) => {
     await login(page);
-    await page.goto("/tools/timer");
+    await page.goto("/tools/timeTracking");
     await expect(page.getByRole("heading", { name: "Timer", exact: true })).toBeVisible({ timeout: 15000 });
     await page.getByPlaceholder("Activity").fill("E2E manual time entry");
     await page.getByPlaceholder("Manual min").fill("15");
