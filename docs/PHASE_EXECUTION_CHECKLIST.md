@@ -328,3 +328,10 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 Awwab, multi-user collaboration, arbitrary executable plugins, speculative integrations, broad compatibility API rewrites, and unrelated historical PR archaeology are not part of this completion plan.
 
+
+
+## 2026-12-06 implementation checkpoint — verification pending
+
+- **P2A-02 Node archive/restore:** implemented a parent-first restore invariant. A child Node cannot be restored beneath an archived ancestor; malformed missing/cyclic ancestry fails closed. Pure regression coverage added. Values and activity are not changed. Keep package acceptance open until consolidated local tests pass.
+- **Archive E2E harness:** corrected the Page child fixture variable and Study archived-row Restore button scoping after CI #47541826419 exposed these test failures. Re-run in the consolidated local PC session.
+- **Execution preference:** continue independent Phase 2 and Phase 3 implementation without pausing all work for one failing test; consolidate broad test execution after the implementation batch.
