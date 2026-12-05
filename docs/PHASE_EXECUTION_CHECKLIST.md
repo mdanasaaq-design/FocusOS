@@ -269,7 +269,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Screen-reader test on a supported environment; WCAG 2.2 AA review target.
 
 ### P3-05 Reliability/error states
-**Verified slices on PR #91 / CI #474911:** Node/Study and standalone Tool settings subscriptions surface read errors; required-field validation blocks incomplete saves; selected auth/Page/Node flows retain actionable error feedback. Full permission/offline/read/write/retry matrix remains open.
+**Verified slices on PR #91 / CI #474911:** Node/Study and standalone Tool settings subscriptions surface read errors; required-field validation blocks incomplete saves; selected auth/Page/Node flows retain actionable error feedback. Additional implementation now surfaces Page-navigation subscription failures in the Sidebar and keys cached navigation state to the authenticated UID so prior-account Pages are not rendered after an account switch; CI #475384 is pending. Full permission/offline/read/write/retry matrix remains open.
 - [ ] Loading/empty/success/validation/permission/offline/read/write/retry states.
 - [ ] Failed saves never appear successful; preserve form input on recoverable errors.
 - [ ] Subscription cleanup and stale async response handling.
