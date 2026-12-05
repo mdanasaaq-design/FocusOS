@@ -1476,10 +1476,10 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder("Event name").fill(title);
     await page.getByLabel("Repeat").selectOption("weekly");
     const pageSelect = page.getByRole("combobox", { name: "Page", exact: true });
-    await expect(pageSelect.locator("option")).toContainText(linkedPageName);
+    await expect(pageSelect.locator("option").filter({ hasText: linkedPageName })).toHaveCount(1);
     await pageSelect.selectOption({ label: linkedPageName });
     const nodeSelect = page.getByRole("combobox", { name: "Node", exact: true });
-    await expect(nodeSelect.locator("option")).toContainText(linkedNodeName);
+    await expect(nodeSelect.locator("option").filter({ hasText: linkedNodeName })).toHaveCount(1);
     await nodeSelect.selectOption({ label: linkedNodeName });
     await page.getByRole("button", { name: "Save event", exact: true }).click();
     await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible({ timeout: 15000 });
@@ -1531,15 +1531,15 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(capabilityName, { exact: true }).first()).toBeVisible({ timeout: 15000 });
 
     const value = "FOCUS-" + Date.now();
-    await expect(page.getByLabel(fieldName, { exact: true })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: /Reference code/ })).toBeVisible();
     await page.getByRole("button", { name: "Save capability data", exact: true }).click();
     await expect(page.getByText(/Complete required capability fields/)).toBeVisible();
-    await page.getByLabel(fieldName, { exact: true }).fill(value);
+    await page.getByRole("textbox", { name: /Reference code/ }).fill(value);
     await page.getByRole("button", { name: "Save capability data", exact: true }).click();
     await expect(page.getByText("Capability data saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByRole("heading", { name: nodeName, exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByLabel(fieldName, { exact: true })).toHaveValue(value);
+    await expect(page.getByRole("textbox", { name: /Reference code/ })).toHaveValue(value);
   });
 
   test("Study Nodes open in Node detail and retain hierarchy and capability configuration", async ({ page }) => {
@@ -1574,10 +1574,10 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Node navigation order", { exact: true }).fill("3");
     await page.getByRole("button", { name: "Save Node schema", exact: true }).click();
     await expect(page.getByText("Node schema saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByLabel("Study notes", { exact: true })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: /Study notes/ })).toBeVisible();
     await page.getByRole("button", { name: "Save node data", exact: true }).click();
     await expect(page.getByText("Complete required fields: Study notes.", { exact: true })).toBeVisible();
-    await page.getByLabel("Study notes", { exact: true }).fill("Required value saved");
+    await page.getByRole("textbox", { name: /Study notes/ }).fill("Required value saved");
     await page.getByLabel("Node progress value", { exact: true }).fill("7");
     await page.getByRole("button", { name: "Save node data", exact: true }).click();
     await expect(page.getByText("Node data saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
@@ -1603,7 +1603,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Progress tracking", { exact: true })).toHaveValue("count");
     await expect(page.getByLabel("Progress target", { exact: true })).toHaveValue("10");
     await expect(page.getByLabel("Field name", { exact: true }).last()).toHaveValue("Study notes");
-    await expect(page.getByLabel("Study notes", { exact: true })).toHaveValue("Required value saved");
+    await expect(page.getByRole("textbox", { name: /Study notes/ })).toHaveValue("Required value saved");
     await expect(page.getByLabel("Node progress value", { exact: true })).toHaveValue("7");
     await expect(page.getByText("70% complete", { exact: true })).toHaveText("70% complete");
     await expect(page.getByLabel("Show in navigation", { exact: true })).toBeChecked();
