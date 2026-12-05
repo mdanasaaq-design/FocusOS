@@ -905,7 +905,7 @@ test.describe("FocusOS core regression", () => {
 
     await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
     await page.getByRole("button", { name: "Add tool view" }).click();
-    await page.getByRole("button", { name: "Tool to add" }).selectOption("focus");
+    await page.getByRole("combobox", { name: "Tool to add" }).selectOption("focus");
     await page.getByRole("button", { name: "Add tool view" }).click();
     await expect(page.getByText("Placement 1")).toBeVisible();
     await expect(page.getByText("Placement 2")).toBeVisible();
