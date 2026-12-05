@@ -155,6 +155,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Recurrence rendering does not create duplicate persisted events.
 
 #### P2B-03 Timetable
+**Additional lifecycle safety implemented; CI pending:** deleting a timetable now requires explicit confirmation. The authenticated browser scenario verifies cancellation preserves the record, confirmation deletes it, and deleting the active timetable clears the active schedule panel. Existing tests cover validation/conflicts, edit, single-active switching and completion persistence. Read/write failure and malformed legacy-data coverage remain open.
 - [ ] Create/edit/delete, strict time validation and overlap/conflict handling.
 - [ ] Single-active timetable and active schedule selection.
 - [ ] Completion writes/history persist after refresh/re-login.
