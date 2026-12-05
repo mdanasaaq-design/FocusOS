@@ -1428,6 +1428,11 @@ test.describe("FocusOS core regression", () => {
 
   test("Calendar events support create, edit, recurrence, Node association and delete persistence", async ({ page }) => {
     await login(page);
+    const linkedPageName = "E2E Calendar Page " + Date.now();
+    await page.goto("/pages");
+    await page.getByPlaceholder("New Page name...").fill(linkedPageName);
+    await page.getByRole("button", { name: "Create Page", exact: true }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${linkedPageName}` })).toBeVisible({ timeout: 15000 });
     await page.goto("/study");
     const linkedNodeName = "E2E Calendar Node " + Date.now();
     await page.getByPlaceholder("e.g. Neural Networks").fill(linkedNodeName);
@@ -1442,6 +1447,9 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByPlaceholder("Event name").fill(title);
     await page.getByLabel("Repeat").selectOption("weekly");
+    const pageSelect = page.getByLabel("Page", { exact: true });
+    await expect(pageSelect.locator("option")).toContainText(linkedPageName);
+    await pageSelect.selectOption({ label: linkedPageName });
     const nodeSelect = page.getByLabel("Node", { exact: true });
     await expect(nodeSelect.locator("option")).toContainText(linkedNodeName);
     await nodeSelect.selectOption({ label: linkedNodeName });
@@ -1454,6 +1462,7 @@ test.describe("FocusOS core regression", () => {
     await savedEvent.click();
     await expect(page.getByRole("heading", { name: "Edit event", exact: true })).toBeVisible();
     await expect(page.getByLabel("Node", { exact: true }).locator("option:checked")).toHaveText(linkedNodeName);
+    await expect(page.getByLabel("Page", { exact: true }).locator("option:checked")).toHaveText(linkedPageName);
     await page.getByPlaceholder("Event name").fill(updatedTitle);
     await page.getByRole("button", { name: "Save event", exact: true }).click();
     await expect(page.getByRole("button").filter({ hasText: updatedTitle }).last()).toBeVisible({ timeout: 15000 });
