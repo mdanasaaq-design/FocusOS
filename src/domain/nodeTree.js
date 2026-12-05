@@ -48,6 +48,29 @@ export function computeNodePathFromParentIds(allNodes, parentId) {
 }
 
 /**
+ * Validate restoring an archived Node. Restoring beneath an archived ancestor
+ * would make the active Node unreachable in the visible hierarchy, so require
+ * ancestors to be restored first. Missing ancestors and cycles fail closed.
+ */
+export function validateNodeRestore(allNodes, nodeId) {
+  const node = allNodes.find((item) => item.id === nodeId);
+  if (!node) throw new Error(`Node "${nodeId}" does not exist in this hierarchy.`);
+  const path = computeNodePathFromParentIds(allNodes, node.parentId || null);
+  const byId = new Map(allNodes.map((item) => [item.id, item]));
+  for (const ancestorId of path) {
+    const ancestor = byId.get(ancestorId);
+    if (!ancestor) throw new Error(`Ancestor Node "${ancestorId}" does not exist.`);
+    if (ancestor.moduleKey !== node.moduleKey) {
+      throw new Error("A Node cannot be restored beneath a parent in a different module.");
+    }
+    if (ancestor.archived) {
+      throw new Error("Restore the archived parent Node before restoring this Node.");
+    }
+  }
+  return { nodeId, parentId: node.parentId || null, path };
+}
+
+/**
  * Validate a Node move against the authoritative parentId graph and return its
  * derived destination path. The caller should pass all Nodes from one module.
  */
