@@ -1,3 +1,11 @@
+## 2026-12-06 — Page capability runtime read recovery
+
+- Page-embedded tool runtime now reports Firestore read failures for capability activity and Page association subscriptions instead of silently rendering empty tool data.
+- A shared Retry action re-establishes the affected runtime listeners. Successful snapshots clear the corresponding error; retry does not write or alter capability records.
+- Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Study and Node Detail subscription recovery
 
 - Study now separates Node subscription read failures from mutation errors and provides a Retry action that recreates the Node listener.
