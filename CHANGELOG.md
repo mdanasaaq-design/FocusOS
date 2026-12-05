@@ -1,3 +1,11 @@
+## 2026-12-06 — Correct Study Node parent choices
+
+- Fixed the Study move selector's ancestry check: it previously excluded ancestors (which are valid destinations) instead of excluding descendants (which would create cycles).
+- Parent choices now use the actual descendant graph, allowing moves to any active ancestor or other active Node in the Study namespace while excluding the selected Node and its descendants. The data layer continues to enforce authoritative cycle and namespace validation.
+- Added browser coverage that moves a nested grandchild directly to an ancestor and verifies the resulting parent after opening the Node. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Node Detail hierarchy management
 
 - Added an explicit parent selector and Move Node action to Node Detail, complementing the Study tree's immediate move selector.
