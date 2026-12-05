@@ -149,6 +149,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **Implementation slice added 2026-12-06; verification pending:** Calendar now exposes independent Page and Node filters. The filters compose (AND) across linked events and open Task deadlines; unlinked records remain visible under the corresponding All option. Pure contract assertions and authenticated browser coverage were added. Keep the acceptance item open until the consolidated test run passes.
 - [ ] Read/write errors visible and recoverable.
 
+**Read-retry implementation added 2026-12-06; verification pending:** Calendar now exposes a Retry action for subscription read failures, separate from event mutation errors. Timetables similarly re-establishes timetable and completion subscriptions after a read failure. No persistence records are changed by retry.
+
 #### P2B-02 Recurrence/date-time
 **Additional hardening implemented; CI pending:** `nextOccurrence` now returns safely for missing reminders, malformed/invalid anchor dates and invalid reference dates. Core regression assertions cover these malformed inputs alongside existing daily/weekly/monthly/yearly, leap-day and DST checks. This is a partial correctness slice, not completion of the recurrence package.
 - [ ] Daily/weekly/monthly/yearly recurrence including supported month-end/leap-year cases.
@@ -163,6 +165,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Single-active timetable and active schedule selection.
 - [ ] Completion writes/history persist after refresh/re-login.
 - [ ] Malformed data, subscription read errors and write failures render safely.
+
+**Read-retry implementation added 2026-12-06; verification pending:** Timetables now distinguishes subscription failures from mutation errors and offers a retry that recreates both data subscriptions.
 - [ ] Calendar integration is consistent where supported.
 
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
