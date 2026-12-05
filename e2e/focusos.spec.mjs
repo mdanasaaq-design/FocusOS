@@ -68,6 +68,14 @@ async function readLegacyStudySource(localId, idToken, collectionName, id) {
   return response.json();
 }
 
+function legacyStudyNodeId(collectionName, sourceId) {
+  const segments = ["study-node", collectionName, sourceId].map((part) => {
+    const encoded = encodeURIComponent(String(part));
+    return encoded.length + "_" + encoded;
+  });
+  return "legacy_import_" + segments.join("_");
+}
+
 
 test.describe("FocusOS core regression", () => {
   test("protected routes require authentication and survive logout/re-login", async ({ page }) => {
@@ -1781,8 +1789,31 @@ test.describe("FocusOS core regression", () => {
       ["study", fixture.ids.topic],
     ];
     for (const [collectionName, id] of collections) {
-      await readLegacyStudySource(fixture.localId, fixture.idToken, collectionName, id);
+      const source = await readLegacyStudySource(fixture.localId, fixture.idToken, collectionName, id);
+      const sourceField = collectionName === "studyPrograms" ? "title" : "name";
+      expect(source.fields[sourceField].stringValue).toBe(fixture.names[
+        ({ studyPrograms: "program", subjects: "subject", studySubjects: "module", studyContents: "lesson", study: "topic" })[collectionName]
+      ]);
     }
+
+    const importedIds = {
+      program: legacyStudyNodeId("studyPrograms", fixture.ids.program),
+      subject: legacyStudyNodeId("subjects", fixture.ids.subject),
+      module: legacyStudyNodeId("studySubjects", fixture.ids.module),
+      lesson: legacyStudyNodeId("studyContents", fixture.ids.lesson),
+      topic: legacyStudyNodeId("study", fixture.ids.topic),
+    };
+    const importedNodes = {};
+    for (const [key, id] of Object.entries(importedIds)) {
+      importedNodes[key] = await readLegacyStudySource(fixture.localId, fixture.idToken, "nodes", id);
+    }
+    expect(importedNodes.subject.fields.parentId.stringValue).toBe(importedIds.program);
+    expect(importedNodes.module.fields.parentId.stringValue).toBe(importedIds.subject);
+    expect(importedNodes.lesson.fields.parentId.stringValue).toBe(importedIds.module);
+    expect(importedNodes.topic.fields.parentId.stringValue).toBe(importedIds.lesson);
+    expect(importedNodes.topic.fields.path.arrayValue.values.map((value) => value.stringValue)).toEqual([
+      importedIds.program, importedIds.subject, importedIds.module, importedIds.lesson,
+    ]);
 
     await page.goto("/settings");
     await page.getByRole("button", { name: "Import Study / Work hierarchy", exact: true }).click();
