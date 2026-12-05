@@ -37,9 +37,11 @@ export default function NodeCapabilityDataEditor({ node, user, dateKey }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
 
   const assignedCustomKeys = useMemo(
-    () => (Array.isArray(node.capabilities) ? node.capabilities.filter((key) => key.startsWith("custom:")) : []),
+    () => (Array.isArray(node.capabilities) ? node.capabilities.filter((key) => typeof key === "string" && key.startsWith("custom:")) : []),
     [node.capabilities]
   );
 
@@ -48,18 +50,25 @@ export default function NodeCapabilityDataEditor({ node, user, dateKey }) {
     return subscribeUserCapabilities(user.uid, (all) => {
       const allowed = new Set(assignedCustomKeys);
       setCapabilities(all.filter((capability) => allowed.has(userCapabilityKey(capability.id))));
-    }, { onError: (error) => setMessage(error.message || "Unable to load custom capability definitions.") });
-  }, [user, assignedCustomKeys]);
+      setLoadError("");
+    }, { onError: (error) => setLoadError(error.message || "Unable to load custom capability definitions.") });
+  }, [user, assignedCustomKeys, retryKey]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     getNodeFieldValues(user.uid, node.id, dateKey)
       .then((nextValues) => { if (active) setValues(nextValues); })
-      .catch((error) => { if (active) setMessage(error.message || "Unable to load capability data."); })
+      .catch((error) => { if (active) setLoadError(error.message || "Unable to load capability data."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [user, node.id, dateKey]);
+  }, [user, node.id, dateKey, retryKey]);
+
+  function retryCapabilityData() {
+    setLoadError("");
+    setLoading(true);
+    setRetryKey((key) => key + 1);
+  }
 
   function updateValue(capabilityId, fieldId, value) {
     const valueKey = `${capabilityId}.${fieldId}`;
@@ -91,6 +100,7 @@ export default function NodeCapabilityDataEditor({ node, user, dateKey }) {
         <p className="text-xs text-parchment-300/60 mt-1">These fields come from capabilities you created and attached to this node.</p>
       </div>
 
+      {loadError && <div role="alert" className="mb-3 rounded-lg border border-clay-500/30 bg-clay-500/10 px-3 py-2 text-xs text-clay-300 flex flex-wrap items-center justify-between gap-3"><span>{loadError}</span><button type="button" onClick={retryCapabilityData} className="rounded border border-clay-500/40 px-3 py-1.5 font-semibold">Retry capability data</button></div>}
       {loading ? <p className="text-sm text-parchment-300/60">Loading capability data…</p> : capabilities.length === 0 ? (
         <p className="text-sm text-parchment-300/60">Attached custom capabilities are unavailable or archived.</p>
       ) : (
