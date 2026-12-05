@@ -9,6 +9,7 @@ import { t } from "../lib/i18n";
 
 const LS_KEY = "aos_sidebar_collapsed";
 const EXPANDED_KEY = "focusos_sidebar_expanded";
+const EMPTY_PAGES = [];
 
 function PageTree({ pages, parentId = null, level = 0, collapsed, query, expanded, setExpanded, closeMobile, matchedIds, location }) {
   const items = pages.filter((page) => (page.parentId || null) === parentId && page.config?.showInNavigation !== false)
@@ -65,7 +66,7 @@ export default function Sidebar() {
     );
   }, [user, pagesRetryKey]);
 
-  const pages = pageState.uid === user?.uid ? pageState.pages : [];
+  const pages = pageState.uid === user?.uid ? pageState.pages : EMPTY_PAGES;
   const pagesError = pageState.uid === user?.uid ? pageState.error : "";
 
   useEffect(() => { localStorage.setItem(LS_KEY, collapsed ? "1" : "0"); }, [collapsed]);
