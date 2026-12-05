@@ -1841,4 +1841,57 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: "Archived Nodes", exact: true })).toHaveCount(0);
   });
 
+
+  test("regional preferences persist and apply across Calendar and Dashboard", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    await expect(page.getByRole("heading", { name: "Language & Region", exact: true })).toBeVisible({ timeout: 15000 });
+
+    const locale = page.getByLabel("Locale", { exact: true });
+    const timeZone = page.getByLabel("Time zone", { exact: true });
+    const timeFormat = page.getByLabel("Time format", { exact: true });
+    const primaryCalendar = page.getByLabel("Primary calendar", { exact: true });
+    const dateFormat = page.getByLabel("Date format", { exact: true });
+    const weekStartsOn = page.getByLabel("Week starts on", { exact: true });
+    const original = {
+      locale: await locale.inputValue(),
+      timeZone: await timeZone.inputValue(),
+      timeFormat: await timeFormat.inputValue(),
+      primaryCalendar: await primaryCalendar.inputValue(),
+      dateFormat: await dateFormat.inputValue(),
+      weekStartsOn: await weekStartsOn.inputValue(),
+    };
+
+    await locale.fill("en-GB");
+    await timeZone.fill("Asia/Kolkata");
+    await timeFormat.selectOption("12h");
+    await primaryCalendar.selectOption("hijri");
+    await dateFormat.selectOption("full");
+    await weekStartsOn.selectOption("1");
+    await page.getByRole("button", { name: "Save preferences", exact: true }).click();
+    await expect(page.getByText("Preferences saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.reload();
+    await expect(locale).toHaveValue("en-GB");
+    await expect(timeZone).toHaveValue("Asia/Kolkata");
+    await expect(timeFormat).toHaveValue("12h");
+    await expect(primaryCalendar).toHaveValue("hijri");
+    await expect(dateFormat).toHaveValue("full");
+    await expect(weekStartsOn).toHaveValue("1");
+
+    await page.goto("/calendar");
+    await expect(page.getByTestId("calendar-weekday-header").locator("div")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    await page.goto("/");
+    await expect(page.locator("#main-content").getByText(/AM|PM/)).toBeVisible({ timeout: 15000 });
+
+    await page.goto("/settings");
+    await locale.fill(original.locale);
+    await timeZone.fill(original.timeZone);
+    await timeFormat.selectOption(original.timeFormat);
+    await primaryCalendar.selectOption(original.primaryCalendar);
+    await dateFormat.selectOption(original.dateFormat);
+    await weekStartsOn.selectOption(original.weekStartsOn);
+    await page.getByRole("button", { name: "Save preferences", exact: true }).click();
+    await expect(page.getByText("Preferences saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
+  });
 });
