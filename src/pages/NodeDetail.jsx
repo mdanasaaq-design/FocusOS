@@ -89,7 +89,7 @@ export default function NodeDetail() {
   useEffect(() => {
     if (!node) return;
     setIdentity({ name: node.name || "", description: node.description || "", icon: node.icon || "◆", color: node.color || "#428475" });
-    setCapabilityDraft(Array.isArray(node.capabilities) ? node.capabilities : []);
+    setCapabilityDraft(Array.isArray(node.capabilities) ? [...new Set(node.capabilities.filter((key) => typeof key === "string" && key.trim()))] : []);
     setCapabilityConfigDraft(node.capabilityConfig && typeof node.capabilityConfig === "object" ? node.capabilityConfig : {});
     setParentDraft(node.parentId || "");
     setSchemaDraft({ fields: Array.isArray(node.fields) ? node.fields : [], tracking: { type: "derived", target: null, unit: null, period: "daily", ...(node.tracking || {}) }, presentation: { showInNavigation: false, showOnDashboard: false, navigationOrder: 0, dashboardOrder: 0, collapsedByDefault: false, ...(node.presentation || {}) } });
@@ -109,7 +109,7 @@ export default function NodeDetail() {
 
   const capabilityLabels = useMemo(() => {
     const customMap = new Map(customCapabilities.map((capability) => [userCapabilityKey(capability.id), capability.name]));
-    return (node?.capabilities || []).map((key) => {
+    return (Array.isArray(node?.capabilities) ? node.capabilities.filter((key) => typeof key === "string") : []).map((key) => {
       const builtIn = CAPABILITIES.find((capability) => capability.key === key);
       return { key, label: builtIn?.label || customMap.get(key) || key.replace(/^custom:/, "Custom ") };
     });
