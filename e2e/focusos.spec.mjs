@@ -299,6 +299,15 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByTestId("active-timetable-panel")).toContainText(secondName);
     await expect(page.getByText("Active", { exact: true })).toHaveCount(1);
     await expect(firstCard.getByText("Active", { exact: true })).toHaveCount(0);
+
+    await secondCard.getByRole("button", { name: "Edit" }).click();
+    page.once("dialog", (dialog) => dialog.dismiss());
+    await page.getByRole("button", { name: "Delete timetable" }).click();
+    await expect(secondCard).toBeVisible();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Delete timetable" }).click();
+    await expect(secondCard).toHaveCount(0, { timeout: 15000 });
+    await expect(page.getByTestId("active-timetable-panel")).toHaveCount(0);
   });
 
   test("JSON backup restore adds missing records and skips existing documents", async ({ page }) => {
