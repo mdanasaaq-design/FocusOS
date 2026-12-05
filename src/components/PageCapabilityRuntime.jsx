@@ -328,12 +328,77 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
 }
 
 function Timer({ user, pageId, items }) {
-  const [run, setRun] = useState(false), [started, setStarted] = useState(null), [elapsed, setElapsed] = useState(0), [title, setTitle] = useState(""), [manual, setManual] = useState("");
-  useEffect(() => { if (!run) return undefined; const id = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000); return () => clearInterval(id); }, [run, started]);
-  async function stop() { await save(Math.max(1, Math.round(elapsed / 60)), started); setRun(false); setElapsed(0); setStarted(null); setTitle(""); }
-  async function save(minutes, startedAt = null) { await addCapabilityActivity(user.uid, { pageId, capability: "timeTracking", type: "time_entry", title: title || "Time entry", date: todayKey(new Date(), getConfiguredTimeZone()), durationMinutes: Number(minutes), status: "completed", metadata: { startedAt, source: startedAt ? "timer" : "manual" } }); setManual(""); }
-  const total = items.filter((i) => i.capability === "timeTracking").reduce((s, i) => s + (i.durationMinutes || 0), 0);
-  return <div className={card}><div className="flex justify-between"><div><p className="text-sm font-semibold">Timer</p><p className="text-xs text-parchment-300/50">{total} minutes recorded.</p></div><span className="text-2xl tabular-nums">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span></div><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Activity" className={input}/><div className="flex gap-2 mt-2"><Button onClick={() => run ? stop() : (setStarted(Date.now()), setRun(true))}>{run ? "Stop & save" : "Start timer"}</Button><input type="number" min="1" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Manual min" className={input}/><Button secondary disabled={!manual} onClick={() => save(manual)}>Add manual</Button></div></div>;
+  const [run, setRun] = useState(false);
+  const [started, setStarted] = useState(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [title, setTitle] = useState("");
+  const [manual, setManual] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!run) return undefined;
+    const id = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, [run, started]);
+
+  async function save(minutes, startedAt = null) {
+    if (saving) return false;
+    setSaving(true);
+    setError("");
+    try {
+      await addCapabilityActivity(user.uid, {
+        pageId,
+        capability: "timeTracking",
+        type: "time_entry",
+        title: title || "Time entry",
+        date: todayKey(new Date(), getConfiguredTimeZone()),
+        durationMinutes: Number(minutes),
+        status: "completed",
+        metadata: { startedAt, source: startedAt ? "timer" : "manual" },
+      });
+      if (!startedAt) setManual("");
+      return true;
+    } catch (err) {
+      setError(err.message || "Unable to save this time entry. Your values are still available to retry.");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function stop() {
+    setRun(false);
+    const saved = await save(Math.max(1, Math.round(elapsed / 60)), started);
+    if (saved) {
+      setElapsed(0);
+      setStarted(null);
+      setTitle("");
+    }
+  }
+
+  async function retry() {
+    const saved = await save(Math.max(1, Math.round(elapsed / 60)), started);
+    if (saved) {
+      setElapsed(0);
+      setStarted(null);
+      setTitle("");
+    }
+  }
+
+  const total = items.filter((item) => item.capability === "timeTracking").reduce((sum, item) => sum + (item.durationMinutes || 0), 0);
+  const actionLabel = saving ? "Saving…" : run ? "Stop & save" : started && error ? "Retry save" : "Start timer";
+
+  return <div className={card}>
+    <div className="flex justify-between"><div><p className="text-sm font-semibold">Timer</p><p className="text-xs text-parchment-300/50">{total} minutes recorded.</p></div><span className="text-2xl tabular-nums">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span></div>
+    {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
+    <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Activity" className={input}/>
+    <div className="flex gap-2 mt-2">
+      <Button disabled={saving} onClick={() => run ? stop() : started && error ? retry() : (setStarted(Date.now()), setError(""), setRun(true))}>{actionLabel}</Button>
+      <input type="number" min="1" value={manual} onChange={(event) => setManual(event.target.value)} placeholder="Manual min" className={input}/>
+      <Button secondary disabled={!manual || saving} onClick={() => save(manual)}>Add manual</Button>
+    </div>
+  </div>;
 }
 
 function Habits({ user, pageId, items, config }) {
