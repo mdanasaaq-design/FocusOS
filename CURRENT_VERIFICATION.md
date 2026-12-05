@@ -1,3 +1,11 @@
+## 2026-12-06 — recurring Task idempotency (not yet verified)
+
+- Recurring Task generation now uses a deterministic occurrence ID derived from the source Task ID and next due date. A transaction creates the record only when absent; if a previous write committed but the client observed an error, retry will not create a duplicate or overwrite edits to the existing occurrence.
+- Added pure ID-contract assertions and an authenticated browser scenario that completes, reopens and completes the source Task while expecting exactly one next occurrence.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Tool Launcher settings retry (not yet verified)
 
 - Tool Launcher now distinguishes global-settings listener failures from write errors and offers a Retry action. Retrying re-subscribes without writing settings and retains locally edited defaults until a successful save.
