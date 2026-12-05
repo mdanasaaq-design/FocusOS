@@ -145,6 +145,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Selected-day details, calendar navigation and available views.
 - [x] Node/Page association distinct from display-only linking; both independent references persist on the same event.
 - [ ] Event visibility filters and refresh/re-login persistence.
+
+**Implementation slice added 2026-12-06; verification pending:** Calendar now exposes independent Page and Node filters. The filters compose (AND) across linked events and open Task deadlines; unlinked records remain visible under the corresponding All option. Pure contract assertions and authenticated browser coverage were added. Keep the acceptance item open until the consolidated test run passes.
 - [ ] Read/write errors visible and recoverable.
 
 #### P2B-02 Recurrence/date-time
