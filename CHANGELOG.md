@@ -1,3 +1,11 @@
+## 2026-12-05 — Reminder recurrence input hardening
+
+- Made `nextOccurrence` return `null` for missing reminder data, malformed/invalid anchor dates and invalid reference dates instead of entering a futile recurrence scan.
+- Added core regression assertions for each malformed-input case. Existing recurrence tests continue to cover daily/weekly/monthly/yearly behavior, leap-day search and DST boundaries.
+- CI verification is pending; no recurrence package is marked complete from this code change alone.
+
+---
+
 ## 2026-12-05 — Phase 2/3 CI regression isolation
 
 - Reconciled the latest PR #91 head and CI evidence: verify and all five Firestore Emulator regressions passed; Playwright reported 45 passed / 1 failed.
