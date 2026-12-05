@@ -1933,6 +1933,15 @@ test.describe("FocusOS core regression", () => {
     const archived = page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) });
     await expect(archived.getByText(parentName, { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(archived.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
+
+    const parentArchiveRow = archived.getByText(parentName, { exact: true }).locator("..");
+    await parentArchiveRow.getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible({ timeout: 15000 });
+    await expect(archived.getByText(childName, { exact: true })).toBeVisible();
+
+    const childArchiveRow = archived.getByText(childName, { exact: true }).locator("..");
+    await childArchiveRow.getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(page.getByRole("button", { name: new RegExp(childName) })).toBeVisible({ timeout: 15000 });
   });
 
   test("archived Study Nodes remain discoverable and can be restored after reload", async ({ page }) => {
