@@ -1550,8 +1550,7 @@ test.describe("FocusOS core regression", () => {
     const taskName = "E2E Focus Task " + Date.now();
     await page.goto("/tools/tasks");
     await page.getByPlaceholder("Task name").fill(taskName);
-    await page.getByLabel("Priority", { exact: true }).selectOption("normal");
-    await page.getByRole("button", { name: "Add task", exact: true }).click();
+    await submitTaskForm(page);
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
 
     await page.goto("/tools/focus");
