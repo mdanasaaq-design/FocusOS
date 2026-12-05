@@ -9,17 +9,29 @@ export default function SystemPreferences() {
   const { user } = useAuth();
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     if (!user) return;
-    return subscribeConfig(user.uid, (config) => setPreferences(normalizePreferences(config?.preferences)));
+    return subscribeConfig(user.uid, (config) => { setPreferences(normalizePreferences(config?.preferences)); setError(""); }, (err) => setError(err.message || "Unable to load preferences. Check your connection and try again."));
   }, [user]);
-  const update = (patch) => setPreferences((current) => normalizePreferences({ ...current, ...patch }));
-  const updateNested = (key, patch) => setPreferences((current) => normalizePreferences({ ...current, [key]: { ...current[key], ...patch } }));
+  const update = (patch) => { setPreferences((current) => normalizePreferences({ ...current, ...patch })); setSaved(false); setError(""); };
+  const updateNested = (key, patch) => { setPreferences((current) => normalizePreferences({ ...current, [key]: { ...current[key], ...patch } })); setSaved(false); setError(""); };
   async function save() {
+    if (saving) return;
+    setSaving(true);
+    setSaved(false);
     setError("");
-    try { await setConfig(user.uid, { preferences: normalizePreferences(preferences) }); setSaved(true); setTimeout(() => setSaved(false), 2000); }
-    catch (e) { setError(e.message || "Unable to save preferences."); }
+    try {
+      await setConfig(user.uid, { preferences: normalizePreferences(preferences) });
+      setSaved(true);
+    } catch (err) {
+      setError(err.code === "permission-denied"
+        ? "You don't have permission to save these preferences."
+        : err.message || "Unable to save preferences. Your changes are still available to retry.");
+    } finally {
+      setSaving(false);
+    }
   }
   return <section className="card p-6 space-y-6">
     <div><h3 className="font-semibold text-lg">Language & Region</h3><p className="text-xs text-parchment-300/70 mt-1">These settings control how FocusOS presents dates, times, language direction, greetings and accessibility.</p></div>
@@ -57,6 +69,6 @@ export default function SystemPreferences() {
       <div className="grid md:grid-cols-2 gap-4"><label className="text-xs text-parchment-300">UI scale<select value={preferences.accessibility.scale} onChange={(e) => updateNested("accessibility", { scale: e.target.value })} className={`${inputClass} mt-1`}><option value="normal">Normal</option><option value="large">Large</option><option value="extra-large">Extra large</option></select></label><label className="text-xs text-parchment-300">Density<select value={preferences.accessibility.density} onChange={(e) => updateNested("accessibility", { density: e.target.value })} className={`${inputClass} mt-1`}><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="spacious">Spacious</option></select></label></div>
       <div className="grid md:grid-cols-3 gap-3"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={preferences.accessibility.highContrast} onChange={(e) => updateNested("accessibility", { highContrast: e.target.checked })} /> High contrast</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={preferences.accessibility.reducedMotion} onChange={(e) => updateNested("accessibility", { reducedMotion: e.target.checked })} /> Reduced motion</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={preferences.accessibility.largeTargets} onChange={(e) => updateNested("accessibility", { largeTargets: e.target.checked })} /> Large targets</label></div>
     </div>
-    <div className="flex items-center justify-between gap-3 border-t border-ink-600 pt-5">{error ? <p className="text-sm text-red-400">{error}</p> : <p className="text-sm text-emerald-400">{saved ? "Preferences saved ✓" : ""}</p>}<button type="button" onClick={save} className="bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm">Save preferences</button></div>
+    <div className="flex items-center justify-between gap-3 border-t border-ink-600 pt-5">{error ? <p role="alert" aria-live="polite" className="text-sm text-red-400">{error}</p> : <p role="status" className="text-sm text-emerald-400">{saved ? "Preferences saved ✓" : ""}</p>}<button type="button" onClick={save} disabled={saving} aria-busy={saving} className="bg-brass-500 hover:bg-brass-400 disabled:opacity-50 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm">{saving ? "Saving…" : "Save preferences"}</button></div>
   </section>;
 }
