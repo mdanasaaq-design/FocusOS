@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, limit as firestoreLimit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, limit as firestoreLimit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { db } from "../lib/firebase";
 
 const path = (uid) => ["users", uid, "activity"];
@@ -64,6 +64,26 @@ export async function setCapabilityActivity(uid, activityId, activity = {}) {
   const data = { ...normalizeActivity(activity), updatedAt: serverTimestamp() };
   if (!existing.exists()) data.createdAt = serverTimestamp();
   return setDoc(ref, data, { merge: true });
+}
+
+/**
+ * Create an Activity record only when its deterministic ID is absent.
+ * A retry must never overwrite a user's edits to an already-created record.
+ */
+export async function createCapabilityActivityIfMissing(uid, activityId, activity = {}) {
+  if (!uid || !activityId) throw new Error("uid and activityId are required.");
+  if (!activity.type) throw new Error("activity.type is required.");
+  const ref = doc(db, ...path(uid), activityId);
+  return runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(ref);
+    if (existing.exists()) return { created: false };
+    transaction.set(ref, {
+      ...normalizeActivity(activity),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return { created: true };
+  });
 }
 
 export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit = 0, sinceDate = null, onError } = {}, cb) {
