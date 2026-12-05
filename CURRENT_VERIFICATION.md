@@ -1,3 +1,10 @@
+## 2026-12-06 — Page capability runtime read-retry (not yet verified)
+
+- Embedded tool views now surface activity-record and Page-association subscription failures with a shared Retry action. Successful snapshots clear the matching error; retry recreates listeners without changing stored records.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Study and Node Detail subscription retry (not yet verified)
 
 - Study and Node Detail now expose dedicated subscription read errors with Retry actions that recreate their Firestore listeners. Node Detail retries Node, custom-capability and activity subscriptions and clears activity errors after a successful snapshot.
