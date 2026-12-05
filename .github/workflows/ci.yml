@@ -16,6 +16,22 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Report dependency vulnerability inventory
+        continue-on-error: true
+        run: |
+          npm audit --json > /tmp/focusos-npm-audit.json || true
+          npm audit --omit=dev --json > /tmp/focusos-npm-audit-production.json || true
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          for (const [label, path] of [["all", "/tmp/focusos-npm-audit.json"], ["production", "/tmp/focusos-npm-audit-production.json"]]) {
+            const report = JSON.parse(fs.readFileSync(path, "utf8"));
+            console.log(`Dependency audit (${label}):`, JSON.stringify(report.metadata?.vulnerabilities || {}));
+            for (const [name, vulnerability] of Object.entries(report.vulnerabilities || {})) {
+              const advisories = (vulnerability.via || []).map((item) => typeof item === "string" ? item : item.title).join(" | ");
+              console.log(`${vulnerability.severity.toUpperCase()} ${name} [${vulnerability.isDirect ? "direct" : "transitive"}] range=${vulnerability.range} fix=${JSON.stringify(vulnerability.fixAvailable)} ${advisories}`);
+            }
+          }
+          NODE
       - run: npm run lint
       - run: npm test
       - run: npm run build
