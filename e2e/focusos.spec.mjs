@@ -1560,8 +1560,10 @@ test.describe("FocusOS core regression", () => {
     const sessionCount = page.getByTestId("focus-session-count");
     await expect(sessionCount).toHaveAttribute("aria-busy", "false", { timeout: 15000 });
     const before = Number((await sessionCount.innerText()).split(" ")[0]);
-    const taskSelect = page.getByLabel("Focus Task", { exact: true });
-    const nodeSelect = page.getByLabel("Focus Node", { exact: true });
+    const taskSelect = page.getByRole("combobox", { name: "Focus Task", exact: true });
+    const nodeSelect = page.getByRole("combobox", { name: "Focus Node", exact: true });
+    await expect(taskSelect.locator("option").filter({ hasText: taskName })).toHaveCount(1, { timeout: 15000 });
+    await expect(nodeSelect.locator("option").filter({ hasText: nodeName })).toHaveCount(1, { timeout: 15000 });
     await taskSelect.selectOption({ label: taskName });
     await nodeSelect.selectOption({ label: nodeName });
     const taskId = await taskSelect.inputValue();
