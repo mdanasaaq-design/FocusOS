@@ -284,7 +284,7 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
     if (!draft.title.trim()) { setError("Task title is required."); return; }
     setSavingEditId(task.id); setSavedEditId(null); setError("");
     try {
-      await updateCapabilityActivity(user.uid, task.id, { title: draft.title.trim(), dueDate: draft.dueDate || null, priority: draft.priority || "" });
+      await updateCapabilityActivity(user.uid, task.id, { title: draft.title.trim(), dueDate: draft.dueDate || null, priority: draft.priority || "", metadata: { ...task.metadata, startDate: draft.dueDate || null } });
       setEditDrafts((current) => { const next = { ...current }; delete next[task.id]; return next; });
       setSavedEditId(task.id);
     } catch (err) {
@@ -313,7 +313,7 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
       await updateCapabilityActivity(user.uid, t.id, { status: "completed", completedAt: todayKey(new Date(), getConfiguredTimeZone()) });
       completed = true;
       if (t.metadata?.recurrence && t.metadata.recurrence !== "none") {
-        const nextDate = nextScheduledDate(t.dueDate || todayKey(new Date(), getConfiguredTimeZone()), t.metadata.recurrence, getConfiguredTimeZone());
+        const nextDate = nextScheduledDate(t.dueDate || todayKey(new Date(), getConfiguredTimeZone()), t.metadata.recurrence, getConfiguredTimeZone(), t.metadata.startDate || t.dueDate);
         await addCapabilityActivity(user.uid, {
           pageId: t.pageId ?? null,
           pageIds: Array.isArray(t.pageIds) ? t.pageIds : (t.pageId ? [t.pageId] : []),
