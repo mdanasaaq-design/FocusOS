@@ -1618,6 +1618,38 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button", { name: new RegExp(updatedName) })).toContainText("70%", { timeout: 15000 });
   });
 
+  test("Study Nodes can be reparented and retain the new parent after reload", async ({ page }) => {
+    await login(page);
+    await page.goto("/study");
+    const firstParent = "E2E Reparent Source " + Date.now();
+    const secondParent = "E2E Reparent Target " + Date.now();
+    const childName = "E2E Reparent Child " + Date.now();
+
+    await page.getByPlaceholder("e.g. Neural Networks").fill(firstParent);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: firstParent, exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByPlaceholder("e.g. Neural Networks").fill(secondParent);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: secondParent, exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("combobox", { name: "Parent Node", exact: true }).selectOption({ label: firstParent });
+    await page.getByPlaceholder("e.g. Neural Networks").fill(childName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    const move = page.getByRole("combobox", { name: "Move Node to parent", exact: true });
+    await move.selectOption({ label: secondParent });
+    await expect(move.locator("option:checked")).toHaveText(secondParent, { timeout: 15000 });
+    await page.getByRole("link", { name: "Open node", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Node structure", exact: true })).toBeVisible();
+    await expect(page.getByText(secondParent, { exact: true })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(secondParent, { exact: true })).toBeVisible();
+  });
+
   test("archived Study Nodes remain discoverable and can be restored after reload", async ({ page }) => {
     await login(page);
     await page.goto("/study");
