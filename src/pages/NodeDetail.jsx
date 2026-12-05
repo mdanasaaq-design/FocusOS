@@ -37,6 +37,7 @@ export default function NodeDetail() {
   const [nodes, setNodes] = useState([]);
   const [nodesLoading, setNodesLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [activityError, setActivityError] = useState("");
   const [customCapabilities, setCustomCapabilities] = useState([]);
   const [dateKey, setDateKey] = useState(todayKey);
@@ -60,17 +61,17 @@ export default function NodeDetail() {
   useEffect(() => {
     if (!user) return;
     return subscribeAllNodes(user.uid, (items) => { setNodes(items); setNodesLoading(false); setLoadError(""); }, { onError: (error) => { setNodesLoading(false); setLoadError(error.message || "Unable to load Nodes. Check your connection and try again."); } });
-  }, [user]);
+  }, [user, reloadKey]);
 
   useEffect(() => {
     if (!user) return;
     return subscribeUserCapabilities(user.uid, setCustomCapabilities, { onError: (error) => setLoadError(error.message || "Unable to load capability definitions.") });
-  }, [user]);
+  }, [user, reloadKey]);
 
   useEffect(() => {
     if (!user || !nodeId) return;
     return subscribeNodeActivity(user.uid, nodeId, setActivity, 30, (error) => setActivityError(error.message || "Unable to load Node activity history."));
-  }, [user, nodeId]);
+  }, [user, nodeId, reloadKey]);
 
   const node = useMemo(() => nodes.find((item) => item.id === nodeId) || null, [nodes, nodeId]);
   const children = useMemo(() => node ? childrenOf(nodes, node.id) : [], [nodes, node]);
@@ -113,6 +114,12 @@ export default function NodeDetail() {
       return { key, label: builtIn?.label || customMap.get(key) || key.replace(/^custom:/, "Custom ") };
     });
   }, [node, customCapabilities]);
+
+  function retryNodeData() {
+    setLoadError("");
+    setNodesLoading(true);
+    setReloadKey((key) => key + 1);
+  }
 
   async function saveValues() {
     const missing = getMissingRequiredFields(node.fields, values);
@@ -157,7 +164,7 @@ export default function NodeDetail() {
   }
 
   if (!node) {
-    return <div className="px-4 sm:px-6 lg:px-8 py-8 max-w-5xl"><Link to="/pages" className="inline-flex items-center gap-2 text-sm text-brass-400 hover:text-brass-300"><ArrowLeft size={15} /> Back to Pages</Link>{loadError && <p role="alert" className="mt-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{loadError}</p>}<section className="card p-8 mt-5 text-center">{nodesLoading ? <p role="status" className="text-sm text-parchment-300/60">Loading Node…</p> : <><FolderTree size={30} className="mx-auto text-parchment-300/40 mb-3" /><h2 className="font-semibold">Node not found</h2><p className="text-sm text-parchment-300/60 mt-1">It may have been archived or removed.</p></>}</section></div>;
+    return <div className="px-4 sm:px-6 lg:px-8 py-8 max-w-5xl"><Link to="/pages" className="inline-flex items-center gap-2 text-sm text-brass-400 hover:text-brass-300"><ArrowLeft size={15} /> Back to Pages</Link>{loadError && <div role="alert" className="mt-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex flex-wrap items-center justify-between gap-3"><span>{loadError}</span><button type="button" onClick={retryNodeData} className="rounded border border-clay-500/40 px-3 py-1.5 text-xs font-semibold">Retry loading Node data</button></div>}<section className="card p-8 mt-5 text-center">{nodesLoading ? <p role="status" className="text-sm text-parchment-300/60">Loading Node…</p> : <><FolderTree size={30} className="mx-auto text-parchment-300/40 mb-3" /><h2 className="font-semibold">Node not found</h2><p className="text-sm text-parchment-300/60 mt-1">It may have been archived or removed.</p></>}</section></div>;
   }
 
   const trackingType = node.tracking?.type || "derived";
@@ -165,6 +172,7 @@ export default function NodeDetail() {
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto space-y-5">
+      {loadError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex flex-wrap items-center justify-between gap-3"><span>{loadError}</span><button type="button" onClick={retryNodeData} className="rounded border border-clay-500/40 px-3 py-1.5 text-xs font-semibold">Retry loading Node data</button></div>}
       <div className="flex items-center gap-2 text-xs text-parchment-300/60"><Link to="/pages" className="hover:text-parchment-100">Pages</Link>{parent && <><ChevronRight size={12} /><span>{parent.name}</span></>}<ChevronRight size={12} /><span className="text-parchment-100">{node.name}</span></div>
 
       <header className="card p-6 border border-ink-700">
