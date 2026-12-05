@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (capability configuration hardening)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `d6d475a` (pure capability-key normalization assertions; preceding commits wire safe normalization through Page and Node configuration and add custom-capability read retry).
+- Capability-key arrays now tolerate malformed entries and duplicates while retaining unknown strings for forward compatibility. Node custom-capability data provides read retry.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (recurring Task idempotency)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
