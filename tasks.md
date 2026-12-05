@@ -21,7 +21,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ## Immediate security triage
 
-- [ ] **SEC-01 npm dependency audit:** inspect the full `npm audit` advisory output and safely remediate the reported 11 vulnerabilities (2 moderate, 8 high, 1 critical). The Windows `npm ci` output reported counts only; affected packages, advisory IDs and compatible fixed versions are not yet known. Do not run `npm audit fix --force` or approve install scripts without reviewing the exact changes.
+- [ ] **SEC-01 npm dependency audit:** current CI audit preview reports **4 high vulnerabilities**, all in production dependencies: `firebase@12.18.0` resolves `@firebase/firestore@4.17.1`, which pins `@grpc/grpc-js@~1.9.0` (locked `1.9.16`). The reported gRPC advisories affect versions through `1.13.5`; npm's suggested `firebase@9.14.0` remediation is a semver-major downgrade and is not acceptable without compatibility review. Investigate a supported Firebase SDK upgrade or a narrowly scoped, tested override; do not use `npm audit fix --force`. No dependency change has been applied.
 
 ## Phase 0 — Audit and scope lock
 
