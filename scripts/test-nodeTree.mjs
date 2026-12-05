@@ -13,6 +13,7 @@ import {
   wouldCreateCycleByParentIds,
   hasInvalidParentChain,
   validateNodeReparent,
+  validateNodeRestore,
   rebuildNodePaths,
   chunkNodePathWrites,
   planNodePathRepair,
@@ -185,6 +186,29 @@ check(
 check("hasInvalidParentChain accepts a valid tree", hasInvalidParentChain(authoritativeNodes), false);
 check("hasInvalidParentChain detects a missing ancestor", hasInvalidParentChain([{ id: "child", parentId: "missing" }]), true);
 check("hasInvalidParentChain detects a cycle", hasInvalidParentChain([{ id: "a", parentId: "b" }, { id: "b", parentId: "a" }]), true);
+
+const restoreTree = [
+  { id: "root", parentId: null, moduleKey: "study", archived: true },
+  { id: "child", parentId: "root", moduleKey: "study", archived: true },
+  { id: "leaf", parentId: "child", moduleKey: "study", archived: true },
+];
+checkThrows(
+  "Node restore rejects an archived ancestor",
+  () => validateNodeRestore(restoreTree, "child")
+);
+check(
+  "Node restore is allowed after its parent is restored",
+  validateNodeRestore(restoreTree.map((node) => node.id === "root" ? { ...node, archived: false } : node), "child"),
+  { nodeId: "child", parentId: "root", path: ["root"] }
+);
+checkThrows(
+  "Node restore rejects a missing ancestor",
+  () => validateNodeRestore([{ id: "child", parentId: "missing", moduleKey: "study", archived: true }], "child")
+);
+checkThrows(
+  "Node restore rejects an invalid cyclic ancestor chain",
+  () => validateNodeRestore([{ id: "a", parentId: "b", moduleKey: "study", archived: true }, { id: "b", parentId: "a", moduleKey: "study", archived: true }], "a")
+);
 
 const nodeMoveTree = [
   { id: "root-a", parentId: null, path: [], moduleKey: "notes" },
