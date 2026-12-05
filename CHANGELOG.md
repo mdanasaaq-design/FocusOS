@@ -1,3 +1,11 @@
+## 2026-12-06 — Independent Calendar Page and Node filters
+
+- Added independent Page and Node filters to the Calendar; when both are selected they compose as view constraints, without changing event or Task records.
+- The same filter contract applies to linked Calendar events and open Task deadlines. General/unlinked records remain visible only when the corresponding dimension is set to All.
+- Added pure contract assertions and an authenticated browser scenario for Page-only, Node-only, combined and cleared filters. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Node restore hierarchy safety and E2E archive corrections
 
 - Added a pure restore validator that checks authoritative parentId ancestry, rejects archived ancestors, missing parents, cross-module ancestry and cycles.
