@@ -7,7 +7,7 @@ import { calculateHabitStreak, getHabitCheckinId, getHabitHistoryPeriods, getHab
 import { todayKey, formatDate } from "../lib/dates";
 import { createSchedule, createTarget, nextScheduledDate, summarizeInsights } from "../data/planning";
 import { subscribePages } from "../data/pages";
-import { subscribeNodes } from "../data/nodes";
+import { subscribeAllNodes } from "../data/nodes";
 import { getPageRuntimeToolKeys, getToolDefinition, resolveToolViewConfig } from "../tools/registry.js";
 
 const card = "rounded-xl border border-ink-700 bg-ink-800/40 p-4";
@@ -825,8 +825,8 @@ function Workout({ user, pageId, items }) {
   const [nodes, setNodes] = useState([]);
   const [goalItems, setGoalItems] = useState([]);
 
-  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0 }, setGoalItems), [user.uid]);
-  useEffect(() => subscribeNodes(user.uid, "core", setNodes, {
+  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0, onError: (err) => setError(err.message || "Unable to load Goals for association.") }, setGoalItems), [user.uid]);
+  useEffect(() => subscribeAllNodes(user.uid, setNodes, {
     onError: (err) => setError(err.message || "Unable to load Nodes for workout association."),
   }), [user.uid]);
 
@@ -960,10 +960,10 @@ function Measurements({ user, pageId, items }) {
   const [nodes, setNodes] = useState([]);
   const [goalItems, setGoalItems] = useState([]);
 
-  useEffect(() => subscribeNodes(user.uid, "core", setNodes, {
+  useEffect(() => subscribeAllNodes(user.uid, setNodes, {
     onError: (err) => setError(err.message || "Unable to load Nodes for measurement association."),
   }), [user.uid]);
-  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0 }, setGoalItems), [user.uid]);
+  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0, onError: (err) => setError(err.message || "Unable to load Goals for association.") }, setGoalItems), [user.uid]);
 
   const logs = items.filter((item) => item.capability === "measurements" && item.type === "measurement").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
