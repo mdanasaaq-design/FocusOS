@@ -1,3 +1,11 @@
+## 2026-12-06 — Capability configuration hardening (not yet verified)
+
+- Added shared capability-key normalization: malformed non-string/blank entries are ignored, duplicate keys are removed, whitespace is trimmed, and unknown string keys are preserved for forward compatibility. Page configuration, Node Detail and custom Node capability rendering use it.
+- Node custom-capability definition/value reads now expose a Retry action.
+- Pure assertions cover malformed and duplicate keys. No tests, lint, build, emulator or Playwright run has been performed for this batch; consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — recurring Task idempotency (not yet verified)
 
 - Recurring Task generation now uses a deterministic occurrence ID derived from the source Task ID and next due date. A transaction creates the record only when absent; if a previous write committed but the client observed an error, retry will not create a duplicate or overwrite edits to the existing occurrence.
