@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (recurring Task idempotency)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `7992193` (recurring Task generation uses a transactional create-if-missing helper); preceding commits add deterministic occurrence IDs and browser coverage.
+- Completing a recurring Task now derives a stable next-occurrence ID from the source Task and next due date. Transactional create-if-missing prevents duplicates after ambiguous responses and avoids overwriting an already-created occurrence that the user has edited.
+- Pure and browser regressions are added but unverified. Phase estimates remain provisional at 44% / 18%; consolidated local verification remains pending.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Tool Launcher read recovery)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
