@@ -130,7 +130,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 - [ ] P3-02 Onboarding and regional preferences consistent across all relevant surfaces.
 - [ ] P3-03 Responsive verification at narrow mobile, large mobile, tablet and desktop.
 - [ ] P3-04 Keyboard, focus, semantic labels, screen reader, contrast, touch targets and reduced motion (WCAG 2.2 AA review target).
-- [ ] P3-05 Loading/empty/success/validation/permission/offline/read/write/retry states; actionable lint-warning review. **Implemented 2026-12-06, verification pending:** Calendar, Timetables, Study, Node Detail and Page Capability Runtime now surface selected Firestore subscription read failures with Retry actions; write/permission/offline matrix remains open.
+- [ ] P3-05 Loading/empty/success/validation/permission/offline/read/write/retry states; actionable lint-warning review. **Implemented 2026-12-06, verification pending:** Calendar, Timetables, Study, Node Detail and Page Capability Runtime now surface selected Firestore subscription read failures with Retry actions; write/permission/offline matrix remains open; Tool Launcher also retries global settings reads without discarding local edits (verification pending).
 - [ ] P3-06 Measure performance/query behavior; optimize only demonstrated bottlenecks; preserve legacy compatibility.
 - [ ] P3-07 Backup/restore help copy accurately explains v2/v3 and additive restore.
 
