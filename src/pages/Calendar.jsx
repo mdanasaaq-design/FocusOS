@@ -28,13 +28,15 @@ export default function CalendarPage() {
   const [editingId, setEditingId] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [eventsLoading, setEventsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!user) return;
     const handleLoadError = (err) => {
-      setError(err.message || "Unable to load calendar data. Check your connection and try again.");
+      setLoadError(err.message || "Unable to load calendar data. Check your connection and try again.");
       setEventsLoading(false);
     };
     const u1 = subscribeConfig(user.uid, (config) => setPreferences(config?.preferences || {}), handleLoadError);
@@ -43,7 +45,7 @@ export default function CalendarPage() {
     const u3 = subscribeCollection(user.uid, "reminders", (items) => { setEvents(items); setEventsLoading(false); }, undefined, handleLoadError);
     const u4 = subscribeCapabilityActivity(user.uid, { sinceDate: todayKey(new Date(Date.now() - 365 * 86400000), preferences?.timeZone || "Asia/Kolkata"), limit: 0, onError: handleLoadError }, setActivity);
     return () => { u1(); u2(); u3(); u4(); uNodes(); };
-  }, [user, preferences?.timeZone]);
+  }, [user, preferences?.timeZone, reloadKey]);
 
   const timeZone = preferences?.timeZone || "Asia/Kolkata";
   const calendarSystem = preferences?.calendar?.primary || "gregorian";
@@ -59,6 +61,12 @@ export default function CalendarPage() {
   const selectedKey = dayKey(selected, timeZone);
   const selectedEvents = visibleEvents.filter((event) => occursOnDateKey(event, selectedKey));
   const selectedTasks = tasks.filter((task) => task.dueDate === selectedKey);
+
+  function retryCalendarLoad() {
+    setLoadError("");
+    setEventsLoading(true);
+    setReloadKey((key) => key + 1);
+  }
 
   function goToday() { const now = new Date(); setCursor(now); setSelected(now); }
   function moveMonth(delta) { setCursor((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1)); }
@@ -107,6 +115,7 @@ export default function CalendarPage() {
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto"><select aria-label="Filter calendar by Page" value={pageFilter} onChange={(event) => setPageFilter(event.target.value)} className="w-full sm:w-auto bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="all">All Pages</option>{activePages.map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}</select><select aria-label="Filter calendar by Node" value={nodeFilter} onChange={(event) => setNodeFilter(event.target.value)} className="w-full sm:w-auto bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="all">All Nodes</option>{activeNodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select><button type="button" onClick={() => openAdd()} className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-xs"><Plus size={14}/> Event</button></div>
       </header>
 
+      {loadError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300"><span>{loadError}</span><button type="button" onClick={retryCalendarLoad} className="rounded-md border border-clay-500/40 px-3 py-1.5 text-xs font-semibold">Retry loading calendar</button></div>}
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
