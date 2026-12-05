@@ -150,7 +150,9 @@ export async function archiveNode(uid, nodeId, archived) {
     const activeDescendants = descendantsOf(allNodes, nodeId).filter((descendant) => !descendant.archived);
     if (activeDescendants.length) {
       const count = activeDescendants.length;
-      throw new Error(`Archive or move all ${count} active descendant Node${count === 1 ? "" : "s"} before archiving this Node.`);
+      throw new Error(count === 1
+        ? "Archive or move the active descendant Node before archiving this Node."
+        : `Archive or move all ${count} active descendant Nodes before archiving this Node.`);
     }
   }
 
