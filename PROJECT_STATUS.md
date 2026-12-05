@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (embedded tool read recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `4687922` (Page Capability Runtime activity/Page association read-error and retry handling).
+- Embedded tool views now surface capability activity and Page association listener failures with a shared Retry action. Successful snapshots clear read errors; retry is read-only.
+- Implementation is unverified pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Node read recovery)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
