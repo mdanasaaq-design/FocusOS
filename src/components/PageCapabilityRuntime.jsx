@@ -314,7 +314,9 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
       completed = true;
       if (t.metadata?.recurrence && t.metadata.recurrence !== "none") {
         const nextDate = nextScheduledDate(t.dueDate || todayKey(new Date(), getConfiguredTimeZone()), t.metadata.recurrence, getConfiguredTimeZone(), t.metadata.startDate || t.dueDate);
-        await addCapabilityActivity(user.uid, {
+        if (!nextDate) throw new Error("Unable to calculate the next recurring Task date.");
+        const nextTaskId = getRecurringTaskId(t.id, nextDate);
+        await setCapabilityActivity(user.uid, nextTaskId, {
           pageId: t.pageId ?? null,
           pageIds: Array.isArray(t.pageIds) ? t.pageIds : (t.pageId ? [t.pageId] : []),
           capability: "tasks",
