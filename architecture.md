@@ -427,3 +427,8 @@ Pure domain rules should be testable without Firebase or React where practical. 
 Awwab is a future assistant layer above FocusOS, not the foundation of its data model. It should use validated application/domain interfaces for context retrieval, planning, memory, calendar interaction, notifications, automation, and voice.
 
 Awwab must respect user permissions, record ownership, domain validation, and the same data-integrity rules as the main application. It must not bypass those rules or mutate arbitrary Firestore documents directly.
+
+
+## Node archive and restore ordering
+
+Archiving a Node is rejected while it has active descendants, so active descendants cannot become hidden beneath an archived ancestor. Restoring an archived Node is also rejected while any ancestor remains archived. Restore the hierarchy from the highest archived ancestor downward. Both checks derive ancestry from authoritative `parentId` links; missing ancestors and cycles fail closed. Node values, activity, and stable IDs remain untouched by archive/restore operations.
