@@ -28,9 +28,12 @@ export default function Study() {
   const [name, setName] = useState("");
   const [parentId, setParentId] = useState("");
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [nodeProgressValues, setNodeProgressValues] = useState({});
   useEffect(() => user ? subscribeNodes(user.uid, "study", (nextNodes) => {
     setNodes(nextNodes);
+    setLoadError("");
     setPendingParentById((current) => {
       let changed = false;
       const next = { ...current };
@@ -47,9 +50,14 @@ export default function Study() {
     includeArchived: true,
     onError: (err) => {
       setPendingParentById({});
-      setError(err.message || "Unable to load Study Nodes. Check your connection and try again.");
+      setLoadError(err.message || "Unable to load Study Nodes. Check your connection and try again.");
     },
-  }) : undefined, [user]);
+  }) : undefined, [user, reloadKey]);
+  function retryStudyLoad() {
+    setLoadError("");
+    setReloadKey((key) => key + 1);
+  }
+
   const visibleNodes = useMemo(() => {
     if (!Object.keys(pendingParentById).length) return nodes;
     const moved = nodes.map((node) => Object.prototype.hasOwnProperty.call(pendingParentById, node.id)
@@ -131,6 +139,7 @@ export default function Study() {
     }
   }
   return <div className="space-y-5 max-w-6xl mx-auto">
+    {loadError && <div role="alert" className="card px-4 py-3 text-sm text-clay-300 flex flex-wrap items-center justify-between gap-3"><span>{loadError}</span><button type="button" onClick={retryStudyLoad} className="rounded border border-ink-600 px-3 py-1.5 text-xs font-semibold">Retry loading Nodes</button></div>}
     {error && <div role="alert" className="card px-4 py-3 text-sm text-clay-300">{error}</div>}
     <header><p className="text-xs uppercase tracking-widest text-brass-500">Universal hierarchy</p><h1 className="text-2xl font-display font-semibold mt-1">Study / Work</h1><p className="text-sm text-parchment-300/60 mt-1">Build any depth: College → Semester → Subject → Unit → Topic → Resource.</p></header>
     <div className="grid lg:grid-cols-[1fr_320px] gap-5">
