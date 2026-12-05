@@ -130,7 +130,8 @@ test.describe("FocusOS core regression", () => {
     await page.goto("/tools");
     await expect(page.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
     await page.getByRole("link", { name: /Tasks.*Open tool/ }).click();
-    await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page).toHaveURL(/\\/tools\\/tasks$/);
+    await expect(page.getByPlaceholder("Task name")).toBeVisible({ timeout: 15000 });
     await page.goto("/tools/not-a-registered-tool");
     await expect(page.getByRole("heading", { name: "Tool not found", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Back to Tools", exact: true })).toBeVisible();
@@ -1554,6 +1555,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Name", { exact: true }).fill(updatedName);
     await page.getByLabel("Description", { exact: true }).fill("Node detail persistence regression.");
     await page.getByLabel("Tasks", { exact: true }).check();
+    await expect(page.getByTestId("node-capability-config-tasks")).toBeVisible({ timeout: 5000 });
     await page.getByLabel("Default view", { exact: true }).selectOption("board");
     await page.getByRole("button", { name: "Save identity", exact: true }).click();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
