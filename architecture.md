@@ -279,6 +279,7 @@ Current Node workflow details:
 - `capabilityConfig` is keyed by built-in capability key and stores the selected capability's validated defaults (for example a Tasks view).
 - `presentation` stores Node navigation/Dashboard visibility, collapsed-by-default behavior and independent navigation/Dashboard ordering. These flags do not mutate Page presentation.
 - Archiving a Study Node is non-destructive. The Study surface lists archived Nodes after reload and provides a restore action; values and activity remain attached to the same Node.
+- Archiving a Node with active descendants is refused with an actionable error. Descendants must be archived or moved first, preventing active Nodes from becoming hidden beneath an archived ancestor. Descendants archived independently remain independently restorable; Node values and activity are never deleted.
 
 ### 7.3 Node path invariant
 
