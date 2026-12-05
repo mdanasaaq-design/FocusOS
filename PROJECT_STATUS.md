@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Node Detail error isolation)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `3ef9edc` (dedicated Node activity history retry; preceded by separate Node/capability error channels).
+- Node Detail now keeps Node and custom-capability read errors independent and offers a dedicated activity-history retry action.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Calendar keyboard accessibility)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
