@@ -26,6 +26,8 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 - Phase estimates remain 44% / 18%; the passing regression batch does not close the wider P2A–P2D or P3 acceptance gates.
 
 ---
+**Additional change awaiting CI #475384:** Sidebar Page-navigation subscriptions now surface an actionable error alert. Cached navigation state is keyed by authenticated UID, so a previous account's Page tree is not rendered after sign-out/account switch while the next subscription is loading.
+
 ## Latest PR #91 verification — 2026-12-05
 **Additional unverified changes after that run:** the Task priority select now has an explicit accessible name and the Focus fixture asserts it; `nextOccurrence` safely rejects missing/malformed reminder inputs with core regression assertions; timetable deletion now requires confirmation and the browser test verifies cancel/confirm plus active-schedule cleanup; malformed timetable collections/rows are normalized into invalid repair placeholders and covered by domain tests; missing IDs receive persisted replacements only on explicit user save. These changes are on the current PR head and require the active CI run for verification.
 
