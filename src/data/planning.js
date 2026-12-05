@@ -13,7 +13,7 @@ export function createSchedule({ recurrence = "none", startDate, timezone = null
 }
 
 function asDateKey(value, timeZone) {
-  if (typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return value;
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   return value instanceof Date && !Number.isNaN(value.getTime()) ? todayKey(value, timeZone) : null;
 }
 
