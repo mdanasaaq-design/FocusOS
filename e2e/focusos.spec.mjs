@@ -1863,9 +1863,13 @@ test.describe("FocusOS core regression", () => {
 
     await page.goto("/study");
     await page.getByRole("button", { name: new RegExp(grandchildName) }).click();
+    const grandchildMove = page.getByRole("combobox", { name: "Move Node to parent", exact: true });
+    await expect(grandchildMove.locator("option").filter({ hasText: firstParent })).toHaveCount(1);
+    await grandchildMove.selectOption({ label: firstParent });
+    await expect(grandchildMove.locator("option:checked")).toHaveText(firstParent, { timeout: 15000 });
     await page.getByRole("link", { name: "Open node", exact: true }).click();
     await expect(page.getByRole("heading", { name: grandchildName, exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText(childName, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(firstParent, { exact: true }).first()).toBeVisible();
   });
 
   test("Study/Work import is explicit, repeatable and preserves legacy source records", async ({ page }) => {
