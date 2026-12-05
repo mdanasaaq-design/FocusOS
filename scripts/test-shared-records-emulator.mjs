@@ -38,7 +38,7 @@ try {
   const uid = credential.user.uid;
   const { addPage, reparentPage, updatePage } = pagesApi;
   const { addNode, getNode } = nodesApi;
-  const { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity } = activityApi;
+  const { addCapabilityActivity, updateCapabilityActivity, setCapabilityActivity, subscribeCapabilityActivity } = activityApi;
   const { createToolViewPlacement, resolveToolViewConfig } = toolRegistry;
 
   const pageA = await addPage(uid, { name: "Shared view A" });
@@ -118,6 +118,37 @@ try {
     observed[surface].some((item) => item.id === sharedTask.id && item.title === "Shared task edited" && item.priority === "high")
   ), "edited shared task in all views");
 
+  // Model an ambiguous Focus write: the first stable-ID write committed,
+  // but the caller cannot know whether its response arrived and retries.
+  // The retry must update the same document, not create a duplicate session.
+  const focusSessionId = `focus-retry-${Date.now()}`;
+  const focusSessionRef = doc(db, "users", uid, "activity", focusSessionId);
+  const focusSession = {
+    pageId: pageA.id,
+    nodeId: nodeChild.id,
+    capability: "focus",
+    type: "focus_completed",
+    title: "Focus session first attempt",
+    date: "2026-12-05",
+    durationMinutes: 25,
+    status: "completed",
+    metadata: { taskId: sharedTask.id, taskTitle: "Shared task edited" },
+  };
+  await setCapabilityActivity(uid, focusSessionId, focusSession);
+  const firstFocusWrite = await getDoc(focusSessionRef);
+  if (!firstFocusWrite.exists()) throw new Error("The first stable-ID Focus session write was not persisted.");
+  const originalCreatedAt = firstFocusWrite.data().createdAt?.toMillis?.();
+  await setCapabilityActivity(uid, focusSessionId, {
+    ...focusSession,
+    title: "Focus session retry",
+  });
+  const retriedFocusWrite = await getDoc(focusSessionRef);
+  assert.equal(retriedFocusWrite.id, focusSessionId);
+  assert.equal(retriedFocusWrite.data().title, "Focus session retry");
+  assert.equal(retriedFocusWrite.data().createdAt?.toMillis?.(), originalCreatedAt, "retry must preserve the original session creation timestamp");
+  assert.equal(retriedFocusWrite.data().metadata.taskId, sharedTask.id);
+  assert.equal(retriedFocusWrite.data().nodeId, nodeChild.id);
+
   const unassociatedTask = await addCapabilityActivity(uid, {
     pageId: null,
     pageIds: [],
@@ -160,7 +191,7 @@ try {
   assert.equal(preservedNode.pageId, pageA.id);
 
   stops.forEach((stop) => stop());
-  console.log("PASS shared-record emulator contract: one stable task ID across two Page views and standalone, edits propagate, unassociated records stay general, placement config remains isolated, and Page/Node trees remain independent.");
+  console.log("PASS shared-record emulator contract: one stable task ID across two Page views and standalone, edits propagate, unassociated records stay general, placement config remains isolated, and Page/Node trees remain independent; Focus stable-ID retry updates one durable session.");
 } finally {
   if (firebaseAuth) await deleteApp(firebaseAuth.app);
   await vite.close();
