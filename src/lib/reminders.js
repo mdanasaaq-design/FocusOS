@@ -73,7 +73,7 @@ export function nextOccurrence(reminder, from = new Date()) {
   }
 
   const cursor = new Date(Math.max(anchor.getTime(), start.getTime()));
-  for (let i = 0; i < 366 * 2; i++) {
+  for (let i = 0; i < 366 * 5; i++) {
     if (occursOnDate(reminder, cursor)) return new Date(cursor);
     cursor.setDate(cursor.getDate() + 1);
   }
