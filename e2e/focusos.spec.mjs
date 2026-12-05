@@ -1527,6 +1527,18 @@ test.describe("FocusOS core regression", () => {
     }
   });
 
+  test("standalone Timer records manual entries and retains values after reload", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/timer");
+    await expect(page.getByRole("heading", { name: "Timer", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByPlaceholder("Activity").fill("E2E manual time entry");
+    await page.getByPlaceholder("Manual min").fill("15");
+    await page.getByRole("button", { name: "Add manual", exact: true }).click();
+    await expect(page.getByText("15 minutes recorded.", { exact: true })).toBeVisible({ timeout: 15000 });
+    await page.reload();
+    await expect(page.getByText("15 minutes recorded.", { exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
   test("Focus sessions complete once and persist across reloads", async ({ page }) => {
     await login(page);
     await page.goto("/tools/focus");
