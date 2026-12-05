@@ -99,6 +99,12 @@ export default function Timetables() {
   const validation = validateEntries(draft.entries);
   const activeEntries = activeTimetable ? normalizeTimetableEntries(activeTimetable.entries) : [];
   const activeValidation = validateEntries(activeEntries);
+  const activeHasMalformedEntries = Boolean(activeTimetable && (
+    (activeTimetable.entries != null && !Array.isArray(activeTimetable.entries))
+    || (Array.isArray(activeTimetable.entries) && activeTimetable.entries.some((entry) => (
+      !entry || typeof entry !== "object" || typeof entry.id !== "string" || !entry.id.trim()
+    )))
+  ));
 
   async function handleSave(e) {
     e.preventDefault();
@@ -106,8 +112,14 @@ export default function Timetables() {
     setError("");
     setSavingTimetable(true);
     try {
-      if (editingId === "new") await addTimetable(user.uid, draft);
-      else await updateTimetable(user.uid, editingId, draft);
+      const persistedDraft = {
+        ...draft,
+        entries: draft.entries.map((entry) => entry.id.startsWith("malformed-entry-")
+          ? { ...entry, id: crypto.randomUUID() }
+          : entry),
+      };
+      if (editingId === "new") await addTimetable(user.uid, persistedDraft);
+      else await updateTimetable(user.uid, editingId, persistedDraft);
       closeEditor();
     } catch (err) {
       setError(err.message || "Unable to save timetable.");
@@ -192,7 +204,7 @@ export default function Timetables() {
             </h3>
           </div>
           <div className="space-y-1.5">
-            {!activeValidation.isValid && <p role="alert" className="mb-3 text-xs text-clay-300">This timetable contains invalid or incomplete entries. Edit it to repair the schedule before relying on its completion tracking.</p>}
+            {(!activeValidation.isValid || activeHasMalformedEntries) && <p role="alert" className="mb-3 text-xs text-clay-300">This timetable contains invalid or incomplete entries. Edit it to repair the schedule before relying on its completion tracking.</p>}
             {[...activeEntries]
               .sort((a, b) => (a.from || "").localeCompare(b.from || ""))
               .map((entry) => {
