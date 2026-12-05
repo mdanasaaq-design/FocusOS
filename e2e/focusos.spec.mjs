@@ -1853,6 +1853,14 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(secondParent, { exact: true })).toBeVisible();
     await expect(page.getByText(grandchildName, { exact: true })).toBeVisible();
 
+    await page.getByLabel("Move Node to parent", { exact: true }).selectOption({ label: firstParent });
+    await page.getByRole("button", { name: "Move Node", exact: true }).click();
+    await expect(page.getByText("Node moved successfully.", { exact: true })).toBeVisible({ timeout: 15000 });
+    await page.reload();
+    await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(firstParent, { exact: true })).toBeVisible();
+    await expect(page.getByText(grandchildName, { exact: true })).toBeVisible();
+
     await page.goto("/study");
     await page.getByRole("button", { name: new RegExp(grandchildName) }).click();
     await page.getByRole("link", { name: "Open node", exact: true }).click();
