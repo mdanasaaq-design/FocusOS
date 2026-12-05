@@ -7,6 +7,7 @@ import {
   computeNodePathFromParentIds,
   computeDescendantPathUpdates,
   childrenOf,
+  descendantsOf,
   hasAncestor,
   wouldCreateCycle,
   wouldCreateCycleByParentIds,
@@ -73,6 +74,16 @@ check(
 );
 check("childrenOf a leaf node with no children -> []", childrenOf(nodes, "ai").length, 0);
 check("childrenOf a truly childless node -> []", childrenOf(nodes, "geography"), []);
+check(
+  "descendantsOf returns the complete nested subtree without the root",
+  descendantsOf([
+    { id: "root", parentId: null },
+    { id: "child", parentId: "root" },
+    { id: "grandchild", parentId: "child" },
+    { id: "other", parentId: null },
+  ], "root").map((node) => node.id),
+  ["child", "grandchild"]
+);
 
 // --- computeDescendantPathUpdates ---
 const treeWithPaths = [
