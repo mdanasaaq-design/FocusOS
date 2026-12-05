@@ -1,3 +1,10 @@
+## 2026-12-05 — Production dependency audit triage
+
+- CI audit preview reports four high vulnerabilities in production Firebase/Firestore dependencies through `@grpc/grpc-js@1.9.16`.
+- npm's suggested Firebase 9.14.0 remediation is a semver-major downgrade; no dependency or lockfile change was accepted without compatibility verification.
+- Follow-up is to evaluate a compatible Firebase SDK update or narrowly scoped override and run full emulator/browser verification. No force fix was applied.
+
+---
 ## 2026-12-05 — Timetable malformed-data resilience
 
 - Added safe normalization for malformed timetable entry collections and null/non-object legacy rows so timetable list/editor/active views can render without throwing.
