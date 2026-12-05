@@ -335,6 +335,7 @@ function Timer({ user, pageId, items }) {
   const [manual, setManual] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const entryIdRef = useRef(null);
 
   useEffect(() => {
     if (!run) return undefined;
@@ -347,7 +348,9 @@ function Timer({ user, pageId, items }) {
     setSaving(true);
     setError("");
     try {
-      await addCapabilityActivity(user.uid, {
+      const entryId = entryIdRef.current || createCapabilityActivityId(user.uid);
+      entryIdRef.current = entryId;
+      await setCapabilityActivity(user.uid, entryId, {
         pageId,
         capability: "timeTracking",
         type: "time_entry",
@@ -357,6 +360,7 @@ function Timer({ user, pageId, items }) {
         status: "completed",
         metadata: { startedAt, source: startedAt ? "timer" : "manual" },
       });
+      entryIdRef.current = null;
       if (!startedAt) setManual("");
       return true;
     } catch (err) {
