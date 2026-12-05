@@ -44,6 +44,20 @@ assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-10"), true);
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-11"), false);
 assert.equal(occursOnDateKey(dailyReminder, "not-a-date"), false);
 
+const previousTimeZone = process.env.TZ;
+process.env.TZ = "America/New_York";
+try {
+  const springOccurrence = nextOccurrence({ date: "2026-03-01", repeat: "weekly" }, new Date(2026, 2, 7, 12));
+  assert.equal(todayKey(springOccurrence, "America/New_York"), "2026-03-08");
+  assert.equal(springOccurrence.getHours(), 0, "spring DST recurrence should remain at local midnight");
+  const autumnOccurrence = nextOccurrence({ date: "2026-10-25", repeat: "weekly" }, new Date(2026, 9, 31, 12));
+  assert.equal(todayKey(autumnOccurrence, "America/New_York"), "2026-11-01");
+  assert.equal(autumnOccurrence.getHours(), 0, "autumn DST recurrence should remain at local midnight");
+} finally {
+  if (previousTimeZone === undefined) delete process.env.TZ;
+  else process.env.TZ = previousTimeZone;
+}
+
 console.log("Core date/preference tests passed.");
 
 import { MODULES, isModuleEnabled, isValidNodeModuleKey } from "../src/modules/registry.js";
