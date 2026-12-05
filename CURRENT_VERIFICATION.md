@@ -1,3 +1,11 @@
+## 2026-12-06 — Node Detail reparent implementation (not yet verified)
+
+- Added a Node Detail parent selector and explicit Move Node action. The UI filters out the current Node, descendants, archived Nodes and other module namespaces; `reparentNode` remains the authoritative validator and updates derived descendant paths.
+- Extended the authenticated browser scenario to move a nested Node from Node Detail and confirm the new parent and grandchild survive reload.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Page Tool View placement management (not yet verified)
 
 - Pages now supports duplicating a Tool View placement with a fresh stable placement ID and copied local configuration, and moving placements up/down without changing shared records.
