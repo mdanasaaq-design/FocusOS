@@ -1,3 +1,10 @@
+## 2026-12-06 — Calendar dialog keyboard accessibility
+
+- Calendar's event dialog now receives initial focus, traps Tab/Shift+Tab within the dialog, closes on Escape, and restores focus to the opening control when dismissed.
+- Added an accessible dialog title association and authenticated browser coverage for initial focus, Escape dismissal and focus restoration. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Capability configuration hardening
 
 - Added a shared capability-key normalizer that ignores malformed non-string/blank entries, trims valid strings and removes duplicates while preserving unknown string keys for forward compatibility.
