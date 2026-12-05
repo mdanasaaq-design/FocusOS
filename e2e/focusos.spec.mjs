@@ -1445,6 +1445,39 @@ test.describe("FocusOS core regression", () => {
   });
 
 
+  test("user-created capabilities can be attached to Nodes and their values persist", async ({ page }) => {
+    await login(page);
+    const capabilityName = "E2E Custom Capability " + Date.now();
+    const nodeName = "E2E Custom Capability Node " + Date.now();
+    const fieldName = "Reference code";
+
+    await page.goto("/settings");
+    await page.getByPlaceholder("Capability name").fill(capabilityName);
+    await page.getByRole("button", { name: "Add custom field", exact: true }).click();
+    await page.getByLabel("Field name", { exact: true }).fill(fieldName);
+    await page.getByRole("button", { name: "Create capability", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Created ✓", exact: true })).toBeVisible({ timeout: 10000 });
+
+    await page.goto("/study");
+    await page.getByPlaceholder("e.g. Neural Networks").fill(nodeName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: nodeName, exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: new RegExp(nodeName) }).click();
+    await page.getByRole("link", { name: "Open node", exact: true }).click();
+    await page.getByRole("button", { name: /Identity/ }).click();
+    await page.getByLabel(capabilityName, { exact: true }).check();
+    await page.getByRole("button", { name: "Save identity", exact: true }).click();
+    await expect(page.getByText(capabilityName, { exact: true }).first()).toBeVisible({ timeout: 15000 });
+
+    const value = "FOCUS-" + Date.now();
+    await page.getByLabel(fieldName, { exact: true }).fill(value);
+    await page.getByRole("button", { name: "Save capability data", exact: true }).click();
+    await expect(page.getByText("Capability data saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
+    await page.reload();
+    await expect(page.getByRole("heading", { name: nodeName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByLabel(fieldName, { exact: true })).toHaveValue(value);
+  });
+
   test("Study Nodes open in Node detail and retain hierarchy and capability configuration", async ({ page }) => {
     await login(page);
     await page.goto("/study");
@@ -1471,7 +1504,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Tasks", { exact: true }).check();
     await page.getByRole("button", { name: "Save identity", exact: true }).click();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText("Tasks", { exact: true })).toBeVisible();
+    await expect(page.getByText("Tasks", { exact: true }).first()).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });

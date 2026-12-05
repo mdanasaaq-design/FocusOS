@@ -149,6 +149,20 @@ export default function NodeDetail() {
                   <span>{capability.label}</span>
                 </label>
               ))}
+              {customCapabilities.map((capability) => {
+                const key = userCapabilityKey(capability.id);
+                return (
+                  <label key={key} className="flex items-center gap-2 rounded-lg border border-ink-700 bg-ink-800/40 px-3 py-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={capabilityDraft.includes(key)}
+                      onChange={(event) => setCapabilityDraft((current) => event.target.checked ? [...new Set([...current, key])] : current.filter((item) => item !== key))}
+                      className="h-4 w-4 accent-brass-500"
+                    />
+                    <span>{capability.name}</span>
+                  </label>
+                );
+              })}
             </div>
           </div>
           <div className="md:col-span-2 flex justify-end"><button type="button" onClick={saveIdentity} disabled={savingIdentity} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save identity"}</button></div>

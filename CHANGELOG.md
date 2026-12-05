@@ -1,3 +1,11 @@
+## 2026-12-05 — Node custom capability assignment
+
+- Added active user-created capability definitions to the Node Identity editor, alongside built-in capabilities. Assignment retains stable `custom:<id>` keys and leaves existing assignments untouched unless explicitly changed.
+- Added authenticated Playwright coverage for creating a custom capability with a field, attaching it to a Node, saving a value and verifying the value after reload.
+- Corrected the remaining ambiguous `Tasks` badge assertion from CI #47483573857 (38/39 browser tests passed; verify and emulator jobs passed). Full rerun is required before marking the Node package complete.
+
+---
+
 ## 2026-12-05 — PR #91 browser regression corrections
 
 - Updated Dashboard layout persistence E2E to wait for the explicit settings-save confirmation before reloading, avoiding a race with the asynchronous Firestore write.

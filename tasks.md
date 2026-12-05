@@ -92,7 +92,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 ### 2A — Pages, Nodes, Tools and Tasks
 
 - [ ] P2A-01 Page Builder/runtime (**merged in PR #87 — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
-- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
+- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation. Current slice: Node detail now exposes active user-created capability definitions for assignment (previously only built-ins were selectable), and E2E covers custom capability creation, assignment, value persistence and reload. Remaining package acceptance includes recursive CRUD/reparent/archive/restore, field schema validation/editing, history/activity and error/retry states; keep open pending full CI.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
 - **PR #70 is merged:** Task completion/reopen reliability and persistence coverage passed CI #47313103294; broader P2A-04 acceptance remains open.

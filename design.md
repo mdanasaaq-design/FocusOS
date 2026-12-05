@@ -78,7 +78,7 @@ The Node builder should guide the user through:
 7. Dashboard/presentation
 8. Save and review
 
-The builder must support returning to earlier steps and editing an existing Node. It should not be a one-time irreversible wizard.
+The builder must support returning to earlier steps and editing an existing Node. It should not be a one-time irreversible wizard. The Node Identity editor must list both built-in and active user-created capability definitions; selected custom capabilities retain their stable `custom:<id>` references and expose their configured fields in Node detail.
 
 ## 6. Node Detail Design
 

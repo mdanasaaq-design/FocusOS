@@ -2,12 +2,12 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; Phase 2/3 integration batch  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; Phase 2/3 integration batch (latest head updated in GitHub)  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
 
-## Current execution state — 2026-12-04
+## Current execution state — 2026-12-05
 
 | Phase | Estimate complete | Status | Remaining effort |
 |---|---:|---|---:|
@@ -23,7 +23,7 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
 
-**Next execution:** PR #91 CI run #47414028362 passed the verify job and all Firestore Emulator regressions; its browser job reported 37 passed and 2 failed. Both failures were E2E assertion defects: the Dashboard test reloaded before waiting for the asynchronous settings-save confirmation, and the Study test used text locators that matched multiple legitimate DOM elements. The E2E assertions are corrected on the same branch; rerun the complete package-level CI gate before closing any integrated acceptance package. After that, continue P2A-02 Node management/capabilities, P2A-03 tool placement parity, P2A-04 Task residuals, P2B calendar/reminder/timetable workflows, P2C-01 timer residuals and P2D cross-feature journeys. Phase estimates remain 44% / 18% until the corrected gate passes.
+**Next execution:** CI #47483573857 passed verify and all Firestore Emulator regressions; Playwright passed 38/39 tests. The remaining failure was an ambiguous `Tasks` text locator in the Study Node test; that assertion is now scoped to the first matching badge. A Node-detail gap was also identified: only built-in capabilities could be attached from the Identity editor, despite custom capability definitions and data support already existing. The editor now exposes active user-created capabilities, and a new authenticated browser scenario creates a custom capability, attaches it to a Node, saves a value and verifies persistence after reload. Rerun the full package gate. Then continue P2A-02 hierarchy/field/history acceptance, P2A-03, P2A-04, P2B, P2C and P2D. Phase estimates remain 44% / 18% until acceptance gates pass.
 
 ### Latest evidence and known gaps
 
