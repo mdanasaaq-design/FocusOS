@@ -124,6 +124,11 @@ export default function NodeDetail() {
     setReloadKey((key) => key + 1);
   }
 
+  function retryNodeActivity() {
+    setActivityError("");
+    setReloadKey((key) => key + 1);
+  }
+
   async function saveValues() {
     const missing = getMissingRequiredFields(node.fields, values);
     if (missing.length) { setMessage(`Complete required fields: ${missing.map((field) => field.name).join(", ")}.`); return; }
@@ -276,7 +281,7 @@ export default function NodeDetail() {
 
         <aside className="space-y-5">
           <section className="card p-5"><h2 className="font-semibold">Child Nodes</h2><p className="text-xs text-parchment-300/55 mt-1">{children.length} child node{children.length === 1 ? "" : "s"}</p><div className="mt-4 space-y-1.5">{children.length === 0 ? <p className="text-xs text-parchment-300/50">No child Nodes yet.</p> : children.map((child) => <Link key={child.id} to={`/pages/node/${child.id}`} className="flex items-center gap-2 rounded-lg px-3 py-2 bg-ink-800/50 hover:bg-ink-800"><span style={{ color: child.color || "#428475" }}>{child.icon || "◆"}</span><span className="text-sm truncate">{child.name}</span><ChevronRight size={13} className="ml-auto text-parchment-300/40" /></Link>)}</div></section>
-<section className="card p-5"><h2 className="font-semibold">Activity history</h2><p className="text-xs text-parchment-300/55 mt-1">Recent changes to this Node are preserved here.</p>{activityError && <p role="alert" className="mt-3 text-xs text-clay-300">{activityError}</p>}<div className="mt-4 space-y-3">{activity.length === 0 && !activityError ? <p className="text-xs text-parchment-300/50">No activity recorded yet.</p> : activity.map((item) => { const stamp = item.createdAt?.toDate ? item.createdAt.toDate() : item.createdAt ? new Date(item.createdAt) : null; return <div key={item.id} className="border-l-2 border-ink-600 pl-3"><p className="text-sm">{item.message}</p><p className="text-[11px] text-parchment-300/45 mt-0.5">{stamp ? stamp.toLocaleString() : "Just now"}</p></div>; })}</div></section>
+<section className="card p-5"><h2 className="font-semibold">Activity history</h2><p className="text-xs text-parchment-300/55 mt-1">Recent changes to this Node are preserved here.</p>{activityError && <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-clay-300"><span>{activityError}</span><button type="button" onClick={retryNodeActivity} className="rounded border border-clay-500/40 px-2 py-1 font-semibold">Retry history</button></div>}<div className="mt-4 space-y-3">{activity.length === 0 && !activityError ? <p className="text-xs text-parchment-300/50">No activity recorded yet.</p> : activity.map((item) => { const stamp = item.createdAt?.toDate ? item.createdAt.toDate() : item.createdAt ? new Date(item.createdAt) : null; return <div key={item.id} className="border-l-2 border-ink-600 pl-3"><p className="text-sm">{item.message}</p><p className="text-[11px] text-parchment-300/45 mt-0.5">{stamp ? stamp.toLocaleString() : "Just now"}</p></div>; })}</div></section>
                     <section className="card p-5"><h2 className="font-semibold">Node structure</h2><div className="mt-3 space-y-2 text-xs text-parchment-300/70"><p><span className="text-parchment-200">Parent Node:</span> {parent?.name || "Root"}</p><p><span className="text-parchment-200">Child Nodes:</span> {children.length}</p><p><span className="text-parchment-200">Data fields:</span> {(node.fields || []).length}</p><p><span className="text-parchment-200">Capabilities:</span> {(node.capabilities || []).length}</p><p><span className="text-parchment-200">Status:</span> {node.archived ? "Archived" : "Active"}</p></div>
                       <div className="mt-4 border-t border-ink-700 pt-4 space-y-2">
                         <label className="block text-xs text-parchment-300" htmlFor="node-parent-select">Move Node to parent
