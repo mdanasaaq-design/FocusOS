@@ -1504,6 +1504,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(capabilityName, { exact: true }).first()).toBeVisible({ timeout: 15000 });
 
     const value = "FOCUS-" + Date.now();
+    await expect(page.getByLabel(fieldName, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Save capability data", exact: true }).click();
     await expect(page.getByText(/Complete required capability fields/)).toBeVisible();
     await page.getByLabel(fieldName, { exact: true }).fill(value);
@@ -1546,6 +1547,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Node navigation order", { exact: true }).fill("3");
     await page.getByRole("button", { name: "Save Node schema", exact: true }).click();
     await expect(page.getByText("Node schema saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByLabel("Study notes", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Save node data", exact: true }).click();
     await expect(page.getByText("Complete required fields: Study notes.", { exact: true })).toBeVisible();
     await page.getByLabel("Study notes", { exact: true }).fill("Required value saved");
@@ -1572,6 +1574,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Progress tracking", { exact: true })).toHaveValue("count");
     await expect(page.getByLabel("Progress target", { exact: true })).toHaveValue("10");
     await expect(page.getByLabel("Field name", { exact: true }).last()).toHaveValue("Study notes");
+    await expect(page.getByLabel("Study notes", { exact: true })).toHaveValue("Required value saved");
     await expect(page.getByLabel("Show in navigation", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Show on Dashboard", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Collapse children by default", { exact: true })).toBeChecked();
