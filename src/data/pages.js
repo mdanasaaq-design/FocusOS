@@ -3,6 +3,7 @@ import { db } from "../lib/firebase";
 import { collectPageSubtreeIds, getExpiredTrashPlan } from "../domain/pageLifecycle";
 import { deletePageWorkspace } from "../application/pageLifecycle";
 import { normalizeToolViewPlacements } from "../tools/registry.js";
+import { normalizeCapabilityKeys } from "../modules/capabilities.js";
 import { reparentPageInTree } from "../domain/pageTree.js";
 
 const pagesPath = (uid, ...segments) => ["users", uid, "pages", ...segments];
@@ -25,7 +26,7 @@ export const EMPTY_PAGE_CONFIG = {
 export function normalizePageConfig(config = {}) {
   return {
     fields: Array.isArray(config.fields) ? config.fields : [],
-    capabilities: Array.isArray(config.capabilities) ? [...new Set(config.capabilities.filter((key) => typeof key === "string" && key.trim()))] : [],
+    capabilities: normalizeCapabilityKeys(config.capabilities),
     showChildren: config.showChildren === true,
     showInNavigation: config.showInNavigation === true || config.showOnDashboard === true,
     navigationPromotedByDashboard: config.navigationPromotedByDashboard === true,
