@@ -1205,6 +1205,7 @@ test.describe("FocusOS core regression", () => {
 
     await page.goto("/calendar");
     await expect(page.getByTestId("calendar-weekday-header").locator("div")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    await expect(page.getByText(/AH$/).first()).toBeVisible();
   });
 
   test("Tasks can be searched and safely archived without losing other records", async ({ page }) => {
