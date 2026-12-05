@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Last reconciled:** 2026-12-05 — PR #91 integrates Goals, Fitness, Dashboard, Calendar and Phase 3 quality slices on current main; package verification is pending.
+**Last reconciled:** 2026-12-05 — PR #91 CI #47414028362 passed verify and emulator jobs; browser suite reported 37 passed / 2 failed. Dashboard save synchronization and Study locator assertions are corrected on the branch; full rerun pending. Keep integrated package gates open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 

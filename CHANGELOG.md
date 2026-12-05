@@ -1,3 +1,11 @@
+## 2026-12-05 — PR #91 browser regression corrections
+
+- Updated Dashboard layout persistence E2E to wait for the explicit settings-save confirmation before reloading, avoiding a race with the asynchronous Firestore write.
+- Scoped Study hierarchy E2E assertions to semantic headings and tree buttons, avoiding strict-mode ambiguity from duplicate text in breadcrumbs, options and detail panels.
+- CI #47414028362 passed verification and Firestore Emulator regressions; its browser run had 37 passes and these 2 assertion failures. The corrected browser suite is pending rerun; no acceptance package is marked complete from this correction alone.
+
+---
+
 ## 2026-12-05 — Phase 2/3 current-main integration batch (PR #91)
 
 - Integrated editable Goals with measurable targets, progress history, status changes and archive behavior.

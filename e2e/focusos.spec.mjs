@@ -1194,6 +1194,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("group", { name: "Dashboard widget Counter" })).toHaveCount(1);
 
     await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await expect(page.getByText("Saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByLabel("Dashboard layout")).toHaveValue(newLayoutId);
     await expect(page.getByPlaceholder("Dashboard")).toHaveValue("E2E Dashboard Layout");
@@ -1205,6 +1206,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Delete layout", exact: true }).click();
     await expect(page.getByLabel("Dashboard layout").locator("option")).toHaveCount(initialCount);
     await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
+    await expect(page.getByText("Saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByLabel("Dashboard layout").locator("option")).toHaveCount(initialCount);
     await expect(page.getByLabel("Dashboard layout").locator("option")).not.toContainText("E2E Dashboard Layout");
@@ -1452,14 +1454,14 @@ test.describe("FocusOS core regression", () => {
 
     await page.getByPlaceholder("e.g. Neural Networks").fill(parentName);
     await page.getByRole("button", { name: "Create", exact: true }).click();
-    await expect(page.getByText(parentName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: parentName, exact: true })).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("combobox").first().selectOption({ label: parentName });
     await page.getByPlaceholder("e.g. Neural Networks").fill(childName);
     await page.getByRole("button", { name: "Create", exact: true }).click();
-    await expect(page.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByText(childName, { exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(childName) }).click();
     await page.getByRole("link", { name: "Open node", exact: true }).click();
     await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
 
@@ -1473,11 +1475,11 @@ test.describe("FocusOS core regression", () => {
 
     await page.reload();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText(parentName, { exact: true })).toBeVisible();
+    await expect(page.getByText(parentName, { exact: true }).first()).toBeVisible();
 
     await page.goto("/study");
-    await expect(page.getByText(parentName, { exact: true })).toBeVisible();
-    await expect(page.getByText(updatedName, { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible();
+    await expect(page.getByRole("button", { name: new RegExp(updatedName) })).toBeVisible();
   });
 
 });
