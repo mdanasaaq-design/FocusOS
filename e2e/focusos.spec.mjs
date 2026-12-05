@@ -1705,7 +1705,9 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Save identity", exact: true }).click();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Tasks", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save identity", exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: /Identity/ }).click();
+    await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toHaveValue("board");
 
     await page.reload();
@@ -1725,6 +1727,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Collapse children by default", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Node navigation order", { exact: true })).toHaveValue("3");
     await page.getByRole("button", { name: /Identity/ }).click();
+    await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toHaveValue("board");
 
     await page.goto("/study");
@@ -1848,12 +1851,12 @@ test.describe("FocusOS core regression", () => {
     await page.goto("/settings");
     await expect(page.getByRole("heading", { name: "Language & Region", exact: true })).toBeVisible({ timeout: 15000 });
 
-    const locale = page.getByLabel("Locale", { exact: true });
-    const timeZone = page.getByLabel("Time zone", { exact: true });
-    const timeFormat = page.getByLabel("Time format", { exact: true });
-    const primaryCalendar = page.getByLabel("Primary calendar", { exact: true });
-    const dateFormat = page.getByLabel("Date format", { exact: true });
-    const weekStartsOn = page.getByLabel("Week starts on", { exact: true });
+    const locale = page.getByRole("textbox", { name: "Locale", exact: true });
+    const timeZone = page.getByRole("textbox", { name: "Time zone", exact: true });
+    const timeFormat = page.getByRole("combobox", { name: "Time format", exact: true });
+    const primaryCalendar = page.getByRole("combobox", { name: "Primary calendar", exact: true });
+    const dateFormat = page.getByRole("combobox", { name: "Date format", exact: true });
+    const weekStartsOn = page.getByRole("combobox", { name: "Week starts on", exact: true });
     const original = {
       locale: await locale.inputValue(),
       timeZone: await timeZone.inputValue(),
