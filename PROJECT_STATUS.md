@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `d5dcc03`; CI #475395 passed verify, all five emulator regressions and Playwright 46/46; lint reported 17 warnings / 0 errors. CI #475387 passed verify, emulator and Playwright 46/46, including malformed timetable recovery and Focus stable-ID retry coverage. The Node Detail reload-based persistence check passed CI #47539207924 with 46/46. CI #475400 exposed a missing `descendantsOf` import in the new Node archive guard; corrected in `d5dcc03`, fresh CI pending.  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `d5dcc03`; CI #475395 passed verify, all five emulator regressions and Playwright 46/46; lint reported 17 warnings / 0 errors. CI #475387 passed verify, emulator and Playwright 46/46, including malformed timetable recovery and Focus stable-ID retry coverage. The Node Detail reload-based persistence check passed CI #47539207924 with 46/46. CI #475400 exposed a missing `descendantsOf` import, corrected in `d5dcc03`. CI #475402 then correctly enforced the new active-descendant guard but revealed the existing emulator test still expected single-node archive behavior; the test now covers leaf-first archive and independent restore, under CI #475405.  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
