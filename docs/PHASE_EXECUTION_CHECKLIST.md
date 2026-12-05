@@ -118,7 +118,9 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 #### P2A-03 Tool Registry/launcher/placements
 - [ ] Stable supported tool keys, supported actions/views and safe malformed-config handling.
 - [ ] Tool discovery, standalone launch and navigation.
-- [ ] Add/configure/duplicate/remove Page placements; multiple views share records.
+- [ ] Add/configure/duplicate/remove/reorder Page placements; multiple views share records.
+
+**Placement management implementation added 2026-12-06; verification pending:** Pages now supports duplicating a placement with a fresh stable ID and copied local configuration, plus moving placements up/down. Browser coverage adds Tasks and Focus, duplicates Tasks, reorders Focus, saves and expects all three views at runtime.
 - [ ] Global defaults and per-view overrides persist and remain isolated.
 
 #### P2A-04 Tasks workflow
