@@ -1,3 +1,12 @@
+## 2026-12-05 — Phase 2/3 CI regression isolation
+
+- Reconciled the latest PR #91 head and CI evidence: verify and all five Firestore Emulator regressions passed; Playwright reported 45 passed / 1 failed.
+- Confirmed the sole failure was the Focus association fixture's exact Priority label locator, not a demonstrated Task persistence failure. Reused the established `submitTaskForm` helper already used by passing Task tests.
+- Study reparent and Focus activity-snapshot readiness regressions now pass on the latest CI head. The selector correction requires a fresh CI run before the browser suite is considered green.
+- Kept Phase 2/3 estimates at 44% / 18%; no package completion is inferred from a partial browser run.
+
+---
+
 ## 2026-12-05 — Focus timer readiness and Study reparent stabilization (verification pending)
 
 - Kept Study Node parent overrides visible until the Firestore subscription confirms the committed parent, preventing an older snapshot from reverting the controlled selector during a reparent write; overlapping moves are disabled while pending.
