@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ExternalLink, Plus, Save, Trash2, Home, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Circle, CircleDot, Diamond, Triangle, Cloud, Zap, Coffee, BookOpen, Briefcase, House, Target, Dumbbell, FileText, CalendarDays, Lightbulb, Wrench, Palette, Music, Wallet, Sprout, Rocket, Brain, BadgeCheck, Folder, ChevronDown, ChevronRight } from "lucide-react";
+import { ExternalLink, Plus, Save, Trash2, Copy, ArrowUp, ArrowDown, Home, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Circle, CircleDot, Diamond, Triangle, Cloud, Zap, Coffee, BookOpen, Briefcase, House, Target, Dumbbell, FileText, CalendarDays, Lightbulb, Wrench, Palette, Music, Wallet, Sprout, Rocket, Brain, BadgeCheck, Folder, ChevronDown, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { addPage, normalizePageConfig, subscribePages, updatePage, reparentPage, archivePage, trashPage, restorePage, permanentlyDeletePage } from "../data/pages";
@@ -185,6 +185,32 @@ export default function Pages() {
       ...current,
       config: { ...current.config, toolViews: (current.config.toolViews || []).filter((placement) => placement.id !== placementId) },
     }));
+  }
+
+  function duplicateToolView(placementId) {
+    setDraft((current) => {
+      const placements = current.config.toolViews || [];
+      const source = placements.find((placement) => placement.id === placementId);
+      if (!source) return current;
+      const id = globalThis.crypto?.randomUUID?.() || `placement-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const duplicate = createToolViewPlacement({ ...source, id, config: { ...source.config } });
+      const index = placements.findIndex((placement) => placement.id === placementId);
+      return {
+        ...current,
+        config: { ...current.config, toolViews: [...placements.slice(0, index + 1), duplicate, ...placements.slice(index + 1)] },
+      };
+    });
+  }
+
+  function moveToolView(placementId, direction) {
+    setDraft((current) => {
+      const placements = [...(current.config.toolViews || [])];
+      const index = placements.findIndex((placement) => placement.id === placementId);
+      const nextIndex = index + direction;
+      if (index < 0 || nextIndex < 0 || nextIndex >= placements.length) return current;
+      [placements[index], placements[nextIndex]] = [placements[nextIndex], placements[index]];
+      return { ...current, config: { ...current.config, toolViews: placements } };
+    });
   }
 
   function toggleCapability(key) {
@@ -449,7 +475,12 @@ export default function Pages() {
                 return <div key={placement.id} className="rounded-lg border border-ink-700 bg-ink-800/40 p-3 space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <div><p className="text-sm font-semibold">{tool.label}</p><p className="text-[10px] text-parchment-300/45">Placement {index + 1} · {placement.id.slice(0, 8)}</p></div>
-                    <button type="button" onClick={() => removeToolView(placement.id)} aria-label={`Remove ${tool.label} view`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700"><Trash2 size={13}/></button>
+                    <div className="flex items-center gap-1">
+                      <button type="button" onClick={() => moveToolView(placement.id, -1)} disabled={index === 0} aria-label={`Move ${tool.label} view up`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700 disabled:opacity-30"><ArrowUp size={13}/></button>
+                      <button type="button" onClick={() => moveToolView(placement.id, 1)} disabled={index === (draft.config.toolViews || []).length - 1} aria-label={`Move ${tool.label} view down`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700 disabled:opacity-30"><ArrowDown size={13}/></button>
+                      <button type="button" onClick={() => duplicateToolView(placement.id)} aria-label={`Duplicate ${tool.label} view`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700"><Copy size={13}/></button>
+                      <button type="button" onClick={() => removeToolView(placement.id)} aria-label={`Remove ${tool.label} view`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700"><Trash2 size={13}/></button>
+                    </div>
                   </div>
                   {Object.entries(view.configSchema).length > 0 && <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {Object.entries(view.configSchema).map(([key, definition]) => {
