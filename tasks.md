@@ -156,3 +156,9 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 ## Implementation protocol
 
 Before each work package, inspect the current branch/head, AGENTS.md, rules.md, CLAUDE.md, source-of-truth docs, affected callers and tests. Define exact files only after inspection. Implement a vertical slice, add regression tests, review the diff, run relevant checks, update affected docs, then commit/push through a focused PR. Never perform production data operations or deployment without explicit approval.
+
+
+## 2026-12-06 implementation update
+
+- [ ] **P2A-02 Node lifecycle — restore ordering hardening (Implemented; local verification pending):** restoring a child beneath an archived ancestor is blocked using the authoritative parentId chain; missing ancestors and cycles fail closed. Added pure regression cases. Restore archived hierarchies parent-first. Existing Node values/activity are preserved.
+- [ ] **E2E archive regression corrections (Implemented; local verification pending):** corrected the Page child fixture reference and Study archived-row Restore locators. Do not mark the archive package verified until the consolidated local test session passes.
