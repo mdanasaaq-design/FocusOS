@@ -10,6 +10,7 @@ assert.equal(nextScheduledDate("2026-02-28", "monthly", "UTC", "2026-01-31"), "2
 assert.equal(nextScheduledDate("2026-03-31", "monthly", "America/Los_Angeles", "2026-01-31"), "2026-04-30");
 assert.equal(nextScheduledDate("2026-03-07", "daily", "America/Los_Angeles"), "2026-03-08");
 assert.equal(nextScheduledDate("not-a-date", "daily", "UTC"), null);
+assert.equal(nextScheduledDate("2026-02-30", "daily", "UTC"), null);
 assert.equal(periodStart("weekly", new Date("2026-10-07T12:00:00.000Z"), "UTC", 1), "2026-10-05");
 assert.equal(periodEnd("weekly", new Date("2026-10-07T12:00:00.000Z"), "UTC", 1), "2026-10-11");
 assert.equal(periodStart("monthly", new Date("2026-10-07T12:00:00.000Z"), "UTC"), "2026-10-01");
