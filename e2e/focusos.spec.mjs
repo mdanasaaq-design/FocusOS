@@ -1418,8 +1418,27 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Break", { exact: true }).fill("1");
     await expect(page.getByText("01:00", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Start", exact: true }).click();
-    await page.clock.runFor(65000);
+    await page.clock.runFor(10000);
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(page.getByText("01:00", { exact: true })).toBeVisible();
+    await expect(sessionCount).toHaveText(`${before} sessions`);
+
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.clock.runFor(20000);
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await expect(page.getByText("00:40", { exact: true })).toBeVisible();
+    await page.clock.runFor(15000);
+    await expect(page.getByText("00:40", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.clock.runFor(41000);
     await expect(sessionCount).toHaveText(`${before + 1} sessions`, { timeout: 15000 });
+    await expect(page.getByText("01:00", { exact: true })).toBeVisible();
+
+    // Completing the break returns to focus without creating another session.
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.clock.runFor(61000);
+    await expect(page.getByLabel("Focus", { exact: true })).toBeVisible();
+    await expect(sessionCount).toHaveText(`${before + 1} sessions`);
 
     await page.reload();
     await expect(page.getByRole("heading", { name: "Focus Sessions", exact: true })).toBeVisible({ timeout: 15000 });
