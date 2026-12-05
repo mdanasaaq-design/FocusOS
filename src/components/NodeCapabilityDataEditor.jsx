@@ -67,6 +67,8 @@ export default function NodeCapabilityDataEditor({ node, user, dateKey }) {
   }
 
   async function saveValues() {
+    const missing = capabilities.flatMap((capability) => getMissingRequiredFields(capability.fields, values, (field) => `${capability.id}.${field.id}`).map((field) => `${capability.name}: ${field.name}`));
+    if (missing.length) { setMessage(`Complete required capability fields: ${missing.join(", ")}.`); return; }
     setSaving(true);
     setMessage("");
     try {

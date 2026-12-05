@@ -14,6 +14,7 @@ import {
   normalizeTracking,
   isValidNodeName,
   assertValidFields,
+  getMissingRequiredFields,
 } from "../src/data/nodeValidation.js";
 import { NODE_MODULE_KEYS, MODULES } from "../src/modules/registry.js";
 
@@ -111,3 +112,9 @@ checkThrows("assertValidFields rejects duplicate field names ignoring case", () 
 checkThrows("assertValidFields rejects unsupported field types", () => assertValidFields([{ id: "a", name: "Bad", type: "arbitrary" }]));
 checkThrows("assertValidFields rejects select fields without options", () => assertValidFields([{ id: "a", name: "Status", type: "select", options: [] }]));
 checkThrows("assertValidFields rejects duplicate select options", () => assertValidFields([{ id: "a", name: "Status", type: "select", options: ["Open", "open"] }]));
+
+check("getMissingRequiredFields identifies empty required values", getMissingRequiredFields([{ id: "title", name: "Title", required: true }, { id: "optional", name: "Optional" }], { title: "" }).map((field) => field.id), ["title"]);
+check("getMissingRequiredFields treats false as missing for required checkboxes", getMissingRequiredFields([{ id: "done", name: "Done", type: "checkbox", required: true }], { done: false }).length, 1);
+check("getMissingRequiredFields accepts a checked required checkbox", getMissingRequiredFields([{ id: "done", name: "Done", type: "checkbox", required: true }], { done: true }).length, 0);
+check("getMissingRequiredFields accepts numeric zero", getMissingRequiredFields([{ id: "count", name: "Count", type: "number", required: true }], { count: 0 }).length, 0);
+checkThrows("assertValidFields rejects required file fields while file storage is unavailable", () => assertValidFields([{ id: "file", name: "Attachment", type: "file", required: true }]));

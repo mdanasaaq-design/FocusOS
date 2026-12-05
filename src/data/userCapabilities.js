@@ -6,6 +6,7 @@
 
 import { collection, addDoc, doc, getDoc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from "firebase/firestore";
 import { db } from "../lib/firebase";
+import { assertValidFields } from "./nodeValidation.js";
 
 export const USER_CAPABILITY_PREFIX = "custom:";
 
@@ -22,6 +23,7 @@ const capabilitiesPath = (uid, ...segments) => ["users", uid, "capabilities", ..
 export async function addUserCapability(uid, { name, description = "", fields = [], config = {} }) {
   if (!uid) throw new Error("addUserCapability: uid is required.");
   if (typeof name !== "string" || !name.trim()) throw new Error("addUserCapability: name is required.");
+  assertValidFields(fields);
 
   return addDoc(collection(db, ...capabilitiesPath(uid)), {
     name: name.trim(),
@@ -45,7 +47,7 @@ export async function updateUserCapability(uid, capabilityId, data) {
   const patch = { updatedAt: serverTimestamp() };
   if (data.name !== undefined) patch.name = String(data.name).trim();
   if (data.description !== undefined) patch.description = String(data.description).trim();
-  if (data.fields !== undefined) patch.fields = Array.isArray(data.fields) ? data.fields : [];
+  if (data.fields !== undefined) { assertValidFields(data.fields); patch.fields = data.fields; }
   if (data.config !== undefined) patch.config = data.config && typeof data.config === "object" && !Array.isArray(data.config) ? data.config : {};
   if (data.archived !== undefined) patch.archived = data.archived === true;
   return updateDoc(doc(db, ...capabilitiesPath(uid, capabilityId)), patch);

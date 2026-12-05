@@ -1487,6 +1487,7 @@ test.describe("FocusOS core regression", () => {
     await capabilitySection.getByPlaceholder("Capability name").fill(capabilityName);
     await capabilitySection.getByRole("button", { name: "Add custom field", exact: true }).click();
     await capabilitySection.getByLabel("Field name", { exact: true }).fill(fieldName);
+    await capabilitySection.getByLabel("Required field", { exact: true }).check();
     await page.getByRole("button", { name: "Create capability", exact: true }).click();
     await expect(page.getByRole("button", { name: "Created ✓", exact: true })).toBeVisible({ timeout: 10000 });
 
@@ -1502,6 +1503,8 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(capabilityName, { exact: true }).first()).toBeVisible({ timeout: 15000 });
 
     const value = "FOCUS-" + Date.now();
+    await page.getByRole("button", { name: "Save capability data", exact: true }).click();
+    await expect(page.getByText(/Complete required capability fields/)).toBeVisible();
     await page.getByLabel(fieldName, { exact: true }).fill(value);
     await page.getByRole("button", { name: "Save capability data", exact: true }).click();
     await expect(page.getByText("Capability data saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
@@ -1535,12 +1538,18 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Progress target", { exact: true }).fill("10");
     await page.getByRole("button", { name: "Add custom field", exact: true }).click();
     await page.getByLabel("Field name", { exact: true }).last().fill("Study notes");
+    await page.getByLabel("Required field", { exact: true }).last().check();
     await page.getByLabel("Show in navigation", { exact: true }).check();
     await page.getByLabel("Show on Dashboard", { exact: true }).check();
     await page.getByLabel("Collapse children by default", { exact: true }).check();
     await page.getByLabel("Node navigation order", { exact: true }).fill("3");
     await page.getByRole("button", { name: "Save Node schema", exact: true }).click();
     await expect(page.getByText("Node schema saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: "Save node data", exact: true }).click();
+    await expect(page.getByText("Complete required fields: Study notes.", { exact: true })).toBeVisible();
+    await page.getByLabel("Study notes", { exact: true }).fill("Required value saved");
+    await page.getByRole("button", { name: "Save node data", exact: true }).click();
+    await expect(page.getByText("Node data saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: /Identity/ }).click();
     await page.getByLabel("Name", { exact: true }).fill(updatedName);
     await page.getByLabel("Description", { exact: true }).fill("Node detail persistence regression.");

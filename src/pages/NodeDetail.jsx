@@ -102,6 +102,8 @@ export default function NodeDetail() {
   }, [node, customCapabilities]);
 
   async function saveValues() {
+    const missing = getMissingRequiredFields(node.fields, values);
+    if (missing.length) { setMessage(`Complete required fields: ${missing.map((field) => field.name).join(", ")}.`); return; }
     setSavingValues(true); setMessage("");
     try {
       await setNodeFieldValues(user.uid, node.id, values, dateKey);

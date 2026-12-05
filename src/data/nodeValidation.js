@@ -76,6 +76,17 @@ export function isValidFieldType(type) {
   return FIELD_TYPES.includes(type);
 }
 
+export function getMissingRequiredFields(fields, values, getValueKey = (field) => field.id) {
+  if (!Array.isArray(fields)) return [];
+  const source = values && typeof values === "object" && !Array.isArray(values) ? values : {};
+  return fields.filter((field) => {
+    if (!field?.required) return false;
+    const value = source[getValueKey(field)];
+    if (field.type === "checkbox") return value !== true;
+    return value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
+  });
+}
+
 export function assertValidFields(fields) {
   if (!Array.isArray(fields)) throw new Error("Node fields must be an array.");
   const ids = new Set(); const names = new Set();
@@ -89,6 +100,7 @@ export function assertValidFields(fields) {
     if (names.has(name)) throw new Error(`Node field names must be unique: ${field.name.trim()}.`);
     names.add(name);
     if (!isValidFieldType(field.type)) throw new Error(`Unsupported Node field type: ${field.type}.`);
+    if (field.type === "file" && field.required) throw new Error(`File field "${field.name.trim()}" cannot be required until file storage is supported.`);
     if (field.type === "select") {
       const options = Array.isArray(field.options) ? field.options.map((option) => typeof option === "string" ? option.trim() : "") : [];
       if (!options.length || options.some((option) => !option)) throw new Error(`Select field "${field.name.trim()}" needs non-empty options.`);
