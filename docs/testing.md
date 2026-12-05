@@ -43,3 +43,12 @@ When changing a domain contract, add a deterministic test under `tests/` or `scr
 - CI run [#47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647): verify passed (`npm ci`, lint, unit/domain tests, production build); emulator/browser job passed owner-only rules, backup/restore, Node path repair, Page lifecycle and shared-record regressions.
 - Authenticated Playwright suite: **42 passed**. This includes Node custom schema/required-field/capability configuration/progress persistence and archive restore, Calendar Page+Node event associations, standalone Tool launcher routing, Focus timer transitions, and responsive primary surfaces at four viewport widths.
 - Build baseline from this run: auth chunk 553.52 kB minified / 162.27 kB gzip; Vite reports the >500 kB chunk warning. Record this as a measured baseline, not as proof that the bottleneck has been optimized.
+
+## Latest PR #91 verification — 2026-12-05
+
+- CI [#47538792879](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47538792879) passed verify, all five Firestore Emulator regressions and Playwright **46/46**. It includes malformed timetable normalization and stable-ID Focus retry coverage.
+- CI [#47539522208](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47539522208) passed verify, all five emulator regressions and Playwright **46/46**. Lint reported 17 warnings and 0 errors; the Node Detail capability configuration test now verifies the saved view after reload.
+- CI [#47538555091](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47538555091) passed verify, all five emulator regressions and Playwright **46/46**, including Sidebar Page-navigation error feedback and retry.
+- Node archive safety is being added: archiving a Node with active descendants is rejected; descendants can be archived independently and restored independently. The domain/emulator/browser scenarios were updated after CI #475400/#475402 exposed a missing import and an outdated single-node archive assumption. CI [#47540501219](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47540501219) has passed verify; emulator/browser integration is still running.
+- The current CI audit still reports four high production dependency vulnerabilities through the pinned gRPC dependency chain. No semver-major Firebase downgrade or force fix has been applied.
+- Phase estimates remain Phase 2 **44%** and Phase 3 **18%** until their remaining package acceptance gates are completed.
