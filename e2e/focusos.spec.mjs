@@ -1545,6 +1545,8 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Show on Dashboard", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Collapse children by default", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Node navigation order", { exact: true })).toHaveValue("3");
+    await page.getByRole("button", { name: /Identity/ }).click();
+    await expect(page.getByLabel("Default view", { exact: true })).toHaveValue("board");
 
     await page.goto("/study");
     await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible();
@@ -1564,6 +1566,7 @@ test.describe("FocusOS core regression", () => {
     const archived = page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) });
     await expect(archived.getByText(nodeName, { exact: true })).toBeVisible({ timeout: 15000 });
     await archived.getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(page.getByRole("button", { name: new RegExp(nodeName) })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByRole("button", { name: new RegExp(nodeName) })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("heading", { name: "Archived Nodes", exact: true })).toHaveCount(0);
