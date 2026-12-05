@@ -5,6 +5,7 @@ import {
   formatDuration,
   entryDuration,
   validateEntries,
+  normalizeTimetableEntries,
 } from "../src/lib/timetable.js";
 
 assert.equal(timeToMinutes("00:00"), 0);
@@ -45,5 +46,15 @@ const malformed = validateEntries([
 assert.equal(malformed.isValid, false);
 assert.deepEqual([...malformed.invalidIds].sort(), ["bad-end", "bad-start", "missing"]);
 assert.equal(validateEntries([]).isValid, true);
+assert.equal(validateEntries(null).isValid, false, "non-array entry collections must fail closed");
+assert.equal(validateEntries([null]).isValid, false, "null legacy rows must be invalid rather than throwing");
+assert.deepEqual(normalizeTimetableEntries(null), []);
+assert.deepEqual(normalizeTimetableEntries({ legacy: true }), [
+  { id: "malformed-entry-0", from: "", to: "", task: "" },
+]);
+assert.deepEqual(normalizeTimetableEntries([null, { from: "09:00", to: "10:00", task: "Legacy row" }]), [
+  { id: "malformed-entry-0", from: "", to: "", task: "" },
+  { id: "malformed-entry-1", from: "09:00", to: "10:00", task: "Legacy row" },
+]);
 
 console.log("Timetable validation tests passed.");
