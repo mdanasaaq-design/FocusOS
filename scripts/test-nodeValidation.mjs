@@ -118,3 +118,5 @@ check("getMissingRequiredFields treats false as missing for required checkboxes"
 check("getMissingRequiredFields accepts a checked required checkbox", getMissingRequiredFields([{ id: "done", name: "Done", type: "checkbox", required: true }], { done: true }).length, 0);
 check("getMissingRequiredFields accepts numeric zero", getMissingRequiredFields([{ id: "count", name: "Count", type: "number", required: true }], { count: 0 }).length, 0);
 checkThrows("assertValidFields rejects required file fields while file storage is unavailable", () => assertValidFields([{ id: "file", name: "Attachment", type: "file", required: true }]));
+
+checkThrows("assertValidFields reserves the progress value key", () => assertValidFields([{ id: "__progress", name: "Progress", type: "number" }]));

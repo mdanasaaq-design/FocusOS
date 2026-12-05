@@ -93,6 +93,7 @@ export function assertValidFields(fields) {
   fields.forEach((field, index) => {
     if (!field || typeof field !== "object" || Array.isArray(field)) throw new Error(`Node field ${index + 1} is invalid.`);
     if (typeof field.id !== "string" || !field.id.trim()) throw new Error(`Node field ${index + 1} needs a stable ID.`);
+    if (field.id === "__progress") throw new Error("Node field ID __progress is reserved for tracking values.");
     if (ids.has(field.id)) throw new Error(`Duplicate Node field ID: ${field.id}.`);
     ids.add(field.id);
     if (typeof field.name !== "string" || !field.name.trim()) throw new Error(`Node field ${index + 1} needs a name.`);

@@ -5,6 +5,8 @@ import { useAuth } from "../lib/auth";
 import { subscribeAllNodes, updateNode } from "../data/nodes";
 import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
 import { childrenOf } from "../domain/nodeTree";
+import { calculateLeafProgress } from "../domain/progress";
+import { todayKey as getTodayKey } from "../lib/dates";
 import { getMissingRequiredFields } from "../data/nodeValidation";
 import { CAPABILITIES } from "../modules/capabilities";
 import { subscribeUserCapabilities, userCapabilityKey } from "../data/userCapabilities";
@@ -12,10 +14,7 @@ import NodeCapabilityDataEditor from "../components/NodeCapabilityDataEditor";
 import NodeFieldBuilder from "../components/NodeFieldBuilder";
 import { subscribeNodeActivity } from "../data/nodeActivity";
 
-function todayKey() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
+function todayKey() { return getTodayKey(new Date()); }
 
 function FieldInput({ field, value, onChange }) {
   const common = "w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500";
@@ -134,6 +133,9 @@ export default function NodeDetail() {
     return <div className="px-4 sm:px-6 lg:px-8 py-8 max-w-5xl"><Link to="/pages" className="inline-flex items-center gap-2 text-sm text-brass-400 hover:text-brass-300"><ArrowLeft size={15} /> Back to Pages</Link>{loadError && <p role="alert" className="mt-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{loadError}</p>}<section className="card p-8 mt-5 text-center">{nodesLoading ? <p role="status" className="text-sm text-parchment-300/60">Loading Node…</p> : <><FolderTree size={30} className="mx-auto text-parchment-300/40 mb-3" /><h2 className="font-semibold">Node not found</h2><p className="text-sm text-parchment-300/60 mt-1">It may have been archived or removed.</p></>}</section></div>;
   }
 
+  const trackingType = node.tracking?.type || "derived";
+  const progressPercent = trackingType === "derived" ? null : (() => { try { return calculateLeafProgress(node.tracking, values.__progress); } catch { return 0; } })();
+
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto space-y-5">
       <div className="flex items-center gap-2 text-xs text-parchment-300/60"><Link to="/pages" className="hover:text-parchment-100">Pages</Link>{parent && <><ChevronRight size={12} /><span>{parent.name}</span></>}<ChevronRight size={12} /><span className="text-parchment-100">{node.name}</span></div>
@@ -219,8 +221,17 @@ export default function NodeDetail() {
         <section className="lg:col-span-2 card p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold flex items-center gap-2"><Database size={16} className="text-brass-400" /> Node data</h2><p className="text-xs text-parchment-300/55 mt-1">Persistent values stored by this Node and date.</p></div><input type="date" value={dateKey} onChange={(event) => setDateKey(event.target.value)} aria-label="Value date" className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs outline-none" /></div>
 
-          {loadingValues ? <p className="text-sm text-parchment-300/60">Loading saved data…</p> : (node.fields || []).length === 0 ? <div className="rounded-xl border border-dashed border-ink-600 p-6 text-center"><p className="text-sm">This node has no custom fields yet.</p><p className="text-xs text-parchment-300/55 mt-1">Open the source Page Builder to define the data and behavior this Node supports.</p></div> : (
-            <div className="space-y-4">{(node.fields || []).map((field) => <label key={field.id} className="block text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => setValues((current) => ({ ...current, [field.id]: value }))} />{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">Unit: {field.unit}</span>}</label>)}<div className="flex items-center justify-between gap-3 pt-2"><p className={message.includes("✓") ? "text-sm text-emerald-400" : "text-sm text-clay-400"}>{message}</p><button type="button" onClick={saveValues} disabled={savingValues} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingValues ? "Saving…" : "Save node data"}</button></div></div>
+          {loadingValues ? <p className="text-sm text-parchment-300/60">Loading saved data…</p> : (node.fields || []).length === 0 && trackingType === "derived" ? <div className="rounded-xl border border-dashed border-ink-600 p-6 text-center"><p className="text-sm">This Node has no custom fields yet.</p><p className="text-xs text-parchment-300/55 mt-1">Configure its schema to define fields or choose a leaf progress-tracking type.</p><p className="text-xs text-parchment-300/55 mt-2">Derived progress is the average of its active child Nodes.</p></div> : (
+            <div className="space-y-4">
+              {trackingType !== "derived" && <div className="rounded-lg border border-ink-700 bg-ink-800/40 p-3 space-y-2">
+                <div className="flex items-center justify-between gap-3"><p className="text-xs font-semibold text-parchment-200">Progress</p><p aria-label="Node progress percent" className="text-xs text-brass-400 tabular-nums">{Math.round(progressPercent || 0)}% complete</p></div>
+                {trackingType === "checkbox"
+                  ? <label className="flex items-center gap-2 text-xs text-parchment-300"><input aria-label="Node progress value" type="checkbox" checked={values.__progress === true} onChange={(event) => setValues((current) => ({ ...current, __progress: event.target.checked }))} /> Mark complete</label>
+                  : <label className="block text-xs text-parchment-300">Progress value<input aria-label="Node progress value" type="number" min="0" max={["percentage", "manual"].includes(trackingType) ? 100 : undefined} step="any" value={values.__progress ?? ""} onChange={(event) => setValues((current) => ({ ...current, __progress: event.target.value === "" ? null : Number(event.target.value) }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />{node.tracking?.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">Unit: {node.tracking.unit}</span>}</label>}
+              </div>}
+              {(node.fields || []).map((field) => <label key={field.id} className="block text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => setValues((current) => ({ ...current, [field.id]: value }))} />{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">Unit: {field.unit}</span>}</label>)}
+              <div className="flex items-center justify-between gap-3 pt-2"><p className={message.includes("✓") ? "text-sm text-emerald-400" : "text-sm text-clay-400"}>{message}</p><button type="button" onClick={saveValues} disabled={savingValues} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingValues ? "Saving…" : "Save node data"}</button></div>
+            </div>
           )}
           <NodeCapabilityDataEditor node={node} user={user} dateKey={dateKey} />
         </section>
