@@ -12,6 +12,8 @@ export default function ToolLauncher() {
   const [savingTool, setSavingTool] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [settingsLoadError, setSettingsLoadError] = useState("");
+  const [settingsReloadKey, setSettingsReloadKey] = useState(0);
   const editedTools = useRef(new Set());
 
   useEffect(() => {
@@ -24,8 +26,14 @@ export default function ToolLauncher() {
         }
         return merged;
       });
-    }, (err) => setError(err.message || "Unable to load tool settings."));
-  }, [user]);
+      setSettingsLoadError("");
+    }, (err) => setSettingsLoadError(err.message || "Unable to load tool settings."));
+  }, [user, settingsReloadKey]);
+
+  function retrySettingsLoad() {
+    setSettingsLoadError("");
+    setSettingsReloadKey((key) => key + 1);
+  }
 
   async function saveDefaults(toolKey) {
     if (!user || savingTool) return;
@@ -61,6 +69,7 @@ export default function ToolLauncher() {
         </p>
       </header>
 
+      {settingsLoadError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-3 py-2 text-sm text-clay-300 flex flex-wrap items-center justify-between gap-3"><span>{settingsLoadError}</span><button type="button" onClick={retrySettingsLoad} className="rounded border border-clay-500/40 px-3 py-1.5 text-xs font-semibold">Retry loading tool settings</button></div>}
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-3 py-2 text-sm text-clay-300">{error}</p>}
       {message && <p role="status" className="rounded-lg border border-ink-700 px-3 py-2 text-sm text-brass-400">{message}</p>}
 
