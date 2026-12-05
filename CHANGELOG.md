@@ -1,3 +1,10 @@
+## 2026-12-06 — Calendar and Timetable read-retry feedback
+
+- Calendar and Timetables now distinguish subscription read failures from save/delete errors and expose explicit retry actions that recreate their Firestore subscriptions.
+- Retry clears the prior read error and re-subscribes without changing event, timetable or completion records. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Independent Calendar Page and Node filters
 
 - Added independent Page and Node filters to the Calendar; when both are selected they compose as view constraints, without changing event or Task records.
