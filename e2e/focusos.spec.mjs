@@ -1903,6 +1903,38 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button", { name: new RegExp(fixture.names.topic) })).toHaveCount(1);
   });
 
+  test("Study Node archive prevents active descendants from becoming hidden", async ({ page }) => {
+    await login(page);
+    await page.goto("/study");
+    const parentName = "E2E Archive Parent " + Date.now();
+    const childName = "E2E Archive Child " + Date.now();
+
+    await page.getByPlaceholder("e.g. Neural Networks").fill(parentName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: parentName, exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("combobox").first().selectOption({ label: parentName });
+    await page.getByPlaceholder("e.g. Neural Networks").fill(childName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("button", { name: new RegExp(parentName) }).click();
+    await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("active descendant Node");
+    await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible();
+    await expect(page.getByRole("button", { name: new RegExp(childName) })).toBeVisible();
+
+    await page.getByRole("button", { name: new RegExp(childName) }).click();
+    await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
+    await expect(page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) }).getByText(childName, { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: new RegExp(parentName) }).click();
+    await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
+    await page.reload();
+    const archived = page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) });
+    await expect(archived.getByText(parentName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(archived.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
   test("archived Study Nodes remain discoverable and can be restored after reload", async ({ page }) => {
     await login(page);
     await page.goto("/study");
