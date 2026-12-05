@@ -1,3 +1,10 @@
+## 2026-12-06 — Calendar and Timetable read-retry implementation (not yet verified)
+
+- Calendar and Timetables now have dedicated subscription read-error states and explicit retry actions. Retry re-subscribes to the relevant Firestore collections; it does not write or mutate user records.
+- These are implementation changes only. No tests, lint, build, emulator or browser suite has been run for this batch; the consolidated local PC verification remains the next verification gate.
+
+---
+
 ## 2026-12-06 — Calendar filter implementation (not yet verified)
 
 - Added a pure filter contract for independent Page and Node constraints and applied it to Calendar events and open Task deadlines.
