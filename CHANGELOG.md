@@ -1,3 +1,10 @@
+## 2026-12-05 — Focus stable-ID retry emulator coverage
+
+- Extended the shared-record Firestore emulator scenario to write a Focus session, retry the same stable ID, and verify one durable document with preserved creation timestamp and Task/Node associations.
+- This simulates an ambiguous response at the data layer; a true SDK transport-failure injection and legacy pomodoroSessions preservation remain open.
+- CI verification is pending.
+
+---
 ## 2026-12-05 — Sidebar navigation error feedback
 
 - Sidebar now surfaces Firestore Page-navigation subscription failures as an accessible alert with a Retry action.
