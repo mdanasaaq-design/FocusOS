@@ -905,16 +905,21 @@ test.describe("FocusOS core regression", () => {
 
     await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
     await page.getByRole("button", { name: "Add tool view" }).click();
+    await page.getByRole("button", { name: "Tool to add" }).selectOption("focus");
     await page.getByRole("button", { name: "Add tool view" }).click();
     await expect(page.getByText("Placement 1")).toBeVisible();
     await expect(page.getByText("Placement 2")).toBeVisible();
+    await page.getByRole("button", { name: "Duplicate Tasks view" }).click();
+    await expect(page.getByText("Placement 3")).toBeVisible();
+    await page.getByRole("button", { name: "Move Focus Sessions view up" }).click();
 
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
 
-    await expect(page.getByPlaceholder("Task name")).toHaveCount(2);
+    await expect(page.getByPlaceholder("Task name")).toHaveCount(3);
+    await expect(page.locator(".text-5xl")).toHaveCount(1);
     const taskName = "Shared View Task " + Date.now();
     await page.getByPlaceholder("Task name").nth(0).fill(taskName);
     await submitTaskForm(page, page.locator("form").filter({ has: page.getByPlaceholder("Task name") }).nth(0));
