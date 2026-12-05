@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Last reconciled:** 2026-12-05 — PR #91 head `4316a02`; CI #47535990227 passed verify and all emulator jobs; Playwright 45/46. Study reparent and Focus history readiness pass. The remaining Focus association test failed on a brittle Priority locator; a shared-helper correction is committed and awaits fresh CI. Keep integrated package gates open.
+**Last reconciled:** 2026-12-05 — PR #91 head `4316a02`; CI #47535990227 passed verify and all emulator jobs; Playwright 45/46. Study reparent and Focus history readiness pass. The remaining Focus association test failed on an exact Priority-label lookup; the Task select now has an explicit accessible name and the fixture uses the shared Task form helper. Fresh CI is pending. Keep integrated package gates open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
