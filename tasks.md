@@ -15,8 +15,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 44% | Active; P2C-02 Habits passed CI #836; resume P2A-01 residual states and P2A-02 | Reforecast package by package |
-| 3 — Quality/compatibility | 18% | Active tracking; partial implementation exists | Reforecast package by package |
+| 2 — Integrated workflows | 44% | Active; P2C-02 Habits passed CI #836; PR #91 head passed CI #474911; continue P2A-02 residuals and remaining P2B–P2D gates | Reforecast package by package |
+| 3 — Quality/compatibility | 18% | Active; PR #91 quality slices passed CI #474911; full localization/accessibility/reliability/performance audit remains | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
 ## Immediate security triage
@@ -92,7 +92,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 ### 2A — Pages, Nodes, Tools and Tasks
 
 - [ ] P2A-01 Page Builder/runtime (**merged in PR #87 — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
-- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation. Current slice: Node detail supports custom capability assignment, custom field schema/tracking editing, strict field-schema validation, and independent Node navigation/Dashboard presentation settings. Study exposes archived Nodes for restore after reload. Authenticated E2E covers custom capability values, schema/presentation persistence and archive/restore. Remaining package acceptance includes recursive hierarchy edge cases, capability configuration, activity/error/retry and latest-head CI; keep open.
+- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation. Verified on CI #474911: custom schema/tracking editing; strict schema and required-value validation; built-in/custom capability assignment and Tasks configuration; independent Node presentation; dated leaf progress and derived child aggregation; activity/history; archive/restore after reload. Remaining: explicit UI reparent/subtree lifecycle, malformed legacy config and complete mutation error/retry coverage.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
 - **PR #70 is merged:** Task completion/reopen reliability and persistence coverage passed CI #47313103294; broader P2A-04 acceptance remains open.
@@ -102,7 +102,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2B — Calendar, Reminders and Timetables
 
-- [ ] P2B-01 Event/reminder CRUD, selected-day details, navigation, visibility filters, associations and persistence.
+- [ ] P2B-01 Event/reminder CRUD, selected-day details, navigation, visibility filters, associations and persistence. CI #474911 verifies standalone and Page+Node-associated event create/edit/delete with both associations persisting independently; filters and explicit read/write error states remain.
 - [ ] P2B-02 Recurrence (daily/weekly/monthly/yearly), month/leap-year boundaries, timezone, DST, locale, week start and Gregorian/Hijri behavior.
 - [ ] P2B-03 Timetable CRUD, strict time validation, conflict rules, single-active behavior, completion history, malformed data and read/write errors.
 

@@ -1,3 +1,14 @@
+## 2026-12-05 — Phase 2/3 verified integration milestone (CI #474911)
+
+- Added Node schema editing and strict field validation, including reserved progress-key protection and required-value enforcement for Node/custom-capability data.
+- Added built-in capability configuration, independent Node navigation/Dashboard presentation, dated leaf progress values, derived child progress aggregation, activity/history feedback, and archived-Node restore after reload.
+- Added independent Page and Node associations to Calendar events and verified create/edit/delete persistence across reload.
+- Improved standalone Tool settings-read error feedback and launcher routing coverage.
+- Explicitly labelled non-English language options as partial; expanded responsive checks to 320/375/768/1280px and timer tests to cover reset, pause/resume and break transitions.
+- CI [#47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647) passed verify, emulator regressions and all 42 Playwright tests on head `1def93fd`.
+
+---
+
 ## 2026-12-05 — Node schema, presentation and archive recovery
 
 - Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.

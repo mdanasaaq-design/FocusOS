@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Verified PR #91 head:** `1def93fd0f6fd8ee0869f71e581a804ed5b41749` (CI #474911 passed verify, emulator and 42 Playwright tests).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 
@@ -30,16 +30,21 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | Main CI #682 | In progress at snapshot | Verify/lint/test/build passed on application baseline eefc354; browser E2E was still running at the closeout snapshot. This is not a check on docs-only closeout 283fb2f |
 | Main Cloud Smoke #85 | Passed | Existing Hosting URL smoke on application baseline eefc354; not source-deployment proof and predates docs-only closeout 283fb2f |
 
-## PR #91 — Phase 2/3 integration batch (verification pending)
+## PR #91 — Phase 2/3 integration batch (latest head verified)
 
 **Branch:** `work/phase-2-3-mainline-integration`  
 **Base:** current main `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
 **PR:** [#91](https://github.com/mdanasaaq-design/FocusOS/pull/91)  
-**Implementation head at handoff:** `84ac016b58b0f30953c66d0fcebf10af027fa885`
+**Verified head:** `1def93fd0f6fd8ee0869f71e581a804ed5b41749`
 
-Integrated Goals CRUD/progress/status/archive; Workout and Measurement dated CRUD with Node/Goal associations; retry-safe Study/Work-to-Node import with arbitrary-depth parent reconstruction and source preservation; Dashboard layout/widget editing and persistence; Calendar recurrence and regional preferences; six-language catalogue alignment; Node activity subscription error handling; Dashboard metrics de-duplication for additive legacy imports; and browser/domain scenarios for archive/search, Dashboard persistence, Goals/Fitness, Page save failure, RTL preferences, responsive layout, keyboard focus and reduced motion. The shared Dashboard habit calculations use the existing `src/data/habitRules.js` contract rather than adding a duplicate domain implementation. A pure regression test is added for avoiding duplicate legacy/activity metrics, and the existing legacy migration failure/retry test now covers Study/Work import.
+**Full CI evidence:** [run #47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647) completed successfully on the exact head.
+- Verify job: `npm ci`, `npm run lint`, `npm test`, and `npm run build` all passed.
+- Emulator/browser job: Firestore owner-only rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry, and shared-record/independent-view regressions passed.
+- Authenticated Playwright: **42 passed**. Coverage includes Node custom schema and required values, capability assignment/configuration, dated progress and derived aggregation, activity/history, archive/restore, Calendar standalone and independent Page+Node event associations, Tool launcher/unknown route, Focus reset/pause/resume/break transitions, localization/RTL preference behavior, keyboard/reduced-motion checks and responsive primary surfaces at 320/375/768/1280px.
 
-**Verification status:** GitHub Actions run [#47414028362](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47414028362) on PR head `5a258c145d2b8e4c50cdac89be130a65f0b60818` completed. The `verify` job passed; Firestore Emulator owner-rules, backup/restore, Node path-repair, Page lifecycle and shared-record regressions passed. The browser job ran 39 tests: 37 passed and 2 failed. The Dashboard persistence assertion reloaded immediately after clicking Save without waiting for the asynchronous `Saved ✓` confirmation; the Study hierarchy assertion used a text locator matching a tree button, select option and Node heading. These are test synchronization/locator defects, not evidence of a failed Firestore contract. The PR branch now waits for save confirmation before each Dashboard reload and uses role-specific/first-match locators for Study hierarchy assertions. CI run [#47483573857](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47483573857) re-ran the package: verify and all Firestore Emulator regressions passed; Playwright passed 38/39. The only remaining failure was an ambiguous `Tasks` text locator in the Study Node test, not an application failure. The assertion now uses the first matching badge. During this review, Node detail was also found to expose only built-in capability definitions even though custom capability values were already supported. The editor now includes active user-created capability definitions and a new authenticated browser test covers create → attach to Node → save custom field value → reload persistence. The custom capability value input now has a programmatically associated label and stable ID; the E2E scenario uses that label to enter and verify the value. A follow-up CI run on the latest commit is the authoritative gate before any package is closed. No Firestore rules, dependencies, production data or deployment changed.
+**Measured build baseline:** `auth` chunk 553.52 kB minified / 162.27 kB gzip; Vite emits the >500 kB chunk warning. No chunk-limit suppression or dependency change was made. Study progress currently reads one dated values document per active leaf Node when the Study surface loads; query/read-limit measurement remains open.
+
+This CI result verifies the exact PR head and the listed scenarios; it does not close the full Phase 2/3 scope. Remaining work includes Node reparent/subtree lifecycle and mutation failure/retry, P2B recurrence/date-boundary and Timetable residuals, Focus ambiguous-write retry/associations/legacy preservation, remaining P2D integration, and Phase 3 full localization/RTL, screen-reader/contrast/touch-target, reliability and compatibility audits. No Firestore rules, dependencies, production data or deployment changed.
 
 ---
 
