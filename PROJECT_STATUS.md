@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Study hierarchy correction)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `7c7f601` (browser coverage for moving a nested Node to an ancestor; preceded by the Study parent-choice fix).
+- Fixed a Study UI bug that hid valid ancestor destinations and failed to exclude descendants from the parent selector. Study now derives allowed destinations from the actual descendant graph; the data layer still validates all moves and repairs descendant paths.
+- Added a nested ancestor-move browser regression. It is unverified pending the consolidated local run. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Node hierarchy controls)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
