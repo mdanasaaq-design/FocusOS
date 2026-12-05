@@ -1,3 +1,11 @@
+## 2026-12-06 — Study and Node Detail subscription retry (not yet verified)
+
+- Study and Node Detail now expose dedicated subscription read errors with Retry actions that recreate their Firestore listeners. Node Detail retries Node, custom-capability and activity subscriptions and clears activity errors after a successful snapshot.
+- Retry is read-only and does not modify Node records, values or history.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Study Node reparent parent-choice correction (not yet verified)
 
 - The Study selector previously filtered using ancestor IDs, incorrectly hiding valid ancestor destinations while allowing descendant options to reach the data-layer rejection. It now derives and excludes the selected Node's actual descendants, allowing active ancestors and other valid active parents.
