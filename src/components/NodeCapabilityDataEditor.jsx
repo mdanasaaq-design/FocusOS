@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
 import { getMissingRequiredFields } from "../data/nodeValidation";
 import { subscribeUserCapabilities, userCapabilityKey } from "../data/userCapabilities";
+import { normalizeCapabilityKeys } from "../modules/capabilities.js";
 
 function CapabilityFieldInput({ field, value, onChange, id }) {
   const common = "w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500";
@@ -41,7 +42,7 @@ export default function NodeCapabilityDataEditor({ node, user, dateKey }) {
   const [retryKey, setRetryKey] = useState(0);
 
   const assignedCustomKeys = useMemo(
-    () => (Array.isArray(node.capabilities) ? node.capabilities.filter((key) => typeof key === "string" && key.startsWith("custom:")) : []),
+    () => normalizeCapabilityKeys(node.capabilities).filter((key) => key.startsWith("custom:")),
     [node.capabilities]
   );
 
