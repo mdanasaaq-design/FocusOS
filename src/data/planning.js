@@ -12,35 +12,54 @@ export function createSchedule({ recurrence = "none", startDate, timezone = null
   return { recurrence: SCHEDULE_TYPES.includes(recurrence) ? recurrence : "none", startDate: resolvedStartDate, timezone };
 }
 
-export function periodStart(period, reference = new Date(), timeZone) {
-  const date = new Date(reference);
-  if (period === "daily") return todayKey(date, timeZone);
+function asDateKey(value, timeZone) {
+  if (typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return value;
+  return value instanceof Date && !Number.isNaN(value.getTime()) ? todayKey(value, timeZone) : null;
+}
+
+function normalizedWeekStart(value) {
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 0 && number <= 6 ? number : 0;
+}
+
+export function periodStart(period, reference = new Date(), timeZone, weekStartsOn = 0) {
+  const key = asDateKey(reference, timeZone);
+  if (!key) return null;
+  if (period === "daily") return key;
+  const date = new Date(`${key}T00:00:00.000Z`);
   if (period === "weekly") {
-    const day = date.getDay();
-    date.setDate(date.getDate() - day);
-    return todayKey(date, timeZone);
+    const day = date.getUTCDay();
+    date.setUTCDate(date.getUTCDate() - ((day - normalizedWeekStart(weekStartsOn) + 7) % 7));
+    return date.toISOString().slice(0, 10);
   }
-  if (period === "monthly") return todayKey(new Date(date.getFullYear(), date.getMonth(), 1), timeZone);
+  if (period === "monthly") return `${key.slice(0, 7)}-01`;
   return null;
 }
 
-export function periodEnd(period, reference = new Date(), timeZone) {
-  const date = new Date(reference);
-  if (period === "daily") return todayKey(date, timeZone);
+export function periodEnd(period, reference = new Date(), timeZone, weekStartsOn = 0) {
+  const key = asDateKey(reference, timeZone);
+  if (!key) return null;
+  if (period === "daily") return key;
+  const date = new Date(`${key}T00:00:00.000Z`);
   if (period === "weekly") {
-    const day = date.getDay();
-    date.setDate(date.getDate() + (6 - day));
-    return todayKey(date, timeZone);
+    const day = date.getUTCDay();
+    date.setUTCDate(date.getUTCDate() + (6 - ((day - normalizedWeekStart(weekStartsOn) + 7) % 7)));
+    return date.toISOString().slice(0, 10);
   }
-  if (period === "monthly") return todayKey(new Date(date.getFullYear(), date.getMonth() + 1, 0), timeZone);
+  if (period === "monthly") {
+    date.setUTCDate(1);
+    date.setUTCMonth(date.getUTCMonth() + 1);
+    date.setUTCDate(0);
+    return date.toISOString().slice(0, 10);
+  }
   return null;
 }
 
-export function isInTargetPeriod(date, period, reference = new Date(), timeZone) {
+export function isInTargetPeriod(date, period, reference = new Date(), timeZone, weekStartsOn = 0) {
   if (!period || period === "open") return true;
-  const key = todayKey(new Date(date), timeZone);
-  const start = periodStart(period, reference, timeZone);
-  const end = periodEnd(period, reference, timeZone);
+  const key = asDateKey(date, timeZone);
+  const start = periodStart(period, reference, timeZone, weekStartsOn);
+  const end = periodEnd(period, reference, timeZone, weekStartsOn);
   if (!key || !start || !end) return false;
   return key >= start && key <= end;
 }
