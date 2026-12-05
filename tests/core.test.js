@@ -43,6 +43,10 @@ assert.equal(nextLeapOccurrence?.toISOString().slice(0, 10), "2028-02-29", "year
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-10"), true);
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-11"), false);
 assert.equal(occursOnDateKey(dailyReminder, "not-a-date"), false);
+assert.equal(nextOccurrence(null), null, "missing reminder data must not throw");
+assert.equal(nextOccurrence({ date: "2026-02-30", repeat: "daily" }), null, "invalid anchor dates must fail safely");
+assert.equal(nextOccurrence({ date: "not-a-date", repeat: "weekly" }), null, "malformed anchor dates must fail safely");
+assert.equal(nextOccurrence(dailyReminder, new Date("invalid")), null, "invalid reference dates must fail safely");
 
 const previousTimeZone = process.env.TZ;
 process.env.TZ = "America/New_York";
