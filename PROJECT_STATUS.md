@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `54f0dcc`; CI #475405 verify passed, emulator/browser integration is running for Node archive guard and independent restore. CI #475409 is queued for the explicit XPath locator adjustment. Earlier CI #475395 passed verify, all five emulator regressions and Playwright 46/46 with 17 lint warnings / 0 errors; #475387 passed 46/46 with malformed timetable and Focus stable-ID retry.
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `54f0dcc`; CI #475405 verify and all five emulator regressions passed, including Node archive guard and independent restore; its 47-test browser suite is running. CI #475409 is queued for the explicit XPath locator adjustment. Earlier CI #475395 passed verify, all five emulator regressions and Playwright 46/46 with 17 lint warnings / 0 errors; #475387 passed 46/46 with malformed timetable and Focus stable-ID retry.
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
