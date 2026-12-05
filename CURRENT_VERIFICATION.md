@@ -299,3 +299,14 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 - Restore actions catch and display errors instead of creating unhandled promise rejections.
 - Added authenticated browser coverage for archive, reload, restore, reload and active-tree reappearance.
 - Latest code head: `819fdc4b69a51ec4d3ffa854efd878d8e3251b51`; CI run [#47487304698](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47487304698) is queued. No Node package item is marked complete yet.
+
+
+## 2026-12-06 — Implementation awaiting consolidated local verification
+
+- Branch: `work/phase-2-3-mainline-integration`; PR #91.
+- Added `validateNodeRestore` to the pure Node hierarchy domain contract. It derives ancestors from `parentId`, rejects archived ancestors, missing parents and cycles, and verifies module consistency.
+- `archiveNode(uid, nodeId, false)` now checks the hierarchy before restoring an archived Node. Parent-first restoration is required; archived descendants remain archived until restored individually.
+- Added pure Node hierarchy regression cases and corrected the Page/Study archive Playwright selectors implicated by CI #47541826419.
+- No tests, lint, build, emulator suite or browser suite were run for these newest commits, in accordance with the requested consolidated local test session. Status: **Implemented, verification pending**.
+- Latest known CI before these commits: #47541826419 — verify passed; Playwright 44 passed / 3 failed. The failures included an undefined `nodeName` in a Page archive test and incorrect Study archived-row locators; these test defects have been corrected in subsequent commits, but the correction is not yet verified.
+- No production data, Firestore rules, dependencies or deployment changed.
