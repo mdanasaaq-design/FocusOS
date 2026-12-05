@@ -143,6 +143,17 @@ export async function updateNode(uid, nodeId, data) {
 }
 
 export async function archiveNode(uid, nodeId, archived) {
+  if (archived) {
+    const node = await getNode(uid, nodeId);
+    const moduleKey = node?.moduleKey || UNIVERSAL_NODE_MODULE_KEY;
+    const allNodes = await getNodes(uid, moduleKey, { includeArchived: true });
+    const activeDescendants = descendantsOf(allNodes, nodeId).filter((descendant) => !descendant.archived);
+    if (activeDescendants.length) {
+      const count = activeDescendants.length;
+      throw new Error(`Archive or move all ${count} active descendant Node${count === 1 ? "" : "s"} before archiving this Node.`);
+    }
+  }
+
   const result = await updateDoc(doc(db, ...nodesPath(uid, nodeId)), { archived, updatedAt: serverTimestamp() });
   await logNodeActivity(uid, nodeId, { type: archived ? "archived" : "restored", message: `${archived ? "Archived" : "Restored"} node.` });
   return result;
