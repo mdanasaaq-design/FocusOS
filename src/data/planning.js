@@ -64,13 +64,21 @@ export function isInTargetPeriod(date, period, reference = new Date(), timeZone,
   return key >= start && key <= end;
 }
 
-export function nextScheduledDate(currentDate, recurrence, timeZone) {
-  const next = new Date(currentDate || new Date());
-  if (recurrence === "daily") next.setDate(next.getDate() + 1);
-  else if (recurrence === "weekly") next.setDate(next.getDate() + 7);
-  else if (recurrence === "monthly") next.setMonth(next.getMonth() + 1);
-  else return null;
-  return todayKey(next, timeZone);
+export function nextScheduledDate(currentDate, recurrence, timeZone, anchorDate = currentDate) {
+  const currentKey = asDateKey(currentDate || new Date(), timeZone);
+  if (!currentKey) return null;
+  const next = new Date(`${currentKey}T00:00:00.000Z`);
+  if (recurrence === "daily") next.setUTCDate(next.getUTCDate() + 1);
+  else if (recurrence === "weekly") next.setUTCDate(next.getUTCDate() + 7);
+  else if (recurrence === "monthly") {
+    const anchorKey = asDateKey(anchorDate || currentDate, timeZone) || currentKey;
+    const anchorDay = Number(anchorKey.slice(8, 10));
+    next.setUTCDate(1);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    const lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+    next.setUTCDate(Math.min(anchorDay, lastDay));
+  } else return null;
+  return next.toISOString().slice(0, 10);
 }
 
 export function summarizeInsights(items = [], { range = 7, targetId = null, target = null, timeZone, reference = new Date() } = {}) {
