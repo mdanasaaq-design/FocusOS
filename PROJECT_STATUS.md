@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Calendar/Timetable reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commits: `7ad4dcd` (Timetable subscription retry) and `0ab11b0` (Calendar subscription retry), following Calendar filter implementation and regression coverage.
+- Calendar supports independent Page/Node filters for events and open Task deadlines. Calendar and Timetables now expose dedicated read-failure alerts and retry their Firestore subscriptions without changing persisted records.
+- Pure and browser filter coverage is added; read-retry behavior is not yet browser-verified. Full verification remains deferred to the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Calendar filters)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
