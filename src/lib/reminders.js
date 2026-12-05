@@ -65,8 +65,14 @@ export function occursOnDate(reminder, date) {
 }
 
 export function nextOccurrence(reminder, from = new Date()) {
+  if (!reminder || typeof reminder !== "object" || Array.isArray(reminder)) return null;
+  if (!dateFromKey(reminder.date)) return null;
+
+  const startDate = from instanceof Date ? from : new Date(from);
+  if (Number.isNaN(startDate.getTime())) return null;
+
   const anchor = atMidnight(new Date(reminder.date + "T00:00:00"));
-  const start = atMidnight(from);
+  const start = atMidnight(startDate);
 
   if (reminder.repeat === "never" || !reminder.repeat) {
     return anchor >= start ? anchor : null;
