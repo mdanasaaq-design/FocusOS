@@ -1515,9 +1515,12 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Name", { exact: true }).fill(updatedName);
     await page.getByLabel("Description", { exact: true }).fill("Node detail persistence regression.");
     await page.getByLabel("Tasks", { exact: true }).check();
+    await page.getByLabel("Default view", { exact: true }).selectOption("board");
     await page.getByRole("button", { name: "Save identity", exact: true }).click();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Tasks", { exact: true }).first()).toBeVisible();
+    await page.getByRole("button", { name: /Identity/ }).click();
+    await expect(page.getByLabel("Default view", { exact: true })).toHaveValue("board");
 
     await page.reload();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });

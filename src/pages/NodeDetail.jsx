@@ -47,6 +47,7 @@ export default function NodeDetail() {
   const [editingIdentity, setEditingIdentity] = useState(false);
   const [identity, setIdentity] = useState({ name: "", description: "", icon: "◆", color: "#428475" });
   const [capabilityDraft, setCapabilityDraft] = useState([]);
+  const [capabilityConfigDraft, setCapabilityConfigDraft] = useState({});
   const [savingIdentity, setSavingIdentity] = useState(false);
   const [editingSchema, setEditingSchema] = useState(false);
   const [schemaDraft, setSchemaDraft] = useState({ fields: [], tracking: { type: "derived", target: null, unit: null, period: "daily" } });
@@ -75,6 +76,7 @@ export default function NodeDetail() {
     if (!node) return;
     setIdentity({ name: node.name || "", description: node.description || "", icon: node.icon || "◆", color: node.color || "#428475" });
     setCapabilityDraft(Array.isArray(node.capabilities) ? node.capabilities : []);
+    setCapabilityConfigDraft(node.capabilityConfig && typeof node.capabilityConfig === "object" ? node.capabilityConfig : {});
     setSchemaDraft({ fields: Array.isArray(node.fields) ? node.fields : [], tracking: { type: "derived", target: null, unit: null, period: "daily", ...(node.tracking || {}) }, presentation: { showInNavigation: false, showOnDashboard: false, navigationOrder: 0, dashboardOrder: 0, collapsedByDefault: false, ...(node.presentation || {}) } });
   }, [node]);
 
@@ -118,7 +120,7 @@ export default function NodeDetail() {
     if (!identity.name.trim()) return;
     setSavingIdentity(true); setMessage("");
     try {
-      await updateNode(user.uid, node.id, { ...identity, capabilities: capabilityDraft });
+      await updateNode(user.uid, node.id, { ...identity, capabilities: capabilityDraft, capabilityConfig: capabilityConfigDraft });
       setEditingIdentity(false); setMessage("Node identity saved ✓");
     } catch (error) { setMessage(error.message || "Unable to save node identity."); }
     finally { setSavingIdentity(false); }
@@ -196,6 +198,14 @@ export default function NodeDetail() {
                 );
               })}
             </div>
+            {CAPABILITIES.filter((capability) => capabilityDraft.includes(capability.key) && capability.configFields?.length).map((capability) => <div key={capability.key} className="mt-4 border-t border-ink-700 pt-4 space-y-3">
+              <p className="text-xs font-semibold">{capability.label} configuration</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {capability.configFields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}
+                  {field.type === "select" ? <select value={capabilityConfigDraft[capability.key]?.[field.id] ?? ""} onChange={(event) => setCapabilityConfigDraft((current) => ({ ...current, [capability.key]: { ...(current[capability.key] || {}), [field.id]: event.target.value } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="">Use default</option>{(field.options || []).map((option) => <option key={option} value={option}>{option}</option>)}</select> : <input type={field.type === "number" ? "number" : "text"} value={capabilityConfigDraft[capability.key]?.[field.id] ?? ""} onChange={(event) => setCapabilityConfigDraft((current) => ({ ...current, [capability.key]: { ...(current[capability.key] || {}), [field.id]: field.type === "number" ? Number(event.target.value) : event.target.value } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />}
+                </label>)}
+              </div>
+            </div>)}
           </div>
           <div className="md:col-span-2 flex justify-end"><button type="button" onClick={saveIdentity} disabled={savingIdentity} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save identity"}</button></div>
         </div>}
