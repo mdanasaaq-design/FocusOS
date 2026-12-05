@@ -1,3 +1,10 @@
+## 2026-12-06 — Node Detail read-error isolation (not yet verified)
+
+- Node collection and custom-capability definition errors now use separate state so a successful Node snapshot cannot clear a capability-definition failure. Node activity history has its own Retry action that re-establishes the listeners.
+- No tests, lint, build, emulator or Playwright run has been performed for this refinement. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Calendar dialog accessibility (not yet verified)
 
 - Event dialog now moves focus to the title field on open, traps Tab/Shift+Tab inside the dialog, closes on Escape and restores focus to the invoking control. The dialog is labelled by its visible heading.
