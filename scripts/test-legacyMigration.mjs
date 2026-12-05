@@ -20,7 +20,7 @@ const vite = await createServer({
 
 try {
   const { fake } = await vite.ssrLoadModule("/scripts/support/fakeFirestore.mjs");
-  const { getLegacyCounts, legacyMigrationActivityId, migrateHabits, migrateTasks, migrateStudyWork } = await vite.ssrLoadModule("/src/data/legacyMigration.js");
+  const { getLegacyCounts, legacyMigrationActivityId, migrateHabits, migrateTasks, migrateStudyWork, migratePomodoro, migrateExerciseAndWeight } = await vite.ssrLoadModule("/src/data/legacyMigration.js");
   const uid = "migration-owner";
   const pageId = "page-alpha";
   const sourcePath = (id) => `users/${uid}/tasks/${id}`;
@@ -160,6 +160,53 @@ try {
   assert.equal((await getLegacyCounts(uid)).study, 5);
   assert.deepEqual(await migrateStudyWork(uid), { skipped: true, count: 5 });
   assert.equal(fake.list(`users/${uid}/nodes`).length, 5, "repeated import must not duplicate Study Nodes");
+
+  // Legacy Focus sessions import additively and retain their original source rows.
+  fake.reset();
+  const pomodoroSource = `users/${uid}/pomodoroSessions/session-1`;
+  fake.seed(pomodoroSource, { label: "Legacy focus block", date: "2026-12-01", durationMinutes: 25, programId: "program-1", subjectId: "subject-1" });
+  fake.failWrite(1);
+  await assert.rejects(() => migratePomodoro(uid, pageId), /Injected direct write failure/);
+  assert.equal(fake.list(activityPath).length, 0, "failed Focus import must not create a partial target");
+  assert.equal(fake.has(`users/${uid}/migrations/pomodoro-to-${pageId}`), false);
+  fake.clearWriteFailure();
+  assert.deepEqual(await migratePomodoro(uid, pageId), { skipped: false, count: 1 });
+  const importedFocus = fake.list(activityPath).map((path) => fake.read(path))[0];
+  assert.equal(importedFocus.type, "focus_completed");
+  assert.equal(importedFocus.metadata.migratedFrom, "pomodoroSessions");
+  assert.equal(importedFocus.metadata.sourceId, "session-1");
+  assert.equal(fake.has(pomodoroSource), true, "legacy Focus source must remain intact");
+  assert.deepEqual(await migratePomodoro(uid, pageId), { skipped: true, count: 1 });
+  assert.equal(fake.list(activityPath).length, 1, "repeated Focus import must not duplicate sessions");
+
+  // Legacy workouts and measurements share the activity store without deleting source history.
+  fake.reset();
+  const exerciseSource = `users/${uid}/exerciseLogs/exercise-1`;
+  const weightSource = `users/${uid}/weightLogs/2026-12-02`;
+  fake.seed(exerciseSource, { name: "Legacy run", date: "2026-12-01", durationMinutes: 30, sets: 2, reps: 10 });
+  fake.seed(weightSource, { weightKg: 70 });
+  fake.failWrite(2);
+  await assert.rejects(() => migrateExerciseAndWeight(uid, pageId), /Injected direct write failure/);
+  assert.equal(fake.list(activityPath).length, 1, "the first Fitness row should remain available after a partial failure");
+  assert.equal(fake.has(`users/${uid}/migrations/fitness-to-${pageId}`), false);
+  fake.clearWriteFailure();
+  assert.deepEqual(await migrateExerciseAndWeight(uid, pageId), { skipped: false, count: 2 });
+  const importedFitness = fake.list(activityPath).map((path) => fake.read(path));
+  assert.equal(importedFitness.length, 2, "Fitness retry must converge without duplicates");
+  assert.equal(importedFitness.filter((row) => row.type === "workout").length, 1);
+  assert.equal(importedFitness.filter((row) => row.type === "measurement").length, 1);
+  const workout = importedFitness.find((row) => row.type === "workout");
+  const measurement = importedFitness.find((row) => row.type === "measurement");
+  assert.equal(workout.metadata.migratedFrom, "exerciseLogs");
+  assert.equal(workout.metadata.sourceId, "exercise-1");
+  assert.equal(measurement.metadata.migratedFrom, "weightLogs");
+  assert.equal(measurement.metadata.sourceId, "2026-12-02");
+  assert.equal(measurement.value, 70);
+  assert.equal(measurement.unit, "kg");
+  assert.equal(fake.has(exerciseSource), true, "legacy workout source must remain intact");
+  assert.equal(fake.has(weightSource), true, "legacy measurement source must remain intact");
+  assert.deepEqual(await migrateExerciseAndWeight(uid, pageId), { skipped: true, count: 2 });
+  assert.equal(fake.list(activityPath).length, 2, "repeated Fitness import must not duplicate records");
 
   console.log("PASS partial legacy migration retries without duplicates and preserves source records");
   console.log("PASS standalone legacy Habits import is idempotent and preserves source history");
