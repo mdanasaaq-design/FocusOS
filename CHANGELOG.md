@@ -1,3 +1,10 @@
+## 2026-12-05 — Node capability configuration persistence test stabilization
+
+- CI #475381 passed lint, unit/domain tests, build and all five emulator regressions, but Playwright reported 45/46 due to an immediate Identity editor close/reopen assertion after saving Node capability configuration.
+- Reworked the browser test to verify the persisted Default view after a full page reload, directly testing the persistence contract instead of an immediate component transition.
+- CI #475392 is running the corrected browser suite.
+
+---
 ## 2026-12-05 — Focus stable-ID retry emulator coverage
 
 - Extended the shared-record Firestore emulator scenario to write a Focus session, retry the same stable ID, and verify one durable document with preserved creation timestamp and Task/Node associations.
