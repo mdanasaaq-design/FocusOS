@@ -801,7 +801,7 @@ test.describe("FocusOS core regression", () => {
     const archived = page.locator("section").filter({ hasText: "Archived Pages" });
     await expect(archived.getByText(rootName, { exact: true })).toBeVisible();
 
-    await archived.getByRole("button", { name: "Restore", exact: true }).click();
+    await archived.getByText(nodeName, { exact: true }).locator("xpath=..").getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(rootName) }).first()).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: new RegExp(rootName) }).first().click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible();
@@ -1918,16 +1918,19 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("button", { name: new RegExp(parentName) }).click();
+    await expect(page.getByRole("heading", { name: parentName, exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText("active descendant Node");
     await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible();
     await expect(page.getByRole("button", { name: new RegExp(childName) })).toBeVisible();
 
     await page.getByRole("button", { name: new RegExp(childName) }).click();
+    await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
     await expect(page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) }).getByText(childName, { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: new RegExp(parentName) }).click();
+    await expect(page.getByRole("heading", { name: parentName, exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
     await page.reload();
     const archived = page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) });
