@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Tool Launcher read recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `a473f30` (Tool Launcher global-settings subscription retry).
+- Tool Launcher now separates read failures from save errors and retries its global-settings listener without discarding local edits or writing data.
+- Verification is pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (embedded tool read recovery)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
