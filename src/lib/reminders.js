@@ -64,6 +64,15 @@ export function occursOnDate(reminder, date) {
   return occursOnDateKey(reminder, dateKeyFromLocalDate(date));
 }
 
+// Page and Node filters are independent view constraints. An empty filter
+// leaves that dimension unrestricted; filtering never mutates reminder data.
+export function matchesCalendarFilters(item, { pageId = "all", nodeId = "all" } = {}) {
+  if (!item || typeof item !== "object") return false;
+  if (pageId !== "all" && (item.pageId || "") !== pageId) return false;
+  if (nodeId !== "all" && (item.nodeId || "") !== nodeId) return false;
+  return true;
+}
+
 export function nextOccurrence(reminder, from = new Date()) {
   if (!reminder || typeof reminder !== "object" || Array.isArray(reminder)) return null;
   if (!dateFromKey(reminder.date)) return null;
