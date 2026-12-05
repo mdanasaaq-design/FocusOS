@@ -15,7 +15,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 44% | Active; PR #91 CI #475387 passed verify, all emulator regressions and browser 46/46, including malformed timetable recovery and Focus stable-ID retry; CI #475395 verify passed, latest browser suite pending Node Detail persistence-test correction; remaining P2A–P2D gates open | Reforecast package by package |
+| 2 — Integrated workflows | 44% | Active; PR #91 CI #475395 passed verify, all five emulator regressions and browser 46/46; CI #475400 exposed a missing Node archive-helper import, corrected in `d5dcc03` and awaiting fresh CI; remaining P2A–P2D gates open | Reforecast package by package |
 | 3 — Quality/compatibility | 18% | Active; responsive/localization/accessibility slices passed CI #474911; Sidebar navigation error/retry passed CI #475385; latest lint has 17 warnings / 0 errors; full localization/accessibility/reliability/performance audit remains | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
