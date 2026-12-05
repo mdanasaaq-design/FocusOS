@@ -167,6 +167,27 @@ export function childrenOf(allNodes, parentId) {
  *
  * @param {Array<{parentId: string|null, order?: number}>} allNodes
  */
+export function descendantsOf(allNodes, parentId) {
+  const childrenByParent = new Map();
+  for (const node of allNodes || []) {
+    const siblings = childrenByParent.get(node.parentId) || [];
+    siblings.push(node);
+    childrenByParent.set(node.parentId, siblings);
+  }
+
+  const result = [];
+  const visited = new Set([parentId]);
+  const queue = [...(childrenByParent.get(parentId) || [])];
+  while (queue.length) {
+    const node = queue.shift();
+    if (!node?.id || visited.has(node.id)) continue;
+    visited.add(node.id);
+    result.push(node);
+    queue.push(...(childrenByParent.get(node.id) || []));
+  }
+  return result;
+}
+
 export function rootNodes(allNodes) {
   return childrenOf(allNodes, null);
 }
