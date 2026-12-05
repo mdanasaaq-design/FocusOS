@@ -6,7 +6,7 @@ import { addNode, archiveNode, reparentNode, subscribeNodes } from "../data/node
 import { getNodeFieldValues } from "../data/nodeValues";
 import { calculateLeafProgress, aggregateChildrenProgress } from "../domain/progress";
 import { todayKey } from "../lib/dates";
-import { childrenOf, rebuildNodePaths } from "../domain/nodeTree";
+import { childrenOf, descendantsOf, rebuildNodePaths } from "../domain/nodeTree";
 
 function Tree({ nodes, parentId, selectedId, onSelect, progressById, level = 0 }) {
   return childrenOf(nodes, parentId).map((node) => {
@@ -90,6 +90,11 @@ export default function Study() {
     return Object.fromEntries(cache);
   }, [active, nodeProgressValues]);
   const selected = visibleNodes.find(n => n.id === selectedId) || null;
+  const availableParents = useMemo(() => {
+    if (!selected) return [];
+    const descendantIds = new Set(descendantsOf(active, selected.id).map((node) => node.id));
+    return active.filter((node) => node.id !== selected.id && !descendantIds.has(node.id));
+  }, [active, selected]);
   async function createNode(e) {
     e.preventDefault(); if (!name.trim()) return; setError("");
     try { const ref = await addNode(user.uid, { moduleKey: "study", parentId: parentId || null, name: name.trim(), tracking: { type: "derived", period: "daily" } }); setName(""); setSelectedId(ref.id); }
@@ -132,7 +137,7 @@ export default function Study() {
       <section className="card p-4"><div className="flex items-center justify-between mb-3"><h2 className="font-semibold flex items-center gap-2"><FolderTree size={16}/> Study tree</h2><span className="text-xs text-parchment-300/50">{active.length} active nodes</span></div><div className="rounded-xl border border-ink-700 p-2"><Tree nodes={active} parentId={null} selectedId={selectedId} onSelect={setSelectedId} progressById={progressById}/></div></section>
       <aside className="space-y-5">
         <form onSubmit={createNode} className="card p-5 space-y-3"><h2 className="font-semibold flex items-center gap-2"><Plus size={16}/> Add node</h2><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Neural Networks" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><select aria-label="Parent Node" value={parentId} onChange={e=>setParentId(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="">Root</option>{active.map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select><button className="w-full bg-brass-500 text-ink-950 font-semibold rounded-lg px-3 py-2 text-sm">Create</button></form>
-        {selected && <section className="card p-5 space-y-4"><div><p className="text-xs text-brass-500 uppercase">Selected</p><h2 className="font-semibold mt-1">{selected.name}</h2><p className="text-xs text-parchment-300/50 mt-1">{selected.path?.length || 0} ancestors</p></div><div className="flex gap-2"><Link to={"/pages/node/"+selected.id} className="flex-1 text-center border border-ink-600 rounded-lg px-3 py-2 text-xs">Open node</Link><button type="button" onClick={()=>toggleArchive(selected)} className="border border-ink-600 rounded-lg px-3 py-2 text-xs" aria-label={selected.archived ? "Restore selected Node" : "Archive selected Node"}>{selected.archived ? <RotateCcw size={14}/> : <Archive size={14}/>}</button></div><select aria-label="Move Node to parent" value={selected.parentId || ""} disabled={Object.prototype.hasOwnProperty.call(pendingParentById, selected.id)} onChange={e=>moveSelected(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="">Move to root</option>{active.filter(n=>n.id!==selected.id && (!(selected.path||[]).includes(n.id) || n.id===selected.parentId)).map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select></section>}
+        {selected && <section className="card p-5 space-y-4"><div><p className="text-xs text-brass-500 uppercase">Selected</p><h2 className="font-semibold mt-1">{selected.name}</h2><p className="text-xs text-parchment-300/50 mt-1">{selected.path?.length || 0} ancestors</p></div><div className="flex gap-2"><Link to={"/pages/node/"+selected.id} className="flex-1 text-center border border-ink-600 rounded-lg px-3 py-2 text-xs">Open node</Link><button type="button" onClick={()=>toggleArchive(selected)} className="border border-ink-600 rounded-lg px-3 py-2 text-xs" aria-label={selected.archived ? "Restore selected Node" : "Archive selected Node"}>{selected.archived ? <RotateCcw size={14}/> : <Archive size={14}/>}</button></div><select aria-label="Move Node to parent" value={selected.parentId || ""} disabled={Object.prototype.hasOwnProperty.call(pendingParentById, selected.id)} onChange={e=>moveSelected(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="">Move to root</option>{availableParents.map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select></section>}
       </aside>
     </div>
     {archivedNodes.length > 0 && <section className="card p-4 space-y-3">
