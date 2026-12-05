@@ -25,7 +25,7 @@ export const EMPTY_PAGE_CONFIG = {
 export function normalizePageConfig(config = {}) {
   return {
     fields: Array.isArray(config.fields) ? config.fields : [],
-    capabilities: Array.isArray(config.capabilities) ? config.capabilities : [],
+    capabilities: Array.isArray(config.capabilities) ? [...new Set(config.capabilities.filter((key) => typeof key === "string" && key.trim()))] : [],
     showChildren: config.showChildren === true,
     showInNavigation: config.showInNavigation === true || config.showOnDashboard === true,
     navigationPromotedByDashboard: config.navigationPromotedByDashboard === true,
