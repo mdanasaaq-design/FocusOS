@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `7942bd19d948ebcbc38967fb4e29f7196c2e614f` (CI #47539522208 verify passed with 17 lint warnings / 0 errors, full unit/domain tests and production build; browser suite is running. CI #47538792879 passed verify, all five emulator regressions and Playwright 46/46, including the Focus stable-ID retry contract).
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `d5dcc03266a14f3f3b3aa0bf6bdcd6fd530f57ba` (CI #47539522208 passed verify, all five emulator regressions and Playwright 46/46; verify reported 17 lint warnings / 0 errors. The latest Node archive guard import correction is in `d5dcc03` and awaits fresh CI).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 ## Dependency audit — CI #47535990227
