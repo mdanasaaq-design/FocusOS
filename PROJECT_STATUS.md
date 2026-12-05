@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Node hierarchy controls)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `3999a8a` (preserves move feedback across Firestore snapshots; preceded by Node Detail parent selector/action and browser persistence coverage).
+- Node Detail now exposes explicit reparent controls, with same-module/active-parent filtering and descendant exclusion. The data layer remains authoritative for cycle/ancestry validation and descendant path repair; Node values and history remain untouched.
+- Browser coverage is extended but unverified. Phase estimates remain provisional at 44% / 18%; full verification remains deferred to the consolidated PC session.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Page Tool View placements)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
