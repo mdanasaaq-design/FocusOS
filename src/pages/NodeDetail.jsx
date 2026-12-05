@@ -75,7 +75,7 @@ export default function NodeDetail() {
     if (!node) return;
     setIdentity({ name: node.name || "", description: node.description || "", icon: node.icon || "◆", color: node.color || "#428475" });
     setCapabilityDraft(Array.isArray(node.capabilities) ? node.capabilities : []);
-    setSchemaDraft({ fields: Array.isArray(node.fields) ? node.fields : [], tracking: { type: "derived", target: null, unit: null, period: "daily", ...(node.tracking || {}) } });
+    setSchemaDraft({ fields: Array.isArray(node.fields) ? node.fields : [], tracking: { type: "derived", target: null, unit: null, period: "daily", ...(node.tracking || {}) }, presentation: { showInNavigation: false, showOnDashboard: false, navigationOrder: 0, dashboardOrder: 0, collapsedByDefault: false, ...(node.presentation || {}) } });
   }, [node]);
 
   useEffect(() => {
@@ -109,7 +109,7 @@ export default function NodeDetail() {
 
   async function saveSchema() {
     setSavingIdentity(true); setMessage("");
-    try { await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking }); setEditingSchema(false); setMessage("Node schema saved ✓"); }
+    try { await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking, presentation: schemaDraft.presentation }); setEditingSchema(false); setMessage("Node schema saved ✓"); }
     catch (error) { setMessage(error.message || "Unable to save Node schema."); }
     finally { setSavingIdentity(false); }
   }
@@ -149,6 +149,17 @@ export default function NodeDetail() {
             {["count", "duration", "target"].includes(schemaDraft.tracking.type) && <label className="text-xs text-parchment-300">Progress unit<input aria-label="Progress unit" value={schemaDraft.tracking.unit || ""} onChange={(event) => setSchemaDraft((current) => ({ ...current, tracking: { ...current.tracking, unit: event.target.value } }))} placeholder="e.g. pages, minutes" className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></label>}
           </div>
           <div><h3 className="text-sm font-semibold mb-2">Custom data fields</h3><NodeFieldBuilder fields={schemaDraft.fields} onChange={(fields) => setSchemaDraft((current) => ({ ...current, fields }))} /></div>
+          <div className="border-t border-ink-700 pt-4 space-y-3">
+            <h3 className="text-sm font-semibold">Node presentation</h3>
+            <p className="text-xs text-parchment-300/60">These settings control Node visibility only; they do not change the Page hierarchy or Page navigation.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="flex items-center gap-2 text-xs text-parchment-300"><input type="checkbox" checked={schemaDraft.presentation.showInNavigation} onChange={(event) => setSchemaDraft((current) => ({ ...current, presentation: { ...current.presentation, showInNavigation: event.target.checked } }))} /> Show in navigation</label>
+              <label className="flex items-center gap-2 text-xs text-parchment-300"><input type="checkbox" checked={schemaDraft.presentation.showOnDashboard} onChange={(event) => setSchemaDraft((current) => ({ ...current, presentation: { ...current.presentation, showOnDashboard: event.target.checked } }))} /> Show on Dashboard</label>
+              <label className="flex items-center gap-2 text-xs text-parchment-300"><input type="checkbox" checked={schemaDraft.presentation.collapsedByDefault} onChange={(event) => setSchemaDraft((current) => ({ ...current, presentation: { ...current.presentation, collapsedByDefault: event.target.checked } }))} /> Collapse children by default</label>
+              <label className="text-xs text-parchment-300">Navigation order<input aria-label="Node navigation order" type="number" min="0" value={schemaDraft.presentation.navigationOrder} onChange={(event) => setSchemaDraft((current) => ({ ...current, presentation: { ...current.presentation, navigationOrder: Math.max(0, Number(event.target.value) || 0) } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></label>
+              <label className="text-xs text-parchment-300">Dashboard order<input aria-label="Node Dashboard order" type="number" min="0" value={schemaDraft.presentation.dashboardOrder} onChange={(event) => setSchemaDraft((current) => ({ ...current, presentation: { ...current.presentation, dashboardOrder: Math.max(0, Number(event.target.value) || 0) } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></label>
+            </div>
+          </div>
           <div className="flex items-center justify-between gap-3"><p className={message.includes("✓") ? "text-sm text-emerald-400" : "text-sm text-clay-400"}>{message}</p><button type="button" onClick={saveSchema} disabled={savingIdentity} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 disabled:opacity-50 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save Node schema"}</button></div>
         </div>}
         {editingIdentity && <div className="mt-5 pt-5 border-t border-ink-700 grid grid-cols-1 md:grid-cols-2 gap-4">
