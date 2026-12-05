@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `4316a023eff19b8750caf563f8be99d3d469754a` (CI #47535990227: verify and all five emulator regressions passed; Playwright 45/46).
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `6725678cc982252e36715d424439e801dc7d2653` (CI #47538117159 is running; earlier code head `83aa43d` passed all jobs in CI #47537472785, including 46/46 Playwright).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 ## Dependency audit — CI #47535990227
@@ -13,6 +13,19 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 - Follow-up: evaluate a compatible SDK update or narrowly scoped override, then run the full Auth/Firestore emulator and Playwright suite. Do not use `npm audit fix --force`.
 
 
+## Latest verified regression batch — CI #47537472785
+
+**Tested source:** PR #91 branch `work/phase-2-3-mainline-integration`, code head `83aa43d`.
+**CI:** [run #47537472785](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47537472785)
+
+- Verify job passed: `npm ci`, dependency audit preview, lint, `npm test`, and production build.
+- All five Firestore Emulator regression scripts passed.
+- Playwright: **46 passed / 0 failed**.
+- This run verifies the explicit accessible name on Task Priority and the Focus Task/Node association flow; reminder malformed-date guards and tests; timetable deletion cancel/confirm behavior, active schedule removal and edit/activation/completion persistence.
+- Subsequent code adds malformed timetable entry normalization/repair and removes an unused emulator-test import. Those later changes are not covered by this run and remain under CI #47538117159.
+- Phase estimates remain 44% / 18%; the passing regression batch does not close the wider P2A–P2D or P3 acceptance gates.
+
+---
 ## Latest PR #91 verification — 2026-12-05
 **Additional unverified changes after that run:** the Task priority select now has an explicit accessible name and the Focus fixture asserts it; `nextOccurrence` safely rejects missing/malformed reminder inputs with core regression assertions; timetable deletion now requires confirmation and the browser test verifies cancel/confirm plus active-schedule cleanup; malformed timetable collections/rows are normalized into invalid repair placeholders and covered by domain tests; missing IDs receive persisted replacements only on explicit user save. These changes are on the current PR head and require the active CI run for verification.
 
