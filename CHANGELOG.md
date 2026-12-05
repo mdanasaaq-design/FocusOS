@@ -1,3 +1,10 @@
+## 2026-12-05 — Sidebar navigation error feedback
+
+- Sidebar now surfaces Firestore Page-navigation subscription failures as an accessible alert.
+- Navigation cache is keyed by authenticated UID; stale Pages from a previous account are not rendered after sign-out or account switch.
+- CI verification is pending.
+
+---
 ## 2026-12-05 — Production dependency audit triage
 
 - CI audit preview reports four high vulnerabilities in production Firebase/Firestore dependencies through `@grpc/grpc-js@1.9.16`.
