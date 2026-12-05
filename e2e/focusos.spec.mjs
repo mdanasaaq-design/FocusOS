@@ -1766,6 +1766,7 @@ test.describe("FocusOS core regression", () => {
     const firstParent = "E2E Reparent Source " + Date.now();
     const secondParent = "E2E Reparent Target " + Date.now();
     const childName = "E2E Reparent Child " + Date.now();
+    const grandchildName = "E2E Reparent Grandchild " + Date.now();
 
     await page.getByPlaceholder("e.g. Neural Networks").fill(firstParent);
     await page.getByRole("button", { name: "Create", exact: true }).click();
@@ -1780,16 +1781,30 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
 
+    await page.getByRole("combobox", { name: "Parent Node", exact: true }).selectOption({ label: childName });
+    await page.getByPlaceholder("e.g. Neural Networks").fill(grandchildName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: grandchildName, exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: new RegExp(childName) }).click();
+
     const move = page.getByRole("combobox", { name: "Move Node to parent", exact: true });
     await move.selectOption({ label: secondParent });
     await expect(move.locator("option:checked")).toHaveText(secondParent, { timeout: 15000 });
     await page.getByRole("link", { name: "Open node", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Node structure", exact: true })).toBeVisible();
     await expect(page.getByText(secondParent, { exact: true })).toBeVisible();
+    await expect(page.getByText(grandchildName, { exact: true })).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(secondParent, { exact: true })).toBeVisible();
+    await expect(page.getByText(grandchildName, { exact: true })).toBeVisible();
+
+    await page.goto("/study");
+    await page.getByRole("button", { name: new RegExp(grandchildName) }).click();
+    await page.getByRole("link", { name: "Open node", exact: true }).click();
+    await expect(page.getByRole("heading", { name: grandchildName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(childName, { exact: true }).first()).toBeVisible();
   });
 
   test("Study/Work import is explicit, repeatable and preserves legacy source records", async ({ page }) => {
