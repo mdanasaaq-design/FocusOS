@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-05  
 **Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `e927c8e`; CI #475405 passed verify/emulator but browser reported 45/47 due two archive test sequencing/locator issues. The selected-node waits and row-scoped Restore locators are fixed; CI #475412 and #475413 are verifying, with both verify jobs passed.
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `86620b5`; CI #475412 and #475413 verify jobs and all five emulator regressions passed, while both browser suites are still running with the selected-Node wait and scoped archive-row locator fixes. Earlier CI #475395 passed all jobs with 46/46 Playwright and 17 lint warnings / 0 errors.
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
