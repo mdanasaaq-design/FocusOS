@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Last reconciled:** 2026-12-05 — PR #91 CI #47511216446 passed verify and emulator jobs; browser suite reported 41 passed / 2 failed (Study reparent selector and Focus history-count readiness). Both corrections are in the current branch head and await a fresh full run. Keep integrated package gates open.
+**Last reconciled:** 2026-12-05 — PR #91 head `4316a02`; CI #47535990227 passed verify and all emulator jobs; Playwright 45/46. Study reparent and Focus history readiness pass. The remaining Focus association test failed on a brittle Priority locator; a shared-helper correction is committed and awaits fresh CI. Keep integrated package gates open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -12,13 +12,13 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 44% | Active; PR #91 latest CI #475112 verify/emulator passed; Playwright 41/43 with two corrections awaiting rerun | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
+| 2 — Integrated product workflows | 44% | Active; PR #91 CI #475359 verify/emulator passed; Playwright 45/46 with one Task locator correction awaiting rerun | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
 | 3 — Product quality and compatibility | 18% | Active; PR #91 verified slices; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main. Exact PR head 1def93f passed CI #474911: verify, emulator regressions and all 42 authenticated Playwright tests. The subsequent head 36042d7 passed verify and emulator in CI #475112 but had two Playwright failures; focused corrections are in the current branch head and remain pending fresh CI.
+**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main. Exact PR head 1def93f passed CI #474911: verify, emulator regressions and all 42 authenticated Playwright tests. The subsequent head 4316a02 passed verify and emulator in CI #475359 but had one Playwright failure in the Focus Task/Node association fixture due to a brittle Priority locator; a shared-helper correction is committed and awaits fresh CI.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 
