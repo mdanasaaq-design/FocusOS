@@ -1,3 +1,11 @@
+## 2026-12-06 — Idempotent recurring Task generation
+
+- Recurring Task completion now derives a deterministic next-occurrence ID from the source Task ID and next due date, preventing duplicate occurrences after an ambiguous write response and user retry.
+- Added a Firestore transaction helper that creates a deterministic Activity record only when absent. A retry leaves an already-created occurrence and any subsequent user edits untouched.
+- Added pure ID-contract assertions and an authenticated browser scenario that completes, reopens and completes the source Task while expecting only one next occurrence. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Tool Launcher settings read recovery
 
 - Tool Launcher now separates global-settings subscription failures from save errors and provides a Retry action that re-establishes the settings listener.
