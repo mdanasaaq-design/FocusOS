@@ -1768,12 +1768,12 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Tasks", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Save identity", exact: true })).toHaveCount(0);
-    await page.getByRole("button", { name: /Identity/ }).click();
-    await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toBeVisible();
-    await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toHaveValue("board");
-
     await page.reload();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: /Identity/ }).click();
+    await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toHaveValue("board");
+    await page.getByRole("button", { name: /Identity/ }).click();
     await expect(page.getByText(parentName, { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Activity history", exact: true })).toBeVisible();
     await expect(page.getByText("Updated node settings.", { exact: true }).first()).toBeVisible();
