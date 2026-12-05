@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Calendar filters)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit before this documentation update: `6cfd81e` (Calendar Page/Node filter browser coverage; preceded by filter helper, UI and domain-test commits).
+- Calendar now supports independent Page and Node filters across linked events and open Task deadlines; selecting both applies both constraints without mutating records. Pure and browser regression coverage is added but not run yet.
+- Full verification remains deferred to the user's consolidated local PC session. Phase 2/3 percentages remain provisional at 44% / 18%; no phase acceptance gate is closed by this implementation alone.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
