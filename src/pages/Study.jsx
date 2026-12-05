@@ -6,7 +6,7 @@ import { addNode, archiveNode, reparentNode, subscribeNodes } from "../data/node
 import { getNodeFieldValues } from "../data/nodeValues";
 import { calculateLeafProgress, aggregateChildrenProgress } from "../domain/progress";
 import { todayKey } from "../lib/dates";
-import { childrenOf } from "../domain/nodeTree";
+import { childrenOf, rebuildNodePaths } from "../domain/nodeTree";
 
 function Tree({ nodes, parentId, selectedId, onSelect, progressById, level = 0 }) {
   return childrenOf(nodes, parentId).map((node) => {
@@ -76,8 +76,25 @@ export default function Study() {
     catch (err) { setError(err.message || "Unable to restore Node."); }
   }
   async function moveSelected(nextParent) {
-    try { await reparentNode(user.uid, selected.id, nextParent || null); }
-    catch (err) { setError(err.message || "Unable to move node."); }
+    if (!selected) return;
+    setError("");
+    try {
+      await reparentNode(user.uid, selected.id, nextParent || null);
+      // The Firestore subscription remains authoritative, but reflect the
+      // committed move immediately so the controlled selector does not snap
+      // back to its previous value while the listener update is in flight.
+      setNodes((current) => {
+        const moved = current.map((node) => node.id === selected.id
+          ? { ...node, parentId: nextParent || null }
+          : node);
+        return rebuildNodePaths(moved).map((node) => {
+          const previous = moved.find((item) => item.id === node.id);
+          return { ...previous, path: node.path };
+        });
+      });
+    } catch (err) {
+      setError(err.message || "Unable to move node.");
+    }
   }
   return <div className="space-y-5 max-w-6xl mx-auto">
     {error && <div role="alert" className="card px-4 py-3 text-sm text-clay-300">{error}</div>}
