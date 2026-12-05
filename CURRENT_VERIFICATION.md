@@ -1,3 +1,11 @@
+## 2026-12-06 — Study Node reparent parent-choice correction (not yet verified)
+
+- The Study selector previously filtered using ancestor IDs, incorrectly hiding valid ancestor destinations while allowing descendant options to reach the data-layer rejection. It now derives and excludes the selected Node's actual descendants, allowing active ancestors and other valid active parents.
+- Added authenticated browser coverage to move a grandchild directly to its ancestor and verify the persisted parent through Node Detail.
+- No tests, lint, build, emulator or Playwright run has been performed for this correction. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Node Detail reparent implementation (not yet verified)
 
 - Added a Node Detail parent selector and explicit Move Node action. The UI filters out the current Node, descendants, archived Nodes and other module namespaces; `reparentNode` remains the authoritative validator and updates derived descendant paths.
