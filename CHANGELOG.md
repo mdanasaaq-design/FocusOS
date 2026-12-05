@@ -16,7 +16,7 @@
 
 - Sidebar now surfaces Firestore Page-navigation subscription failures as an accessible alert with a Retry action.
 - Navigation cache is keyed by authenticated UID; stale Pages from a previous account are not rendered after sign-out or account switch.
-- CI verification is pending.
+- Verified by CI #47538555091: verify, all five emulator regressions and Playwright 46/46 passed.
 
 ---
 ## 2026-12-05 — Production dependency audit triage
