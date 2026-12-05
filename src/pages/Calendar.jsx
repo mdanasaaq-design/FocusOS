@@ -7,7 +7,7 @@ import { subscribeAllNodes } from "../data/nodes";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { getMonthGrid, getWeekdayLabels, isSameDay, todayKey } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
-import { occursOnDateKey } from "../lib/reminders";
+import { occursOnDateKey, matchesCalendarFilters } from "../lib/reminders";
 
 const emptyEvent = { title: "", description: "", date: todayKey(), time: "", repeat: "never", pageId: "", nodeId: "" };
 
@@ -23,6 +23,7 @@ export default function CalendarPage() {
   const [cursor, setCursor] = useState(() => new Date());
   const [selected, setSelected] = useState(new Date());
   const [pageFilter, setPageFilter] = useState("all");
+  const [nodeFilter, setNodeFilter] = useState("all");
   const [form, setForm] = useState(emptyEvent);
   const [editingId, setEditingId] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -49,8 +50,9 @@ export default function CalendarPage() {
   const adjustment = Number(preferences?.hijriAdjustmentDays || 0);
   const activePages = useMemo(() => pages.filter((page) => !page.archived && !page.trashedAt), [pages]);
   const activeNodes = useMemo(() => nodes.filter((node) => !node.archived && !node.trashedAt), [nodes]);
-  const visibleEvents = useMemo(() => pageFilter === "all" ? events : events.filter((event) => (event.pageId || "") === pageFilter), [events, pageFilter]);
-  const tasks = useMemo(() => activity.filter((item) => item.capability === "tasks" && item.type === "task" && item.status !== "completed" && (!item.pageId || pageFilter === "all" || item.pageId === pageFilter)), [activity, pageFilter]);
+  const calendarFilters = useMemo(() => ({ pageId: pageFilter, nodeId: nodeFilter }), [pageFilter, nodeFilter]);
+  const visibleEvents = useMemo(() => events.filter((event) => matchesCalendarFilters(event, calendarFilters)), [events, calendarFilters]);
+  const tasks = useMemo(() => activity.filter((item) => item.capability === "tasks" && item.type === "task" && item.status !== "completed" && matchesCalendarFilters(item, calendarFilters)), [activity, calendarFilters]);
   const weekStartsOn = preferences?.weekStartsOn ?? 0;
   const weekdays = useMemo(() => getWeekdayLabels(preferences?.locale || "en-IN", weekStartsOn), [preferences?.locale, weekStartsOn]);
   const cells = useMemo(() => getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn), [cursor, weekStartsOn]);
@@ -102,7 +104,7 @@ export default function CalendarPage() {
           <h1 className="text-2xl font-display font-semibold">Calendar</h1>
           <p className="text-xs text-parchment-300/50 mt-1">Plan, schedule and manage events across your calendar.</p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto"><select aria-label="Filter calendar by Page" value={pageFilter} onChange={(event) => setPageFilter(event.target.value)} className="w-full sm:w-auto bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="all">All Pages</option>{activePages.map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}</select><button type="button" onClick={() => openAdd()} className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-xs"><Plus size={14}/> Event</button></div>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto"><select aria-label="Filter calendar by Page" value={pageFilter} onChange={(event) => setPageFilter(event.target.value)} className="w-full sm:w-auto bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="all">All Pages</option>{activePages.map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}</select><select aria-label="Filter calendar by Node" value={nodeFilter} onChange={(event) => setNodeFilter(event.target.value)} className="w-full sm:w-auto bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="all">All Nodes</option>{activeNodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select><button type="button" onClick={() => openAdd()} className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-xs"><Plus size={14}/> Event</button></div>
       </header>
 
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
