@@ -165,6 +165,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
 #### P2C-01 Focus/Pomodoro
+**Additional emulator coverage implemented; CI pending:** the shared-record emulator scenario now simulates an ambiguous response by writing a Focus session with a stable ID, retrying the same ID, and verifying one durable document, preserved `createdAt`, Task association and Node association. This proves idempotent same-ID retry behavior at the data layer; it does not yet inject a transport failure at the SDK boundary, so the full ambiguous-network-failure acceptance remains open.
 - [ ] Start/pause/resume/complete/cancel and supported manual/expired cases.
 - [x] Countdown state updaters are pure; completion is triggered by a guarded effect; both timer surfaces use stable session IDs and idempotent Firestore writes for retry safety. Unit contract tests passed CI #808.
 - [x] Authenticated browser tests verify completion writes exactly one durable session in standalone and Page Focus views. CI #818 passed emulator and all browser regression tests.
