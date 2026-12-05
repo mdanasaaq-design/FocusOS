@@ -952,24 +952,29 @@ function Measurements({ user, pageId, items }) {
   const [unit, setUnit] = useState("kg");
   const [date, setDate] = useState(todayKey(new Date(), getConfiguredTimeZone()));
   const [nodeId, setNodeId] = useState("");
+  const [goalId, setGoalId] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [archivingId, setArchivingId] = useState(null);
   const [error, setError] = useState("");
   const [nodes, setNodes] = useState([]);
+  const [goalItems, setGoalItems] = useState([]);
 
   useEffect(() => subscribeNodes(user.uid, "core", setNodes, {
     onError: (err) => setError(err.message || "Unable to load Nodes for measurement association."),
   }), [user.uid]);
+  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0 }, setGoalItems), [user.uid]);
 
   const logs = items.filter((item) => item.capability === "measurements" && item.type === "measurement").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
+  const goals = goalItems.filter((item) => item.type === "goal" && !item.deletedAt);
   function resetForm() {
     setName("Weight");
     setValue("");
     setUnit("kg");
     setDate(todayKey(new Date(), getConfiguredTimeZone()));
     setNodeId("");
+    setGoalId("");
     setEditingId(null);
   }
 
@@ -980,6 +985,7 @@ function Measurements({ user, pageId, items }) {
     setUnit(entry.unit || "");
     setDate(entry.date || todayKey(new Date(), getConfiguredTimeZone()));
     setNodeId(entry.nodeId || "");
+    setGoalId(entry.metadata?.goalId || "");
     setError("");
   }
 
@@ -990,7 +996,7 @@ function Measurements({ user, pageId, items }) {
     setSaving(true);
     setError("");
     try {
-      const payload = { title: name.trim(), value: numericValue, unit: unit.trim(), date, nodeId: nodeId || null };
+      const payload = { title: name.trim(), value: numericValue, unit: unit.trim(), date, nodeId: nodeId || null, metadata: { goalId: goalId || null } };
       if (editingId) await updateCapabilityActivity(user.uid, editingId, payload);
       else await addCapabilityActivity(user.uid, { ...payload, pageId, capability: "measurements", type: "measurement", status: "completed" });
       resetForm();
@@ -1017,7 +1023,7 @@ function Measurements({ user, pageId, items }) {
 
   return <div className={card}>
     <p className="text-sm font-semibold">Measurements</p>
-    <p className="text-xs text-parchment-300/50 mt-1">Record dated values with units and optional Node associations. Previous entries remain in history.</p>
+    <p className="text-xs text-parchment-300/50 mt-1">Record dated values with units and optional Node/Goal associations. Previous entries remain in history.</p>
     {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
     <form onSubmit={saveMeasurement} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mt-3">
       <input required value={name} onChange={(event) => setName(event.target.value)} placeholder="Measurement name" className={input}/>
@@ -1025,6 +1031,7 @@ function Measurements({ user, pageId, items }) {
       <input value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="Unit" className={input}/>
       <input required type="date" aria-label="Measurement date" value={date} onChange={(event) => setDate(event.target.value)} className={input}/>
       <select aria-label="Measurement Node" value={nodeId} onChange={(event) => setNodeId(event.target.value)} className={input}><option value="">No Node</option>{activeNodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select>
+      <select aria-label="Measurement Goal" value={goalId} onChange={(event) => setGoalId(event.target.value)} className={input}><option value="">No Goal</option>{goals.map((goal) => <option key={goal.id} value={goal.id}>{goal.title}</option>)}</select>
       <div className="sm:col-span-2 lg:col-span-5 flex gap-2"><Button type="submit" disabled={saving || !name.trim() || value === "" || !Number.isFinite(Number(value)) || !date}>{saving ? "Saving…" : editingId ? "Save changes" : "Log measurement"}</Button>{editingId && <Button type="button" secondary disabled={saving} onClick={resetForm}>Cancel</Button>}</div>
     </form>
     <div className="mt-4 space-y-2">
