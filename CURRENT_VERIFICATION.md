@@ -1,3 +1,10 @@
+## 2026-12-06 — Tool Launcher settings retry (not yet verified)
+
+- Tool Launcher now distinguishes global-settings listener failures from write errors and offers a Retry action. Retrying re-subscribes without writing settings and retains locally edited defaults until a successful save.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Page capability runtime read-retry (not yet verified)
 
 - Embedded tool views now surface activity-record and Page-association subscription failures with a shared Retry action. Successful snapshots clear the matching error; retry recreates listeners without changing stored records.
