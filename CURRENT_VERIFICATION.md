@@ -2,7 +2,7 @@
 
 **Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `54f0dcca5bda7bd323ebfee7862d171c0590260b` (CI #47540920951 queued for the final XPath locator adjustment; CI #47540501219 verify passed and emulator/browser integration is running for the Node archive guard and independent restore scenarios. Previous CI #475395 passed verify, all five emulator regressions and Playwright 46/46 with 17 lint warnings / 0 errors).
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `e927c8ee2d123c60e9b7eaeb9b76b89de1677bde` (CI #47541324367 is verifying the selected-Node wait and scoped archive-row locators; its verify job passed. CI #47541298183 is also running. CI #47540501219 passed verify and all five emulator regressions but reported 45/47 browser tests; both browser test sequencing issues have been corrected).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
 ## Dependency audit — CI #47535990227
