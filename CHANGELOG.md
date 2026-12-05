@@ -1,3 +1,13 @@
+## 2026-12-06 — Node restore hierarchy safety and E2E archive corrections
+
+- Added a pure restore validator that checks authoritative parentId ancestry, rejects archived ancestors, missing parents, cross-module ancestry and cycles.
+- Node archive/restore data operations now validate the target Node and enforce parent-first restoration; archived descendants must be restored after their ancestors.
+- Added domain regression cases for archived ancestors, valid parent-first restoration, missing ancestors and cycles.
+- Corrected three Playwright archive/restore selectors: a Page restore fixture referenced an undefined variable, and archived-row locators selected the text container rather than the row containing its Restore action.
+- Verification has intentionally been deferred for the requested consolidated local PC test session. These changes are implemented but not yet locally verified.
+
+---
+
 ## 2026-12-05 — Safe Node archive hierarchy
 
 - Added a recursive descendant query and blocked archiving a Node while any active descendants remain, preventing active child/grandchild Nodes from disappearing beneath an archived parent.
