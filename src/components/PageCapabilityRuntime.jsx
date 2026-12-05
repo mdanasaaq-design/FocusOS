@@ -1224,6 +1224,9 @@ function CustomCapability({ user, pageId, definition }) {
 export default function PageCapabilityRuntime({ user, pageId, capabilities, capabilityConfig = {}, globalToolConfig = {}, userCapabilities = [], onlyCapability = null, viewKey = "default", pageOptions = null }) {
   const [activitySnapshot, setActivitySnapshot] = useState({ key: null, items: [] });
   const [subscribedPages, setSubscribedPages] = useState([]);
+  const [activityError, setActivityError] = useState("");
+  const [pagesError, setPagesError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
   const hasPageOptions = Array.isArray(pageOptions);
   const availablePages = hasPageOptions ? pageOptions : subscribedPages;
 
@@ -1240,13 +1243,21 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
   const needsPages = active.includes("tasks");
   useEffect(() => {
     if (!needsPages || hasPageOptions) return undefined;
-    return subscribePages(user.uid, setSubscribedPages);
-  }, [user.uid, needsPages, hasPageOptions]);
+    return subscribePages(user.uid, (pages) => { setSubscribedPages(pages); setPagesError(""); }, { onError: (error) => setPagesError(error.message || "Unable to load Page associations.") });
+  }, [user.uid, needsPages, hasPageOptions, retryKey]);
   useEffect(() => subscribeCapabilityActivity(
     user.uid,
-    { pageId: needsAllRecords ? null : pageId, capabilities: active.includes("analytics") ? [] : active, limit: 0 },
-    (nextItems) => setActivitySnapshot({ key: activityKey, items: nextItems })
-  ), [user.uid, pageId, active, needsAllRecords, activityKey]);
+    {
+      pageId: needsAllRecords ? null : pageId,
+      capabilities: active.includes("analytics") ? [] : active,
+      limit: 0,
+      onError: (error) => setActivityError(error.message || "Unable to load capability records."),
+    },
+    (nextItems) => {
+      setActivitySnapshot({ key: activityKey, items: nextItems });
+      setActivityError("");
+    }
+  ), [user.uid, pageId, active, needsAllRecords, activityKey, retryKey]);
   const itemsFor = (key) => {
     if (toolConfigs[key]?.recordScope === "all") return items;
     if (needsAllRecords && pageId) {
