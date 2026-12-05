@@ -5,6 +5,13 @@
 **Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head audited:** `4316a023eff19b8750caf563f8be99d3d469754a` (CI #47535990227: verify and all five emulator regressions passed; Playwright 45/46).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
+## Dependency audit — CI #47535990227
+
+- The workflow audit preview and production-only audit both reported **4 high vulnerabilities**. The preview reinstall did not clear them.
+- Dependency chain: `firebase@12.18.0` → `@firebase/firestore@4.17.1` → `@grpc/grpc-js@~1.9.0`, locked at `1.9.16`. The reported gRPC advisories affect versions through `1.13.5`.
+- npm suggests `firebase@9.14.0` as a fix and marks it semver-major; downgrading the direct Firebase SDK is not accepted without compatibility review. No dependency or lockfile change was made.
+- Follow-up: evaluate a compatible SDK update or narrowly scoped override, then run the full Auth/Firestore emulator and Playwright suite. Do not use `npm audit fix --force`.
+
 
 ## Latest PR #91 verification — 2026-12-05
 **Additional unverified changes after that run:** the Task priority select now has an explicit accessible name and the Focus fixture asserts it; `nextOccurrence` safely rejects missing/malformed reminder inputs with core regression assertions; timetable deletion now requires confirmation and the browser test verifies cancel/confirm plus active-schedule cleanup; malformed timetable collections/rows are normalized into invalid repair placeholders and covered by domain tests; missing IDs receive persisted replacements only on explicit user save. These changes are on the current PR head and require the active CI run for verification.
