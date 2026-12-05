@@ -5,6 +5,10 @@ import { collectPageSubtreeIds } from "../src/domain/pageLifecycle.js";
 import { occursOnDateKey, nextOccurrence, matchesCalendarFilters } from "../src/lib/reminders.js";
 import { deletePageWorkspace, PAGE_REFERENCE_COLLECTIONS } from "../src/application/pageLifecycle.js";
 import { reparentPageInTree, validatePageReparent } from "../src/domain/pageTree.js";
+import { normalizeCapabilityKeys } from "../src/modules/capabilities.js";
+
+assert.deepEqual(normalizeCapabilityKeys(["tasks", null, "", "focus", "tasks", 4, " custom:abc "]), ["tasks", "focus", "custom:abc"]);
+assert.deepEqual(normalizeCapabilityKeys({ capabilities: ["tasks"] }), []);
 
 const prefs = normalizePreferences({ timeZone: "India", locale: "en_US" });
 assert.equal(prefs.timeZone, "Asia/Kolkata");
