@@ -1394,15 +1394,23 @@ test.describe("FocusOS core regression", () => {
     expect(Number.parseFloat(animationDuration)).toBeLessThanOrEqual(0.00001);
   });
 
-  test("primary work surfaces fit a narrow mobile viewport", async ({ page }) => {
+  test("primary work surfaces fit mobile, tablet and desktop viewports", async ({ page }) => {
     await login(page);
-    await page.setViewportSize({ width: 375, height: 812 });
-
-    for (const route of ["/", "/pages", "/calendar"]) {
-      await page.goto(route);
-      await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      expect(overflow, `Unexpected horizontal page overflow on ${route}`).toBeLessThanOrEqual(1);
+    const viewports = [
+      { width: 320, height: 720 },
+      { width: 375, height: 812 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 900 },
+    ];
+    const routes = ["/", "/pages", "/calendar", "/tools", "/settings", "/study", "/timetables"];
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      for (const route of routes) {
+        await page.goto(route);
+        await expect(page.locator("#main-content")).toBeVisible({ timeout: 15000 });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `Unexpected horizontal page overflow on ${route} at ${viewport.width}px`).toBeLessThanOrEqual(1);
+      }
     }
   });
 
