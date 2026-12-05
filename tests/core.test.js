@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { normalizePreferences } from "../src/lib/preferences.js";
 import { todayKey, getMonthGrid, getWeekdayLabels } from "../src/lib/dates.js";
 import { collectPageSubtreeIds } from "../src/domain/pageLifecycle.js";
-import { occursOnDateKey } from "../src/lib/reminders.js";
+import { occursOnDateKey, nextOccurrence } from "../src/lib/reminders.js";
 import { deletePageWorkspace, PAGE_REFERENCE_COLLECTIONS } from "../src/application/pageLifecycle.js";
 import { reparentPageInTree, validatePageReparent } from "../src/domain/pageTree.js";
 
@@ -38,6 +38,8 @@ assert.equal(occursOnDateKey(monthlyReminder, "2026-02-28"), false, "monthly rem
 assert.equal(occursOnDateKey(monthlyReminder, "2026-03-31"), true);
 assert.equal(occursOnDateKey(yearlyReminder, "2028-02-29"), true);
 assert.equal(occursOnDateKey(yearlyReminder, "2027-02-28"), false, "yearly leap-day reminders only occur on the anchor month/day");
+const nextLeapOccurrence = nextOccurrence(yearlyReminder, new Date("2025-03-01T12:00:00.000Z"));
+assert.equal(nextLeapOccurrence?.toISOString().slice(0, 10), "2028-02-29", "yearly leap-day reminders must search far enough to find the next leap year");
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-10"), true);
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-11"), false);
 assert.equal(occursOnDateKey(dailyReminder, "not-a-date"), false);
