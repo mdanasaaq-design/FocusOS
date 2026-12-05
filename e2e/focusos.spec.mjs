@@ -125,6 +125,17 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("link", { name: "Calendar", exact: true })).toBeVisible();
   });
 
+  test("Tool launcher opens registered standalone tools and rejects unknown keys", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools");
+    await expect(page.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: /Tasks.*Open tool/ }).click();
+    await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.goto("/tools/not-a-registered-tool");
+    await expect(page.getByRole("heading", { name: "Tool not found", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Back to Tools", exact: true })).toBeVisible();
+  });
+
   test("Task creation requires priority and preserves an optional time estimate", async ({ page }) => {
     await login(page);
     await page.goto("/tools/tasks");
