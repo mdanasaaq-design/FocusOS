@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Node read recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `1df6a7a` (clears Node activity subscription errors after recovery; preceded by Study/Node Detail read-retry controls).
+- Study and Node Detail now provide explicit Retry actions for subscription read failures. Node Detail re-subscribes Node, custom-capability and activity listeners; Study re-subscribes its Node listener. These retries are read-only.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Study hierarchy correction)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
