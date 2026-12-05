@@ -20,6 +20,55 @@ async function submitTaskForm(page, form = null) {
   await taskForm.getByRole("button", { name: "Add task", exact: true }).click();
 }
 
+async function seedLegacyStudySources() {
+  const authResponse = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: EMAIL, password: PASSWORD, returnSecureToken: true }),
+  });
+  if (!authResponse.ok) throw new Error("Unable to authenticate the disposable Study migration fixture.");
+  const { localId, idToken } = await authResponse.json();
+  const suffix = Date.now();
+  const ids = {
+    program: "e2e-program-" + suffix,
+    subject: "e2e-subject-" + suffix,
+    module: "e2e-module-" + suffix,
+    lesson: "e2e-lesson-" + suffix,
+    topic: "e2e-topic-" + suffix,
+  };
+  const names = {
+    program: "E2E Imported Program " + suffix,
+    subject: "E2E Imported Subject " + suffix,
+    module: "E2E Imported Module " + suffix,
+    lesson: "E2E Imported Lesson " + suffix,
+    topic: "E2E Imported Topic " + suffix,
+  };
+  const write = async (collectionName, id, fields) => {
+    const response = await fetch("http://127.0.0.1:8080/v1/projects/demo-focusos/databases/(default)/documents/users/" + localId + "/" + collectionName + "/" + id, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + idToken },
+      body: JSON.stringify({ fields }),
+    });
+    if (!response.ok) throw new Error("Unable to seed legacy Study source " + collectionName + "/" + id + ": " + await response.text());
+  };
+  const string = (value) => ({ stringValue: value });
+  await write("studyPrograms", ids.program, { title: string(names.program) });
+  await write("subjects", ids.subject, { name: string(names.subject), programId: string(ids.program) });
+  await write("studySubjects", ids.module, { name: string(names.module), subjectId: string(ids.subject) });
+  await write("studyContents", ids.lesson, { name: string(names.lesson), studySubjectId: string(ids.module) });
+  await write("study", ids.topic, { name: string(names.topic), parentId: string(ids.lesson) });
+  return { localId, idToken, ids, names };
+}
+
+async function readLegacyStudySource(localId, idToken, collectionName, id) {
+  const response = await fetch("http://127.0.0.1:8080/v1/projects/demo-focusos/databases/(default)/documents/users/" + localId + "/" + collectionName + "/" + id, {
+    headers: { Authorization: "Bearer " + idToken },
+  });
+  if (!response.ok) throw new Error("Unable to verify retained legacy Study source " + collectionName + "/" + id);
+  return response.json();
+}
+
+
 test.describe("FocusOS core regression", () => {
   test("protected routes require authentication and survive logout/re-login", async ({ page }) => {
     await page.goto("/settings/configuration");
@@ -1704,6 +1753,42 @@ test.describe("FocusOS core regression", () => {
     await page.reload();
     await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(secondParent, { exact: true })).toBeVisible();
+  });
+
+  test("Study/Work import is explicit, repeatable and preserves legacy source records", async ({ page }) => {
+    await login(page);
+    const fixture = await seedLegacyStudySources();
+
+    await page.goto("/settings");
+    await expect(page.getByText("Legacy data migration", { exact: true })).toBeVisible({ timeout: 15000 });
+    const importButton = page.getByRole("button", { name: "Import Study / Work hierarchy", exact: true });
+    await expect(importButton).toBeEnabled({ timeout: 15000 });
+    await importButton.click();
+    await expect(page.getByText("Imported 5 Study/Work Nodes.", { exact: true })).toBeVisible({ timeout: 30000 });
+
+    await page.goto("/study");
+    for (const name of Object.values(fixture.names)) {
+      await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible({ timeout: 15000 });
+    }
+    await page.reload();
+    await expect(page.getByRole("button", { name: new RegExp(fixture.names.topic) })).toBeVisible({ timeout: 15000 });
+
+    const collections = [
+      ["studyPrograms", fixture.ids.program],
+      ["subjects", fixture.ids.subject],
+      ["studySubjects", fixture.ids.module],
+      ["studyContents", fixture.ids.lesson],
+      ["study", fixture.ids.topic],
+    ];
+    for (const [collectionName, id] of collections) {
+      await readLegacyStudySource(fixture.localId, fixture.idToken, collectionName, id);
+    }
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Import Study / Work hierarchy", exact: true }).click();
+    await expect(page.getByText("Study/Work data was already imported; no duplicate Nodes were created.", { exact: true })).toBeVisible({ timeout: 15000 });
+    await page.goto("/study");
+    await expect(page.getByRole("button", { name: new RegExp(fixture.names.topic) })).toHaveCount(1);
   });
 
   test("archived Study Nodes remain discoverable and can be restored after reload", async ({ page }) => {
