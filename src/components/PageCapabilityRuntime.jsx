@@ -5,7 +5,7 @@ import { getLegacyCounts, migrateHabits } from "../data/legacyMigration.js";
 import { usePreferences } from "./PreferenceRuntime.jsx";
 import { calculateHabitStreak, getHabitCheckinId, getHabitHistoryPeriods, getHabitPeriodProgress, normalizeHabitCadence, normalizeHabitTargetCount } from "../data/habitRules.js";
 import { todayKey, formatDate } from "../lib/dates";
-import { createSchedule, createTarget, nextScheduledDate, summarizeInsights } from "../data/planning";
+import { createSchedule, createTarget, nextScheduledDate, periodStart, periodEnd, summarizeInsights } from "../data/planning";
 import { subscribePages } from "../data/pages";
 import { subscribeAllNodes } from "../data/nodes";
 import { getPageRuntimeToolKeys, getToolDefinition, resolveToolViewConfig } from "../tools/registry.js";
@@ -648,8 +648,15 @@ function Goals({ user, pageId, items }) {
   const goals = items.filter((item) => item.capability === "goals" && item.type === "goal");
   const updates = items.filter((item) => item.capability === "goals" && item.type === "goal_progress");
 
+  const preferences = usePreferences();
+  const weekStartsOn = Number.isInteger(preferences.weekStartsOn) ? preferences.weekStartsOn : 0;
+
   function current(goal) {
-    return updates.filter((update) => update.metadata?.goalId === goal.id && (!goal.metadata?.startDate || String(update.date || "") >= goal.metadata.startDate) && (!goal.metadata?.targetDate || String(update.date || "") <= goal.metadata.targetDate)).reduce((sum, update) => sum + Number(update.value || 0), 0);
+    const period = goal.metadata?.period || "open";
+    const timeZone = getConfiguredTimeZone();
+    const start = [goal.metadata?.startDate, periodStart(period, new Date(), timeZone, weekStartsOn)].filter(Boolean).sort().at(-1);
+    const end = [goal.metadata?.targetDate, periodEnd(period, new Date(), timeZone, weekStartsOn)].filter(Boolean).sort()[0];
+    return updates.filter((update) => update.metadata?.goalId === goal.id && (!start || String(update.date || "") >= start) && (!end || String(update.date || "") <= end)).reduce((sum, update) => sum + Number(update.value || 0), 0);
   }
 
   function resetForm() {
