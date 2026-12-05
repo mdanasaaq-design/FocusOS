@@ -78,21 +78,24 @@ export default function Study() {
   async function moveSelected(nextParent) {
     if (!selected) return;
     setError("");
+    const previousParent = selected.parentId || null;
+    const optimisticParent = nextParent || null;
+    const updateParent = (parent) => setNodes((current) => {
+      const moved = current.map((node) => node.id === selected.id
+        ? { ...node, parentId: parent }
+        : node);
+      const rebuilt = rebuildNodePaths(moved);
+      const pathsById = new Map(rebuilt.map((node) => [node.id, node.path]));
+      return moved.map((node) => ({ ...node, path: pathsById.get(node.id) || [] }));
+    });
+
+    // Update the controlled selector immediately; Firestore remains the
+    // source of truth and a failed write restores the previous parent.
+    updateParent(optimisticParent);
     try {
-      await reparentNode(user.uid, selected.id, nextParent || null);
-      // The Firestore subscription remains authoritative, but reflect the
-      // committed move immediately so the controlled selector does not snap
-      // back to its previous value while the listener update is in flight.
-      setNodes((current) => {
-        const moved = current.map((node) => node.id === selected.id
-          ? { ...node, parentId: nextParent || null }
-          : node);
-        return rebuildNodePaths(moved).map((node) => {
-          const previous = moved.find((item) => item.id === node.id);
-          return { ...previous, path: node.path };
-        });
-      });
+      await reparentNode(user.uid, selected.id, optimisticParent);
     } catch (err) {
+      updateParent(previousParent);
       setError(err.message || "Unable to move node.");
     }
   }
