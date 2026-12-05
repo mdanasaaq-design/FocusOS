@@ -1,3 +1,11 @@
+## 2026-12-06 — Calendar filter implementation (not yet verified)
+
+- Added a pure filter contract for independent Page and Node constraints and applied it to Calendar events and open Task deadlines.
+- Added browser coverage for Page-only, Node-only, combined Page+Node, and clearing filters, alongside pure contract assertions.
+- No tests, lint, build, emulator or Playwright run has been performed for this implementation batch, in line with the requested consolidated local PC verification session. Do not treat this as verified until that run passes.
+
+---
+
 # FocusOS — Current Verification
 
 **Reconciled:** 2026-12-05  
