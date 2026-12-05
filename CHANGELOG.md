@@ -1,3 +1,11 @@
+## 2026-12-05 — Timetable deletion safety
+
+- Added an explicit confirmation before deleting a timetable, preventing accidental removal from the editor.
+- Extended authenticated Playwright coverage to verify cancellation leaves the timetable intact, confirmation deletes it, and deleting the active timetable removes the active schedule panel.
+- CI verification is pending; remaining malformed-data and read/write failure cases stay open.
+
+---
+
 ## 2026-12-05 — Reminder recurrence input hardening
 
 - Made `nextOccurrence` return `null` for missing reminder data, malformed/invalid anchor dates and invalid reference dates instead of entering a futile recurrence scan.
