@@ -1451,7 +1451,7 @@ test.describe("FocusOS core regression", () => {
     const nodeName = "E2E Custom Capability Node " + Date.now();
     const fieldName = "Reference code";
 
-    await page.goto("/settings");
+    await page.goto("/settings/configuration");
     await page.getByPlaceholder("Capability name").fill(capabilityName);
     await page.getByRole("button", { name: "Add custom field", exact: true }).click();
     await page.getByLabel("Field name", { exact: true }).fill(fieldName);
