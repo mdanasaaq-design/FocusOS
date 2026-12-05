@@ -1,3 +1,11 @@
+## 2026-12-06 — Calendar dialog accessibility (not yet verified)
+
+- Event dialog now moves focus to the title field on open, traps Tab/Shift+Tab inside the dialog, closes on Escape and restores focus to the invoking control. The dialog is labelled by its visible heading.
+- Added authenticated browser assertions for initial focus, Escape dismissal and focus restoration.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Capability configuration hardening (not yet verified)
 
 - Added shared capability-key normalization: malformed non-string/blank entries are ignored, duplicate keys are removed, whitespace is trimmed, and unknown string keys are preserved for forward compatibility. Page configuration, Node Detail and custom Node capability rendering use it.
