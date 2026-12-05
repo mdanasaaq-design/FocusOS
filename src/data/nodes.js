@@ -26,6 +26,7 @@ import {
   computeNodePathFromParentIds,
   descendantsOf,
   validateNodeReparent,
+  validateNodeRestore,
   rebuildNodePaths,
   planNodePathRepair,
 } from "../domain/nodeTree";
@@ -144,10 +145,12 @@ export async function updateNode(uid, nodeId, data) {
 }
 
 export async function archiveNode(uid, nodeId, archived) {
+  const node = await getNode(uid, nodeId);
+  if (!node) throw new Error(`archiveNode: Node "${nodeId}" does not exist.`);
+  const moduleKey = node.moduleKey || UNIVERSAL_NODE_MODULE_KEY;
+  const allNodes = await getNodes(uid, moduleKey, { includeArchived: true });
+
   if (archived) {
-    const node = await getNode(uid, nodeId);
-    const moduleKey = node?.moduleKey || UNIVERSAL_NODE_MODULE_KEY;
-    const allNodes = await getNodes(uid, moduleKey, { includeArchived: true });
     const activeDescendants = descendantsOf(allNodes, nodeId).filter((descendant) => !descendant.archived);
     if (activeDescendants.length) {
       const count = activeDescendants.length;
@@ -155,6 +158,8 @@ export async function archiveNode(uid, nodeId, archived) {
         ? "Archive or move the active descendant Node before archiving this Node."
         : `Archive or move all ${count} active descendant Nodes before archiving this Node.`);
     }
+  } else if (node.archived) {
+    validateNodeRestore(allNodes, nodeId);
   }
 
   const result = await updateDoc(doc(db, ...nodesPath(uid, nodeId)), { archived, updatedAt: serverTimestamp() });
