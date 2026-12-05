@@ -8,11 +8,11 @@ const translations = {
 };
 export const LANGUAGE_OPTIONS = [
   ["en", "English"],
-  ["ur", "اردو"],
-  ["hi", "हिन्दी"],
-  ["ar", "العربية"],
-  ["te", "తెలుగు"],
-  ["bn", "বাংলা"],
+  ["ur", "اردو (جزوی ترجمہ)"],
+  ["hi", "हिन्दी (आंशिक अनुवाद)"],
+  ["ar", "العربية (ترجمة جزئية)"],
+  ["te", "తెలుగు (పాక్షిక అనువాదం)"],
+  ["bn", "বাংলা (আংশিক অনুবাদ)"],
 ];
 
 export const SUPPORTED_LANGUAGES = Object.freeze(LANGUAGE_OPTIONS.map(([code]) => code));

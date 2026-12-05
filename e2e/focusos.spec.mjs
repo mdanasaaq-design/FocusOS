@@ -1332,6 +1332,8 @@ test.describe("FocusOS core regression", () => {
     await expect(language).toBeVisible({ timeout: 15000 });
     const languageValues = await language.locator("option").evaluateAll((options) => options.map((option) => option.value));
     expect(languageValues).toEqual(["en", "ur", "hi", "ar", "te", "bn"]);
+    const languageLabels = await language.locator("option").evaluateAll((options) => Object.fromEntries(options.map((option) => [option.value, option.textContent])));
+    for (const code of ["ur", "hi", "ar", "te", "bn"]) expect(languageLabels[code]).toMatch(/partial|جزوی|आंशिक|جزئية|పాక్షిక|আংশিক/i);
 
     await language.selectOption("ur");
     await page.getByRole("button", { name: "Save personal settings", exact: true }).click();
