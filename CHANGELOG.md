@@ -1,3 +1,11 @@
+## 2026-12-05 — Timetable malformed-data resilience
+
+- Added safe normalization for malformed timetable entry collections and null/non-object legacy rows so timetable list/editor/active views can render without throwing.
+- Invalid placeholders are visibly flagged in the active schedule, cannot receive completion check-ins, and must be repaired before the timetable can be saved from the editor.
+- Added domain tests for non-array collections and malformed rows. CI verification is pending.
+
+---
+
 ## 2026-12-05 — Timetable deletion safety
 
 - Added an explicit confirmation before deleting a timetable, preventing accidental removal from the editor.
