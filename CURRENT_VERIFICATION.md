@@ -28,7 +28,7 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 ---
 **Additional Focus retry test awaiting CI:** the shared-record emulator scenario now writes a Focus session, repeats the same stable-ID write to model an ambiguous response, and asserts the same document retains its original `createdAt`, Task association and Node association. This validates same-ID idempotency but is not yet a true SDK transport-failure injection.
 
-**Additional change awaiting CI #475384:** Sidebar Page-navigation subscriptions now surface an error alert with a Retry action. Cached navigation state is keyed by authenticated UID, so a previous account's Page tree is not rendered after sign-out/account switch while the next subscription is loading.
+**Verified by CI #47538555091:** Sidebar Page-navigation subscriptions surface an error alert with a Retry action. Cached navigation state is keyed by authenticated UID, so a previous account's Page tree is not rendered after sign-out/account switch while the next subscription is loading. CI #475385 passed verify, all five emulator regressions and Playwright 46/46.
 
 ## CI #475381 — malformed timetable recovery verification
 
