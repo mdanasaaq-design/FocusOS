@@ -130,7 +130,7 @@ test.describe("FocusOS core regression", () => {
     await page.goto("/tools");
     await expect(page.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
     await page.getByRole("link", { name: /Tasks.*Open tool/ }).click();
-    await expect(page).toHaveURL(/\\/tools\\/tasks$/);
+    await expect(page).toHaveURL(/\/tools\/tasks$/);
     await expect(page.getByPlaceholder("Task name")).toBeVisible({ timeout: 15000 });
     await page.goto("/tools/not-a-registered-tool");
     await expect(page.getByRole("heading", { name: "Tool not found", exact: true })).toBeVisible();
