@@ -147,6 +147,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Read/write errors visible and recoverable.
 
 #### P2B-02 Recurrence/date-time
+**Additional hardening implemented; CI pending:** `nextOccurrence` now returns safely for missing reminders, malformed/invalid anchor dates and invalid reference dates. Core regression assertions cover these malformed inputs alongside existing daily/weekly/monthly/yearly, leap-day and DST checks. This is a partial correctness slice, not completion of the recurrence package.
 - [ ] Daily/weekly/monthly/yearly recurrence including supported month-end/leap-year cases.
 - [ ] Month/year boundaries, timezone, local-midnight and daylight-saving cases.
 - [ ] First-day-of-week and locale behavior.
