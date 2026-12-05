@@ -36,7 +36,8 @@ export default function NodeDetail() {
   const navigate = useNavigate();
   const [nodes, setNodes] = useState([]);
   const [nodesLoading, setNodesLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const [nodesLoadError, setNodesLoadError] = useState("");
+  const [capabilitiesLoadError, setCapabilitiesLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [activityError, setActivityError] = useState("");
   const [customCapabilities, setCustomCapabilities] = useState([]);
@@ -60,12 +61,12 @@ export default function NodeDetail() {
 
   useEffect(() => {
     if (!user) return;
-    return subscribeAllNodes(user.uid, (items) => { setNodes(items); setNodesLoading(false); setLoadError(""); }, { onError: (error) => { setNodesLoading(false); setLoadError(error.message || "Unable to load Nodes. Check your connection and try again."); } });
+    return subscribeAllNodes(user.uid, (items) => { setNodes(items); setNodesLoading(false); setNodesLoadError(""); }, { onError: (error) => { setNodesLoading(false); setNodesLoadError(error.message || "Unable to load Nodes. Check your connection and try again."); } });
   }, [user, reloadKey]);
 
   useEffect(() => {
     if (!user) return;
-    return subscribeUserCapabilities(user.uid, setCustomCapabilities, { onError: (error) => setLoadError(error.message || "Unable to load capability definitions.") });
+    return subscribeUserCapabilities(user.uid, (items) => { setCustomCapabilities(items); setCapabilitiesLoadError(""); }, { onError: (error) => setCapabilitiesLoadError(error.message || "Unable to load capability definitions.") });
   }, [user, reloadKey]);
 
   useEffect(() => {
@@ -73,6 +74,7 @@ export default function NodeDetail() {
     return subscribeNodeActivity(user.uid, nodeId, (items) => { setActivity(items); setActivityError(""); }, 30, (error) => setActivityError(error.message || "Unable to load Node activity history."));
   }, [user, nodeId, reloadKey]);
 
+  const loadError = nodesLoadError || capabilitiesLoadError;
   const node = useMemo(() => nodes.find((item) => item.id === nodeId) || null, [nodes, nodeId]);
   const children = useMemo(() => node ? childrenOf(nodes, node.id) : [], [nodes, node]);
   const parent = useMemo(() => node?.parentId ? nodes.find((item) => item.id === node.parentId) : null, [nodes, node]);
@@ -116,7 +118,8 @@ export default function NodeDetail() {
   }, [node, customCapabilities]);
 
   function retryNodeData() {
-    setLoadError("");
+    setNodesLoadError("");
+    setCapabilitiesLoadError("");
     setNodesLoading(true);
     setReloadKey((key) => key + 1);
   }
