@@ -1,3 +1,11 @@
+## 2026-12-05 — Safe Node archive hierarchy
+
+- Added a recursive descendant query and blocked archiving a Node while any active descendants remain, preventing active child/grandchild Nodes from disappearing beneath an archived parent.
+- Added domain coverage for nested descendant traversal and authenticated browser coverage for the guard plus archived parent/child discoverability after reload.
+- Independently archived descendants remain independently restorable; Node values and activity are not deleted.
+- CI verification is pending.
+
+---
 ## 2026-12-05 — Node capability configuration persistence test stabilization
 
 - CI #475381 passed lint, unit/domain tests, build and all five emulator regressions, but Playwright reported 45/46 due to an immediate Identity editor close/reopen assertion after saving Node capability configuration.
