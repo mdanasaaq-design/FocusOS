@@ -1534,4 +1534,22 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button", { name: new RegExp(updatedName) })).toBeVisible();
   });
 
+  test("archived Study Nodes remain discoverable and can be restored after reload", async ({ page }) => {
+    await login(page);
+    await page.goto("/study");
+    const nodeName = "E2E Archived Node " + Date.now();
+    await page.getByPlaceholder("e.g. Neural Networks").fill(nodeName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: nodeName, exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: new RegExp(nodeName) }).click();
+    await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
+    await page.reload();
+    const archived = page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) });
+    await expect(archived.getByText(nodeName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await archived.getByRole("button", { name: "Restore", exact: true }).click();
+    await page.reload();
+    await expect(page.getByRole("button", { name: new RegExp(nodeName) })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Archived Nodes", exact: true })).toHaveCount(0);
+  });
+
 });

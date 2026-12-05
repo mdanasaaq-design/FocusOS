@@ -26,11 +26,22 @@ export default function Study() {
   const [error, setError] = useState("");
   useEffect(() => user ? subscribeNodes(user.uid, "study", setNodes, { includeArchived: true }) : undefined, [user]);
   const active = useMemo(() => nodes.filter(n => !n.archived), [nodes]);
+  const archivedNodes = useMemo(() => nodes.filter((node) => node.archived), [nodes]);
   const selected = nodes.find(n => n.id === selectedId) || null;
   async function createNode(e) {
     e.preventDefault(); if (!name.trim()) return; setError("");
     try { const ref = await addNode(user.uid, { moduleKey: "study", parentId: parentId || null, name: name.trim(), tracking: { type: "derived", period: "daily" } }); setName(""); setSelectedId(ref.id); }
     catch (err) { setError(err.message || "Unable to create node."); }
+  }
+  async function toggleArchive(node) {
+    setError("");
+    try { await archiveNode(user.uid, node.id, !node.archived); }
+    catch (err) { setError(err.message || "Unable to update Node archive state."); }
+  }
+  async function restoreNode(nodeId) {
+    setError("");
+    try { await archiveNode(user.uid, nodeId, false); }
+    catch (err) { setError(err.message || "Unable to restore Node."); }
   }
   async function moveSelected(nextParent) {
     try { await reparentNode(user.uid, selected.id, nextParent || null); }
@@ -43,8 +54,12 @@ export default function Study() {
       <section className="card p-4"><div className="flex items-center justify-between mb-3"><h2 className="font-semibold flex items-center gap-2"><FolderTree size={16}/> Study tree</h2><span className="text-xs text-parchment-300/50">{active.length} active nodes</span></div><div className="rounded-xl border border-ink-700 p-2"><Tree nodes={active} parentId={null} selectedId={selectedId} onSelect={setSelectedId}/></div></section>
       <aside className="space-y-5">
         <form onSubmit={createNode} className="card p-5 space-y-3"><h2 className="font-semibold flex items-center gap-2"><Plus size={16}/> Add node</h2><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Neural Networks" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><select value={parentId} onChange={e=>setParentId(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="">Root</option>{active.map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select><button className="w-full bg-brass-500 text-ink-950 font-semibold rounded-lg px-3 py-2 text-sm">Create</button></form>
-        {selected && <section className="card p-5 space-y-4"><div><p className="text-xs text-brass-500 uppercase">Selected</p><h2 className="font-semibold mt-1">{selected.name}</h2><p className="text-xs text-parchment-300/50 mt-1">{selected.path?.length || 0} ancestors</p></div><div className="flex gap-2"><Link to={"/pages/node/"+selected.id} className="flex-1 text-center border border-ink-600 rounded-lg px-3 py-2 text-xs">Open node</Link><button onClick={()=>archiveNode(user.uid, selected.id, !selected.archived)} className="border border-ink-600 rounded-lg px-3 py-2 text-xs">{selected.archived ? <RotateCcw size={14}/> : <Archive size={14}/>}</button></div><select value={selected.parentId || ""} onChange={e=>moveSelected(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="">Move to root</option>{active.filter(n=>n.id!==selected.id && !(selected.path||[]).includes(n.id)).map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select></section>}
+        {selected && <section className="card p-5 space-y-4"><div><p className="text-xs text-brass-500 uppercase">Selected</p><h2 className="font-semibold mt-1">{selected.name}</h2><p className="text-xs text-parchment-300/50 mt-1">{selected.path?.length || 0} ancestors</p></div><div className="flex gap-2"><Link to={"/pages/node/"+selected.id} className="flex-1 text-center border border-ink-600 rounded-lg px-3 py-2 text-xs">Open node</Link><button type="button" onClick={()=>toggleArchive(selected)} className="border border-ink-600 rounded-lg px-3 py-2 text-xs" aria-label={selected.archived ? "Restore selected Node" : "Archive selected Node"}>{selected.archived ? <RotateCcw size={14}/> : <Archive size={14}/>}</button></div><select value={selected.parentId || ""} onChange={e=>moveSelected(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs"><option value="">Move to root</option>{active.filter(n=>n.id!==selected.id && !(selected.path||[]).includes(n.id)).map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select></section>}
       </aside>
     </div>
+    {archivedNodes.length > 0 && <section className="card p-4 space-y-3">
+      <div><h2 className="font-semibold">Archived Nodes</h2><p className="text-xs text-parchment-300/55 mt-1">Archived Nodes remain stored with their values and activity. Restore a Node to return it to the active hierarchy.</p></div>
+      <div className="space-y-2">{archivedNodes.map((node) => <div key={node.id} className="flex items-center justify-between gap-3 rounded-lg border border-ink-700 px-3 py-2"><div className="min-w-0"><p className="text-sm truncate">{node.name}</p><p className="text-[11px] text-parchment-300/45">{node.path?.length || 0} ancestors</p></div><button type="button" onClick={() => restoreNode(node.id)} className="rounded-lg border border-ink-600 px-3 py-1.5 text-xs hover:bg-ink-800">Restore</button></div>)}</div>
+    </section>}
   </div>;
 }
