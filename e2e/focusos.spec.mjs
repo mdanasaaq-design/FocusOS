@@ -926,6 +926,36 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(taskName, { exact: true })).toHaveCount(2, { timeout: 15000 });
   });
 
+  test("recurring Tasks create one deterministic next occurrence across retries", async ({ page }) => {
+    await login(page);
+    const pageName = "E2E Recurring Tasks " + Date.now();
+    const taskName = "E2E Daily Task " + Date.now();
+    await page.goto("/pages");
+    await page.getByPlaceholder("New Page name...").fill(pageName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
+    await page.getByRole("button", { name: "Add tool view" }).click();
+    await page.getByLabel("Task status").selectOption("all");
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Open Page" }).click();
+
+    const taskForm = page.locator("form").filter({ has: page.getByPlaceholder("Task name") });
+    await taskForm.getByPlaceholder("Task name").fill(taskName);
+    await taskForm.getByLabel("Priority").selectOption("normal");
+    await taskForm.getByLabel("Reminder").selectOption("daily");
+    await submitTaskForm(page, taskForm);
+    const taskRows = page.getByTestId("task-record").filter({ hasText: taskName });
+    await expect(taskRows).toHaveCount(1, { timeout: 15000 });
+
+    await page.getByRole("button", { name: `Complete task: ${taskName}` }).click();
+    await expect(taskRows).toHaveCount(2, { timeout: 15000 });
+    await page.getByRole("button", { name: `Reopen task: ${taskName}` }).click();
+    await page.getByRole("button", { name: `Complete task: ${taskName}` }).click();
+    await expect(taskRows).toHaveCount(2, { timeout: 15000 });
+  });
+
   test("standalone Tasks opens without a Page and saves an unassociated task", async ({ page }) => {
     await login(page);
 
