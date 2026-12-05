@@ -1503,6 +1503,10 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Progress target", { exact: true }).fill("10");
     await page.getByRole("button", { name: "Add custom field", exact: true }).click();
     await page.getByLabel("Field name", { exact: true }).last().fill("Study notes");
+    await page.getByLabel("Show in navigation", { exact: true }).check();
+    await page.getByLabel("Show on Dashboard", { exact: true }).check();
+    await page.getByLabel("Collapse children by default", { exact: true }).check();
+    await page.getByLabel("Node navigation order", { exact: true }).fill("3");
     await page.getByRole("button", { name: "Save Node schema", exact: true }).click();
     await expect(page.getByText("Node schema saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: /Identity/ }).click();
@@ -1520,6 +1524,10 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Progress tracking", { exact: true })).toHaveValue("count");
     await expect(page.getByLabel("Progress target", { exact: true })).toHaveValue("10");
     await expect(page.getByLabel("Field name", { exact: true }).last()).toHaveValue("Study notes");
+    await expect(page.getByLabel("Show in navigation", { exact: true })).toBeChecked();
+    await expect(page.getByLabel("Show on Dashboard", { exact: true })).toBeChecked();
+    await expect(page.getByLabel("Collapse children by default", { exact: true })).toBeChecked();
+    await expect(page.getByLabel("Node navigation order", { exact: true })).toHaveValue("3");
 
     await page.goto("/study");
     await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible();
