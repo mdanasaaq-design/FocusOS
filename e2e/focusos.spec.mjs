@@ -856,6 +856,7 @@ test.describe("FocusOS core regression", () => {
     const taskName = "Unassociated Scope Task " + Date.now();
     await page.locator("label").filter({ hasText: /^Reminder/ }).locator("select").selectOption("daily");
     await page.getByPlaceholder("Task name").fill(taskName);
+    await expect(page.getByLabel("Priority", { exact: true })).toBeVisible();
     await submitTaskForm(page);
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
 
