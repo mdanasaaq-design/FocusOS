@@ -17,6 +17,7 @@ import {
   formatDuration,
   entryDuration,
   validateEntries,
+  normalizeTimetableEntries,
 } from "../lib/timetable";
 
 function newEntry() {
@@ -71,7 +72,7 @@ export default function Timetables() {
 
   function openEdit(t) {
     setError("");
-    setDraft({ name: t.name, description: t.description || "", entries: t.entries || [] });
+    setDraft({ name: t.name, description: t.description || "", entries: normalizeTimetableEntries(t.entries) });
     setEditingId(t.id);
   }
 
@@ -96,6 +97,8 @@ export default function Timetables() {
   }
 
   const validation = validateEntries(draft.entries);
+  const activeEntries = activeTimetable ? normalizeTimetableEntries(activeTimetable.entries) : [];
+  const activeValidation = validateEntries(activeEntries);
 
   async function handleSave(e) {
     e.preventDefault();
@@ -189,7 +192,8 @@ export default function Timetables() {
             </h3>
           </div>
           <div className="space-y-1.5">
-            {[...(activeTimetable.entries || [])]
+            {!activeValidation.isValid && <p role="alert" className="mb-3 text-xs text-clay-300">This timetable contains invalid or incomplete entries. Edit it to repair the schedule before relying on its completion tracking.</p>}
+            {[...activeEntries]
               .sort((a, b) => (a.from || "").localeCompare(b.from || ""))
               .map((entry) => {
                 const key = `${activeTimetable.id}:${entry.id}`;
@@ -203,7 +207,7 @@ export default function Timetables() {
                       type="checkbox"
                       aria-label={`Complete timetable entry: ${entry.task || "Untitled entry"}`}
                       checked={checked}
-                      disabled={savingCompletionKeys.has(key)}
+                      disabled={savingCompletionKeys.has(key) || entry.id.startsWith("malformed-entry-")}
                       onChange={(e) => toggleCompletion(activeTimetable.id, entry.id, e.target.checked)}
                       className="accent-brass-500 w-4 h-4 disabled:opacity-50"
                     />
@@ -228,7 +232,7 @@ export default function Timetables() {
 
       <div className="space-y-3">
         {timetables.map((t) => {
-          const v = validateEntries(t.entries || []);
+          const v = validateEntries(normalizeTimetableEntries(t.entries));
           return (
             <div key={t.id} data-testid="timetable-card" className="card p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
