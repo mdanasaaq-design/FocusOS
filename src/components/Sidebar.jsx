@@ -119,7 +119,8 @@ export default function Sidebar() {
         )}
 
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:top-2 focus:left-2 focus:bg-brass-500 focus:text-ink-950 focus:px-3 focus:py-2 focus:rounded-lg">Skip to content</a>
-        <nav className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto space-y-1 overscroll-contain">\n          {pagesError && <p role="alert" className={collapsed ? "sr-only" : "rounded-lg border border-clay-500/30 bg-clay-500/10 px-3 py-2 text-xs text-clay-300"}>{pagesError}</p>}
+        <nav className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto space-y-1 overscroll-contain">
+          {pagesError && <p role="alert" className={collapsed ? "sr-only" : "rounded-lg border border-clay-500/30 bg-clay-500/10 px-3 py-2 text-xs text-clay-300"}>{pagesError}</p>}
           {fixedLinks.map((link) => { const Icon = link.icon; return <NavLink key={link.key} to={link.route} end={link.end} onClick={closeMobile} title={collapsed ? link.label : undefined} className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${collapsed ? "justify-center" : ""} ${isActive ? "bg-brass-500/15 text-brass-400" : "text-parchment-300 hover:bg-ink-800 hover:text-parchment-100"}`}><Icon size={17}/>{!collapsed && <span>{link.label}</span>}</NavLink>; })}
           <div className="pt-1 space-y-1">
             <PageTree pages={visiblePages} collapsed={collapsed} query={query} expanded={expanded} setExpanded={setExpanded} closeMobile={closeMobile} matchedIds={matchedIds} location={location}/>
