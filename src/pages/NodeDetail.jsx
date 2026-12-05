@@ -91,7 +91,6 @@ export default function NodeDetail() {
     setCapabilityDraft(Array.isArray(node.capabilities) ? node.capabilities : []);
     setCapabilityConfigDraft(node.capabilityConfig && typeof node.capabilityConfig === "object" ? node.capabilityConfig : {});
     setParentDraft(node.parentId || "");
-    setMoveMessage("");
     setSchemaDraft({ fields: Array.isArray(node.fields) ? node.fields : [], tracking: { type: "derived", target: null, unit: null, period: "daily", ...(node.tracking || {}) }, presentation: { showInNavigation: false, showOnDashboard: false, navigationOrder: 0, dashboardOrder: 0, collapsedByDefault: false, ...(node.presentation || {}) } });
   }, [node]);
 
