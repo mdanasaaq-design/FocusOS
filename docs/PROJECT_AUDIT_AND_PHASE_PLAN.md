@@ -45,7 +45,15 @@ The previous 28–50 hour estimate is retired because the source-level audit fou
 
 ### PR #91 implementation handoff (2026-12-05)
 
-PR #91 is based on current main `1aa2fbf` and integrates P2C-03 Goals, P2C-04 Workouts/Measurements, P2C-05 deterministic Study/Work-to-Node migration, P2D-01 Dashboard layout/widget editing, Calendar recurrence, regional preferences, six-language catalogue alignment, responsive and keyboard/reduced-motion browser scenarios, and duplicate-safe Dashboard metrics for legacy imports. CI #47414028362 subsequently passed verification and emulator regressions but reported 37 passed / 2 failed in Playwright. The two failures were corrected E2E assertions (Dashboard save confirmation timing and Study semantic locator scope); the corrected full CI rerun is pending. Keep all related checklist gates open and retain Phase 2 at 44% / Phase 3 at 18% until the rerun passes.
+PR #91 is based on current main `1aa2fbf`. The latest branch head `1def93fd0f6fd8ee0869f71e581a804ed5b41749` passed full CI run [#47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647): verify (`npm ci`, lint, `npm test`, production build), Firestore emulator regressions (owner rules, backup/restore, Node path repair, Page lifecycle and shared-record contracts), and **42/42 authenticated Playwright tests**.
+
+Verified slices include:
+- Node custom field schema/tracking editing, strict schema validation, required-field enforcement, capability assignment/configuration, independent presentation, daily leaf progress and derived child progress, activity persistence, and archive/restore after reload.
+- Calendar events with independent optional Page and Node associations, recurrence and edit/delete persistence.
+- Standalone Tool launcher routing and a recoverable global-settings read error state.
+- Focus timer reset, pause/resume and focus/break transitions; responsive checks at 320/375/768/1280px; partial localization labels and RTL preference persistence.
+
+The CI result verifies this exact PR head only. It does not close whole packages automatically: P2A-02 still needs broader reparent/recursive hierarchy and failure-state acceptance; P2B still needs recurrence/date-boundary and Timetable residuals; P2C-01 still needs ambiguous-write retry injection and association/legacy-preservation checks; Phase 3 still needs complete accessibility, localization, regional-consistency, reliability and measured compatibility review. Keep Phase 2 at 44% and Phase 3 at 18% until those package gates are closed. No Firestore rules, dependencies, production data or deployment changed.
 
 ### Evidence behind current estimates
 
@@ -188,7 +196,7 @@ Tasks:
 **Acceptance:** all visible Page Builder/runtime actions work and persisted Page configuration renders consistently after refresh/re-login.
 
 #### P2A-02 — Node management and capability configuration
-**In progress on PR #91:** Node detail now exposes a schema editor for custom field definitions and supported progress tracking types/targets. The data layer rejects malformed field schemas (missing/duplicate IDs or names, unsupported types, and invalid select options). Node presentation settings (navigation/Dashboard visibility, collapse default and independent ordering) are editable separately from Page navigation. Archived Nodes remain discoverable in the Study area and can be restored after reload. Authenticated browser coverage verifies schema, presentation and archive/restore persistence after reload; the package remains open pending the full gate.
+**Verified slice on PR #91 / CI #474911:** Node detail exposes a custom-field/tracking schema editor; field schemas reject malformed/duplicate IDs or names, unsupported types, invalid select options and reserved progress keys. Required values are enforced for Node and custom-capability data. Nodes support built-in capability configuration, independent navigation/Dashboard presentation, dated leaf progress values and derived child progress. Archived Nodes remain discoverable and restorable after reload. Authenticated E2E covers schema, capability values/config, required-field validation, progress persistence/history and archive/restore. **Package remains open** for broader reparent/recursive hierarchy, unsupported configuration, and failure/retry acceptance.
 
 - Verify Node creation/editing, recursive tree navigation, custom fields, tracking, capability binding and capability configuration.
 - Verify supported/unsupported capability keys and invalid configuration are handled safely.
@@ -232,6 +240,7 @@ Tasks:
 **Estimated remaining: 3–5 h. Depends on Phase 1; coordinate with P2A record links.**
 
 #### P2B-01 — Calendar event lifecycle and selected-day workflow
+**Verified slice on PR #91 / CI #474911:** authenticated browser coverage creates a Page and Node, associates both independently to one event, reloads, edits and verifies the associations, then deletes the event. Standalone events and selected-day recurrence workflows are also covered. Remaining: Node/Page visibility filters and explicit read/write failure states.
 - Create/edit/delete supported standalone and Node/Page-associated events/reminders.
 - Verify day selection, event details, next/previous navigation, month/week/day views where present.
 - Verify visibility filters for Node-linked and standalone events.
@@ -346,6 +355,7 @@ Tasks:
 **Goal:** make implemented workflows reliable across devices, locales and failure conditions.
 
 ### P3-01 — Language and localization policy
+**Verified slice on PR #91 / CI #474911:** the six non-English catalogue choices are explicitly identified as partial in their native labels and Settings copy; browser coverage verifies language persistence and RTL preference behavior. Full feature-copy translation, fallback/pluralization and comprehensive RTL layout remain open.
 - Inventory selector options, locale normalization and actual translation catalogue coverage.
 - Ensure the selector offers only languages with a truthful supported experience, or clearly labels partial translations.
 - Complete translation coverage for all user-facing shared and feature strings for any language claimed as supported.
@@ -363,6 +373,7 @@ Tasks:
 **Acceptance:** onboarding and preferences persist; all relevant surfaces use the same normalized settings and timezone rules.
 
 ### P3-03 — Responsive UX
+**Verified slice on PR #91 / CI #474911:** primary work surfaces were checked for horizontal overflow at 320px, 375px, 768px and 1280px. Detailed modal/popover, touch-target and device-specific layout review remains open.
 - Test narrow mobile, larger mobile, tablet and desktop breakpoints.
 - Verify sidebar/mobile navigation, bottom navigation, Page/Node builders, tool forms, Calendar grids, Dashboard layouts and modal/popover overflow.
 - Verify touch targets, scrolling, focus behavior and no horizontal overflow on critical screens.
@@ -380,6 +391,7 @@ Tasks:
 **Acceptance:** no critical keyboard or screen-reader blocker remains in core workflows; audit findings and exceptions are recorded.
 
 ### P3-05 — Reliability and user feedback
+**Verified slices on PR #91 / CI #474911:** Node/Study and standalone-tool settings subscriptions now expose read errors; required-field validation blocks incomplete saves; browser tests cover recoverable authentication, Page save and capability-data states. Full permission/offline/read/write/retry matrix and actionable lint-warning review remain open.
 - Verify loading, empty, success, validation, permission-denied, offline/network, read failure, write failure and retry states.
 - Ensure failed saves never appear successful and forms preserve user input after recoverable failures.
 - Verify subscriptions clean up on navigation/auth changes and stale async responses do not overwrite newer state.
@@ -389,6 +401,7 @@ Tasks:
 **Acceptance:** core workflows provide truthful feedback and recover safely from expected failure classes; no unhandled promise/page error in tested journeys.
 
 ### P3-06 — Performance and compatibility
+**Measured baseline on CI #474911:** auth chunk 553.52 kB minified / 162.27 kB gzip, with a Vite >500 kB warning. Study progress currently reads one dated values document per active leaf Node when the Study surface loads. Query/read limits and route timing still need measurement; do not raise the chunk warning limit or optimize without evidence.
 - Capture baseline build/chunk sizes, route loading, slow screens and representative Firestore query/read behavior.
 - Optimize only measured bottlenecks; verify code splitting does not break auth/route loading.
 - Inspect query limits, pagination, indexes and client-side filtering; propose index changes separately for review.

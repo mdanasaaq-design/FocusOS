@@ -4,7 +4,7 @@
 
 This document defines the technical architecture FocusOS is moving toward: the main concepts, their boundaries, their relationships, the responsibilities of each system layer, and the rules that protect data integrity.
 
-It is an architectural target, not a claim that every described capability is already implemented. The current application contains a Page data model, a separate Node data model, existing specialist-tool routes, and Firebase/Firestore persistence. The unified tool runtime and registry described below are architectural direction and must be introduced incrementally.
+It is an architectural target and implementation record, not a claim that every described capability is complete. The current application contains separate Page and Node data models, a central Tool Registry, a standalone launcher/runtime, Page-embedded tool views, and Firebase/Firestore persistence. Coverage varies by tool; remaining gaps are tracked in the phase plan and verification record.
 
 Use these documents for their distinct purposes:
 
@@ -60,7 +60,7 @@ A **Node** is a general-purpose organizational entity, such as a subject, projec
 
 Nodes are not Pages, and Node hierarchy does not define Page navigation. A Node may be shown on a Page without being owned by that Page or automatically appearing in navigation.
 
-A Node may contain identity, description, parent relationship, ordering, custom fields, and supported domain relationships. It may also reference capabilities where that is useful, but it must not become a universal container for every operational record.
+A Node may contain identity, description, parent relationship, ordering, custom fields, tracking configuration, capability bindings/configuration, and presentation settings. It may also reference capabilities where useful, but it must not become a universal container for every operational record. Node navigation/Dashboard presentation is independent of Page navigation and placement.
 
 ### 3.3 Tool
 
@@ -146,7 +146,7 @@ Before permanently deleting a Page subtree, remove only the deleted Page IDs fro
 
 ## 5. Tool Registry and Contracts
 
-The target architecture uses a central **Tool Registry** as the discoverable catalog of supported tools. The registry is a definition/catalog, not a single storage bucket for every tool's data.
+The current implementation uses a central **Tool Registry** (`src/tools/registry.js`) as the discoverable catalog of supported tools. The registry is a definition/catalog, not a single storage bucket for every tool's data. `src/pages/ToolLauncher.jsx` provides discovery, `src/pages/StandaloneTool.jsx` provides standalone launch, and `PageCapabilityRuntime` renders supported Page placements. Individual tool surfaces and configuration schemas are not yet at full parity.
 
 A tool definition should specify, as applicable:
 
@@ -164,7 +164,7 @@ The runtime resolves a tool by its stable key and renders a supported view using
 
 Tools may have different internal record models. Shared conventions should be introduced only where they provide a clear cross-tool benefit—for example owner scoping, stable IDs, timestamps, validation, activity history, and export/retention rules.
 
-The registry and unified runtime are target architecture; they are not assumed to exist fully in the current codebase. Introduce them incrementally, starting with a small number of tools and preserving existing behavior.
+The registry and shared runtime are implemented for the currently registered tool set, but not every legacy specialist route has been migrated and not every tool supports every view. Extend the registry incrementally, preserving stable record IDs and existing behavior.
 
 ## 6. System Layers
 
@@ -270,6 +270,15 @@ Conceptually, a Node includes:
 - Explicit archive/retention state where applicable
 
 In the current implementation, Node documents include fields such as `moduleKey`, `pageId`, `parentId`, `path`, `tracking`, `capabilities`, `capabilityConfig`, `presentation`, and `fields`. Some legacy module namespaces remain readable. Treat these as current implementation details; do not assume every field belongs in the long-term universal contract.
+ 
+Current Node workflow details:
+- `fields` use stable IDs, unique names and supported types. Schema validation rejects malformed/duplicate definitions, unsupported types, invalid select options and the reserved `__progress` key. A required file field is rejected until file storage is supported.
+- Required Node fields and required custom-capability fields are checked before values are saved. Numeric zero is valid; required checkboxes must be checked.
+- `tracking` defines leaf progress behavior (for example count/target, duration, percentage or checkbox). The daily value is stored as `__progress` in the Node's dated values document. Derived Nodes aggregate the progress of active children.
+- Node values are stored under `users/{uid}/nodes/{nodeId}/values/{dateKey}`; activity/history is stored under `users/{uid}/nodes/{nodeId}/activity/{activityId}`. Date keys use the configured application time zone.
+- `capabilityConfig` is keyed by built-in capability key and stores the selected capability's validated defaults (for example a Tasks view).
+- `presentation` stores Node navigation/Dashboard visibility, collapsed-by-default behavior and independent navigation/Dashboard ordering. These flags do not mutate Page presentation.
+- Archiving a Study Node is non-destructive. The Study surface lists archived Nodes after reload and provides a restore action; values and activity remain attached to the same Node.
 
 ### 7.3 Node path invariant
 
@@ -343,7 +352,7 @@ The existing Dashboard configuration approach should be retained and evolved inc
 
 ### 9.2 Calendar
 
-Calendar is a fixed system area and a presentation surface for calendar-related data. Events may be standalone or associated with Nodes and/or Pages when the event type supports those relationships.
+Calendar is a fixed system area and a presentation surface for calendar-related data. Current calendar-event records may be standalone or carry independent optional `pageId` and `nodeId` associations. The event editor exposes both associations separately; neither implies exclusive ownership, and an event may be linked to both. Event details resolve and display the associated Page/Node names. Archiving a Node does not erase the event association or the Node record.
 
 Calendar views must respect configured calendar system, locale, time zone, date/time formatting, and first day of week. Time conversion and recurrence rules belong in shared domain/application logic, not duplicated across screens.
 

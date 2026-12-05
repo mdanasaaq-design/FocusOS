@@ -12,13 +12,13 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 44% | Active; PR #91 implementation batch pending verification | PR #91 package CI, then P2A-02 Node management and P2C-01 residual checks |
-| 3 — Product quality and compatibility | 18% | Active; PR #91 quality slices pending verification | PR #91 package CI, then remaining P3 acceptance audit |
+| 2 — Integrated product workflows | 44% | Active; PR #91 head 1def93f passed CI #474911 verify, emulator and 42 Playwright tests | P2A-02 recursive reparent/failure states, then remaining P2B/P2C/P2D acceptance |
+| 3 — Product quality and compatibility | 18% | Active; PR #91 verified slices; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main; its verification is pending.
+**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main. Exact PR head 1def93f passed CI #474911: verify, emulator regressions and all 42 authenticated Playwright tests.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 
@@ -106,11 +106,13 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **P2A-01 evidence:** PR #87, CI run #726 passed the verify job, Firestore emulator regression steps and all 24 Playwright browser tests. The package remains active until save-error and permission-specific UI states are exercised.
 
 #### P2A-02 Node management/capabilities
-**In progress:** Node detail schema editor, strict field-schema validation, independent Node presentation controls, and archived-Node restore UI are implemented on PR #91. Authenticated browser scenarios cover schema/presentation persistence and archive/restore; awaiting the latest full CI gate; do not check package items yet.
-- [ ] Node CRUD, recursive hierarchy, custom fields and values.
-- [ ] Capability binding/config validation and unsupported-key behavior.
-- [ ] Node presentation independent from Page navigation/Dashboard placement.
-- [ ] Activity/history and persistence.
+**Verified slice on PR #91 / CI #474911:** schema/tracking editing, strict validation, required Node/custom-capability values, built-in capability configuration, independent Node presentation, dated leaf progress with derived child aggregation, activity history and archive/restore all pass authenticated browser/domain tests. Package remains open for recursive reparent UI coverage, broader subtree lifecycle and failure/retry cases.
+- [ ] Node CRUD, recursive hierarchy, custom fields and values (create/edit/parent-child and value persistence covered; add explicit UI reparent and subtree lifecycle coverage).
+- [x] Built-in/custom capability binding and supported Tasks configuration persist; custom capability values and required-field validation pass E2E.
+- [ ] Unsupported capability-key/configuration behavior and malformed legacy schemas.
+- [x] Node presentation (navigation/Dashboard visibility, collapse default and independent ordering) is separate from Page navigation.
+- [x] Node activity/history and dated values persist across reload; daily leaf progress and derived child aggregation are rendered.
+- [ ] Explicit permission/read/write failure and retry states for all Node mutations.
 
 #### P2A-03 Tool Registry/launcher/placements
 - [ ] Stable supported tool keys, supported actions/views and safe malformed-config handling.
@@ -137,9 +139,10 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ### 2B — Calendar, Reminders and Timetables
 
 #### P2B-01 Event/reminder lifecycle
+**Verified slice on PR #91 / CI #474911:** browser coverage creates a Page and Node, links both independently to one event, reloads, edits and confirms both associations, then deletes it. Selected-day recurrence and event persistence also pass. Visibility filters and explicit read/write error states remain open.
 - [ ] Create/edit/delete supported standalone and linked events/reminders.
 - [ ] Selected-day details, calendar navigation and available views.
-- [ ] Node/Page association distinct from display-only linking.
+- [x] Node/Page association distinct from display-only linking; both independent references persist on the same event.
 - [ ] Event visibility filters and refresh/re-login persistence.
 - [ ] Read/write errors visible and recoverable.
 
@@ -164,7 +167,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Countdown state updaters are pure; completion is triggered by a guarded effect; both timer surfaces use stable session IDs and idempotent Firestore writes for retry safety. Unit contract tests passed CI #808.
 - [x] Authenticated browser tests verify completion writes exactly one durable session in standalone and Page Focus views. CI #818 passed emulator and all browser regression tests.
 - [ ] Inject an ambiguous write failure and verify retry reuses the same ID without duplicate history.
-- [ ] Start/pause/resume/reset and supported manual/expired cases.
+- [x] Browser coverage verifies reset, pause/resume, completed focus session, break countdown and return-to-focus (CI #474911).
+- [ ] Supported manual/expired cases and ambiguous-write retry injection.
 - [ ] Task/Node/Page association and standalone/Page-view consistency.
 - [x] Refresh preserves completed session history in both timer surfaces (CI #818).
 - [ ] Legacy pomodoroSessions remain readable/exportable until replacement/migration is verified.
@@ -234,7 +238,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 ### P3-01 Localization
 
-**PR #91 implementation integrated; acceptance remains open.** The language selector/catalogue is aligned to the six currently supported language entries; full application-copy translation coverage and fallback behavior still require review.
+**Verified slice on PR #91 / CI #474911:** non-English choices are explicitly labelled partial in native option text and Settings copy; language persistence and RTL preference behavior pass browser tests. Full feature-copy translation, fallback/pluralization and RTL layout audit remain open.
 - [ ] Compare selector choices with actual translation coverage.
 - [ ] Complete or accurately label partial translations; do not overstate support.
 - [ ] Verify RTL, pluralization, dates, numerals, fallback and persistence.
@@ -249,26 +253,28 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 ### P3-03 Responsive UX
 
-**PR #91 implementation integrated; acceptance remains open.** A 375px primary-surface browser check is added; tablet, large-mobile and desktop layout review remain.
+**Verified slice on PR #91 / CI #474911:** primary surfaces are checked for horizontal overflow at 320px, 375px, 768px and 1280px. Modal/popover, touch-target and detailed device review remain open.
 - [ ] Narrow mobile, large mobile, tablet and desktop.
 - [ ] Sidebar/bottom nav, builders, tool forms, Calendar, Dashboard and dialogs.
 - [ ] No critical clipped controls, lost actions or horizontal overflow.
 
 ### P3-04 Accessibility
 
-**PR #91 implementation integrated; acceptance remains open.** Keyboard focus and reduced-motion checks are added; screen-reader, contrast and touch-target review remain.
+**Verified slices on PR #91 / CI #474911:** keyboard-focus visibility, reduced-motion preference, custom capability input labels and Node progress status semantics are covered. Screen-reader, contrast, target-size and WCAG 2.2 AA review remain open.
 - [ ] Keyboard-only flows, focus order/visibility, dialogs/menus/popovers/forms.
 - [ ] Semantic structure, accessible names, status announcements and error associations.
 - [ ] Contrast, target sizes and reduced motion.
 - [ ] Screen-reader test on a supported environment; WCAG 2.2 AA review target.
 
 ### P3-05 Reliability/error states
+**Verified slices on PR #91 / CI #474911:** Node/Study and standalone Tool settings subscriptions surface read errors; required-field validation blocks incomplete saves; selected auth/Page/Node flows retain actionable error feedback. Full permission/offline/read/write/retry matrix remains open.
 - [ ] Loading/empty/success/validation/permission/offline/read/write/retry states.
 - [ ] Failed saves never appear successful; preserve form input on recoverable errors.
 - [ ] Subscription cleanup and stale async response handling.
 - [ ] Destructive confirmations and actionable lint-warning review.
 
 ### P3-06 Performance/compatibility
+**Measured baseline on CI #474911:** auth chunk 553.52 kB minified / 162.27 kB gzip; Vite emits the >500 kB chunk warning. Study progress reads one dated values document per active leaf Node on Study load. Query/read limits and route timing still need measurement.
 - [ ] Record build/chunk/route/query baseline before optimization.
 - [ ] Measure Firestore query limits, pagination, indexes and client filtering.
 - [ ] Optimize demonstrated bottlenecks only; verify no route/auth regression.
