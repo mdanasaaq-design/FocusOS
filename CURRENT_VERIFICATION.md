@@ -1,3 +1,11 @@
+## 2026-12-06 — Consolidated implementation batch checkpoint (not yet verified)
+
+- Additional implementation after the earlier checkpoint includes: deterministic recurring Task create-once wiring, corrected browser selectors for the new recurrence/placement/Node hierarchy scenarios, Node Detail read-error isolation/history retry, and architecture rules for recurring Task idempotency and capability-key compatibility.
+- Latest code changes have not been run through tests, lint, build, emulator or Playwright. The earlier CI run #47559913871 verified only its own earlier commit (`833daa5`): verify job passed, while browser E2E was still running at last inspection. It does not verify the current branch head.
+- The consolidated local PC verification requested by the user remains pending.
+
+---
+
 ## 2026-12-06 — Node Detail read-error isolation (not yet verified)
 
 - Node collection and custom-capability definition errors now use separate state so a successful Node snapshot cannot clear a capability-definition failure. Node activity history has its own Retry action that re-establishes the listeners.
