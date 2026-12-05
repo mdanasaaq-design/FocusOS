@@ -1539,14 +1539,33 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText("15 minutes recorded.", { exact: true })).toBeVisible({ timeout: 15000 });
   });
 
-  test("Focus sessions complete once and persist across reloads", async ({ page }) => {
+  test("Focus sessions retain Task/Node associations and persist exactly once", async ({ page }) => {
     await login(page);
+    const nodeName = "E2E Focus Node " + Date.now();
+    await page.goto("/study");
+    await page.getByPlaceholder("e.g. Neural Networks").fill(nodeName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: nodeName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    const taskName = "E2E Focus Task " + Date.now();
+    await page.goto("/tools/tasks");
+    await page.getByPlaceholder("Task name").fill(taskName);
+    await page.getByLabel("Priority", { exact: true }).selectOption("normal");
+    await page.getByRole("button", { name: "Add task", exact: true }).click();
+    await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
+
     await page.goto("/tools/focus");
     await expect(page.getByRole("heading", { name: "Focus Sessions", exact: true })).toBeVisible({ timeout: 15000 });
 
     const sessionCount = page.getByTestId("focus-session-count");
     await expect(sessionCount).toHaveAttribute("aria-busy", "false", { timeout: 15000 });
     const before = Number((await sessionCount.innerText()).split(" ")[0]);
+    const taskSelect = page.getByLabel("Focus Task", { exact: true });
+    const nodeSelect = page.getByLabel("Focus Node", { exact: true });
+    await taskSelect.selectOption({ label: taskName });
+    await nodeSelect.selectOption({ label: nodeName });
+    const taskId = await taskSelect.inputValue();
+    const nodeId = await nodeSelect.inputValue();
     await page.clock.install();
     await page.getByLabel("Focus", { exact: true }).fill("1");
     await page.getByLabel("Break", { exact: true }).fill("1");
@@ -1574,9 +1593,16 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Focus", { exact: true })).toBeVisible();
     await expect(sessionCount).toHaveText(`${before + 1} sessions`);
 
+    await expect(page.getByRole("region", { name: "Focus session history" })).toContainText(taskName);
+    await expect(page.getByRole("region", { name: "Focus session history" })).toContainText(nodeName);
+
     await page.reload();
     await expect(page.getByRole("heading", { name: "Focus Sessions", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(`${before + 1} sessions`, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("region", { name: "Focus session history" })).toContainText(taskName);
+    await expect(page.getByRole("region", { name: "Focus session history" })).toContainText(nodeName);
+    expect(taskId).toBeTruthy();
+    expect(nodeId).toBeTruthy();
   });
 
 
