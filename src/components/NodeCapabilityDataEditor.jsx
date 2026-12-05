@@ -2,19 +2,19 @@ import { useEffect, useMemo, useState } from "react";
 import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
 import { subscribeUserCapabilities, userCapabilityKey } from "../data/userCapabilities";
 
-function CapabilityFieldInput({ field, value, onChange }) {
+function CapabilityFieldInput({ field, value, onChange, id }) {
   const common = "w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500";
 
   if (field.type === "checkbox") {
-    return <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4" /> {field.name}</label>;
+    return <label className="inline-flex items-center gap-2 text-sm"><input id={id} type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4" /> {field.name}</label>;
   }
 
   if (field.type === "select") {
-    return <select value={value ?? ""} onChange={(event) => onChange(event.target.value)} className={common}><option value="">Select an option</option>{(field.options || []).map((option) => <option key={option} value={option}>{option}</option>)}</select>;
+    return <select id={id} value={value ?? ""} onChange={(event) => onChange(event.target.value)} className={common}><option value="">Select an option</option>{(field.options || []).map((option) => <option key={option} value={option}>{option}</option>)}</select>;
   }
 
   if (field.type === "tags") {
-    return <input value={Array.isArray(value) ? value.join(", ") : value ?? ""} onChange={(event) => onChange(event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean))} placeholder="tag1, tag2, tag3" className={common} />;
+    return <input id={id} value={Array.isArray(value) ? value.join(", ") : value ?? ""} onChange={(event) => onChange(event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean))} placeholder="tag1, tag2, tag3" className={common} />;
   }
 
   if (field.type === "file") {
@@ -22,7 +22,7 @@ function CapabilityFieldInput({ field, value, onChange }) {
   }
 
   const inputType = field.type === "number" || field.type === "percentage" ? "number" : ["date", "time", "url"].includes(field.type) ? field.type : "text";
-  return <input type={inputType} value={value ?? ""} onChange={(event) => onChange(event.target.value)} className={common} />;
+  return <input id={id} type={inputType} value={value ?? ""} onChange={(event) => onChange(event.target.value)} className={common} />;
 }
 
 /**
@@ -97,8 +97,9 @@ export default function NodeCapabilityDataEditor({ node, user, dateKey }) {
               <div><p className="text-sm font-semibold">{capability.name}</p>{capability.description && <p className="text-xs text-parchment-300/60 mt-1">{capability.description}</p>}</div>
               {(capability.fields || []).map((field) => {
                 const valueKey = `${capability.id}.${field.id}`;
+                const inputId = `node-capability-${capability.id}-${field.id}`;
                 return <div key={valueKey}>
-                  {field.type === "checkbox" ? <CapabilityFieldInput field={field} value={values[valueKey]} onChange={(value) => updateValue(capability.id, field.id, value)} /> : <><label className="block text-xs text-parchment-300 mb-1">{field.name}{field.required ? " *" : ""}</label><CapabilityFieldInput field={field} value={values[valueKey]} onChange={(value) => updateValue(capability.id, field.id, value)} />{field.unit && <p className="text-[11px] text-parchment-300/50 mt-1">Unit: {field.unit}</p>}</>}
+                  {field.type === "checkbox" ? <CapabilityFieldInput id={inputId} field={field} value={values[valueKey]} onChange={(value) => updateValue(capability.id, field.id, value)} /> : <><label htmlFor={inputId} className="block text-xs text-parchment-300 mb-1">{field.name}{field.required ? " *" : ""}</label><CapabilityFieldInput id={inputId} field={field} value={values[valueKey]} onChange={(value) => updateValue(capability.id, field.id, value)} />{field.unit && <p className="text-[11px] text-parchment-300/50 mt-1">Unit: {field.unit}</p>}</>}
                 </div>;
               })}
             </div>

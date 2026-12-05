@@ -1,3 +1,10 @@
+## 2026-12-05 — Node capability field accessibility
+
+- Connected custom capability field labels to their corresponding inputs with stable DOM IDs so assistive technology and Playwright can address fields by label.
+- This completes the accessible input contract for the new custom-capability assignment and value-persistence flow.
+
+---
+
 ## 2026-12-05 — Node custom capability assignment
 
 - Added active user-created capability definitions to the Node Identity editor, alongside built-in capabilities. Assignment retains stable `custom:<id>` keys and leaves existing assignments untouched unless explicitly changed.
