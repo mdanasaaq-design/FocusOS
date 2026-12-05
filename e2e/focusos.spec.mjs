@@ -801,7 +801,7 @@ test.describe("FocusOS core regression", () => {
     const archived = page.locator("section").filter({ hasText: "Archived Pages" });
     await expect(archived.getByText(rootName, { exact: true })).toBeVisible();
 
-    await archived.getByText(nodeName, { exact: true }).locator("xpath=..").getByRole("button", { name: "Restore", exact: true }).click();
+    await archived.getByText(childName, { exact: true }).locator("xpath=../..").getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(rootName) }).first()).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: new RegExp(rootName) }).first().click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible();
@@ -1937,12 +1937,12 @@ test.describe("FocusOS core regression", () => {
     await expect(archived.getByText(parentName, { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(archived.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
 
-    const parentArchiveRow = archived.getByText(parentName, { exact: true }).locator("xpath=..");
+    const parentArchiveRow = archived.getByText(parentName, { exact: true }).locator("xpath=../..");
     await parentArchiveRow.getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible({ timeout: 15000 });
     await expect(archived.getByText(childName, { exact: true })).toBeVisible();
 
-    const childArchiveRow = archived.getByText(childName, { exact: true }).locator("xpath=..");
+    const childArchiveRow = archived.getByText(childName, { exact: true }).locator("xpath=../..");
     await childArchiveRow.getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(childName) })).toBeVisible({ timeout: 15000 });
   });
@@ -1959,7 +1959,7 @@ test.describe("FocusOS core regression", () => {
     await page.reload();
     const archived = page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) });
     await expect(archived.getByText(nodeName, { exact: true })).toBeVisible({ timeout: 15000 });
-    await archived.getByText(nodeName, { exact: true }).locator("xpath=..").getByRole("button", { name: "Restore", exact: true }).click();
+    await archived.getByText(nodeName, { exact: true }).locator("xpath=../..").getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(nodeName) })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByRole("button", { name: new RegExp(nodeName) })).toBeVisible({ timeout: 15000 });
