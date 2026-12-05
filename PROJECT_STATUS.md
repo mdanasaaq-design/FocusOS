@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Page Tool View placements)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `6edef5f` (corrected the new browser scenario's Tool selector); preceding commits add placement duplication and ordering in Pages.
+- Page Tool Views can now be duplicated with a fresh stable ID and moved up/down. Duplicates copy only placement configuration and continue to reference the same tool records.
+- Browser coverage has been extended but is unverified. Phase estimates remain provisional at 44% / 18%; full local verification remains deferred to the consolidated PC session.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Calendar/Timetable reliability)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
