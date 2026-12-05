@@ -1,8 +1,8 @@
 # FocusOS — Phase Execution Checklist
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Planning baseline:** `main` at `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
-**Last reconciled:** 2026-12-04 — P2C-01 completion and reload scenarios passed CI #818 (verify, emulator and browser regression). Three timer acceptance areas are verified; failure/retry injection, pause/resume/reset, associations and legacy preservation remain open.
+**Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
+**Last reconciled:** 2026-12-05 — PR #91 CI #47511216446 passed verify and emulator jobs; browser suite reported 41 passed / 2 failed (Study reparent selector and Focus history-count readiness). Both corrections are in the current branch head and await a fresh full run. Keep integrated package gates open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -12,13 +12,13 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 44% | Active | P2A-01 residual states, then P2A-02 Node management; P2C-01 residual checks remain |
-| 3 — Product quality and compatibility | 18% | Active tracking; partial implementation exists | P3-01–P3-07 acceptance audit |
+| 2 — Integrated product workflows | 44% | Active; PR #91 latest CI #475112 verify/emulator passed; Playwright 41/43 with two corrections awaiting rerun | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
+| 3 — Product quality and compatibility | 18% | Active; PR #91 verified slices; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
 
-**Verification baseline note:** current main is `bbcf471d0e98d3046742966a8fd6aaad6598e182` (PR #89 Focus timer correction merged). PR #89 CI #818 passed verify, Firestore Emulator regressions and all browser tests. Earlier PR #87 and local Windows runs remain historical evidence on their recorded SHAs.
+**Verification baseline note:** current main is `1aa2fbf98318c362febf6a767aa2597ab32ab436` (PR #90 Habits merged after PR #89 Focus). PR #89 CI #818 and PR #90 CI #836 passed their recorded verify/emulator/browser gates. PR #91 is based on this current main. Exact PR head 1def93f passed CI #474911: verify, emulator regressions and all 42 authenticated Playwright tests. The subsequent head 36042d7 passed verify and emulator in CI #475112 but had two Playwright failures; focused corrections are in the current branch head and remain pending fresh CI.
 
 ## Phase 0 — Audit and scope lock (100%, complete)
 
@@ -106,10 +106,13 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **P2A-01 evidence:** PR #87, CI run #726 passed the verify job, Firestore emulator regression steps and all 24 Playwright browser tests. The package remains active until save-error and permission-specific UI states are exercised.
 
 #### P2A-02 Node management/capabilities
-- [ ] Node CRUD, recursive hierarchy, custom fields and values.
-- [ ] Capability binding/config validation and unsupported-key behavior.
-- [ ] Node presentation independent from Page navigation/Dashboard placement.
-- [ ] Activity/history and persistence.
+**Verified slice on PR #91 / CI #474911:** schema/tracking editing, strict validation, required Node/custom-capability values, built-in capability configuration, independent Node presentation, dated leaf progress with derived child aggregation, activity history and archive/restore all pass authenticated browser/domain tests. Package remains open for recursive reparent UI coverage, broader subtree lifecycle and failure/retry cases.
+- [ ] Node CRUD, recursive hierarchy, custom fields and values (create/edit/parent-child and value persistence covered; add explicit UI reparent and subtree lifecycle coverage).
+- [x] Built-in/custom capability binding and supported Tasks configuration persist; custom capability values and required-field validation pass E2E.
+- [ ] Unsupported capability-key/configuration behavior and malformed legacy schemas.
+- [x] Node presentation (navigation/Dashboard visibility, collapse default and independent ordering) is separate from Page navigation.
+- [x] Node activity/history and dated values persist across reload; daily leaf progress and derived child aggregation are rendered.
+- [ ] Explicit permission/read/write failure and retry states for all Node mutations.
 
 #### P2A-03 Tool Registry/launcher/placements
 - [ ] Stable supported tool keys, supported actions/views and safe malformed-config handling.
@@ -136,9 +139,10 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ### 2B — Calendar, Reminders and Timetables
 
 #### P2B-01 Event/reminder lifecycle
+**Verified slice on PR #91 / CI #474911:** browser coverage creates a Page and Node, links both independently to one event, reloads, edits and confirms both associations, then deletes it. Selected-day recurrence and event persistence also pass. Visibility filters and explicit read/write error states remain open.
 - [ ] Create/edit/delete supported standalone and linked events/reminders.
 - [ ] Selected-day details, calendar navigation and available views.
-- [ ] Node/Page association distinct from display-only linking.
+- [x] Node/Page association distinct from display-only linking; both independent references persist on the same event.
 - [ ] Event visibility filters and refresh/re-login persistence.
 - [ ] Read/write errors visible and recoverable.
 
@@ -163,7 +167,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [x] Countdown state updaters are pure; completion is triggered by a guarded effect; both timer surfaces use stable session IDs and idempotent Firestore writes for retry safety. Unit contract tests passed CI #808.
 - [x] Authenticated browser tests verify completion writes exactly one durable session in standalone and Page Focus views. CI #818 passed emulator and all browser regression tests.
 - [ ] Inject an ambiguous write failure and verify retry reuses the same ID without duplicate history.
-- [ ] Start/pause/resume/reset and supported manual/expired cases.
+- [x] Browser coverage verifies reset, pause/resume, completed focus session, break countdown and return-to-focus (CI #474911).
+- [ ] Supported manual/expired cases and ambiguous-write retry injection.
 - [ ] Task/Node/Page association and standalone/Page-view consistency.
 - [x] Refresh preserves completed session history in both timer surfaces (CI #818).
 - [ ] Legacy pomodoroSessions remain readable/exportable until replacement/migration is verified.
@@ -178,18 +183,25 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **Evidence:** CI #836 passed verify, Firestore emulator regressions and all Playwright browser tests. The authenticated Habits scenario verified add/edit/archive/restore, weekly target progress, optional reminder persistence, check-in idempotency, history, and the same habit record being edited in a Page view and reflected in standalone. The migration contract tests injected a partial write failure, retried without duplicates, verified legacy source retention and reused stable IDs across two Page associations. Reminder time is persisted configuration; actual notification delivery is provided by the Reminders workflow (P2B).
 
 #### P2C-03 Goals/Analytics
+
+**PR #91 implementation integrated; acceptance remains open pending package CI.** Goals now support edit, target progress, status changes, archive and retained progress history. Dashboard uses the shared Habit rules contract for cadence/target/week-start-derived metrics.
 - [ ] Goal CRUD/status/target/date range and supported source links.
 - [ ] Analytics derived from source records without duplicate/stale totals.
 - [ ] Empty/partial ranges and missing source behavior.
 - [ ] Date filters do not mutate source records.
 
 #### P2C-04 Workouts/Measurements
+
+**PR #91 implementation integrated; acceptance remains open pending package CI.** Dated Workout and Measurement records support edit/archive, units and Node/Goal associations; verify history, reload/re-login and preservation through the browser/emulator gate.
+
 - [ ] Workout/log and measurement CRUD/history, units and dates.
 - [ ] Supported Node/Goal links.
 - [ ] Summaries reconcile with source records.
 - [ ] Legacy exerciseLogs/weightLogs retained pending verified migration.
 
 #### P2C-05 Study/Work
+
+**PR #91 implementation integrated; acceptance remains open pending package CI.** Legacy Study/Work collections are imported as deterministic Study Nodes with arbitrary-depth parent/path reconstruction, retained source metadata/data and failure/retry coverage. Verify the migration test and source-preservation contract before checking this package.
 - [ ] Arbitrary-depth generic Node hierarchy; no fixed academic levels/content enum.
 - [ ] Legacy subjects/studyPrograms/studySubjects/studyContents/study namespace remain readable/backed up.
 - [ ] Explicit import tested against disposable representative data.
@@ -199,6 +211,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ### 2D — Dashboard and cross-feature integration
 
 #### P2D-01 Dashboard Builder/layout
+
+**PR #91 implementation integrated; acceptance remains open pending package CI.** Dashboard layouts, widget configuration, duplication/removal/order and persistence have browser scenarios; verify selected-layout persistence and data integrity.
 - [ ] Create/rename/switch/delete layouts where supported.
 - [ ] Add/remove/enable/disable/configure/reorder/duplicate/collapse supported widgets.
 - [ ] Move/resize only where implemented by current layout contract.
@@ -223,34 +237,44 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 ## Phase 3 — Product quality and compatibility (18%, active tracking)
 
 ### P3-01 Localization
+
+**Verified slice on PR #91 / CI #474911:** non-English choices are explicitly labelled partial in native option text and Settings copy; language persistence and RTL preference behavior pass browser tests. Full feature-copy translation, fallback/pluralization and RTL layout audit remain open.
 - [ ] Compare selector choices with actual translation coverage.
 - [ ] Complete or accurately label partial translations; do not overstate support.
 - [ ] Verify RTL, pluralization, dates, numerals, fallback and persistence.
 
 ### P3-02 Regional settings/onboarding
+
+**PR #91 implementation integrated; acceptance remains open.** Regional format, timezone and week-start preferences are exposed in Settings; verify persistence and consistency across Calendar/Dashboard.
 - [ ] First-login onboarding, completion and resume.
 - [ ] Greeting/profile/clock/date preferences persist.
 - [ ] Locale/timezone/date/time/calendar/Hijri/week-start consistent across surfaces.
 - [ ] Legacy/missing/invalid preference normalization.
 
 ### P3-03 Responsive UX
+
+**Verified slice on PR #91 / CI #474911:** primary surfaces are checked for horizontal overflow at 320px, 375px, 768px and 1280px. Modal/popover, touch-target and detailed device review remain open.
 - [ ] Narrow mobile, large mobile, tablet and desktop.
 - [ ] Sidebar/bottom nav, builders, tool forms, Calendar, Dashboard and dialogs.
 - [ ] No critical clipped controls, lost actions or horizontal overflow.
 
 ### P3-04 Accessibility
+
+**Verified slices on PR #91 / CI #474911:** keyboard-focus visibility, reduced-motion preference, custom capability input labels and Node progress status semantics are covered. Screen-reader, contrast, target-size and WCAG 2.2 AA review remain open.
 - [ ] Keyboard-only flows, focus order/visibility, dialogs/menus/popovers/forms.
 - [ ] Semantic structure, accessible names, status announcements and error associations.
 - [ ] Contrast, target sizes and reduced motion.
 - [ ] Screen-reader test on a supported environment; WCAG 2.2 AA review target.
 
 ### P3-05 Reliability/error states
+**Verified slices on PR #91 / CI #474911:** Node/Study and standalone Tool settings subscriptions surface read errors; required-field validation blocks incomplete saves; selected auth/Page/Node flows retain actionable error feedback. Full permission/offline/read/write/retry matrix remains open.
 - [ ] Loading/empty/success/validation/permission/offline/read/write/retry states.
 - [ ] Failed saves never appear successful; preserve form input on recoverable errors.
 - [ ] Subscription cleanup and stale async response handling.
 - [ ] Destructive confirmations and actionable lint-warning review.
 
 ### P3-06 Performance/compatibility
+**Measured baseline on CI #474911:** auth chunk 553.52 kB minified / 162.27 kB gzip; Vite emits the >500 kB chunk warning. Study progress reads one dated values document per active leaf Node on Study load. Query/read limits and route timing still need measurement.
 - [ ] Record build/chunk/route/query baseline before optimization.
 - [ ] Measure Firestore query limits, pagination, indexes and client filtering.
 - [ ] Optimize demonstrated bottlenecks only; verify no route/auth regression.

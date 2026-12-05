@@ -22,6 +22,8 @@ import { getConfiguredTimeGreeting, formatConfiguredDate, normalizePreferences }
 import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { getDefaultDashboard, normalizeDashboardLayouts } from "../modules/dashboard";
+import { calculateHabitStreak, getHabitPeriodProgress } from "../data/habitRules.js";
+import { getUnmigratedLegacyRecords } from "../domain/dashboardMetrics.js";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -77,23 +79,60 @@ export default function Dashboard() {
   }, [user]);
 
   const today = todayKey(new Date(), preferences.timeZone);
-  const todayLog = logs[today] || {};
-  const habitsDoneToday = habits.filter((habit) => todayLog[habit.id]).length;
-  const habitPercent = habits.length ? Math.round((habitsDoneToday / habits.length) * 100) : 0;
-  const bestStreak = habits.reduce((max, habit) => Math.max(max, currentStreak(logs, habit.id, preferences.timeZone)), 0);
+  const activePageIds = new Set(pages.filter((page) => !page.archived && !page.trashedAt).map((page) => page.id));
+  const activePageActivity = activity.filter((item) => {
+    const associatedPageIds = [...(Array.isArray(item.pageIds) ? item.pageIds : []), item.pageId].filter(Boolean);
+    return associatedPageIds.length === 0 || associatedPageIds.some((pageId) => activePageIds.has(pageId));
+  });
+  const activityHabits = activePageActivity.filter((item) => item.capability === "habits" && item.type === "habit");
+  const activityHabitCheckins = activePageActivity.filter((item) => item.capability === "habits" && item.type === "habit_checkin");
+  const activityWorkouts = activePageActivity.filter((item) => item.capability === "workout" && item.type === "workout");
+  const activityFocusSessions = activePageActivity.filter((item) => item.capability === "focus" && item.type === "focus_completed");
+  const unimportedLegacyHabits = getUnmigratedLegacyRecords(habits, activityHabits, "habitList");
+  const unimportedLegacyFocusSessions = getUnmigratedLegacyRecords(pomodoroSessions, activityFocusSessions, "pomodoroSessions");
+  const unimportedLegacyExerciseLogs = getUnmigratedLegacyRecords(exerciseLogs, activityWorkouts, "exerciseLogs");
+  const habitCount = unimportedLegacyHabits.length + activityHabits.length;
+  const habitDoneForDate = (dateKey) => {
+    const legacyDone = unimportedLegacyHabits.filter((habit) => logs[dateKey]?.[habit.id]).length;
+    const activityDone = activityHabits.filter((habit) => getHabitPeriodProgress(
+      activityHabitCheckins,
+      habit.id,
+      habit.metadata?.cadence || "daily",
+      dateKey,
+      habit.metadata?.targetCount,
+      preferences.weekStartsOn
+    ).complete).length;
+    return legacyDone + activityDone;
+  };
+  const habitsDoneToday = habitDoneForDate(today);
+  const habitPercent = habitCount ? Math.round((habitsDoneToday / habitCount) * 100) : 0;
+  const bestStreak = Math.max(
+    unimportedLegacyHabits.reduce((max, habit) => Math.max(max, currentStreak(logs, habit.id, preferences.timeZone)), 0),
+    ...activityHabits.map((habit) => calculateHabitStreak(
+      activityHabitCheckins,
+      habit.id,
+      habit.metadata?.cadence || "daily",
+      today,
+      habit.metadata?.targetCount,
+      preferences.weekStartsOn
+    )),
+    0
+  );
   const activeTimetable = timetables.find((timetable) => timetable.active);
   const todayTtCompletions = ttCompletions[today] || {};
   const ttEntries = activeTimetable?.entries || [];
   const ttDone = ttEntries.filter((entry) => todayTtCompletions[`${activeTimetable?.id}:${entry.id}`]).length;
   const ttPercent = ttEntries.length ? Math.round((ttDone / ttEntries.length) * 100) : 0;
-  const todayFocusMin = pomodoroSessions.filter((session) => session.date === today).reduce((sum, session) => sum + (session.durationMinutes || 0), 0);
-  const todayExercise = exerciseLogs.filter((entry) => entry.date === today);
-  const exerciseDone = todayExercise.filter((entry) => entry.completed).length;
+  const todayFocusMin = unimportedLegacyFocusSessions.filter((session) => session.date === today).reduce((sum, session) => sum + (session.durationMinutes || 0), 0)
+    + activityFocusSessions.filter((session) => session.date === today).reduce((sum, session) => sum + (Number(session.durationMinutes) || 0), 0);
+  const legacyTodayExercise = unimportedLegacyExerciseLogs.filter((entry) => entry.date === today);
+  const modernTodayExercise = activityWorkouts.filter((entry) => entry.date === today);
+  const todayExercise = [...legacyTodayExercise, ...modernTodayExercise];
+  const exerciseDone = legacyTodayExercise.filter((entry) => entry.completed).length
+    + modernTodayExercise.filter((entry) => entry.status === "completed").length;
   const exercisePercent = todayExercise.length ? Math.round((exerciseDone / todayExercise.length) * 100) : 0;
   const upcoming = [...deadlines].filter((deadline) => daysUntil(deadline.date) >= 0).sort((a, b) => daysUntil(a.date) - daysUntil(b.date)).slice(0, 5);
   const upcomingReminders = reminders.map((reminder) => ({ reminder, next: nextOccurrence(reminder) })).filter((item) => item.next).sort((a, b) => a.next - b.next).slice(0, 5);
-  const activePageIds = new Set(pages.filter((page) => !page.archived && !page.trashedAt).map((page) => page.id));
-  const activePageActivity = activity.filter((item) => !item.pageId || activePageIds.has(item.pageId));
   const trackerEntries = activePageActivity.filter((item) => item.capability === "tracking" && item.type === "tracker_entry");
   const todayActivity = activePageActivity.filter((item) => item.date === today);
   const taskItems = activePageActivity.filter((item) => item.capability === "tasks" && item.type === "task");
@@ -116,12 +155,12 @@ export default function Dashboard() {
     const date = new Date(); date.setDate(date.getDate() - (range - 1 - index));
     const key = todayKey(date, preferences.timeZone);
     const dayItems = activePageActivity.filter((item) => item.date === key);
-    if (source === "focusMinutes") return dayItems.filter((item) => item.capability === "focus").reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
+    if (source === "focusMinutes") return unimportedLegacyFocusSessions.filter((session) => session.date === key).reduce((sum, session) => sum + (Number(session.durationMinutes) || 0), 0) + activityFocusSessions.filter((item) => item.date === key).reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
     if (source === "trackedMinutes") return dayItems.filter((item) => item.capability === "timeTracking").reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
     if (source === "deadlines") return deadlines.filter((item) => item.date === key).length;
     if (source === "tracker") return trackerEntries.filter((item) => item.date === key && (!trackerId || item.metadata?.trackerId === trackerId)).reduce((sum, item) => sum + (Number(item.value) || 0), 0);
-    if (source === "habitCompletion") return habits.length ? Math.round((habits.filter((habit) => logs[key]?.[habit.id]).length / habits.length) * 100) : 0;
-    if (source === "exerciseCompletion") { const dayExercise = exerciseLogs.filter((entry) => entry.date === key); return dayExercise.length ? Math.round((dayExercise.filter((entry) => entry.completed).length / dayExercise.length) * 100) : 0; }
+    if (source === "habitCompletion") return habitCount ? Math.round((habitDoneForDate(key) / habitCount) * 100) : 0;
+    if (source === "exerciseCompletion") { const legacy = unimportedLegacyExerciseLogs.filter((entry) => entry.date === key); const modern = activityWorkouts.filter((entry) => entry.date === key); const total = legacy.length + modern.length; const done = legacy.filter((entry) => entry.completed).length + modern.filter((entry) => entry.status === "completed").length; return total ? Math.round((done / total) * 100) : 0; }
     if (source === "scheduleCompletion") { const completion = ttCompletions[key] || {}; return ttEntries.length ? Math.round((ttEntries.filter((entry) => completion[`${activeTimetable?.id}:${entry.id}`]).length / ttEntries.length) * 100) : 0; }
     return 0;
   });
@@ -174,7 +213,7 @@ export default function Dashboard() {
       reminders: (
         <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Reminders</h3>{upcomingReminders.length === 0 ? <p className="text-xs text-parchment-300">No reminders set.</p> : <div className="space-y-2">{upcomingReminders.map(({ reminder, next }) => <div key={reminder.id} className="flex items-center justify-between py-1.5 gap-3"><span className="text-sm truncate">{reminder.title}</span><span className="text-xs text-parchment-300 shrink-0">{Math.round((next - new Date().setHours(0, 0, 0, 0)) / 86400000) === 0 ? "Today" : formatDate(next)}</span></div>)}</div>}</div>
       ),
-      habits: <StatCard title="Habits" value={`${habitsDoneToday}/${habits.length || 0}`} percent={habitPercent} color="#4F9A86" sublabel={`Best streak: ${bestStreak}d`} />,
+      habits: <StatCard title="Habits" value={`${habitsDoneToday}/${habitCount || 0}`} percent={habitPercent} color="#4F9A86" sublabel={`Best streak: ${bestStreak}`} />,
       pomodoro: <StatCard title="Pomodoro" value={`${todayFocusMin}m`} color="#CB7360" sublabel="Focused today" />,
       exercise: <StatCard title="Exercise" value={`${exerciseDone}/${todayExercise.length || 0}`} percent={exercisePercent} color="#B85C4A" sublabel={todayExercise.length ? `${exercisePercent}% complete` : "Nothing logged today"} />,
       tasks: <StatCard title="Tasks" value={`${completedTasks.length}/${taskItems.length}`} percent={taskItems.length ? Math.round((completedTasks.length / taskItems.length) * 100) : 0} sublabel={`${openTasks.length} open`} />,

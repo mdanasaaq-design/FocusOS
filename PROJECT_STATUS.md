@@ -1,20 +1,20 @@
 # FocusOS — Project Status
 
-**Last updated:** 2026-12-04  
-**Verified application baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
-**Implementation branch:** `work/p2c-02-habits-integrity` — PR #90; P2C-02 Habits implementation  
+**Last updated:** 2026-12-05  
+**Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current code head `36042d7`; latest CI #475112 passed verify/emulator but Playwright had 41/43 passing. Two focused fixes are in this commit and await fresh CI.  
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
 
-## Current execution state — 2026-12-04
+## Current execution state — 2026-12-05
 
 | Phase | Estimate complete | Status | Remaining effort |
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
-| 2 — Integrated product workflows | 44% | Active; P2C-02 Habits passed CI #836; next P2A-01 residual states and P2A-02 | Reforecast package by package |
-| 3 — Product quality and compatibility | 18% | Active tracking; P3-01–P3-07 partially implemented, acceptance mostly open | Reforecast after package audits |
+| 2 — Integrated product workflows | 44% | Active; P2C-02 Habits passed CI #836; PR #91 integrates Goals, Fitness and Dashboard workflows; package verification pending | Reforecast after package gates |
+| 3 — Product quality and compatibility | 18% | Active; PR #91 adds localization, regional settings, responsive and accessibility checks; acceptance pending | Reforecast after package gates |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
 **Remaining engineering effort:** not yet reforecast. The earlier 28–50 hour estimate predates the full source-level Phase 2/3 audit and is no longer treated as reliable. Remaining scope will be estimated package by package. Percentages are phase-scope estimates, not a weighted product completion score.
@@ -23,7 +23,11 @@ This is the current handoff. Historical sections below are retained for traceabi
 
 P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
 
-**Next execution:** resume dependency-ordered P2A work: close P2A-01 save-error/permission-denied UI acceptance, then P2A-02 Node management/capabilities. P2C-01 Focus remains partial for injected failure/retry, pause/resume/reset, associations and legacy `pomodoroSessions` preservation. Broader P2A-04 acceptance remains open.
+**Latest fully verified integration baseline:** PR #91 head `1def93fd0f6fd8ee0869f71e581a804ed5b41749` passed CI [#47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647), including verify, emulator and 42 Playwright tests. The subsequent head `36042d7` was tested by CI [#47511216446](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47511216446): verify and all emulator regressions passed; Playwright reported 41 passed / 2 failed. The failures were (1) Study reparent selector reverting to “Move to root” during the Firestore snapshot/write window and (2) Focus session count being read before its initial activity snapshot settled. This commit addresses both; fresh CI is pending.
+
+The verified Node slice now includes schema/tracking editing, required-field validation, built-in/custom capability assignment and configuration, Node presentation independence, dated leaf progress/derived child aggregation, activity history and archive/restore. Calendar events now persist independent Page and Node associations. Tool launcher/settings error handling, timer reset/pause/resume/break transitions and four responsive viewport widths are covered.
+
+**Next execution:** verify the two latest Playwright corrections on the exact new head, then continue P2A-02 subtree lifecycle and mutation failure/retry coverage before closing remaining P2B/P2C/P2D acceptance. Phase 2 remains 44% and Phase 3 remains 18% until full package gates are closed; this CI pass verifies the current slices, not the whole phases.
 
 ### Latest evidence and known gaps
 
@@ -39,15 +43,16 @@ P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain t
 - Local Windows verification on main 283fb2f: `npm ci`, `npm test` and `npm run build` passed; lint completed with 25 warnings and 0 errors. The install audit reported 11 vulnerabilities (1 critical); detailed advisories still need inspection.
 - PR #87 is merged to main as `8024862f392fd21ac9066cc222a0dc1db99d6dcf`; CI #726 passed verify, emulator regression and 24 Playwright tests. P2A-01 remains open only for explicit save-error and permission-state UI verification.
 - A full source-level Phase 2/3 audit on main `8024862` estimates Phase 2 at 40% and Phase 3 at 18%. These are acceptance-scope estimates, not code-volume or checklist ratios; partially implemented packages remain open until their gates are verified.
+- PR #91 (`work/phase-2-3-mainline-integration`) is based on current main `1aa2fbf`. Exact head `1def93f` passed CI #474911: verify, emulator and all 42 Playwright tests. Verified slices include Node schema/required values/capability configuration/progress/archive restore, Calendar Page+Node associations, Tool launcher, Focus timer transitions and responsive checks. Remaining package acceptance is recorded in the phase checklist; phase estimates remain 44% / 18%.
 - PR #89 implements P2C-01 timer reliability: pure countdown updaters, guarded completion effects, stable Firestore session IDs, retry-safe idempotent writes and focused unit tests. CI #818 passed verify, emulator and browser regression; both standalone and Page Focus sessions were persisted exactly once and survived reload. P2C-01 remains partial for failure/retry injection, pause/resume/reset, associations and legacy preservation.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
 ### Current risks
 
-1. Phase 2 feature workflows remain incomplete, especially Focus, Habits, Goals/Analytics, Workouts/Measurements, Study/Work and Dashboard integration.
-2. Translation catalogue is smaller than the available language choices imply.
-3. Responsive, accessibility, offline/error-state and measured-performance checks remain.
+1. Phase 2 feature workflows remain incomplete: Node reparent/subtree lifecycle and error states, Tool placement parity, Tasks residuals, Calendar/Reminder filters/date boundaries, Timetable residuals, Focus retry/association checks and cross-feature integration.
+2. Translation catalogue remains partial; language options and Settings copy now state this explicitly. Full feature-copy translation and RTL layout audit remain open.
+3. Responsive primary surfaces passed four viewport widths; screen-reader/contrast/touch-target, broader offline/error-state and measured query/performance checks remain.
 4. Phase 4 must independently verify production source/rules provenance and obtain owner approval before deployment.
 5. Cloud Smoke is not deployment provenance; production source and rules remain unknown.
 

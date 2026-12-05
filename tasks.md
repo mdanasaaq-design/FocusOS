@@ -1,7 +1,7 @@
 # FocusOS — Execution Backlog
 
-**Reconciled:** 2026-12-04  
-**Baseline:** main at bbcf471d0e98d3046742966a8fd6aaad6598e182  
+**Reconciled:** 2026-12-05  
+**Baseline:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
 
@@ -15,8 +15,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 44% | Active; P2C-02 Habits passed CI #836; resume P2A-01 residual states and P2A-02 | Reforecast package by package |
-| 3 — Quality/compatibility | 18% | Active tracking; partial implementation exists | Reforecast package by package |
+| 2 — Integrated workflows | 44% | Active; PR #91 latest CI #475112 passed verify/emulator; browser 41/43 with two fixes awaiting rerun; remaining P2A–P2D gates open | Reforecast package by package |
+| 3 — Quality/compatibility | 18% | Active; responsive/localization/accessibility slices passed CI #474911; full localization/accessibility/reliability/performance audit remains | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
 ## Immediate security triage
@@ -92,7 +92,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 ### 2A — Pages, Nodes, Tools and Tasks
 
 - [ ] P2A-01 Page Builder/runtime (**merged in PR #87 — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
-- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
+- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation. Verified on CI #474911: custom schema/tracking editing; strict schema and required-value validation; built-in/custom capability assignment and Tasks configuration; independent Node presentation; dated leaf progress and derived child aggregation; activity/history; archive/restore after reload. CI #475112 exposed a Study reparent selector race (corrected in the current commit; rerun pending). Remaining: subtree lifecycle, malformed legacy config and complete mutation error/retry coverage.
 - [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
 - [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
 - **PR #70 is merged:** Task completion/reopen reliability and persistence coverage passed CI #47313103294; broader P2A-04 acceptance remains open.
@@ -102,13 +102,15 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2B — Calendar, Reminders and Timetables
 
-- [ ] P2B-01 Event/reminder CRUD, selected-day details, navigation, visibility filters, associations and persistence.
+- [ ] P2B-01 Event/reminder CRUD, selected-day details, navigation, visibility filters, associations and persistence. CI #474911 verifies standalone and Page+Node-associated event create/edit/delete with both associations persisting independently; filters and explicit read/write error states remain.
 - [ ] P2B-02 Recurrence (daily/weekly/monthly/yearly), month/leap-year boundaries, timezone, DST, locale, week start and Gregorian/Hijri behavior.
 - [ ] P2B-03 Timetable CRUD, strict time validation, conflict rules, single-active behavior, completion history, malformed data and read/write errors.
 
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
-- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 verify, emulator and browser regression all passed, including standalone and Page Focus completion with one persisted session after reload. Remaining: injected failure/retry, pause/resume/reset, associations and legacy preservation.
+**PR #91 integration state:** Goals CRUD/progress/status/archive, Workout/Measurement dated CRUD with Node/Goal associations, Dashboard layout/widget editing, Calendar/regional-quality slices and retry-safe Study/Work-to-Node import are integrated. Dashboard metrics suppress legacy rows already represented by additive imports; a domain regression test covers the contract. CI #47414028362 passed `verify` and all emulator regressions; Playwright reported 37 passed / 2 failed due to a Dashboard save-wait race in the test and ambiguous Study text locators. Both assertions are corrected on the PR branch; keep all acceptance items unchecked until the complete rerun passes. Phase estimate remains 44%.
+
+- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 verify, emulator and browser regression all passed, including standalone and Page Focus completion with one persisted session after reload. CI #475112 later exposed a Focus history-count test race before the initial activity snapshot; the current commit adds explicit readiness and waits for it in E2E (rerun pending). Remaining: injected ambiguous-write failure/retry, associations and legacy preservation.
 - [x] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Verified CI #836:** definition add/edit/archive/restore; daily/weekly/monthly periods and targets; saved week-start and timezone-safe streak/history; deterministic per-day check-ins; optional reminder configuration; standalone/Page shared records; explicit additive legacy import with partial failure/retry and cross-Page association reuse. Original `meta/habitList` and `habitLogs` remain intact. Reminder delivery itself remains part of P2B Reminders.
 - [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
 - [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.

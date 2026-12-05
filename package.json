@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node tests/habitRules.test.js && node tests/focusTimer.test.js && node tests/core.test.js && node scripts/test-nodeValidation.mjs && node scripts/test-nodeTree.mjs && node scripts/test-pageTree.mjs && node tests/planning.test.js && node tests/preferences.test.mjs && node tests/tool-registry.test.js && node tests/export-manifest.test.js && node scripts/test-legacyMigration.mjs && node scripts/test-pageLifecycle.mjs && node scripts/test-pageLifecycle-data.mjs && node tests/timetable.test.js && node scripts/test-backup-restore.mjs",
+    "test": "node tests/habitRules.test.js && node tests/dashboardMetrics.test.mjs && node tests/focusTimer.test.js && node tests/core.test.js && node scripts/test-nodeValidation.mjs && node scripts/test-nodeTree.mjs && node scripts/test-pageTree.mjs && node tests/planning.test.js && node tests/preferences.test.mjs && node tests/tool-registry.test.js && node tests/export-manifest.test.js && node scripts/test-legacyMigration.mjs && node scripts/test-pageLifecycle.mjs && node scripts/test-pageLifecycle-data.mjs && node tests/timetable.test.js && node scripts/test-backup-restore.mjs",
     "deploy:hosting": "node scripts/check-production-firebase-config.mjs && npm run build && firebase deploy --only hosting"
   },
   "dependencies": {

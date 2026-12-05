@@ -251,6 +251,10 @@ export default function Pages() {
     }
     setSaving(true); setMessage(""); setError("");
     try {
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ = false;
+        throw new Error("PERMISSION_DENIED: simulated Page save failure.");
+      }
       await updatePage(user.uid, selectedPage.id, {
         name: draft.name.trim(), description: draft.description.trim(), icon: draft.icon, color: draft.color,
         config: normalizePageConfig(draft.config),

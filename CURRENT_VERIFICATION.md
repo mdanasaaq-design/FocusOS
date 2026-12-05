@@ -1,10 +1,24 @@
 # FocusOS — Current Verification
 
-**Reconciled:** 2026-12-04  
+**Reconciled:** 2026-12-05  
 **Repository:** mdanasaaq-design/FocusOS  
-**Main source audit baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182` (Phase 2/3 source review). P2C-01 application changes are on PR #89; latest E2E test correction commit is `42c9c7daf72755fe9e8a362c10129a643e8f1fec`.
+**Current main baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`. **Latest PR #91 head at start of this fix:** `36042d70ee0e4ca2e1833058009eefdb3c1fcf4c` (CI #475112: verify/emulator passed; Playwright 41/43). The earlier fully verified head is `1def93fd0f6fd8ee0869f71e581a804ed5b41749` (CI #474911: 42 Playwright tests passed).
 
 This file records observed evidence only. A green CI or Cloud Smoke run does not prove which source SHA is deployed.
+
+## Latest PR #91 regression batch — fixes awaiting CI
+
+**Tested head:** `36042d70ee0e4ca2e1833058009eefdb3c1fcf4c`  
+**CI:** [run #47511216446](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47511216446)
+
+- Verify passed: `npm ci`, lint, `npm test` and production build.
+- All five Firestore Emulator regression scripts passed, including owner-only rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry and shared-record/view contracts.
+- Playwright: **41 passed / 2 failed** out of 43.
+- Failure 1: Study Node reparent selector remained at “Move to root” after selecting a destination. The page's optimistic state could be replaced by a subscription snapshot before the write completed.
+- Failure 2: Focus session count was captured before the first activity subscription snapshot had loaded, so a later snapshot changed the baseline during the reset assertion.
+- The current commit adds a snapshot-confirmed pending-parent overlay, disables overlapping reparent actions while pending, and exposes an accessible busy state for Focus history; the E2E test now waits for the first activity snapshot before capturing its baseline.
+- These corrections are **not verified yet**. A fresh CI run on the new commit is required. Phase estimates remain 44% / 18%; no acceptance package is closed by this failed run.
+- The supplied local Windows Playwright output showed 42 failures at the shared login helper (`#main-content` absent) and one missing Sign in button. That is separate from the two CI failures; the local run's initial error context/screenshot was not included, so its cause remains undetermined.
 
 ## Current evidence snapshot
 
@@ -29,6 +43,24 @@ This file records observed evidence only. A green CI or Cloud Smoke run does not
 | Main CI #679 / Cloud Smoke #84 | Passed | Current-main verify/build/emulator/browser checks and existing Hosting URL smoke; not source-deployment proof |
 | Main CI #682 | In progress at snapshot | Verify/lint/test/build passed on application baseline eefc354; browser E2E was still running at the closeout snapshot. This is not a check on docs-only closeout 283fb2f |
 | Main Cloud Smoke #85 | Passed | Existing Hosting URL smoke on application baseline eefc354; not source-deployment proof and predates docs-only closeout 283fb2f |
+
+## PR #91 — Phase 2/3 integration batch (latest head verified)
+
+**Branch:** `work/phase-2-3-mainline-integration`  
+**Base:** current main `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
+**PR:** [#91](https://github.com/mdanasaaq-design/FocusOS/pull/91)  
+**Verified head:** `1def93fd0f6fd8ee0869f71e581a804ed5b41749`
+
+**Full CI evidence:** [run #47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647) completed successfully on the exact head.
+- Verify job: `npm ci`, `npm run lint`, `npm test`, and `npm run build` all passed.
+- Emulator/browser job: Firestore owner-only rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry, and shared-record/independent-view regressions passed.
+- Authenticated Playwright: **42 passed**. Coverage includes Node custom schema and required values, capability assignment/configuration, dated progress and derived aggregation, activity/history, archive/restore, Calendar standalone and independent Page+Node event associations, Tool launcher/unknown route, Focus reset/pause/resume/break transitions, localization/RTL preference behavior, keyboard/reduced-motion checks and responsive primary surfaces at 320/375/768/1280px.
+
+**Measured build baseline:** `auth` chunk 553.52 kB minified / 162.27 kB gzip; Vite emits the >500 kB chunk warning. No chunk-limit suppression or dependency change was made. Study progress currently reads one dated values document per active leaf Node when the Study surface loads; query/read-limit measurement remains open.
+
+This CI result verifies the exact PR head and the listed scenarios; it does not close the full Phase 2/3 scope. Remaining work includes Node reparent/subtree lifecycle and mutation failure/retry, P2B recurrence/date-boundary and Timetable residuals, Focus ambiguous-write retry/associations/legacy preservation, remaining P2D integration, and Phase 3 full localization/RTL, screen-reader/contrast/touch-target, reliability and compatibility audits. No Firestore rules, dependencies, production data or deployment changed.
+
+---
 
 ## Local Windows verification — 2026-12-04
 
@@ -155,3 +187,41 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 - Local Windows unit/domain tests, lint and production build were run on main 283fb2f as recorded above. Emulator and Playwright E2E were not run locally.
 - Main CI #679 and Cloud Smoke #84 passed on application baseline a47cd8e. Main CI #682 verify/lint/test/build passed on application baseline eefc354; browser E2E was still running at the closeout snapshot. Cloud Smoke #85 passed on the same application baseline. The later 283fb2f commit is a documentation/closeout commit; local Windows tests, lint and build passed on 283fb2f as recorded above.
 - Cloud Smoke tests the existing Hosting URL. It does not establish the deployed source SHA or deployed Firestore rules.
+
+
+## PR #91 browser verification — 2026-12-05
+
+**Branch:** `work/phase-2-3-mainline-integration`  
+**Commit tested:** `b5672cdf78459274d40e300a51ba51daf163536a`  
+**CI run:** [#47484387198](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47484387198)
+
+- Verify job passed: install, lint, automated tests and production build.
+- Firestore Emulator regressions passed: owner-only rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry and shared-record/view configuration.
+- Playwright: **39 passed / 1 failed** out of 40. The failure was the new custom-capability E2E opening `/settings` (Settings hub) instead of `/settings/configuration` (configuration surface containing capability creation). The test timed out waiting for the capability-name input.
+- Corrected the route in commit `d364cd34fd3eefe17b064518021f446a0cf20b59`. Added Node schema editing, strict field validation, unit tests, independent presentation controls and browser persistence assertions in `f51c76a5c6a353c217bf95fdc8b4da046e8a7cb2`, `f30856f7676ddd1341187de15bf1f505fa2cc29d` and `4518f32a6508070177c2bc5fb3a121918d45beb9`.
+- CI #47486461465 was running against the route correction; it does not include the later schema commit. A fresh run on latest head `4518f32a6508070177c2bc5fb3a121918d45beb9` is required; run #47486982366 started on the earlier documentation commit and is not evidence for the later presentation/E2E additions.
+- No production data, Firestore rules, dependencies or deployment changed.
+
+## P2A-02 Node schema editor — implementation pending verification
+
+- Node detail now exposes a schema editor for custom fields and supported progress tracking types/targets/units, reusing the existing `updateNode` contract.
+- The data layer validates stable unique field IDs, non-empty unique names, supported field types, and non-empty unique select options before Node create/update writes.
+- Added pure validation tests and expanded authenticated Study Node browser coverage to save a schema, reload and verify tracking and field definitions.
+- P2A-02 remains open pending CI on the latest head and remaining CRUD, hierarchy, presentation and activity/history acceptance.
+
+
+## P2A-02 Node schema and presentation implementation — pending latest-head verification
+
+- Node detail exposes custom field schema editing and all supported progress tracking types, including target/unit settings for count, duration and target tracking.
+- Node presentation controls independently configure navigation visibility, Dashboard visibility, collapsed-by-default behavior and separate navigation/Dashboard order. They do not change Page hierarchy or Page navigation.
+- `assertValidFields` is enforced by Node create/update data operations and has pure tests for valid schemas, blank names, duplicate IDs/names, unsupported types, missing select options and duplicate select options.
+- Authenticated Study Node E2E now verifies schema and presentation settings persist after reload. Latest implementation/test head: `4518f32a6508070177c2bc5fb3a121918d45beb9`.
+- No CI result for this exact head is recorded yet; package remains open.
+
+
+## P2A-02 Node archive recovery — implementation pending CI
+
+- Study now lists archived Nodes separately from the active hierarchy, preserving discoverability after navigation/reload.
+- Restore actions catch and display errors instead of creating unhandled promise rejections.
+- Added authenticated browser coverage for archive, reload, restore, reload and active-tree reappearance.
+- Latest code head: `819fdc4b69a51ec4d3ffa854efd878d8e3251b51`; CI run [#47487304698](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47487304698) is queued. No Node package item is marked complete yet.

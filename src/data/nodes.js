@@ -35,6 +35,7 @@ import {
   normalizeFields,
   normalizeNodeIdentity,
   normalizeNodePresentation,
+  assertValidFields,
 } from "./nodeValidation";
 import { normalizeCapabilities } from "../modules/capabilities";
 import { logNodeActivity } from "./nodeActivity";
@@ -61,6 +62,7 @@ export async function addNode(
   }
 ) {
   assertValidModuleKey(moduleKey);
+  assertValidFields(fields);
   if (!isValidNodeName(name)) {
     throw new Error("addNode: name is required and must be a non-empty string.");
   }
@@ -119,6 +121,7 @@ export async function updateNode(uid, nodeId, data) {
       "updateNode: cannot change parentId/path/moduleKey here — use reparentNode() for parent changes."
     );
   }
+  if (data.fields !== undefined) assertValidFields(data.fields);
   if (data.name !== undefined && !isValidNodeName(data.name)) {
     throw new Error("updateNode: name is required and must be a non-empty string.");
   }
@@ -161,6 +164,17 @@ export function subscribeNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, cb, {
   return onSnapshot(q, (snap) => {
     let nodes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (!includeArchived) nodes = nodes.filter((n) => !n.archived);
+    nodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    cb(nodes);
+  }, onError);
+}
+
+export function subscribeAllNodes(uid, cb, { includeArchived = false, onError } = {}) {
+  if (!uid || typeof cb !== "function") return () => {};
+  const q = collection(db, ...nodesPath(uid));
+  return onSnapshot(q, (snap) => {
+    let nodes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (!includeArchived) nodes = nodes.filter((node) => !node.archived);
     nodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     cb(nodes);
   }, onError);

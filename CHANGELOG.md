@@ -1,3 +1,91 @@
+## 2026-12-05 — Focus timer readiness and Study reparent stabilization (verification pending)
+
+- Kept Study Node parent overrides visible until the Firestore subscription confirms the committed parent, preventing an older snapshot from reverting the controlled selector during a reparent write; overlapping moves are disabled while pending.
+- Added an explicit activity-snapshot readiness state to Focus views and an accessible `aria-busy` marker; the browser test now captures its session-count baseline only after the initial snapshot arrives.
+- Latest prior CI #475112 passed verify and emulator regressions but reported 41/43 Playwright tests. The two observed failures are addressed here; this commit requires a fresh full CI run before either regression is marked verified.
+- Phase 2/3 estimates remain 44% / 18%; no deployment, Firestore rules change, production-data operation or dependency change.
+
+---
+
+## 2026-12-05 — Phase 2/3 verified integration milestone (CI #474911)
+
+- Added Node schema editing and strict field validation, including reserved progress-key protection and required-value enforcement for Node/custom-capability data.
+- Added built-in capability configuration, independent Node navigation/Dashboard presentation, dated leaf progress values, derived child progress aggregation, activity/history feedback, and archived-Node restore after reload.
+- Added independent Page and Node associations to Calendar events and verified create/edit/delete persistence across reload.
+- Improved standalone Tool settings-read error feedback and launcher routing coverage.
+- Explicitly labelled non-English language options as partial; expanded responsive checks to 320/375/768/1280px and timer tests to cover reset, pause/resume and break transitions.
+- CI [#47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647) passed verify, emulator regressions and all 42 Playwright tests on head `1def93fd`.
+
+---
+
+## 2026-12-05 — Node schema, presentation and archive recovery
+
+- Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.
+- Added strict Node field-schema validation at the Firestore data boundary and pure tests for malformed, duplicate and unsupported field definitions.
+- Added independent Node navigation/Dashboard visibility, collapse default and ordering controls; these do not mutate Page navigation.
+- Added an Archived Nodes list and error-safe restore action so archived Study Nodes remain recoverable after reload.
+- Expanded authenticated browser coverage for schema/presentation persistence and archive/restore across reloads.
+- Latest code head `819fdc4b`; CI #47487304698 is queued.
+
+---
+
+## 2026-12-05 — Node schema and presentation controls
+
+- Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.
+- Added strict Node field-schema validation at the Firestore data boundary and pure tests for malformed, duplicate and unsupported field definitions.
+- Added independent Node navigation/Dashboard visibility, collapse default and ordering controls; these do not mutate Page navigation.
+- Expanded authenticated Study Node browser coverage to verify schema and presentation settings persist after reload.
+- Corrected the custom-capability E2E route to `/settings/configuration`; CI #47484387198 was 39/40 Playwright tests. Latest implementation head requires a fresh full run.
+
+---
+
+## 2026-12-05 — Node schema editing and validation
+
+- Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.
+- Added strict Node field-schema validation at the Firestore data boundary and pure tests for malformed, duplicate and unsupported field definitions.
+- Expanded authenticated Study Node browser coverage to verify schema persistence after reload.
+- Corrected the custom-capability E2E route to `/settings/configuration`; `/settings` is the Settings hub. CI #47484387198 was 39/40 Playwright tests; the route correction and schema package require a fresh latest-head run.
+
+---
+
+## 2026-12-05 — Node capability field accessibility
+
+- Connected custom capability field labels to their corresponding inputs with stable DOM IDs so assistive technology and Playwright can address fields by label.
+- This completes the accessible input contract for the new custom-capability assignment and value-persistence flow.
+
+---
+
+## 2026-12-05 — Node custom capability assignment
+
+- Added active user-created capability definitions to the Node Identity editor, alongside built-in capabilities. Assignment retains stable `custom:<id>` keys and leaves existing assignments untouched unless explicitly changed.
+- Added authenticated Playwright coverage for creating a custom capability with a field, attaching it to a Node, saving a value and verifying the value after reload.
+- Corrected the remaining ambiguous `Tasks` badge assertion from CI #47483573857 (38/39 browser tests passed; verify and emulator jobs passed). Full rerun is required before marking the Node package complete.
+
+---
+
+## 2026-12-05 — PR #91 browser regression corrections
+
+- Updated Dashboard layout persistence E2E to wait for the explicit settings-save confirmation before reloading, avoiding a race with the asynchronous Firestore write.
+- Scoped Study hierarchy E2E assertions to semantic headings and tree buttons, avoiding strict-mode ambiguity from duplicate text in breadcrumbs, options and detail panels.
+- CI #47414028362 passed verification and Firestore Emulator regressions; its browser run had 37 passes and these 2 assertion failures. The corrected browser suite is pending rerun; no acceptance package is marked complete from this correction alone.
+
+---
+
+## 2026-12-05 — Phase 2/3 current-main integration batch (PR #91)
+
+- Integrated editable Goals with measurable targets, progress history, status changes and archive behavior.
+- Expanded Workout and Measurement workflows with dated records, units, editing/archive and Node/Goal associations.
+- Integrated Dashboard layout/widget configuration, ordering, duplication/removal and saved-layout handling; made the selected layout persist even if state updates race with save.
+- Integrated Calendar recurrence and regional preferences, aligned the language selector with the currently supported catalogue, and retained the shared habit cadence/target/week-start rules in `src/data/habitRules.js`.
+- Added deterministic, retry-safe Study/Work migration from five legacy collections into the generic Study Node hierarchy, preserving source rows, source metadata and original payloads; added partial-failure/retry and arbitrary-depth parent-chain assertions.
+- Prevented Dashboard double-counting when legacy Habits, Focus sessions or Workouts are represented by additive imported activity records; added pure regression coverage and included it in `npm test`.
+- Added contextual button attribute forwarding, Node activity subscription error handling, and browser coverage for Goals/Fitness, Dashboard persistence, Task archive/search, Page save failure, regional settings, responsive layout, keyboard focus and reduced motion.
+- Added `docs/testing.md` with the package-level verification contract.
+
+**Verification:** pending. No local tests, lint or build are claimed; no GitHub Actions result is currently visible for PR #91. The phase estimates remain 44% / 18% until package acceptance gates pass. No Firestore rules, dependencies, production data or deployment changed.
+
+---
+
 ## 2026-12-04 — P2C-02 Habits completed
 
 - Added calendar-period habit rules for daily/weekly/monthly cadence, target counts, deterministic check-in IDs and streak calculations using the saved week-start preference.

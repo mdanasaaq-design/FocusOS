@@ -20,7 +20,7 @@ const vite = await createServer({
 
 try {
   const { fake } = await vite.ssrLoadModule("/scripts/support/fakeFirestore.mjs");
-  const { getLegacyCounts, migrateHabits, migrateTasks } = await vite.ssrLoadModule("/src/data/legacyMigration.js");
+  const { getLegacyCounts, legacyMigrationActivityId, migrateHabits, migrateTasks, migrateStudyWork } = await vite.ssrLoadModule("/src/data/legacyMigration.js");
   const uid = "migration-owner";
   const pageId = "page-alpha";
   const sourcePath = (id) => `users/${uid}/tasks/${id}`;
@@ -126,6 +126,40 @@ try {
   assert.equal(legacyCounts.habitsImported, true);
   assert.equal((await getLegacyCounts(uid, pageId)).habitsImported, true);
   assert.equal((await getLegacyCounts(uid, "page-beta")).habitsImported, true);
+
+  // Study/Work import preserves the source hierarchy, arbitrary depth and source records.
+  fake.reset();
+  const studySource = (name, id) => `users/${uid}/${name}/${id}`;
+  fake.seed(studySource("studyPrograms", "program-1"), { title: "Program" });
+  fake.seed(studySource("subjects", "subject-1"), { name: "Subject", programId: "program-1" });
+  fake.seed(studySource("studySubjects", "module-1"), { name: "Module", subjectId: "subject-1" });
+  fake.seed(studySource("studyContents", "lesson-1"), { name: "Lesson", studySubjectId: "module-1" });
+  fake.seed(studySource("study", "topic-1"), { name: "Topic", parentId: "lesson-1" });
+
+  fake.failWrite(2);
+  await assert.rejects(() => migrateStudyWork(uid), /Injected direct write failure/);
+  const programNodeId = legacyMigrationActivityId("study-node", "studyPrograms", "program-1");
+  assert.equal(fake.has(`users/${uid}/nodes/${programNodeId}`), true, "first imported Node should survive an interrupted migration");
+  assert.equal(fake.has(`users/${uid}/migrations/study-to-nodes`), false, "partial import must not write the completion marker");
+  fake.clearWriteFailure();
+  const studyRetry = await migrateStudyWork(uid);
+  assert.deepEqual(studyRetry, { skipped: false, count: 5 });
+  const subjectNodeId = legacyMigrationActivityId("study-node", "subjects", "subject-1");
+  const moduleNodeId = legacyMigrationActivityId("study-node", "studySubjects", "module-1");
+  const lessonNodeId = legacyMigrationActivityId("study-node", "studyContents", "lesson-1");
+  const topicNodeId = legacyMigrationActivityId("study-node", "study", "topic-1");
+  assert.equal(fake.read(`users/${uid}/nodes/${subjectNodeId}`).parentId, programNodeId);
+  assert.equal(fake.read(`users/${uid}/nodes/${moduleNodeId}`).parentId, subjectNodeId);
+  assert.equal(fake.read(`users/${uid}/nodes/${lessonNodeId}`).parentId, moduleNodeId);
+  assert.equal(fake.read(`users/${uid}/nodes/${topicNodeId}`).parentId, lessonNodeId);
+  assert.equal(fake.read(`users/${uid}/nodes/${topicNodeId}`).legacySourceCollection, "study");
+  assert.equal(fake.read(`users/${uid}/nodes/${topicNodeId}`).legacyData.name, "Topic");
+  for (const name of ["studyPrograms", "subjects", "studySubjects", "studyContents", "study"]) {
+    assert.equal(fake.has(studySource(name, ({ studyPrograms: "program-1", subjects: "subject-1", studySubjects: "module-1", studyContents: "lesson-1", study: "topic-1" })[name])), true, "source collections must remain intact");
+  }
+  assert.equal((await getLegacyCounts(uid)).study, 5);
+  assert.deepEqual(await migrateStudyWork(uid), { skipped: true, count: 5 });
+  assert.equal(fake.list(`users/${uid}/nodes`).length, 5, "repeated import must not duplicate Study Nodes");
 
   console.log("PASS partial legacy migration retries without duplicates and preserves source records");
   console.log("PASS standalone legacy Habits import is idempotent and preserves source history");
