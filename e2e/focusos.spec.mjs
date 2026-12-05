@@ -1254,16 +1254,36 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate })).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
   });
 
-  test("Measurements support dated values, units, editing and persistence", async ({ page }) => {
+  test("Measurements support dated values, units, Node/Goal associations, editing and persistence", async ({ page }) => {
     await login(page);
+
+    const goalName = "E2E Measurement Goal " + Date.now();
+    await page.goto("/tools/goals");
+    await expect(page.getByRole("heading", { name: "Goals", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByPlaceholder("Goal").fill(goalName);
+    await page.getByPlaceholder("Target").fill("10");
+    await page.getByRole("button", { name: "Add goal", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Goal " + goalName })).toBeVisible({ timeout: 15000 });
+
+    const nodeName = "E2E Measurement Node " + Date.now();
+    await page.goto("/study");
+    await page.getByPlaceholder("e.g. Neural Networks").fill(nodeName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: nodeName, exact: true })).toBeVisible({ timeout: 15000 });
+
     await page.goto("/tools/measurements");
     await expect(page.getByRole("heading", { name: "Measurements", exact: true })).toBeVisible({ timeout: 15000 });
-
     const measurementName = "E2E Measurement " + Date.now();
     const measurementDate = await page.getByLabel("Measurement date").inputValue();
     await page.getByPlaceholder("Measurement name").fill(measurementName);
     await page.getByPlaceholder("Value").fill("70");
     await page.getByPlaceholder("Unit").fill("kg");
+    const nodeSelect = page.getByLabel("Measurement Node", { exact: true });
+    const goalSelect = page.getByLabel("Measurement Goal", { exact: true });
+    await nodeSelect.selectOption({ label: nodeName });
+    await goalSelect.selectOption({ label: goalName });
+    const nodeId = await nodeSelect.inputValue();
+    const goalId = await goalSelect.inputValue();
     await page.getByRole("button", { name: "Log measurement", exact: true }).click();
 
     const measurementRow = page.getByRole("group", { name: "Measurement " + measurementName + " " + measurementDate });
@@ -1271,13 +1291,19 @@ test.describe("FocusOS core regression", () => {
     await expect(measurementRow).toContainText("70 kg");
 
     await measurementRow.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(nodeSelect).toHaveValue(nodeId);
+    await expect(goalSelect).toHaveValue(goalId);
     await page.getByPlaceholder("Value").fill("69.5");
     await page.getByPlaceholder("Unit").fill("kg");
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
     await expect(measurementRow).toContainText("69.5 kg", { timeout: 15000 });
 
     await page.reload();
-    await expect(page.getByRole("group", { name: "Measurement " + measurementName + " " + measurementDate })).toContainText("69.5 kg", { timeout: 15000 });
+    const persistedRow = page.getByRole("group", { name: "Measurement " + measurementName + " " + measurementDate });
+    await expect(persistedRow).toContainText("69.5 kg", { timeout: 15000 });
+    await persistedRow.getByRole("button", { name: "Edit", exact: true }).click();
+    await expect(page.getByLabel("Measurement Node", { exact: true })).toHaveValue(nodeId);
+    await expect(page.getByLabel("Measurement Goal", { exact: true })).toHaveValue(goalId);
   });
 
   test("Goals support target progress, status, editing, archive and history persistence", async ({ page }) => {
