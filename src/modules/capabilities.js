@@ -14,5 +14,6 @@ export const LEGACY_CAPABILITY_KEYS = ["routines","notes","calendar","reminders"
 export const USER_CAPABILITY_PREFIX = "custom:";
 export function isUserCapabilityKey(key) { return typeof key === "string" && key.startsWith(USER_CAPABILITY_PREFIX) && key.length > USER_CAPABILITY_PREFIX.length; }
 export function isValidCapabilityKey(key) { return CAPABILITY_KEYS.includes(key) || LEGACY_CAPABILITY_KEYS.includes(key); }
+export function normalizeCapabilityKeys(capabilities) { if (!Array.isArray(capabilities)) return []; return [...new Set(capabilities.filter((key) => typeof key === "string" && key.trim()).map((key) => key.trim()))]; }
 export function normalizeCapabilities(capabilities) { if (!Array.isArray(capabilities)) return []; return [...new Set(capabilities.filter((key) => isValidCapabilityKey(key) || isUserCapabilityKey(key)))]; }
 export function normalizeCapabilityConfig(config) { if (!config || typeof config !== "object" || Array.isArray(config)) return {}; return Object.fromEntries(Object.entries(config).map(([k,v]) => [k, v && typeof v === "object" && !Array.isArray(v) ? { ...v } : v])); }
