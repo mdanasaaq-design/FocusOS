@@ -1462,8 +1462,8 @@ test.describe("FocusOS core regression", () => {
     await expect(savedEvent).toBeVisible({ timeout: 15000 });
     await savedEvent.click();
     await expect(page.getByRole("heading", { name: "Edit event", exact: true })).toBeVisible();
-    await expect(page.getByLabel("Node", { exact: true }).locator("option:checked")).toHaveText(linkedNodeName);
-    await expect(page.getByLabel("Page", { exact: true }).locator("option:checked")).toHaveText(linkedPageName);
+    await expect(page.getByRole("combobox", { name: "Node", exact: true }).locator("option:checked")).toHaveText(linkedNodeName);
+    await expect(page.getByRole("combobox", { name: "Page", exact: true }).locator("option:checked")).toHaveText(linkedPageName);
     await page.getByPlaceholder("Event name").fill(updatedTitle);
     await page.getByRole("button", { name: "Save event", exact: true }).click();
     await expect(page.getByRole("button").filter({ hasText: updatedTitle }).last()).toBeVisible({ timeout: 15000 });
@@ -1563,7 +1563,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Tasks", { exact: true }).first()).toBeVisible();
     await page.getByRole("button", { name: /Identity/ }).click();
-    await expect(page.getByLabel("Default view", { exact: true })).toHaveValue("board");
+    await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toHaveValue("board");
 
     await page.reload();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
@@ -1580,7 +1580,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Collapse children by default", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Node navigation order", { exact: true })).toHaveValue("3");
     await page.getByRole("button", { name: /Identity/ }).click();
-    await expect(page.getByLabel("Default view", { exact: true })).toHaveValue("board");
+    await expect(page.getByRole("combobox", { name: "Default view", exact: true })).toHaveValue("board");
 
     await page.goto("/study");
     await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible();
