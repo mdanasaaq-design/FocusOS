@@ -1,3 +1,11 @@
+## 2026-12-06 — Page Tool View placement management
+
+- Added placement duplication with a new stable ID and a copy of the original view-local configuration; records remain shared and are not copied.
+- Added Move up/Move down controls so users can order Page tool placements. Reordering changes only the Page's placement array.
+- Extended the authenticated browser scenario to add Tasks and Focus placements, duplicate Tasks, reorder Focus, save and confirm all three runtime views. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Calendar and Timetable read-retry feedback
 
 - Calendar and Timetables now distinguish subscription read failures from save/delete errors and expose explicit retry actions that recreate their Firestore subscriptions.
