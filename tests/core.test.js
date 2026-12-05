@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { normalizePreferences } from "../src/lib/preferences.js";
 import { todayKey, getMonthGrid, getWeekdayLabels } from "../src/lib/dates.js";
 import { collectPageSubtreeIds } from "../src/domain/pageLifecycle.js";
-import { occursOnDateKey, nextOccurrence } from "../src/lib/reminders.js";
+import { occursOnDateKey, nextOccurrence, matchesCalendarFilters } from "../src/lib/reminders.js";
 import { deletePageWorkspace, PAGE_REFERENCE_COLLECTIONS } from "../src/application/pageLifecycle.js";
 import { reparentPageInTree, validatePageReparent } from "../src/domain/pageTree.js";
 
@@ -47,6 +47,15 @@ assert.equal(nextOccurrence(null), null, "missing reminder data must not throw")
 assert.equal(nextOccurrence({ date: "2026-02-30", repeat: "daily" }), null, "invalid anchor dates must fail safely");
 assert.equal(nextOccurrence({ date: "not-a-date", repeat: "weekly" }), null, "malformed anchor dates must fail safely");
 assert.equal(nextOccurrence(dailyReminder, new Date("invalid")), null, "invalid reference dates must fail safely");
+
+const filteredEvent = { id: "event-1", pageId: "page-1", nodeId: "node-1" };
+assert.equal(matchesCalendarFilters(filteredEvent), true, "no filters include the event");
+assert.equal(matchesCalendarFilters(filteredEvent, { pageId: "page-1" }), true);
+assert.equal(matchesCalendarFilters(filteredEvent, { nodeId: "node-1" }), true);
+assert.equal(matchesCalendarFilters(filteredEvent, { pageId: "page-2" }), false);
+assert.equal(matchesCalendarFilters(filteredEvent, { nodeId: "node-2" }), false);
+assert.equal(matchesCalendarFilters(filteredEvent, { pageId: "page-1", nodeId: "node-2" }), false, "Page and Node filters combine without changing source records");
+assert.equal(matchesCalendarFilters({ id: "general" }, { pageId: "all", nodeId: "node-1" }), false, "unlinked records are excluded from a specific Node filter");
 
 const previousTimeZone = process.env.TZ;
 process.env.TZ = "America/New_York";
