@@ -245,6 +245,7 @@ Tasks:
 - Verify day selection, event details, next/previous navigation, month/week/day views where present.
 - Verify visibility filters for Node-linked and standalone events.
 - Verify save/read failures and refresh/re-login persistence.
+- New Calendar event creation now retains a generated reminder ID across unchanged-form retries and uses transaction create-if-missing (2026-12-06; verification pending).
 - Confirm Page association is distinct from display-only linking.
 
 **Acceptance:** supported event/reminder actions work, source records persist, and selected-day/calendar surfaces agree.
