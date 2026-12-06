@@ -157,6 +157,7 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
 }
 
 function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
+  const createAttemptRef = useRef(null);
   const [title, setTitle] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
@@ -219,7 +220,46 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
     });
     return [...groups.entries()];
   }, [visibleTasks, config.groupBy]);
-  async function add(e) { e.preventDefault(); if (!title.trim() || saving) return; if (!priority) { setError("Choose a priority before adding the task."); return; } if (estimate && (!Number.isFinite(Number(estimate)) || Number(estimate) < 1)) { setError("Estimate must be at least one minute."); return; } setSaving(true); setError(""); try { const associatedPageIds = [...new Set(selectedPageIds)]; const primaryPageId = associatedPageIds.includes(pageId) ? pageId : associatedPageIds[0] || null; await addCapabilityActivity(user.uid, { pageId: primaryPageId, pageIds: associatedPageIds, capability: "tasks", type: "task", title: title.trim(), date: todayKey(new Date(), getConfiguredTimeZone()), dueDate: due, priority, status: "open", durationMinutes: null, metadata: { ...createSchedule({ recurrence: reminder, startDate: due, timezone: getConfiguredTimeZone() }), estimateMinutes: estimate ? Number(estimate) : null } }); setTitle(""); setPriority(""); setReminder("none"); setEstimate(""); } catch (err) { setError(err.message || "Unable to create task."); } finally { setSaving(false); } }
+  async function add(e) {
+    e.preventDefault();
+    if (!title.trim() || saving) return;
+    if (!priority) { setError("Choose a priority before adding the task."); return; }
+    if (estimate && (!Number.isFinite(Number(estimate)) || Number(estimate) < 1)) { setError("Estimate must be at least one minute."); return; }
+    setSaving(true);
+    setError("");
+    try {
+      const associatedPageIds = [...new Set(selectedPageIds)];
+      const primaryPageId = associatedPageIds.includes(pageId) ? pageId : associatedPageIds[0] || null;
+      const payload = {
+        pageId: primaryPageId,
+        pageIds: associatedPageIds,
+        capability: "tasks",
+        type: "task",
+        title: title.trim(),
+        date: todayKey(new Date(), getConfiguredTimeZone()),
+        dueDate: due,
+        priority,
+        status: "open",
+        durationMinutes: null,
+        metadata: { ...createSchedule({ recurrence: reminder, startDate: due, timezone: getConfiguredTimeZone() }), estimateMinutes: estimate ? Number(estimate) : null },
+      };
+      const signature = JSON.stringify(payload);
+      if (!createAttemptRef.current || createAttemptRef.current.signature !== signature) {
+        const attemptId = createCapabilityActivityId(user.uid);
+        createAttemptRef.current = { signature, id: getActivityAttemptDocumentId("task", attemptId) };
+      }
+      await createCapabilityActivityIfMissing(user.uid, createAttemptRef.current.id, payload);
+      createAttemptRef.current = null;
+      setTitle("");
+      setPriority("");
+      setReminder("none");
+      setEstimate("");
+    } catch (err) {
+      setError(err.message || "Unable to create task. Your draft is still available to retry.");
+    } finally {
+      setSaving(false);
+    }
+  }
   async function archiveTask(task) {
     setSavingStatusId(task.id);
     setError("");
