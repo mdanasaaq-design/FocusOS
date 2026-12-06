@@ -218,7 +218,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 - [ ] Workout/log and measurement CRUD/history, units and dates.
 
-**Create idempotency added 2026-12-06; verification pending:** Workout and Measurement create forms retain an attempt ID for unchanged-form retries and use Firestore create-if-missing transactions. Separate intentional submissions receive new IDs. Pure assertions and browser coverage for repeated intentional Workout submissions added.
+**Create idempotency and history correctness added 2026-12-06; verification pending:** Workout and Measurement create forms retain an attempt ID for unchanged-form retries and use Firestore create-if-missing transactions. Separate intentional submissions receive new IDs. Measurement deltas use the nearest earlier record with the same name and unit; newer records and different units are excluded. Pure assertions and browser coverage for repeated intentional Workout submissions and chronological Measurement deltas added.
 - [ ] Supported Node/Goal links.
 - [ ] Summaries reconcile with source records.
 - [ ] Legacy exerciseLogs/weightLogs retained pending verified migration.
