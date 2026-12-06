@@ -92,7 +92,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **Phase 1 exit:** complete. All P1-01–P1-05 evidence is recorded in CURRENT_VERIFICATION.md. No production deployment is required for these test-account gates.
 
 
-## Phase 2 — Integrated product workflows (44%, active)
+## Phase 2 — Integrated product workflows (48%, active)
 
 ### 2A — Pages, Nodes, Tool platform and Tasks
 
@@ -260,7 +260,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 **Phase 2 exit:** supported workflows pass CRUD/archive, persistence, associations, shared-record consistency and targeted authenticated browser/emulator tests.
 
-## Phase 3 — Product quality and compatibility (18%, active tracking)
+## Phase 3 — Product quality and compatibility (25%, active tracking)
 
 ### P3-01 Localization
 

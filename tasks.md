@@ -87,7 +87,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 **Phase 1 exit:** all P1-01–P1-05 acceptance checks have automated evidence. No production account, production data, production rules or deployment was used for Phase 1 verification.
 
 
-## Phase 2 — Integrated workflows (44%)
+## Phase 2 — Integrated workflows (48%)
 
 ### 2A — Pages, Nodes, Tools and Tasks
 
@@ -109,7 +109,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
 
-**PR #91 integration state:** Goals CRUD/progress/status/archive, Workout/Measurement dated CRUD with Node/Goal associations, Dashboard layout/widget editing, Calendar/regional-quality slices and retry-safe Study/Work-to-Node import are integrated. Dashboard metrics suppress legacy rows already represented by additive imports; a domain regression test covers the contract. CI #47414028362 passed `verify` and all emulator regressions; Playwright reported 37 passed / 2 failed due to a Dashboard save-wait race in the test and ambiguous Study text locators. Both assertions are corrected on the PR branch; keep all acceptance items unchecked until the complete rerun passes. Phase estimate remains 44%.
+**PR #91 integration state:** Goals CRUD/progress/status/archive, Workout/Measurement dated CRUD with Node/Goal associations, Dashboard layout/widget editing, Calendar/regional-quality slices and retry-safe Study/Work-to-Node import are integrated. Dashboard metrics suppress legacy rows already represented by additive imports; a domain regression test covers the contract. CI #47414028362 passed `verify` and all emulator regressions; Playwright reported 37 passed / 2 failed due to a Dashboard save-wait race in the test and ambiguous Study text locators. Both assertions are corrected on the PR branch; keep all acceptance items unchecked until the complete rerun passes. Phase estimate at this package checkpoint: 48%.
 
 - [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 passed standalone and Page Focus completion with one persisted session after reload. CI #475374 passed 46/46 browser tests, including Focus Task/Node association. A new emulator scenario repeats a Focus session write with the same stable ID and checks one durable document, original `createdAt` and associations; verified by CI #47538792879 (verify, emulator and Playwright 46/46 passed). This simulates an ambiguous response at the data layer but does not yet inject a transport failure at the SDK boundary. Remaining: true network-failure injection and legacy pomodoroSessions preservation.
 - [x] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Verified CI #836:** definition add/edit/archive/restore; daily/weekly/monthly periods and targets; saved week-start and timezone-safe streak/history; deterministic per-day check-ins; optional reminder configuration; standalone/Page shared records; explicit additive legacy import with partial failure/retry and cross-Page association reuse. Original `meta/habitList` and `habitLogs` remain intact. Reminder delivery itself remains part of P2B Reminders.
@@ -125,7 +125,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 **Phase 2 exit:** every supported workflow passes CRUD/archive, persistence, associations, shared-record and targeted browser/emulator checks.
 
-## Phase 3 — Quality and compatibility (18%)
+## Phase 3 — Quality and compatibility (25%)
 
 - [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence. **Additional pure assertions added 2026-12-06, verification pending:** non-English options must disclose partial coverage; missing keys return the key and unsupported languages fall back to English.
 - [ ] P3-02 Onboarding and regional preferences consistent across all relevant surfaces.
