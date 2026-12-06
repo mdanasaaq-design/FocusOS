@@ -1,3 +1,10 @@
+## 2026-12-06 — Goal progress idempotency (not yet verified)
+
+- Goal progress logs now use a unique per-attempt ID retained across retries of the same value/unit/date. Firestore transaction create-if-missing ensures an ambiguous response cannot create a second progress entry. Separate intentional logs receive different IDs and remain independently counted.
+- Added pure ID-contract assertions and authenticated browser coverage for two intentional same-value logs. No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Consolidated implementation batch checkpoint (not yet verified)
 
 - Additional implementation after the earlier checkpoint includes: deterministic recurring Task create-once wiring, corrected browser selectors for the new recurrence/placement/Node hierarchy scenarios, Node Detail read-error isolation/history retry, and architecture rules for recurring Task idempotency and capability-key compatibility.
