@@ -553,6 +553,53 @@ test.describe("FocusOS core regression", () => {
     expect(await restoredTaskRow.getAttribute("data-record-id")).toBe(pageTaskId);
   });
 
+  test("Page Tool View placements duplicate, reorder, remove and persist isolated configuration", async ({ page }) => {
+    await login(page);
+    await page.goto("/pages");
+
+    const pageName = "E2E Placement Builder " + Date.now();
+    await page.getByPlaceholder("New Page name...").fill(pageName);
+    await page.getByRole("button", { name: "Create Page", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Page: " + pageName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    const toolPicker = page.getByRole("combobox", { name: "Tool to add", exact: true });
+    await toolPicker.selectOption("tasks");
+    await page.getByRole("button", { name: "Add tool view", exact: true }).click();
+    await toolPicker.selectOption("focus");
+    await page.getByRole("button", { name: "Add tool view", exact: true }).click();
+
+    const placements = page.getByTestId("tool-view-placement");
+    await expect(placements).toHaveCount(2);
+    await expect(placements.nth(0).locator("p.font-semibold").first()).toHaveText("Tasks");
+    await expect(placements.nth(1).locator("p.font-semibold").first()).toHaveText("Focus Sessions");
+
+    await placements.nth(0).getByLabel("Task layout", { exact: true }).selectOption("compact");
+    await placements.nth(0).getByRole("button", { name: "Duplicate Tasks view", exact: true }).click();
+    await expect(placements).toHaveCount(3);
+    await expect(placements.nth(1).getByLabel("Task layout", { exact: true })).toHaveValue("compact");
+
+    await placements.nth(0).getByLabel("Task layout", { exact: true }).selectOption("list");
+    await expect(placements.nth(0).getByLabel("Task layout", { exact: true })).toHaveValue("list");
+    await expect(placements.nth(1).getByLabel("Task layout", { exact: true })).toHaveValue("compact");
+
+    await placements.nth(2).getByRole("button", { name: "Move Focus Sessions view up", exact: true }).click();
+    const orderAfterMove = await placements.evaluateAll((cards) => cards.map((card) => card.querySelector("p.font-semibold")?.textContent?.trim()));
+    expect(orderAfterMove).toEqual(["Tasks", "Focus Sessions", "Tasks"]);
+
+    await placements.nth(2).getByRole("button", { name: "Remove Tasks view", exact: true }).click();
+    await expect(placements).toHaveCount(2);
+    await page.getByRole("button", { name: "Save Page", exact: true }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+
+    await page.reload();
+    await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
+    await expect(page.getByRole("heading", { name: "Page: " + pageName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(placements).toHaveCount(2);
+    const persistedOrder = await placements.evaluateAll((cards) => cards.map((card) => card.querySelector("p.font-semibold")?.textContent?.trim()));
+    expect(persistedOrder).toEqual(["Tasks", "Focus Sessions"]);
+    await expect(placements.nth(0).getByLabel("Task layout", { exact: true })).toHaveValue("list");
+  });
+
   test("Trash restores Page subtrees and permanent deletion preserves underlying records", async ({ page }) => {
     await login(page);
 
