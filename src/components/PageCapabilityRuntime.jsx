@@ -1389,6 +1389,12 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
     }
     return items;
   };
+  function retryRuntimeReads() {
+    setActivityError("");
+    setPagesError("");
+    setActivitySnapshot({ key: null, items: [] });
+    setRetryKey((key) => key + 1);
+  }
   const built = active.filter((key) => !key.startsWith("custom:"));
   const custom = active.filter((key) => key.startsWith("custom:"));
   const has = (key) => built.includes(key);
@@ -1396,6 +1402,7 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
   const unsupported = built.filter((key) => !implemented.has(key));
   if (!active.length) return null;
   return <section className="space-y-4">
+    {(activityError || pagesError) && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-3 py-2 text-xs text-clay-300 flex flex-wrap items-center justify-between gap-2"><span>{[activityError, pagesError].filter(Boolean).join(" ")}</span><Button type="button" secondary onClick={retryRuntimeReads}>Retry Page tools</Button></div>}
     {has("tasks") && <Tasks user={user} pageId={pageId} items={itemsFor("tasks")} config={toolConfigs.tasks} availablePages={availablePages}/>}
     {has("focus") && <Focus user={user} pageId={pageId} items={itemsFor("focus")} itemsLoaded={itemsLoaded} config={toolConfigs.focus}/>}
     {has("timeTracking") && <Timer user={user} pageId={pageId} items={itemsFor("timeTracking")}/>}
