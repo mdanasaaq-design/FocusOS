@@ -1,3 +1,10 @@
+## 2026-12-06 — Localization coverage assertions (not yet verified)
+
+- Added preferences/i18n assertions for partial-translation labels, missing-key fallback and unsupported-language fallback to English. Existing tests cover RTL normalization.
+- No tests, lint or build has been run for this addition. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Task create idempotency (not yet verified)
 
 - New Task creation now retains a unique attempt ID across unchanged-form retries and uses a Firestore transaction to create only when absent. The retry signature excludes the generated current-date field, so crossing local midnight does not accidentally create a second Task. A successful create clears the attempt; a separate submission gets a fresh ID.
