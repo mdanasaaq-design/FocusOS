@@ -65,12 +65,12 @@ export default function DashboardBuilder({ dashboard, onChange, nodes = [], page
     <div className="space-y-5">
       <div>
         <label className="block text-xs text-parchment-300 mb-1">Dashboard name</label>
-        <input value={current.name} onChange={(event) => updateDashboard({ name: event.target.value })} placeholder="Dashboard" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" />
+        <input aria-label="Dashboard name" value={current.name} onChange={(event) => updateDashboard({ name: event.target.value })} placeholder="Dashboard" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" />
       </div>
 
       <div>
         <label className="block text-xs text-parchment-300 mb-1">Grid columns</label>
-        <select value={current.columns} onChange={(event) => updateColumns(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none">
+        <select aria-label="Dashboard grid columns" value={current.columns} onChange={(event) => updateColumns(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none">
           {Array.from({ length: 24 }, (_, index) => index + 1).map((columns) => <option key={columns} value={columns}>{columns} columns</option>)}
         </select>
       </div>
