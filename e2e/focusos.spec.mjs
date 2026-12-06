@@ -2042,6 +2042,11 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Show on Dashboard", { exact: true }).check();
     await page.getByLabel("Collapse children by default", { exact: true }).check();
     await page.getByLabel("Node navigation order", { exact: true }).fill("3");
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_NODE_SCHEMA_SAVE__ = true; });
+    await page.getByRole("button", { name: "Save Node schema", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "PERMISSION_DENIED: simulated Node schema save failure." })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByLabel("Progress target", { exact: true })).toHaveValue("10");
+    await expect(page.getByLabel("Field name", { exact: true }).last()).toHaveValue("Study notes");
     await page.getByRole("button", { name: "Save Node schema", exact: true }).click();
     await expect(page.getByText("Node schema saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("textbox", { name: /Study notes/ })).toBeVisible();
@@ -2062,6 +2067,10 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Tasks", { exact: true }).check();
     await expect(page.getByTestId("node-capability-config-tasks")).toBeVisible({ timeout: 5000 });
     await page.getByRole("combobox", { name: "Default view", exact: true }).selectOption("board");
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_NODE_IDENTITY_SAVE__ = true; });
+    await page.getByRole("button", { name: "Save identity", exact: true }).click();
+    await expect(page.getByText("PERMISSION_DENIED: simulated Node identity save failure.", { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByLabel("Name", { exact: true })).toHaveValue(updatedName);
     await page.getByRole("button", { name: "Save identity", exact: true }).click();
     await expect(page.getByRole("heading", { name: updatedName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Tasks", { exact: true }).first()).toBeVisible();
@@ -2136,6 +2145,11 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(grandchildName, { exact: true })).toBeVisible();
 
     await page.getByLabel("Move Node to parent", { exact: true }).selectOption({ label: firstParent });
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_NODE_REPARENT__ = true; });
+    await page.getByRole("button", { name: "Move Node", exact: true }).click();
+    const nodeStructure = page.locator("section").filter({ has: page.getByRole("heading", { name: "Node structure", exact: true }) });
+    await expect(page.getByRole("status").filter({ hasText: "PERMISSION_DENIED: simulated Node reparent failure." })).toBeVisible({ timeout: 10000 });
+    await expect(nodeStructure.getByText(firstParent, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Move Node", exact: true }).click();
     await expect(page.getByText("Node moved successfully.", { exact: true })).toBeVisible({ timeout: 15000 });
     await page.reload();
