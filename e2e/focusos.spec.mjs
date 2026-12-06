@@ -1689,6 +1689,7 @@ test.describe("FocusOS core regression", () => {
       if (route === "/pomodoro") {
         await page.getByRole("button", { name: "Custom", exact: true }).click();
       }
+      await expect(page.getByRole("main")).toHaveCount(1);
       const unlabeled = await page.locator('input:visible:not([type="hidden"]), select:visible, textarea:visible').evaluateAll((elements) => elements
         .filter((element) => {
           const explicitName = element.getAttribute("aria-label")?.trim() || element.getAttribute("aria-labelledby")?.trim();
