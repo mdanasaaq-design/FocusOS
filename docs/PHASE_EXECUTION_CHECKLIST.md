@@ -215,6 +215,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **PR #91 implementation integrated; acceptance remains open pending package CI.** Dated Workout and Measurement records support edit/archive, units and Node/Goal associations; verify history, reload/re-login and preservation through the browser/emulator gate.
 
 - [ ] Workout/log and measurement CRUD/history, units and dates.
+
+**Create idempotency added 2026-12-06; verification pending:** Workout and Measurement create forms retain an attempt ID for unchanged-form retries and use Firestore create-if-missing transactions. Separate intentional submissions receive new IDs. Pure assertions and browser coverage for repeated intentional Workout submissions added.
 - [ ] Supported Node/Goal links.
 - [ ] Summaries reconcile with source records.
 - [ ] Legacy exerciseLogs/weightLogs retained pending verified migration.
