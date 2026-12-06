@@ -15,8 +15,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 48% | Active; CI #47652491965 passed verify, all five emulator regressions and Playwright 50/50; Page archive/Trash state, Task view identity, Goal history and Workout persistence verified on that commit; remaining P2A–P2D gates open | Reforecast package by package |
-| 3 — Quality/compatibility | 25% | Active; Page/Settings/profile read retries, accessible form names and Firebase chunk splitting implemented; CI #47655009935 verify passed with 18 warnings / 0 errors; expanded browser accessibility audit pending | Reforecast package by package |
+| 2 — Integrated workflows | 48% (provisional) | **Only active phase**; latest CI #1226 browser startup failed; Firebase chunk fix f950a73 is under CI #1227; P2A–P2D gates remain open | Reforecast package by package |
+| 3 — Quality/compatibility | 25% (provisional) | **Frozen / queued**; prior partial work remains in the branch; no further Phase 3 implementation until Phase 2 exit | Reforecast after Phase 2 closes |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
 ## Immediate security triage
@@ -89,6 +89,9 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ## Phase 2 — Integrated workflows (48%)
 
+> **Execution order (owner direction, 2026-12-06):** Phase 2 is the sole active phase. Complete 2A, then 2B, then 2C, then 2D and verify the Phase 2 exit gate. Phase 3 implementation is frozen until then. Existing Phase 3 changes already present in PR #91 are historical partial work, not permission to develop both phases in parallel.
+
+
 ### 2A — Pages, Nodes, Tools and Tasks
 
 - [ ] P2A-01 Page Builder/runtime (**merged in PR #87 — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
@@ -125,7 +128,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 **Phase 2 exit:** every supported workflow passes CRUD/archive, persistence, associations, shared-record and targeted browser/emulator checks.
 
-## Phase 3 — Quality and compatibility (25%)
+## Phase 3 — Quality and compatibility (25%, frozen until Phase 2 exit)
 
 - [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence. **Additional pure assertions added 2026-12-06, verification pending:** non-English options must disclose partial coverage; missing keys return the key and unsupported languages fall back to English.
 - [ ] P3-02 Onboarding and regional preferences consistent across all relevant surfaces.
