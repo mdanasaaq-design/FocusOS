@@ -1326,7 +1326,7 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
       pageId: needsAllRecords ? null : pageId,
       capabilities: active.includes("analytics") ? [] : active,
       limit: 0,
-      onError: (error) => setActivityError(error.message || "Unable to load capability records."),
+      onError: (error) => { setActivitySnapshot({ key: null, items: [] }); setActivityError(error.message || "Unable to load capability records."); },
     },
     (nextItems) => {
       setActivitySnapshot({ key: activityKey, items: nextItems });
