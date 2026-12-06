@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Fitness history correctness)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `e971744` (authenticated Measurement history regression; implementation fixes chronological/unit-safe deltas).
+- Workout and Measurement creation is retry-safe; measurement history compares only against the nearest strictly earlier record with the same unit. Goal progress and Calendar event creates also use retry-safe create-if-missing transactions.
+- Pure assertions and browser regressions are added but unverified. Consolidated local PC verification remains pending. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Calendar event reliability)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
