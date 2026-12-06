@@ -162,7 +162,14 @@ export default function NodeDetail() {
 
   async function saveSchema() {
     setSavingIdentity(true); setSchemaMessage("");
-    try { await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking, presentation: schemaDraft.presentation }); setSchemaMessage("Node schema saved ✓"); }
+    try {
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_NODE_SCHEMA_SAVE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_NODE_SCHEMA_SAVE__ = false;
+        throw new Error("PERMISSION_DENIED: simulated Node schema save failure.");
+      }
+      await updateNode(user.uid, node.id, { fields: schemaDraft.fields, tracking: schemaDraft.tracking, presentation: schemaDraft.presentation });
+      setSchemaMessage("Node schema saved ✓");
+    }
     catch (error) { setSchemaMessage(error.message || "Unable to save Node schema."); }
     finally { setSavingIdentity(false); }
   }
@@ -172,6 +179,10 @@ export default function NodeDetail() {
     setMovingNode(true);
     setMoveMessage("");
     try {
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_NODE_REPARENT__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_NODE_REPARENT__ = false;
+        throw new Error("PERMISSION_DENIED: simulated Node reparent failure.");
+      }
       await reparentNode(user.uid, node.id, parentDraft || null);
       setMoveMessage("Node moved successfully.");
     } catch (error) {
@@ -185,6 +196,10 @@ export default function NodeDetail() {
     if (!identity.name.trim()) return;
     setSavingIdentity(true); setMessage("");
     try {
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_NODE_IDENTITY_SAVE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_NODE_IDENTITY_SAVE__ = false;
+        throw new Error("PERMISSION_DENIED: simulated Node identity save failure.");
+      }
       await updateNode(user.uid, node.id, { ...identity, capabilities: capabilityDraft, capabilityConfig: capabilityConfigDraft });
       setEditingIdentity(false); setMessage("Node identity saved ✓");
     } catch (error) { setMessage(error.message || "Unable to save node identity."); }
