@@ -1,3 +1,14 @@
+## 2026-12-06 — Phase 2 audit checkpoint on current integration head
+
+- Repository audit target: PR #91 branch `work/phase-2-3-mainline-integration`, exact head `ad7e131cfd1aefab023607b3ebf75cc42951c8be`.
+- CI run [#1237](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47674173288): `verify` completed successfully — `npm ci`, dependency fix preview and vulnerability inventory, `npm run lint`, `npm test`, and `npm run build`.
+- The E2E job completed Firebase emulator startup, account seeding, owner-only Firestore rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry and shared-record emulator regression steps. The Phase 2 Playwright browser regression was **in progress** at this checkpoint; no browser pass/fail result is claimed here.
+- The latest commit adds Node custom-field save and archive failure-injection browser assertions plus stricter malformed capability configuration normalization. These are included in the current Phase 2 E2E run.
+- No production data, Firebase rules, dependency versions, migrations or deployments were changed by this audit.
+- Execution remains sequential: Phase 2 only (P2A → P2B → P2C → P2D); Phase 3 is frozen until Phase 2 exits.
+
+---
+
 ## 2026-12-06 — Phase 2 browser startup root cause and correction
 
 - Exact failing candidate: PR #91 head `05d2fef2357ba8c92c46f05afe369afac93f13ed`; CI run [#47655331723](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47655331723) / run #1226.
