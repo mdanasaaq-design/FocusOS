@@ -1,3 +1,14 @@
+## Current implementation checkpoint — 2026-12-06 (Phase 2/3 continued)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
+- Latest code/test commit: `7bfe8fa` (Timetable malformed placeholder regression; preceding code commits include retry-safe Task/Goal/Fitness/Calendar/Timetable creates, Settings subscription recovery, measurement delta correction and Page Activity query completeness).
+- New create paths retain IDs across unchanged-form retries; malformed timetable IDs are repairable only through explicit validated save; measurement history comparisons are chronological and unit-safe.
+- Settings and embedded capability surfaces now have broader source-specific read recovery and account-state protection. Regression assertions/browser cases were added but are not locally verified.
+- CI #47586643562 (older commit `0d49a6a`) passed verify but failed during the shared-record Firestore emulator test with a gRPC RESOURCE_EXHAUSTED 134 MB message; the remaining emulator scripts before it passed. CI #47587219826 was queued for current head `b61670e` at last check.
+- Phase estimates remain provisional at 44% / 18%. Consolidated local PC verification remains pending.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Timetable create reliability)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
