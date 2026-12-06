@@ -5,7 +5,7 @@
 - PR #88 is a separate stale draft based on an older main SHA. Its overlapping files must not be merged independently or used to overwrite PR #91 work.
 - **Owner execution order:** Phase 2 only, in package order P2A → P2B → P2C → P2D. Phase 3 implementation is frozen/queued until every Phase 2 exit criterion is implemented and verified. Existing Phase 3 changes on PR #91 are preserved but not expanded.
 - Phase 2 remains **48% provisional**. This is not an acceptance rate; do not increase it until complete packages pass their documented tests and acceptance checks. Phase 3 remains **25% provisional and inactive**.
-- Latest exact-head CI run #1237 on `ad7e131`: `verify` passed (install, dependency-fix preview/audit inventory, lint, unit/domain tests and production build); Firebase emulator checks passed; Phase 2 Playwright browser regression was still running at this checkpoint. See CURRENT_VERIFICATION.md; do not mark the browser gate passed until the job completes.
+- Latest exact-head CI run #1237 on exact code head `ad7e131`: `verify` passed (install, dependency-fix preview/audit inventory, lint, unit/domain tests and production build); all five Firestore emulator/regression steps passed; Phase 2 Playwright passed **46/46** in 3.8 minutes. This verifies the Phase 2 browser suite on that code SHA, not whole-package acceptance; remaining package criteria stay open.
 - Firestore rules remain owner-scoped at `users/{uid}/...`; no rules, production data, dependency versions, migrations or deployment were changed by this audit.
 - Next: finish P2A package acceptance before starting P2B; do not start P2B until P2A is verified and closed. Continue to fix independent Phase 2 issues without beginning Phase 3.
 
