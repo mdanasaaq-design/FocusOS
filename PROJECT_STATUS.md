@@ -1,15 +1,12 @@
-## 2026-12-06 — Phase 2/3 implementation checkpoint
+## 2026-12-06 — Phase 2-only execution checkpoint
 
-- Branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged. Code checkpoint: `640c2ff`.
-- Page lifecycle now uses `archiveRootId` to identify descendants archived by a specific root operation and `archivedBeforeTrash` to preserve each Page's prior archive state through Trash. Independently archived and already-trashed descendants are not accidentally restored.
-- Analytics date windows use configured-timezone local date keys and UTC calendar-day arithmetic, with DST-boundary regression coverage.
-- Page Runtime, Page Builder, Settings Hub and the authenticated profile gate now surface Firestore read failures with retry actions. Page/Settings owner-scoped state is reset when the authenticated UID changes.
-- Core forms now expose accessible names. An authenticated browser audit checks form labels, icon-only button names and primary main landmarks across core and legacy routes; the current expanded E2E run is still pending.
-- Firebase build dependencies are split into smaller chunks. The main App chunk fell from approximately 647 KB to 77 KB; no generated JS chunk exceeds 500 KB. This is a chunk-size improvement, not a measured reduction of the same ratio in total initial transfer.
-- CI #47652491965 passed verify, emulator regressions and **50/50 Playwright tests**. CI #47654203369 passed install, lint, unit/domain tests and production build; its expanded emulator/browser job is still running.
-- Latest lint: **18 warnings, 0 errors**. Remaining warnings are mainly state-reset effects and fast-refresh export boundaries; the warning inventory still needs cleanup.
-- Dependency audit still reports transitive `@grpc/grpc-js` advisories through Firebase. The automatic fix preview proposes downgrading Firebase to 9.14.0; no forced downgrade was applied. A compatible targeted resolution or documented non-exposure review remains open.
-- Phase estimates: **Phase 2 — 48%**, **Phase 3 — 25%**. These are implementation-scope estimates, not acceptance pass rates. Remaining work packages and the expanded current browser gate remain open. Any later-in-file 44% / 18% references describe earlier checkpoints and are superseded by this entry.
+- Repository: `mdanasaaq-design/FocusOS`; active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
+- Latest implementation checkpoint before this audit: `05d2fef2357ba8c92c46f05afe369afac93f13ed`. The repository working tree on the user's PC is not accessible through the GitHub connection; this audit covers the remote branch and its committed files.
+- **Execution order (owner direction): Phase 2 must be completed and verified before Phase 3 implementation begins.** Phase 3 work already present from the earlier mixed implementation is frozen; do not add or expand Phase 3 scope while any Phase 2 acceptance item remains open.
+- Phase 2 remains provisionally estimated at 48% implementation scope; this is not an acceptance rate. Phase 3 remains provisionally estimated at 25% based on prior partial work and is not the active phase. Recalculate Phase 2 only from package-level evidence; do not count code presence as acceptance.
+- **Current browser blocker identified:** CI #1226 passed verify, owner-only rules, backup/restore, Node path repair, Page lifecycle and shared-record emulator checks, but all Playwright cases failed at app startup. The trace records `TypeError: ie is not a constructor` in a generated Firebase core chunk, followed by the app's Startup error screen. The common Sign in locator failure was a symptom, not the root cause.
+- **Root-cause fix committed:** `f950a7350e375a5d8548090c4ae7c96cf21d3b20` removes the unsafe custom Firebase-internal chunk splitting and restores Vite's known-good default chunking from `main`. CI #1227 is running against this fix; do not mark the browser gate passed until it completes.
+- Next: confirm CI #1227, then finish Phase 2 in dependency order: P2A (Pages/Nodes/Tools/Tasks), P2B (Calendar/Reminders/Timetables), P2C (Focus/Habits/Goals/Fitness/Study-Work), and P2D (Dashboard/cross-feature journeys). Update this status after each verified package.
 
 ---
 
@@ -274,8 +271,8 @@ CI audit reports four high vulnerabilities in production Firebase/Firestore depe
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
-| 2 — Integrated product workflows | 44% | Active; P2C-02 Habits passed CI #836; PR #91 integrates Goals, Fitness and Dashboard workflows; package verification pending | Reforecast after package gates |
-| 3 — Product quality and compatibility | 18% | Active; PR #91 adds localization, regional settings, responsive and accessibility checks; acceptance pending | Reforecast after package gates |
+| 2 — Integrated product workflows | 48% (provisional) | **Only active phase**; P2A–P2D acceptance remains open; latest Playwright run failed at startup and fix f950a73 is under CI #1227 | Reforecast after each verified package |
+| 3 — Product quality and compatibility | 25% (provisional) | **Frozen / queued**; partial implementation already exists in PR #91, but no further Phase 3 work until Phase 2 exit | Reforecast after Phase 2 closes |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
 **Remaining engineering effort:** not yet reforecast. The earlier 28–50 hour estimate predates the full source-level Phase 2/3 audit and is no longer treated as reliable. Remaining scope will be estimated package by package. Percentages are phase-scope estimates, not a weighted product completion score.
@@ -290,7 +287,7 @@ The verified Node slice now includes schema/tracking editing, required-field val
 
 ### Current next execution
 
-Finish CI #47538117159 and #47538555091, then continue independent P2A-02 Node subtree/error coverage, P2B recurrence and Timetable error paths, P2C Focus ambiguous-write/legacy preservation, P2D cross-feature journeys and P3 accessibility/reliability work in parallel. Phase 2 remains 44% and Phase 3 remains 18% until full package gates are closed; this CI pass verifies the current slices, not the whole phases.
+Phase 2 is the only active phase. Complete P2A-01 through P2A-05, then P2B-01 through P2B-03, then P2C-01 through P2C-05, then P2D-01 through P2D-03. Do not start Phase 3 implementation until every Phase 2 exit criterion is verified. Existing partial Phase 3 work on PR #91 is frozen. First resolve and verify the Firebase startup regression; the correction is commit f950a73 and CI #1227 is running. Phase estimates remain provisional and do not close acceptance gates.
 
 ### Latest evidence and known gaps
 
