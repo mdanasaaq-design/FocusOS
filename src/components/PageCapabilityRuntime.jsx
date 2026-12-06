@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId, createCapabilityActivityIfMissing, softDeleteCapabilityActivity } from "../data/capabilityActivity";
 import { getRecurringTaskId } from "../domain/taskSchedule.js";
+import { getGoalProgressId } from "../domain/goalProgress.js";
 import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
 import { getLegacyCounts, migrateHabits } from "../data/legacyMigration.js";
 import { usePreferences } from "./PreferenceRuntime.jsx";
@@ -729,6 +730,7 @@ function Goals({ user, pageId, items }) {
   const [statusId, setStatusId] = useState(null);
   const [archivingId, setArchivingId] = useState(null);
   const [error, setError] = useState("");
+  const progressAttemptsRef = useRef({});
 
   useEffect(() => subscribeAllNodes(user.uid, setNodes, { onError: (err) => setError(err.message || "Unable to load Nodes for Goal association.") }), [user.uid]);
   const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
@@ -814,20 +816,29 @@ function Goals({ user, pageId, items }) {
     if (!Number.isFinite(value) || value <= 0 || savingProgressId) return;
     setSavingProgressId(goal.id);
     setError("");
+    const date = todayKey(new Date(), getConfiguredTimeZone());
+    const signature = JSON.stringify([value, goal.unit || "", date]);
+    let attempt = progressAttemptsRef.current[goal.id];
+    if (!attempt || attempt.signature !== signature) {
+      const attemptId = createCapabilityActivityId(user.uid);
+      attempt = { signature, id: getGoalProgressId(goal.id, attemptId) };
+      progressAttemptsRef.current[goal.id] = attempt;
+    }
     try {
-      await addCapabilityActivity(user.uid, {
+      await createCapabilityActivityIfMissing(user.uid, attempt.id, {
         pageId: goal.pageId || null,
-        pageIds: Array.isArray(goal.pageIds) ? goal.pageIds : (goal.pageId ? [goal.pageId] : []),
+        pageIds: Array.isArray(goal.pageIds) ? goal.pageIds : (goal.pageId ? goal.pageIds : (goal.pageId ? [goal.pageId] : [])),
         capability: "goals",
         type: "goal_progress",
         title: goal.title,
-        date: todayKey(new Date(), getConfiguredTimeZone()),
+        date,
         status: "completed",
         value,
         unit: goal.unit,
         metadata: { goalId: goal.id },
         targetId: goal.id,
       });
+      if (progressAttemptsRef.current[goal.id]?.id === attempt.id) delete progressAttemptsRef.current[goal.id];
       setProgress((currentProgress) => ({ ...currentProgress, [goal.id]: "" }));
     } catch (err) {
       setError(err.message || "Unable to save goal progress. Please retry.");
