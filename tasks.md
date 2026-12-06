@@ -126,7 +126,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 
 ## Phase 3 — Quality and compatibility (18%)
 
-- [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence.
+- [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence. **Additional pure assertions added 2026-12-06, verification pending:** non-English options must disclose partial coverage; missing keys return the key and unsupported languages fall back to English.
 - [ ] P3-02 Onboarding and regional preferences consistent across all relevant surfaces.
 - [ ] P3-03 Responsive verification at narrow mobile, large mobile, tablet and desktop.
 - [ ] P3-04 Keyboard, focus, semantic labels, screen reader, contrast, touch targets and reduced motion (WCAG 2.2 AA review target). **Implemented 2026-12-06, verification pending:** Calendar event dialog now handles initial focus, Tab/Shift+Tab trapping, Escape dismissal and focus restoration; browser regression added.
