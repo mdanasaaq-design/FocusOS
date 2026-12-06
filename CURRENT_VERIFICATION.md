@@ -1,3 +1,10 @@
+## 2026-12-06 — Focus and Fitness association recovery (not yet verified)
+
+- Focus, Goals, Workout and Measurement now expose retry actions for their Node/Task/Goal association subscriptions. Read errors are tracked per source so a successful listener cannot clear a different listener's failure; mutation errors remain separate.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Page Activity subscription completeness (not yet verified)
 
 - Page-scoped Activity reads now require both direct and array-association query snapshots before emitting. Either query failure remains visible; partial results are not published as complete. Page Capability Runtime clears stale Activity while the failed subscription is being recovered.
