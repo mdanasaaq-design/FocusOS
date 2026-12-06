@@ -79,3 +79,6 @@ assert.equal(duplicateIdValidation.canSave, true, "non-overlapping rows with dup
 
 const invalidCollectionValidation = validateEntries(null);
 assert.equal(invalidCollectionValidation.canSave, false, "non-array legacy collections must not be saved as empty schedules");
+
+const malformedPlaceholder = normalizeTimetableEntries([null]);
+assert.equal(validateEntries(malformedPlaceholder).invalidIds.has("malformed-entry-0"), true, "normalized malformed rows must be highlighted by their repair placeholder ID");
