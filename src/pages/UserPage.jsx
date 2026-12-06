@@ -56,25 +56,54 @@ export default function UserPage() {
   const [historyQuery, setHistoryQuery] = useState("");
   const [historyCapability, setHistoryCapability] = useState("all");
   const [historyStatus, setHistoryStatus] = useState("all");
+  const [relatedErrors, setRelatedErrors] = useState({});
+  const [relatedRetryKey, setRelatedRetryKey] = useState(0);
 
   useEffect(() => {
     if (!user || !pageId) return;
     setPage(undefined);
     setPageLoadError("");
     setError("");
-    const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page data. Check your connection and try again.");
-    const unsubPage = subscribePage(user.uid, pageId, setPage, (err) => {
+    setRelatedErrors({});
+    const clearRelatedError = (key) => setRelatedErrors((current) => ({ ...current, [key]: "" }));
+    const handleRelatedDataError = (key) => (err) => setRelatedErrors((current) => ({
+      ...current,
+      [key]: err.message || "Unable to load Page data. Check your connection and retry.",
+    }));
+    const unsubPage = subscribePage(user.uid, pageId, (nextPage) => {
+      setPage(nextPage);
+      setPageLoadError("");
+    }, (err) => {
       const message = err.message || "Unable to load this Page. Check your connection and try again.";
       setPageLoadError(message);
       setError(message);
     });
-    const unsubNodes = subscribeNodes(user.uid, "core", setNodes, { onError: handleRelatedDataError });
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
-    const unsubPages = subscribePages(user.uid, setPages, { onError: handleRelatedDataError });
-    const unsubActivity = subscribeCapabilityActivity(user.uid, { pageId, limit: 0, onError: handleRelatedDataError }, setActivity);
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolConfig, handleRelatedDataError);
+    const unsubNodes = subscribeNodes(user.uid, "core", (items) => {
+      setNodes(items);
+      clearRelatedError("nodes");
+    }, { onError: handleRelatedDataError("nodes") });
+    const unsubCapabilities = subscribeUserCapabilities(user.uid, (items) => {
+      setUserCapabilities(items);
+      clearRelatedError("capabilities");
+    }, { onError: handleRelatedDataError("capabilities") });
+    const unsubPages = subscribePages(user.uid, (items) => {
+      setPages(items);
+      clearRelatedError("pages");
+    }, { onError: handleRelatedDataError("pages") });
+    const unsubActivity = subscribeCapabilityActivity(user.uid, {
+      pageId,
+      limit: 0,
+      onError: handleRelatedDataError("activity"),
+    }, (items) => {
+      setActivity(items);
+      clearRelatedError("activity");
+    });
+    const unsubToolSettings = subscribeToolSettings(user.uid, (config) => {
+      setGlobalToolConfig(config);
+      clearRelatedError("toolSettings");
+    }, handleRelatedDataError("toolSettings"));
     return () => { unsubPage(); unsubNodes(); unsubCapabilities(); unsubPages(); unsubActivity(); unsubToolSettings(); };
-  }, [user, pageId]);
+  }, [user, pageId, relatedRetryKey]);
 
   const config = page?.config || {};
   useEffect(() => {
@@ -97,7 +126,13 @@ export default function UserPage() {
   const historyStatuses = useMemo(() => [...new Set(activity.map((item) => item.status || "unknown"))].sort(), [activity]);
   const filteredHistory = useMemo(() => { const query = historyQuery.trim().toLowerCase(); return activity.filter((item) => { if (historyCapability !== "all" && item.capability !== historyCapability) return false; if (historyStatus !== "all" && (item.status || "unknown") !== historyStatus) return false; if (!query) return true; return [item.title, item.type, item.capability, item.date, item.value, item.unit].filter((value) => value !== undefined && value !== null).some((value) => String(value).toLowerCase().includes(query)); }); }, [activity, historyQuery, historyCapability, historyStatus]);
   const selectedNav = navItems.find((item) => item.key === selectedCapability);
+  const relatedReadError = Object.values(relatedErrors).filter(Boolean).join(" ");
   const showOverview = !selectedCapability || (!selectedNav && !showHistory);
+
+  function retryRelatedReads() {
+    setRelatedErrors({});
+    setRelatedRetryKey((key) => key + 1);
+  }
 
   if (page === undefined && pageLoadError) return <div className="p-8 max-w-xl space-y-3"><p role="alert" className="text-sm text-clay-300">{pageLoadError}</p><button type="button" onClick={() => window.location.reload()} className="px-3 py-2 rounded-lg border border-ink-600 text-sm">Retry</button><Link to="/pages" className="block text-sm text-brass-400">Back to Pages</Link></div>;
   if (page === undefined) return <div role="status" className="p-8 text-sm text-parchment-300/60">Loading page…</div>;
@@ -180,7 +215,7 @@ export default function UserPage() {
         </nav>
       </header>
 
-      <main className="py-6">{error && <p role="alert" className="mb-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
+      <main className="py-6">{relatedReadError && <div role="alert" className="mb-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex flex-wrap items-center justify-between gap-3"><span>{relatedReadError}</span><button type="button" onClick={retryRelatedReads} className="rounded border border-clay-500/40 px-3 py-1.5 text-xs font-semibold">Retry Page data</button></div>}{error && <p role="alert" className="mb-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
         {showOverview ? (
           <div className="space-y-6">
             {fields.length > 0 && (

@@ -126,8 +126,8 @@ jobs:
           npx --yes playwright@1.55.0 install --with-deps chromium
       - name: List discovered E2E tests
         run: npx --yes playwright@1.55.0 test --config=playwright.config.mjs --list
-      - name: Run browser regression tests
-        run: npx --yes playwright@1.55.0 test --config=playwright.config.mjs
+      - name: Run Phase 2 browser regression tests
+        run: npm run test:e2e:phase2
         env:
           CI: "true"
       - name: Upload Playwright report on failure

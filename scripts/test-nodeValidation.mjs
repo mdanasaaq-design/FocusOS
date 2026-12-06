@@ -100,9 +100,6 @@ check("isValidNodeName false for null", isValidNodeName(null), false);
 check("isValidNodeName false for undefined", isValidNodeName(undefined), false);
 check("isValidNodeName false for a number", isValidNodeName(42), false);
 
-console.log(`\n${failures === 0 ? "ALL PASS" : `${failures} FAILURE(S)`}`);
-process.exit(failures === 0 ? 0 : 1);
-
 const validFields = [{ id: "title", name: "Title", type: "text" }, { id: "status", name: "Status", type: "select", options: ["Todo", "Done"] }];
 checkNoThrow("assertValidFields accepts valid text and select fields", () => assertValidFields(validFields));
 checkNoThrow("assertValidFields accepts an empty schema", () => assertValidFields([]));
@@ -120,3 +117,6 @@ check("getMissingRequiredFields accepts numeric zero", getMissingRequiredFields(
 checkThrows("assertValidFields rejects required file fields while file storage is unavailable", () => assertValidFields([{ id: "file", name: "Attachment", type: "file", required: true }]));
 
 checkThrows("assertValidFields reserves the progress value key", () => assertValidFields([{ id: "__progress", name: "Progress", type: "number" }]));
+
+console.log(`\n${failures === 0 ? "ALL PASS" : `${failures} FAILURE(S)`}`);
+process.exitCode = failures === 0 ? 0 : 1;

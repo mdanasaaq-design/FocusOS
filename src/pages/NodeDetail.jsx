@@ -44,6 +44,8 @@ export default function NodeDetail() {
   const [dateKey, setDateKey] = useState(todayKey);
   const [values, setValues] = useState({});
   const [loadingValues, setLoadingValues] = useState(true);
+  const [valuesLoadError, setValuesLoadError] = useState("");
+  const [valuesRetryKey, setValuesRetryKey] = useState(0);
   const [savingValues, setSavingValues] = useState(false);
   const [message, setMessage] = useState("");
   const [editingIdentity, setEditingIdentity] = useState(false);
@@ -101,13 +103,20 @@ export default function NodeDetail() {
     if (!user || !node) return;
     let active = true;
     setLoadingValues(true);
-    setMessage("");
-    getNodeFieldValues(user.uid, node.id, dateKey)
+    setValuesLoadError("");
+    setValues({});
+    const failNextRead = import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true"
+      && window.__FOCUSOS_E2E_FAIL_NEXT_NODE_VALUE_READ__ === true;
+    if (failNextRead) window.__FOCUSOS_E2E_FAIL_NEXT_NODE_VALUE_READ__ = false;
+    const read = failNextRead
+      ? Promise.reject(new Error("Simulated Node data read failure."))
+      : getNodeFieldValues(user.uid, node.id, dateKey);
+    read
       .then((nextValues) => { if (active) setValues(nextValues); })
-      .catch((error) => { if (active) setMessage(error.message || "Unable to load saved data."); })
+      .catch((error) => { if (active) setValuesLoadError(error.message || "Unable to load saved data."); })
       .finally(() => { if (active) setLoadingValues(false); });
     return () => { active = false; };
-  }, [user, node, dateKey]);
+  }, [user, node, dateKey, valuesRetryKey]);
 
   const capabilityLabels = useMemo(() => {
     const customMap = new Map(customCapabilities.map((capability) => [userCapabilityKey(capability.id), capability.name]));
@@ -122,6 +131,12 @@ export default function NodeDetail() {
     setCapabilitiesLoadError("");
     setNodesLoading(true);
     setReloadKey((key) => key + 1);
+  }
+
+  function retryNodeValues() {
+    setValuesLoadError("");
+    setLoadingValues(true);
+    setValuesRetryKey((key) => key + 1);
   }
 
   function retryNodeActivity() {
@@ -264,7 +279,7 @@ export default function NodeDetail() {
         <section className="lg:col-span-2 card p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold flex items-center gap-2"><Database size={16} className="text-brass-400" /> Node data</h2><p className="text-xs text-parchment-300/55 mt-1">Persistent values stored by this Node and date.</p></div><input type="date" value={dateKey} onChange={(event) => setDateKey(event.target.value)} aria-label="Value date" className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs outline-none" /></div>
 
-          {loadingValues ? <p className="text-sm text-parchment-300/60">Loading saved data…</p> : (node.fields || []).length === 0 && trackingType === "derived" ? <div className="rounded-xl border border-dashed border-ink-600 p-6 text-center"><p className="text-sm">This Node has no custom fields yet.</p><p className="text-xs text-parchment-300/55 mt-1">Configure its schema to define fields or choose a leaf progress-tracking type.</p><p className="text-xs text-parchment-300/55 mt-2">Derived progress is the average of its active child Nodes.</p></div> : (
+          {loadingValues ? <p className="text-sm text-parchment-300/60">Loading saved data…</p> : valuesLoadError ? <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-3 py-2 text-xs text-clay-300 flex flex-wrap items-center justify-between gap-2"><span>{valuesLoadError}</span><button type="button" onClick={retryNodeValues} className="rounded border border-clay-500/40 px-2 py-1 font-semibold">Retry Node data</button></div> : (node.fields || []).length === 0 && trackingType === "derived" ? <div className="rounded-xl border border-dashed border-ink-600 p-6 text-center"><p className="text-sm">This Node has no custom fields yet.</p><p className="text-xs text-parchment-300/55 mt-1">Configure its schema to define fields or choose a leaf progress-tracking type.</p><p className="text-xs text-parchment-300/55 mt-2">Derived progress is the average of its active child Nodes.</p></div> : (
             <div className="space-y-4">
               {trackingType !== "derived" && <div className="rounded-lg border border-ink-700 bg-ink-800/40 p-3 space-y-2">
                 <div className="flex items-center justify-between gap-3"><p className="text-xs font-semibold text-parchment-200">Progress</p><p role="status" aria-label="Node progress percent" className="text-xs text-brass-400 tabular-nums">{Math.round(progressPercent || 0)}% complete</p></div>

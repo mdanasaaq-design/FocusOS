@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { subscribeProfile } from "./lib/data";
 import { purgeExpiredTrash } from "./data/pages";
@@ -24,6 +24,11 @@ const ToolLauncher = lazy(() => import("./pages/ToolLauncher"));
 const StandaloneTool = lazy(() => import("./pages/StandaloneTool"));
 
 const PageLoading = () => <div className="min-h-screen flex items-center justify-center bg-ink-950 text-parchment-300 text-sm">Loading…</div>;
+
+function LegacyNodeRedirect() {
+  const { nodeId } = useParams();
+  return <Navigate to={nodeId ? `/pages/node/${encodeURIComponent(nodeId)}` : "/pages"} replace />;
+}
 
 class AppErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
@@ -76,7 +81,8 @@ function AppRoutes() {
         <Route path="/tools" element={<Gate><ToolLauncher /></Gate>} />
         <Route path="/tools/:toolKey" element={<Gate><StandaloneTool /></Gate>} />
         <Route path="/pages/node/:nodeId" element={<Gate><NodeDetail /></Gate>} />
-        <Route path="/workspace/node/:nodeId" element={<Navigate to="/pages/node/:nodeId" replace />} />
+        <Route path="/workspace/node/:nodeId" element={<LegacyNodeRedirect />} />
+        <Route path="/tasks" element={<Navigate to="/tools/tasks" replace />} />
         <Route path="/calendar" element={<Gate><Calendar /></Gate>} />
         <Route path="/timetables" element={<Gate><Timetables /></Gate>} />
         <Route path="/study" element={<Gate><Study /></Gate>} />
