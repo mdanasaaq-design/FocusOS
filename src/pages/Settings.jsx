@@ -331,7 +331,7 @@ export default function Settings() {
         <section className="card p-6 space-y-4">
           <div><h3 className="font-semibold text-lg">Pages</h3><p className="text-xs text-parchment-300/70 mt-1">Pages are user-created areas of FocusOS. A new Page starts empty; you decide exactly what it contains.</p></div>
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-3">
-            <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} placeholder="New Page name" className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+            <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} aria-label="New Page name" placeholder="New Page name" className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
             <select value={pageIcon} onChange={(event) => { if (pagesLoadedRef.current) pageDraftDirtyRef.current = true; setPageIcon(event.target.value); }} className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-center text-lg" aria-label="Page icon">{["◆","⌂","✓","◷","★","♡","☀","✦","✧","●","○","◇","△","⬟","⬢","☁","⚡","☕","📚","💼","🏠","🎯","💪","📝","📅","💡","🔧","🎨","🎵","💰","🌱","🚀","🧠","❤️","⭐","🔥","🏆","🎓","🕌","🌙","🎮"].map((icon) => <option key={icon} value={icon}>{icon}</option>)}</select>
             <button type="button" onClick={createNewPage} disabled={!newPageName.trim()} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Plus size={15}/> Create Page</button>
           </div>
@@ -347,11 +347,11 @@ export default function Settings() {
               {selectedPage && (
                 <div className="space-y-5 border-l border-ink-700 pl-5">
                   <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-3">
-                    <input value={pageIcon} onChange={(event) => { if (pagesLoadedRef.current) pageDraftDirtyRef.current = true; setPageIcon(event.target.value.slice(0,4)); }} className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-center" />
-                    <input value={pageName} onChange={(event) => { if (pagesLoadedRef.current) pageDraftDirtyRef.current = true; setPageName(event.target.value); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
-                    <input type="color" value={pageColor} onChange={(event) => { if (pagesLoadedRef.current) pageDraftDirtyRef.current = true; setPageColor(event.target.value); }} className="h-10 w-14 bg-transparent border-0" />
+                    <input aria-label="Page icon symbol" value={pageIcon} onChange={(event) => { if (pagesLoadedRef.current) pageDraftDirtyRef.current = true; setPageIcon(event.target.value.slice(0,4)); }} className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-center" />
+                    <input aria-label="Page name" value={pageName} onChange={(event) => { if (pagesLoadedRef.current) pageDraftDirtyRef.current = true; setPageName(event.target.value); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+                    <input type="color" aria-label="Page color" value={pageColor} onChange={(event) => { if (pagesLoadedRef.current) pageDraftDirtyRef.current = true; setPageColor(event.target.value); }} className="h-10 w-14 bg-transparent border-0" />
                   </div>
-                  <textarea value={pageDescription} onChange={(event) => { if (pagesLoadedRef.current) pageDraftDirtyRef.current = true; setPageDescription(event.target.value); }} rows={2} placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+                  <textarea value={pageDescription} onChange={(event) => { if (pagesLoadedRef.current) pageDraftDirtyRef.current = true; setPageDescription(event.target.value); }} rows={2} aria-label="Page description" placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
 
                   <div className="border-t border-ink-700 pt-5 space-y-4">
                     <div><p className="text-sm font-semibold">What should this Page contain?</p><p className="text-xs text-parchment-300/55 mt-1">Nothing appears unless you enable it here.</p></div>
@@ -399,8 +399,8 @@ export default function Settings() {
 
         <section className="card p-6 space-y-5">
           <div><h3 className="font-semibold text-lg">Create your own capability</h3><p className="text-xs text-parchment-300/70 mt-1">Build reusable behavior without hard-coding a product category.</p></div>
-          <input value={capabilityName} onChange={(event) => setCapabilityName(event.target.value)} placeholder="Capability name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
-          <textarea value={capabilityDescription} onChange={(event) => setCapabilityDescription(event.target.value)} placeholder="What should this capability do?" rows={2} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+          <input value={capabilityName} onChange={(event) => setCapabilityName(event.target.value)} aria-label="Capability name" placeholder="Capability name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+          <textarea value={capabilityDescription} onChange={(event) => setCapabilityDescription(event.target.value)} aria-label="Capability description" placeholder="What should this capability do?" rows={2} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
           <NodeFieldBuilder fields={capabilityFields} onChange={setCapabilityFields} />
           <button type="button" onClick={createCapability} disabled={capabilitySaving || Boolean(readErrors.capabilities) || !capabilityName.trim()} className="bg-brass-500 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm">{capabilitySaved ? "Created ✓" : capabilitySaving ? "Creating…" : "Create capability"}</button>
           {capabilityError && <p className="text-sm text-red-400">{capabilityError}</p>}
