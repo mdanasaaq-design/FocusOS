@@ -34,6 +34,8 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
   const [nodes, setNodes] = useState([]);
   const [taskItems, setTaskItems] = useState([]);
   const [error, setError] = useState("");
+  const [associationErrors, setAssociationErrors] = useState({ nodes: "", tasks: "" });
+  const [associationRetryKey, setAssociationRetryKey] = useState(0);
   const [completing, setCompleting] = useState(false);
   const timer = useRef(null);
   const completionGuardRef = useRef(false);
@@ -52,8 +54,19 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
     setLeft(nextFocus * 60);
   }, [config.focusMinutes, config.breakMinutes]);
 
-  useEffect(() => subscribeAllNodes(user.uid, setNodes, { onError: (err) => setError(err.message || "Unable to load Nodes for Focus association.") }), [user.uid]);
-  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["tasks"], limit: 500, onError: (err) => setError(err.message || "Unable to load Tasks for Focus association.") }, setTaskItems), [user.uid]);
+  useEffect(() => subscribeAllNodes(user.uid, (items) => {
+    setNodes(items);
+    setAssociationErrors((current) => ({ ...current, nodes: "" }));
+  }, { onError: (err) => setAssociationErrors((current) => ({ ...current, nodes: err.message || "Unable to load Nodes for Focus association." })) }), [user.uid, associationRetryKey]);
+  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["tasks"], limit: 500, onError: (err) => setAssociationErrors((current) => ({ ...current, tasks: err.message || "Unable to load Tasks for Focus association." })) }, (items) => {
+    setTaskItems(items);
+    setAssociationErrors((current) => ({ ...current, tasks: "" }));
+  }), [user.uid, associationRetryKey]);
+
+  function retryAssociations() {
+    setAssociationErrors({ nodes: "", tasks: "" });
+    setAssociationRetryKey((key) => key + 1);
+  }
 
   const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
   const availableTasks = taskItems.filter((item) => item.capability === "tasks" && item.type === "task" && item.status !== "archived");
@@ -136,6 +149,7 @@ function Focus({ user, pageId, config, items, itemsLoaded }) {
       <span data-testid="focus-session-count" aria-busy={!itemsLoaded} className="text-xs text-brass-400">{completed.length} sessions</span>
     </div>
     {error && <p role="alert" className="mt-2 text-xs text-clay-300">{error}</p>}
+    {(associationErrors.nodes || associationErrors.tasks) && <div role="alert" className="mt-2 rounded border border-clay-500/30 bg-clay-500/10 p-2 text-xs text-clay-300"><p>{[associationErrors.nodes, associationErrors.tasks].filter(Boolean).join(" ")}</p><button type="button" onClick={retryAssociations} className="mt-2 rounded border border-clay-500/40 px-2 py-1 font-semibold">Retry Focus associations</button></div>}
     {!run && !completing && phase === "focus" && left > 0 && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mt-3">
       <label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(event) => { setFocus(event.target.value); if (!run && phase === "focus") setLeft(Math.max(1, Number(event.target.value) || 1) * 60); }} className={input}/></label>
       <label className="text-xs">Break<input type="number" min="1" value={breakMin} onChange={(event) => setBreakMin(event.target.value)} className={input}/></label>
@@ -772,9 +786,19 @@ function Goals({ user, pageId, items }) {
   const [statusId, setStatusId] = useState(null);
   const [archivingId, setArchivingId] = useState(null);
   const [error, setError] = useState("");
+  const [nodesLoadError, setNodesLoadError] = useState("");
+  const [nodesRetryKey, setNodesRetryKey] = useState(0);
   const progressAttemptsRef = useRef({});
 
-  useEffect(() => subscribeAllNodes(user.uid, setNodes, { onError: (err) => setError(err.message || "Unable to load Nodes for Goal association.") }), [user.uid]);
+  useEffect(() => subscribeAllNodes(user.uid, (items) => {
+    setNodes(items);
+    setNodesLoadError("");
+  }, { onError: (err) => setNodesLoadError(err.message || "Unable to load Nodes for Goal association.") }), [user.uid, nodesRetryKey]);
+
+  function retryGoalNodes() {
+    setNodesLoadError("");
+    setNodesRetryKey((key) => key + 1);
+  }
   const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
   const goals = items.filter((item) => item.capability === "goals" && item.type === "goal");
   const updates = items.filter((item) => item.capability === "goals" && item.type === "goal_progress");
@@ -926,6 +950,7 @@ function Goals({ user, pageId, items }) {
     <p className="text-sm font-semibold">Goals</p>
     <p className="text-xs text-parchment-300/50 mt-1">Set measurable targets, record progress, change status and preserve progress history.</p>
     {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
+    {nodesLoadError && <div role="alert" className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-clay-300"><span>{nodesLoadError}</span><button type="button" onClick={retryGoalNodes} className="rounded border border-clay-500/40 px-2 py-1 font-semibold">Retry Node list</button></div>}
     <form onSubmit={saveGoal} className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
       <input required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Goal" className={input}/>
       <input required type="number" min="0.01" step="any" value={target} onChange={(event) => setTarget(event.target.value)} placeholder="Target" className={input}/>
@@ -990,11 +1015,22 @@ function Workout({ user, pageId, items }) {
   const [error, setError] = useState("");
   const [nodes, setNodes] = useState([]);
   const [goalItems, setGoalItems] = useState([]);
+  const [associationErrors, setAssociationErrors] = useState({ nodes: "", goals: "" });
+  const [associationRetryKey, setAssociationRetryKey] = useState(0);
 
-  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0, onError: (err) => setError(err.message || "Unable to load Goals for association.") }, setGoalItems), [user.uid]);
-  useEffect(() => subscribeAllNodes(user.uid, setNodes, {
-    onError: (err) => setError(err.message || "Unable to load Nodes for workout association."),
-  }), [user.uid]);
+  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0, onError: (err) => setAssociationErrors((current) => ({ ...current, goals: err.message || "Unable to load Goals for association." })) }, (items) => {
+    setGoalItems(items);
+    setAssociationErrors((current) => ({ ...current, goals: "" }));
+  }), [user.uid, associationRetryKey]);
+  useEffect(() => subscribeAllNodes(user.uid, (items) => {
+    setNodes(items);
+    setAssociationErrors((current) => ({ ...current, nodes: "" }));
+  }, { onError: (err) => setAssociationErrors((current) => ({ ...current, nodes: err.message || "Unable to load Nodes for workout association." })) }), [user.uid, associationRetryKey]);
+
+  function retryWorkoutAssociations() {
+    setAssociationErrors({ nodes: "", goals: "" });
+    setAssociationRetryKey((key) => key + 1);
+  }
 
   const logs = items.filter((item) => item.capability === "workout" && item.type === "workout").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   const goals = goalItems.filter((item) => item.type === "goal");
@@ -1093,7 +1129,8 @@ function Workout({ user, pageId, items }) {
     <p className="text-sm font-semibold">Workouts</p>
     <p className="text-xs text-parchment-300/50 mt-1">Log dated sessions, associate them with Nodes or Goals, and retain a searchable training history.</p>
     {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
-    <div className="grid grid-cols-2 gap-2 mt-3">
+    {(associationErrors.nodes || associationErrors.goals) && <div role="alert" className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-clay-300"><span>{[associationErrors.nodes, associationErrors.goals].filter(Boolean).join(" ")}</span><button type="button" onClick={retryWorkoutAssociations} className="rounded border border-clay-500/40 px-2 py-1 font-semibold">Retry Workout associations</button></div>}
+    <div className="grid grid-cols-2 gap-2 mt-3>
       <div className="rounded bg-ink-700/50 p-2"><b>{sessions}</b><p className="text-[10px] text-parchment-300/50">Recent sessions</p></div>
       <div className="rounded bg-ink-700/50 p-2"><b>{Object.entries(volumeByUnit).map(([unit, value]) => Math.round(value) + " " + unit).join(" · ") || "—"}</b><p className="text-[10px] text-parchment-300/50">Recent volume (last 20 logs)</p></div>
     </div>
@@ -1135,11 +1172,22 @@ function Measurements({ user, pageId, items }) {
   const [error, setError] = useState("");
   const [nodes, setNodes] = useState([]);
   const [goalItems, setGoalItems] = useState([]);
+  const [associationErrors, setAssociationErrors] = useState({ nodes: "", goals: "" });
+  const [associationRetryKey, setAssociationRetryKey] = useState(0);
 
-  useEffect(() => subscribeAllNodes(user.uid, setNodes, {
-    onError: (err) => setError(err.message || "Unable to load Nodes for measurement association."),
-  }), [user.uid]);
-  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0, onError: (err) => setError(err.message || "Unable to load Goals for association.") }, setGoalItems), [user.uid]);
+  useEffect(() => subscribeAllNodes(user.uid, (items) => {
+    setNodes(items);
+    setAssociationErrors((current) => ({ ...current, nodes: "" }));
+  }, { onError: (err) => setAssociationErrors((current) => ({ ...current, nodes: err.message || "Unable to load Nodes for measurement association." })) }), [user.uid, associationRetryKey]);
+  useEffect(() => subscribeCapabilityActivity(user.uid, { capabilities: ["goals"], limit: 0, onError: (err) => setAssociationErrors((current) => ({ ...current, goals: err.message || "Unable to load Goals for association." })) }, (items) => {
+    setGoalItems(items);
+    setAssociationErrors((current) => ({ ...current, goals: "" }));
+  }), [user.uid, associationRetryKey]);
+
+  function retryMeasurementAssociations() {
+    setAssociationErrors({ nodes: "", goals: "" });
+    setAssociationRetryKey((key) => key + 1);
+  }
 
   const logs = items.filter((item) => item.capability === "measurements" && item.type === "measurement").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   const activeNodes = nodes.filter((node) => !node.archived && !node.trashedAt);
@@ -1210,6 +1258,7 @@ function Measurements({ user, pageId, items }) {
     <p className="text-sm font-semibold">Measurements</p>
     <p className="text-xs text-parchment-300/50 mt-1">Record dated values with units and optional Node/Goal associations. Previous entries remain in history.</p>
     {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
+    {(associationErrors.nodes || associationErrors.goals) && <div role="alert" className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-clay-300"><span>{[associationErrors.nodes, associationErrors.goals].filter(Boolean).join(" ")}</span><button type="button" onClick={retryMeasurementAssociations} className="rounded border border-clay-500/40 px-2 py-1 font-semibold">Retry Measurement associations</button></div>}
     <form onSubmit={saveMeasurement} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mt-3">
       <input required value={name} onChange={(event) => setName(event.target.value)} placeholder="Measurement name" className={input}/>
       <input required type="number" step="any" value={value} onChange={(event) => setValue(event.target.value)} placeholder="Value" className={input}/>
