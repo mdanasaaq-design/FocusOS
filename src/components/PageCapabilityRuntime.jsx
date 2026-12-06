@@ -1262,7 +1262,7 @@ function Measurements({ user, pageId, items }) {
     <form onSubmit={saveMeasurement} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mt-3">
       <input required value={name} onChange={(event) => setName(event.target.value)} aria-label="Measurement name" placeholder="Measurement name" className={input}/>
       <input required type="number" step="any" value={value} onChange={(event) => setValue(event.target.value)} aria-label="Measurement value" placeholder="Value" className={input}/>
-      <input value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="Unit" className={input}/>
+      <input value={unit} onChange={(event) => setUnit(event.target.value)} aria-label="Measurement unit" placeholder="Unit" className={input}/>
       <input required type="date" aria-label="Measurement date" value={date} onChange={(event) => setDate(event.target.value)} className={input}/>
       <select aria-label="Measurement Node" value={nodeId} onChange={(event) => setNodeId(event.target.value)} className={input}><option value="">No Node</option>{activeNodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select>
       <select aria-label="Measurement Goal" value={goalId} onChange={(event) => setGoalId(event.target.value)} className={input}><option value="">No Goal</option>{goals.map((goal) => <option key={goal.id} value={goal.id}>{goal.title}</option>)}</select>
