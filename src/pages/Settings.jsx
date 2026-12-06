@@ -133,7 +133,7 @@ export default function Settings() {
 
   function updatePreferences(updater) {
     settingsDirtyRef.current = true;
-    updatePreferences(updater);
+    setPreferences(updater);
   }
 
   function retrySettingsReads() {
@@ -176,13 +176,15 @@ export default function Settings() {
     setPageSaved(false);
     setPageError("");
     try {
-      await updatePage(user.uid, selectedPage.id, {
+      const updatedPage = {
         name: pageName.trim(),
         description: pageDescription.trim(),
         icon: pageIcon,
         color: pageColor,
         config: normalizePageConfig(pageConfig),
-      });
+      };
+      await updatePage(user.uid, selectedPage.id, updatedPage);
+      setPages((current) => current.map((page) => page.id === selectedPage.id ? { ...page, ...updatedPage } : page));
       pageDraftDirtyRef.current = false;
       setPageSaved(true);
       setTimeout(() => setPageSaved(false), 2000);
@@ -342,13 +344,13 @@ export default function Settings() {
 
                   <div className="border-t border-ink-700 pt-5 space-y-4">
                     <div><p className="text-sm font-semibold">Visibility & navigation</p><p className="text-xs text-parchment-300/55 mt-1">Control where this Page appears. Pinning a Page to the Dashboard also promotes it to primary navigation.</p></div>
-                    <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Primary navigation</span><span className="block text-[11px] text-parchment-300/50">Show alongside Dashboard, Pages and Calendar. Dashboard pinning enables this automatically.</span></span><input type="checkbox" checked={pageConfig.showInNavigation === true} disabled={pageConfig.showOnDashboard === true} onChange={(e) => setPageConfig((current) => ({ ...current, showInNavigation: e.target.checked, navigationPromotedByDashboard: false }))} className="h-4 w-4 accent-brass-500"/></label>
-                    <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Pin to Dashboard</span><span className="block text-[11px] text-parchment-300/50">Pinning adds this Page to Dashboard and primary navigation. Unpinning removes the automatic navigation promotion.</span></span><input type="checkbox" checked={pageConfig.showOnDashboard === true} onChange={(e) => setPageConfig((current) => {
+                    <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Primary navigation</span><span className="block text-[11px] text-parchment-300/50">Show alongside Dashboard, Pages and Calendar. Dashboard pinning enables this automatically.</span></span><input type="checkbox" checked={pageConfig.showInNavigation === true} disabled={pageConfig.showOnDashboard === true} onChange={(e) => { pageDraftDirtyRef.current = true; setPageConfig((current) => ({ ...current, showInNavigation: e.target.checked, navigationPromotedByDashboard: false })); }} className="h-4 w-4 accent-brass-500"/></label>
+                    <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Pin to Dashboard</span><span className="block text-[11px] text-parchment-300/50">Pinning adds this Page to Dashboard and primary navigation. Unpinning removes the automatic navigation promotion.</span></span><input type="checkbox" checked={pageConfig.showOnDashboard === true} onChange={(e) => { pageDraftDirtyRef.current = true; setPageConfig((current) => {
                       const enabled = e.target.checked;
                       const wasVisible = current.showInNavigation === true;
                       return { ...current, showOnDashboard: enabled, showInNavigation: enabled ? true : (current.navigationPromotedByDashboard ? false : wasVisible), navigationPromotedByDashboard: enabled ? !wasVisible : false };
-                    })} className="h-4 w-4 accent-brass-500"/></label>
-                    <label className="text-xs text-parchment-300 block">Sidebar order<input type="number" min="0" value={pageConfig.navigationOrder} onChange={(e) => setPageConfig((current) => ({ ...current, navigationOrder: Math.max(0, Number(e.target.value) || 0) }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/></label>
+                    }); }} className="h-4 w-4 accent-brass-500"/></label>
+                    <label className="text-xs text-parchment-300 block">Sidebar order<input type="number" min="0" value={pageConfig.navigationOrder} onChange={(e) => { pageDraftDirtyRef.current = true; setPageConfig((current) => ({ ...current, navigationOrder: Math.max(0, Number(e.target.value) || 0) })); }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/></label>
                   </div>
 
                   <div className="flex items-center gap-3">
