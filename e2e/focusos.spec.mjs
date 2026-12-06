@@ -1358,6 +1358,12 @@ test.describe("FocusOS core regression", () => {
     await originalRecord.getByLabel(`Task title for ${taskName}`).fill(editedName);
     await originalRecord.getByLabel(`Due date for ${taskName}`).fill(dueDate);
     await originalRecord.getByLabel(`Priority for ${taskName}`).selectOption("low");
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_TASK_EDIT_AFTER_WRITE__ = true; });
+    await originalRecord.getByRole("button", { name: "Save task", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("PERMISSION_DENIED: simulated Task edit response failure after persistence.", { timeout: 15000 });
+    await expect(originalRecord.getByLabel(`Task title for ${taskName}`)).toHaveValue(editedName);
+    await expect(originalRecord.getByLabel(`Due date for ${taskName}`)).toHaveValue(dueDate);
+    await expect(originalRecord.getByLabel(`Priority for ${taskName}`)).toHaveValue("low");
     await originalRecord.getByRole("button", { name: "Save task", exact: true }).click();
     const editedRecord = page.getByTestId("task-record").filter({ hasText: editedName });
     await expect(editedRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
