@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId, createCapabilityActivityIfMissing, softDeleteCapabilityActivity } from "../data/capabilityActivity";
 import { getRecurringTaskId } from "../domain/taskSchedule.js";
 import { getGoalProgressId } from "../domain/goalProgress.js";
+import { getActivityAttemptDocumentId } from "../domain/activityAttempt.js";
 import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
 import { getLegacyCounts, migrateHabits } from "../data/legacyMigration.js";
 import { usePreferences } from "./PreferenceRuntime.jsx";
@@ -932,6 +933,7 @@ function Goals({ user, pageId, items }) {
   </div>;
 }
 function Workout({ user, pageId, items }) {
+  const createAttemptRef = useRef(null);
   const [exercise, setExercise] = useState("");
   const [sets, setSets] = useState("");
   const [reps, setReps] = useState("");
@@ -974,6 +976,7 @@ function Workout({ user, pageId, items }) {
     setNodeId("");
     setGoalId("");
     setEditingId(null);
+    createAttemptRef.current = null;
   }
 
   function editWorkout(entry) {
@@ -1013,8 +1016,16 @@ function Workout({ user, pageId, items }) {
         nodeId: nodeId || null,
         metadata,
       };
-      if (editingId) await updateCapabilityActivity(user.uid, editingId, payload);
-      else await addCapabilityActivity(user.uid, { ...payload, pageId, capability: "workout", type: "workout", status: "completed" });
+      if (editingId) {
+        await updateCapabilityActivity(user.uid, editingId, payload);
+      } else {
+        const attemptSignature = JSON.stringify({ ...payload, pageId });
+        if (!createAttemptRef.current || createAttemptRef.current.signature !== attemptSignature) {
+          const attemptId = createCapabilityActivityId(user.uid);
+          createAttemptRef.current = { signature: attemptSignature, id: getActivityAttemptDocumentId("workout", attemptId) };
+        }
+        await createCapabilityActivityIfMissing(user.uid, createAttemptRef.current.id, { ...payload, pageId, capability: "workout", type: "workout", status: "completed" });
+      }
       resetForm();
     } catch (err) {
       setError(err.message || "Unable to save this workout. Your changes are still available to retry.");
@@ -1070,6 +1081,7 @@ function Workout({ user, pageId, items }) {
 }
 
 function Measurements({ user, pageId, items }) {
+  const createAttemptRef = useRef(null);
   const [name, setName] = useState("Weight");
   const [value, setValue] = useState("");
   const [unit, setUnit] = useState("kg");
@@ -1099,6 +1111,7 @@ function Measurements({ user, pageId, items }) {
     setNodeId("");
     setGoalId("");
     setEditingId(null);
+    createAttemptRef.current = null;
   }
 
   function editMeasurement(entry) {
@@ -1120,8 +1133,16 @@ function Measurements({ user, pageId, items }) {
     setError("");
     try {
       const payload = { title: name.trim(), value: numericValue, unit: unit.trim(), date, nodeId: nodeId || null, metadata: { goalId: goalId || null } };
-      if (editingId) await updateCapabilityActivity(user.uid, editingId, payload);
-      else await addCapabilityActivity(user.uid, { ...payload, pageId, capability: "measurements", type: "measurement", status: "completed" });
+      if (editingId) {
+        await updateCapabilityActivity(user.uid, editingId, payload);
+      } else {
+        const attemptSignature = JSON.stringify({ ...payload, pageId });
+        if (!createAttemptRef.current || createAttemptRef.current.signature !== attemptSignature) {
+          const attemptId = createCapabilityActivityId(user.uid);
+          createAttemptRef.current = { signature: attemptSignature, id: getActivityAttemptDocumentId("measurement", attemptId) };
+        }
+        await createCapabilityActivityIfMissing(user.uid, createAttemptRef.current.id, { ...payload, pageId, capability: "measurements", type: "measurement", status: "completed" });
+      }
       resetForm();
     } catch (err) {
       setError(err.message || "Unable to save this measurement. Your changes are still available to retry.");
