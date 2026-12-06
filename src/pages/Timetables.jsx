@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, X, Trash2, Check, AlertTriangle } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import TimePicker from "../components/TimePicker";
 import {
   subscribeCollection,
   addTimetable,
+  createTimetableId,
+  createTimetableIfMissing,
   updateTimetable,
   deleteTimetable,
   setActiveTimetable,
@@ -45,6 +47,7 @@ export default function Timetables() {
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [savingTimetable, setSavingTimetable] = useState(false);
+  const saveAttemptRef = useRef(null);
   const [deletingTimetable, setDeletingTimetable] = useState(false);
   const [activatingId, setActivatingId] = useState(null);
   const [savingCompletionKeys, setSavingCompletionKeys] = useState(() => new Set());
@@ -72,18 +75,21 @@ export default function Timetables() {
   }
 
   function openNew() {
+    saveAttemptRef.current = null;
     setError("");
     setDraft({ ...emptyTimetable, entries: [newEntry()] });
     setEditingId("new");
   }
 
   function openEdit(t) {
+    saveAttemptRef.current = null;
     setError("");
     setDraft({ name: t.name, description: t.description || "", entries: normalizeTimetableEntries(t.entries) });
     setEditingId(t.id);
   }
 
   function closeEditor() {
+    saveAttemptRef.current = null;
     setEditingId(null);
     setDraft(emptyTimetable);
   }
@@ -114,14 +120,22 @@ export default function Timetables() {
     setError("");
     setSavingTimetable(true);
     try {
-      const persistedDraft = {
-        ...draft,
-        entries: draft.entries.map((entry) => entry.id.startsWith("malformed-entry-")
-          ? { ...entry, id: crypto.randomUUID() }
-          : entry),
-      };
-      if (editingId === "new") await addTimetable(user.uid, persistedDraft);
-      else await updateTimetable(user.uid, editingId, persistedDraft);
+      const signature = JSON.stringify({ editingId, draft });
+      if (!saveAttemptRef.current || saveAttemptRef.current.signature !== signature) {
+        const persistedDraft = {
+          ...draft,
+          entries: draft.entries.map((entry) => entry.id.startsWith("malformed-entry-")
+            ? { ...entry, id: crypto.randomUUID() }
+            : entry),
+        };
+        saveAttemptRef.current = {
+          signature,
+          id: editingId === "new" ? createTimetableId(user.uid) : null,
+          data: persistedDraft,
+        };
+      }
+      if (editingId === "new") await createTimetableIfMissing(user.uid, saveAttemptRef.current.id, saveAttemptRef.current.data);
+      else await updateTimetable(user.uid, editingId, saveAttemptRef.current.data);
       closeEditor();
     } catch (err) {
       setError(err.message || "Unable to save timetable.");
