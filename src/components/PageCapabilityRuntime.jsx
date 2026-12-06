@@ -954,7 +954,7 @@ function Goals({ user, pageId, items }) {
     <form onSubmit={saveGoal} className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
       <input required value={title} onChange={(event) => setTitle(event.target.value)} aria-label="Goal title" placeholder="Goal" className={input}/>
       <input required type="number" min="0.01" step="any" value={target} onChange={(event) => setTarget(event.target.value)} aria-label="Goal target" placeholder="Target" className={input}/>
-      <input value={unit} onChange={(event) => setUnit(event.target.value)} aria-label="Goal unit" aria-label="Measurement unit" placeholder="Unit" className={input}/>
+      <input value={unit} onChange={(event) => setUnit(event.target.value)} aria-label="Goal unit" placeholder="Unit" className={input}/>
       <select aria-label="Goal period" value={period} onChange={(event) => setPeriod(event.target.value)} className={input}>
         <option value="open">Open</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
       </select>
