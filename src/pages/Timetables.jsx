@@ -4,7 +4,6 @@ import { useAuth } from "../lib/auth";
 import TimePicker from "../components/TimePicker";
 import {
   subscribeCollection,
-  addTimetable,
   createTimetableId,
   createTimetableIfMissing,
   updateTimetable,
