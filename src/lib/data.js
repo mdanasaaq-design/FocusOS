@@ -287,6 +287,28 @@ export const addTimetable = (uid, data) =>
     createdAt: serverTimestamp(),
   });
 
+export function createTimetableId(uid) {
+  if (!uid) throw new Error("uid is required.");
+  return doc(collection(db, ...userPath(uid, "timetables"))).id;
+}
+
+/** Create a timetable once under a caller-retained attempt ID. */
+export async function createTimetableIfMissing(uid, timetableId, data) {
+  if (!uid || !timetableId) throw new Error("uid and timetableId are required.");
+  const ref = doc(db, ...userPath(uid, "timetables", timetableId));
+  return runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(ref);
+    if (existing.exists()) return { created: false };
+    transaction.set(ref, {
+      ...data,
+      active: false,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return { created: true };
+  });
+}
+
 export const updateTimetable = (uid, id, data) =>
   updateDoc(doc(db, ...userPath(uid, "timetables", id)), data);
 
