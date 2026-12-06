@@ -1405,6 +1405,18 @@ test.describe("FocusOS core regression", () => {
     await expect(measurementRow).toBeVisible({ timeout: 15000 });
     await expect(measurementRow).toContainText("70 kg");
 
+    const previousDateObject = new Date(measurementDate + "T00:00:00.000Z");
+    previousDateObject.setUTCDate(previousDateObject.getUTCDate() - 1);
+    const previousDate = previousDateObject.toISOString().slice(0, 10);
+    await page.getByPlaceholder("Measurement name").fill(measurementName);
+    await page.getByPlaceholder("Value").fill("72");
+    await page.getByPlaceholder("Unit").fill("kg");
+    await page.getByLabel("Measurement date").fill(previousDate);
+    await nodeSelect.selectOption({ label: nodeName });
+    await goalSelect.selectOption({ label: goalName });
+    await page.getByRole("button", { name: "Log measurement", exact: true }).click();
+    await expect(measurementRow).toContainText("-2 kg since previous", { timeout: 15000 });
+
     await measurementRow.getByRole("button", { name: "Edit", exact: true }).click();
     await expect(nodeSelect).toHaveValue(nodeId);
     await expect(goalSelect).toHaveValue(goalId);
