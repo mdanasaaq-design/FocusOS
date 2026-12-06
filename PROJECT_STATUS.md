@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Goals progress reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `61f48bc` (Goals browser coverage distinguishes separate same-value logs; implementation commits add unique progress attempt IDs and transactional create-if-missing).
+- Goal progress retries now converge on one Activity record after ambiguous write responses. New intentional logs remain distinct, including repeated same-value logs on the same date.
+- Pure ID assertions and browser regression are added but unverified. Consolidated local PC verification remains pending. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (consolidated Phase 2/3 batch)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
