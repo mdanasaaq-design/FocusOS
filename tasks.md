@@ -1,6 +1,6 @@
 # FocusOS — Execution Backlog
 
-**Reconciled:** 2026-12-05  
+**Reconciled:** 2026-12-06  
 **Baseline:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436  
 **Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
@@ -15,7 +15,7 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 48% (provisional) | **Only active phase**; latest CI #1226 browser startup failed; Firebase chunk fix f950a73 is under CI #1227; P2A–P2D gates remain open | Reforecast package by package |
+| 2 — Integrated workflows | 48% (provisional) | **Only active phase**; CI #1237 passed verify, all emulator steps and Phase 2 Playwright 46/46 on code SHA `ad7e131`; P2A–P2D acceptance gates remain open | Reforecast package by package |
 | 3 — Quality/compatibility | 25% (provisional) | **Frozen / queued**; prior partial work remains in the branch; no further Phase 3 implementation until Phase 2 exit | Reforecast after Phase 2 closes |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
