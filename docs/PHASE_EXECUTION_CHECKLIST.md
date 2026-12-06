@@ -205,6 +205,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **PR #91 implementation integrated; acceptance remains open pending package CI.** Goals now support edit, target progress, status changes, archive and retained progress history. Dashboard uses the shared Habit rules contract for cadence/target/week-start-derived metrics.
 - [ ] Goal CRUD/status/target/date range and supported source links.
 - [ ] Analytics derived from source records without duplicate/stale totals.
+
+**Goal progress idempotency added 2026-12-06; verification pending:** each intentional log receives a unique attempt ID retained for same-input retries; a Firestore transaction creates only when absent. This prevents duplicate totals after ambiguous write responses while preserving distinct repeated logs. Pure ID assertions and browser coverage for two intentional same-value entries added.
 - [ ] Empty/partial ranges and missing source behavior.
 - [ ] Date filters do not mutate source records.
 
