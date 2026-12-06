@@ -1,3 +1,11 @@
+## 2026-12-06 — Retry-safe Timetable creation
+
+- New timetable saves now allocate the document ID before the write and use a Firestore create-if-missing transaction. The editor retains the same ID and normalized draft across retries after ambiguous responses.
+- Entry IDs generated while explicitly repairing malformed legacy rows are retained across retries, so a successful first write followed by a lost response cannot rewrite IDs and orphan date-based completion history.
+- Existing timetable edits continue to update the existing timetable document. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Timetable duplicate and missing ID repair
 
 - Timetable normalization now detects duplicate entry IDs and assigns unique repair placeholders so editing/removing one malformed row cannot unintentionally mutate its duplicate sibling.
