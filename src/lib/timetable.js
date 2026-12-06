@@ -27,12 +27,18 @@ export function formatDuration(minutes) {
 export function normalizeTimetableEntries(entries) {
   if (entries == null) return [];
   const source = Array.isArray(entries) ? entries : [null];
+  const seenIds = new Set();
   return source.map((entry, index) => {
     const validObject = entry && typeof entry === "object" && !Array.isArray(entry);
     const value = validObject ? entry : {};
+    const originalId = typeof value.id === "string" && value.id.trim() ? value.id : "";
+    const duplicateId = Boolean(originalId && seenIds.has(originalId));
+    if (originalId && !duplicateId) seenIds.add(originalId);
     return {
       ...value,
-      id: typeof value.id === "string" && value.id.trim() ? value.id : `malformed-entry-${index}`,
+      // Missing and duplicate IDs receive unique repair placeholders. A real
+      // Firestore ID is assigned only when the owner explicitly saves.
+      id: !originalId || duplicateId ? `malformed-entry-${index}` : originalId,
       from: typeof value.from === "string" ? value.from : "",
       to: typeof value.to === "string" ? value.to : "",
       task: typeof value.task === "string" ? value.task : "",
@@ -51,6 +57,7 @@ export function entryDuration(entry) {
 export function validateEntries(entries) {
   const TOTAL = 24 * 60;
   const invalidIds = new Set();
+  const invalidTimeIds = new Set();
   const conflictIds = new Set();
   const conflicts = [];
   const source = Array.isArray(entries) ? entries : [];
@@ -58,11 +65,14 @@ export function validateEntries(entries) {
 
   const valid = source.filter((entry, index) => {
     const duration = entryDuration(entry);
-    const hasStableId = typeof entry?.id === "string" && entry.id.trim().length > 0;
-    if (duration === null || !hasStableId) {
-      invalidIds.add(hasStableId ? entry.id : `invalid-entry-${index}`);
+    const hasStableId = typeof entry?.id === "string" && entry.id.trim().length > 0 && !entry.id.startsWith("malformed-entry-");
+    if (duration === null) {
+      const invalidId = hasStableId ? entry.id : `invalid-entry-${index}`;
+      invalidIds.add(invalidId);
+      invalidTimeIds.add(invalidId);
       return false;
     }
+    if (!hasStableId) invalidIds.add(typeof entry?.id === "string" && entry.id.trim() ? entry.id : `invalid-entry-${index}`);
     return true;
   });
 
@@ -101,8 +111,10 @@ export function validateEntries(entries) {
     conflictMinutes,
     unscheduledMinutes,
     invalidIds,
+    invalidTimeIds,
     conflictIds,
     conflicts,
     isValid: invalidIds.size === 0 && conflictIds.size === 0,
+    canSave: invalidTimeIds.size === 0 && conflictIds.size === 0,
   };
 }
