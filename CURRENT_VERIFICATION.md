@@ -1,3 +1,10 @@
+## 2026-12-06 — Timetable entry ID integrity (not yet verified)
+
+- Normalization now gives duplicate legacy IDs unique repair placeholders. Missing/duplicate IDs are invalid and cannot receive completion check-ins. Explicit save can repair ID-only defects when times are valid and non-overlapping; invalid times, conflicts and malformed collections remain blocked.
+- Added timetable domain assertions for missing IDs, duplicate IDs, repair eligibility and malformed collection rejection. No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Focus and Fitness association recovery (not yet verified)
 
 - Focus, Goals, Workout and Measurement now expose retry actions for their Node/Task/Goal association subscriptions. Read errors are tracked per source so a successful listener cannot clear a different listener's failure; mutation errors remain separate.
