@@ -220,6 +220,7 @@ export default function Settings() {
 
   async function createCapability(event) {
     event.preventDefault();
+    if (readErrors.capabilities) return;
     setCapabilitySaving(true);
     setCapabilityError("");
     try {
