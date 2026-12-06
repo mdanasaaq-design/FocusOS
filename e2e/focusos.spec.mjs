@@ -211,6 +211,28 @@ test.describe("FocusOS core regression", () => {
     await expect(record).toContainText("30 min");
   });
 
+  test("Task create retries after an ambiguous response without duplicating the persisted record", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/tasks");
+    const taskName = "E2E Retry Task " + Date.now();
+    const taskForm = page.locator("form").filter({ has: page.getByPlaceholder("Task name") }).first();
+    await taskForm.getByPlaceholder("Task name").fill(taskName);
+    await taskForm.locator("select").first().selectOption("normal");
+
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_TASK_CREATE_AFTER_WRITE__ = true; });
+    await taskForm.getByRole("button", { name: "Add task", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("PERMISSION_DENIED: simulated Task create response failure after persistence.", { timeout: 15000 });
+    await expect(taskForm.getByPlaceholder("Task name")).toHaveValue(taskName);
+    await expect(taskForm.locator("select").first()).toHaveValue("normal");
+    await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(1);
+
+    await taskForm.getByRole("button", { name: "Add task", exact: true }).click();
+    await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(1, { timeout: 15000 });
+    await expect(taskForm.getByPlaceholder("Task name")).toHaveValue("");
+    await page.reload();
+    await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(1, { timeout: 15000 });
+  });
+
   test("Task completion and reopening persist across reloads", async ({ page }) => {
     await login(page);
     await page.goto("/tools");
