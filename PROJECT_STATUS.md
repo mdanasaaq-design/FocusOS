@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Calendar event reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `13abc1d` (Calendar new-event creation now uses a retained reminder ID and transaction create-if-missing; preceding commit adds the data API).
+- Calendar, Goal progress, Workout and Measurement create flows now guard against duplicate records after ambiguous write responses while preserving distinct intentional actions.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Fitness record reliability)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
