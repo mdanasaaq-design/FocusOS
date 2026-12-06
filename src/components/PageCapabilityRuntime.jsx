@@ -827,7 +827,7 @@ function Goals({ user, pageId, items }) {
     try {
       await createCapabilityActivityIfMissing(user.uid, attempt.id, {
         pageId: goal.pageId || null,
-        pageIds: Array.isArray(goal.pageIds) ? goal.pageIds : (goal.pageId ? goal.pageIds : (goal.pageId ? [goal.pageId] : [])),
+        pageIds: Array.isArray(goal.pageIds) ? goal.pageIds : (goal.pageId ? [goal.pageId] : []),
         capability: "goals",
         type: "goal_progress",
         title: goal.title,
