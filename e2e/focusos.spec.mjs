@@ -2177,9 +2177,10 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Move Node", exact: true }).click();
     const nodeStructure = page.locator("section").filter({ has: page.getByRole("heading", { name: "Node structure", exact: true }) });
     await expect(page.getByRole("status").filter({ hasText: "PERMISSION_DENIED: simulated Node reparent failure." })).toBeVisible({ timeout: 10000 });
-    await expect(nodeStructure.getByText(firstParent, { exact: true })).toBeVisible();
+    await expect(nodeStructure).toContainText("Parent Node: " + secondParent);
     await page.getByRole("button", { name: "Move Node", exact: true }).click();
     await expect(page.getByText("Node moved successfully.", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(nodeStructure).toContainText("Parent Node: " + firstParent);
     await page.reload();
     await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(firstParent, { exact: true }).first()).toBeVisible();
