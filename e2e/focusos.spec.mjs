@@ -1366,7 +1366,7 @@ test.describe("FocusOS core regression", () => {
     await expect(workoutRow).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
 
     await page.reload();
-    await expect(page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate }).first()).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
+    await expect(page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate }).filter({ hasText: "3×10 · 40 kg · 30m" })).toHaveCount(1, { timeout: 15000 });
   });
 
   test("Measurements support dated values, units, Node/Goal associations, editing and persistence", async ({ page }) => {
