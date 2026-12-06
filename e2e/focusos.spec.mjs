@@ -983,7 +983,10 @@ test.describe("FocusOS core regression", () => {
     const taskName = "Shared View Task " + Date.now();
     await page.getByPlaceholder("Task name").nth(0).fill(taskName);
     await submitTaskForm(page, page.locator("form").filter({ has: page.getByPlaceholder("Task name") }).nth(0));
-    await expect(page.getByText(taskName, { exact: true })).toHaveCount(2, { timeout: 15000 });
+    const sharedRows = page.getByTestId("task-record").filter({ hasText: taskName });
+    await expect(sharedRows).toHaveCount(2, { timeout: 15000 });
+    const sharedRecordIds = await sharedRows.evaluateAll((rows) => rows.map((row) => row.getAttribute("data-record-id")));
+    expect(new Set(sharedRecordIds).size).toBe(1, "both Task views must render the same persisted Activity record");
   });
 
   test("recurring Tasks create one deterministic next occurrence across retries", async ({ page }) => {
@@ -1548,7 +1551,7 @@ test.describe("FocusOS core regression", () => {
     const updatedGoalRow = page.getByRole("group", { name: "Goal " + updatedName });
     await expect(updatedGoalRow).toBeVisible({ timeout: 15000 });
     const history = page.getByRole("region", { name: "Goal progress history" });
-    await expect(history.getByText(goalName, { exact: true })).toBeVisible();
+    await expect(history.getByText(goalName, { exact: true })).toHaveCount(2, { timeout: 5000 });
 
     await page.reload();
     const persistedGoal = page.getByRole("group", { name: "Goal " + updatedName });
