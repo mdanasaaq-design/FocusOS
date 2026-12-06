@@ -1,3 +1,10 @@
+## 2026-12-06 — Settings subscription recovery (not yet verified)
+
+- Added separate read-error handling for profile, global config, Pages, Nodes and user capabilities. The Retry action re-subscribes all five sources. Personal settings save remains disabled until the config snapshot loads and while profile/config reads fail; Page and capability mutations are blocked when their required source reads fail.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Measurement history delta correctness (not yet verified)
 
 - Measurement deltas now use the nearest strictly earlier record with the same name and unit. Newer records and different units are excluded from the baseline calculation.
