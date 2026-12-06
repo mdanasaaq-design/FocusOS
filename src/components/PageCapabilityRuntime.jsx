@@ -3,6 +3,7 @@ import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityAct
 import { getRecurringTaskId } from "../domain/taskSchedule.js";
 import { getGoalProgressId } from "../domain/goalProgress.js";
 import { getActivityAttemptDocumentId } from "../domain/activityAttempt.js";
+import { getMeasurementDelta } from "../domain/measurement.js";
 import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
 import { getLegacyCounts, migrateHabits } from "../data/legacyMigration.js";
 import { usePreferences } from "./PreferenceRuntime.jsx";
@@ -1180,8 +1181,7 @@ function Measurements({ user, pageId, items }) {
     </form>
     <div className="mt-4 space-y-2">
       {logs.length === 0 ? <p className="text-xs text-parchment-300/50">No measurements recorded yet.</p> : logs.slice(0, 12).map((entry) => {
-        const previous = logs.find((candidate) => candidate.title === entry.title && candidate.id !== entry.id);
-        const delta = previous ? Number(entry.value) - Number(previous.value) : null;
+        const delta = getMeasurementDelta(entry, logs);
         return <div key={entry.id} role="group" aria-label={"Measurement " + entry.title + " " + entry.date} className="flex flex-wrap justify-between items-center gap-2 border-b border-ink-700 pb-2">
           <span className="text-sm flex-1 min-w-[100px]">{entry.title}</span>
           <span className="text-sm">{entry.value} {entry.unit}</span>
