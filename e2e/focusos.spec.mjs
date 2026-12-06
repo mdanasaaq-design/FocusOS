@@ -1662,6 +1662,8 @@ test.describe("FocusOS core regression", () => {
       "/pages",
       "/tools",
       "/tools/tasks",
+      "/tools/focus",
+      "/tools/habits",
       "/tools/goals",
       "/tools/workout",
       "/tools/measurements",
