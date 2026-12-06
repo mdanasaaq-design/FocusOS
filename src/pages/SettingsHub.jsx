@@ -24,15 +24,45 @@ export default function SettingsHub() {
   const [backupFileName, setBackupFileName] = useState("");
   const [restoring, setRestoring] = useState(false);
   const [restoreError, setRestoreError] = useState("");
+  const [readErrors, setReadErrors] = useState({ pages: "", trash: "", legacy: "", cleanup: "" });
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    if (!user) return undefined;
-    const unsub = subscribePages(user.uid, setPages);
-    const unsubTrash = subscribePages(user.uid, (items) => setTrashPages(items.filter((page) => page.trashedAt)), { includeArchived: true });
-    purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
-    getLegacyCounts(user.uid).then(setCounts).catch(() => setCounts(null));
+    setPages([]);
+    setTrashPages([]);
+    setCounts(null);
+    setTarget("");
+    setBackupPayload(null);
+    setBackupPreview(null);
+    setBackupFileName("");
+    setRestoreError("");
+    setMessage("");
+    setError("");
+    setReadErrors({ pages: "", trash: "", legacy: "", cleanup: "" });
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!user?.uid) return undefined;
+    const unsub = subscribePages(user.uid, (items) => {
+      setPages(items);
+      setReadErrors((current) => ({ ...current, pages: "" }));
+    }, { onError: (err) => setReadErrors((current) => ({ ...current, pages: err.message || "Unable to load Pages." })) });
+    const unsubTrash = subscribePages(user.uid, (items) => {
+      setTrashPages(items.filter((page) => page.trashedAt));
+      setReadErrors((current) => ({ ...current, trash: "" }));
+    }, { includeArchived: true, onError: (err) => setReadErrors((current) => ({ ...current, trash: err.message || "Unable to load Trash." })) });
+    purgeExpiredTrash(user.uid).then(() => setReadErrors((current) => ({ ...current, cleanup: "" }))).catch((err) => setReadErrors((current) => ({ ...current, cleanup: err.message || "Unable to clean up expired Trash." })));
+    getLegacyCounts(user.uid).then((result) => {
+      setCounts(result);
+      setReadErrors((current) => ({ ...current, legacy: "" }));
+    }).catch((err) => setReadErrors((current) => ({ ...current, legacy: err.message || "Unable to inspect legacy data." })));
     return () => { unsub(); unsubTrash(); };
-  }, [user]);
+  }, [user?.uid, retryKey]);
+
+  function retrySettingsReads() {
+    setReadErrors({ pages: "", trash: "", legacy: "", cleanup: "" });
+    setRetryKey((key) => key + 1);
+  }
 
   async function handleBackupFileChange(event) {
     const file = event.target.files?.[0];
@@ -103,6 +133,7 @@ export default function SettingsHub() {
         <h2 className="text-2xl font-display font-semibold">System Settings</h2>
         <p className="text-sm text-parchment-300/70 mt-1">Configure FocusOS, build Pages, and safely bring forward existing data.</p>
       </header>
+      {Object.values(readErrors).some(Boolean) && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{Object.values(readErrors).filter(Boolean).join(" ")}</span><button type="button" onClick={retrySettingsReads} className="shrink-0 underline underline-offset-2">Retry Settings data</button></div>}
       <SystemPreferences />
       <section className="card p-6 space-y-3">
         <div><h3 className="font-semibold text-lg">Dashboard & Page configuration</h3><p className="text-sm text-parchment-300/70 mt-1">Customize dashboard layouts, Pages, fields and capabilities from Settings.</p></div>
