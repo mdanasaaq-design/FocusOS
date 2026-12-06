@@ -2,7 +2,7 @@
 
 - Repository audit target: PR #91 branch `work/phase-2-3-mainline-integration`, exact head `ad7e131cfd1aefab023607b3ebf75cc42951c8be`.
 - CI run [#1237](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47674173288): `verify` completed successfully — `npm ci`, dependency fix preview and vulnerability inventory, `npm run lint`, `npm test`, and `npm run build`.
-- The E2E job completed Firebase emulator startup, account seeding, owner-only Firestore rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry and shared-record emulator regression steps. The Phase 2 Playwright browser regression was **in progress** at this checkpoint; no browser pass/fail result is claimed here.
+- The E2E job completed Firebase emulator startup, account seeding, owner-only Firestore rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry and shared-record emulator regression steps. The Phase 2 Playwright browser regression **passed 46/46 tests in 3.8 minutes**. This is exact-head evidence for code SHA `ad7e131`; it does not automatically close every Phase 2 package acceptance item.
 - The latest commit adds Node custom-field save and archive failure-injection browser assertions plus stricter malformed capability configuration normalization. These are included in the current Phase 2 E2E run.
 - No production data, Firebase rules, dependency versions, migrations or deployments were changed by this audit.
 - Execution remains sequential: Phase 2 only (P2A → P2B → P2C → P2D); Phase 3 is frozen until Phase 2 exits.
