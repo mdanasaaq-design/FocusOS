@@ -20,6 +20,14 @@ function asDateKey(value, timeZone) {
   return value instanceof Date && !Number.isNaN(value.getTime()) ? todayKey(value, timeZone) : null;
 }
 
+function shiftDateKey(dateKey, amount) {
+  if (typeof dateKey !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateKey)) return null;
+  const date = new Date(`${dateKey}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dateKey) return null;
+  date.setUTCDate(date.getUTCDate() + amount);
+  return date.toISOString().slice(0, 10);
+}
+
 function normalizedWeekStart(value) {
   const number = Number(value);
   return Number.isInteger(number) && number >= 0 && number <= 6 ? number : 0;
@@ -85,11 +93,12 @@ export function nextScheduledDate(currentDate, recurrence, timeZone, anchorDate 
 }
 
 export function summarizeInsights(items = [], { range = 7, targetId = null, target = null, timeZone, reference = new Date() } = {}) {
-  const days = Array.from({ length: range }, (_, index) => {
-    const date = new Date(reference);
-    date.setDate(date.getDate() - (range - 1 - index));
-    const key = todayKey(date, timeZone);
-    const dayItems = items.filter((item) => item.date === key && !item.deletedAt && (!targetId || item.targetId === targetId));
+  const requestedRange = Number(range);
+  const dayCount = Number.isInteger(requestedRange) ? Math.min(366, Math.max(1, requestedRange)) : 7;
+  const anchorKey = todayKey(reference, timeZone);
+  const days = Array.from({ length: dayCount }, (_, index) => {
+    const key = anchorKey ? shiftDateKey(anchorKey, index - (dayCount - 1)) : null;
+    const dayItems = items.filter((item) => key && item.date === key && !item.deletedAt && (!targetId || item.targetId === targetId));
     return {
       date: key,
       count: dayItems.length,
