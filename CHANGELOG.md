@@ -1,3 +1,11 @@
+## 2026-12-06 — Retry-safe Workout and Measurement creation
+
+- New Workout and Measurement submissions now allocate an attempt ID and retain it while the unchanged form is retried. A Firestore transaction creates the Activity record only when absent, preventing duplicate logs after an ambiguous write response.
+- Successful submission clears the attempt token; a later intentional submission receives a fresh ID even when every field is identical. Editing continues to update the original record ID.
+- Added pure attempt-ID assertions and authenticated browser coverage for two intentional identical Workout submissions. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Retry-safe Goal progress logging
 
 - Goal progress submissions now receive a unique attempt ID retained while the same value/unit/date is retried. A Firestore transaction creates the progress record only when absent, preventing an ambiguous network response from double-counting a committed log.
