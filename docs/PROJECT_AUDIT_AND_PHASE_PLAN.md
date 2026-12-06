@@ -300,6 +300,7 @@ Tasks:
 
 #### P2C-04 — Workouts, Measurements and weight history
 - Verify workout/session/log CRUD, measurement entry/edit/history and units/date handling.
+- New Workout and Measurement creates now retain a unique attempt ID across unchanged-form retries and use a create-if-missing Firestore transaction (2026-12-06; verification pending); separate intentional submissions remain distinct.
 - Verify links to relevant Nodes/Goals when supported.
 - Verify summaries derive from underlying logs; changing a view does not mutate history.
 - Preserve legacy `exerciseLogs` and `weightLogs` until any migration is tested and approved.
