@@ -92,6 +92,7 @@ export async function archivePage(uid, pageId, archived = true) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
   const subtree = await getPageSubtree(uid, pageId);
   const byId = new Map(subtree.map((page) => [page.id, page]));
+  const restoreArchiveRootId = byId.get(pageId)?.archiveRootId || pageId;
   const updates = [];
 
   for (const page of subtree) {
@@ -116,7 +117,7 @@ export async function archivePage(uid, pageId, archived = true) {
       if (!insideIndependentArchive && !page.archived) {
         updates.push({ id: page.id, patch: { archived: true, archiveRootId: pageId } });
       }
-    } else if (page.archiveRootId === pageId) {
+    } else if (page.archiveRootId === restoreArchiveRootId) {
       updates.push({ id: page.id, patch: { archived: false, archiveRootId: null } });
     }
   }
