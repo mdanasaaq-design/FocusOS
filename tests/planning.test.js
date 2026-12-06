@@ -57,9 +57,13 @@ const measurementHistory = [
   { id: "m1", title: "Weight", unit: "kg", date: "2026-12-01", value: 72 },
   { id: "m4", title: "Weight", unit: "lb", date: "2026-12-04", value: 160 },
   { id: "m5", title: "Body Fat", unit: "%", date: "2026-12-05", value: 18 },
+  { id: "m6", title: "Weight", unit: "kg", date: "2026-99-99", value: 60 },
 ];
 assert.equal(getMeasurementDelta(measurementHistory[0], measurementHistory), -1, "latest entry compares with nearest earlier same-unit entry");
 assert.equal(getMeasurementDelta(measurementHistory[1], measurementHistory), -1, "older entry must not compare against a newer record");
 assert.equal(getMeasurementDelta(measurementHistory[3], measurementHistory), null, "unit changes must not be compared");
 assert.equal(getMeasurementDelta(measurementHistory[4], measurementHistory), null, "different measurements must not be compared");
 assert.equal(getMeasurementDelta({ id: "bad", title: "Weight", date: "bad", value: 70 }, measurementHistory), null);
+
+assert.equal(getMeasurementDelta({ id: "m7", title: "Weight", unit: "kg", date: "2026-12-07", value: 69 }, measurementHistory), -1, "malformed candidate dates are ignored");
+assert.equal(getMeasurementDelta({ id: "m8", title: "Weight", unit: "kg", date: "2026-12-07", value: null }, measurementHistory), null, "missing measurement values are not coerced to zero");
