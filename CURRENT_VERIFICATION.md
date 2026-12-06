@@ -544,3 +544,9 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 - Earlier 44% / 18% estimates in historical verification entries are superseded by the current implementation-scope estimates of 48% / 25% above.
 - Phase estimates: **Phase 2 — 48%**, **Phase 3 — 25%**. These are implementation-scope estimates, not acceptance pass rates. Remaining work packages and the expanded current browser gate remain open.
 
+
+
+## Latest CI update — 2026-12-06
+
+- CI #47655009935 (PR #91 workflow checkpoint) passed `npm ci`, lint, `npm test` and `npm run build`; lint reported 18 warnings and 0 errors. Build output: main App chunk 77.13 KB; largest emitted JS chunk 243.83 KB; no >500 KB chunk warning.
+- Its authenticated emulator/Playwright job is still running. The expanded accessibility audit and all 51 browser tests must pass before this branch is treated as verified.

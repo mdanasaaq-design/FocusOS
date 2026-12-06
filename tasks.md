@@ -15,8 +15,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 48% | Active; PR #91 CI #475395 passed verify, all five emulator regressions and browser 46/46; CI #475400 exposed a missing Node archive-helper import, corrected in `d5dcc03`; CI #475402 then exposed an outdated emulator test assumption, now updated to cover leaf-first archive and independent restore under CI #475405; remaining P2A–P2D gates open | Reforecast package by package |
-| 3 — Quality/compatibility | 25% | Active; responsive/localization/accessibility slices passed CI #474911; Sidebar navigation error/retry passed CI #475385; latest lint has 17 warnings / 0 errors; full localization/accessibility/reliability/performance audit remains | Reforecast package by package |
+| 2 — Integrated workflows | 48% | Active; CI #47652491965 passed verify, all five emulator regressions and Playwright 50/50; Page archive/Trash state, Task view identity, Goal history and Workout persistence verified on that commit; remaining P2A–P2D gates open | Reforecast package by package |
+| 3 — Quality/compatibility | 25% | Active; Page/Settings/profile read retries, accessible form names and Firebase chunk splitting implemented; CI #47655009935 verify passed with 18 warnings / 0 errors; expanded browser accessibility audit pending | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
 ## Immediate security triage
