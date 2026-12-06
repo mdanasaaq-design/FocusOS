@@ -43,6 +43,7 @@ export default function SettingsHub() {
 
   useEffect(() => {
     if (!user?.uid) return undefined;
+    let active = true;
     const unsub = subscribePages(user.uid, (items) => {
       setPages(items);
       setReadErrors((current) => ({ ...current, pages: "" }));
@@ -51,12 +52,19 @@ export default function SettingsHub() {
       setTrashPages(items.filter((page) => page.trashedAt));
       setReadErrors((current) => ({ ...current, trash: "" }));
     }, { includeArchived: true, onError: (err) => setReadErrors((current) => ({ ...current, trash: err.message || "Unable to load Trash." })) });
-    purgeExpiredTrash(user.uid).then(() => setReadErrors((current) => ({ ...current, cleanup: "" }))).catch((err) => setReadErrors((current) => ({ ...current, cleanup: err.message || "Unable to clean up expired Trash." })));
+    purgeExpiredTrash(user.uid).then(() => {
+      if (active) setReadErrors((current) => ({ ...current, cleanup: "" }));
+    }).catch((err) => {
+      if (active) setReadErrors((current) => ({ ...current, cleanup: err.message || "Unable to clean up expired Trash." }));
+    });
     getLegacyCounts(user.uid).then((result) => {
+      if (!active) return;
       setCounts(result);
       setReadErrors((current) => ({ ...current, legacy: "" }));
-    }).catch((err) => setReadErrors((current) => ({ ...current, legacy: err.message || "Unable to inspect legacy data." })));
-    return () => { unsub(); unsubTrash(); };
+    }).catch((err) => {
+      if (active) setReadErrors((current) => ({ ...current, legacy: err.message || "Unable to inspect legacy data." }));
+    });
+    return () => { active = false; unsub(); unsubTrash(); };
   }, [user?.uid, retryKey]);
 
   function retrySettingsReads() {
