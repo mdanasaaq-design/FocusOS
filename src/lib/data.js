@@ -12,6 +12,7 @@ import {
   orderBy,
   serverTimestamp,
   writeBatch,
+  runTransaction,
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -336,6 +337,23 @@ export const addReminder = (uid, data) =>
     ...data,
     createdAt: serverTimestamp(),
   });
+
+export function createReminderId(uid) {
+  if (!uid) throw new Error("uid is required.");
+  return doc(collection(db, ...userPath(uid, "reminders"))).id;
+}
+
+/** Create a reminder once under a caller-retained attempt ID. */
+export async function createReminderIfMissing(uid, reminderId, data) {
+  if (!uid || !reminderId) throw new Error("uid and reminderId are required.");
+  const ref = doc(db, ...userPath(uid, "reminders", reminderId));
+  return runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(ref);
+    if (existing.exists()) return { created: false };
+    transaction.set(ref, { ...data, createdAt: serverTimestamp() });
+    return { created: true };
+  });
+}
 
 export const updateReminder = (uid, reminderId, data) =>
   updateDoc(doc(db, ...userPath(uid, "reminders", reminderId)), data);
