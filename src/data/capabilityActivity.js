@@ -90,8 +90,16 @@ export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit =
   if (!uid) return () => {};
   let primaryItems = [];
   let associatedItems = [];
+  let primaryReady = false;
+  let associatedReady = !pageId;
+  let primaryError = null;
+  let associatedError = null;
 
   const emit = () => {
+    // A Page-scoped result is complete only after both direct and array
+    // association queries have delivered successfully. Never publish a
+    // partial result as if it were the full Page activity set.
+    if (pageId && (!primaryReady || !associatedReady || primaryError || associatedError)) return;
     const merged = new Map();
     [...primaryItems, ...associatedItems].forEach((item) => merged.set(item.id, item));
     let items = [...merged.values()];
@@ -107,13 +115,23 @@ export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit =
   if (pageId) {
     const base = collection(db, ...path(uid));
     const stopPrimary = onSnapshot(query(base, where("pageId", "==", pageId)), (snap) => {
+      primaryError = null;
+      primaryReady = true;
       primaryItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       emit();
-    }, onError);
+    }, (error) => {
+      primaryError = error;
+      onError?.(error);
+    });
     const stopAssociated = onSnapshot(query(base, where("pageIds", "array-contains", pageId)), (snap) => {
+      associatedError = null;
+      associatedReady = true;
       associatedItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       emit();
-    }, onError);
+    }, (error) => {
+      associatedError = error;
+      onError?.(error);
+    });
     return () => {
       stopPrimary();
       stopAssociated();
