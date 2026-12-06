@@ -25,6 +25,8 @@ export default function Settings() {
   const [dashboardLayouts, setDashboardLayouts] = useState([getDefaultDashboard()]);
   const [activeDashboardId, setActiveDashboardId] = useState("dashboard");
   const [dashboardConfigLoaded, setDashboardConfigLoaded] = useState(false);
+  const [readErrors, setReadErrors] = useState({});
+  const [reloadKey, setReloadKey] = useState(0);
   const dashboardDirtyRef = useRef(false);
   const expectedDashboardIdRef = useRef(null);
 
@@ -57,13 +59,26 @@ export default function Settings() {
     dashboardDirtyRef.current = false;
     expectedDashboardIdRef.current = null;
     setDashboardConfigLoaded(false);
+    setReadErrors({});
+    const reportError = (key) => (error) => setReadErrors((current) => ({
+      ...current,
+      [key]: error?.message || `Unable to load ${key} data. Check your connection and retry.`,
+    }));
+    const clearError = (key) => setReadErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
     const unsubProfile = subscribeProfile(user.uid, (profile) => {
+      clearError("profile");
       if (profile) {
         setName(profile.name || "");
         setAdjustment(profile.hijriAdjustmentDays || 0);
       }
-    });
+    }, reportError("profile"));
     const unsubConfig = subscribeConfig(user.uid, (config) => {
+      clearError("config");
       const layoutState = normalizeDashboardLayouts(config || {});
       const matchesSavedLayout = !expectedDashboardIdRef.current || layoutState.activeDashboardId === expectedDashboardIdRef.current;
       if (!dashboardDirtyRef.current && matchesSavedLayout) {
@@ -77,12 +92,21 @@ export default function Settings() {
         setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
       }
       setDashboardConfigLoaded(true);
-    });
-    const unsubPages = subscribePages(user.uid, (nextPages) => setPages(nextPages));
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities);
-    const unsubNodes = subscribeNodes(user.uid, "core", setNodes);
+    }, reportError("config"));
+    const unsubPages = subscribePages(user.uid, (nextPages) => {
+      clearError("pages");
+      setPages(nextPages);
+    }, { onError: reportError("pages") });
+    const unsubCapabilities = subscribeUserCapabilities(user.uid, (items) => {
+      clearError("capabilities");
+      setUserCapabilities(items);
+    }, { onError: reportError("capabilities") });
+    const unsubNodes = subscribeNodes(user.uid, "core", (items) => {
+      clearError("nodes");
+      setNodes(items);
+    }, { onError: reportError("nodes") });
     return () => { unsubProfile(); unsubConfig(); unsubPages(); unsubCapabilities(); unsubNodes(); };
-  }, [user]);
+  }, [user, reloadKey]);
 
   useEffect(() => {
     if (!selectedPageId && pages[0]) setSelectedPageId(pages[0].id);
@@ -94,6 +118,12 @@ export default function Settings() {
   const detectedTimeZone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "Asia/Kolkata";
 
   const selectedPage = useMemo(() => pages.find((page) => page.id === selectedPageId) || null, [pages, selectedPageId]);
+
+  function retrySettingsReads() {
+    setReadErrors({});
+    setDashboardConfigLoaded(false);
+    setReloadKey((key) => key + 1);
+  }
 
   useEffect(() => {
     if (!selectedPage) return;
@@ -226,6 +256,7 @@ export default function Settings() {
         <p className="text-sm text-parchment-300/70 mt-1">Configure the system and build the Pages you want to use.</p>
       </header>
 
+      {Object.keys(readErrors).length > 0 && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300"><p className="font-semibold">Some Settings data could not be loaded.</p><ul className="mt-1 list-disc pl-5">{Object.entries(readErrors).map(([key, message]) => <li key={key}>{key}: {message}</li>)}</ul><button type="button" onClick={retrySettingsReads} className="mt-3 rounded-md border border-clay-500/40 px-3 py-1.5 text-xs font-semibold">Retry loading Settings</button></div>}
       <form onSubmit={handleSave} className="space-y-6">
         <section className="card p-6 space-y-5">
           <div><h3 className="font-semibold text-lg">Personal preferences</h3><p className="text-xs text-parchment-300/70 mt-1">These preferences belong only to your account.</p></div>
@@ -324,7 +355,7 @@ export default function Settings() {
           {capabilityError && <p className="text-sm text-red-400">{capabilityError}</p>}
         </section>
 
-        <button type="submit" className="bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm">{saved ? "Saved ✓" : "Save personal settings"}</button>
+        <button type="submit" disabled={Boolean(readErrors.profile || readErrors.config)} className="bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm disabled:opacity-40">{saved ? "Saved ✓" : "Save personal settings"}</button>
         {saveError && <p className="text-sm text-red-400">{saveError}</p>}
       </form>
     </div>
