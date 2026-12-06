@@ -4,7 +4,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Last reconciled:** 2026-12-06 — PR #91 code checkpoint `640c2ff`; current branch also contains documentation reconciliation (`d2c848e`), CI concurrency/path filtering (`105ab092`) and heading alignment (`89ae6e0`). CI #47652491965 passed verify, all five emulator regressions and Playwright 50/50. CI #47655009935 passed verify (18 lint warnings / 0 errors; production build has no JS chunk above 500 KB); its expanded emulator/browser suite is still running. Keep remaining package gates open.
+**Last reconciled:** 2026-12-06 — PR #91 branch head before audit `05d2fef`; Firebase startup fix `f950a73`; documentation reconciliation is current through branch head `51b0da7`. CI #1226 passed verify and emulator checks but failed all Playwright tests at startup due to unsafe Firebase chunk splitting. CI #1227 and #1228 were cancelled by subsequent branch updates; CI #1229 is the consolidated run for the current branch. Keep all remaining Phase 2 package gates open until exact-head verification passes.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -365,12 +365,11 @@ Awwab, multi-user collaboration, arbitrary executable plugins, speculative integ
 - **Execution order (owner direction, 2026-12-06):** Phase 2 is the sole active phase. Complete and verify P2A, then P2B, then P2C, then P2D. Do not implement Phase 3 in parallel. Existing partial Phase 3 changes remain frozen until the Phase 2 exit gate passes. A failing test must be diagnosed and fixed, while independent tasks within the current Phase 2 package may continue where safe.
 
 
-## 2026-12-06 consolidated implementation checkpoint
+## 2026-12-06 consolidated implementation checkpoint — Phase 2 execution
 
-- Page archive/restore tracks archive ownership with `archiveRootId`; Trash restore uses `archivedBeforeTrash` and preserves original `trashedAt` retention timestamps.
-- Analytics date ranges use configured-timezone date keys and UTC day arithmetic; DST-boundary regression coverage is included.
-- Page Runtime, Page Builder, Settings Hub and the authenticated profile gate expose read failures with retry actions. Page/Settings owner-scoped state resets on UID changes.
-- Core forms have explicit accessible names. An authenticated browser audit checks form controls, icon-only buttons and primary main landmarks across core and legacy routes; CI #47654203369 is the acceptance gate and remains in progress.
-- Build chunking reduced the App chunk from ~647 KB to ~77 KB and removed the >500 KB JavaScript chunk warning. Firestore query volume and route timing remain open.
-- CI #47652491965 passed 50/50 Playwright tests. CI #47654203369 passed verify, unit/domain tests and build; its emulator/browser suite is still running.
-- Dependency audit continues to report transitive `@grpc/grpc-js` advisories. Do not apply the proposed Firebase 9.14.0 downgrade; targeted compatible resolution or documented non-exposure review remains required.
+- Phase 2 is the only active implementation phase. Phase 3 is frozen/queued until all Phase 2 exit criteria pass.
+- The previous custom Firebase internal-package chunk split was removed in commit `f950a73` after CI #1226 trace evidence showed `TypeError: ie is not a constructor` in a generated Firebase core chunk and the app's Startup error screen.
+- CI #1226: verify and Firestore emulator regressions passed; Playwright failed before authentication because the app could not initialize. This is a product build/runtime regression, not a locator-only test failure.
+- CI #1227 and #1228 were cancelled as later commits superseded their runs. CI #1229 is the consolidated verification run for the current branch head.
+- Dependency audit still reports transitive `@grpc/grpc-js` advisories. Do not apply the proposed Firebase 9.14.0 downgrade; investigate a compatible targeted resolution or document the verified exposure assessment.
+- Do not mark any newly implemented Phase 2 slice accepted until CI or equivalent exact-head local evidence passes. Update each package row with its specific evidence.
