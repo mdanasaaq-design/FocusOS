@@ -263,6 +263,10 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
         createAttemptRef.current = { signature, id: getActivityAttemptDocumentId("task", attemptId) };
       }
       await createCapabilityActivityIfMissing(user.uid, createAttemptRef.current.id, payload);
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_TASK_CREATE_AFTER_WRITE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_TASK_CREATE_AFTER_WRITE__ = false;
+        throw new Error("PERMISSION_DENIED: simulated Task create response failure after persistence.");
+      }
       createAttemptRef.current = null;
       setTitle("");
       setPriority("");
