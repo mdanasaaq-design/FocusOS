@@ -1130,7 +1130,7 @@ function Workout({ user, pageId, items }) {
     <p className="text-xs text-parchment-300/50 mt-1">Log dated sessions, associate them with Nodes or Goals, and retain a searchable training history.</p>
     {error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}
     {(associationErrors.nodes || associationErrors.goals) && <div role="alert" className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-clay-300"><span>{[associationErrors.nodes, associationErrors.goals].filter(Boolean).join(" ")}</span><button type="button" onClick={retryWorkoutAssociations} className="rounded border border-clay-500/40 px-2 py-1 font-semibold">Retry Workout associations</button></div>}
-    <div className="grid grid-cols-2 gap-2 mt-3>
+    <div className="grid grid-cols-2 gap-2 mt-3">
       <div className="rounded bg-ink-700/50 p-2"><b>{sessions}</b><p className="text-[10px] text-parchment-300/50">Recent sessions</p></div>
       <div className="rounded bg-ink-700/50 p-2"><b>{Object.entries(volumeByUnit).map(([unit, value]) => Math.round(value) + " " + unit).join(" · ") || "—"}</b><p className="text-[10px] text-parchment-300/50">Recent volume (last 20 logs)</p></div>
     </div>
