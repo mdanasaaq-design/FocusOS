@@ -1,3 +1,10 @@
+## 2026-12-06 — Task create idempotency (not yet verified)
+
+- New Task creation now retains a unique attempt ID across unchanged-form retries and uses a Firestore transaction to create only when absent. The retry signature excludes the generated current-date field, so crossing local midnight does not accidentally create a second Task. A successful create clears the attempt; a separate submission gets a fresh ID.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Settings draft preservation and account isolation (not yet verified)
 
 - Read retry preserves dirty preference, Dashboard and Page drafts. Successful Page saves reconcile the updated Page into local state. Authenticated-user changes clear prior-owner profile, preference, Page, Node, capability and Dashboard state before new subscriptions hydrate.
