@@ -329,6 +329,10 @@ Reminder time is optional configuration stored on the habit definition. A saved 
 
 Legacy `meta/habitList` and `habitLogs` are retained as source records. Import is explicit, additive and retry-safe. A migration marker is written only after the import completes. Re-importing the same source into another Page reuses the same activity IDs and adds the Page association rather than duplicating the habit or its check-ins. Never delete legacy definitions or logs as part of import.
 
+### 7.11 User-initiated Activity create attempts
+
+For create operations that represent a distinct user action (for example a Workout or Measurement log), allocate an attempt ID before writing and retain it while retrying the unchanged form submission. Use a Firestore transaction that creates the document only when absent. If the write committed but the client received an ambiguous failure, retry converges on the same Activity ID. Once the submission succeeds, clear the attempt token; a later intentional submission gets a fresh ID even if all values are identical. Editing an existing record continues to use its existing ID and update path.
+
 ### 7.10 Goal progress attempt idempotency
 
 Each user-initiated Goal progress log receives a unique attempt ID before its Firestore write. The UI retains that ID while the same value/unit/date submission is retried after an ambiguous failure. A transaction creates the Activity record only if the attempt ID is absent, so a retry cannot double-count progress or overwrite the first committed record. A new intentional log—even with the same value on the same date—receives a new attempt ID and remains a separate history entry. The attempt ID is scoped into the Goal progress document ID; records remain owner-scoped under `users/{uid}/activity`.
