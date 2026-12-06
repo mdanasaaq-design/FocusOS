@@ -25,6 +25,7 @@ export default function Settings() {
   const [dashboardLayouts, setDashboardLayouts] = useState([getDefaultDashboard()]);
   const [activeDashboardId, setActiveDashboardId] = useState("dashboard");
   const [dashboardConfigLoaded, setDashboardConfigLoaded] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const [readErrors, setReadErrors] = useState({});
   const [reloadKey, setReloadKey] = useState(0);
   const dashboardDirtyRef = useRef(false);
@@ -81,6 +82,7 @@ export default function Settings() {
       setDashboard(getDefaultDashboard());
       setDashboardLayouts([getDefaultDashboard()]);
       setActiveDashboardId("dashboard");
+      setProfileLoaded(false);
     }
     setDashboardConfigLoaded(false);
     setReadErrors({});
@@ -96,6 +98,7 @@ export default function Settings() {
     });
     const unsubProfile = subscribeProfile(user.uid, (profile) => {
       clearError("profile");
+      setProfileLoaded(true);
       if (profile && !settingsDirtyRef.current) {
         setName(profile.name || "");
         setAdjustment(profile.hijriAdjustmentDays || 0);
@@ -154,6 +157,7 @@ export default function Settings() {
   function retrySettingsReads() {
     setReadErrors({});
     setDashboardConfigLoaded(false);
+    setProfileLoaded(false);
     setReloadKey((key) => key + 1);
   }
 
@@ -233,7 +237,7 @@ export default function Settings() {
 
   async function handleSave(event) {
     event.preventDefault();
-    if (!dashboardConfigLoaded || readErrors.profile || readErrors.config) return;
+    if (!dashboardConfigLoaded || !profileLoaded || readErrors.profile || readErrors.config) return;
     setSaved(false);
     setSaveError("");
     try {
@@ -399,7 +403,7 @@ export default function Settings() {
           {capabilityError && <p className="text-sm text-red-400">{capabilityError}</p>}
         </section>
 
-        <button type="submit" disabled={!dashboardConfigLoaded || Boolean(readErrors.profile || readErrors.config)} className="bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm disabled:opacity-40">{saved ? "Saved ✓" : "Save personal settings"}</button>
+        <button type="submit" disabled={!dashboardConfigLoaded || !profileLoaded || Boolean(readErrors.profile || readErrors.config)} className="bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm disabled:opacity-40">{saved ? "Saved ✓" : "Save personal settings"}</button>
         {saveError && <p className="text-sm text-red-400">{saveError}</p>}
       </form>
     </div>
