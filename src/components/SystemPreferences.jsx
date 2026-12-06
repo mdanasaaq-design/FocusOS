@@ -48,13 +48,13 @@ export default function SystemPreferences() {
     <div className="border-t border-ink-600 pt-5 space-y-4">
       <div><h4 className="font-medium">Greeting</h4><p className="text-xs text-parchment-300/60 mt-1">Choose a time-based greeting and optionally add a fixed greeting before it.</p></div>
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={preferences.greeting.enabled} onChange={(e) => updateNested("greeting", { enabled: e.target.checked })} /> Enable greeting</label>
-      <select value={preferences.greeting.mode} onChange={(e) => updateNested("greeting", { mode: e.target.value })} className={inputClass}><option value="time">Time-based greeting</option><option value="custom">Custom greeting</option></select>
-      {preferences.greeting.mode === "custom" ? <input value={preferences.greeting.text} onChange={(e) => updateNested("greeting", { text: e.target.value })} className={inputClass} placeholder="Hello…" /> : <>
+      <select aria-label="Greeting mode" value={preferences.greeting.mode} onChange={(e) => updateNested("greeting", { mode: e.target.value })} className={inputClass}><option value="time">Time-based greeting</option><option value="custom">Custom greeting</option></select>
+      {preferences.greeting.mode === "custom" ? <input value={preferences.greeting.text} onChange={(e) => updateNested("greeting", { text: e.target.value })} className={inputClass} aria-label="Custom greeting" placeholder="Hello…" /> : <>
         <div className="grid md:grid-cols-2 gap-3">{Object.entries(preferences.greeting.timeMessages).map(([key, value]) => <label key={key} className="text-xs text-parchment-300 capitalize">{key}<input value={value} onChange={(e) => updateNested("greeting", { timeMessages: { ...preferences.greeting.timeMessages, [key]: e.target.value } })} className={`${inputClass} mt-1`} /></label>)}</div>
         <div className="rounded-xl border border-ink-600 bg-ink-800/40 p-4 space-y-3">
           <p className="text-xs font-medium">Fixed greeting</p>
           <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={preferences.greeting.prefixEnabled} onChange={(e) => updateNested("greeting", { prefixEnabled: e.target.checked })} /> Show before time-based greeting</label>
-          <input value={preferences.greeting.prefixText} onChange={(e) => updateNested("greeting", { prefixText: e.target.value })} className={inputClass} placeholder="Assalamualaikum" />
+          <input aria-label="Greeting prefix" value={preferences.greeting.prefixText} onChange={(e) => updateNested("greeting", { prefixText: e.target.value })} className={inputClass} placeholder="Assalamualaikum" />
         </div>
       </>}
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={preferences.greeting.includeName} onChange={(e) => updateNested("greeting", { includeName: e.target.checked })} /> Include display name</label>
