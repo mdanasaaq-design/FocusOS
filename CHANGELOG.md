@@ -1,3 +1,11 @@
+## 2026-12-06 — Correct chronological Measurement deltas
+
+- Measurement history now compares each entry only with the nearest strictly earlier record of the same name and unit. Older entries no longer compare against newer values, and different units are never subtracted.
+- Added pure regression assertions for chronological order, unit mismatch, different measurement names and malformed dates, plus authenticated browser coverage for a current value compared with the prior day's value.
+- Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Retry-safe Calendar event creation
 
 - Calendar event creation now allocates a reminder document ID before writing and retains it while the unchanged form is retried. A Firestore transaction creates the reminder only when absent, preventing duplicate events after ambiguous write responses.
