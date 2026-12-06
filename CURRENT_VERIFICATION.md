@@ -1,3 +1,10 @@
+## 2026-12-06 — Measurement history delta correctness (not yet verified)
+
+- Measurement deltas now use the nearest strictly earlier record with the same name and unit. Newer records and different units are excluded from the baseline calculation.
+- Added pure regression assertions and browser coverage for a current Measurement compared with a prior-day entry. No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Calendar event create idempotency (not yet verified)
 
 - Calendar event creation now retains a generated reminder ID across retries of the unchanged form and uses a Firestore transaction that creates only when absent. Existing event updates and deletes retain their existing IDs.
