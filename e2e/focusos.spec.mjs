@@ -498,8 +498,12 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
 
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_CAPABILITIES_READ__ = true; });
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
+    await expect(page.getByText("Simulated Page capability read failure.", { exact: true })).toBeVisible({ timeout: 10000 });
+    await page.getByRole("button", { name: "Retry Page data", exact: true }).click();
+    await expect(page.getByText("Simulated Page capability read failure.", { exact: true })).toHaveCount(0);
     const pageId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1);
     await expect(page.getByRole("link", { name: "Focus Sessions", exact: true })).toBeVisible();
 
@@ -519,9 +523,23 @@ test.describe("FocusOS core regression", () => {
     await itemForm.locator('button[type="submit"]').click();
     await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
 
-    // Configured Tool Views render inside the Page overview; they are not legacy capability routes.
+    // Configured Tool Views render inside the Page overview and share the same Activity record IDs as standalone tools.
     await expect(page.getByPlaceholder("Task name")).toBeVisible();
     await expect(page).toHaveURL(/\/page\/[^/]+$/);
+    const pageTaskName = "E2E Page Task " + Date.now();
+    await page.getByPlaceholder("Task name").fill(pageTaskName);
+    await page.getByLabel("Priority").selectOption("normal");
+    await page.getByRole("button", { name: "Add task", exact: true }).click();
+    const pageTaskRow = page.getByTestId("task-record").filter({ hasText: pageTaskName });
+    await expect(pageTaskRow).toBeVisible({ timeout: 15000 });
+    const pageTaskId = await pageTaskRow.getAttribute("data-record-id");
+    expect(pageTaskId).toBeTruthy();
+    await page.goto("/tools/tasks");
+    const standaloneTaskRow = page.getByTestId("task-record").filter({ hasText: pageTaskName });
+    await expect(standaloneTaskRow).toBeVisible({ timeout: 15000 });
+    expect(await standaloneTaskRow.getAttribute("data-record-id")).toBe(pageTaskId);
+    await page.goto(`/page/${pageId}`);
+    await expect(page.getByTestId("task-record").filter({ hasText: pageTaskName })).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
@@ -530,6 +548,9 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel(/Reference code/)).toHaveValue("FOCUS-001", { timeout: 15000 });
     await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
     await expect(page.getByPlaceholder("Task name")).toBeVisible({ timeout: 15000 });
+    const restoredTaskRow = page.getByTestId("task-record").filter({ hasText: pageTaskName });
+    await expect(restoredTaskRow).toBeVisible({ timeout: 15000 });
+    expect(await restoredTaskRow.getAttribute("data-record-id")).toBe(pageTaskId);
   });
 
   test("Trash restores Page subtrees and permanent deletion preserves underlying records", async ({ page }) => {

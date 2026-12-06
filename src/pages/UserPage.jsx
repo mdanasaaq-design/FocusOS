@@ -82,7 +82,13 @@ export default function UserPage() {
       setNodes(items);
       clearRelatedError("nodes");
     }, { onError: handleRelatedDataError("nodes") });
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, (items) => {
+    const failNextCapabilitiesRead = import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true"
+      && window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_CAPABILITIES_READ__ === true;
+    if (failNextCapabilitiesRead) {
+      window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_CAPABILITIES_READ__ = false;
+      setRelatedErrors((current) => ({ ...current, capabilities: "Simulated Page capability read failure." }));
+    }
+    const unsubCapabilities = failNextCapabilitiesRead ? () => {} : subscribeUserCapabilities(user.uid, (items) => {
       setUserCapabilities(items);
       clearRelatedError("capabilities");
     }, { onError: handleRelatedDataError("capabilities") });
