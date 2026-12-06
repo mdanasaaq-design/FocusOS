@@ -1436,6 +1436,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByLabel("Load unit").selectOption("kg");
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
     await expect(workoutRow).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
+    await expect(page.getByRole("button", { name: "Add workout", exact: true })).toBeVisible({ timeout: 15000 });
 
     await page.reload();
     await expect(page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate }).filter({ hasText: "3×10 · 40 kg · 30m" })).toHaveCount(1, { timeout: 15000 });
