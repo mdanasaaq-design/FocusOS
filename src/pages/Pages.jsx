@@ -514,7 +514,7 @@ export default function Pages() {
                 const tool = TOOL_DEFINITIONS.find((item) => item.key === placement.toolKey);
                 const view = getToolViewDefinition(placement.toolKey, placement.viewKey);
                 if (!tool || !view) return null;
-                return <div key={placement.id} className="rounded-lg border border-ink-700 bg-ink-800/40 p-3 space-y-3">
+                return <div key={placement.id} data-testid="tool-view-placement" data-placement-id={placement.id} className="rounded-lg border border-ink-700 bg-ink-800/40 p-3 space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <div><p className="text-sm font-semibold">{tool.label}</p><p className="text-[10px] text-parchment-300/45">Placement {index + 1} · {placement.id.slice(0, 8)}</p></div>
                     <div className="flex items-center gap-1">
