@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Timetable data integrity)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `3a75060` (Timetable normalization/validation now separates repairable IDs from invalid time ranges and blocks malformed collections; preceding commits wire the repair flow into Timetables UI).
+- Duplicate/missing legacy entry IDs now render as unique repair placeholders, remain ineligible for check-ins and can be assigned fresh stable IDs only through explicit save when the schedule otherwise validates.
+- Pure regression assertions are added but unverified. Consolidated local PC verification remains pending. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Task create reliability)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
