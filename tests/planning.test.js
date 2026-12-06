@@ -1,6 +1,7 @@
 import { getRecurringTaskId } from "../src/domain/taskSchedule.js";
 import { getGoalProgressId } from "../src/domain/goalProgress.js";
 import { getActivityAttemptDocumentId } from "../src/domain/activityAttempt.js";
+import { getMeasurementDelta } from "../src/domain/measurement.js";
 import assert from "node:assert/strict";
 import { createTarget, createSchedule, nextScheduledDate, summarizeInsights, periodStart, periodEnd, isInTargetPeriod } from "../src/data/planning.js";
 
@@ -49,3 +50,16 @@ assert.equal(getActivityAttemptDocumentId("measurement", "attempt/1"), "activity
 assert.notEqual(getActivityAttemptDocumentId("workout", "attempt-1"), getActivityAttemptDocumentId("workout", "attempt-2"));
 assert.throws(() => getActivityAttemptDocumentId("", "attempt-1"), /record type/);
 assert.throws(() => getActivityAttemptDocumentId("workout", ""), /attempt ID/);
+
+const measurementHistory = [
+  { id: "m3", title: "Weight", unit: "kg", date: "2026-12-06", value: 70 },
+  { id: "m2", title: "Weight", unit: "kg", date: "2026-12-05", value: 71 },
+  { id: "m1", title: "Weight", unit: "kg", date: "2026-12-01", value: 72 },
+  { id: "m4", title: "Weight", unit: "lb", date: "2026-12-04", value: 160 },
+  { id: "m5", title: "Body Fat", unit: "%", date: "2026-12-05", value: 18 },
+];
+assert.equal(getMeasurementDelta(measurementHistory[0], measurementHistory), -1, "latest entry compares with nearest earlier same-unit entry");
+assert.equal(getMeasurementDelta(measurementHistory[1], measurementHistory), -1, "older entry must not compare against a newer record");
+assert.equal(getMeasurementDelta(measurementHistory[3], measurementHistory), null, "unit changes must not be compared");
+assert.equal(getMeasurementDelta(measurementHistory[4], measurementHistory), null, "different measurements must not be compared");
+assert.equal(getMeasurementDelta({ id: "bad", title: "Weight", date: "bad", value: 70 }, measurementHistory), null);
