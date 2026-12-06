@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Fitness record reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `7adfd71` (authenticated Workout regression verifies repeated identical intentional submissions remain distinct; implementation adds retry-safe transactional creates for Workout and Measurement).
+- Goal progress, Workout and Measurement create flows now use retained attempt IDs and Firestore create-if-missing transactions, preventing ambiguous-response retries from double-counting while preserving distinct user actions.
+- Pure assertions and browser regressions are added but unverified. Consolidated local PC verification remains pending. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Goals progress reliability)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
