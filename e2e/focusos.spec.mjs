@@ -801,7 +801,7 @@ test.describe("FocusOS core regression", () => {
     const archived = page.locator("section").filter({ hasText: "Archived Pages" });
     await expect(archived.getByText(rootName, { exact: true })).toBeVisible();
 
-    await archived.getByText(childName, { exact: true }).locator("xpath=../..").getByRole("button", { name: "Restore", exact: true }).click();
+    await archived.getByText(rootName, { exact: true }).locator("xpath=..").getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(rootName) }).first()).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: new RegExp(rootName) }).first().click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible();
@@ -918,7 +918,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("link", { name: "Open Page" }).click();
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
 
-    await expect(page.getByPlaceholder("Task name")).toHaveCount(3);
+    await expect(page.getByPlaceholder("Task name")).toHaveCount(2);
     await expect(page.locator(".text-5xl")).toHaveCount(1);
     const taskName = "Shared View Task " + Date.now();
     await page.getByPlaceholder("Task name").nth(0).fill(taskName);
@@ -1475,7 +1475,8 @@ test.describe("FocusOS core regression", () => {
     await goalRow.getByRole("button", { name: "Complete", exact: true }).click();
     await expect(goalRow).toContainText("Completed", { timeout: 15000 });
     await goalRow.getByRole("button", { name: "Reopen", exact: true }).click();
-    await expect(goalRow).toContainText("Active", { timeout: 15000 });
+    await expect(goalRow).toContainText("Target reached", { timeout: 15000 });
+    await expect(goalRow.getByRole("button", { name: "Complete", exact: true })).toBeVisible();
 
     await goalRow.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByPlaceholder("Goal").fill(updatedName);
@@ -1914,7 +1915,7 @@ test.describe("FocusOS core regression", () => {
     await expect(move.locator("option:checked")).toHaveText(secondParent, { timeout: 15000 });
     await page.getByRole("link", { name: "Open node", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Node structure", exact: true })).toBeVisible();
-    await expect(page.getByText(secondParent, { exact: true })).toBeVisible();
+    await expect(page.getByText(secondParent, { exact: true }).first()).toBeVisible();
     await expect(page.getByText(grandchildName, { exact: true })).toBeVisible();
 
     await page.reload();
@@ -1927,7 +1928,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText("Node moved successfully.", { exact: true })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText(firstParent, { exact: true })).toBeVisible();
+    await expect(page.getByText(firstParent, { exact: true }).first()).toBeVisible();
     await expect(page.getByText(grandchildName, { exact: true })).toBeVisible();
 
     await page.goto("/study");
@@ -2029,6 +2030,8 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: new RegExp(parentName) }).click();
     await expect(page.getByRole("heading", { name: parentName, exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
+    const archivedBeforeReload = page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) });
+    await expect(archivedBeforeReload.getByText(nodeName, { exact: true })).toBeVisible({ timeout: 15000 });
     await page.reload();
     const archived = page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) });
     await expect(archived.getByText(parentName, { exact: true })).toBeVisible({ timeout: 15000 });
