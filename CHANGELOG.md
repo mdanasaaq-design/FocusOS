@@ -1,3 +1,12 @@
+## 2026-12-06 — Page subtree archive, timezone-safe analytics and runtime read recovery
+
+- Page archive now marks the full non-trashed subtree; restoring an archived root restores its non-trashed descendants. The Archived Pages list shows only subtree roots and preserves Trash/retention as a separate state.
+- Analytics date ranges now use configured-timezone date keys and UTC day arithmetic, with DST-boundary and invalid-range regression coverage.
+- Page Capability Runtime now surfaces Firestore activity/Page subscription errors and provides a retry action.
+- Corrected Playwright regression expectations and sequencing for multiple Task placements, Goal target-reached status, Node archive persistence and ambiguous parent-name locators. CI verification is pending for the browser suite.
+
+---
+
 ## 2026-12-06 — Retry-safe Timetable creation
 
 - New timetable saves now allocate the document ID before the write and use a Firestore create-if-missing transaction. The editor retains the same ID and normalized draft across retries after ambiguous responses.

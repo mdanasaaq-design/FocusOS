@@ -519,3 +519,12 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 - No tests, lint, build, emulator suite or browser suite were run for these newest commits, in accordance with the requested consolidated local test session. Status: **Implemented, verification pending**.
 - Latest known CI before these commits: #47541826419 — verify passed; Playwright 44 passed / 3 failed. The failures included an undefined `nodeName` in a Page archive test and incorrect Study archived-row locators; these test defects have been corrected in subsequent commits, but the correction is not yet verified.
 - No production data, Firestore rules, dependencies or deployment changed.
+
+
+## 2026-12-06 — Page subtree lifecycle, analytics date keys and Page tool read recovery
+
+- Commit `29b5122` changes Page archive to mark the complete non-trashed subtree as archived in 400-write batches. Restoring a Page restores its non-trashed subtree; the Archived Pages list shows only archived subtree roots. Trash timestamps are preserved and remain a separate lifecycle.
+- Analytics now derives a bounded date-key range from the configured timezone's current day and uses UTC calendar-day arithmetic. Added DST-boundary and invalid-range regression assertions.
+- Page Capability Runtime now renders activity/Page subscription errors and exposes a retry that re-establishes both listeners.
+- CI #47650935139 verify job passed `npm ci`, `npm run lint`, `npm test` and `npm run build`. Lint reported 16 warnings and 0 errors. The E2E/emulator job had not completed at the time of this record; no browser acceptance is claimed for these changes yet.
+- Earlier CI #47587461822 had 43 Playwright passes and five failures. The branch contains corrections for the Page archive subtree contract, the two-Tasks-placement expectation, Goal status wording, Node archive sequencing and ambiguous Node parent text locators. The rerun is the acceptance gate.

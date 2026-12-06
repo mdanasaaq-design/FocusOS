@@ -1,3 +1,16 @@
+## Current implementation checkpoint — 2026-12-06 (Page lifecycle, analytics and runtime recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
+- Latest inspected implementation commit: `29b5122`.
+- Page archive/restore now operates on the full non-trashed Page subtree; the Archived Pages list exposes only subtree roots. Trash remains distinct and preserves its retention timestamps.
+- Analytics range generation now uses timezone-local date keys with UTC date-key arithmetic, preventing host-timezone/DST drift. Added DST-boundary and range-clamping assertions.
+- Page Capability Runtime now displays activity/Page subscription errors and retries both listeners rather than leaving the error state hidden.
+- Regression corrections are in the branch for Page subtree archive/restore, Tasks placement count, Goal target-reached status, Node archive sequencing and reparent selectors. These corrections are not considered verified until the current Playwright rerun passes.
+- CI #47650935139: dependency install, lint, unit/domain tests and production build passed; lint reports 16 warnings and 0 errors. The authenticated emulator/Playwright job is still running at this checkpoint.
+- Phase estimates remain provisional at 44% / 18%; no percentage increase is claimed until package acceptance evidence is complete.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (latest reliability batch)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
