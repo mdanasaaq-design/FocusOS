@@ -89,7 +89,19 @@ export async function updatePage(uid, pageId, data = {}) {
 }
 
 export async function archivePage(uid, pageId, archived = true) {
-  return updatePage(uid, pageId, { archived, ...(archived ? {} : { trashedAt: null }) });
+  if (!uid || !pageId) throw new Error("uid and pageId are required.");
+  const subtree = await getPageSubtree(uid, pageId);
+  const affected = subtree.filter((page) => !page.trashedAt);
+  for (let i = 0; i < affected.length; i += 400) {
+    const batch = writeBatch(db);
+    affected.slice(i, i + 400).forEach((page) => {
+      batch.update(doc(db, ...pagesPath(uid, page.id)), {
+        archived,
+        updatedAt: serverTimestamp(),
+      });
+    });
+    await batch.commit();
+  }
 }
 
 async function getPageSubtree(uid, pageId) {
