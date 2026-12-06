@@ -106,16 +106,11 @@ export default function Timetables() {
   const validation = validateEntries(draft.entries);
   const activeEntries = activeTimetable ? normalizeTimetableEntries(activeTimetable.entries) : [];
   const activeValidation = validateEntries(activeEntries);
-  const activeHasMalformedEntries = Boolean(activeTimetable && (
-    (activeTimetable.entries != null && !Array.isArray(activeTimetable.entries))
-    || (Array.isArray(activeTimetable.entries) && activeTimetable.entries.some((entry) => (
-      !entry || typeof entry !== "object" || typeof entry.id !== "string" || !entry.id.trim()
-    )))
-  ));
+  const activeHasMalformedEntries = Boolean(activeTimetable && activeValidation.invalidIds.size > 0);
 
   async function handleSave(e) {
     e.preventDefault();
-    if (!draft.name.trim() || !validation.isValid || savingTimetable) return;
+    if (!draft.name.trim() || !validation.canSave || savingTimetable) return;
     setError("");
     setSavingTimetable(true);
     try {
@@ -402,7 +397,7 @@ export default function Timetables() {
                 )}
                 {validation.invalidIds.size > 0 && (
                   <p className="text-xs text-clay-400 flex items-center gap-1.5">
-                    <AlertTriangle size={13} /> Choose valid 24-hour times and ensure each end time is after its start time
+                    <AlertTriangle size={13} /> Repair missing/duplicate entry IDs and choose valid 24-hour times with each end after its start
                   </p>
                 )}
               </div>
@@ -410,7 +405,7 @@ export default function Timetables() {
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  disabled={!validation.isValid || !draft.name.trim() || savingTimetable}
+                  disabled={!validation.canSave || !draft.name.trim() || savingTimetable}
                   className="flex-1 bg-brass-500 hover:bg-brass-400 disabled:opacity-40 disabled:cursor-not-allowed text-ink-950 font-semibold rounded-lg py-2 text-sm flex items-center justify-center gap-1.5"
                 >
                   <Check size={15} /> {savingTimetable ? "Saving…" : "Save timetable"}
