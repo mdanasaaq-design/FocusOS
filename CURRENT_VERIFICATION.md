@@ -1,3 +1,10 @@
+## 2026-12-06 — Timetable create idempotency (not yet verified)
+
+- New timetable saves now preallocate an ID and use transaction create-if-missing. The same unchanged draft and any generated repair IDs are retained across retries, preventing duplicate timetable documents and completion-history key churn after an ambiguous write response. Existing edits keep their original document ID.
+- No tests, lint, build, emulator or Playwright run has been performed for this change. Consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Timetable entry ID integrity (not yet verified)
 
 - Normalization now gives duplicate legacy IDs unique repair placeholders. Missing/duplicate IDs are invalid and cannot receive completion check-ins. Explicit save can repair ID-only defects when times are valid and non-overlapping; invalid times, conflicts and malformed collections remain blocked.
