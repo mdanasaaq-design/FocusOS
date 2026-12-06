@@ -5,7 +5,7 @@ import { SUPPORTED_LANGUAGES, LANGUAGE_OPTIONS, translations, t } from "../src/l
 assert.deepEqual(SUPPORTED_LANGUAGES, Object.keys(translations));
 assert.deepEqual(SUPPORTED_LANGUAGES, ["en", "ur", "hi", "ar", "te", "bn"]);
 assert.equal(LANGUAGE_OPTIONS[0][0], "en");
-assert.ok(LANGUAGE_OPTIONS.slice(1).every(([, label]) => /partial|جزوی|آंशिक|جزئية|పాక్షిక|আংশিক/i.test(label)), "non-English languages must disclose partial translation coverage");
+assert.ok(LANGUAGE_OPTIONS.slice(1).every(([, label]) => /partial|جزوی|आंशिक|جزئية|పాక్షిక|আংশিক/i.test(label)), "non-English languages must disclose partial translation coverage");
 assert.equal(t("ur", "dashboard"), translations.ur.dashboard);
 assert.equal(t("ur", "notYetTranslated"), "notYetTranslated", "missing translations fall back to the key rather than blank UI");
 assert.equal(t("unsupported", "dashboard"), translations.en.dashboard, "unsupported languages fall back to English");
