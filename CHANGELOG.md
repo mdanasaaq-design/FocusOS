@@ -1,3 +1,11 @@
+## 2026-12-06 — Focus and Fitness association recovery
+
+- Focus now keeps Node and Task association read errors separate and can retry both listeners. Goals retries Node association reads. Workout and Measurement keep Node and Goal read errors independent and provide a shared retry that re-establishes both subscriptions.
+- Successful snapshots clear only their own source error; a successful Node listener cannot hide a failed Goal listener, or vice versa. These read failures remain separate from record mutation errors.
+- Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Complete Page Activity subscription results
 
 - Page-scoped Activity subscriptions now wait for both the direct `pageId` query and the `pageIds` association query before emitting a result. A successful listener can no longer hide an error from the other listener or publish an incomplete result as complete.
