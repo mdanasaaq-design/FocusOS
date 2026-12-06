@@ -60,7 +60,27 @@ export default function Pages() {
   const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    if (!user) return undefined;
+    setPages([]);
+    setArchivedPages([]);
+    setUserCapabilities([]);
+    setGlobalToolSettings({});
+    setSelectedPageId("");
+    setDraft(DEFAULT_DRAFT);
+    setNewPageName("");
+    setChildName("");
+    setPageQuery("");
+    setExpanded({});
+    setMessage("");
+    setError("");
+    setPagesLoadError("");
+    setRelatedErrors({ archivedPages: "", capabilities: "", toolSettings: "" });
+    pendingSelectedPageId.current = "";
+    appliedRequestedPageId.current = "";
+    if (!user?.uid) {
+      setPagesLoading(false);
+      return undefined;
+    }
+    setPagesLoading(true);
     const handlePagesError = (err) => {
       setPagesLoading(false);
       setPagesLoadError(err.message || "Unable to load Pages. Check your connection and try again.");
@@ -79,7 +99,7 @@ export default function Pages() {
       setRelatedErrors((current) => ({ ...current, toolSettings: "" }));
     }, (err) => setRelatedErrors((current) => ({ ...current, toolSettings: err.message || "Unable to load tool settings." })));
     return () => { unsubPages(); unsubArchivedPages(); unsubCapabilities(); unsubToolSettings(); };
-  }, [user, retryKey]);
+  }, [user?.uid, retryKey]);
 
   function retryPageReads() {
     setPagesLoading(true);
