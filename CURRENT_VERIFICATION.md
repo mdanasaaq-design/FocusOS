@@ -1,3 +1,16 @@
+## 2026-12-06 — Phase 2 browser startup root cause and correction
+
+- Exact failing candidate: PR #91 head `05d2fef2357ba8c92c46f05afe369afac93f13ed`; CI run [#47655331723](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47655331723) / run #1226.
+- `verify` passed: `npm ci`, dependency audit inventory, `npm run lint`, `npm test`, and `npm run build`. The E2E job also passed Firebase emulator startup, Auth account seeding, Firestore owner-only rules, backup/restore, Node path repair, Page lifecycle, and shared-record regressions.
+- Playwright failed because the app rendered its explicit **Startup error** screen before authentication. The retained trace records `TypeError: ie is not a constructor` at generated `firebase-core-D03uMaZb.js`; the Sign in locator timeouts were downstream symptoms. This disproves the earlier assumption that the primary problem was the test's Sign in locator or Auth emulator seed.
+- Root cause isolated to the custom Rolldown `codeSplitting.groups` rule in `vite.config.js`, which split Firebase internal packages into multiple generated `firebase-core-*` and `firebase-auth-*` chunks. This broke Firebase SDK initialization at runtime despite a successful build.
+- Correction committed as `f950a7350e375a5d8548090c4ae7c96cf21d3b20`: removed the unsafe custom Firebase-internal split and restored the known-good default Vite configuration from `main`. This intentionally restores the prior bundle behavior until a safe, independently verified optimization is available.
+- CI run [#47668649148](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47668649148) / run #1227 is testing the correction. **Pending at this record:** verify job and all emulator/Playwright checks on the exact fix SHA. Do not treat the fix as verified until the run completes successfully.
+- Phase execution order corrected by owner direction: Phase 2 is the only active implementation phase; Phase 3 is frozen/queued until all Phase 2 exit criteria pass. The Phase 2 48% and Phase 3 25% figures remain provisional implementation estimates, not acceptance rates.
+- No Firebase rules, production data, production deployment, or dependency versions were changed.
+
+---
+
 ## 2026-12-06 — Additional reliability corrections (not yet verified)
 
 - Settings profile and preference draft dirty flags are now independent. A preference edit no longer suppresses profile hydration after a retry; profile and config snapshots are both required before personal settings can be saved.
