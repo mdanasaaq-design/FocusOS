@@ -1,3 +1,11 @@
+## 2026-12-06 — Retry-safe Calendar event creation
+
+- Calendar event creation now allocates a reminder document ID before writing and retains it while the unchanged form is retried. A Firestore transaction creates the reminder only when absent, preventing duplicate events after ambiguous write responses.
+- Existing event edit/delete paths continue to use the original reminder ID. The new event flow remains owner-scoped and does not alter recurring-event source semantics.
+- Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Retry-safe Workout and Measurement creation
 
 - New Workout and Measurement submissions now allocate an attempt ID and retain it while the unchanged form is retried. A Firestore transaction creates the Activity record only when absent, preventing duplicate logs after an ambiguous write response.
