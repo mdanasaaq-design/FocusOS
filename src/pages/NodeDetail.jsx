@@ -46,6 +46,7 @@ export default function NodeDetail() {
   const [loadingValues, setLoadingValues] = useState(true);
   const [valuesLoadError, setValuesLoadError] = useState("");
   const [valuesRetryKey, setValuesRetryKey] = useState(0);
+  const nodeId = node?.id;
   const [savingValues, setSavingValues] = useState(false);
   const [message, setMessage] = useState("");
   const [editingIdentity, setEditingIdentity] = useState(false);
@@ -100,23 +101,24 @@ export default function NodeDetail() {
   }, [node]);
 
   useEffect(() => {
-    if (!user || !node) return;
+    if (!user || !nodeId) return;
     let active = true;
     setLoadingValues(true);
     setValuesLoadError("");
+    setMessage("");
     setValues({});
     const failNextRead = import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true"
       && window.__FOCUSOS_E2E_FAIL_NEXT_NODE_VALUE_READ__ === true;
     if (failNextRead) window.__FOCUSOS_E2E_FAIL_NEXT_NODE_VALUE_READ__ = false;
     const read = failNextRead
       ? Promise.reject(new Error("Simulated Node data read failure."))
-      : getNodeFieldValues(user.uid, node.id, dateKey);
+      : getNodeFieldValues(user.uid, nodeId, dateKey);
     read
       .then((nextValues) => { if (active) setValues(nextValues); })
       .catch((error) => { if (active) setValuesLoadError(error.message || "Unable to load saved data."); })
       .finally(() => { if (active) setLoadingValues(false); });
     return () => { active = false; };
-  }, [user, node, dateKey, valuesRetryKey]);
+  }, [user, nodeId, dateKey, valuesRetryKey]);
 
   const capabilityLabels = useMemo(() => {
     const customMap = new Map(customCapabilities.map((capability) => [userCapabilityKey(capability.id), capability.name]));
