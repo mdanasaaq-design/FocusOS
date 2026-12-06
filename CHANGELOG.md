@@ -1,3 +1,11 @@
+## 2026-12-06 — Complete Page Activity subscription results
+
+- Page-scoped Activity subscriptions now wait for both the direct `pageId` query and the `pageIds` association query before emitting a result. A successful listener can no longer hide an error from the other listener or publish an incomplete result as complete.
+- Page Capability Runtime clears stale Activity results when a subscription fails and restores them only after a successful retry.
+- Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Localization coverage regression assertions
 
 - Added pure checks that every non-English language option explicitly discloses partial translation coverage, untranslated keys do not render blank, and unsupported language codes fall back to English.
