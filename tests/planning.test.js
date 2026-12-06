@@ -1,4 +1,5 @@
 import { getRecurringTaskId } from "../src/domain/taskSchedule.js";
+import { getGoalProgressId } from "../src/domain/goalProgress.js";
 import assert from "node:assert/strict";
 import { createTarget, createSchedule, nextScheduledDate, summarizeInsights, periodStart, periodEnd, isInTargetPeriod } from "../src/data/planning.js";
 
@@ -35,3 +36,9 @@ assert.equal(getRecurringTaskId("task/legacy", "2026-12-07"), "recurring-task%2F
 assert.equal(getRecurringTaskId("task-123", "2026-12-07"), getRecurringTaskId("task-123", "2026-12-07"), "retry IDs must be deterministic");
 assert.throws(() => getRecurringTaskId("", "2026-12-07"), /source Task ID/);
 assert.throws(() => getRecurringTaskId("task-123", "not-a-date"), /valid next due date/);
+
+assert.equal(getGoalProgressId("goal-123", "attempt-456"), "goal-progress-goal-123-attempt-456");
+assert.equal(getGoalProgressId("goal/legacy", "attempt/one"), "goal-progress-goal%2Flegacy-attempt%2Fone");
+assert.notEqual(getGoalProgressId("goal-123", "attempt-456"), getGoalProgressId("goal-123", "attempt-789"), "separate user progress logs must remain separate");
+assert.throws(() => getGoalProgressId("", "attempt-456"), /Goal ID/);
+assert.throws(() => getGoalProgressId("goal-123", ""), /attempt ID/);
