@@ -315,7 +315,7 @@ export default function Timetables() {
               <h3 className="text-lg font-display font-semibold">
                 {editingId === "new" ? "New Timetable" : "Edit Timetable"}
               </h3>
-              <button onClick={closeEditor} className="text-parchment-300 hover:text-parchment-100">
+              <button type="button" aria-label="Close timetable editor" onClick={closeEditor} className="text-parchment-300 hover:text-parchment-100">
                 <X size={18} />
               </button>
             </div>
