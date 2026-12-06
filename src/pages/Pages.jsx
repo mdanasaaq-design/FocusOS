@@ -423,7 +423,7 @@ export default function Pages() {
             <select value={newPageIcon} onChange={(event) => setNewPageIcon(event.target.value)} className="w-28 h-10 bg-ink-700 border border-ink-600 rounded-lg px-2 text-sm" aria-label="Page icon">
               {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
             </select>
-            <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} placeholder="New Page name..." className="flex-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" />
+            <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} aria-label="New Page name" placeholder="New Page name..." className="flex-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" />
           </div>
           <button type="submit" disabled={saving || !newPageName.trim()} className="inline-flex items-center gap-2 bg-brass-500 hover:bg-brass-400 disabled:opacity-40 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm"><Plus size={16} /> Create Page</button>
         </form>
@@ -453,8 +453,8 @@ export default function Pages() {
 
           <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-3">
             <div><p className="text-[11px] text-parchment-300/50 mb-2">Icon</p><div className="flex flex-wrap gap-1.5">{PAGE_ICONS.map(([key, Icon]) => <button key={key} type="button" onClick={() => setDraft((current) => ({ ...current, icon: key }))} aria-label={key} title={key} className={`h-9 w-9 rounded-lg border flex items-center justify-center ${draft.icon === key ? "border-brass-500 bg-brass-500/15 text-brass-400" : "border-ink-600 bg-ink-700"}`}><Icon size={17} /></button>)}</div></div>
-            <div className="space-y-3"><input value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /><textarea value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} rows={2} placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></div>
-            <input type="color" value={draft.color} onChange={(event) => setDraft((current) => ({ ...current, color: event.target.value }))} className="h-10 w-14 bg-transparent border-0" />
+            <div className="space-y-3"><input aria-label="Page name" value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /><textarea value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} rows={2} aria-label="Page description" placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></div>
+            <input type="color" aria-label="Page color" value={draft.color} onChange={(event) => setDraft((current) => ({ ...current, color: event.target.value }))} className="h-10 w-14 bg-transparent border-0" />
           </div>
 
           <section className="border-t border-ink-700 pt-5 space-y-3">
@@ -476,7 +476,7 @@ export default function Pages() {
               <select value={childIcon} onChange={(event) => setChildIcon(event.target.value)} className="w-28 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-sm" aria-label="Child Page icon">
                 {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
               </select>
-              <input value={childName} onChange={(event) => setChildName(event.target.value)} placeholder={`New Page inside “${selectedPage.name}”...`} className="flex-1 min-w-[180px] bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+              <input value={childName} onChange={(event) => setChildName(event.target.value)} aria-label="Child Page name" placeholder={`New Page inside “${selectedPage.name}”...`} className="flex-1 min-w-[180px] bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
               <button type="submit" disabled={saving || !childName.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Plus size={15} /> Add child</button>
             </form>
             {childPages.length > 0 && <div className="grid sm:grid-cols-2 gap-2">{childPages.map((child) => { const Icon = PAGE_ICONS.find(([key]) => key === child.icon)?.[1] || FileText; return <button key={child.id} type="button" onClick={() => setSelectedPageId(child.id)} className="flex items-center gap-3 rounded-lg border border-ink-700 bg-ink-800/50 px-3 py-3 text-left hover:bg-ink-800"><Icon size={17} /><span className="min-w-0 flex-1"><span className="block text-sm truncate">{child.name}</span><span className="block text-[11px] text-parchment-300/40">{pageHasChildren(visiblePageList, child.id) ? "Folder" : "Page"}</span></span><ChevronRight size={14} /></button>; })}</div>}
