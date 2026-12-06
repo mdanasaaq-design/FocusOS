@@ -1,3 +1,14 @@
+## Current implementation checkpoint — 2026-12-06 (latest reliability batch)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
+- Latest implementation commit: `a40d662` (separates profile and preference draft state during Settings retries; prior commits add timetable repair/idempotency, Task/Goal/Fitness/Calendar create idempotency, measurement history validation and association-read recovery).
+- New Task, Goal progress, Workout, Measurement, Calendar event and Timetable creation now retain attempt/document IDs across unchanged-form retries. Timetable repair IDs also remain stable across retry.
+- Settings read recovery preserves independent profile/preference/Page/Dashboard drafts, waits for profile and config hydration before saving, and clears previous-owner state on account change. Focus/Goals/Fitness associations now have independent retryable errors; Page Activity emits only complete association results.
+- Regression tests were added but the latest changes remain unverified. CI #47586643562 on older commit `0d49a6a` passed verify but failed in the shared-record emulator script with a 134 MB RESOURCE_EXHAUSTED stream. CI #47587219826 was queued for prior head `b61670e` and had not completed at last inspection.
+- Phase estimates remain provisional at 44% / 18%. Consolidated local PC verification remains pending.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Phase 2/3 continued)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
