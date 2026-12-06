@@ -1,5 +1,7 @@
 # FocusOS — Phase Execution Checklist
 
+> **Owner execution order:** Phase 2 only until its exit gate passes. Phase 3 is queued, not concurrent.
+
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
 **Last reconciled:** 2026-12-06 — PR #91 code checkpoint `640c2ff`; current branch also contains documentation reconciliation (`d2c848e`), CI concurrency/path filtering (`105ab092`) and heading alignment (`89ae6e0`). CI #47652491965 passed verify, all five emulator regressions and Playwright 50/50. CI #47655009935 passed verify (18 lint warnings / 0 errors; production build has no JS chunk above 500 KB); its expanded emulator/browser suite is still running. Keep remaining package gates open.
@@ -12,8 +14,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 48% | Active; CI #47652491965 passed verify/emulator and Playwright 50/50; Page archive/Trash state, Task view identity, Goal history and Workout persistence are verified on that commit | Finish Node mutation/retry, Calendar/Timetable, Focus ambiguous-write, legacy migration and Dashboard/cross-feature acceptance |
-| 3 — Product quality and compatibility | 25% | Active; profile/Page/Settings read retries, accessible form names and Firebase chunk splitting are implemented; CI #47655009935 verify passed with 18 warnings / 0 errors; expanded accessibility audit pending | Finish WCAG audit, permission/offline matrix, RTL/regional consistency, query timing and dependency advisory triage |
+| 2 — Integrated product workflows | 48% (provisional) | **Only active phase**; latest CI #1226 failed at app startup; fix f950a73 is under CI #1227; all P2A–P2D exit items remain open | Complete P2A, then P2B, then P2C, then P2D |
+| 3 — Product quality and compatibility | 25% (provisional) | **Frozen / queued**; earlier partial implementation exists; no new Phase 3 work until Phase 2 exit | Start only after Phase 2 is fully verified |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
@@ -260,7 +262,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 **Phase 2 exit:** supported workflows pass CRUD/archive, persistence, associations, shared-record consistency and targeted authenticated browser/emulator tests.
 
-## Phase 3 — Product quality and compatibility (25%, active tracking)
+## Phase 3 — Product quality and compatibility (25%, frozen until Phase 2 exit)
 
 ### P3-01 Localization
 
@@ -360,7 +362,7 @@ Awwab, multi-user collaboration, arbitrary executable plugins, speculative integ
 
 - **P2A-02 Node archive/restore:** implemented a parent-first restore invariant. A child Node cannot be restored beneath an archived ancestor; malformed missing/cyclic ancestry fails closed. Pure regression coverage added. Values and activity are not changed. Keep package acceptance open until consolidated local tests pass.
 - **Archive E2E harness:** corrected the Page child fixture variable and Study archived-row Restore button scoping after CI #47541826419 exposed these test failures. Re-run in the consolidated local PC session.
-- **Execution preference:** continue independent Phase 2 and Phase 3 implementation without pausing all work for one failing test; consolidate broad test execution after the implementation batch.
+- **Execution order (owner direction, 2026-12-06):** Phase 2 is the sole active phase. Complete and verify P2A, then P2B, then P2C, then P2D. Do not implement Phase 3 in parallel. Existing partial Phase 3 changes remain frozen until the Phase 2 exit gate passes. A failing test must be diagnosed and fixed, while independent tasks within the current Phase 2 package may continue where safe.
 
 
 ## 2026-12-06 consolidated implementation checkpoint
