@@ -67,7 +67,7 @@ export function validateEntries(entries) {
     const duration = entryDuration(entry);
     const hasStableId = typeof entry?.id === "string" && entry.id.trim().length > 0 && !entry.id.startsWith("malformed-entry-");
     if (duration === null) {
-      const invalidId = hasStableId ? entry.id : `invalid-entry-${index}`;
+      const invalidId = typeof entry?.id === "string" && entry.id.trim() ? entry.id : `invalid-entry-${index}`;
       invalidIds.add(invalidId);
       invalidTimeIds.add(invalidId);
       return false;
