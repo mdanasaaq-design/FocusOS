@@ -1,3 +1,11 @@
+## 2026-12-06 — Timetable duplicate and missing ID repair
+
+- Timetable normalization now detects duplicate entry IDs and assigns unique repair placeholders so editing/removing one malformed row cannot unintentionally mutate its duplicate sibling.
+- Missing/duplicate IDs remain visibly invalid and cannot receive completion check-ins. If their times are valid and do not overlap, the owner can explicitly save the timetable to assign fresh stable IDs. Invalid time ranges, conflicts and malformed non-array collections still block saving.
+- Added pure regression coverage for missing IDs, duplicate IDs, explicit repair eligibility and malformed collections. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Focus and Fitness association recovery
 
 - Focus now keeps Node and Task association read errors separate and can retry both listeners. Goals retries Node association reads. Workout and Measurement keep Node and Goal read errors independent and provide a shared retry that re-establishes both subscriptions.
