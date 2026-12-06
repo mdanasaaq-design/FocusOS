@@ -46,7 +46,6 @@ export default function NodeDetail() {
   const [loadingValues, setLoadingValues] = useState(true);
   const [valuesLoadError, setValuesLoadError] = useState("");
   const [valuesRetryKey, setValuesRetryKey] = useState(0);
-  const nodeId = node?.id;
   const [savingValues, setSavingValues] = useState(false);
   const [message, setMessage] = useState("");
   const [editingIdentity, setEditingIdentity] = useState(false);
