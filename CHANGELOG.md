@@ -1,3 +1,11 @@
+## 2026-12-06 — Settings subscription recovery
+
+- Settings now surfaces profile, global configuration, Page, Node and user-capability subscription failures independently, with a Retry action that recreates all listeners.
+- Personal settings cannot be saved until the authoritative configuration snapshot has loaded and while profile/config reads are failing. Page and capability mutations are blocked when their required source subscription is unavailable, avoiding writes based on stale or empty fallback state.
+- Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Correct chronological Measurement deltas
 
 - Measurement history now compares each entry only with the nearest strictly earlier record of the same name and unit. Older entries no longer compare against newer values, and different units are never subtracted.
