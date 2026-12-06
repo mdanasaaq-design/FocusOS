@@ -76,11 +76,11 @@ export default function Pages() {
     setRelatedErrors({ archivedPages: "", capabilities: "", toolSettings: "" });
     pendingSelectedPageId.current = "";
     appliedRequestedPageId.current = "";
-    if (!user?.uid) {
-      setPagesLoading(false);
-      return undefined;
-    }
-    setPagesLoading(true);
+    setPagesLoading(Boolean(user?.uid));
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!user?.uid) return undefined;
     const handlePagesError = (err) => {
       setPagesLoading(false);
       setPagesLoadError(err.message || "Unable to load Pages. Check your connection and try again.");
