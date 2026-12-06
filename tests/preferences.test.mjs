@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { DEFAULT_PREFERENCES, normalizePreferences, formatConfiguredTime, getConfiguredTimeGreeting } from "../src/lib/preferences.js";
-import { SUPPORTED_LANGUAGES, translations } from "../src/lib/i18n.js";
+import { SUPPORTED_LANGUAGES, LANGUAGE_OPTIONS, translations, t } from "../src/lib/i18n.js";
 
 assert.deepEqual(SUPPORTED_LANGUAGES, Object.keys(translations));
 assert.deepEqual(SUPPORTED_LANGUAGES, ["en", "ur", "hi", "ar", "te", "bn"]);
+assert.equal(LANGUAGE_OPTIONS[0][0], "en");
+assert.ok(LANGUAGE_OPTIONS.slice(1).every(([, label]) => /partial|جزئی|आंशिक|جزئية|పాక్షిక|আংশিক/i.test(label)), "non-English languages must disclose partial translation coverage");
+assert.equal(t("ur", "dashboard"), translations.ur.dashboard);
+assert.equal(t("ur", "notYetTranslated"), "notYetTranslated", "missing translations fall back to the key rather than blank UI");
+assert.equal(t("unsupported", "dashboard"), translations.en.dashboard, "unsupported languages fall back to English");
 for (const language of SUPPORTED_LANGUAGES) {
   assert.equal(normalizePreferences({ language }).language, language);
 }
