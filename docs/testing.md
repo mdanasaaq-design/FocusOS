@@ -1,5 +1,14 @@
 # FocusOS — Testing and Verification
 
+## Current branch verification correction — 2026-12-06
+
+- CI #1226 on PR #91 head `05d2fef` passed install, lint, unit/domain tests, build and all Firestore emulator checks, but Playwright failed before login because the application displayed its Startup error screen.
+- The trace identifies `TypeError: ie is not a constructor` in a generated Firebase core chunk. The cause was custom splitting of Firebase internal packages in `vite.config.js`, not an Auth emulator seed or Sign in locator issue.
+- Commit `f950a7350e375a5d8548090c4ae7c96cf21d3b20` restores Vite's default chunking. CI #1227 is the verification gate for this correction; until it passes, browser behavior on the current branch is unverified.
+- **Phase sequencing:** complete Phase 2 (2A → 2B → 2C → 2D) before beginning Phase 3 implementation. Do not run the phases in parallel. Existing Phase 3 changes in the integration branch are frozen.
+
+
+
 ## Required local checks
 
 Run from a clean checkout on the intended branch using the Node version declared by the repository/CI:
