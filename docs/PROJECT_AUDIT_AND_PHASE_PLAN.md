@@ -36,8 +36,8 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
 | 1 — Secure foundation and data integrity | **100%** | Complete | 0 h |
-| 2 — Integrated product workflows | **44%** | Active; P2C-02 Habits acceptance passed CI #836; PR #91 integrates Goals/Fitness/Dashboard workflows pending verification | Reforecast package by package |
-| 3 — Product quality and compatibility | **18%** | Active tracking; partial implementation exists, acceptance gates remain open | Reforecast package by package |
+| 2 — Integrated product workflows | **48% (provisional)** | Sole active phase; P2A–P2D acceptance remains open; current browser startup regression fix f950a73 is under CI #1227 | Reforecast package by package |
+| 3 — Product quality and compatibility | **25% (provisional)** | Frozen / queued; partial implementation exists from the earlier mixed branch, but no new Phase 3 work until Phase 2 exits | Reforecast after Phase 2 closes |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
 | **Remaining** | — | — | **Not reforecast; estimate package by package** |
 
@@ -78,7 +78,7 @@ The CI result verifies this exact PR head only. It does not close whole packages
 6. **Phase 3:** settings/localization, responsive/accessibility, reliability states, performance and compatibility.
 7. **Phase 4:** release-candidate verification, deployment provenance, owner approval, guarded deployment and production smoke.
 
-Quality checks and regression tests are added alongside each feature; Phase 3 is the consolidated quality gate, not permission to defer basic error handling until then.
+Phase 2 packages include their own domain, persistence, error-state and regression checks. The consolidated Phase 3 implementation and compatibility work starts only after the Phase 2 exit gate is verified; do not run Phase 2 and Phase 3 implementation in parallel.
 
 ---
 
@@ -178,7 +178,10 @@ Tasks:
 
 ## 5. Phase 2 — Integrated product workflows
 
-**Current estimate: 40% complete. Remaining: 16–28 focused hours.**  
+> **Execution order (owner direction, 2026-12-06):** Finish and verify all Phase 2 packages in order (2A → 2B → 2C → 2D) before beginning Phase 3. Earlier Phase 3 work already present on PR #91 is frozen; it will be audited and completed only after Phase 2 closes.
+
+
+**Current estimate: 48% implementation scope (provisional; not an acceptance rate). Remaining effort will be reforecast after each Phase 2 package audit.**  
 **Goal:** complete the real user journeys from UI action through validation and Firestore persistence to refresh/re-login and cross-surface consistency.
 
 ### Phase 2A — Pages, Nodes, Tool platform and Tasks
@@ -352,7 +355,7 @@ Tasks:
 
 ---
 
-## 6. Phase 3 — Product quality, settings and compatibility
+## 6. Phase 3 — Product quality, settings and compatibility (queued; frozen until Phase 2 exit)
 
 **Current estimate: 10% complete. Remaining: 8–14 focused hours.**  
 **Goal:** make implemented workflows reliable across devices, locales and failure conditions.
