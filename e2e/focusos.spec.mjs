@@ -1701,6 +1701,15 @@ test.describe("FocusOS core regression", () => {
           placeholder: element.getAttribute("placeholder"),
         })));
       expect(unlabeled, `Unlabeled form controls on ${route}`).toEqual([]);
+
+      const unnamedButtons = await page.locator("button:visible").evaluateAll((buttons) => buttons
+        .filter((button) => {
+          const explicitName = button.getAttribute("aria-label")?.trim() || button.getAttribute("aria-labelledby")?.trim() || button.getAttribute("title")?.trim();
+          const textName = button.textContent.trim();
+          return !explicitName && (!textName || /^[\\p{P}\\p{S}\\s]+$/u.test(textName));
+        })
+        .map((button) => button.outerHTML.slice(0, 240)));
+      expect(unnamedButtons, `Icon-only buttons without accessible names on ${route}`).toEqual([]);
     }
   });
 
