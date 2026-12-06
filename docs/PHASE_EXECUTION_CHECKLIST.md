@@ -2,7 +2,7 @@
 
 **Plan:** [Accelerated Completion Plan](PROJECT_AUDIT_AND_PHASE_PLAN.md)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Last reconciled:** 2026-12-05 — PR #91 head `7deb009`; CI #475405 passed verify and all five emulator regressions but reported 45/47 browser tests due to two archive-test selection/locator issues. Both are corrected; CI #475412/#475413 are verifying. Previous CI #475395 passed 46/46 with 17 lint warnings / 0 errors. Keep integrated package gates open.
+**Last reconciled:** 2026-12-06 — PR #91 code checkpoint `640c2ff`; current branch also contains documentation reconciliation (`d2c848e`), CI concurrency/path filtering (`105ab092`) and heading alignment (`89ae6e0`). CI #47652491965 passed verify, all five emulator regressions and Playwright 50/50. CI #47655009935 passed verify (18 lint warnings / 0 errors; production build has no JS chunk above 500 KB); its expanded emulator/browser suite is still running. Keep remaining package gates open.
 
 Check an item only after implementation and evidence. Record exact commit/run IDs in `../CURRENT_VERIFICATION.md`. A checked item is not a deployment claim.
 
@@ -12,8 +12,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 48% | Active; PR #91 CI #475395 passed verify/emulator and Playwright 46/46; Node archive guard import correction is awaiting fresh CI | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
-| 3 — Product quality and compatibility | 25% | Active; Sidebar navigation error/retry passed CI #475385; lint 17 warnings / 0 errors in CI #475395; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
+| 2 — Integrated product workflows | 48% | Active; CI #47652491965 passed verify/emulator and Playwright 50/50; Page archive/Trash state, Task view identity, Goal history and Workout persistence are verified on that commit | Finish Node mutation/retry, Calendar/Timetable, Focus ambiguous-write, legacy migration and Dashboard/cross-feature acceptance |
+| 3 — Product quality and compatibility | 25% | Active; profile/Page/Settings read retries, accessible form names and Firebase chunk splitting are implemented; CI #47655009935 verify passed with 18 warnings / 0 errors; expanded accessibility audit pending | Finish WCAG audit, permission/offline matrix, RTL/regional consistency, query timing and dependency advisory triage |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
