@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Task create reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `fdbce1a` (Task and Goal create-attempt signatures remain stable across local date rollover; preceding commit adds retry-safe Task create transaction).
+- New Task, Goal progress, Workout, Measurement and Calendar event creation now use retained attempt IDs and create-if-missing transactions to prevent duplicates after ambiguous write responses while preserving distinct intentional actions.
+- Settings read recovery preserves unsaved drafts and clears prior-account state on account switch. Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Settings draft and account isolation)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
