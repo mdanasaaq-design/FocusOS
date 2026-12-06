@@ -56,6 +56,8 @@ export default function Pages() {
   const [toolToAdd, setToolToAdd] = useState("tasks");
   const [newParentId, setNewParentId] = useState("");
   const [globalToolSettings, setGlobalToolSettings] = useState({});
+  const [relatedErrors, setRelatedErrors] = useState({ archivedPages: "", capabilities: "", toolSettings: "" });
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     if (!user) return undefined;
@@ -63,13 +65,28 @@ export default function Pages() {
       setPagesLoading(false);
       setPagesLoadError(err.message || "Unable to load Pages. Check your connection and try again.");
     };
-    const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page configuration. Check your connection and try again.");
     const unsubPages = subscribePages(user.uid, (items) => { setPages(items); setPagesLoading(false); setPagesLoadError(""); }, { onError: handlePagesError });
-    const unsubArchivedPages = subscribePages(user.uid, (items) => setArchivedPages(items.filter((page) => page.archived)), { includeArchived: true, onError: handleRelatedDataError });
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolSettings, handleRelatedDataError);
+    const unsubArchivedPages = subscribePages(user.uid, (items) => {
+      setArchivedPages(items.filter((page) => page.archived));
+      setRelatedErrors((current) => ({ ...current, archivedPages: "" }));
+    }, { includeArchived: true, onError: (err) => setRelatedErrors((current) => ({ ...current, archivedPages: err.message || "Unable to load archived Pages." })) });
+    const unsubCapabilities = subscribeUserCapabilities(user.uid, (items) => {
+      setUserCapabilities(items);
+      setRelatedErrors((current) => ({ ...current, capabilities: "" }));
+    }, { onError: (err) => setRelatedErrors((current) => ({ ...current, capabilities: err.message || "Unable to load user capabilities." })) });
+    const unsubToolSettings = subscribeToolSettings(user.uid, (settings) => {
+      setGlobalToolSettings(settings);
+      setRelatedErrors((current) => ({ ...current, toolSettings: "" }));
+    }, (err) => setRelatedErrors((current) => ({ ...current, toolSettings: err.message || "Unable to load tool settings." })));
     return () => { unsubPages(); unsubArchivedPages(); unsubCapabilities(); unsubToolSettings(); };
-  }, [user]);
+  }, [user, retryKey]);
+
+  function retryPageReads() {
+    setPagesLoading(true);
+    setPagesLoadError("");
+    setRelatedErrors({ archivedPages: "", capabilities: "", toolSettings: "" });
+    setRetryKey((key) => key + 1);
+  }
 
   const activeArchivedPages = useMemo(() => {
     const archived = archivedPages.filter((page) => !page.trashedAt);
@@ -393,7 +410,8 @@ export default function Pages() {
       </section>
 
       {message && <p role="status" className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-300">{message}</p>}
-      {pagesLoadError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{pagesLoadError}</span><button type="button" onClick={() => window.location.reload()} className="shrink-0 underline underline-offset-2">Retry</button></div>}
+      {pagesLoadError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{pagesLoadError}</span><button type="button" onClick={retryPageReads} className="shrink-0 underline underline-offset-2">Retry</button></div>}
+      {Object.values(relatedErrors).some(Boolean) && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{Object.values(relatedErrors).filter(Boolean).join(" ")}</span><button type="button" onClick={retryPageReads} className="shrink-0 underline underline-offset-2">Retry Page configuration</button></div>}
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
 
       {activeArchivedPages.length > 0 && <section className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Archived Pages</p><p className="text-xs text-parchment-300/50">Archive hides a Page without deleting its data.</p></div><span className="text-xs text-parchment-300/50">{activeArchivedPages.length}</span></div><div className="space-y-2">{activeArchivedPages.map((page) => <div key={page.id} className="flex items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm">{page.name}</span><button type="button" onClick={async () => { setSaving(true); try { await archivePage(user.uid, page.id, false); setMessage(`Restored ${page.name} and its non-trashed child Pages ✓`); } catch (err) { setError(err.message || "Unable to restore Page."); } finally { setSaving(false); } }} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400">Restore</button></div>)}</div></section>}
