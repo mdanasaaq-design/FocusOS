@@ -325,7 +325,7 @@ export default function Settings() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <button type="button" onClick={savePage} disabled={pageSaving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Save size={15}/>{pageSaving ? "Saving…" : pageSaved ? "Saved ✓" : "Save Page"}</button>
+                    <button type="button" onClick={savePage} disabled={pageSaving || Boolean(readErrors.pages)} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm disabled:opacity-40"><Save size={15}/>{pageSaving ? "Saving…" : pageSaved ? "Saved ✓" : "Save Page"}</button>
                     <button type="button" onClick={() => archivePage(user.uid, selectedPage.id, true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-ink-600 text-sm text-clay-400"><Archive size={15}/> Archive</button>
                   </div>
                   {pageError && <p className="text-sm text-red-400">{pageError}</p>}
@@ -351,11 +351,11 @@ export default function Settings() {
           <input value={capabilityName} onChange={(event) => setCapabilityName(event.target.value)} placeholder="Capability name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
           <textarea value={capabilityDescription} onChange={(event) => setCapabilityDescription(event.target.value)} placeholder="What should this capability do?" rows={2} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
           <NodeFieldBuilder fields={capabilityFields} onChange={setCapabilityFields} />
-          <button type="button" onClick={createCapability} disabled={capabilitySaving || !capabilityName.trim()} className="bg-brass-500 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm">{capabilitySaved ? "Created ✓" : capabilitySaving ? "Creating…" : "Create capability"}</button>
+          <button type="button" onClick={createCapability} disabled={capabilitySaving || Boolean(readErrors.capabilities) || !capabilityName.trim()} className="bg-brass-500 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm">{capabilitySaved ? "Created ✓" : capabilitySaving ? "Creating…" : "Create capability"}</button>
           {capabilityError && <p className="text-sm text-red-400">{capabilityError}</p>}
         </section>
 
-        <button type="submit" disabled={Boolean(readErrors.profile || readErrors.config)} className="bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm disabled:opacity-40">{saved ? "Saved ✓" : "Save personal settings"}</button>
+        <button type="submit" disabled={!dashboardConfigLoaded || Boolean(readErrors.profile || readErrors.config)} className="bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm disabled:opacity-40">{saved ? "Saved ✓" : "Save personal settings"}</button>
         {saveError && <p className="text-sm text-red-400">{saveError}</p>}
       </form>
     </div>
