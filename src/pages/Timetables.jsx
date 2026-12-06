@@ -325,13 +325,13 @@ export default function Timetables() {
                 required
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                placeholder="Timetable name (e.g. College Day)"
+                aria-label="Timetable name" placeholder="Timetable name (e.g. College Day)"
                 className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500"
               />
               <input
                 value={draft.description}
                 onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-                placeholder="Description (optional)"
+                aria-label="Timetable description" placeholder="Description (optional)"
                 className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500"
               />
 
@@ -361,7 +361,7 @@ export default function Timetables() {
                       <input
                         value={entry.task}
                         onChange={(e) => updateEntry(entry.id, "task", e.target.value)}
-                        placeholder="Task"
+                        aria-label={`Timetable entry task ${entry.id}`} placeholder="Task"
                         className="flex-1 min-w-[120px] bg-ink-700 border border-ink-600 rounded-md px-2 py-1.5 text-xs outline-none"
                       />
                       <span className="text-[11px] text-parchment-300 w-14 text-right shrink-0">
