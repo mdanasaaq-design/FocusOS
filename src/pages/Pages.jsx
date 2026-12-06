@@ -71,7 +71,11 @@ export default function Pages() {
     return () => { unsubPages(); unsubArchivedPages(); unsubCapabilities(); unsubToolSettings(); };
   }, [user]);
 
-  const activeArchivedPages = useMemo(() => archivedPages.filter((page) => !page.trashedAt), [archivedPages]);
+  const activeArchivedPages = useMemo(() => {
+    const archived = archivedPages.filter((page) => !page.trashedAt);
+    const archivedIds = new Set(archived.map((page) => page.id));
+    return archived.filter((page) => !page.parentId || !archivedIds.has(page.parentId));
+  }, [archivedPages]);
   const trashedPages = useMemo(() => {
     const trashed = archivedPages.filter((page) => Boolean(page.trashedAt));
     const trashedIds = new Set(trashed.map((page) => page.id));
