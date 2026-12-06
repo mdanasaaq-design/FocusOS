@@ -128,10 +128,22 @@ try {
     throw new Error("Invalid Node update was not rejected without changing the existing record.");
   }
 
+  let activeDescendantArchiveRejected = false;
+  try {
+    await archiveNode(uid, child.id, true);
+  } catch (error) {
+    activeDescendantArchiveRejected = error.message.includes("active descendant Node");
+  }
+  if (!activeDescendantArchiveRejected) throw new Error("Archiving a Node with an active descendant was not rejected.");
+
+  await archiveNode(uid, leaf.id, true);
   await archiveNode(uid, child.id, true);
-  if (!(await getNode(uid, child.id)).archived) throw new Error("Node archive did not persist.");
+  if (!(await getNode(uid, child.id)).archived) throw new Error("Node archive did not persist after archiving its descendant.");
   await archiveNode(uid, child.id, false);
   if ((await getNode(uid, child.id)).archived) throw new Error("Node restore did not persist.");
+  if (!(await getNode(uid, leaf.id)).archived) throw new Error("Restoring a parent must not restore an independently archived descendant.");
+  await archiveNode(uid, leaf.id, false);
+  if ((await getNode(uid, leaf.id)).archived) throw new Error("Independently archived descendant did not restore.");
 
   await reparentNode(uid, moving.id, rootB.id);
   const hierarchy = await getNodes(uid, "core", { includeArchived: true });

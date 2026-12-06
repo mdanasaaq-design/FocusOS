@@ -102,3 +102,12 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** A recovery feature must not turn a backup into an accidental destructive import. Users need a predictable way to recover missing records while preserving current work.
 - **Consequences:** Validate the backup manifest and document IDs before writing; restore only manifest-owned paths; include Node values/activity subcollections; report added/skipped counts; keep a safe-account restore rehearsal as a separate release gate.
 - **Source:** architecture.md, src/data/restore.js
+
+## D-012 — Sequential phase execution (2026-12-06)
+
+- **Status:** Accepted
+- **Decision:** Complete and verify Phase 2 in full before starting Phase 3 implementation. Phase 2 is executed in dependency order: 2A (Pages/Nodes/Tools/Tasks), 2B (Calendar/Reminders/Timetables), 2C (Focus/Habits/Goals/Fitness/Study-Work), then 2D (Dashboard/cross-feature integration). Phase 3 remains queued until the Phase 2 exit gate is satisfied.
+- **Rationale:** The owner explicitly requested completion of Phase 2 followed by Phase 3. Parallel phase implementation diluted focus and made phase-level closure unclear.
+- **Consequences:** Do not add Phase 3 feature work while any Phase 2 acceptance item remains open. Existing partial Phase 3 code already present on PR #91 is frozen and may be reconciled after Phase 2 closes. Each Phase 2 package must be implemented, verified, documented and accepted before proceeding to the next package.
+- **Source:** Owner direction in the 2026-12-06 FocusOS project conversation; `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`
+

@@ -13,8 +13,11 @@ import {
   assertValidTracking,
   normalizeTracking,
   isValidNodeName,
+  assertValidFields,
+  getMissingRequiredFields,
 } from "../src/data/nodeValidation.js";
 import { NODE_MODULE_KEYS, MODULES } from "../src/modules/registry.js";
+import { normalizeCapabilities, normalizeCapabilityConfig, normalizeCapabilityKeys } from "../src/modules/capabilities.js";
 
 let failures = 0;
 function check(label, actual, expected) {
@@ -98,5 +101,50 @@ check("isValidNodeName false for null", isValidNodeName(null), false);
 check("isValidNodeName false for undefined", isValidNodeName(undefined), false);
 check("isValidNodeName false for a number", isValidNodeName(42), false);
 
+const validFields = [{ id: "title", name: "Title", type: "text" }, { id: "status", name: "Status", type: "select", options: ["Todo", "Done"] }];
+checkNoThrow("assertValidFields accepts valid text and select fields", () => assertValidFields(validFields));
+checkNoThrow("assertValidFields accepts an empty schema", () => assertValidFields([]));
+checkThrows("assertValidFields rejects a missing field name", () => assertValidFields([{ id: "a", name: " ", type: "text" }]));
+checkThrows("assertValidFields rejects duplicate field IDs", () => assertValidFields([{ id: "a", name: "First", type: "text" }, { id: "a", name: "Second", type: "text" }]));
+checkThrows("assertValidFields rejects duplicate field names ignoring case", () => assertValidFields([{ id: "a", name: "Status", type: "text" }, { id: "b", name: " status ", type: "text" }]));
+checkThrows("assertValidFields rejects unsupported field types", () => assertValidFields([{ id: "a", name: "Bad", type: "arbitrary" }]));
+checkThrows("assertValidFields rejects select fields without options", () => assertValidFields([{ id: "a", name: "Status", type: "select", options: [] }]));
+checkThrows("assertValidFields rejects duplicate select options", () => assertValidFields([{ id: "a", name: "Status", type: "select", options: ["Open", "open"] }]));
+
+check("getMissingRequiredFields identifies empty required values", getMissingRequiredFields([{ id: "title", name: "Title", required: true }, { id: "optional", name: "Optional" }], { title: "" }).map((field) => field.id), ["title"]);
+check("getMissingRequiredFields treats false as missing for required checkboxes", getMissingRequiredFields([{ id: "done", name: "Done", type: "checkbox", required: true }], { done: false }).length, 1);
+check("getMissingRequiredFields accepts a checked required checkbox", getMissingRequiredFields([{ id: "done", name: "Done", type: "checkbox", required: true }], { done: true }).length, 0);
+check("getMissingRequiredFields accepts numeric zero", getMissingRequiredFields([{ id: "count", name: "Count", type: "number", required: true }], { count: 0 }).length, 0);
+checkThrows("assertValidFields rejects required file fields while file storage is unavailable", () => assertValidFields([{ id: "file", name: "Attachment", type: "file", required: true }]));
+
+checkThrows("assertValidFields reserves the progress value key", () => assertValidFields([{ id: "__progress", name: "Progress", type: "number" }]));
+
+// --- capability and legacy config normalization ---
+check(
+  "normalizeCapabilityKeys trims, deduplicates and preserves unknown legacy strings",
+  normalizeCapabilityKeys([" tasks ", null, "", "legacy:reading", "tasks", 7, {}]),
+  ["tasks", "legacy:reading"]
+);
+check(
+  "normalizeCapabilities keeps registered and custom keys while dropping malformed values",
+  normalizeCapabilities(["tasks", "custom:reading", "legacy:unknown", null, 7, {}]),
+  ["tasks", "custom:reading"]
+);
+check(
+  "normalizeCapabilityConfig rejects malformed top-level values",
+  normalizeCapabilityConfig(["legacy"]),
+  {}
+);
+check(
+  "normalizeCapabilityConfig drops malformed entries and preserves valid object configs",
+  normalizeCapabilityConfig({
+    tasks: { view: "board" },
+    focus: null,
+    workouts: ["invalid"],
+    "custom:reading": { dailyGoal: 5 },
+  }),
+  { tasks: { view: "board" }, "custom:reading": { dailyGoal: 5 } }
+);
+
 console.log(`\n${failures === 0 ? "ALL PASS" : `${failures} FAILURE(S)`}`);
-process.exit(failures === 0 ? 0 : 1);
+process.exitCode = failures === 0 ? 0 : 1;

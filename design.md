@@ -78,7 +78,7 @@ The Node builder should guide the user through:
 7. Dashboard/presentation
 8. Save and review
 
-The builder must support returning to earlier steps and editing an existing Node. It should not be a one-time irreversible wizard.
+The builder must support returning to earlier steps and editing an existing Node. It should not be a one-time irreversible wizard. The Node Identity editor must list both built-in and active user-created capability definitions; selected custom capabilities retain their stable `custom:<id>` references and expose their configured fields in Node detail.
 
 ## 6. Node Detail Design
 
@@ -90,9 +90,11 @@ A Node detail screen should present:
 - Attached capabilities
 - Activity/history
 - Relationships
+- Daily progress input and calculated progress (derived parent progress averages active children)
 - Visibility and configuration controls
+- Archived Node recovery and restore
 
-The design must avoid assuming that all Nodes have the same fields or capabilities.
+The design must avoid assuming that all Nodes have the same fields or capabilities. Schema editing must preserve existing dated values and activity when fields or tracking rules change; field definitions require stable IDs and unambiguous names.
 
 ## 7. Page Builder UX
 
@@ -146,7 +148,7 @@ Settings should be grouped into understandable sections:
   - JSON backup export and restore preview with explicit confirmation; restore only adds missing records, skips existing documents, and reports outcomes
 - Account
 
-Settings should explain consequences before destructive actions and should preserve unsaved changes safely.
+Settings should explain consequences before destructive actions and should preserve unsaved changes safely. Non-English language choices are currently partial: navigation/shared labels are translated, while most feature copy remains English; the selector and explanatory copy must continue to identify that limitation.
 
 ## 10. Calendar Design
 
@@ -160,7 +162,7 @@ Calendar views should support configurable:
 - Event visibility
 - Node-linked event filtering
 
-The interface should clearly distinguish standalone events from Node-linked events.
+The interface should clearly distinguish standalone events from Page- and Node-associated events. Page and Node associations are independent selectors; an event may have either, both, or neither.
 
 ## 11. Accessibility Design
 
@@ -196,3 +198,8 @@ Grid layouts should degrade gracefully. Controls must remain usable without prec
 ## 14. Node Presentation
 
 Node hierarchy and presentation are separate. A Node may be configured to appear in navigation, appear on the Dashboard, start collapsed, and have independent navigation/dashboard ordering. Dashboard bindings may reference a specific Node and capability without changing the underlying hierarchy.
+
+
+## 15. Verified responsive and accessibility slices
+
+The authenticated browser suite checks primary work surfaces at 320px, 375px, 768px and 1280px widths for horizontal overflow. Keyboard-focus visibility and reduced-motion preference behavior are covered. Node custom-capability fields have associated input labels, and Node progress feedback is exposed as a status. These checks are useful regression gates, not a substitute for a full screen-reader, contrast and WCAG 2.2 AA review.

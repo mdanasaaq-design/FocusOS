@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, X, Trash2, Check, AlertTriangle } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import TimePicker from "../components/TimePicker";
 import {
   subscribeCollection,
-  addTimetable,
+  createTimetableId,
+  createTimetableIfMissing,
   updateTimetable,
   deleteTimetable,
   setActiveTimetable,
@@ -17,6 +18,7 @@ import {
   formatDuration,
   entryDuration,
   validateEntries,
+  normalizeTimetableEntries,
 } from "../lib/timetable";
 
 function newEntry() {
@@ -41,7 +43,10 @@ export default function Timetables() {
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(emptyTimetable);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [savingTimetable, setSavingTimetable] = useState(false);
+  const saveAttemptRef = useRef(null);
   const [deletingTimetable, setDeletingTimetable] = useState(false);
   const [activatingId, setActivatingId] = useState(null);
   const [savingCompletionKeys, setSavingCompletionKeys] = useState(() => new Set());
@@ -49,7 +54,7 @@ export default function Timetables() {
   useEffect(() => {
     if (!user) return;
     const onSubscriptionError = (err) => {
-      setError(err?.message || "Unable to load timetable data. Check your connection and try again.");
+      setLoadError(err?.message || "Unable to load timetable data. Check your connection and try again.");
     };
     const u1 = subscribeCollection(user.uid, "timetables", setTimetables, undefined, onSubscriptionError);
     const u2 = subscribeTimetableCompletions(user.uid, setCompletions, onSubscriptionError);
@@ -57,25 +62,33 @@ export default function Timetables() {
       u1();
       u2();
     };
-  }, [user]);
+  }, [user, reloadKey]);
 
   const activeTimetable = timetables.find((t) => t.active);
   const today = todayKey();
   const todayCompletions = completions[today] || {};
 
+  function retryTimetableLoad() {
+    setLoadError("");
+    setReloadKey((key) => key + 1);
+  }
+
   function openNew() {
+    saveAttemptRef.current = null;
     setError("");
     setDraft({ ...emptyTimetable, entries: [newEntry()] });
     setEditingId("new");
   }
 
   function openEdit(t) {
+    saveAttemptRef.current = null;
     setError("");
-    setDraft({ name: t.name, description: t.description || "", entries: t.entries || [] });
+    setDraft({ name: t.name, description: t.description || "", entries: normalizeTimetableEntries(t.entries) });
     setEditingId(t.id);
   }
 
   function closeEditor() {
+    saveAttemptRef.current = null;
     setEditingId(null);
     setDraft(emptyTimetable);
   }
@@ -96,15 +109,32 @@ export default function Timetables() {
   }
 
   const validation = validateEntries(draft.entries);
+  const activeEntries = activeTimetable ? normalizeTimetableEntries(activeTimetable.entries) : [];
+  const activeValidation = validateEntries(activeEntries);
+  const activeHasMalformedEntries = Boolean(activeTimetable && activeValidation.invalidIds.size > 0);
 
   async function handleSave(e) {
     e.preventDefault();
-    if (!draft.name.trim() || !validation.isValid || savingTimetable) return;
+    if (!draft.name.trim() || !validation.canSave || savingTimetable) return;
     setError("");
     setSavingTimetable(true);
     try {
-      if (editingId === "new") await addTimetable(user.uid, draft);
-      else await updateTimetable(user.uid, editingId, draft);
+      const signature = JSON.stringify({ editingId, draft });
+      if (!saveAttemptRef.current || saveAttemptRef.current.signature !== signature) {
+        const persistedDraft = {
+          ...draft,
+          entries: draft.entries.map((entry) => entry.id.startsWith("malformed-entry-")
+            ? { ...entry, id: crypto.randomUUID() }
+            : entry),
+        };
+        saveAttemptRef.current = {
+          signature,
+          id: editingId === "new" ? createTimetableId(user.uid) : null,
+          data: persistedDraft,
+        };
+      }
+      if (editingId === "new") await createTimetableIfMissing(user.uid, saveAttemptRef.current.id, saveAttemptRef.current.data);
+      else await updateTimetable(user.uid, editingId, saveAttemptRef.current.data);
       closeEditor();
     } catch (err) {
       setError(err.message || "Unable to save timetable.");
@@ -115,6 +145,7 @@ export default function Timetables() {
 
   async function handleDelete(id) {
     if (deletingTimetable) return;
+    if (!window.confirm("Delete this timetable? This cannot be undone.")) return;
     setError("");
     setDeletingTimetable(true);
     try {
@@ -163,6 +194,7 @@ export default function Timetables() {
 
   return (
     <div className="p-8 space-y-6">
+      {loadError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300"><span>{loadError}</span><button type="button" onClick={retryTimetableLoad} className="rounded-md border border-clay-500/40 px-3 py-1.5 text-xs font-semibold">Retry loading timetables</button></div>}
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
 
       <header className="flex items-center justify-between">
@@ -188,7 +220,8 @@ export default function Timetables() {
             </h3>
           </div>
           <div className="space-y-1.5">
-            {[...(activeTimetable.entries || [])]
+            {(!activeValidation.isValid || activeHasMalformedEntries) && <p role="alert" className="mb-3 text-xs text-clay-300">This timetable contains invalid or incomplete entries. Edit it to repair the schedule before relying on its completion tracking.</p>}
+            {[...activeEntries]
               .sort((a, b) => (a.from || "").localeCompare(b.from || ""))
               .map((entry) => {
                 const key = `${activeTimetable.id}:${entry.id}`;
@@ -202,7 +235,7 @@ export default function Timetables() {
                       type="checkbox"
                       aria-label={`Complete timetable entry: ${entry.task || "Untitled entry"}`}
                       checked={checked}
-                      disabled={savingCompletionKeys.has(key)}
+                      disabled={savingCompletionKeys.has(key) || entry.id.startsWith("malformed-entry-")}
                       onChange={(e) => toggleCompletion(activeTimetable.id, entry.id, e.target.checked)}
                       className="accent-brass-500 w-4 h-4 disabled:opacity-50"
                     />
@@ -227,7 +260,7 @@ export default function Timetables() {
 
       <div className="space-y-3">
         {timetables.map((t) => {
-          const v = validateEntries(t.entries || []);
+          const v = validateEntries(normalizeTimetableEntries(t.entries));
           return (
             <div key={t.id} data-testid="timetable-card" className="card p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -282,7 +315,7 @@ export default function Timetables() {
               <h3 className="text-lg font-display font-semibold">
                 {editingId === "new" ? "New Timetable" : "Edit Timetable"}
               </h3>
-              <button onClick={closeEditor} className="text-parchment-300 hover:text-parchment-100">
+              <button type="button" aria-label="Close timetable editor" onClick={closeEditor} className="text-parchment-300 hover:text-parchment-100">
                 <X size={18} />
               </button>
             </div>
@@ -292,13 +325,13 @@ export default function Timetables() {
                 required
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                placeholder="Timetable name (e.g. College Day)"
+                aria-label="Timetable name" placeholder="Timetable name (e.g. College Day)"
                 className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500"
               />
               <input
                 value={draft.description}
                 onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-                placeholder="Description (optional)"
+                aria-label="Timetable description" placeholder="Description (optional)"
                 className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500"
               />
 
@@ -328,7 +361,7 @@ export default function Timetables() {
                       <input
                         value={entry.task}
                         onChange={(e) => updateEntry(entry.id, "task", e.target.value)}
-                        placeholder="Task"
+                        aria-label={`Timetable entry task ${entry.id}`} placeholder="Task"
                         className="flex-1 min-w-[120px] bg-ink-700 border border-ink-600 rounded-md px-2 py-1.5 text-xs outline-none"
                       />
                       <span className="text-[11px] text-parchment-300 w-14 text-right shrink-0">
@@ -377,7 +410,7 @@ export default function Timetables() {
                 )}
                 {validation.invalidIds.size > 0 && (
                   <p className="text-xs text-clay-400 flex items-center gap-1.5">
-                    <AlertTriangle size={13} /> Choose valid 24-hour times and ensure each end time is after its start time
+                    <AlertTriangle size={13} /> Repair missing/duplicate entry IDs and choose valid 24-hour times with each end after its start
                   </p>
                 )}
               </div>
@@ -385,7 +418,7 @@ export default function Timetables() {
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  disabled={!validation.isValid || !draft.name.trim() || savingTimetable}
+                  disabled={!validation.canSave || !draft.name.trim() || savingTimetable}
                   className="flex-1 bg-brass-500 hover:bg-brass-400 disabled:opacity-40 disabled:cursor-not-allowed text-ink-950 font-semibold rounded-lg py-2 text-sm flex items-center justify-center gap-1.5"
                 >
                   <Check size={15} /> {savingTimetable ? "Saving…" : "Save timetable"}

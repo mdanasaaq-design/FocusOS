@@ -199,7 +199,7 @@ export default function Pomodoro() {
           <div className="w-full space-y-2">
             <p className="text-[11px] text-parchment-300">What are you working on? (optional)</p>
             <div className="flex gap-2">
-              <select value={linkedNodeId} onChange={(e) => setLinkedNodeId(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-2 py-1.5 text-xs outline-none">
+              <select aria-label="Focus Node" value={linkedNodeId} onChange={(e) => setLinkedNodeId(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-2 py-1.5 text-xs outline-none">
                 <option value="">General</option>
                 {studyNodes.filter((node) => !node.archived).map((node) => <option key={node.id} value={node.id}>{node.path?.length ? "↳ " : ""}{node.name}</option>)}
               </select>

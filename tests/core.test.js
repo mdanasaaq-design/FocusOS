@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import { normalizePreferences } from "../src/lib/preferences.js";
 import { todayKey, getMonthGrid, getWeekdayLabels } from "../src/lib/dates.js";
 import { collectPageSubtreeIds } from "../src/domain/pageLifecycle.js";
-import { occursOnDateKey } from "../src/lib/reminders.js";
+import { occursOnDateKey, nextOccurrence, matchesCalendarFilters } from "../src/lib/reminders.js";
 import { deletePageWorkspace, PAGE_REFERENCE_COLLECTIONS } from "../src/application/pageLifecycle.js";
 import { reparentPageInTree, validatePageReparent } from "../src/domain/pageTree.js";
+import { normalizeCapabilityKeys } from "../src/modules/capabilities.js";
+
+assert.deepEqual(normalizeCapabilityKeys(["tasks", null, "", "focus", "tasks", 4, " custom:abc "]), ["tasks", "focus", "custom:abc"]);
+assert.deepEqual(normalizeCapabilityKeys({ capabilities: ["tasks"] }), []);
 
 const prefs = normalizePreferences({ timeZone: "India", locale: "en_US" });
 assert.equal(prefs.timeZone, "Asia/Kolkata");
@@ -38,9 +42,38 @@ assert.equal(occursOnDateKey(monthlyReminder, "2026-02-28"), false, "monthly rem
 assert.equal(occursOnDateKey(monthlyReminder, "2026-03-31"), true);
 assert.equal(occursOnDateKey(yearlyReminder, "2028-02-29"), true);
 assert.equal(occursOnDateKey(yearlyReminder, "2027-02-28"), false, "yearly leap-day reminders only occur on the anchor month/day");
+const nextLeapOccurrence = nextOccurrence(yearlyReminder, new Date("2025-03-01T12:00:00.000Z"));
+assert.equal(nextLeapOccurrence?.toISOString().slice(0, 10), "2028-02-29", "yearly leap-day reminders must search far enough to find the next leap year");
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-10"), true);
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-11"), false);
 assert.equal(occursOnDateKey(dailyReminder, "not-a-date"), false);
+assert.equal(nextOccurrence(null), null, "missing reminder data must not throw");
+assert.equal(nextOccurrence({ date: "2026-02-30", repeat: "daily" }), null, "invalid anchor dates must fail safely");
+assert.equal(nextOccurrence({ date: "not-a-date", repeat: "weekly" }), null, "malformed anchor dates must fail safely");
+assert.equal(nextOccurrence(dailyReminder, new Date("invalid")), null, "invalid reference dates must fail safely");
+
+const filteredEvent = { id: "event-1", pageId: "page-1", nodeId: "node-1" };
+assert.equal(matchesCalendarFilters(filteredEvent), true, "no filters include the event");
+assert.equal(matchesCalendarFilters(filteredEvent, { pageId: "page-1" }), true);
+assert.equal(matchesCalendarFilters(filteredEvent, { nodeId: "node-1" }), true);
+assert.equal(matchesCalendarFilters(filteredEvent, { pageId: "page-2" }), false);
+assert.equal(matchesCalendarFilters(filteredEvent, { nodeId: "node-2" }), false);
+assert.equal(matchesCalendarFilters(filteredEvent, { pageId: "page-1", nodeId: "node-2" }), false, "Page and Node filters combine without changing source records");
+assert.equal(matchesCalendarFilters({ id: "general" }, { pageId: "all", nodeId: "node-1" }), false, "unlinked records are excluded from a specific Node filter");
+
+const previousTimeZone = process.env.TZ;
+process.env.TZ = "America/New_York";
+try {
+  const springOccurrence = nextOccurrence({ date: "2026-03-01", repeat: "weekly" }, new Date(2026, 2, 7, 12));
+  assert.equal(todayKey(springOccurrence, "America/New_York"), "2026-03-08");
+  assert.equal(springOccurrence.getHours(), 0, "spring DST recurrence should remain at local midnight");
+  const autumnOccurrence = nextOccurrence({ date: "2026-10-25", repeat: "weekly" }, new Date(2026, 9, 31, 12));
+  assert.equal(todayKey(autumnOccurrence, "America/New_York"), "2026-11-01");
+  assert.equal(autumnOccurrence.getHours(), 0, "autumn DST recurrence should remain at local midnight");
+} finally {
+  if (previousTimeZone === undefined) delete process.env.TZ;
+  else process.env.TZ = previousTimeZone;
+}
 
 console.log("Core date/preference tests passed.");
 

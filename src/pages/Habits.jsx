@@ -51,7 +51,7 @@ export default function Habits() {
         <input
           value={newHabit}
           onChange={(e) => setNewHabit(e.target.value)}
-          placeholder="Add a new habit (e.g. Duha Prayer)"
+          aria-label="New habit name" placeholder="Add a new habit (e.g. Duha Prayer)"
           className="flex-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500"
         />
         <button

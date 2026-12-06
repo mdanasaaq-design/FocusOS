@@ -9,12 +9,13 @@ export default function StandaloneTool() {
   const { toolKey } = useParams();
   const { user } = useAuth();
   const [globalToolConfig, setGlobalToolConfig] = useState({});
+  const [loadError, setLoadError] = useState("");
   const tool = getToolDefinition(toolKey);
   const available = getStandaloneToolKeys().includes(toolKey);
 
   useEffect(() => {
     if (!user) return undefined;
-    return subscribeToolSettings(user.uid, setGlobalToolConfig);
+    return subscribeToolSettings(user.uid, (settings) => { setGlobalToolConfig(settings); setLoadError(""); }, (error) => setLoadError(error.message || "Unable to load global tool defaults. This view is using local defaults."));
   }, [user]);
 
   if (!tool || !available) {
@@ -37,6 +38,7 @@ export default function StandaloneTool() {
           Standalone view · records are shared with Page views · new records are not assigned to a Page by default.
         </p>
       </header>
+      {loadError && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-3 py-2 text-sm text-clay-300">{loadError} <button type="button" onClick={() => window.location.reload()} className="ml-2 underline">Retry</button></p>}
       <PageCapabilityRuntime
         user={user}
         pageId={null}

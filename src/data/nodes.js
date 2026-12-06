@@ -24,7 +24,9 @@ import { db } from "../lib/firebase";
 import { todayKey } from "../lib/dates";
 import {
   computeNodePathFromParentIds,
+  descendantsOf,
   validateNodeReparent,
+  validateNodeRestore,
   rebuildNodePaths,
   planNodePathRepair,
 } from "../domain/nodeTree";
@@ -35,6 +37,7 @@ import {
   normalizeFields,
   normalizeNodeIdentity,
   normalizeNodePresentation,
+  assertValidFields,
 } from "./nodeValidation";
 import { normalizeCapabilities } from "../modules/capabilities";
 import { logNodeActivity } from "./nodeActivity";
@@ -61,6 +64,7 @@ export async function addNode(
   }
 ) {
   assertValidModuleKey(moduleKey);
+  assertValidFields(fields);
   if (!isValidNodeName(name)) {
     throw new Error("addNode: name is required and must be a non-empty string.");
   }
@@ -119,6 +123,7 @@ export async function updateNode(uid, nodeId, data) {
       "updateNode: cannot change parentId/path/moduleKey here — use reparentNode() for parent changes."
     );
   }
+  if (data.fields !== undefined) assertValidFields(data.fields);
   if (data.name !== undefined && !isValidNodeName(data.name)) {
     throw new Error("updateNode: name is required and must be a non-empty string.");
   }
@@ -140,6 +145,23 @@ export async function updateNode(uid, nodeId, data) {
 }
 
 export async function archiveNode(uid, nodeId, archived) {
+  const node = await getNode(uid, nodeId);
+  if (!node) throw new Error(`archiveNode: Node "${nodeId}" does not exist.`);
+  const moduleKey = node.moduleKey || UNIVERSAL_NODE_MODULE_KEY;
+  const allNodes = await getNodes(uid, moduleKey, { includeArchived: true });
+
+  if (archived) {
+    const activeDescendants = descendantsOf(allNodes, nodeId).filter((descendant) => !descendant.archived);
+    if (activeDescendants.length) {
+      const count = activeDescendants.length;
+      throw new Error(count === 1
+        ? "Archive or move the active descendant Node before archiving this Node."
+        : `Archive or move all ${count} active descendant Nodes before archiving this Node.`);
+    }
+  } else if (node.archived) {
+    validateNodeRestore(allNodes, nodeId);
+  }
+
   const result = await updateDoc(doc(db, ...nodesPath(uid, nodeId)), { archived, updatedAt: serverTimestamp() });
   await logNodeActivity(uid, nodeId, { type: archived ? "archived" : "restored", message: `${archived ? "Archived" : "Restored"} node.` });
   return result;
@@ -161,6 +183,17 @@ export function subscribeNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, cb, {
   return onSnapshot(q, (snap) => {
     let nodes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (!includeArchived) nodes = nodes.filter((n) => !n.archived);
+    nodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    cb(nodes);
+  }, onError);
+}
+
+export function subscribeAllNodes(uid, cb, { includeArchived = false, onError } = {}) {
+  if (!uid || typeof cb !== "function") return () => {};
+  const q = collection(db, ...nodesPath(uid));
+  return onSnapshot(q, (snap) => {
+    let nodes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (!includeArchived) nodes = nodes.filter((node) => !node.archived);
     nodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     cb(nodes);
   }, onError);

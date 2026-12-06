@@ -4,7 +4,7 @@ import { Trash2, RotateCcw } from "lucide-react";
 import SystemPreferences from "../components/SystemPreferences";
 import { useAuth } from "../lib/auth";
 import { subscribePages, purgeExpiredTrash, restorePage, permanentlyDeletePage, trashExpiresAt } from "../data/pages";
-import { getLegacyCounts, migrateExerciseAndWeight, migrateHabits, migratePomodoro, migrateTasks } from "../data/legacyMigration";
+import { getLegacyCounts, migrateExerciseAndWeight, migrateHabits, migratePomodoro, migrateStudyWork, migrateTasks } from "../data/legacyMigration";
 import { exportFocusOSData } from "../data/export";
 import { inspectFocusOSBackup, restoreFocusOSData } from "../data/restore";
 
@@ -24,15 +24,53 @@ export default function SettingsHub() {
   const [backupFileName, setBackupFileName] = useState("");
   const [restoring, setRestoring] = useState(false);
   const [restoreError, setRestoreError] = useState("");
+  const [readErrors, setReadErrors] = useState({ pages: "", trash: "", legacy: "", cleanup: "" });
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    if (!user) return undefined;
-    const unsub = subscribePages(user.uid, setPages);
-    const unsubTrash = subscribePages(user.uid, (items) => setTrashPages(items.filter((page) => page.trashedAt)), { includeArchived: true });
-    purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
-    getLegacyCounts(user.uid).then(setCounts).catch(() => setCounts(null));
-    return () => { unsub(); unsubTrash(); };
-  }, [user]);
+    setPages([]);
+    setTrashPages([]);
+    setCounts(null);
+    setTarget("");
+    setBackupPayload(null);
+    setBackupPreview(null);
+    setBackupFileName("");
+    setRestoreError("");
+    setMessage("");
+    setError("");
+    setReadErrors({ pages: "", trash: "", legacy: "", cleanup: "" });
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!user?.uid) return undefined;
+    let active = true;
+    const unsub = subscribePages(user.uid, (items) => {
+      setPages(items);
+      setReadErrors((current) => ({ ...current, pages: "" }));
+    }, { onError: (err) => setReadErrors((current) => ({ ...current, pages: err.message || "Unable to load Pages." })) });
+    const unsubTrash = subscribePages(user.uid, (items) => {
+      setTrashPages(items.filter((page) => page.trashedAt));
+      setReadErrors((current) => ({ ...current, trash: "" }));
+    }, { includeArchived: true, onError: (err) => setReadErrors((current) => ({ ...current, trash: err.message || "Unable to load Trash." })) });
+    purgeExpiredTrash(user.uid).then(() => {
+      if (active) setReadErrors((current) => ({ ...current, cleanup: "" }));
+    }).catch((err) => {
+      if (active) setReadErrors((current) => ({ ...current, cleanup: err.message || "Unable to clean up expired Trash." }));
+    });
+    getLegacyCounts(user.uid).then((result) => {
+      if (!active) return;
+      setCounts(result);
+      setReadErrors((current) => ({ ...current, legacy: "" }));
+    }).catch((err) => {
+      if (active) setReadErrors((current) => ({ ...current, legacy: err.message || "Unable to inspect legacy data." }));
+    });
+    return () => { active = false; unsub(); unsubTrash(); };
+  }, [user?.uid, retryKey]);
+
+  function retrySettingsReads() {
+    setReadErrors({ pages: "", trash: "", legacy: "", cleanup: "" });
+    setRetryKey((key) => key + 1);
+  }
 
   async function handleBackupFileChange(event) {
     const file = event.target.files?.[0];
@@ -73,21 +111,25 @@ export default function SettingsHub() {
   }
 
   async function runMigration(kind) {
-    if (!target) return;
+    if (kind !== "study" && !target) return;
     setRunning(true);
     setMessage("");
     try {
-      const result = kind === "pomodoro"
+      const result = kind === "study"
+        ? await migrateStudyWork(user.uid)
+        : kind === "pomodoro"
         ? await migratePomodoro(user.uid, target)
         : kind === "tasks"
           ? await migrateTasks(user.uid, target)
           : kind === "habits"
             ? await migrateHabits(user.uid, target)
             : await migrateExerciseAndWeight(user.uid, target);
-      setMessage(result.skipped ? "Already migrated to this Page; no duplicate records were created." : `Imported ${result.count} records.`);
+      setMessage(result.skipped
+        ? kind === "study" ? "Study/Work data was already imported; no duplicate Nodes were created." : "Already migrated to this Page; no duplicate records were created."
+        : kind === "study" ? `Imported ${result.count} Study/Work Nodes.` : `Imported ${result.count} records.`);
       setError("");
     } catch (error) {
-      setMessage(error.message || "Migration failed.");
+      setError(error.message || "Migration failed.");
     } finally {
       setRunning(false);
     }
@@ -99,6 +141,7 @@ export default function SettingsHub() {
         <h2 className="text-2xl font-display font-semibold">System Settings</h2>
         <p className="text-sm text-parchment-300/70 mt-1">Configure FocusOS, build Pages, and safely bring forward existing data.</p>
       </header>
+      {Object.values(readErrors).some(Boolean) && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{Object.values(readErrors).filter(Boolean).join(" ")}</span><button type="button" onClick={retrySettingsReads} className="shrink-0 underline underline-offset-2">Retry Settings data</button></div>}
       <SystemPreferences />
       <section className="card p-6 space-y-3">
         <div><h3 className="font-semibold text-lg">Dashboard & Page configuration</h3><p className="text-sm text-parchment-300/70 mt-1">Customize dashboard layouts, Pages, fields and capabilities from Settings.</p></div>
@@ -128,7 +171,7 @@ export default function SettingsHub() {
           <div>
             <h4 className="font-medium text-sm">Restore from JSON backup</h4>
             <p className="text-xs text-parchment-300/70 mt-1">
-              Restore only missing records into this account. Existing records are skipped and never overwritten or deleted. If a restore is interrupted, select the same backup again to resume safely.
+              Version 3 is the complete current JSON backup format. It includes your profile, preferences, global Tool defaults, all supported collections, and nested Node values and activity. Restore is additive: only missing record IDs are added, existing documents are skipped, and nothing is overwritten or deleted. If a restore is interrupted, select the same file again to resume safely. Version 2 is legacy and may omit compatibility collections or global Tool defaults; review its preview warning before restoring.
             </p>
           </div>
           <label className="block text-sm text-parchment-200 space-y-2">
@@ -169,16 +212,17 @@ export default function SettingsHub() {
       </section>
       <section className="card p-6 space-y-4">
         <div><h3 className="font-semibold text-lg">Legacy data migration</h3><p className="text-xs text-parchment-300/60 mt-1">Imports are explicit, additive and non-destructive. Existing specialist records are never deleted or overwritten.</p></div>
-        <select value={target} onChange={(e) => setTarget(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">
+        <select aria-label="Migration destination Page" value={target} onChange={(e) => setTarget(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">
           <option value="">Choose destination Page…</option>
           {pages.map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}
         </select>
-        {counts && <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs"><div className="rounded bg-ink-700/50 p-3">Focus<br/><b>{counts.pomodoro}</b></div><div className="rounded bg-ink-700/50 p-3">Tasks<br/><b>{counts.tasks}</b></div><div className="rounded bg-ink-700/50 p-3">Habits<br/><b>{counts.habits}</b></div><div className="rounded bg-ink-700/50 p-3">Workouts<br/><b>{counts.exercise}</b></div><div className="rounded bg-ink-700/50 p-3">Weights<br/><b>{counts.weights}</b></div></div>}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        {counts && <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"><div className="rounded bg-ink-700/50 p-3">Focus<br/><b>{counts.pomodoro}</b></div><div className="rounded bg-ink-700/50 p-3">Tasks<br/><b>{counts.tasks}</b></div><div className="rounded bg-ink-700/50 p-3">Habits<br/><b>{counts.habits}</b></div><div className="rounded bg-ink-700/50 p-3">Workouts<br/><b>{counts.exercise}</b></div><div className="rounded bg-ink-700/50 p-3">Weights<br/><b>{counts.weights}</b></div><div className="rounded bg-ink-700/50 p-3">Study / Work<br/><b>{counts.study}</b></div></div>}
+        <p className="text-xs text-parchment-300/50">Study / Work imports legacy programs, subjects and content into the generic Study Node tree. Source records are retained; unresolved parent references are preserved and imported safely at the root.</p><div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <button disabled={!target || running} onClick={() => runMigration("pomodoro")} className="px-3 py-2 rounded-lg border border-ink-600 text-sm disabled:opacity-40">Import Focus Sessions</button>
           <button disabled={!target || running} onClick={() => runMigration("tasks")} className="px-3 py-2 rounded-lg border border-ink-600 text-sm disabled:opacity-40">Import Tasks</button>
           <button disabled={!target || running} onClick={() => runMigration("habits")} className="px-3 py-2 rounded-lg border border-ink-600 text-sm disabled:opacity-40">Import Habits</button>
           <button disabled={!target || running} onClick={() => runMigration("fitness")} className="px-3 py-2 rounded-lg border border-ink-600 text-sm disabled:opacity-40">Import Workouts + Measurements</button>
+          <button disabled={!counts?.study || running} onClick={() => runMigration("study")} className="px-3 py-2 rounded-lg border border-ink-600 text-sm disabled:opacity-40">Import Study / Work hierarchy</button>
         </div>
         {message && <p className="text-sm text-brass-400">{message}</p>}
         {error && <p role="alert" className="text-sm text-clay-300">{error}</p>}

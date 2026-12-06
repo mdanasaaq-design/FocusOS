@@ -91,7 +91,7 @@ export default function Exercise() {
               value={heightInput}
               onChange={(e) => setHeightInput(e.target.value)}
               onBlur={saveHeight}
-              placeholder="cm"
+              aria-label="Height in centimeters" placeholder="cm"
               className="w-24 bg-ink-700 border border-ink-600 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-brass-500"
             />
             <span className="text-xs text-parchment-300">cm</span>
@@ -107,7 +107,7 @@ export default function Exercise() {
               type="number"
               value={weightInput}
               onChange={(e) => setWeightInput(e.target.value)}
-              placeholder={todayWeight ? String(todayWeight) : "kg"}
+              aria-label="Weight in kilograms" placeholder={todayWeight ? String(todayWeight) : "kg"}
               className="w-24 bg-ink-700 border border-ink-600 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-brass-500"
             />
             <button onClick={saveWeight} className="bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-3 py-1.5 text-xs">
@@ -126,28 +126,28 @@ export default function Exercise() {
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Exercise (e.g. Running)"
+          aria-label="Exercise name" placeholder="Exercise (e.g. Running)"
           className="flex-1 min-w-[140px] bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500"
         />
         <input
           type="number"
           value={duration}
           onChange={(e) => setDuration(e.target.value)}
-          placeholder="min"
+          aria-label="Exercise duration minutes" placeholder="min"
           className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-sm outline-none"
         />
         <input
           type="number"
           value={sets}
           onChange={(e) => setSets(e.target.value)}
-          placeholder="sets"
+          aria-label="Exercise sets" placeholder="sets"
           className="w-16 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-sm outline-none"
         />
         <input
           type="number"
           value={reps}
           onChange={(e) => setReps(e.target.value)}
-          placeholder="reps"
+          aria-label="Exercise reps" placeholder="reps"
           className="w-16 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-sm outline-none"
         />
         <button type="submit" className="flex items-center gap-1 bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg px-3 py-2 text-sm">
@@ -177,6 +177,7 @@ export default function Exercise() {
           <div key={l.id} className="flex items-center gap-3 px-5 py-3">
             <input
               type="checkbox"
+              aria-label={`Mark ${l.name} complete`}
               checked={l.completed}
               onChange={(e) => updateExerciseLog(user.uid, l.id, { completed: e.target.checked })}
               className="accent-brass-500 w-4 h-4"

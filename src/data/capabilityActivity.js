@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, limit as firestoreLimit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, limit as firestoreLimit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { db } from "../lib/firebase";
 
 const path = (uid) => ["users", uid, "activity"];
@@ -66,12 +66,40 @@ export async function setCapabilityActivity(uid, activityId, activity = {}) {
   return setDoc(ref, data, { merge: true });
 }
 
+/**
+ * Create an Activity record only when its deterministic ID is absent.
+ * A retry must never overwrite a user's edits to an already-created record.
+ */
+export async function createCapabilityActivityIfMissing(uid, activityId, activity = {}) {
+  if (!uid || !activityId) throw new Error("uid and activityId are required.");
+  if (!activity.type) throw new Error("activity.type is required.");
+  const ref = doc(db, ...path(uid), activityId);
+  return runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(ref);
+    if (existing.exists()) return { created: false };
+    transaction.set(ref, {
+      ...normalizeActivity(activity),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return { created: true };
+  });
+}
+
 export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit = 0, sinceDate = null, onError } = {}, cb) {
   if (!uid) return () => {};
   let primaryItems = [];
   let associatedItems = [];
+  let primaryReady = false;
+  let associatedReady = !pageId;
+  let primaryError = null;
+  let associatedError = null;
 
   const emit = () => {
+    // A Page-scoped result is complete only after both direct and array
+    // association queries have delivered successfully. Never publish a
+    // partial result as if it were the full Page activity set.
+    if (pageId && (!primaryReady || !associatedReady || primaryError || associatedError)) return;
     const merged = new Map();
     [...primaryItems, ...associatedItems].forEach((item) => merged.set(item.id, item));
     let items = [...merged.values()];
@@ -87,13 +115,23 @@ export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit =
   if (pageId) {
     const base = collection(db, ...path(uid));
     const stopPrimary = onSnapshot(query(base, where("pageId", "==", pageId)), (snap) => {
+      primaryError = null;
+      primaryReady = true;
       primaryItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       emit();
-    }, onError);
+    }, (error) => {
+      primaryError = error;
+      onError?.(error);
+    });
     const stopAssociated = onSnapshot(query(base, where("pageIds", "array-contains", pageId)), (snap) => {
+      associatedError = null;
+      associatedReady = true;
       associatedItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       emit();
-    }, onError);
+    }, (error) => {
+      associatedError = error;
+      onError?.(error);
+    });
     return () => {
       stopPrimary();
       stopAssociated();

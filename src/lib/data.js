@@ -12,6 +12,7 @@ import {
   orderBy,
   serverTimestamp,
   writeBatch,
+  runTransaction,
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -286,6 +287,28 @@ export const addTimetable = (uid, data) =>
     createdAt: serverTimestamp(),
   });
 
+export function createTimetableId(uid) {
+  if (!uid) throw new Error("uid is required.");
+  return doc(collection(db, ...userPath(uid, "timetables"))).id;
+}
+
+/** Create a timetable once under a caller-retained attempt ID. */
+export async function createTimetableIfMissing(uid, timetableId, data) {
+  if (!uid || !timetableId) throw new Error("uid and timetableId are required.");
+  const ref = doc(db, ...userPath(uid, "timetables", timetableId));
+  return runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(ref);
+    if (existing.exists()) return { created: false };
+    transaction.set(ref, {
+      ...data,
+      active: false,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return { created: true };
+  });
+}
+
 export const updateTimetable = (uid, id, data) =>
   updateDoc(doc(db, ...userPath(uid, "timetables", id)), data);
 
@@ -337,6 +360,23 @@ export const addReminder = (uid, data) =>
     createdAt: serverTimestamp(),
   });
 
+export function createReminderId(uid) {
+  if (!uid) throw new Error("uid is required.");
+  return doc(collection(db, ...userPath(uid, "reminders"))).id;
+}
+
+/** Create a reminder once under a caller-retained attempt ID. */
+export async function createReminderIfMissing(uid, reminderId, data) {
+  if (!uid || !reminderId) throw new Error("uid and reminderId are required.");
+  const ref = doc(db, ...userPath(uid, "reminders", reminderId));
+  return runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(ref);
+    if (existing.exists()) return { created: false };
+    transaction.set(ref, { ...data, createdAt: serverTimestamp() });
+    return { created: true };
+  });
+}
+
 export const updateReminder = (uid, reminderId, data) =>
   updateDoc(doc(db, ...userPath(uid, "reminders", reminderId)), data);
 
@@ -351,9 +391,9 @@ export async function getProfile(uid) {
   return snap.exists() ? snap.data() : null;
 }
 
-export function subscribeProfile(uid, cb) {
+export function subscribeProfile(uid, cb, onError) {
   const ref = doc(db, ...userPath(uid, "profile", "main"));
-  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null));
+  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null), onError);
 }
 export const setProfile = (uid, data) =>
   setDoc(doc(db, ...userPath(uid, "profile", "main")), data, { merge: true });
@@ -365,9 +405,9 @@ export async function getConfig(uid) {
   return snap.exists() ? snap.data() : null;
 }
 
-export function subscribeConfig(uid, cb) {
+export function subscribeConfig(uid, cb, onError) {
   const ref = doc(db, ...userPath(uid, "config", "main"));
-  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null));
+  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null), onError);
 }
 
 export const setConfig = (uid, data) =>
