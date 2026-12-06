@@ -1,3 +1,18 @@
+## 2026-12-06 — Expanded Phase 2/3 implementation batch (verification pending)
+
+- Added retry-safe create-if-missing writes for Task creation, Goal progress, Workout, Measurement, Calendar events and new Timetables. Unchanged form retries retain the same attempt/document ID; separate intentional submissions remain distinct. Task/Goal retry signatures avoid duplicate records across local midnight.
+- Measurement history deltas now use the nearest strictly earlier matching name/unit and reject malformed source dates/values.
+- Timetable normalization now separates missing/duplicate IDs into unique repair placeholders, blocks their completion check-ins, and permits explicit ID repair only when time/conflict validation passes. Timetable save retries retain both the document ID and repaired entry IDs.
+- Settings read recovery now covers profile/config/Pages/Nodes/capabilities, preserves drafts, waits for profile and config hydration before saving, and clears previous-owner data on account changes. Focus, Goals, Workout and Measurement association reads have independent errors/retry actions. Page-scoped Activity subscriptions require both association queries before publishing complete results.
+- Localization fallback/coverage assertions and Calendar dialog keyboard focus coverage were added. All new/changed tests remain unrun locally per the requested consolidated PC test workflow.
+
+## CI observation — run #47586643562 (older commit 0d49a6a)
+
+- Verification job passed. E2E job failed before Playwright, during `scripts/test-shared-records-emulator.mjs`: Firestore emulator gRPC stream reported `RESOURCE_EXHAUSTED` (134,484,482-byte message exceeding 17,825,792-byte limit), followed by client-offline errors. Firestore rules, backup/restore, Node lifecycle and Page lifecycle emulator scripts passed in that run. This run predates the current implementation batch and does not verify the current head.
+- CI run #47587219826 was queued for the current branch head at the last check; its result is not yet known.
+
+---
+
 ## 2026-12-06 — Timetable create idempotency (not yet verified)
 
 - New timetable saves now preallocate an ID and use transaction create-if-missing. The same unchanged draft and any generated repair IDs are retained across retries, preventing duplicate timetable documents and completion-history key churn after an ambiguous write response. Existing edits keep their original document ID.
