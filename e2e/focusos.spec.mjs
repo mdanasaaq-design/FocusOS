@@ -1575,7 +1575,7 @@ test.describe("FocusOS core regression", () => {
     await persistedGoal.getByRole("button", { name: "Archive", exact: true }).click();
     await expect(persistedGoal).toHaveCount(0);
     await page.reload();
-    await expect(page.getByRole("region", { name: "Goal progress history" }).getByText(goalName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("region", { name: "Goal progress history" }).getByText(goalName, { exact: true })).toHaveCount(2, { timeout: 15000 });
     await expect(page.getByRole("group", { name: "Goal " + updatedName })).toHaveCount(0);
   });
 
