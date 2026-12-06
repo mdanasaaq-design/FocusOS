@@ -149,7 +149,7 @@ export default function Settings() {
   }
 
   async function savePage() {
-    if (!selectedPage) return;
+    if (!selectedPage || readErrors.pages) return;
     setPageSaving(true);
     setPageSaved(false);
     setPageError("");
@@ -193,6 +193,7 @@ export default function Settings() {
 
   async function handleSave(event) {
     event.preventDefault();
+    if (!dashboardConfigLoaded || readErrors.profile || readErrors.config) return;
     setSaved(false);
     setSaveError("");
     try {
