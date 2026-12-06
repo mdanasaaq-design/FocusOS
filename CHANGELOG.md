@@ -1,3 +1,11 @@
+## 2026-12-06 — Retry-safe Task creation
+
+- New Task creation now retains a unique attempt ID across retries of the unchanged form and uses a Firestore create-if-missing transaction. An ambiguous write response therefore cannot create a duplicate Task.
+- The attempt signature uses the user's Task inputs rather than the generated current-date field, so retry after local midnight still converges on the original write. A successful create clears the attempt; a separate intentional Task submission gets a new ID.
+- Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Preserve Settings drafts and isolate account state
 
 - Settings read retries now preserve unsaved preference, Dashboard and Page drafts instead of allowing refreshed snapshots to overwrite local edits.
