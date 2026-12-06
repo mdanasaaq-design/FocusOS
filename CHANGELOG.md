@@ -1,3 +1,11 @@
+## 2026-12-06 — Retry-safe Goal progress logging
+
+- Goal progress submissions now receive a unique attempt ID retained while the same value/unit/date is retried. A Firestore transaction creates the progress record only when absent, preventing an ambiguous network response from double-counting a committed log.
+- A separate intentional log receives a new ID, even when its value and date match a previous entry. Existing Page associations and Goal linkage are preserved.
+- Added pure ID-contract assertions and extended the authenticated Goals browser scenario to verify two intentional same-value entries remain distinct. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Node Detail read-error isolation
 
 - Separated Node collection errors from custom-capability definition errors so a successful Node snapshot cannot hide a failing capability listener.
