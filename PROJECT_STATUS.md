@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Settings read recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `9c0dd8c` (Settings capability writes are also guarded when their source subscription fails; preceding commits add independent listener errors, Retry, and config-read save protection).
+- Settings now surfaces and retries profile/config/Page/Node/custom-capability subscription failures. Writes requiring unavailable source data are blocked instead of proceeding with stale fallback state.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Fitness history correctness)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
