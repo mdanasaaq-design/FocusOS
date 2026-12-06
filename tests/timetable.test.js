@@ -58,3 +58,24 @@ assert.deepEqual(normalizeTimetableEntries([null, { from: "09:00", to: "10:00", 
 ]);
 
 console.log("Timetable validation tests passed.");
+
+const missingIdRepair = normalizeTimetableEntries([
+  { from: "09:00", to: "10:00", task: "Legacy row without ID" },
+]);
+const missingIdValidation = validateEntries(missingIdRepair);
+assert.equal(missingIdValidation.isValid, false, "missing IDs must remain visibly invalid until explicitly repaired");
+assert.equal(missingIdValidation.canSave, true, "valid times with a missing ID may be repaired on explicit save");
+
+const duplicateIdRepair = normalizeTimetableEntries([
+  { id: "duplicate", from: "09:00", to: "10:00", task: "First row" },
+  { id: "duplicate", from: "10:00", to: "11:00", task: "Second row" },
+]);
+assert.equal(duplicateIdRepair[0].id, "duplicate");
+assert.match(duplicateIdRepair[1].id, /^malformed-entry-/);
+assert.notEqual(duplicateIdRepair[0].id, duplicateIdRepair[1].id, "duplicate legacy IDs must be separated for editing");
+const duplicateIdValidation = validateEntries(duplicateIdRepair);
+assert.equal(duplicateIdValidation.isValid, false);
+assert.equal(duplicateIdValidation.canSave, true, "non-overlapping rows with duplicate IDs may be repaired on explicit save");
+
+const invalidCollectionValidation = validateEntries(null);
+assert.equal(invalidCollectionValidation.canSave, false, "non-array legacy collections must not be saved as empty schedules");
