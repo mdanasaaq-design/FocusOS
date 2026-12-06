@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribeConfig, subscribeCollection, addReminder, updateReminder, deleteReminder } from "../lib/data";
+import { subscribeConfig, subscribeCollection, createReminderId, createReminderIfMissing, updateReminder, deleteReminder } from "../lib/data";
 import { subscribePages } from "../data/pages";
 import { subscribeAllNodes } from "../data/nodes";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
@@ -34,6 +34,7 @@ export default function CalendarPage() {
   const [error, setError] = useState("");
   const dialogRef = useRef(null);
   const returnFocusRef = useRef(null);
+  const createAttemptRef = useRef(null);
 
   useEffect(() => {
     if (!user) return;
@@ -73,8 +74,8 @@ export default function CalendarPage() {
   function goToday() { const now = new Date(); setCursor(now); setSelected(now); }
   function moveMonth(delta) { setCursor((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1)); }
 
-  function openAdd(date = selected) { returnFocusRef.current = document.activeElement; setEditingId(null); setForm({ ...emptyEvent, date: dayKey(date, timeZone) }); setError(""); setFormOpen(true); }
-  function openEdit(event) { returnFocusRef.current = document.activeElement; setEditingId(event.id); setForm({ title: event.title || "", description: event.description || "", date: event.date || selectedKey, time: event.time || "", repeat: event.repeat || "never", pageId: event.pageId || "", nodeId: event.nodeId || "" }); setError(""); setFormOpen(true); }
+  function openAdd(date = selected) { returnFocusRef.current = document.activeElement; createAttemptRef.current = null; setEditingId(null); setForm({ ...emptyEvent, date: dayKey(date, timeZone) }); setError(""); setFormOpen(true); }
+  function openEdit(event) { returnFocusRef.current = document.activeElement; createAttemptRef.current = null; setEditingId(event.id); setForm({ title: event.title || "", description: event.description || "", date: event.date || selectedKey, time: event.time || "", repeat: event.repeat || "never", pageId: event.pageId || "", nodeId: event.nodeId || "" }); setError(""); setFormOpen(true); }
 
   useEffect(() => {
     if (!formOpen) return undefined;
@@ -120,8 +121,17 @@ export default function CalendarPage() {
     setSaving(true);
     setError("");
     try {
-      if (editingId) await updateReminder(user.uid, editingId, form);
-      else await addReminder(user.uid, { ...form, type: "calendar_event" });
+      if (editingId) {
+        await updateReminder(user.uid, editingId, form);
+      } else {
+        const payload = { ...form, type: "calendar_event" };
+        const signature = JSON.stringify(payload);
+        if (!createAttemptRef.current || createAttemptRef.current.signature !== signature) {
+          createAttemptRef.current = { signature, id: createReminderId(user.uid) };
+        }
+        await createReminderIfMissing(user.uid, createAttemptRef.current.id, payload);
+        createAttemptRef.current = null;
+      }
       setFormOpen(false);
     } catch (err) {
       setError(err.message || "Unable to save this event. Your changes are still available to retry.");
