@@ -1,6 +1,6 @@
 # FocusOS — Accelerated Completion Plan
 
-**Plan version:** 2026-12-05 (task-level specification)  
+**Plan version:** 2026-12-06 (task-level specification and sequential phase execution)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
 **Plan branch:** main (PR #64 merged; this is the active execution specification)  
 **Status:** Phase 0 and Phase 1 complete; Phase 2 is the active implementation phase; Phases 3–4 sequenced.  
@@ -53,7 +53,7 @@ Verified slices include:
 - Standalone Tool launcher routing and a recoverable global-settings read error state.
 - Focus timer reset, pause/resume and focus/break transitions; responsive checks at 320/375/768/1280px; partial localization labels and RTL preference persistence.
 
-The CI result verifies this exact PR head only. It does not close whole packages automatically: P2A-02 still needs broader reparent/recursive hierarchy and failure-state acceptance; P2B still needs recurrence/date-boundary and Timetable residuals; P2C-01 still needs ambiguous-write retry injection and association/legacy-preservation checks; Phase 3 still needs complete accessibility, localization, regional-consistency, reliability and measured compatibility review. Keep Phase 2 at 44% and Phase 3 at 18% until those package gates are closed. No Firestore rules, dependencies, production data or deployment changed.
+That CI result is historical evidence for the exact earlier PR head only. It does not close whole packages automatically. The current package gaps are tracked below. The historical 44% / 18% figures are superseded by the provisional 48% / 25% checkpoint in the status table; neither percentage is an acceptance rate. The latest CI #1226 failure and Firebase chunking root cause are recorded in CURRENT_VERIFICATION.md.
 
 ### Evidence behind current estimates
 
@@ -72,8 +72,8 @@ The CI result verifies this exact PR head only. It does not close whole packages
 
 1. **Phase 1 closeout:** complete — backup/restore, Auth/owner isolation, Page/Node lifecycle and shared-record invariants have automated evidence.
 2. **Phase 2A:** Page/Node/Tool/Tasks workflows and shared-record contract. This establishes the common workflow contract for later tool slices.
-3. **Phase 2B:** Calendar, reminders and Timetables. Can proceed after Phase 1; integrate with 2A shared records where relevant.
-4. **Phase 2C:** Focus, Habits, Goals/Analytics, Workouts/Measurements and Study/Work. Keep each tool a vertical slice; reuse 2A contracts.
+3. **Phase 2B:** Calendar, reminders and Timetables. Start only after Phase 2A is accepted; integrate with the verified 2A shared-record contracts.
+4. **Phase 2C:** Focus, Habits, Goals/Analytics, Workouts/Measurements and Study/Work. Start only after Phase 2B is accepted; keep each tool a vertical slice and reuse verified 2A contracts.
 5. **Phase 2D:** Dashboard and cross-feature integration after the source workflows are stable.
 6. **Phase 3:** settings/localization, responsive/accessibility, reliability states, performance and compatibility.
 7. **Phase 4:** release-candidate verification, deployment provenance, owner approval, guarded deployment and production smoke.
@@ -357,7 +357,7 @@ Tasks:
 
 ## 6. Phase 3 — Product quality, settings and compatibility (queued; frozen until Phase 2 exit)
 
-**Current estimate: 10% complete. Remaining: 8–14 focused hours.**  
+**Current estimate: 25% implementation scope (provisional; frozen until Phase 2 exit). Remaining effort will be reforecast after Phase 2 closes.**  
 **Goal:** make implemented workflows reliable across devices, locales and failure conditions.
 
 ### P3-01 — Language and localization policy
