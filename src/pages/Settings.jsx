@@ -29,7 +29,8 @@ export default function Settings() {
   const [readErrors, setReadErrors] = useState({});
   const [reloadKey, setReloadKey] = useState(0);
   const dashboardDirtyRef = useRef(false);
-  const settingsDirtyRef = useRef(false);
+  const profileDirtyRef = useRef(false);
+  const preferencesDirtyRef = useRef(false);
   const pageDraftDirtyRef = useRef(false);
   const pagesLoadedRef = useRef(false);
   const activeUserIdRef = useRef(null);
@@ -65,7 +66,8 @@ export default function Settings() {
     if (activeUserIdRef.current !== user.uid) {
       activeUserIdRef.current = user.uid;
       dashboardDirtyRef.current = false;
-      settingsDirtyRef.current = false;
+      profileDirtyRef.current = false;
+      preferencesDirtyRef.current = false;
       pageDraftDirtyRef.current = false;
       pagesLoadedRef.current = false;
       loadedPageIdRef.current = null;
@@ -99,7 +101,7 @@ export default function Settings() {
     const unsubProfile = subscribeProfile(user.uid, (profile) => {
       clearError("profile");
       setProfileLoaded(true);
-      if (profile && !settingsDirtyRef.current) {
+      if (profile && !profileDirtyRef.current) {
         setName(profile.name || "");
         setAdjustment(profile.hijriAdjustmentDays || 0);
       }
@@ -114,7 +116,7 @@ export default function Settings() {
         setActiveDashboardId(layoutState.activeDashboardId);
         setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
       }
-      if (!settingsDirtyRef.current) {
+      if (!preferencesDirtyRef.current) {
         const prefs = normalizePreferences(config?.preferences);
         setPreferences(prefs);
         setLanguage(prefs.language);
@@ -150,7 +152,7 @@ export default function Settings() {
   const selectedPage = useMemo(() => pages.find((page) => page.id === selectedPageId) || null, [pages, selectedPageId]);
 
   function updatePreferences(updater) {
-    if (dashboardConfigLoaded) settingsDirtyRef.current = true;
+    if (dashboardConfigLoaded) preferencesDirtyRef.current = true;
     setPreferences(updater);
   }
 
@@ -308,8 +310,8 @@ export default function Settings() {
       <form onSubmit={handleSave} className="space-y-6">
         <section className="card p-6 space-y-5">
           <div><h3 className="font-semibold text-lg">Personal preferences</h3><p className="text-xs text-parchment-300/70 mt-1">These preferences belong only to your account.</p></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Language<select value={language} onChange={(e) => { if (dashboardConfigLoaded) settingsDirtyRef.current = true; setLanguage(e.target.value); }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{LANGUAGE_OPTIONS.map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select><span className="block text-[11px] text-parchment-300/50 mt-1">Non-English options are partial: navigation labels are translated, while most feature copy remains English. Unsupported device languages use English.</span></label><label className="block text-xs text-parchment-300 mb-1">Regional format<select value={locale} onChange={(e) => { if (dashboardConfigLoaded) settingsDirtyRef.current = true; setLocale(e.target.value); }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="en-IN">India · English</option><option value="en-US">United States · English</option><option value="en-GB">United Kingdom · English</option><option value="ur-PK">Pakistan · Urdu</option><option value="ar-SA">Saudi Arabia · Arabic</option><option value="hi-IN">India · Hindi</option><option value="te-IN">India · Telugu</option><option value="bn-BD">Bangladesh · Bengali</option></select></label></div><div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Time zone<select value={preferences.timeZone} onChange={(e) => updatePreferences((current) => ({ ...current, timeZone: e.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value={detectedTimeZone}>Device · {detectedTimeZone}</option><option value="Asia/Kolkata">Asia/Kolkata · India</option><option value="Asia/Dubai">Asia/Dubai · UAE</option><option value="Asia/Riyadh">Asia/Riyadh · Saudi Arabia</option><option value="Europe/London">Europe/London · UK</option><option value="America/New_York">America/New_York · US Eastern</option><option value="America/Los_Angeles">America/Los_Angeles · US Pacific</option><option value="Asia/Tokyo">Asia/Tokyo · Japan</option><option value="Australia/Sydney">Australia/Sydney · Australia</option></select><span className="block text-[11px] text-parchment-300/50 mt-1">Uses the device time zone by default; you can override it.</span></label><div className="rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-xs text-parchment-300/70 flex items-center justify-between gap-3"><span>Detected device<br/><span className="text-[11px] text-parchment-300/40">{detectedLanguage} · {detectedLocale} · {detectedTimeZone}</span></span><button type="button" onClick={() => { setLanguage(supportedDetectedLanguage); setLocale(detectedLocale); updatePreferences((current) => ({ ...current, timeZone: detectedTimeZone })); }} className="px-3 py-2 rounded-lg border border-ink-600 text-xs">Use device</button></div></div><div><label className="block text-xs text-parchment-300 mb-1">Display name</label><input value={name} onChange={(event) => { if (dashboardConfigLoaded) settingsDirtyRef.current = true; setName(event.target.value); }} placeholder="Enter your display name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></div>
-          <div><label className="block text-xs text-parchment-300 mb-1">Hijri date adjustment</label><select value={adjustment} onChange={(event) => { if (dashboardConfigLoaded) settingsDirtyRef.current = true; setAdjustment(event.target.value); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none"><option value={-2}>-2 days</option><option value={-1}>-1 day</option><option value={0}>No adjustment</option><option value={1}>+1 day</option><option value={2}>+2 days</option></select></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Language<select value={language} onChange={(e) => { if (dashboardConfigLoaded) preferencesDirtyRef.current = true; setLanguage(e.target.value); }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{LANGUAGE_OPTIONS.map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select><span className="block text-[11px] text-parchment-300/50 mt-1">Non-English options are partial: navigation labels are translated, while most feature copy remains English. Unsupported device languages use English.</span></label><label className="block text-xs text-parchment-300 mb-1">Regional format<select value={locale} onChange={(e) => { if (dashboardConfigLoaded) preferencesDirtyRef.current = true; setLocale(e.target.value); }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="en-IN">India · English</option><option value="en-US">United States · English</option><option value="en-GB">United Kingdom · English</option><option value="ur-PK">Pakistan · Urdu</option><option value="ar-SA">Saudi Arabia · Arabic</option><option value="hi-IN">India · Hindi</option><option value="te-IN">India · Telugu</option><option value="bn-BD">Bangladesh · Bengali</option></select></label></div><div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Time zone<select value={preferences.timeZone} onChange={(e) => updatePreferences((current) => ({ ...current, timeZone: e.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value={detectedTimeZone}>Device · {detectedTimeZone}</option><option value="Asia/Kolkata">Asia/Kolkata · India</option><option value="Asia/Dubai">Asia/Dubai · UAE</option><option value="Asia/Riyadh">Asia/Riyadh · Saudi Arabia</option><option value="Europe/London">Europe/London · UK</option><option value="America/New_York">America/New_York · US Eastern</option><option value="America/Los_Angeles">America/Los_Angeles · US Pacific</option><option value="Asia/Tokyo">Asia/Tokyo · Japan</option><option value="Australia/Sydney">Australia/Sydney · Australia</option></select><span className="block text-[11px] text-parchment-300/50 mt-1">Uses the device time zone by default; you can override it.</span></label><div className="rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-xs text-parchment-300/70 flex items-center justify-between gap-3"><span>Detected device<br/><span className="text-[11px] text-parchment-300/40">{detectedLanguage} · {detectedLocale} · {detectedTimeZone}</span></span><button type="button" onClick={() => { setLanguage(supportedDetectedLanguage); setLocale(detectedLocale); updatePreferences((current) => ({ ...current, timeZone: detectedTimeZone })); }} className="px-3 py-2 rounded-lg border border-ink-600 text-xs">Use device</button></div></div><div><label className="block text-xs text-parchment-300 mb-1">Display name</label><input value={name} onChange={(event) => { if (dashboardConfigLoaded) profileDirtyRef.current = true; setName(event.target.value); }} placeholder="Enter your display name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></div>
+          <div><label className="block text-xs text-parchment-300 mb-1">Hijri date adjustment</label><select value={adjustment} onChange={(event) => { if (dashboardConfigLoaded) profileDirtyRef.current = true; setAdjustment(event.target.value); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none"><option value={-2}>-2 days</option><option value={-1}>-1 day</option><option value={0}>No adjustment</option><option value={1}>+1 day</option><option value={2}>+2 days</option></select></div>
         </section>
 
         <section className="card p-6 space-y-5">
