@@ -212,7 +212,7 @@ export default function SettingsHub() {
       </section>
       <section className="card p-6 space-y-4">
         <div><h3 className="font-semibold text-lg">Legacy data migration</h3><p className="text-xs text-parchment-300/60 mt-1">Imports are explicit, additive and non-destructive. Existing specialist records are never deleted or overwritten.</p></div>
-        <select value={target} onChange={(e) => setTarget(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">
+        <select aria-label="Migration destination Page" value={target} onChange={(e) => setTarget(e.target.value)} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">
           <option value="">Choose destination Page…</option>
           {pages.map((page) => <option key={page.id} value={page.id}>{page.name}</option>)}
         </select>
