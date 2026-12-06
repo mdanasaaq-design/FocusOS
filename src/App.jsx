@@ -37,16 +37,27 @@ class AppErrorBoundary extends React.Component {
 function Gate({ children }) {
   const { user } = useAuth();
   const [profile, setProfile] = useState(undefined);
+  const [profileError, setProfileError] = useState("");
+  const [profileRetryKey, setProfileRetryKey] = useState(0);
 
   useEffect(() => {
-    if (!user) return undefined;
     setProfile(undefined);
+    setProfileError("");
+    if (!user?.uid) return undefined;
     purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
-    return subscribeProfile(user.uid, setProfile);
-  }, [user]);
+    return subscribeProfile(
+      user.uid,
+      (nextProfile) => {
+        setProfile(nextProfile);
+        setProfileError("");
+      },
+      (error) => setProfileError(error.message || "Unable to load your FocusOS profile. Check your connection and retry."),
+    );
+  }, [user?.uid, profileRetryKey]);
 
   if (user === undefined) return <PageLoading />;
   if (user === null) return <Suspense fallback={<PageLoading />}><Login /></Suspense>;
+  if (profileError) return <div className="min-h-screen flex items-center justify-center bg-ink-950 px-4"><div role="alert" className="max-w-lg w-full card p-6"><p className="text-xs uppercase tracking-wider text-clay-400">Profile unavailable</p><h1 className="text-xl font-semibold mt-2">FocusOS could not load your profile.</h1><p className="text-sm text-parchment-300/60 mt-2">{profileError}</p><button type="button" onClick={() => { setProfileError(""); setProfile(undefined); setProfileRetryKey((key) => key + 1); }} className="mt-5 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">Retry</button></div></div>;
   if (profile === undefined) return <PageLoading />;
   if (profile === null) return <Suspense fallback={<PageLoading />}><ProfileSetup /></Suspense>;
 
