@@ -1683,6 +1683,12 @@ test.describe("FocusOS core regression", () => {
         await page.getByRole("button", { name: "Event", exact: true }).click();
         await expect(page.getByRole("dialog")).toBeVisible({ timeout: 10000 });
       }
+      if (route === "/timetables") {
+        await page.getByRole("button", { name: "New Timetable", exact: true }).click();
+      }
+      if (route === "/pomodoro") {
+        await page.getByRole("button", { name: "Custom", exact: true }).click();
+      }
       const unlabeled = await page.locator('input:visible:not([type="hidden"]), select:visible, textarea:visible').evaluateAll((elements) => elements
         .filter((element) => {
           const explicitName = element.getAttribute("aria-label")?.trim() || element.getAttribute("aria-labelledby")?.trim();
