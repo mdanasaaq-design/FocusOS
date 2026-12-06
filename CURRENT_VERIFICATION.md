@@ -1,3 +1,13 @@
+## 2026-12-06 — Additional reliability corrections (not yet verified)
+
+- Settings profile and preference draft dirty flags are now independent. A preference edit no longer suppresses profile hydration after a retry; profile and config snapshots are both required before personal settings can be saved.
+- Timetable create/update attempts retain one normalized draft and preallocated ID across retries. Duplicate/missing timetable entry IDs are unique repair placeholders; explicit save assigns fresh IDs only when time/conflict validation passes.
+- Task creation is retry-safe across local midnight. Goal progress, Workout, Measurement and Calendar event creates use retained attempt IDs and Firestore create-if-missing transactions. Measurement deltas reject malformed values/dates and compare only earlier matching units.
+- Focus, Goals, Workout and Measurement association reads now have source-specific retry states. Page-scoped Activity snapshots are emitted only after both direct and multi-Page listeners succeed.
+- No tests, lint, build, emulator or Playwright run has been performed for these latest changes. The user's consolidated local PC verification remains pending.
+
+---
+
 ## 2026-12-06 — Expanded Phase 2/3 implementation batch (verification pending)
 
 - Added retry-safe create-if-missing writes for Task creation, Goal progress, Workout, Measurement, Calendar events and new Timetables. Unchanged form retries retain the same attempt/document ID; separate intentional submissions remain distinct. Task/Goal retry signatures avoid duplicate records across local midnight.
