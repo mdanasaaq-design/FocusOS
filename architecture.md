@@ -341,7 +341,11 @@ Each user-initiated Goal progress log receives a unique attempt ID before its Fi
 
 For create operations that represent a distinct user action (for example a Workout or Measurement log), allocate an attempt ID before writing and retain it while retrying the unchanged form submission. Use a Firestore transaction that creates the document only when absent. If the write committed but the client received an ambiguous failure, retry converges on the same Activity ID. Once the submission succeeds, clear the attempt token; a later intentional submission gets a fresh ID even if all values are identical. Editing an existing record continues to use its existing ID and update path.
 
-### 7.12 Calendar reminder create attempts
+### 7.12 Measurement history comparison
+
+Measurement deltas are derived from the nearest strictly earlier record with the same measurement name and unit. Newer records must never be used as the baseline for older history rows, and values with different units must not be subtracted or combined. The source measurement records remain unchanged by history rendering.
+
+### 7.13 Calendar reminder create attempts
 
 Creating a Calendar event allocates a reminder document ID before the Firestore write and retains it for retries of the unchanged form. A Firestore transaction creates the reminder only when absent, so an ambiguous response cannot produce duplicate events. A new event form gets a new ID; editing and deleting continue to use the existing reminder ID. Reminders remain owner-scoped under `users/{uid}/reminders`.
 
