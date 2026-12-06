@@ -808,6 +808,35 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button", { name: new RegExp(childName) }).first()).toBeVisible();
   });
 
+  test("unarchiving a Page does not restore descendants already in Trash", async ({ page }) => {
+    await login(page);
+    const rootName = "E2E Archived Parent " + Date.now();
+    const childName = "E2E Trashed Child " + Date.now();
+
+    await page.goto("/pages");
+    await page.getByPlaceholder("New Page name...").fill(rootName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByPlaceholder(/New Page inside/).fill(childName);
+    await page.getByRole("button", { name: "Add child" }).click();
+    await expect(page.getByRole("heading", { name: `Child Page: ${childName}` })).toBeVisible({ timeout: 15000 });
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
+    const trash = page.locator('section[aria-label="Trash"]');
+    await expect(trash.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("button", { name: new RegExp(rootName) }).first().click();
+    await page.getByRole("button", { name: "Archive Page", exact: true }).click();
+    const archived = page.locator("section").filter({ hasText: "Archived Pages" });
+    await expect(archived.getByText(rootName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await archived.getByText(rootName, { exact: true }).locator("xpath=..").getByRole("button", { name: "Restore", exact: true }).click();
+
+    await expect(page.getByRole("button", { name: new RegExp(rootName) }).first()).toBeVisible({ timeout: 15000 });
+    await expect(trash.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: new RegExp(childName) })).toHaveCount(0);
+  });
+
   test("moving a Page changes its parent without moving or deleting descendants", async ({ page }) => {
     await login(page);
 
