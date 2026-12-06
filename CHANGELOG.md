@@ -1,3 +1,12 @@
+## 2026-12-06 — Restore reliable Firebase startup and enforce Phase 2-first delivery
+
+- Diagnosed the PR #91 Playwright startup failure from the retained trace: Firebase initialization threw `TypeError: ie is not a constructor` inside a generated Firebase core chunk. The missing Sign in button was a symptom of the app's Startup error screen.
+- Removed the custom Rolldown rule that split Firebase internal packages into multiple chunks; restored Vite's known-good default build configuration. Verification is running in CI #1227; no success is claimed until the browser suite passes.
+- Corrected project execution order: Phase 2 is the sole active phase and must pass its exit gate before Phase 3 implementation starts. Earlier partial Phase 3 code already on PR #91 is frozen, not expanded in parallel.
+- Reconciled active status records to Phase 2 48% and Phase 3 25% as provisional implementation estimates only. Package completion still depends on acceptance evidence.
+
+---
+
 ## 2026-12-06 — Phase 2/3 implementation checkpoint
 
 - Branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged. Code checkpoint: `640c2ff`.
