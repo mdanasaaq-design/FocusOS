@@ -1656,6 +1656,42 @@ test.describe("FocusOS core regression", () => {
     expect(Number.parseFloat(animationDuration)).toBeLessThanOrEqual(0.00001);
   });
 
+  test("core forms expose accessible names on primary work surfaces", async ({ page }) => {
+    await login(page);
+    const routes = [
+      "/pages",
+      "/tools",
+      "/tools/tasks",
+      "/tools/goals",
+      "/tools/workout",
+      "/tools/measurements",
+      "/study",
+      "/settings",
+      "/settings/configuration",
+      "/calendar",
+    ];
+
+    for (const route of routes) {
+      await page.goto(route);
+      if (route === "/calendar") {
+        await page.getByRole("button", { name: "Event", exact: true }).click();
+        await expect(page.getByRole("dialog")).toBeVisible({ timeout: 10000 });
+      }
+      const unlabeled = await page.locator('input:visible:not([type="hidden"]), select:visible, textarea:visible').evaluateAll((elements) => elements
+        .filter((element) => {
+          const explicitName = element.getAttribute("aria-label")?.trim() || element.getAttribute("aria-labelledby")?.trim();
+          const labelText = Array.from(element.labels || []).some((label) => label.textContent.trim());
+          return !explicitName && !labelText;
+        })
+        .map((element) => ({
+          tag: element.tagName.toLowerCase(),
+          type: element.getAttribute("type"),
+          placeholder: element.getAttribute("placeholder"),
+        })));
+      expect(unlabeled, `Unlabeled form controls on ${route}`).toEqual([]);
+    }
+  });
+
   test("primary work surfaces fit mobile, tablet and desktop viewports", async ({ page }) => {
     await login(page);
     const viewports = [
