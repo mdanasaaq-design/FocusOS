@@ -256,7 +256,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Navigation/refresh/re-login preserve context and do not duplicate records.
 - [ ] All visible controls have loading/empty/success/validation/error states.
 
-**Page runtime read-retry implementation added 2026-12-06; verification pending:** embedded tool views now surface activity-record and Page-association subscription errors with a shared Retry action. Successful snapshots clear their read errors; retry re-subscribes without changing records.
+**Page runtime read-retry implementation added 2026-12-06; verification pending:** embedded tool views now surface activity-record and Page-association subscription errors with a shared Retry action. Page-scoped Activity reads wait for both direct and multi-Page association queries before emitting, so a successful listener cannot hide a failure or publish partial results as complete. Retry re-subscribes without changing records.
 
 **Phase 2 exit:** supported workflows pass CRUD/archive, persistence, associations, shared-record consistency and targeted authenticated browser/emulator tests.
 
