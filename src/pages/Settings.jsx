@@ -67,6 +67,18 @@ export default function Settings() {
       pageDraftDirtyRef.current = false;
       loadedPageIdRef.current = null;
       expectedDashboardIdRef.current = null;
+      setName("");
+      setAdjustment(0);
+      setLanguage("en");
+      setLocale("en-IN");
+      setPreferences(normalizePreferences());
+      setPages([]);
+      setNodes([]);
+      setUserCapabilities([]);
+      setSelectedPageId("");
+      setDashboard(getDefaultDashboard());
+      setDashboardLayouts([getDefaultDashboard()]);
+      setActiveDashboardId("dashboard");
     }
     setDashboardConfigLoaded(false);
     setReadErrors({});
