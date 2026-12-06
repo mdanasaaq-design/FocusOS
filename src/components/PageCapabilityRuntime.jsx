@@ -347,6 +347,10 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
     setSavingEditId(task.id); setSavedEditId(null); setError("");
     try {
       await updateCapabilityActivity(user.uid, task.id, { title: draft.title.trim(), dueDate: draft.dueDate || null, priority: draft.priority || "", metadata: { ...task.metadata, startDate: draft.dueDate || null } });
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_TASK_EDIT_AFTER_WRITE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_TASK_EDIT_AFTER_WRITE__ = false;
+        throw new Error("PERMISSION_DENIED: simulated Task edit response failure after persistence.");
+      }
       setEditDrafts((current) => { const next = { ...current }; delete next[task.id]; return next; });
       setSavedEditId(task.id);
     } catch (err) {
