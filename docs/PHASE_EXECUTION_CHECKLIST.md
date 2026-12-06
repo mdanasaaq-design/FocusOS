@@ -14,7 +14,7 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 48% (provisional) | **Only active phase**; latest CI #1226 failed at app startup; fix f950a73 is under CI #1227; all P2A–P2D exit items remain open | Complete P2A, then P2B, then P2C, then P2D |
+| 2 — Integrated product workflows | 48% (provisional) | **Only active phase**; CI #1237 passed verify, emulator regressions and Phase 2 Playwright 46/46 on code SHA `ad7e131`; P2A–P2D exit items remain open | Complete P2A, then P2B, then P2C, then P2D |
 | 3 — Product quality and compatibility | 25% (provisional) | **Frozen / queued**; earlier partial implementation exists; no new Phase 3 work until Phase 2 exit | Start only after Phase 2 is fully verified |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
