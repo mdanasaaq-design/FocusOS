@@ -329,6 +329,10 @@ Reminder time is optional configuration stored on the habit definition. A saved 
 
 Legacy `meta/habitList` and `habitLogs` are retained as source records. Import is explicit, additive and retry-safe. A migration marker is written only after the import completes. Re-importing the same source into another Page reuses the same activity IDs and adds the Page association rather than duplicating the habit or its check-ins. Never delete legacy definitions or logs as part of import.
 
+### 7.10 Goal progress attempt idempotency
+
+Each user-initiated Goal progress log receives a unique attempt ID before its Firestore write. The UI retains that ID while the same value/unit/date submission is retried after an ambiguous failure. A transaction creates the Activity record only if the attempt ID is absent, so a retry cannot double-count progress or overwrite the first committed record. A new intentional log—even with the same value on the same date—receives a new attempt ID and remains a separate history entry. The attempt ID is scoped into the Goal progress document ID; records remain owner-scoped under `users/{uid}/activity`.
+
 ### 7.9 Recurring Task occurrence idempotency
 
 Recurring Task completion first marks the source Task completed and then creates its next scheduled occurrence. The next occurrence ID is deterministic from the source Task ID and computed next due date. Creation uses a Firestore transaction that writes only when that ID is absent. If the client receives an ambiguous network failure after the write commits, reopening/retrying the source Task converges on the same next occurrence. The retry must not overwrite an existing occurrence or edits made to it. If the next occurrence was not created, the completed source remains completed and the UI must report the partial outcome; it must not claim the full recurring workflow succeeded.
