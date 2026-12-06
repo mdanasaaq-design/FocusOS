@@ -1438,9 +1438,15 @@ test.describe("FocusOS core regression", () => {
 
     const goalRow = page.getByRole("group", { name: "Goal " + goalName });
     await expect(goalRow).toBeVisible({ timeout: 15000 });
-    await goalRow.getByLabel("Progress for " + goalName).fill("5");
+    const progressInput = goalRow.getByLabel("Progress for " + goalName);
+    await progressInput.fill("5");
     await goalRow.getByRole("button", { name: "Log", exact: true }).click();
     await expect(goalRow).toContainText("5 / 10 pages", { timeout: 15000 });
+    // A second intentional log with the same value is a distinct user action,
+    // not a retry of the previous attempt.
+    await progressInput.fill("5");
+    await goalRow.getByRole("button", { name: "Log", exact: true }).click();
+    await expect(goalRow).toContainText("10 / 10 pages", { timeout: 15000 });
 
     await goalRow.getByRole("button", { name: "Complete", exact: true }).click();
     await expect(goalRow).toContainText("Completed", { timeout: 15000 });
