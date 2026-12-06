@@ -369,9 +369,9 @@ export async function getProfile(uid) {
   return snap.exists() ? snap.data() : null;
 }
 
-export function subscribeProfile(uid, cb) {
+export function subscribeProfile(uid, cb, onError) {
   const ref = doc(db, ...userPath(uid, "profile", "main"));
-  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null));
+  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null), onError);
 }
 export const setProfile = (uid, data) =>
   setDoc(doc(db, ...userPath(uid, "profile", "main")), data, { merge: true });
