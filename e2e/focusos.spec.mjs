@@ -835,6 +835,15 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button", { name: new RegExp(rootName) }).first()).toBeVisible({ timeout: 15000 });
     await expect(archived.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
 
+    await page.getByRole("button", { name: new RegExp(rootName) }).first().click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
+    const trash = page.locator('section[aria-label="Trash"]');
+    await expect(trash.getByText(rootName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await trash.getByText(rootName, { exact: true }).locator("xpath=..").getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(page.getByRole("button", { name: new RegExp(rootName) }).first()).toBeVisible({ timeout: 15000 });
+    await expect(archived.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
+
     await archived.getByText(childName, { exact: true }).locator("xpath=..").getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(childName) }).first()).toBeVisible({ timeout: 15000 });
   });
