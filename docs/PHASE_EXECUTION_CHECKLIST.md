@@ -159,6 +159,8 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 **Read-retry implementation added 2026-12-06; verification pending:** Calendar now exposes a Retry action for subscription read failures, separate from event mutation errors. Timetables similarly re-establishes timetable and completion subscriptions after a read failure. No persistence records are changed by retry.
 
+**Create idempotency added 2026-12-06; verification pending:** Calendar event creation retains its generated reminder ID across unchanged-form retries and uses a Firestore transaction to create only when absent.
+
 #### P2B-02 Recurrence/date-time
 **Additional hardening implemented; CI pending:** `nextOccurrence` now returns safely for missing reminders, malformed/invalid anchor dates and invalid reference dates. Core regression assertions cover these malformed inputs alongside existing daily/weekly/monthly/yearly, leap-day and DST checks. This is a partial correctness slice, not completion of the recurrence package.
 - [ ] Daily/weekly/monthly/yearly recurrence including supported month-end/leap-year cases.
