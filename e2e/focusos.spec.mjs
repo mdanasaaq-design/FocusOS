@@ -1353,6 +1353,7 @@ test.describe("FocusOS core regression", () => {
     const originalRecord = page.getByTestId("task-record").filter({ hasText: taskName });
     await expect(originalRecord).toBeVisible({ timeout: 15000 });
     const recordId = await originalRecord.getAttribute("data-record-id");
+    const recordById = page.locator(`[data-testid="task-record"][data-record-id="${recordId}"]`);
 
     await originalRecord.getByText("Edit task", { exact: true }).click();
     await originalRecord.getByLabel(`Task title for ${taskName}`).fill(editedName);
@@ -1361,10 +1362,10 @@ test.describe("FocusOS core regression", () => {
     await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_TASK_EDIT_AFTER_WRITE__ = true; });
     await originalRecord.getByRole("button", { name: "Save task", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText("PERMISSION_DENIED: simulated Task edit response failure after persistence.", { timeout: 15000 });
-    await expect(originalRecord.getByLabel(`Task title for ${taskName}`)).toHaveValue(editedName);
-    await expect(originalRecord.getByLabel(`Due date for ${taskName}`)).toHaveValue(dueDate);
-    await expect(originalRecord.getByLabel(`Priority for ${taskName}`)).toHaveValue("low");
-    await originalRecord.getByRole("button", { name: "Save task", exact: true }).click();
+    await expect(recordById.getByLabel(`Task title for ${editedName}`)).toHaveValue(editedName);
+    await expect(recordById.getByLabel(`Due date for ${editedName}`)).toHaveValue(dueDate);
+    await expect(recordById.getByLabel(`Priority for ${editedName}`)).toHaveValue("low");
+    await recordById.getByRole("button", { name: "Save task", exact: true }).click();
     const editedRecord = page.getByTestId("task-record").filter({ hasText: editedName });
     await expect(editedRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(editedRecord).toHaveAttribute("data-record-id", recordId);
