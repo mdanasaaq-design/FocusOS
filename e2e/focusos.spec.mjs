@@ -1343,10 +1343,22 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder("Minutes").fill("30");
     await page.getByRole("button", { name: "Add workout", exact: true }).click();
 
-    const workoutRow = page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate });
-    await expect(workoutRow).toBeVisible({ timeout: 15000 });
-    await expect(workoutRow).toContainText("3×8 · 40 lb · 30m");
+    const workoutRows = page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate });
+    await expect(workoutRows).toHaveCount(1, { timeout: 15000 });
+    await expect(workoutRows.first()).toContainText("3×8 · 40 lb · 30m");
 
+    // A second intentional submission with the same values is a new record.
+    await page.getByPlaceholder("Exercise").fill(exercise);
+    await page.getByLabel("Workout date").fill(workoutDate);
+    await page.getByPlaceholder("Sets").fill("3");
+    await page.getByPlaceholder("Reps").fill("8");
+    await page.getByPlaceholder("Load").fill("40");
+    await page.getByLabel("Load unit").selectOption("lb");
+    await page.getByPlaceholder("Minutes").fill("30");
+    await page.getByRole("button", { name: "Add workout", exact: true }).click();
+    await expect(workoutRows).toHaveCount(2, { timeout: 15000 });
+
+    const workoutRow = workoutRows.first();
     await workoutRow.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByPlaceholder("Reps").fill("10");
     await page.getByLabel("Load unit").selectOption("kg");
@@ -1354,7 +1366,7 @@ test.describe("FocusOS core regression", () => {
     await expect(workoutRow).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
 
     await page.reload();
-    await expect(page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate })).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
+    await expect(page.getByRole("group", { name: "Workout " + exercise + " " + workoutDate }).first()).toContainText("3×10 · 40 kg · 30m", { timeout: 15000 });
   });
 
   test("Measurements support dated values, units, Node/Goal associations, editing and persistence", async ({ page }) => {
