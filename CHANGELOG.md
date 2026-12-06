@@ -1,3 +1,10 @@
+## 2026-12-06 — Localization coverage regression assertions
+
+- Added pure checks that every non-English language option explicitly discloses partial translation coverage, untranslated keys do not render blank, and unsupported language codes fall back to English.
+- Existing RTL normalization tests remain in the same preferences contract suite. Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Retry-safe Task creation
 
 - New Task creation now retains a unique attempt ID across retries of the unchanged form and uses a Firestore create-if-missing transaction. An ambiguous write response therefore cannot create a duplicate Task.
