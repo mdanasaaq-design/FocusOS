@@ -1,3 +1,12 @@
+## 2026-12-06 — Preserve Settings drafts and isolate account state
+
+- Settings read retries now preserve unsaved preference, Dashboard and Page drafts instead of allowing refreshed snapshots to overwrite local edits.
+- Switching authenticated users clears the prior account's profile, preferences, Pages, Nodes, capabilities and Dashboard state before loading the new owner's data.
+- Personal settings and Page/capability writes remain blocked when their required source reads have failed.
+- Verification is pending the consolidated local run.
+
+---
+
 ## 2026-12-06 — Settings subscription recovery
 
 - Settings now surfaces profile, global configuration, Page, Node and user-capability subscription failures independently, with a Retry action that recreates all listeners.
