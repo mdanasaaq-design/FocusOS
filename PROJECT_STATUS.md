@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Settings draft and account isolation)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `38afeea` (clears prior-account Settings data on authenticated-user change; preceding commits add read retry, draft preservation and guarded saves).
+- Settings retries preserve unsaved preferences, Dashboard and Page drafts. Account switching clears previous-owner Settings data before new subscriptions load. Writes remain blocked when required reads fail.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Settings read recovery)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
