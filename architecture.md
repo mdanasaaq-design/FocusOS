@@ -162,7 +162,7 @@ A tool definition should specify, as applicable:
 
 The runtime resolves a tool by its stable key and renders a supported view using its validated configuration. A Page stores a placement/reference and placement configuration, not executable code or duplicated records.
 
-Tools may have different internal record models. Shared conventions should be introduced only where they provide a clear cross-tool benefit—for example owner scoping, stable IDs, timestamps, validation, activity history, and export/retention rules.
+Tools may have different internal record models. Shared conventions should be introduced only where they provide a clear cross-tool benefit—for example owner scoping, stable IDs, timestamps, validation, activity history, and export/retention rules. Page-scoped Activity reads merge the direct `pageId` query with the `pageIds` association query; a complete result is emitted only after both listeners succeed. A failure in either query must not be hidden by a successful snapshot from the other query, and partial results must not be presented as complete.
 
 The registry and shared runtime are implemented for the currently registered tool set, but not every legacy specialist route has been migrated and not every tool supports every view. Extend the registry incrementally, preserving stable record IDs and existing behavior.
 
