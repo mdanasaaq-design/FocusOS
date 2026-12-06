@@ -243,7 +243,7 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
         durationMinutes: null,
         metadata: { ...createSchedule({ recurrence: reminder, startDate: due, timezone: getConfiguredTimeZone() }), estimateMinutes: estimate ? Number(estimate) : null },
       };
-      const signature = JSON.stringify(payload);
+      const signature = JSON.stringify({ title: payload.title, dueDate: payload.dueDate, priority: payload.priority, reminder, estimate, pageId: payload.pageId, pageIds: payload.pageIds });
       if (!createAttemptRef.current || createAttemptRef.current.signature !== signature) {
         const attemptId = createCapabilityActivityId(user.uid);
         createAttemptRef.current = { signature, id: getActivityAttemptDocumentId("task", attemptId) };
@@ -859,7 +859,7 @@ function Goals({ user, pageId, items }) {
     setSavingProgressId(goal.id);
     setError("");
     const date = todayKey(new Date(), getConfiguredTimeZone());
-    const signature = JSON.stringify([value, goal.unit || "", date]);
+    const signature = JSON.stringify([value, goal.unit || ""]);
     let attempt = progressAttemptsRef.current[goal.id];
     if (!attempt || attempt.signature !== signature) {
       const attemptId = createCapabilityActivityId(user.uid);
