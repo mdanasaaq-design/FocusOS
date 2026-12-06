@@ -361,6 +361,8 @@ Configuration has distinct scopes:
 
 Configuration must have schema validation, normalization, and safe defaults. Missing or invalid optional configuration should not cause data loss. A view configuration must not be used as a hidden substitute for record-level properties.
 
+Settings subscriptions for profile, global config, Pages, Nodes and user capabilities must surface read failures independently and support re-subscription. Saving profile/config must remain disabled until the authoritative config snapshot is loaded and while profile/config reads are in an error state; Page and capability mutations must not proceed against failed source subscriptions.
+
 ## 9. Dashboard and Calendar
 
 ### 9.1 Dashboard
