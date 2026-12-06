@@ -291,6 +291,7 @@ Tasks:
 
 #### P2C-03 — Goals and Analytics
 - Verify goal creation/edit/status/target/date range and supported links to Nodes or source records.
+- Goal progress logging now retains a unique attempt ID across same-input retries and uses a Firestore create-if-missing transaction (2026-12-06; verification pending); separate intentional logs retain distinct IDs.
 - Verify analytics are derived from source records where practical, with no duplicate/stale aggregate totals.
 - Verify empty ranges, partial data, date boundaries, and invalid/missing source records.
 - Verify filters and date ranges do not mutate source records.
