@@ -110,7 +110,13 @@ export default function Study() {
   }
   async function toggleArchive(node) {
     setError("");
-    try { await archiveNode(user.uid, node.id, !node.archived); }
+    try {
+      if (!node.archived && import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_NODE_ARCHIVE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_NODE_ARCHIVE__ = false;
+        throw new Error("Simulated Node archive write failure.");
+      }
+      await archiveNode(user.uid, node.id, !node.archived);
+    }
     catch (err) { setError(err.message || "Unable to update Node archive state."); }
   }
   async function restoreNode(nodeId) {

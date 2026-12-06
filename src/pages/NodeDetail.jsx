@@ -150,6 +150,10 @@ export default function NodeDetail() {
     if (missing.length) { setMessage(`Complete required fields: ${missing.map((field) => field.name).join(", ")}.`); return; }
     setSavingValues(true); setMessage("");
     try {
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_NODE_FIELD_SAVE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_NODE_FIELD_SAVE__ = false;
+        throw new Error("Simulated Node field save failure.");
+      }
       await setNodeFieldValues(user.uid, node.id, values, dateKey);
       setMessage("Node data saved ✓");
     } catch (error) { setMessage(error.message || "Unable to save node data."); }

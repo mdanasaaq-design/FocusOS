@@ -2002,6 +2002,10 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText("Complete required fields: Study notes.", { exact: true })).toBeVisible();
     await page.getByRole("textbox", { name: /Study notes/ }).fill("Required value saved");
     await page.getByLabel("Node progress value", { exact: true }).fill("7");
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_NODE_FIELD_SAVE__ = true; });
+    await page.getByRole("button", { name: "Save node data", exact: true }).click();
+    await expect(page.getByText("Simulated Node field save failure.", { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("textbox", { name: /Study notes/ })).toHaveValue("Required value saved");
     await page.getByRole("button", { name: "Save node data", exact: true }).click();
     await expect(page.getByText("Node data saved ✓", { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("70% complete", { exact: true })).toHaveText("70% complete");
@@ -2185,6 +2189,10 @@ test.describe("FocusOS core regression", () => {
 
     await page.getByRole("button", { name: new RegExp(childName) }).click();
     await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible();
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_NODE_ARCHIVE__ = true; });
+    await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("Simulated Node archive write failure.");
+    await expect(page.getByRole("button", { name: "Archive selected Node", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Archive selected Node", exact: true }).click();
     await expect(page.locator("section").filter({ has: page.getByRole("heading", { name: "Archived Nodes", exact: true }) }).getByText(childName, { exact: true })).toBeVisible();
 

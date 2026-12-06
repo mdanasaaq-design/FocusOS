@@ -17,6 +17,7 @@ import {
   getMissingRequiredFields,
 } from "../src/data/nodeValidation.js";
 import { NODE_MODULE_KEYS, MODULES } from "../src/modules/registry.js";
+import { normalizeCapabilities, normalizeCapabilityConfig, normalizeCapabilityKeys } from "../src/modules/capabilities.js";
 
 let failures = 0;
 function check(label, actual, expected) {
@@ -117,6 +118,33 @@ check("getMissingRequiredFields accepts numeric zero", getMissingRequiredFields(
 checkThrows("assertValidFields rejects required file fields while file storage is unavailable", () => assertValidFields([{ id: "file", name: "Attachment", type: "file", required: true }]));
 
 checkThrows("assertValidFields reserves the progress value key", () => assertValidFields([{ id: "__progress", name: "Progress", type: "number" }]));
+
+// --- capability and legacy config normalization ---
+check(
+  "normalizeCapabilityKeys trims, deduplicates and preserves unknown legacy strings",
+  normalizeCapabilityKeys([" tasks ", null, "", "legacy:reading", "tasks", 7, {}]),
+  ["tasks", "legacy:reading"]
+);
+check(
+  "normalizeCapabilities keeps registered and custom keys while dropping malformed values",
+  normalizeCapabilities(["tasks", "custom:reading", "legacy:unknown", null, 7, {}]),
+  ["tasks", "custom:reading"]
+);
+check(
+  "normalizeCapabilityConfig rejects malformed top-level values",
+  normalizeCapabilityConfig(["legacy"]),
+  {}
+);
+check(
+  "normalizeCapabilityConfig drops malformed entries and preserves valid object configs",
+  normalizeCapabilityConfig({
+    tasks: { view: "board" },
+    focus: null,
+    workouts: ["invalid"],
+    "custom:reading": { dailyGoal: 5 },
+  }),
+  { tasks: { view: "board" }, "custom:reading": { dailyGoal: 5 } }
+);
 
 console.log(`\n${failures === 0 ? "ALL PASS" : `${failures} FAILURE(S)`}`);
 process.exitCode = failures === 0 ? 0 : 1;
