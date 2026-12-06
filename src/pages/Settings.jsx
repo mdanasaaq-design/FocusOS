@@ -257,7 +257,8 @@ export default function Settings() {
       });
       expectedDashboardIdRef.current = normalizedDashboard.id;
       dashboardDirtyRef.current = false;
-      settingsDirtyRef.current = false;
+      profileDirtyRef.current = false;
+      preferencesDirtyRef.current = false;
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
