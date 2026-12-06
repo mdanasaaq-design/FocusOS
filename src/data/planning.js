@@ -21,7 +21,7 @@ function asDateKey(value, timeZone) {
 }
 
 function shiftDateKey(dateKey, amount) {
-  if (typeof dateKey !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateKey)) return null;
+  if (typeof dateKey !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
   const date = new Date(`${dateKey}T00:00:00.000Z`);
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dateKey) return null;
   date.setUTCDate(date.getUTCDate() + amount);
