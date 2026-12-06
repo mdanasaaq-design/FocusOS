@@ -28,6 +28,10 @@ export default function Settings() {
   const [readErrors, setReadErrors] = useState({});
   const [reloadKey, setReloadKey] = useState(0);
   const dashboardDirtyRef = useRef(false);
+  const settingsDirtyRef = useRef(false);
+  const pageDraftDirtyRef = useRef(false);
+  const activeUserIdRef = useRef(null);
+  const loadedPageIdRef = useRef(null);
   const expectedDashboardIdRef = useRef(null);
 
   const [pages, setPages] = useState([]);
@@ -56,8 +60,14 @@ export default function Settings() {
 
   useEffect(() => {
     if (!user) return;
-    dashboardDirtyRef.current = false;
-    expectedDashboardIdRef.current = null;
+    if (activeUserIdRef.current !== user.uid) {
+      activeUserIdRef.current = user.uid;
+      dashboardDirtyRef.current = false;
+      settingsDirtyRef.current = false;
+      pageDraftDirtyRef.current = false;
+      loadedPageIdRef.current = null;
+      expectedDashboardIdRef.current = null;
+    }
     setDashboardConfigLoaded(false);
     setReadErrors({});
     const reportError = (key) => (error) => setReadErrors((current) => ({
@@ -72,7 +82,7 @@ export default function Settings() {
     });
     const unsubProfile = subscribeProfile(user.uid, (profile) => {
       clearError("profile");
-      if (profile) {
+      if (profile && !settingsDirtyRef.current) {
         setName(profile.name || "");
         setAdjustment(profile.hijriAdjustmentDays || 0);
       }
@@ -84,18 +94,20 @@ export default function Settings() {
       if (!dashboardDirtyRef.current && matchesSavedLayout) {
         if (expectedDashboardIdRef.current === layoutState.activeDashboardId) expectedDashboardIdRef.current = null;
         setDashboardLayouts(layoutState.layouts);
+        setActiveDashboardId(layoutState.activeDashboardId);
+        setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
+      }
+      if (!settingsDirtyRef.current) {
         const prefs = normalizePreferences(config?.preferences);
         setPreferences(prefs);
         setLanguage(prefs.language);
         setLocale(prefs.locale);
-        setActiveDashboardId(layoutState.activeDashboardId);
-        setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
       }
       setDashboardConfigLoaded(true);
     }, reportError("config"));
     const unsubPages = subscribePages(user.uid, (nextPages) => {
       clearError("pages");
-      setPages(nextPages);
+      if (!pageDraftDirtyRef.current) setPages(nextPages);
     }, { onError: reportError("pages") });
     const unsubCapabilities = subscribeUserCapabilities(user.uid, (items) => {
       clearError("capabilities");
@@ -119,6 +131,11 @@ export default function Settings() {
 
   const selectedPage = useMemo(() => pages.find((page) => page.id === selectedPageId) || null, [pages, selectedPageId]);
 
+  function updatePreferences(updater) {
+    settingsDirtyRef.current = true;
+    updatePreferences(updater);
+  }
+
   function retrySettingsReads() {
     setReadErrors({});
     setDashboardConfigLoaded(false);
@@ -127,6 +144,11 @@ export default function Settings() {
 
   useEffect(() => {
     if (!selectedPage) return;
+    if (loadedPageIdRef.current !== selectedPageId) {
+      loadedPageIdRef.current = selectedPageId;
+      pageDraftDirtyRef.current = false;
+    }
+    if (pageDraftDirtyRef.current) return;
     setPageName(selectedPage.name || "");
     setPageDescription(selectedPage.description || "");
     setPageIcon(selectedPage.icon || "◆");
@@ -161,6 +183,7 @@ export default function Settings() {
         color: pageColor,
         config: normalizePageConfig(pageConfig),
       });
+      pageDraftDirtyRef.current = false;
       setPageSaved(true);
       setTimeout(() => setPageSaved(false), 2000);
     } catch (error) {
@@ -211,6 +234,7 @@ export default function Settings() {
       });
       expectedDashboardIdRef.current = normalizedDashboard.id;
       dashboardDirtyRef.current = false;
+      settingsDirtyRef.current = false;
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
@@ -243,6 +267,7 @@ export default function Settings() {
   ];
 
   function togglePageCapability(key) {
+    pageDraftDirtyRef.current = true;
     setPageConfig((current) => ({
       ...current,
       capabilities: current.capabilities.includes(key)
@@ -262,20 +287,20 @@ export default function Settings() {
       <form onSubmit={handleSave} className="space-y-6">
         <section className="card p-6 space-y-5">
           <div><h3 className="font-semibold text-lg">Personal preferences</h3><p className="text-xs text-parchment-300/70 mt-1">These preferences belong only to your account.</p></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Language<select value={language} onChange={(e) => setLanguage(e.target.value)} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{LANGUAGE_OPTIONS.map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select><span className="block text-[11px] text-parchment-300/50 mt-1">Non-English options are partial: navigation labels are translated, while most feature copy remains English. Unsupported device languages use English.</span></label><label className="block text-xs text-parchment-300 mb-1">Regional format<select value={locale} onChange={(e) => setLocale(e.target.value)} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="en-IN">India · English</option><option value="en-US">United States · English</option><option value="en-GB">United Kingdom · English</option><option value="ur-PK">Pakistan · Urdu</option><option value="ar-SA">Saudi Arabia · Arabic</option><option value="hi-IN">India · Hindi</option><option value="te-IN">India · Telugu</option><option value="bn-BD">Bangladesh · Bengali</option></select></label></div><div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Time zone<select value={preferences.timeZone} onChange={(e) => setPreferences((current) => ({ ...current, timeZone: e.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value={detectedTimeZone}>Device · {detectedTimeZone}</option><option value="Asia/Kolkata">Asia/Kolkata · India</option><option value="Asia/Dubai">Asia/Dubai · UAE</option><option value="Asia/Riyadh">Asia/Riyadh · Saudi Arabia</option><option value="Europe/London">Europe/London · UK</option><option value="America/New_York">America/New_York · US Eastern</option><option value="America/Los_Angeles">America/Los_Angeles · US Pacific</option><option value="Asia/Tokyo">Asia/Tokyo · Japan</option><option value="Australia/Sydney">Australia/Sydney · Australia</option></select><span className="block text-[11px] text-parchment-300/50 mt-1">Uses the device time zone by default; you can override it.</span></label><div className="rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-xs text-parchment-300/70 flex items-center justify-between gap-3"><span>Detected device<br/><span className="text-[11px] text-parchment-300/40">{detectedLanguage} · {detectedLocale} · {detectedTimeZone}</span></span><button type="button" onClick={() => { setLanguage(supportedDetectedLanguage); setLocale(detectedLocale); setPreferences((current) => ({ ...current, timeZone: detectedTimeZone })); }} className="px-3 py-2 rounded-lg border border-ink-600 text-xs">Use device</button></div></div><div><label className="block text-xs text-parchment-300 mb-1">Display name</label><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Enter your display name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></div>
-          <div><label className="block text-xs text-parchment-300 mb-1">Hijri date adjustment</label><select value={adjustment} onChange={(event) => setAdjustment(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none"><option value={-2}>-2 days</option><option value={-1}>-1 day</option><option value={0}>No adjustment</option><option value={1}>+1 day</option><option value={2}>+2 days</option></select></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Language<select value={language} onChange={(e) => { settingsDirtyRef.current = true; setLanguage(e.target.value); }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{LANGUAGE_OPTIONS.map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select><span className="block text-[11px] text-parchment-300/50 mt-1">Non-English options are partial: navigation labels are translated, while most feature copy remains English. Unsupported device languages use English.</span></label><label className="block text-xs text-parchment-300 mb-1">Regional format<select value={locale} onChange={(e) => { settingsDirtyRef.current = true; setLocale(e.target.value); }} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="en-IN">India · English</option><option value="en-US">United States · English</option><option value="en-GB">United Kingdom · English</option><option value="ur-PK">Pakistan · Urdu</option><option value="ar-SA">Saudi Arabia · Arabic</option><option value="hi-IN">India · Hindi</option><option value="te-IN">India · Telugu</option><option value="bn-BD">Bangladesh · Bengali</option></select></label></div><div className="grid grid-cols-1 md:grid-cols-2 gap-4"><label className="block text-xs text-parchment-300 mb-1">Time zone<select value={preferences.timeZone} onChange={(e) => updatePreferences((current) => ({ ...current, timeZone: e.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value={detectedTimeZone}>Device · {detectedTimeZone}</option><option value="Asia/Kolkata">Asia/Kolkata · India</option><option value="Asia/Dubai">Asia/Dubai · UAE</option><option value="Asia/Riyadh">Asia/Riyadh · Saudi Arabia</option><option value="Europe/London">Europe/London · UK</option><option value="America/New_York">America/New_York · US Eastern</option><option value="America/Los_Angeles">America/Los_Angeles · US Pacific</option><option value="Asia/Tokyo">Asia/Tokyo · Japan</option><option value="Australia/Sydney">Australia/Sydney · Australia</option></select><span className="block text-[11px] text-parchment-300/50 mt-1">Uses the device time zone by default; you can override it.</span></label><div className="rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-xs text-parchment-300/70 flex items-center justify-between gap-3"><span>Detected device<br/><span className="text-[11px] text-parchment-300/40">{detectedLanguage} · {detectedLocale} · {detectedTimeZone}</span></span><button type="button" onClick={() => { setLanguage(supportedDetectedLanguage); setLocale(detectedLocale); updatePreferences((current) => ({ ...current, timeZone: detectedTimeZone })); }} className="px-3 py-2 rounded-lg border border-ink-600 text-xs">Use device</button></div></div><div><label className="block text-xs text-parchment-300 mb-1">Display name</label><input value={name} onChange={(event) => { settingsDirtyRef.current = true; setName(event.target.value); }} placeholder="Enter your display name" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></div>
+          <div><label className="block text-xs text-parchment-300 mb-1">Hijri date adjustment</label><select value={adjustment} onChange={(event) => { settingsDirtyRef.current = true; setAdjustment(event.target.value); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none"><option value={-2}>-2 days</option><option value={-1}>-1 day</option><option value={0}>No adjustment</option><option value={1}>+1 day</option><option value={2}>+2 days</option></select></div>
         </section>
 
         <section className="card p-6 space-y-5">
           <div><h3 className="font-semibold text-lg">Display & greeting</h3><p className="text-xs text-parchment-300/70 mt-1">Control how the Dashboard presents time and your greeting.</p></div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label className="block text-xs text-parchment-300">Clock style<select value={preferences.clock.style || "digital"} onChange={(e)=>setPreferences((cur)=>({...cur,clock:{...cur.clock,style:e.target.value}}))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="digital">Digital</option><option value="analog">Analog</option><option value="minimal">Minimal</option><option value="flip">Flip-style</option><option value="binary">Binary-style</option></select></label><label className="block text-xs text-parchment-300">Time format<select value={preferences.timeFormat} onChange={(event) => setPreferences((current) => ({ ...current, timeFormat: event.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="24h">24-hour · 01:24:45</option><option value="12h">12-hour · 01:24:45 PM</option></select></label><label className="block text-xs text-parchment-300">First day of week<select aria-label="First day of week" value={preferences.weekStartsOn} onChange={(event) => setPreferences((current) => ({ ...current, weekStartsOn: Number(event.target.value) }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map((day, index) => <option key={day} value={index}>{day}</option>)}</select><span className="block text-[11px] text-parchment-300/50 mt-1">Controls the weekday order in Calendar.</span></label>
-            <label className="flex items-center justify-between gap-4 rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-sm"><span><span className="block">Show seconds</span><span className="block text-[11px] text-parchment-300/50">Keep the live clock precise to the second.</span></span><input type="checkbox" checked={preferences.clock.showSeconds === true} onChange={(event) => setPreferences((current) => ({ ...current, clock: { ...current.clock, showSeconds: event.target.checked } }))} className="h-4 w-4 accent-brass-500" /></label>
+            <label className="block text-xs text-parchment-300">Clock style<select value={preferences.clock.style || "digital"} onChange={(e)=>updatePreferences((cur)=>({...cur,clock:{...cur.clock,style:e.target.value}}))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="digital">Digital</option><option value="analog">Analog</option><option value="minimal">Minimal</option><option value="flip">Flip-style</option><option value="binary">Binary-style</option></select></label><label className="block text-xs text-parchment-300">Time format<select value={preferences.timeFormat} onChange={(event) => updatePreferences((current) => ({ ...current, timeFormat: event.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="24h">24-hour · 01:24:45</option><option value="12h">12-hour · 01:24:45 PM</option></select></label><label className="block text-xs text-parchment-300">First day of week<select aria-label="First day of week" value={preferences.weekStartsOn} onChange={(event) => updatePreferences((current) => ({ ...current, weekStartsOn: Number(event.target.value) }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map((day, index) => <option key={day} value={index}>{day}</option>)}</select><span className="block text-[11px] text-parchment-300/50 mt-1">Controls the weekday order in Calendar.</span></label>
+            <label className="flex items-center justify-between gap-4 rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-sm"><span><span className="block">Show seconds</span><span className="block text-[11px] text-parchment-300/50">Keep the live clock precise to the second.</span></span><input type="checkbox" checked={preferences.clock.showSeconds === true} onChange={(event) => updatePreferences((current) => ({ ...current, clock: { ...current.clock, showSeconds: event.target.checked } }))} className="h-4 w-4 accent-brass-500" /></label>
           </div>
-          <label className="flex items-center justify-between gap-4 rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-sm"><span><span className="block">Show greeting</span><span className="block text-[11px] text-parchment-300/50">Keep the greeting at the top of the Dashboard.</span></span><input type="checkbox" checked={preferences.greeting.enabled !== false} onChange={(event) => setPreferences((current) => ({ ...current, greeting: { ...current.greeting, enabled: event.target.checked } }))} className="h-4 w-4 accent-brass-500" /></label>
+          <label className="flex items-center justify-between gap-4 rounded-lg border border-ink-700 bg-ink-800/30 px-3 py-3 text-sm"><span><span className="block">Show greeting</span><span className="block text-[11px] text-parchment-300/50">Keep the greeting at the top of the Dashboard.</span></span><input type="checkbox" checked={preferences.greeting.enabled !== false} onChange={(event) => updatePreferences((current) => ({ ...current, greeting: { ...current.greeting, enabled: event.target.checked } }))} className="h-4 w-4 accent-brass-500" /></label>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <label className="block text-xs text-parchment-300">Greeting prefix<input value={preferences.greeting.prefixText} onChange={(event) => setPreferences((current) => ({ ...current, greeting: { ...current.greeting, prefixText: event.target.value, prefixEnabled: event.target.value.trim().length > 0 } }))} placeholder="Assalamualaikum warahmatullahi wabarakatuhu" className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /><span className="block text-[11px] text-parchment-300/50 mt-1">Leave empty to hide the prefix.</span></label>
-            <label className="block text-xs text-parchment-300">Greeting name<select value={preferences.greeting.includeName ? "yes" : "no"} onChange={(event) => setPreferences((current) => ({ ...current, greeting: { ...current.greeting, includeName: event.target.value === "yes" } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="yes">Include display name</option><option value="no">Do not include name</option></select></label>
+            <label className="block text-xs text-parchment-300">Greeting prefix<input value={preferences.greeting.prefixText} onChange={(event) => updatePreferences((current) => ({ ...current, greeting: { ...current.greeting, prefixText: event.target.value, prefixEnabled: event.target.value.trim().length > 0 } }))} placeholder="Assalamualaikum warahmatullahi wabarakatuhu" className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /><span className="block text-[11px] text-parchment-300/50 mt-1">Leave empty to hide the prefix.</span></label>
+            <label className="block text-xs text-parchment-300">Greeting name<select value={preferences.greeting.includeName ? "yes" : "no"} onChange={(event) => updatePreferences((current) => ({ ...current, greeting: { ...current.greeting, includeName: event.target.value === "yes" } }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="yes">Include display name</option><option value="no">Do not include name</option></select></label>
           </div>
         </section>
 
@@ -283,7 +308,7 @@ export default function Settings() {
           <div><h3 className="font-semibold text-lg">Pages</h3><p className="text-xs text-parchment-300/70 mt-1">Pages are user-created areas of FocusOS. A new Page starts empty; you decide exactly what it contains.</p></div>
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-3">
             <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} placeholder="New Page name" className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
-            <select value={pageIcon} onChange={(event) => setPageIcon(event.target.value)} className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-center text-lg" aria-label="Page icon">{["◆","⌂","✓","◷","★","♡","☀","✦","✧","●","○","◇","△","⬟","⬢","☁","⚡","☕","📚","💼","🏠","🎯","💪","📝","📅","💡","🔧","🎨","🎵","💰","🌱","🚀","🧠","❤️","⭐","🔥","🏆","🎓","🕌","🌙","🎮"].map((icon) => <option key={icon} value={icon}>{icon}</option>)}</select>
+            <select value={pageIcon} onChange={(event) => { pageDraftDirtyRef.current = true; setPageIcon(event.target.value); }} className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-center text-lg" aria-label="Page icon">{["◆","⌂","✓","◷","★","♡","☀","✦","✧","●","○","◇","△","⬟","⬢","☁","⚡","☕","📚","💼","🏠","🎯","💪","📝","📅","💡","🔧","🎨","🎵","💰","🌱","🚀","🧠","❤️","⭐","🔥","🏆","🎓","🕌","🌙","🎮"].map((icon) => <option key={icon} value={icon}>{icon}</option>)}</select>
             <button type="button" onClick={createNewPage} disabled={!newPageName.trim()} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Plus size={15}/> Create Page</button>
           </div>
 
@@ -298,16 +323,16 @@ export default function Settings() {
               {selectedPage && (
                 <div className="space-y-5 border-l border-ink-700 pl-5">
                   <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-3">
-                    <input value={pageIcon} onChange={(event) => setPageIcon(event.target.value.slice(0,4))} className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-center" />
-                    <input value={pageName} onChange={(event) => setPageName(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
-                    <input type="color" value={pageColor} onChange={(event) => setPageColor(event.target.value)} className="h-10 w-14 bg-transparent border-0" />
+                    <input value={pageIcon} onChange={(event) => { pageDraftDirtyRef.current = true; setPageIcon(event.target.value.slice(0,4)); }} className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-center" />
+                    <input value={pageName} onChange={(event) => { pageDraftDirtyRef.current = true; setPageName(event.target.value); }} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+                    <input type="color" value={pageColor} onChange={(event) => { pageDraftDirtyRef.current = true; setPageColor(event.target.value); }} className="h-10 w-14 bg-transparent border-0" />
                   </div>
-                  <textarea value={pageDescription} onChange={(event) => setPageDescription(event.target.value)} rows={2} placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+                  <textarea value={pageDescription} onChange={(event) => { pageDraftDirtyRef.current = true; setPageDescription(event.target.value); }} rows={2} placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
 
                   <div className="border-t border-ink-700 pt-5 space-y-4">
                     <div><p className="text-sm font-semibold">What should this Page contain?</p><p className="text-xs text-parchment-300/55 mt-1">Nothing appears unless you enable it here.</p></div>
-                    <NodeFieldBuilder fields={pageConfig.fields} onChange={(fields) => setPageConfig((current) => ({ ...current, fields }))} />
-                    <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Show child content</span><span className="block text-[11px] text-parchment-300/50">Allow this Page to contain child items.</span></span><input type="checkbox" checked={pageConfig.showChildren === true} onChange={(e) => setPageConfig((current) => ({ ...current, showChildren: e.target.checked }))} className="h-4 w-4 accent-brass-500"/></label>
+                    <NodeFieldBuilder fields={pageConfig.fields} onChange={(fields) => { pageDraftDirtyRef.current = true; setPageConfig((current) => ({ ...current, fields })); }} />
+                    <label className="flex items-center justify-between gap-4 text-sm"><span><span className="block">Show child content</span><span className="block text-[11px] text-parchment-300/50">Allow this Page to contain child items.</span></span><input type="checkbox" checked={pageConfig.showChildren === true} onChange={(e) => { pageDraftDirtyRef.current = true; setPageConfig((current) => ({ ...current, showChildren: e.target.checked })); }} className="h-4 w-4 accent-brass-500"/></label>
                   </div>
 
                   <div className="border-t border-ink-700 pt-5 space-y-3">
