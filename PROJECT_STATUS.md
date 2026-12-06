@@ -1,3 +1,12 @@
+## Current implementation checkpoint — 2026-12-06 (Timetable create reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `dcf17e8` (Timetable editor uses a preallocated ID and create-if-missing transaction; repaired entry IDs are retained across unchanged-draft retries).
+- Timetable malformed/duplicate IDs are surfaced as repair placeholders; explicit save assigns stable IDs only when time/conflict validation passes. New timetable creation is retry-safe and does not duplicate records or regenerate repaired entry IDs after an ambiguous response.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Timetable data integrity)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
