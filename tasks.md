@@ -15,8 +15,8 @@ This file is the ordered task register. Product requirements remain in `prd.md`,
 |---|---:|---|---:|
 | 0 — Audit/scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 44% | Active; PR #91 CI #475395 passed verify, all five emulator regressions and browser 46/46; CI #475400 exposed a missing Node archive-helper import, corrected in `d5dcc03`; CI #475402 then exposed an outdated emulator test assumption, now updated to cover leaf-first archive and independent restore under CI #475405; remaining P2A–P2D gates open | Reforecast package by package |
-| 3 — Quality/compatibility | 18% | Active; responsive/localization/accessibility slices passed CI #474911; Sidebar navigation error/retry passed CI #475385; latest lint has 17 warnings / 0 errors; full localization/accessibility/reliability/performance audit remains | Reforecast package by package |
+| 2 — Integrated workflows | 48% | Active; PR #91 CI #475395 passed verify, all five emulator regressions and browser 46/46; CI #475400 exposed a missing Node archive-helper import, corrected in `d5dcc03`; CI #475402 then exposed an outdated emulator test assumption, now updated to cover leaf-first archive and independent restore under CI #475405; remaining P2A–P2D gates open | Reforecast package by package |
+| 3 — Quality/compatibility | 25% | Active; responsive/localization/accessibility slices passed CI #474911; Sidebar navigation error/retry passed CI #475385; latest lint has 17 warnings / 0 errors; full localization/accessibility/reliability/performance audit remains | Reforecast package by package |
 | 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
 
 ## Immediate security triage
@@ -163,3 +163,13 @@ Before each work package, inspect the current branch/head, AGENTS.md, rules.md, 
 
 - [ ] **P2A-02 Node lifecycle — restore ordering hardening (Implemented; local verification pending):** restoring a child beneath an archived ancestor is blocked using the authoritative parentId chain; missing ancestors and cycles fail closed. Added pure regression cases. Restore archived hierarchies parent-first. Existing Node values/activity are preserved.
 - [ ] **E2E archive regression corrections (Implemented; local verification pending):** corrected the Page child fixture reference and Study archived-row Restore locators. Do not mark the archive package verified until the consolidated local test session passes.
+
+
+## 2026-12-06 — Consolidated Phase 2/3 progress note
+
+- **Page lifecycle:** archive/restore now preserves independent descendant archive state and pre-existing Trash state. New authenticated browser scenarios cover root-only archive listing, restoring independent descendants and preserving archive state through Trash restore.
+- **Shared views and history:** Task view tests assert the same persisted Activity record ID across views; Goal history preserves two intentional same-value logs; Workout edit persistence waits for the save acknowledgement before reload.
+- **Reliability:** Page Runtime, Page Builder, Settings Hub and the profile gate now surface read failures with retry actions. Page/Settings state is cleared on UID changes; retrying the same user's read preserves unsaved drafts.
+- **Accessibility:** accessible names were added to primary form controls and an expanded browser audit now covers core and legacy routes. Its current CI run is still pending.
+- **Performance:** Firebase dependency chunking reduced the main App chunk from ~647 KB to ~77 KB; no JS chunk exceeds 500 KB. Query volume and route timing still need measurement.
+- **Phase 2 estimate: 48%; Phase 3 estimate: 25%.** Estimates include implemented work but do not imply every package is accepted or release-ready.

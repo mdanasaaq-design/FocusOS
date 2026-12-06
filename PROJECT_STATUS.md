@@ -1,3 +1,18 @@
+## 2026-12-06 — Phase 2/3 implementation checkpoint
+
+- Branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged. Code checkpoint: `640c2ff`.
+- Page lifecycle now uses `archiveRootId` to identify descendants archived by a specific root operation and `archivedBeforeTrash` to preserve each Page's prior archive state through Trash. Independently archived and already-trashed descendants are not accidentally restored.
+- Analytics date windows use configured-timezone local date keys and UTC calendar-day arithmetic, with DST-boundary regression coverage.
+- Page Runtime, Page Builder, Settings Hub and the authenticated profile gate now surface Firestore read failures with retry actions. Page/Settings owner-scoped state is reset when the authenticated UID changes.
+- Core forms now expose accessible names. An authenticated browser audit checks form labels, icon-only button names and primary main landmarks across core and legacy routes; the current expanded E2E run is still pending.
+- Firebase build dependencies are split into smaller chunks. The main App chunk fell from approximately 647 KB to 77 KB; no generated JS chunk exceeds 500 KB. This is a chunk-size improvement, not a measured reduction of the same ratio in total initial transfer.
+- CI #47652491965 passed verify, emulator regressions and **50/50 Playwright tests**. CI #47654203369 passed install, lint, unit/domain tests and production build; its expanded emulator/browser job is still running.
+- Latest lint: **18 warnings, 0 errors**. Remaining warnings are mainly state-reset effects and fast-refresh export boundaries; the warning inventory still needs cleanup.
+- Dependency audit still reports transitive `@grpc/grpc-js` advisories through Firebase. The automatic fix preview proposes downgrading Firebase to 9.14.0; no forced downgrade was applied. A compatible targeted resolution or documented non-exposure review remains open.
+- Phase estimates: **Phase 2 — 48%**, **Phase 3 — 25%**. These are implementation-scope estimates, not acceptance pass rates. Remaining work packages and the expanded current browser gate remain open.
+
+---
+
 ## Current implementation checkpoint — 2026-12-06 (Page lifecycle, analytics and runtime recovery)
 
 - Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.

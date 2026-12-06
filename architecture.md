@@ -456,3 +456,10 @@ Awwab must respect user permissions, record ownership, domain validation, and th
 ## Node archive and restore ordering
 
 Archiving a Node is rejected while it has active descendants, so active descendants cannot become hidden beneath an archived ancestor. Restoring an archived Node is also rejected while any ancestor remains archived. Restore the hierarchy from the highest archived ancestor downward. Both checks derive ancestry from authoritative `parentId` links; missing ancestors and cycles fail closed. Node values, activity, and stable IDs remain untouched by archive/restore operations.
+
+
+## Page archive and Trash state
+
+Page archive is a non-destructive subtree operation. The root is marked `archived`; descendants newly hidden by that operation receive `archiveRootId`, so restoring a root only clears the matching archive operation. Independently archived descendants remain archived and become separately restorable after their parent is restored. The Archived Pages surface lists only top-level archived roots. Trash remains separate: `archivedBeforeTrash` records each Page's prior archive state, `trashedAt` controls the 30-day retention window, and restore only changes Pages that are actually in Trash. Already-trashed descendants retain their original retention timestamps.
+
+Analytics date windows are derived from the configured timezone's local date key, then shifted using UTC calendar-day arithmetic. Avoid mutating host-local `Date` objects for user-facing date windows because the host timezone and DST rules may differ from the user's configured timezone. Page Runtime, Page Builder, Settings Hub and the authenticated profile gate surface subscription failures separately from mutation errors and provide retry paths that preserve local drafts.

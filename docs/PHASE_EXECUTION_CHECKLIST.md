@@ -12,8 +12,8 @@ Check an item only after implementation and evidence. Record exact commit/run ID
 |---|---:|---|---|
 | 0 — Audit and scope lock | 100% | Complete | None |
 | 1 — Secure foundation and data integrity | 100% | Complete | P2A-01 residual states and P2A-02 Node management |
-| 2 — Integrated product workflows | 44% | Active; PR #91 CI #475395 passed verify/emulator and Playwright 46/46; Node archive guard import correction is awaiting fresh CI | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
-| 3 — Product quality and compatibility | 18% | Active; Sidebar navigation error/retry passed CI #475385; lint 17 warnings / 0 errors in CI #475395; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
+| 2 — Integrated product workflows | 48% | Active; PR #91 CI #475395 passed verify/emulator and Playwright 46/46; Node archive guard import correction is awaiting fresh CI | Reverify reparent and Focus history readiness, then remaining P2A-02/P2B/P2C/P2D acceptance |
+| 3 — Product quality and compatibility | 25% | Active; Sidebar navigation error/retry passed CI #475385; lint 17 warnings / 0 errors in CI #475395; broader P3 acceptance remains open | P3 localization/RTL, regional consistency, accessibility and reliability audit |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | P4-01–P4-05 |
 
 Percentages are phase-scope estimates, not pass rates or an overall product score.
@@ -361,3 +361,14 @@ Awwab, multi-user collaboration, arbitrary executable plugins, speculative integ
 - **P2A-02 Node archive/restore:** implemented a parent-first restore invariant. A child Node cannot be restored beneath an archived ancestor; malformed missing/cyclic ancestry fails closed. Pure regression coverage added. Values and activity are not changed. Keep package acceptance open until consolidated local tests pass.
 - **Archive E2E harness:** corrected the Page child fixture variable and Study archived-row Restore button scoping after CI #47541826419 exposed these test failures. Re-run in the consolidated local PC session.
 - **Execution preference:** continue independent Phase 2 and Phase 3 implementation without pausing all work for one failing test; consolidate broad test execution after the implementation batch.
+
+
+## 2026-12-06 consolidated implementation checkpoint
+
+- Page archive/restore tracks archive ownership with `archiveRootId`; Trash restore uses `archivedBeforeTrash` and preserves original `trashedAt` retention timestamps.
+- Analytics date ranges use configured-timezone date keys and UTC day arithmetic; DST-boundary regression coverage is included.
+- Page Runtime, Page Builder, Settings Hub and the authenticated profile gate expose read failures with retry actions. Page/Settings owner-scoped state resets on UID changes.
+- Core forms have explicit accessible names. An authenticated browser audit checks form controls, icon-only buttons and primary main landmarks across core and legacy routes; CI #47654203369 is the acceptance gate and remains in progress.
+- Build chunking reduced the App chunk from ~647 KB to ~77 KB and removed the >500 KB JavaScript chunk warning. Firestore query volume and route timing remain open.
+- CI #47652491965 passed 50/50 Playwright tests. CI #47654203369 passed verify, unit/domain tests and build; its emulator/browser suite is still running.
+- Dependency audit continues to report transitive `@grpc/grpc-js` advisories. Do not apply the proposed Firebase 9.14.0 downgrade; targeted compatible resolution or documented non-exposure review remains required.
