@@ -122,7 +122,7 @@ export default function Settings() {
     const unsubPages = subscribePages(user.uid, (nextPages) => {
       clearError("pages");
       pagesLoadedRef.current = true;
-      if (!pageDraftDirtyRef.current) setPages(nextPages);
+      setPages(nextPages);
     }, { onError: reportError("pages") });
     const unsubCapabilities = subscribeUserCapabilities(user.uid, (items) => {
       clearError("capabilities");
