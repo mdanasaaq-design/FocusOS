@@ -128,7 +128,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 - [ ] Global defaults and per-view overrides persist and remain isolated.
 
 #### P2A-04 Tasks workflow
-**PR #70 is merged** (Task completion/reopen reliability and persistence coverage; CI #47313103294 passed). Keep the full P2A-04 gate open until remaining CRUD/filter/association/error scenarios are verified.
+**PR #70 is merged** (Task completion/reopen reliability and persistence coverage; CI #47313103294 passed). Keep the full P2A-04 gate open until remaining CRUD/filter/association/error scenarios are verified. **Task create retry hardening added 2026-12-06; verification pending:** new Task forms retain an attempt ID for unchanged submissions and use transaction create-if-missing, preventing duplicates after ambiguous write responses.
 
 **Recurring Task idempotency added 2026-12-06; verification pending:** deterministic next-occurrence IDs are derived from source Task/date; a Firestore transaction creates the next Task only when absent, preserving existing records and user edits on retry. Pure ID assertions and a browser completion/reopen/recomplete scenario were added.
 
