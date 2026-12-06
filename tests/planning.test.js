@@ -31,6 +31,19 @@ assert.equal(insights.value, 5);
 assert.equal(insights.minutes, 30);
 assert.equal(insights.percent, 50);
 
+const dstInsights = summarizeInsights([
+  { date: "2026-03-06", value: 1 },
+  { date: "2026-03-07", value: 2 },
+  { date: "2026-03-08", value: 3 },
+], {
+  range: 3,
+  timeZone: "America/Los_Angeles",
+  reference: new Date("2026-03-09T06:30:00.000Z"),
+});
+assert.deepEqual(dstInsights.days.map((day) => day.date), ["2026-03-06", "2026-03-07", "2026-03-08"]);
+assert.equal(dstInsights.value, 6, "analytics day ranges use timezone-local date keys across DST transitions");
+assert.equal(summarizeInsights([], { range: 0 }).days.length, 1, "analytics range is clamped to at least one day");
+
 console.log("Planning contract tests passed.");
 
 assert.equal(getRecurringTaskId("task-123", "2026-12-07"), "recurring-task-123-2026-12-07");
