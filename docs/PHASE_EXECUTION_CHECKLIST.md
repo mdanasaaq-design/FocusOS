@@ -264,7 +264,7 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 
 ### P3-01 Localization
 
-**Verified slice on PR #91 / CI #474911:** non-English choices are explicitly labelled partial in native option text and Settings copy; language persistence and RTL preference behavior pass browser tests. Full feature-copy translation, fallback/pluralization and RTL layout audit remain open.
+**Verified slice on PR #91 / CI #474911:** non-English choices are explicitly labelled partial in native option text and Settings copy; language persistence and RTL preference behavior pass browser tests. Full feature-copy translation, fallback/pluralization and RTL layout audit remain open. Pure assertions now also verify that every non-English option discloses partial coverage and missing/unsupported translation keys fall back predictably (2026-12-06; verification pending).
 - [ ] Compare selector choices with actual translation coverage.
 - [ ] Complete or accurately label partial translations; do not overstate support.
 - [ ] Verify RTL, pluralization, dates, numerals, fallback and persistence.
