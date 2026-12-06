@@ -61,7 +61,7 @@ export function validateEntries(entries) {
   const conflictIds = new Set();
   const conflicts = [];
   const source = Array.isArray(entries) ? entries : [];
-  if (!Array.isArray(entries)) invalidIds.add("invalid-entries");
+  if (!Array.isArray(entries)) { invalidIds.add("invalid-entries"); invalidTimeIds.add("invalid-entries"); }
 
   const valid = source.filter((entry, index) => {
     const duration = entryDuration(entry);
