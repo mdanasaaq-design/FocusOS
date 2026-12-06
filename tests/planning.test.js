@@ -1,5 +1,6 @@
 import { getRecurringTaskId } from "../src/domain/taskSchedule.js";
 import { getGoalProgressId } from "../src/domain/goalProgress.js";
+import { getActivityAttemptDocumentId } from "../src/domain/activityAttempt.js";
 import assert from "node:assert/strict";
 import { createTarget, createSchedule, nextScheduledDate, summarizeInsights, periodStart, periodEnd, isInTargetPeriod } from "../src/data/planning.js";
 
@@ -42,3 +43,9 @@ assert.equal(getGoalProgressId("goal/legacy", "attempt/one"), "goal-progress-goa
 assert.notEqual(getGoalProgressId("goal-123", "attempt-456"), getGoalProgressId("goal-123", "attempt-789"), "separate user progress logs must remain separate");
 assert.throws(() => getGoalProgressId("", "attempt-456"), /Goal ID/);
 assert.throws(() => getGoalProgressId("goal-123", ""), /attempt ID/);
+
+assert.equal(getActivityAttemptDocumentId("workout", "attempt-1"), "activity-workout-attempt-1");
+assert.equal(getActivityAttemptDocumentId("measurement", "attempt/1"), "activity-measurement-attempt%2F1");
+assert.notEqual(getActivityAttemptDocumentId("workout", "attempt-1"), getActivityAttemptDocumentId("workout", "attempt-2"));
+assert.throws(() => getActivityAttemptDocumentId("", "attempt-1"), /record type/);
+assert.throws(() => getActivityAttemptDocumentId("workout", ""), /attempt ID/);
