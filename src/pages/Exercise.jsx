@@ -177,6 +177,7 @@ export default function Exercise() {
           <div key={l.id} className="flex items-center gap-3 px-5 py-3">
             <input
               type="checkbox"
+              aria-label={`Mark ${l.name} complete`}
               checked={l.completed}
               onChange={(e) => updateExerciseLog(user.uid, l.id, { completed: e.target.checked })}
               className="accent-brass-500 w-4 h-4"
