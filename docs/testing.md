@@ -1,12 +1,15 @@
 # FocusOS — Testing and Verification
 
-## Current branch verification correction — 2026-12-06
+## Latest branch verification — 2026-12-07
 
-- CI #1226 on PR #91 head `05d2fef` passed install, lint, unit/domain tests, build and all Firestore emulator checks, but Playwright failed before login because the application displayed its Startup error screen.
-- The trace identifies `TypeError: ie is not a constructor` in a generated Firebase core chunk. The cause was custom splitting of Firebase internal packages in `vite.config.js`, not an Auth emulator seed or Sign in locator issue.
-- Commit `f950a7350e375a5d8548090c4ae7c96cf21d3b20` restores Vite's default chunking. CI #1227 is the verification gate for this correction; until it passes, browser behavior on the current branch is unverified.
-- **Phase sequencing:** complete Phase 2 (2A → 2B → 2C → 2D) before beginning Phase 3 implementation. Do not run the phases in parallel. Existing Phase 3 changes in the integration branch are frozen.
-
+- PR #91 branch `work/phase-2-3-mainline-integration`, exact code head `1e8e6c36bdfb81f37fa5b7629ba7049356366854`.
+- CI run [#47822433992](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47822433992) passed both jobs: `verify` and `e2e`.
+- Verify passed `npm ci`, dependency inventory, `npm run lint`, `npm test` and `npm run build`. Lint reported **19 warnings and 0 errors**; production build completed with an App chunk of **647.97 KB** (above the 500 KB warning threshold).
+- Emulator regressions passed: owner-only Firestore rules, backup/restore, Node path repair failure/retry, Page lifecycle failure/retry and shared-record/view-configuration integrity.
+- Authenticated Phase 2 Playwright passed **49/49 tests in 3.6 minutes**, including P2A's integrated Page/Node/Task journey and retry/lifecycle scenarios.
+- P2A-01 through P2A-05 are accepted. P2B is the next active package; Phase 3 implementation remains frozen until Phase 2 exits.
+- Deferred quality items: transitive `@grpc/grpc-js` HIGH advisories (automatic fix preview would downgrade Firebase to 9.14.0; not applied), 19 lint warnings and the App chunk-size warning.
+- CI is remote exact-head evidence; local PC verification remains pending. No production deployment is implied.
 
 
 ## Required local checks

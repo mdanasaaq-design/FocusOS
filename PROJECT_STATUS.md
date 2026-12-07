@@ -1,3 +1,16 @@
+## 2026-12-07 — P2A complete; P2B is next
+
+- Repository: `mdanasaaq-design/FocusOS`; default branch `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`; active branch `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged. Verified code head: `1e8e6c36bdfb81f37fa5b7629ba7049356366854`.
+- **P2A (Pages, Nodes, Tools and Tasks) is complete and accepted.** CI run [#47822433992](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47822433992) on exact head `1e8e6c36bdfb81f37fa5b7629ba7049356366854` passed both `verify` and `e2e`: `npm ci`, lint, `npm test`, production build, all five Firestore emulator checks, and **49/49 authenticated Phase 2 Playwright tests in 3.6 minutes**.
+- P2A coverage includes Page Builder/runtime save and permission failures; Node CRUD, custom schema/capability validation, hierarchy/reparenting, retry-safe create, archive/restore ordering and values/history; Tool Registry/launcher, duplicate/reorder placements and isolated per-view settings; Task lifecycle, recurrence idempotency, filters/search/sort/group/layout, archive/restore and shared record identity; and the integrated Page/Node/Task journey.
+- Node lifecycle contract: a parent cannot be archived while active descendants remain. Descendants are archived first; restoring a parent does not implicitly restore independently archived descendants. Restore remains parent-first and per-Node. This behavior is explicitly covered.
+- **Execution order:** P2B is now the sole active package. Complete P2B-01 → P2B-02 → P2B-03, then P2C, then P2D. Phase 3 remains frozen until the full Phase 2 exit gate passes. Existing Phase 3 code in PR #91 is preserved but not expanded.
+- Phase 2 is **54% provisional** after the P2A package closeout; this is an implementation-scope estimate, not a test pass rate. Phase 3 remains **25% provisional and inactive**.
+- Verification notes deferred to the quality/release gates: lint passed with 19 warnings and 0 errors; the production App chunk is 647.97 KB (above Vite's 500 KB warning threshold); the dependency inventory reports HIGH transitive `@grpc/grpc-js` advisories. The automated fix preview would downgrade Firebase to 9.14.0; no downgrade was applied.
+- No Firebase rules, production data, dependency versions, migrations or production deployment were changed. User-PC local verification remains pending.
+
+---
+
 ## 2026-12-06 — Repository audit and Phase 2 execution checkpoint
 
 - Audited repository identity, branch/PR state, the complete tracked file inventory (167 entries; 85 source files; 28 test/script files; 26 Markdown documents), repository rules, product/architecture/design contracts, phase plan/checklist, backlog, verification history, Firestore rules, CI workflow and Phase 2 source surfaces.

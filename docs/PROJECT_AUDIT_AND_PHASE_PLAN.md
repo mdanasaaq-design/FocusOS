@@ -1,9 +1,9 @@
 # FocusOS — Accelerated Completion Plan
 
-**Plan version:** 2026-12-06 (task-level specification and sequential phase execution)  
+**Plan version:** 2026-12-07 (P2A closed; sequential Phase 2 execution)  
 **Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
 **Plan branch:** main (PR #64 merged; this is the active execution specification)  
-**Status:** Phase 0 and Phase 1 complete; Phase 2 is the active implementation phase; Phases 3–4 sequenced.  
+**Status:** Phase 0 and Phase 1 complete; P2A accepted; P2B is the sole active package; Phases 3–4 sequenced.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
 **Execution checklist:** [Phase Execution Checklist](PHASE_EXECUTION_CHECKLIST.md)  
 **Task register:** [tasks.md](../tasks.md)
@@ -36,7 +36,7 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
 | 1 — Secure foundation and data integrity | **100%** | Complete | 0 h |
-| 2 — Integrated product workflows | **48% (provisional)** | Sole active phase; P2A–P2D acceptance remains open; CI #1237 passed verify, emulator regressions and Phase 2 Playwright 46/46 on code SHA `ad7e131` | Reforecast package by package |
+| 2 — Integrated product workflows | **54% (provisional)** | P2A accepted on exact head `1e8e6c3`; P2B is the sole active package; P2C–P2D queued |Phase 2 Playwright 46/46 on code SHA `ad7e131` | Reforecast package by package |
 | 3 — Product quality and compatibility | **25% (provisional)** | Frozen / queued; partial implementation exists from the earlier mixed branch, but no new Phase 3 work until Phase 2 exits | Reforecast after Phase 2 closes |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
 | **Remaining** | — | — | **Not reforecast; estimate package by package** |
@@ -184,59 +184,18 @@ Tasks:
 **Current estimate: 48% implementation scope (provisional; not an acceptance rate). Remaining effort will be reforecast after each Phase 2 package audit.**  
 **Goal:** complete the real user journeys from UI action through validation and Firestore persistence to refresh/re-login and cross-surface consistency.
 
-### Phase 2A — Pages, Nodes, Tool platform and Tasks
+### Phase 2A — Pages, Nodes, Tool platform and Tasks — COMPLETE
 
-**Estimated remaining: 4–7 h.** Depends on Phase 1.
+**State:** Accepted on PR #91 exact code head `1e8e6c36bdfb81f37fa5b7629ba7049356366854`. CI run [#47822433992](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47822433992) on exact head `1e8e6c36bdfb81f37fa5b7629ba7049356366854` passed both `verify` and `e2e`: `npm ci`, lint, `npm test`, production build, all five Firestore emulator checks, and **49/49 authenticated Phase 2 Playwright tests in 3.6 minutes**.
 
-#### P2A-01 — Page Builder and Page runtime
-- Create empty root and child Pages; edit name, description, icon/color, parent and presentation.
-- Configure fields/capabilities/tool placements; verify only configured sections render.
-- Verify sidebar/Dashboard opt-in and saved ordering/collapse behavior.
-- Open, configure, navigate parent/child, refresh and re-login.
-- Confirm Page runtime references Nodes/records without taking ownership or duplicating data.
-- Test loading, empty, validation, save success/failure and permission-denied states.
+The accepted package covers:
+- Page Builder/runtime lifecycle, configuration, placements, visibility, persistence and save/permission recovery.
+- Node CRUD, custom fields/tracking/capabilities, malformed-schema safety, hierarchy/reparenting, retry-safe creation, values/history and explicit parent-first archive/restore semantics.
+- Stable Tool Registry contracts, standalone launcher, duplicate/reorder Page placements, shared records and isolated per-view configuration.
+- Task lifecycle, recurring occurrence idempotency, status/priority/due-date views, filters/search/sort/group/layout, archive/restore and save acknowledgement feedback.
+- Integrated authenticated Page/Node/Task journey: Page-associated Node hierarchy, shared Task edited from a second Page view, Page reparent/deletion, surviving record identity/associations and Node hierarchy.
 
-**Acceptance:** all visible Page Builder/runtime actions work and persisted Page configuration renders consistently after refresh/re-login.
-
-#### P2A-02 — Node management and capability configuration
-**Verified slice on PR #91 / CI #474911:** Node detail exposes a custom-field/tracking schema editor; field schemas reject malformed/duplicate IDs or names, unsupported types, invalid select options and reserved progress keys. Required values are enforced for Node and custom-capability data. Nodes support built-in capability configuration, independent navigation/Dashboard presentation, dated leaf progress values and derived child progress. Archived Nodes remain discoverable and restorable after reload. Authenticated E2E covers schema, capability values/config, required-field validation, progress persistence/history and archive/restore. **Package remains open** for broader reparent/recursive hierarchy, unsupported configuration, and failure/retry acceptance.
-
-- Verify Node creation/editing, recursive tree navigation, custom fields, tracking, capability binding and capability configuration.
-- Verify supported/unsupported capability keys and invalid configuration are handled safely.
-- Verify Node presentation/navigation is independent of Page navigation and Dashboard placement.
-- Verify activity/history and values are retained.
-- Keep specialist operational records in their own data model.
-
-**Acceptance:** supported Node behaviors pass CRUD, hierarchy, validation and persistence checks without conflating Node and Page concepts.
-
-#### P2A-03 — Tool Registry, launcher and placements
-- Verify registry definitions expose only supported stable tool keys and supported views/actions.
-- Verify launcher discovery, availability, launch, close/back navigation and standalone runtime.
-- Add a tool view to a Page, configure it, add a second view of the same tool, edit/remove a placement.
-- Verify global tool defaults are applied only where a view has no override.
-- Verify per-view filters/sort/group/visible-fields/layout do not leak to another placement.
-- Verify unsupported tool keys and malformed placement config fail safely.
-
-**Acceptance:** supported tools launch standalone and embedded; placement configuration persists; multiple placements share records and remain independently configured.
-
-#### P2A-04 — Tasks complete workflow
-**Implemented:** PR #70 merged as bdef475; CI run [47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) passed. Task completion/reopen error handling and persistence are implemented; the full P2A-04 acceptance package remains open.
-
-- Verify create/read/edit/complete/reopen/archive/delete behavior where supported.
-- Verify title, status, priority, due date and any supported Node/Page associations.
-- Verify search/filter by status/priority/due date, completed visibility, sorting, grouping and compact/list layout.
-- Verify creation inside a Page uses default Page association when supported; general Tasks remain possible.
-- Verify the standalone Tasks view and multiple Page views share the same activity record.
-- Verify validation, empty state, save failure, refresh and re-login.
-- Preserve legacy `tasks` collection as backup/import compatibility; current registry storage remains generic `activity` unless an approved architecture change says otherwise.
-
-**Acceptance:** Tasks lifecycle and view configuration pass browser E2E; stable record identity and persistence are proven across standalone and embedded views.
-
-#### P2A-05 — Page/Node/Tool integration regression
-- Run a complete scenario: create Page tree and Node tree separately, add Task view to two Pages, create one Task, edit from another view, move a Page, then verify hierarchy, IDs, associations and filters.
-- Verify no duplicate records, orphaned placements or broken references after refresh/re-login.
-
-**Acceptance:** integrated scenario passes in authenticated Playwright and relevant emulator/data tests.
+**Acceptance:** all P2A browser and emulator/data checks pass. Parent Nodes cannot be archived while active descendants remain; archived descendants are restored individually after their parent. No Task/Node/record ownership is transferred by Page navigation or reparenting.
 
 ### Phase 2B — Calendar, Reminders and Timetables
 

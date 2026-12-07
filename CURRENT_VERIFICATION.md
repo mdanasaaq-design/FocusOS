@@ -1,3 +1,16 @@
+## 2026-12-07 — Phase 2A acceptance passed (PR #91)
+
+- Exact branch: `work/phase-2-3-mainline-integration`; exact code head: `1e8e6c36bdfb81f37fa5b7629ba7049356366854`; PR #91 remains open, draft and unmerged.
+- CI run [#47822433992](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47822433992) on exact head `1e8e6c36bdfb81f37fa5b7629ba7049356366854` passed both `verify` and `e2e`: `npm ci`, lint, `npm test`, production build, all five Firestore emulator checks, and **49/49 authenticated Phase 2 Playwright tests in 3.6 minutes**.
+- `verify` passed: clean dependency install, dependency vulnerability inventory, lint, unit/domain tests and production build. Lint reported **19 warnings and 0 errors**. Build completed successfully; the emitted App chunk is **647.97 KB**, above Vite's 500 KB warning threshold.
+- The authenticated emulator job passed all five checks: owner-only Firestore rules; backup/restore; Node path-repair failure/retry; Page lifecycle failure/retry; shared-record and independent-view-configuration contract.
+- The Phase 2 browser suite passed **49/49**. This includes the integrated Page/Node/Task journey, Page placement configuration, Task completion/reopen/archive/restore and recurring occurrence identity, Node create retry after an ambiguous response, Node restore retry and Node hierarchy/archive semantics.
+- P2A-01 through P2A-05 are now accepted. P2B is the next active package; P2C/P2D follow in order. Phase 3 remains frozen until the entire Phase 2 exit gate passes.
+- Deferred quality inventory: transitive `@grpc/grpc-js` HIGH advisories remain; the automated preview proposes downgrading Firebase to 9.14.0 and was not applied. Lint warnings and the App chunk-size warning are tracked for the later quality gate.
+- No Firebase rules, production data, migrations, dependency versions or deployments were changed. Local PC verification is still pending.
+
+---
+
 ## 2026-12-06 — Phase 2 audit checkpoint on current integration head
 
 - Repository audit target: PR #91 branch `work/phase-2-3-mainline-integration`, exact head `ad7e131cfd1aefab023607b3ebf75cc42951c8be`.

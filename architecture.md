@@ -351,6 +351,12 @@ Measurement deltas are derived from the nearest strictly earlier record with the
 
 Creating a Calendar event allocates a reminder document ID before the Firestore write and retains it for retries of the unchanged form. A Firestore transaction creates the reminder only when absent, so an ambiguous response cannot produce duplicate events. A new event form gets a new ID; editing and deleting continue to use the existing reminder ID. Reminders remain owner-scoped under `users/{uid}/reminders`.
 
+### 7.14 Node creation attempt idempotency and Task status acknowledgements
+
+The Study Node creation flow allocates a stable Node document ID before the write and retains it for retries of the unchanged form. When `addNode` receives this `nodeId`, it uses a Firestore transaction to create the Node and its deterministic `created` activity entry only when the Node is absent. If the write commits but the response is lost, retrying with the same ID returns the existing Node without overwriting it or creating a second Node/history entry. A new or changed submission receives a new ID. Existing callers that do not provide an attempt ID retain the legacy generated-ID write path.
+
+Task completion, reopen, archive and restore mutations await the Firestore update before presenting their success status. These messages are acknowledgement feedback only; status filters and per-view presentation remain local view configuration and do not mutate record associations.
+
 ## 8. Configuration Architecture
 
 Configuration has distinct scopes:

@@ -1,3 +1,15 @@
+## 2026-12-07 — Complete Phase 2A and accept the package gate
+
+- Closed P2A-01 through P2A-05 after CI #47822433992 passed verify, all five Firestore emulator checks and 49/49 authenticated Phase 2 browser tests on exact head `1e8e6c36bdfb81f37fa5b7629ba7049356366854`.
+- Hardened Study Node creation with preallocated attempt IDs and transaction create-if-missing; the Node and deterministic creation-history entry are committed atomically. An unchanged retry after an ambiguous response reuses the same Node ID without overwriting or duplicating the Node.
+- Added explicit Node restore failure/retry coverage and documented parent-first archive/restore semantics.
+- Added acknowledged-write status feedback for Task completion, reopen, archive and restore; browser tests now wait for the Firestore write confirmation before reloading.
+- Added the integrated authenticated Page/Node/Task journey: Page-associated Node hierarchy, shared Task edit from a second Page view, Page reparent/deletion and preservation of surviving Task identity/associations and Node hierarchy.
+- Phase 2 estimate reforecast to 54% provisional; P2B is now the sole active package. Phase 3 remains frozen.
+- No production data, Firestore rules, dependency versions or deployment changed.
+
+---
+
 ## 2026-12-06 — Restore reliable Firebase startup and enforce Phase 2-first delivery
 
 - Diagnosed the PR #91 Playwright startup failure from the retained trace: Firebase initialization threw `TypeError: ie is not a constructor` inside a generated Firebase core chunk. The missing Sign in button was a symptom of the app's Startup error screen.

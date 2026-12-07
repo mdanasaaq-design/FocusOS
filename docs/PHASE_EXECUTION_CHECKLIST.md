@@ -94,58 +94,41 @@ Percentages are phase-scope estimates, not pass rates or an overall product scor
 **Phase 1 exit:** complete. All P1-01–P1-05 evidence is recorded in CURRENT_VERIFICATION.md. No production deployment is required for these test-account gates.
 
 
-## Phase 2 — Integrated product workflows (48%, active)
+## Phase 2 — Integrated product workflows (54% provisional, active)
 
-### 2A — Pages, Nodes, Tool platform and Tasks
+### 2A — Pages, Nodes, Tool platform and Tasks — COMPLETE
 
-#### P2A-01 Page Builder/runtime — merged to main in PR #87; residual acceptance checks open
-- [x] Empty/root/child Page create, edit, configure, open, navigate, refresh and re-login.
-- [x] Fields/capabilities/placements render only when configured.
-- [x] Navigation/Dashboard visibility and order persist.
-- [x] Page runtime links Nodes/records without taking ownership.
-- [ ] Loading/empty/validation/success/save-error/permission states (loading/empty/validation/success are covered; save-error and permission-specific UI verification remain open).
-
-**P2A-01 evidence:** PR #87, CI run #726 passed the verify job, Firestore emulator regression steps and all 24 Playwright browser tests. The package remains active until save-error and permission-specific UI states are exercised.
+#### P2A-01 Page Builder/runtime
+- [x] Root/child Page creation, editing, configuration, navigation, visibility and persistence.
+- [x] Fields, capabilities, tool placements, empty/loading/validation/success and permission/save-error states.
+- [x] Authenticated refresh/re-login and Page-to-record/Node references without ownership duplication.
 
 #### P2A-02 Node management/capabilities
-**Additional archive-safety implementation; CI pending:** the data layer now refuses to archive a Node while active descendants remain. This prevents active child/grandchild Nodes from becoming hidden under an archived ancestor. The browser regression verifies the rejection, then archives the child and parent separately and confirms both remain discoverable after reload. Independently archived descendants remain independently restorable; Node values/activity are untouched.
-**Verified slice on PR #91 / CI #474911:** schema/tracking editing, strict validation, required Node/custom-capability values, built-in capability configuration, independent Node presentation, dated leaf progress with derived child aggregation, activity history and archive/restore all pass authenticated browser/domain tests. Package remains open for recursive reparent UI coverage, broader subtree lifecycle and failure/retry cases.
-- [ ] Node CRUD, recursive hierarchy, custom fields and values (create/edit/parent-child and value persistence covered; explicit reparent controls now exist in Study and Node Detail; a parent-choice bug that excluded valid ancestors instead of descendants is fixed, with a nested-grandchild-to-ancestor browser regression added; subtree lifecycle and full UI verification remain open).
-
-**Node Detail reparent implementation added 2026-12-06; verification pending:** Node Detail now offers a same-module active-parent selector, excludes the current Node and descendants, and calls the authoritative `reparentNode` data operation. Browser coverage moves a nested Node from Node Detail and checks parent/grandchild persistence after reload.
-- [x] Built-in/custom capability binding and supported Tasks configuration persist; custom capability values and required-field validation pass E2E.
-- [ ] Unsupported capability-key/configuration behavior and malformed legacy schemas.
-- [x] Node presentation (navigation/Dashboard visibility, collapse default and independent ordering) is separate from Page navigation.
-- [x] Node activity/history and dated values persist across reload; daily leaf progress and derived child aggregation are rendered.
-- [ ] Explicit permission/read/write failure and retry states for all Node mutations.
-
-**Read-retry implementation added 2026-12-06; verification pending:** Study and Node Detail now show dedicated subscription errors and Retry actions. Node Detail re-subscribes Node and custom-capability listeners with separate error channels and has a dedicated history retry; Study re-subscribes the Study Node listener. Node custom-capability data also retries definition/value reads. Mutation-specific permission/write retry coverage remains open.
+- [x] Node CRUD, custom schema/tracking, required values, supported/unsupported capability keys and malformed legacy configuration handling.
+- [x] Recursive hierarchy, same-module reparenting, descendant exclusion, derived paths and persistence.
+- [x] Independent Node presentation, capability data, activity/history and dated values.
+- [x] Read/write failure and retry coverage, including retry-safe create after an ambiguous response.
+- [x] Archive/restore ordering: active descendants must be archived before their parent; restoring a parent leaves independently archived descendants archived until each is restored.
 
 #### P2A-03 Tool Registry/launcher/placements
-- [ ] Stable supported tool keys, supported actions/views and safe malformed-config handling.
-- [ ] Tool discovery, standalone launch and navigation.
-- [ ] Add/configure/duplicate/remove/reorder Page placements; multiple views share records.
-
-**Placement management implementation added 2026-12-06; verification pending:** Pages now supports duplicating a placement with a fresh stable ID and copied local configuration, plus moving placements up/down. Browser coverage adds Tasks and Focus, duplicates Tasks, reorders Focus, saves and expects all three views at runtime.
-- [ ] Global defaults and per-view overrides persist and remain isolated.
+- [x] Stable registry keys, safe malformed-config handling, discovery, standalone launch and navigation.
+- [x] Add/configure/duplicate/remove/reorder Page placements and multiple views sharing one record.
+- [x] Global defaults and isolated per-view overrides persist without configuration leakage.
 
 #### P2A-04 Tasks workflow
-**PR #70 is merged** (Task completion/reopen reliability and persistence coverage; CI #47313103294 passed). Keep the full P2A-04 gate open until remaining CRUD/filter/association/error scenarios are verified. **Task create retry hardening added 2026-12-06; verification pending:** new Task forms retain an attempt ID for unchanged submissions and use transaction create-if-missing, preventing duplicates after ambiguous write responses.
-
-**Recurring Task idempotency added 2026-12-06; verification pending:** deterministic next-occurrence IDs are derived from source Task/date; a Firestore transaction creates the next Task only when absent, preserving existing records and user edits on retry. Pure ID assertions and a browser completion/reopen/recomplete scenario were added.
-
-- [ ] Create/read/edit/complete/reopen/archive/delete where supported.
-- [ ] Title/status/priority/due date and supported Page/Node associations.
-- [ ] Search/filter/completed visibility/sort/group/layout.
-- [ ] Standalone and multiple Page views use one stable activity record.
-- [ ] Save/validation/empty/error states and refresh/re-login persistence.
-- [ ] Legacy tasks collection remains compatibility input; do not create a second active store without an approved decision.
+- [x] Create/read/edit/complete/reopen/archive/restore, priority/due date, validation and persistence.
+- [x] Search/filter/completed visibility/sort/group/layout and recurring occurrence idempotency.
+- [x] Standalone and multiple Page views share stable activity record IDs; legacy `tasks` remains compatibility input.
+- [x] Save/error feedback and refresh/reload persistence.
 
 #### P2A-05 Integration regression
-- [ ] Page tree and Node tree remain independent through Task view operations.
-- [ ] One Task edited in a second view is updated everywhere.
-- [ ] Page reparent does not rewrite record associations or per-view configuration.
-- [ ] Authenticated Playwright + relevant emulator/data tests pass.
+- [x] Page and Node hierarchies remain independent through Task view operations.
+- [x] One Task edited in a second Page view updates the same record everywhere.
+- [x] Page reparent/deletion preserves surviving Task associations and Node hierarchy.
+- [x] Authenticated Playwright and Firestore emulator/data checks pass.
+
+**P2A acceptance evidence:** CI run [#47822433992](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47822433992) on exact head `1e8e6c36bdfb81f37fa5b7629ba7049356366854` passed both `verify` and `e2e`: `npm ci`, lint, `npm test`, production build, all five Firestore emulator checks, and **49/49 authenticated Phase 2 Playwright tests in 3.6 minutes**. All five emulator/regression steps passed: owner-only rules, backup/restore, Node path repair, Page lifecycle recovery and shared-record/view-configuration integrity.
+
 
 ### 2B — Calendar, Reminders and Timetables
 
