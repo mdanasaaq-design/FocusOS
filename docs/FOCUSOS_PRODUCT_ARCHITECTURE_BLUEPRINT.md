@@ -1,6 +1,8 @@
 # FocusOS — Product & Architecture Blueprint
 
-**Status:** Product direction agreed; implementation blueprint for future work
+**Status:** Historical blueprint; reconcile with current PRD, architecture and accepted decisions
+
+> **Architecture reconciliation — 2026-12-07:** This blueprint contains earlier Node-first and “Workspace” wording that is superseded by accepted decision [D-002](DECISIONS.md#d-002-distinct-page-and-node-concepts), the current `prd.md` and `PRODUCT_DIRECTION.md`. Pages and Nodes are distinct concepts with separate hierarchies. Pages are user-facing workspaces managed by the Pages Builder; Nodes are general-purpose organizational entities. Not everything a user creates starts as a Node. “Workspace” is not a separate product surface. Read §§3, 13, 14 and 18 below with this correction; the detailed legacy wording is retained here for historical context until the blueprint is fully rewritten.
 
 ## 1. Product definition
 
