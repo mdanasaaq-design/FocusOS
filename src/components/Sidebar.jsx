@@ -124,7 +124,7 @@ export default function Sidebar() {
         <nav className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto space-y-1 overscroll-contain">
           {pagesError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-2 py-2 text-xs text-clay-300"><p className={collapsed ? "sr-only" : ""}>{pagesError}</p><button type="button" onClick={() => setPagesRetryKey((current) => current + 1)} aria-label="Retry Page navigation" className="mt-1 underline underline-offset-2">Retry</button></div>}
           {fixedLinks.map((link) => { const Icon = link.icon; return <NavLink key={link.key} to={link.route} end={link.end} onClick={closeMobile} title={collapsed ? link.label : undefined} className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${collapsed ? "justify-center" : ""} ${isActive ? "bg-brass-500/15 text-brass-400" : "text-parchment-300 hover:bg-ink-800 hover:text-parchment-100"}`}><Icon size={17}/>{!collapsed && <span>{link.label}</span>}</NavLink>; })}
-          <div className="pt-1 space-y-1">
+          <div className="space-y-1">
             <PageTree pages={visiblePages} collapsed={collapsed} query={query} expanded={expanded} setExpanded={setExpanded} closeMobile={closeMobile} matchedIds={matchedIds} location={location}/>
             {!collapsed && visiblePages.length === 0 && !query && <p className="px-3 py-2 text-xs text-parchment-300/40">Create a Page to add it here.</p>}
             {!collapsed && query && matchedIds.size === 0 && <p className="px-3 py-2 text-xs text-parchment-300/40">No Pages found.</p>}
