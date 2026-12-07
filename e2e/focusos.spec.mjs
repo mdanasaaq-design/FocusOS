@@ -251,12 +251,14 @@ test.describe("FocusOS core regression", () => {
     await expect(record).toBeVisible({ timeout: 15000 });
 
     await record.getByRole("button", { name: `Complete task: ${taskName}` }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Task completed." })).toBeVisible({ timeout: 15000 });
     await expect(record.getByRole("img", { name: `Completed task: ${taskName}` })).toBeVisible({ timeout: 15000 });
     await page.reload();
     const persistedCompleted = page.getByTestId("task-record").filter({ hasText: taskName });
     await expect(persistedCompleted.getByRole("img", { name: `Completed task: ${taskName}` })).toBeVisible({ timeout: 15000 });
 
     await persistedCompleted.getByRole("button", { name: `Reopen task: ${taskName}` }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Task reopened." })).toBeVisible({ timeout: 15000 });
     await expect(persistedCompleted.getByRole("button", { name: `Complete task: ${taskName}` })).toBeVisible({ timeout: 15000 });
     await page.reload();
     await expect(page.getByTestId("task-record").filter({ hasText: taskName }).getByRole("button", { name: `Complete task: ${taskName}` })).toBeVisible({ timeout: 15000 });
@@ -1051,8 +1053,11 @@ test.describe("FocusOS core regression", () => {
     await expect(visibleTask).toHaveCount(1, { timeout: 15000 });
     const originalRecordId = await visibleTask.getAttribute("data-record-id");
     await page.getByRole("button", { name: `Complete task: ${taskName}` }).click();
-    await expect.poll(async () => page.getByTestId("task-record").filter({ hasText: taskName }).getAttribute("data-record-id")).not.toBe(originalRecordId);
-    await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(1);
+    await expect(page.getByRole("status").filter({ hasText: "Task completed." })).toBeVisible({ timeout: 15000 });
+    const nextOccurrence = page.locator(`[data-testid="task-record"][data-record-id^="recurring-${originalRecordId}-"]`).filter({ hasText: taskName });
+    await expect(nextOccurrence).toHaveCount(1, { timeout: 15000 });
+    await expect(nextOccurrence).toHaveAttribute("data-record-id", new RegExp(`^recurring-${originalRecordId}-`));
+    await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(2);
   });
 
   test("a Page can show two independent Tasks views over the same records", async ({ page }) => {
@@ -1343,6 +1348,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
     await page.getByRole("button", { name: "Add tool view" }).click();
     await page.getByLabel("Priority filter").selectOption("all");
+    await page.getByLabel("Task status").selectOption("open");
     await page.getByLabel("Group tasks by").selectOption("status");
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
@@ -1375,6 +1381,7 @@ test.describe("FocusOS core regression", () => {
     await expect(editedRecord.getByText("low", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: `Complete task: ${editedName}` }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Task completed." })).toBeVisible({ timeout: 15000 });
     await expect(editedRecord).toHaveCount(0, { timeout: 15000 });
 
     await page.locator('a[href="/pages"]').first().click();
@@ -1389,6 +1396,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("img", { name: `Completed task: ${editedName}` })).toBeVisible();
     await expect(page.getByText("completed", { exact: true }).first()).toBeVisible();
     await page.getByRole("button", { name: `Reopen task: ${editedName}` }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Task reopened." })).toBeVisible({ timeout: 15000 });
     await expect(completedRecord).toHaveCount(0, { timeout: 15000 });
 
     await page.locator('a[href="/pages"]').first().click();

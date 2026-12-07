@@ -366,9 +366,10 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
   }
   async function reopen(task) {
     if (savingStatusId) return;
-    setSavingStatusId(task.id); setError("");
+    setSavingStatusId(task.id); setError(""); setMessage("");
     try {
       await updateCapabilityActivity(user.uid, task.id, { status: "open", completedAt: null });
+      setMessage("Task reopened.");
     } catch (err) {
       setError(err.message || "Unable to reopen Task.");
     } finally {
@@ -379,10 +380,12 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
     if (savingStatusId) return;
     setSavingStatusId(t.id);
     setError("");
+    setMessage("");
     let completed = false;
     try {
       await updateCapabilityActivity(user.uid, t.id, { status: "completed", completedAt: todayKey(new Date(), getConfiguredTimeZone()) });
       completed = true;
+      setMessage("Task completed.");
       if (t.metadata?.recurrence && t.metadata.recurrence !== "none") {
         const nextDate = nextScheduledDate(t.dueDate || todayKey(new Date(), getConfiguredTimeZone()), t.metadata.recurrence, getConfiguredTimeZone(), t.metadata.startDate || t.dueDate);
         if (!nextDate) throw new Error("Unable to calculate the next recurring Task date.");
