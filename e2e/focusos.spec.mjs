@@ -531,7 +531,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Add custom field" }).click();
     await page.getByLabel("Field name").fill("Reference code");
     await page.getByLabel("Required field").check();
-    await page.getByLabel("Focus Sessions").check();
+    await page.getByRole("group").filter({ hasText: "Choose Page features" }).getByLabel("Focus SessionsRun focused").check();
     await page.getByLabel("Show child content").check();
     await page.getByLabel("Pin to Dashboard").check();
     await page.getByLabel("Sidebar order").fill("4");
