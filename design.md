@@ -27,7 +27,7 @@ The fixed system areas are:
 
 The sidebar is configurable. It may contain fixed system entries, selected user-created Pages or Nodes where supported, capability views, and shortcuts. Creating a Page or Node does not automatically require displaying it in the sidebar; visibility must follow the relevant user configuration and product contract.
 
-Navigation must make the current location and hierarchy clear, provide predictable back/parent navigation, and remain usable on narrow screens and with keyboard navigation.
+Navigation must make the current location and hierarchy clear, provide predictable back/parent navigation, and remain usable on narrow screens and with keyboard navigation. Fixed system links and user-created Page links must share a consistent row height and vertical rhythm; do not add unexplained separator padding or visual grouping that makes user Pages feel like a secondary application.
 
 ## 3. Dashboard Design
 
