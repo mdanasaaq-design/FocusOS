@@ -423,7 +423,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await page.locator("details").filter({ hasText: "Page associations" }).locator("summary").click();
     const taskNameInput = page.getByPlaceholder("Task name").first();
-    const taskForm = taskNameInput.locator("xpath=ancestor::form");
+    const taskForm = taskNameInput.locator("xpath=ancestor::form[1]");
     await taskNameInput.fill(taskName);
     await taskForm.getByLabel("Deadline").fill(dueDate);
     await page.getByLabel(`Associate task with ${secondPageName}`).check();
