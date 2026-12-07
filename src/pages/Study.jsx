@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Archive, RotateCcw, FolderTree } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { addNode, archiveNode, reparentNode, subscribeNodes } from "../data/nodes";
+import { addNode, archiveNode, createNodeId, reparentNode, subscribeNodes } from "../data/nodes";
 import { getNodeFieldValues } from "../data/nodeValues";
 import { calculateLeafProgress, aggregateChildrenProgress } from "../domain/progress";
 import { todayKey } from "../lib/dates";
@@ -31,6 +31,7 @@ export default function Study() {
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [nodeProgressValues, setNodeProgressValues] = useState({});
+  const createAttemptRef = useRef(null);
   useEffect(() => user ? subscribeNodes(user.uid, "study", (nextNodes) => {
     setNodes(nextNodes);
     setLoadError("");
@@ -104,9 +105,32 @@ export default function Study() {
     return active.filter((node) => node.id !== selected.id && !descendantIds.has(node.id));
   }, [active, selected]);
   async function createNode(e) {
-    e.preventDefault(); if (!name.trim()) return; setError("");
-    try { const ref = await addNode(user.uid, { moduleKey: "study", parentId: parentId || null, name: name.trim(), tracking: { type: "derived", period: "daily" } }); setName(""); setSelectedId(ref.id); }
-    catch (err) { setError(err.message || "Unable to create node."); }
+    e.preventDefault();
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    setError("");
+    try {
+      const signature = JSON.stringify({ moduleKey: "study", parentId: parentId || null, name: trimmedName });
+      if (!createAttemptRef.current || createAttemptRef.current.signature !== signature) {
+        createAttemptRef.current = { signature, nodeId: createNodeId(user.uid) };
+      }
+      const ref = await addNode(user.uid, {
+        nodeId: createAttemptRef.current.nodeId,
+        moduleKey: "study",
+        parentId: parentId || null,
+        name: trimmedName,
+        tracking: { type: "derived", period: "daily" },
+      });
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_NODE_CREATE_AFTER_WRITE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_NODE_CREATE_AFTER_WRITE__ = false;
+        throw new Error("Simulated Node create response failure after persistence.");
+      }
+      createAttemptRef.current = null;
+      setName("");
+      setSelectedId(ref.id);
+    } catch (err) {
+      setError(err.message || "Unable to create node.");
+    }
   }
   async function toggleArchive(node) {
     setError("");
@@ -121,8 +145,15 @@ export default function Study() {
   }
   async function restoreNode(nodeId) {
     setError("");
-    try { await archiveNode(user.uid, nodeId, false); }
-    catch (err) { setError(err.message || "Unable to restore Node."); }
+    try {
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_NODE_RESTORE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_NODE_RESTORE__ = false;
+        throw new Error("Simulated Node restore failure.");
+      }
+      await archiveNode(user.uid, nodeId, false);
+    } catch (err) {
+      setError(err.message || "Unable to restore Node.");
+    }
   }
   async function moveSelected(nextParent) {
     if (!selected) return;

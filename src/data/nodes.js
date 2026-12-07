@@ -18,6 +18,7 @@ import {
   orderBy,
   documentId,
   serverTimestamp,
+  runTransaction,
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
@@ -47,6 +48,11 @@ const UNIVERSAL_NODE_MODULE_KEY = "core";
 const userPath = (uid, ...segments) => ["users", uid, ...segments];
 const nodesPath = (uid, ...segments) => userPath(uid, "nodes", ...segments);
 
+export function createNodeId(uid) {
+  if (!uid) throw new Error("createNodeId: uid is required.");
+  return doc(collection(db, ...nodesPath(uid))).id;
+}
+
 export async function addNode(
   uid,
   {
@@ -61,12 +67,16 @@ export async function addNode(
     capabilities = [],
     fields = [],
     pageId = null,
+    nodeId = null,
   }
 ) {
   assertValidModuleKey(moduleKey);
   assertValidFields(fields);
   if (!isValidNodeName(name)) {
     throw new Error("addNode: name is required and must be a non-empty string.");
+  }
+  if (nodeId !== null && (typeof nodeId !== "string" || !nodeId.trim() || nodeId.includes("/"))) {
+    throw new Error("addNode: nodeId must be a non-empty Firestore document ID.");
   }
 
   let parent = null;
@@ -91,7 +101,7 @@ export async function addNode(
     throw new Error("addNode: cannot create a child beneath an archived ancestor.");
   }
 
-  const ref = await addDoc(collection(db, ...nodesPath(uid)), {
+  const nodeData = {
     moduleKey,
     pageId,
     parentId,
@@ -105,6 +115,31 @@ export async function addNode(
     capabilityConfig: {},
     presentation: normalizeNodePresentation(),
     fields: normalizeFields(fields),
+  };
+
+  if (nodeId) {
+    const ref = doc(db, ...nodesPath(uid, nodeId));
+    const createdActivityRef = doc(db, ...nodesPath(uid, nodeId, "activity"), "created");
+    await runTransaction(db, async (transaction) => {
+      const existing = await transaction.get(ref);
+      if (existing.exists()) return;
+      transaction.set(ref, {
+        ...nodeData,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      transaction.set(createdActivityRef, {
+        type: "created",
+        message: `Created node “${name}”.`,
+        changes: [],
+        createdAt: serverTimestamp(),
+      });
+    });
+    return ref;
+  }
+
+  const ref = await addDoc(collection(db, ...nodesPath(uid)), {
+    ...nodeData,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });

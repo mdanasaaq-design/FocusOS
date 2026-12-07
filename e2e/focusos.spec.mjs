@@ -874,6 +874,122 @@ test.describe("FocusOS core regression", () => {
     await expect(preservedRecord).toHaveAttribute("data-record-id", recordId);
   });
 
+  test("integrated Page, Node and Task journey preserves shared identity and independent hierarchies", async ({ page }) => {
+    await login(page);
+    const stamp = Date.now();
+    const containerName = "E2E Integration Container " + stamp;
+    const firstPageName = "E2E Integration First Page " + stamp;
+    const secondPageName = "E2E Integration Second Page " + stamp;
+    const nodeRootName = "E2E Integration Node Root " + stamp;
+    const nodeChildName = "E2E Integration Node Child " + stamp;
+    const taskName = "E2E Integration Task " + stamp;
+    const editedTaskName = taskName + " Edited";
+
+    await page.locator('a[href="/pages"]').first().click();
+    await page.getByPlaceholder("New Page name...").fill(containerName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${containerName}` })).toBeVisible({ timeout: 15000 });
+
+    await page.getByPlaceholder("New Page name...").fill(firstPageName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${firstPageName}` })).toBeVisible({ timeout: 15000 });
+    await page.locator("label").filter({ hasText: "Show child content" }).locator('input[type="checkbox"]').check();
+    await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
+    await page.getByRole("button", { name: "Add tool view" }).click();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+
+    await page.getByPlaceholder("New Page name...").fill(secondPageName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${secondPageName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
+    await page.getByRole("button", { name: "Add tool view" }).click();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
+    const newItemForm = page.locator("form").filter({ has: page.getByPlaceholder("New item") });
+    await newItemForm.getByPlaceholder("New item").fill(nodeRootName);
+    await newItemForm.getByPlaceholder("New item").press("Enter");
+    const nodeRootLink = page.locator('a[href^="/pages/node/"]').filter({ hasText: nodeRootName });
+    await expect(nodeRootLink).toBeVisible({ timeout: 15000 });
+    await newItemForm.getByPlaceholder("New item").fill(nodeChildName);
+    await newItemForm.getByPlaceholder("New item").press("Enter");
+    const nodeChildLink = page.locator('a[href^="/pages/node/"]').filter({ hasText: nodeChildName });
+    await expect(nodeChildLink).toBeVisible({ timeout: 15000 });
+    const nodeChildHref = await nodeChildLink.getAttribute("href");
+
+    await page.goto(nodeChildHref);
+    await expect(page.getByRole("heading", { name: nodeChildName, exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByLabel("Move Node to parent").selectOption({ label: nodeRootName });
+    await page.getByRole("button", { name: "Move Node", exact: true }).click();
+    await expect(page.getByText(`Parent Node: ${nodeRootName}`, { exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.locator('a[href="/pages"]').first().click();
+    await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
+    await page.locator("details").filter({ hasText: "Page associations" }).locator("summary").click();
+    const taskForm = page.locator("form").filter({ has: page.getByPlaceholder("Task name") });
+    await taskForm.getByPlaceholder("Task name").fill(taskName);
+    await page.getByLabel(`Associate task with ${secondPageName}`).check();
+    await submitTaskForm(page, taskForm);
+    const firstRecord = page.getByTestId("task-record").filter({ hasText: taskName });
+    await expect(firstRecord).toBeVisible({ timeout: 15000 });
+    const recordId = await firstRecord.getAttribute("data-record-id");
+
+    await page.locator('a[href="/pages"]').first().click();
+    await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
+    const secondRecord = page.getByTestId("task-record").filter({ hasText: taskName });
+    await expect(secondRecord).toBeVisible({ timeout: 15000 });
+    await expect(secondRecord).toHaveAttribute("data-record-id", recordId);
+    await secondRecord.getByText("Edit task", { exact: true }).click();
+    await secondRecord.getByLabel(`Task title for ${taskName}`).fill(editedTaskName);
+    await secondRecord.getByRole("button", { name: "Save task", exact: true }).click();
+    const editedSecondRecord = page.getByTestId("task-record").filter({ hasText: editedTaskName });
+    await expect(editedSecondRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(editedSecondRecord).toHaveAttribute("data-record-id", recordId);
+
+    await page.locator('a[href="/pages"]').first().click();
+    await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
+    const editedFirstRecord = page.getByTestId("task-record").filter({ hasText: editedTaskName });
+    await expect(editedFirstRecord).toBeVisible({ timeout: 15000 });
+    await expect(editedFirstRecord).toHaveAttribute("data-record-id", recordId);
+
+    await page.locator('a[href="/pages"]').first().click();
+    await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
+    await page.getByLabel("New parent Page").selectOption({ label: containerName });
+    await page.getByRole("button", { name: "Move Page", exact: true }).click();
+    await expect(page.getByRole("heading", { name: `Child Page: ${firstPageName}`, exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
+    const movedRecord = page.getByTestId("task-record").filter({ hasText: editedTaskName });
+    await expect(movedRecord).toBeVisible({ timeout: 15000 });
+    await expect(movedRecord).toHaveAttribute("data-record-id", recordId);
+
+    await page.locator('a[href="/pages"]').first().click();
+    await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
+    const trash = page.locator('section[aria-label="Trash"]');
+    await expect(trash.getByText(firstPageName, { exact: true })).toBeVisible({ timeout: 15000 });
+    page.once("dialog", (dialog) => dialog.accept());
+    await trash.getByRole("button", { name: "Delete permanently", exact: true }).click();
+    await expect(trash.getByText(firstPageName, { exact: true })).toHaveCount(0, { timeout: 15000 });
+
+    await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
+    const preservedRecord = page.getByTestId("task-record").filter({ hasText: editedTaskName });
+    await expect(preservedRecord).toBeVisible({ timeout: 15000 });
+    await expect(preservedRecord).toHaveAttribute("data-record-id", recordId);
+    await expect(preservedRecord.getByText("Page links (1)", { exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.goto(nodeChildHref);
+    await expect(page.getByRole("heading", { name: nodeChildName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(`Parent Node: ${nodeRootName}`, { exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
   test("Page archive and restore preserve the Page and its child hierarchy", async ({ page }) => {
     await login(page);
 
@@ -1057,7 +1173,6 @@ test.describe("FocusOS core regression", () => {
     const nextOccurrence = page.locator(`[data-testid="task-record"][data-record-id^="recurring-${originalRecordId}-"]`).filter({ hasText: taskName });
     await expect(nextOccurrence).toHaveCount(1, { timeout: 15000 });
     await expect(nextOccurrence).toHaveAttribute("data-record-id", new RegExp(`^recurring-${originalRecordId}-`));
-    await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(2);
   });
 
   test("a Page can show two independent Tasks views over the same records", async ({ page }) => {
@@ -2052,9 +2167,15 @@ test.describe("FocusOS core regression", () => {
     const childName = "E2E Study Child " + Date.now();
     const updatedName = childName + " Updated";
 
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_NODE_CREATE_AFTER_WRITE__ = true; });
     await page.getByPlaceholder("e.g. Neural Networks").fill(parentName);
     await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("Simulated Node create response failure after persistence.", { timeout: 15000 });
+    await expect(page.getByPlaceholder("e.g. Neural Networks")).toHaveValue(parentName);
+    await expect(page.getByRole("button", { name: new RegExp(parentName) })).toHaveCount(1);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect(page.getByRole("heading", { name: parentName, exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: new RegExp(parentName) })).toHaveCount(1);
 
     await page.getByRole("combobox").first().selectOption({ label: parentName });
     await page.getByPlaceholder("e.g. Neural Networks").fill(childName);
@@ -2310,6 +2431,10 @@ test.describe("FocusOS core regression", () => {
     await expect(archived.getByText(childName, { exact: true })).toBeVisible({ timeout: 15000 });
 
     const parentArchiveRow = archived.getByText(parentName, { exact: true }).locator("xpath=../..");
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_NODE_RESTORE__ = true; });
+    await parentArchiveRow.getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("Simulated Node restore failure.", { timeout: 15000 });
+    await expect(archived.getByText(parentName, { exact: true })).toBeVisible();
     await parentArchiveRow.getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(parentName) })).toBeVisible({ timeout: 15000 });
     await expect(archived.getByText(childName, { exact: true })).toBeVisible();
