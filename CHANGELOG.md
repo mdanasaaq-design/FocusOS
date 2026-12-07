@@ -1,3 +1,12 @@
+## 2026-12-07 — Add capability checklist to Page creation
+
+- Added an optional, collapsed-by-default feature checklist to the Create Page form. Users can select built-in or user-created capabilities before saving; selecting none still creates a blank Page.
+- Extended `addPage` to accept and normalize optional initial Page configuration. Existing callers retain the prior empty-Page defaults.
+- Added data-layer regression assertions for selected capability persistence and the default hidden navigation state.
+- Lint, data-layer, browser and build verification are pending on the updated PR head.
+
+---
+
 ## 2026-12-07 — Align sidebar Page navigation spacing
 
 - Removed redundant top padding above the user-created Page tree so Page links follow the same vertical rhythm as fixed system navigation entries.
