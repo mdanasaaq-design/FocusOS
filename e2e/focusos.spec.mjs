@@ -531,7 +531,8 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Add custom field" }).click();
     await page.getByLabel("Field name").fill("Reference code");
     await page.getByLabel("Required field").check();
-    await page.getByRole("group").filter({ hasText: "Choose Page features" }).getByLabel("Focus SessionsRun focused").check();
+    const pageCapabilities = page.locator("section").filter({ hasText: "Attach only the behaviors this Page needs." });
+    await pageCapabilities.getByText("Focus Sessions", { exact: true }).locator("xpath=ancestor::label[1]").getByRole("checkbox").check();
     await page.getByLabel("Show child content").check();
     await page.getByLabel("Pin to Dashboard").check();
     await page.getByLabel("Sidebar order").fill("4");
@@ -1790,6 +1791,10 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder("Unit").fill("kg");
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
     await expect(measurementRow).toContainText("69.5 kg", { timeout: 15000 });
+    // Firestore applies local snapshots before the server acknowledges a write.
+    // Wait for the editor reset (which only follows the awaited update) before reload.
+    await expect(page.getByRole("button", { name: "Log measurement", exact: true })).toBeEnabled({ timeout: 15000 });
+    await expect(page.getByPlaceholder("Value")).toHaveValue("");
 
     await page.reload();
     const persistedRow = page.getByRole("group", { name: "Measurement " + measurementName + " " + measurementDate });
