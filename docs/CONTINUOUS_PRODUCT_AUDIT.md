@@ -103,16 +103,16 @@ Use one entry per inspected file or a clearly defined, bounded file group. Recor
 | Commit | File(s) and line ranges | Review type | Findings | Status |
 |---|---|---|---|---|
 | `b5df690` | Repository tree (167 tracked paths; recursive tree not truncated) | Inventory only | Establishes audit scope, not line-level review | Complete — inventory only |
-| `b5df690` | `AGENTS.md`, `CLAUDE.md`, `PRODUCT_DIRECTION.md`, `prd.md`, `architecture.md`, `design.md`, `rules.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` | Initial document review; selected full/chunked reads | AUD-001, AUD-002 | Partial — detailed reconciliation pending |
+| `b5df690` | `AGENTS.md`, `CLAUDE.md`, `PRODUCT_DIRECTION.md`, `prd.md`, `architecture.md`, `design.md`, `rules.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `docs/DECISIONS.md` | Initial document review; selected full/chunked reads | AUD-001, AUD-002 | Partial — detailed reconciliation pending |
 
 ## 6. Initial findings to investigate
 
 These are evidence-backed documentation conflicts or leads, not yet confirmed implementation bugs.
 
-### AUD-001 — Page versus Node as the universal creation model
+### AUD-001 — Stale Node-first / Workspace wording in the older blueprint
 
-**Severity:** Decision  
-**Status:** Owner decision required / compare with historical owner intent
+**Severity:** P2 documentation defect  
+**Status:** Confirmed; authoritative decision exists; blueprint correction required
 
 Conflicting statements:
 - `prd.md` §2–3: Pages are user-created workspaces; Nodes are distinct general-purpose organizational entities with a separate hierarchy.
@@ -120,9 +120,11 @@ Conflicting statements:
 - `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3: “Everything the user creates starts as a Node.”
 - The same blueprint §13 describes Workspace as hierarchy organization, while `PRODUCT_DIRECTION.md` says Workspace is not a product concept and Pages is the Page Builder.
 
-**Risk:** If implementation follows the wrong interpretation, the product may expose duplicate builders, duplicate hierarchy concepts, incorrect navigation, or an unwanted Node/ Page ownership relationship.
+**Resolution of the core decision:** `docs/DECISIONS.md` D-002 is already **Accepted**: Page hierarchy and Node hierarchy are distinct; Pages organize user-facing workspaces, while Nodes are general-purpose organizational entities. This agrees with `prd.md` §2–3 and `architecture.md` §2–3. `PRODUCT_DIRECTION.md` also states that Workspace is not a product concept and Pages is the Page Builder. Therefore, no new owner decision is needed to preserve separate Page and Node models.
 
-**Required work:** Recover the owner's original explanation and corrections; inspect approved decision history and actual Page/Node creation/navigation flows; define exact examples of what is a Page, Node, tool, capability, view and record; reconcile PRD, architecture, blueprint, design and code. Do not migrate data or collapse models until the intended contract is established.
+**Confirmed documentation defect:** the older blueprint still says “Everything the user creates starts as a Node” (§3) and uses Workspace as the hierarchy surface (§13), contradicting the accepted D-002 and current product direction. Its wording must be corrected or explicitly marked superseded. This does not justify collapsing Page and Node models or migrating user data.
+
+**Required work:** correct the blueprint's stale statements, then trace actual Page/Node creation, navigation, association and lifecycle code against D-002. Re-open for owner input only if implementation evidence reveals a genuine ambiguity not settled by D-002.
 
 ### AUD-002 — Product-direction and implementation-status drift
 
@@ -186,17 +188,17 @@ Release readiness requires, at minimum:
 
 ## 10. Current checkpoint
 
-At baseline `b5df690`:
+At baseline `b5df690` (audit-ledger commit `7710d438d2ba296844c06723115315e0746a54a9`):
 - Repository is `mdanasaaq-design/FocusOS`; active branch is `work/phase-2-3-mainline-integration`; PR #91 is open, draft and unmerged.
 - Recursive Git tree contains 167 tracked paths. This is an inventory count, not a completed review count.
-- Latest exact-head CI run #1267 passed verify and E2E (including lint, unit tests, build, Firestore emulator checks and Phase 2 Playwright suite). This is evidence for that CI commit only.
+- Latest exact-head GitHub Actions run (ID `47834411513`) passed verify and E2E (including lint, unit tests, build, Firestore emulator checks and Phase 2 Playwright suite). This is evidence for that CI commit only.
 - Phase 2 remains sequential: complete P2B, then P2C, then P2D; Phase 3 remains frozen until Phase 2 exit.
 - Local Windows verification and production deployment provenance remain separate release gaps.
 - No production data, Firestore rules, Firebase configuration, dependencies or deployment were changed by establishing this audit.
 
 **Next audit actions:**
-1. Recover and reconcile the owner's original Page/Node/Master Page/Tool/Capability/Workspace vision and prior corrections.
-2. Read `docs/DECISIONS.md`, complete remaining PRD/architecture/design/rules sections, and reconcile conflicting documents.
+1. Correct the stale Node-first / Workspace wording in the older blueprint, preserving accepted D-002.
+2. Complete remaining PRD/architecture/design/rules and decision-log reconciliation.
 3. Create the requirements-to-code-to-test matrix.
 4. Audit Firebase auth, data access, Firestore rules and indexes.
 5. Audit shared app shell/navigation and then every route/component in batches.
