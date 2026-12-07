@@ -176,6 +176,16 @@ The repository inventory includes application routes, components, application se
 **Risk:** Users may think they are adding two separate features or duplicate data when they are choosing between a dedicated feature surface and an embedded presentation of the same tool.  
 **Required work:** Clarify the two placement types in the UI and verify that choosing both is intentional and useful. Do not remove either model or alter record associations until the product/runtime contract and tests are reviewed.
 
+### AUD-007 — Duplicate Page Builder controls in Settings
+
+**Severity:** P2 UX/navigation duplication  
+**Status:** Investigating — consolidation scope not yet changed  
+**Sources:** `design.md` §7 and §9; `prd.md` §4; `src/pages/Settings.jsx` Page management section; `src/pages/Pages.jsx`  
+**Observed behavior:** The Pages area is documented as the canonical Page Builder, but Settings also contains Page creation, Page selection, Page identity editing, fields, child-content, capabilities, navigation visibility/order and save controls. This duplicates much of the Pages editor and creates two places to manage the same Page.  
+**Risk:** Users may not know which editor is authoritative, controls may drift, and a change saved in one surface may appear missing or behave differently in the other.  
+**Recommended disposition:** Keep the Pages area as the sole Page creation/editing surface. Keep global preferences, Dashboard configuration and reusable capability-definition management in Settings. Replace the duplicate Page-management panel with a clear link to Pages, after confirming all Settings-only behavior and routes are accounted for. Preserve every Firestore Page document; this is a UI consolidation, not a data migration.  
+**Required work:** Trace Settings routes, tests, DashboardBuilder Page dependencies and all callers; update PRD/design/navigation copy; add route and regression coverage before removing duplicate controls.
+
 ## 7. Requirements traceability
 
 Create and maintain a traceability table as requirements are reconciled:
