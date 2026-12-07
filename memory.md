@@ -1,3 +1,14 @@
+## Current execution snapshot — 2026-12-05
+
+- Current repository: mdanasaaq-design/FocusOS; main baseline `1aa2fbf98318c362febf6a767aa2597ab32ab436`; Firebase project `focusos-7cd08`.
+- Phase 0 and Phase 1 are complete. Phase 2 is estimated at 44%; Phase 3 at 18%; these estimates remain unchanged until current integrated acceptance gates pass.
+- PR #90 Habits (P2C-02) is complete; CI #836 passed verify, emulator and browser suites.
+- PR #91 (`work/phase-2-3-mainline-integration`) integrates Goals, Fitness, Study/Work import, Dashboard layout/widgets, regional settings/localization and quality coverage. CI #47414028362 passed verify and emulator regressions; Playwright reported 37 passed / 2 failed. The failures were a missing wait for Dashboard save confirmation and ambiguous Study hierarchy text locators. Both test assertions have been corrected; rerun is pending.
+- Continue with the corrected PR #91 CI gate, then dependency-ordered Phase 2 residuals and Phase 3 quality/compatibility acceptance. Do not infer completion from implementation presence.
+- Production Hosting source SHA and deployed Firestore rules remain independently unverified. No production deployment or production-data operation is authorized by this work.
+
+---
+
 ## Current execution snapshot — 2026-12-04
 
 - Current repository: mdanasaaq-design/FocusOS; local verified main baseline: 283fb2f68dbc4472d81357a3939917da2f1d4c7b; Firebase project focusos-7cd08.

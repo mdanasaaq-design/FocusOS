@@ -26,7 +26,7 @@ export const MODULES = [
   { key: "pomodoro", label: "Pomodoro", route: "/pomodoro", alwaysOn: false },
   { key: "exercise", label: "Exercise", route: "/exercise", alwaysOn: false },
   { key: "habits", label: "Habits", route: "/habits", alwaysOn: false },
-  { key: "tasks", label: "Tasks", route: "/tasks", alwaysOn: false },
+  { key: "tasks", label: "Tasks", route: "/tools/tasks", alwaysOn: false },
   { key: "settings", label: "Settings", route: "/settings", alwaysOn: true },
 ];
 

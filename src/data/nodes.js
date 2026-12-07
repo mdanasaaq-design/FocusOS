@@ -18,13 +18,16 @@ import {
   orderBy,
   documentId,
   serverTimestamp,
+  runTransaction,
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { todayKey } from "../lib/dates";
 import {
   computeNodePathFromParentIds,
+  descendantsOf,
   validateNodeReparent,
+  validateNodeRestore,
   rebuildNodePaths,
   planNodePathRepair,
 } from "../domain/nodeTree";
@@ -35,6 +38,7 @@ import {
   normalizeFields,
   normalizeNodeIdentity,
   normalizeNodePresentation,
+  assertValidFields,
 } from "./nodeValidation";
 import { normalizeCapabilities } from "../modules/capabilities";
 import { logNodeActivity } from "./nodeActivity";
@@ -43,6 +47,11 @@ import { commitNodePathWriteChunks } from "../application/nodePathWrites";
 const UNIVERSAL_NODE_MODULE_KEY = "core";
 const userPath = (uid, ...segments) => ["users", uid, ...segments];
 const nodesPath = (uid, ...segments) => userPath(uid, "nodes", ...segments);
+
+export function createNodeId(uid) {
+  if (!uid) throw new Error("createNodeId: uid is required.");
+  return doc(collection(db, ...nodesPath(uid))).id;
+}
 
 export async function addNode(
   uid,
@@ -58,11 +67,16 @@ export async function addNode(
     capabilities = [],
     fields = [],
     pageId = null,
+    nodeId = null,
   }
 ) {
   assertValidModuleKey(moduleKey);
+  assertValidFields(fields);
   if (!isValidNodeName(name)) {
     throw new Error("addNode: name is required and must be a non-empty string.");
+  }
+  if (nodeId !== null && (typeof nodeId !== "string" || !nodeId.trim() || nodeId.includes("/"))) {
+    throw new Error("addNode: nodeId must be a non-empty Firestore document ID.");
   }
 
   let parent = null;
@@ -87,7 +101,7 @@ export async function addNode(
     throw new Error("addNode: cannot create a child beneath an archived ancestor.");
   }
 
-  const ref = await addDoc(collection(db, ...nodesPath(uid)), {
+  const nodeData = {
     moduleKey,
     pageId,
     parentId,
@@ -101,6 +115,31 @@ export async function addNode(
     capabilityConfig: {},
     presentation: normalizeNodePresentation(),
     fields: normalizeFields(fields),
+  };
+
+  if (nodeId) {
+    const ref = doc(db, ...nodesPath(uid, nodeId));
+    const createdActivityRef = doc(db, ...nodesPath(uid, nodeId, "activity"), "created");
+    await runTransaction(db, async (transaction) => {
+      const existing = await transaction.get(ref);
+      if (existing.exists()) return;
+      transaction.set(ref, {
+        ...nodeData,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      transaction.set(createdActivityRef, {
+        type: "created",
+        message: `Created node “${name}”.`,
+        changes: [],
+        createdAt: serverTimestamp(),
+      });
+    });
+    return ref;
+  }
+
+  const ref = await addDoc(collection(db, ...nodesPath(uid)), {
+    ...nodeData,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -119,6 +158,7 @@ export async function updateNode(uid, nodeId, data) {
       "updateNode: cannot change parentId/path/moduleKey here — use reparentNode() for parent changes."
     );
   }
+  if (data.fields !== undefined) assertValidFields(data.fields);
   if (data.name !== undefined && !isValidNodeName(data.name)) {
     throw new Error("updateNode: name is required and must be a non-empty string.");
   }
@@ -140,6 +180,23 @@ export async function updateNode(uid, nodeId, data) {
 }
 
 export async function archiveNode(uid, nodeId, archived) {
+  const node = await getNode(uid, nodeId);
+  if (!node) throw new Error(`archiveNode: Node "${nodeId}" does not exist.`);
+  const moduleKey = node.moduleKey || UNIVERSAL_NODE_MODULE_KEY;
+  const allNodes = await getNodes(uid, moduleKey, { includeArchived: true });
+
+  if (archived) {
+    const activeDescendants = descendantsOf(allNodes, nodeId).filter((descendant) => !descendant.archived);
+    if (activeDescendants.length) {
+      const count = activeDescendants.length;
+      throw new Error(count === 1
+        ? "Archive or move the active descendant Node before archiving this Node."
+        : `Archive or move all ${count} active descendant Nodes before archiving this Node.`);
+    }
+  } else if (node.archived) {
+    validateNodeRestore(allNodes, nodeId);
+  }
+
   const result = await updateDoc(doc(db, ...nodesPath(uid, nodeId)), { archived, updatedAt: serverTimestamp() });
   await logNodeActivity(uid, nodeId, { type: archived ? "archived" : "restored", message: `${archived ? "Archived" : "Restored"} node.` });
   return result;
@@ -161,6 +218,17 @@ export function subscribeNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, cb, {
   return onSnapshot(q, (snap) => {
     let nodes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (!includeArchived) nodes = nodes.filter((n) => !n.archived);
+    nodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    cb(nodes);
+  }, onError);
+}
+
+export function subscribeAllNodes(uid, cb, { includeArchived = false, onError } = {}) {
+  if (!uid || typeof cb !== "function") return () => {};
+  const q = collection(db, ...nodesPath(uid));
+  return onSnapshot(q, (snap) => {
+    let nodes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (!includeArchived) nodes = nodes.filter((node) => !node.archived);
     nodes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     cb(nodes);
   }, onError);

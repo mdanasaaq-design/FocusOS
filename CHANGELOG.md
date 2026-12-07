@@ -1,3 +1,429 @@
+## 2026-12-07 — Add capability checklist to Page creation
+
+- Added optional, collapsed-by-default feature checklists to root Page creation and both child-Page creation entry points. Users can select built-in or user-created capabilities before saving; selecting none still creates a blank Page.
+- Extended `addPage` to accept and normalize optional initial Page configuration. Existing callers retain the prior empty-Page defaults. The capability draft resets when the authenticated account changes.
+- Added data-layer regression assertions for selected capability persistence and the default hidden navigation state.
+- Lint, data-layer, browser and build verification are pending on the updated PR head.
+
+---
+
+## 2026-12-07 — Align sidebar Page navigation spacing
+
+- Removed redundant top padding above the user-created Page tree so Page links follow the same vertical rhythm as fixed system navigation entries.
+- Preserved the existing Page visibility rules, hierarchy indentation, ordering and persisted data.
+- Visual/browser verification is pending; this is a focused UX correction, not a claim that the broader navigation audit is complete.
+
+---
+
+## 2026-12-07 — Establish continuous full-project audit
+
+- Added `docs/CONTINUOUS_PRODUCT_AUDIT.md` to track file-by-file review, requirements traceability, findings, severity, regression tests and release-readiness gates alongside Phase 2.
+- Inventoried all 167 tracked paths. This is inventory coverage only; full line-by-line frontend/backend and documentation review remains in progress.
+- Reconciled stale Node-first / Workspace wording in the historical product architecture blueprint with accepted decision D-002 and the current Page/Node separation. Added an explicit supersession note rather than changing data models or initiating a migration.
+- Recorded the audit process and next workstreams in `PROJECT_STATUS.md`. No application code, production data, Firestore rules, dependencies or deployment changed.
+
+---
+
+## 2026-12-07 — Complete Phase 2A and accept the package gate
+
+- Closed P2A-01 through P2A-05 after CI #47822433992 passed verify, all five Firestore emulator checks and 49/49 authenticated Phase 2 browser tests on exact head `1e8e6c36bdfb81f37fa5b7629ba7049356366854`.
+- Hardened Study Node creation with preallocated attempt IDs and transaction create-if-missing; the Node and deterministic creation-history entry are committed atomically. An unchanged retry after an ambiguous response reuses the same Node ID without overwriting or duplicating the Node.
+- Added explicit Node restore failure/retry coverage and documented parent-first archive/restore semantics.
+- Added acknowledged-write status feedback for Task completion, reopen, archive and restore; browser tests now wait for the Firestore write confirmation before reloading.
+- Added the integrated authenticated Page/Node/Task journey: Page-associated Node hierarchy, shared Task edit from a second Page view, Page reparent/deletion and preservation of surviving Task identity/associations and Node hierarchy.
+- Phase 2 estimate reforecast to 54% provisional; P2B is now the sole active package. Phase 3 remains frozen.
+- No production data, Firestore rules, dependency versions or deployment changed.
+
+---
+
+## 2026-12-06 — Restore reliable Firebase startup and enforce Phase 2-first delivery
+
+- Diagnosed the PR #91 Playwright startup failure from the retained trace: Firebase initialization threw `TypeError: ie is not a constructor` inside a generated Firebase core chunk. The missing Sign in button was a symptom of the app's Startup error screen.
+- Removed the custom Rolldown rule that split Firebase internal packages into multiple chunks; restored Vite's known-good default build configuration. Verification is running in CI #1227; no success is claimed until the browser suite passes.
+- Corrected project execution order: Phase 2 is the sole active phase and must pass its exit gate before Phase 3 implementation starts. Earlier partial Phase 3 code already on PR #91 is frozen, not expanded in parallel.
+- Reconciled active status records to Phase 2 48% and Phase 3 25% as provisional implementation estimates only. Package completion still depends on acceptance evidence.
+
+---
+
+## 2026-12-06 — Phase 2/3 implementation checkpoint
+
+- Branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged. Code checkpoint: `640c2ff`.
+- Page lifecycle now uses `archiveRootId` to identify descendants archived by a specific root operation and `archivedBeforeTrash` to preserve each Page's prior archive state through Trash. Independently archived and already-trashed descendants are not accidentally restored.
+- Analytics date windows use configured-timezone local date keys and UTC calendar-day arithmetic, with DST-boundary regression coverage.
+- Page Runtime, Page Builder, Settings Hub and the authenticated profile gate now surface Firestore read failures with retry actions. Page/Settings owner-scoped state is reset when the authenticated UID changes.
+- Core forms now expose accessible names. An authenticated browser audit checks form labels, icon-only button names and primary main landmarks across core and legacy routes; the current expanded E2E run is still pending.
+- Firebase build dependencies are split into smaller chunks. The main App chunk fell from approximately 647 KB to 77 KB; no generated JS chunk exceeds 500 KB. This is a chunk-size improvement, not a measured reduction of the same ratio in total initial transfer.
+- CI #47652491965 passed verify, emulator regressions and **50/50 Playwright tests**. CI #47654203369 passed install, lint, unit/domain tests and production build; its expanded emulator/browser job is still running.
+- Latest lint: **18 warnings, 0 errors**. Remaining warnings are mainly state-reset effects and fast-refresh export boundaries; the warning inventory still needs cleanup.
+- Dependency audit still reports transitive `@grpc/grpc-js` advisories through Firebase. The automatic fix preview proposes downgrading Firebase to 9.14.0; no forced downgrade was applied. A compatible targeted resolution or documented non-exposure review remains open.
+- Phase estimates: **Phase 2 — 48%**, **Phase 3 — 25%**. These are implementation-scope estimates, not acceptance pass rates. Remaining work packages and the expanded current browser gate remain open.
+
+---
+
+## 2026-12-06 — Page subtree archive, timezone-safe analytics and runtime read recovery
+
+- Page archive now marks the full non-trashed subtree; restoring an archived root restores its non-trashed descendants. The Archived Pages list shows only subtree roots and preserves Trash/retention as a separate state.
+- Analytics date ranges now use configured-timezone date keys and UTC day arithmetic, with DST-boundary and invalid-range regression coverage.
+- Page Capability Runtime now surfaces Firestore activity/Page subscription errors and provides a retry action.
+- Corrected Playwright regression expectations and sequencing for multiple Task placements, Goal target-reached status, Node archive persistence and ambiguous parent-name locators. CI verification is pending for the browser suite.
+
+---
+
+## 2026-12-06 — Retry-safe Timetable creation
+
+- New timetable saves now allocate the document ID before the write and use a Firestore create-if-missing transaction. The editor retains the same ID and normalized draft across retries after ambiguous responses.
+- Entry IDs generated while explicitly repairing malformed legacy rows are retained across retries, so a successful first write followed by a lost response cannot rewrite IDs and orphan date-based completion history.
+- Existing timetable edits continue to update the existing timetable document. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Timetable duplicate and missing ID repair
+
+- Timetable normalization now detects duplicate entry IDs and assigns unique repair placeholders so editing/removing one malformed row cannot unintentionally mutate its duplicate sibling.
+- Missing/duplicate IDs remain visibly invalid and cannot receive completion check-ins. If their times are valid and do not overlap, the owner can explicitly save the timetable to assign fresh stable IDs. Invalid time ranges, conflicts and malformed non-array collections still block saving.
+- Added pure regression coverage for missing IDs, duplicate IDs, explicit repair eligibility and malformed collections. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Focus and Fitness association recovery
+
+- Focus now keeps Node and Task association read errors separate and can retry both listeners. Goals retries Node association reads. Workout and Measurement keep Node and Goal read errors independent and provide a shared retry that re-establishes both subscriptions.
+- Successful snapshots clear only their own source error; a successful Node listener cannot hide a failed Goal listener, or vice versa. These read failures remain separate from record mutation errors.
+- Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Complete Page Activity subscription results
+
+- Page-scoped Activity subscriptions now wait for both the direct `pageId` query and the `pageIds` association query before emitting a result. A successful listener can no longer hide an error from the other listener or publish an incomplete result as complete.
+- Page Capability Runtime clears stale Activity results when a subscription fails and restores them only after a successful retry.
+- Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Localization coverage regression assertions
+
+- Added pure checks that every non-English language option explicitly discloses partial translation coverage, untranslated keys do not render blank, and unsupported language codes fall back to English.
+- Existing RTL normalization tests remain in the same preferences contract suite. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Retry-safe Task creation
+
+- New Task creation now retains a unique attempt ID across retries of the unchanged form and uses a Firestore create-if-missing transaction. An ambiguous write response therefore cannot create a duplicate Task.
+- The attempt signature uses the user's Task inputs rather than the generated current-date field, so retry after local midnight still converges on the original write. A successful create clears the attempt; a separate intentional Task submission gets a new ID.
+- Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Preserve Settings drafts and isolate account state
+
+- Settings read retries now preserve unsaved preference, Dashboard and Page drafts instead of allowing refreshed snapshots to overwrite local edits.
+- Switching authenticated users clears the prior account's profile, preferences, Pages, Nodes, capabilities and Dashboard state before loading the new owner's data.
+- Personal settings and Page/capability writes remain blocked when their required source reads have failed.
+- Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Settings subscription recovery
+
+- Settings now surfaces profile, global configuration, Page, Node and user-capability subscription failures independently, with a Retry action that recreates all listeners.
+- Personal settings cannot be saved until the authoritative configuration snapshot has loaded and while profile/config reads are failing. Page and capability mutations are blocked when their required source subscription is unavailable, avoiding writes based on stale or empty fallback state.
+- Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Correct chronological Measurement deltas
+
+- Measurement history now compares each entry only with the nearest strictly earlier record of the same name and unit. Older entries no longer compare against newer values, and different units are never subtracted.
+- Added pure regression assertions for chronological order, unit mismatch, different measurement names and malformed dates, plus authenticated browser coverage for a current value compared with the prior day's value.
+- Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Retry-safe Calendar event creation
+
+- Calendar event creation now allocates a reminder document ID before writing and retains it while the unchanged form is retried. A Firestore transaction creates the reminder only when absent, preventing duplicate events after ambiguous write responses.
+- Existing event edit/delete paths continue to use the original reminder ID. The new event flow remains owner-scoped and does not alter recurring-event source semantics.
+- Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Retry-safe Workout and Measurement creation
+
+- New Workout and Measurement submissions now allocate an attempt ID and retain it while the unchanged form is retried. A Firestore transaction creates the Activity record only when absent, preventing duplicate logs after an ambiguous write response.
+- Successful submission clears the attempt token; a later intentional submission receives a fresh ID even when every field is identical. Editing continues to update the original record ID.
+- Added pure attempt-ID assertions and authenticated browser coverage for two intentional identical Workout submissions. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Retry-safe Goal progress logging
+
+- Goal progress submissions now receive a unique attempt ID retained while the same value/unit/date is retried. A Firestore transaction creates the progress record only when absent, preventing an ambiguous network response from double-counting a committed log.
+- A separate intentional log receives a new ID, even when its value and date match a previous entry. Existing Page associations and Goal linkage are preserved.
+- Added pure ID-contract assertions and extended the authenticated Goals browser scenario to verify two intentional same-value entries remain distinct. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Node Detail read-error isolation
+
+- Separated Node collection errors from custom-capability definition errors so a successful Node snapshot cannot hide a failing capability listener.
+- Added a dedicated retry action for Node activity history; retry recreates the listeners and a successful history snapshot clears its error.
+
+---
+
+## 2026-12-06 — Calendar dialog keyboard accessibility
+
+- Calendar's event dialog now receives initial focus, traps Tab/Shift+Tab within the dialog, closes on Escape, and restores focus to the opening control when dismissed.
+- Added an accessible dialog title association and authenticated browser coverage for initial focus, Escape dismissal and focus restoration. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Capability configuration hardening
+
+- Added a shared capability-key normalizer that ignores malformed non-string/blank entries, trims valid strings and removes duplicates while preserving unknown string keys for forward compatibility.
+- Page configuration and Node Detail/custom-capability rendering now use the safe normalizer, preventing malformed legacy capability arrays from crashing render paths.
+- Node custom-capability data now exposes a retry action for definition/value read failures. Pure assertions cover malformed and duplicate keys. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Idempotent recurring Task generation
+
+- Recurring Task completion now derives a deterministic next-occurrence ID from the source Task ID and next due date, preventing duplicate occurrences after an ambiguous write response and user retry.
+- Added a Firestore transaction helper that creates a deterministic Activity record only when absent. A retry leaves an already-created occurrence and any subsequent user edits untouched.
+- Added pure ID-contract assertions and an authenticated browser scenario that completes, reopens and completes the source Task while expecting only one next occurrence. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Tool Launcher settings read recovery
+
+- Tool Launcher now separates global-settings subscription failures from save errors and provides a Retry action that re-establishes the settings listener.
+- The retry preserves any locally edited defaults and does not write settings; successful snapshots clear the read error. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Page capability runtime read recovery
+
+- Page-embedded tool runtime now reports Firestore read failures for capability activity and Page association subscriptions instead of silently rendering empty tool data.
+- A shared Retry action re-establishes the affected runtime listeners. Successful snapshots clear the corresponding error; retry does not write or alter capability records.
+- Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Study and Node Detail subscription recovery
+
+- Study now separates Node subscription read failures from mutation errors and provides a Retry action that recreates the Node listener.
+- Node Detail now exposes a Retry action for Node, custom-capability and activity subscriptions; activity read errors clear when a later snapshot succeeds.
+- Retry only re-establishes listeners and does not mutate Node data. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Correct Study Node parent choices
+
+- Fixed the Study move selector's ancestry check: it previously excluded ancestors (which are valid destinations) instead of excluding descendants (which would create cycles).
+- Parent choices now use the actual descendant graph, allowing moves to any active ancestor or other active Node in the Study namespace while excluding the selected Node and its descendants. The data layer continues to enforce authoritative cycle and namespace validation.
+- Added browser coverage that moves a nested grandchild directly to an ancestor and verifies the resulting parent after opening the Node. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Node Detail hierarchy management
+
+- Added an explicit parent selector and Move Node action to Node Detail, complementing the Study tree's immediate move selector.
+- Candidate parents are restricted to active Nodes in the same module and exclude the current Node and its descendants. The data layer remains authoritative and validates the move, rebuilding derived descendant paths and preserving Node values/activity.
+- Added browser coverage to move a nested Node from Node Detail, reload, and confirm the new parent and grandchild hierarchy persist. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Page Tool View placement management
+
+- Added placement duplication with a new stable ID and a copy of the original view-local configuration; records remain shared and are not copied.
+- Added Move up/Move down controls so users can order Page tool placements. Reordering changes only the Page's placement array.
+- Extended the authenticated browser scenario to add Tasks and Focus placements, duplicate Tasks, reorder Focus, save and confirm all three runtime views. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Calendar and Timetable read-retry feedback
+
+- Calendar and Timetables now distinguish subscription read failures from save/delete errors and expose explicit retry actions that recreate their Firestore subscriptions.
+- Retry clears the prior read error and re-subscribes without changing event, timetable or completion records. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Independent Calendar Page and Node filters
+
+- Added independent Page and Node filters to the Calendar; when both are selected they compose as view constraints, without changing event or Task records.
+- The same filter contract applies to linked Calendar events and open Task deadlines. General/unlinked records remain visible only when the corresponding dimension is set to All.
+- Added pure contract assertions and an authenticated browser scenario for Page-only, Node-only, combined and cleared filters. Verification is pending the consolidated local run.
+
+---
+
+## 2026-12-06 — Node restore hierarchy safety and E2E archive corrections
+
+- Added a pure restore validator that checks authoritative parentId ancestry, rejects archived ancestors, missing parents, cross-module ancestry and cycles.
+- Node archive/restore data operations now validate the target Node and enforce parent-first restoration; archived descendants must be restored after their ancestors.
+- Added domain regression cases for archived ancestors, valid parent-first restoration, missing ancestors and cycles.
+- Corrected three Playwright archive/restore selectors: a Page restore fixture referenced an undefined variable, and archived-row locators selected the text container rather than the row containing its Restore action.
+- Verification has intentionally been deferred for the requested consolidated local PC test session. These changes are implemented but not yet locally verified.
+
+---
+
+## 2026-12-05 — Safe Node archive hierarchy
+
+- Added a recursive descendant query and blocked archiving a Node while any active descendants remain, preventing active child/grandchild Nodes from disappearing beneath an archived parent.
+- Added domain coverage for nested descendant traversal and authenticated browser coverage for the guard plus archived parent/child discoverability after reload.
+- Independently archived descendants remain independently restorable; Node values and activity are not deleted.
+- CI verification is pending.
+
+---
+## 2026-12-05 — Node capability configuration persistence test stabilization
+
+- CI #475381 passed lint, unit/domain tests, build and all five emulator regressions, but Playwright reported 45/46 due to an immediate Identity editor close/reopen assertion after saving Node capability configuration.
+- Reworked the browser test to verify the persisted Default view after a full page reload, directly testing the persistence contract instead of an immediate component transition.
+- Verified by CI #47539207924: verify, all five emulator regressions and Playwright 46/46 passed.
+
+---
+## 2026-12-05 — Focus stable-ID retry emulator coverage
+
+- Extended the shared-record Firestore emulator scenario to write a Focus session, retry the same stable ID, and verify one durable document with preserved creation timestamp and Task/Node associations.
+- Verified by CI #47538792879: verify, all five emulator regressions and Playwright 46/46 passed.
+- This simulates an ambiguous response at the data layer; a true SDK transport-failure injection and legacy pomodoroSessions preservation remain open.
+
+---
+## 2026-12-05 — Sidebar navigation error feedback
+
+- Sidebar now surfaces Firestore Page-navigation subscription failures as an accessible alert with a Retry action.
+- Navigation cache is keyed by authenticated UID; stale Pages from a previous account are not rendered after sign-out or account switch.
+- Verified by CI #47538555091: verify, all five emulator regressions and Playwright 46/46 passed.
+
+---
+## 2026-12-05 — Production dependency audit triage
+
+- CI audit preview reports four high vulnerabilities in production Firebase/Firestore dependencies through `@grpc/grpc-js@1.9.16`.
+- npm's suggested Firebase 9.14.0 remediation is a semver-major downgrade; no dependency or lockfile change was accepted without compatibility verification.
+- Follow-up is to evaluate a compatible Firebase SDK update or narrowly scoped override and run full emulator/browser verification. No force fix was applied.
+
+---
+## 2026-12-05 — Timetable malformed-data resilience
+
+- Added safe normalization for malformed timetable entry collections and null/non-object legacy rows so timetable list/editor/active views can render without throwing.
+- Invalid placeholders are visibly flagged in the active schedule, cannot receive completion check-ins, and must be repaired before the timetable can be saved from the editor.
+- Added domain tests for non-array collections and malformed rows. Verification is pending in CI #47538117159.
+
+---
+
+## 2026-12-05 — Timetable deletion safety
+
+- Added an explicit confirmation before deleting a timetable, preventing accidental removal from the editor.
+- Extended authenticated Playwright coverage to verify cancellation leaves the timetable intact, confirmation deletes it, and deleting the active timetable removes the active schedule panel.
+- Verified by CI #47537472785: Playwright 46/46 passed, including cancel/confirm and active schedule cleanup. Malformed-data and read/write failure cases remain open.
+
+---
+
+## 2026-12-05 — Reminder recurrence input hardening
+
+- Made `nextOccurrence` return `null` for missing reminder data, malformed/invalid anchor dates and invalid reference dates instead of entering a futile recurrence scan.
+- Added core regression assertions for each malformed-input case. Existing recurrence tests continue to cover daily/weekly/monthly/yearly behavior, leap-day search and DST boundaries.
+- Verified by CI #47537472785: verify, all emulator regressions and Playwright 46/46 passed. The wider recurrence package remains open.
+
+---
+
+## 2026-12-05 — Phase 2/3 CI regression isolation
+
+- Reconciled the latest PR #91 head and CI evidence: verify and all five Firestore Emulator regressions passed; Playwright reported 45 passed / 1 failed.
+- Confirmed the sole failure was the Focus association fixture's exact Priority label locator, not a demonstrated Task persistence failure. Reused the established `submitTaskForm` helper already used by passing Task tests.
+- Study reparent and Focus activity-snapshot readiness regressions now pass on the latest CI head. The selector correction requires a fresh CI run before the browser suite is considered green.
+- Kept Phase 2/3 estimates at 44% / 18%; no package completion is inferred from a partial browser run.
+
+---
+
+## 2026-12-05 — Focus timer readiness and Study reparent stabilization (verification pending)
+
+- Kept Study Node parent overrides visible until the Firestore subscription confirms the committed parent, preventing an older snapshot from reverting the controlled selector during a reparent write; overlapping moves are disabled while pending.
+- Added an explicit activity-snapshot readiness state to Focus views and an accessible `aria-busy` marker; the browser test now captures its session-count baseline only after the initial snapshot arrives.
+- Latest prior CI #475112 passed verify and emulator regressions but reported 41/43 Playwright tests. The two observed failures are addressed here; this commit requires a fresh full CI run before either regression is marked verified.
+- Phase 2/3 estimates remain 44% / 18%; no deployment, Firestore rules change, production-data operation or dependency change.
+
+---
+
+## 2026-12-05 — Phase 2/3 verified integration milestone (CI #474911)
+
+- Added Node schema editing and strict field validation, including reserved progress-key protection and required-value enforcement for Node/custom-capability data.
+- Added built-in capability configuration, independent Node navigation/Dashboard presentation, dated leaf progress values, derived child progress aggregation, activity/history feedback, and archived-Node restore after reload.
+- Added independent Page and Node associations to Calendar events and verified create/edit/delete persistence across reload.
+- Improved standalone Tool settings-read error feedback and launcher routing coverage.
+- Explicitly labelled non-English language options as partial; expanded responsive checks to 320/375/768/1280px and timer tests to cover reset, pause/resume and break transitions.
+- CI [#47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647) passed verify, emulator regressions and all 42 Playwright tests on head `1def93fd`.
+
+---
+
+## 2026-12-05 — Node schema, presentation and archive recovery
+
+- Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.
+- Added strict Node field-schema validation at the Firestore data boundary and pure tests for malformed, duplicate and unsupported field definitions.
+- Added independent Node navigation/Dashboard visibility, collapse default and ordering controls; these do not mutate Page navigation.
+- Added an Archived Nodes list and error-safe restore action so archived Study Nodes remain recoverable after reload.
+- Expanded authenticated browser coverage for schema/presentation persistence and archive/restore across reloads.
+- Latest code head `819fdc4b`; CI #47487304698 is queued.
+
+---
+
+## 2026-12-05 — Node schema and presentation controls
+
+- Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.
+- Added strict Node field-schema validation at the Firestore data boundary and pure tests for malformed, duplicate and unsupported field definitions.
+- Added independent Node navigation/Dashboard visibility, collapse default and ordering controls; these do not mutate Page navigation.
+- Expanded authenticated Study Node browser coverage to verify schema and presentation settings persist after reload.
+- Corrected the custom-capability E2E route to `/settings/configuration`; CI #47484387198 was 39/40 Playwright tests. Latest implementation head requires a fresh full run.
+
+---
+
+## 2026-12-05 — Node schema editing and validation
+
+- Added a Node detail schema editor for custom fields and supported progress tracking types, targets and units.
+- Added strict Node field-schema validation at the Firestore data boundary and pure tests for malformed, duplicate and unsupported field definitions.
+- Expanded authenticated Study Node browser coverage to verify schema persistence after reload.
+- Corrected the custom-capability E2E route to `/settings/configuration`; `/settings` is the Settings hub. CI #47484387198 was 39/40 Playwright tests; the route correction and schema package require a fresh latest-head run.
+
+---
+
+## 2026-12-05 — Node capability field accessibility
+
+- Connected custom capability field labels to their corresponding inputs with stable DOM IDs so assistive technology and Playwright can address fields by label.
+- This completes the accessible input contract for the new custom-capability assignment and value-persistence flow.
+
+---
+
+## 2026-12-05 — Node custom capability assignment
+
+- Added active user-created capability definitions to the Node Identity editor, alongside built-in capabilities. Assignment retains stable `custom:<id>` keys and leaves existing assignments untouched unless explicitly changed.
+- Added authenticated Playwright coverage for creating a custom capability with a field, attaching it to a Node, saving a value and verifying the value after reload.
+- Corrected the remaining ambiguous `Tasks` badge assertion from CI #47483573857 (38/39 browser tests passed; verify and emulator jobs passed). Full rerun is required before marking the Node package complete.
+
+---
+
+## 2026-12-05 — PR #91 browser regression corrections
+
+- Updated Dashboard layout persistence E2E to wait for the explicit settings-save confirmation before reloading, avoiding a race with the asynchronous Firestore write.
+- Scoped Study hierarchy E2E assertions to semantic headings and tree buttons, avoiding strict-mode ambiguity from duplicate text in breadcrumbs, options and detail panels.
+- CI #47414028362 passed verification and Firestore Emulator regressions; its browser run had 37 passes and these 2 assertion failures. The corrected browser suite is pending rerun; no acceptance package is marked complete from this correction alone.
+
+---
+
+## 2026-12-05 — Phase 2/3 current-main integration batch (PR #91)
+
+- Integrated editable Goals with measurable targets, progress history, status changes and archive behavior.
+- Expanded Workout and Measurement workflows with dated records, units, editing/archive and Node/Goal associations.
+- Integrated Dashboard layout/widget configuration, ordering, duplication/removal and saved-layout handling; made the selected layout persist even if state updates race with save.
+- Integrated Calendar recurrence and regional preferences, aligned the language selector with the currently supported catalogue, and retained the shared habit cadence/target/week-start rules in `src/data/habitRules.js`.
+- Added deterministic, retry-safe Study/Work migration from five legacy collections into the generic Study Node hierarchy, preserving source rows, source metadata and original payloads; added partial-failure/retry and arbitrary-depth parent-chain assertions.
+- Prevented Dashboard double-counting when legacy Habits, Focus sessions or Workouts are represented by additive imported activity records; added pure regression coverage and included it in `npm test`.
+- Added contextual button attribute forwarding, Node activity subscription error handling, and browser coverage for Goals/Fitness, Dashboard persistence, Task archive/search, Page save failure, regional settings, responsive layout, keyboard focus and reduced motion.
+- Added `docs/testing.md` with the package-level verification contract.
+
+**Verification:** pending. No local tests, lint or build are claimed; no GitHub Actions result is currently visible for PR #91. The phase estimates remain 44% / 18% until package acceptance gates pass. No Firestore rules, dependencies, production data or deployment changed.
+
+---
+
 ## 2026-12-04 — P2C-02 Habits completed
 
 - Added calendar-period habit rules for daily/weekly/monthly cadence, target counts, deterministic check-in IDs and streak calculations using the saved week-start preference.

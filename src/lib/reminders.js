@@ -64,16 +64,34 @@ export function occursOnDate(reminder, date) {
   return occursOnDateKey(reminder, dateKeyFromLocalDate(date));
 }
 
+// Page and Node filters are independent view constraints. An empty filter
+// leaves that dimension unrestricted; filtering never mutates reminder data.
+export function matchesCalendarFilters(item, { pageId = "all", nodeId = "all" } = {}) {
+  if (!item || typeof item !== "object") return false;
+  if (pageId !== "all") {
+    const associatedPageIds = Array.isArray(item.pageIds) ? item.pageIds : [];
+    if ((item.pageId || "") !== pageId && !associatedPageIds.includes(pageId)) return false;
+  }
+  if (nodeId !== "all" && (item.nodeId || "") !== nodeId) return false;
+  return true;
+}
+
 export function nextOccurrence(reminder, from = new Date()) {
+  if (!reminder || typeof reminder !== "object" || Array.isArray(reminder)) return null;
+  if (!dateFromKey(reminder.date)) return null;
+
+  const startDate = from instanceof Date ? from : new Date(from);
+  if (Number.isNaN(startDate.getTime())) return null;
+
   const anchor = atMidnight(new Date(reminder.date + "T00:00:00"));
-  const start = atMidnight(from);
+  const start = atMidnight(startDate);
 
   if (reminder.repeat === "never" || !reminder.repeat) {
     return anchor >= start ? anchor : null;
   }
 
   const cursor = new Date(Math.max(anchor.getTime(), start.getTime()));
-  for (let i = 0; i < 366 * 2; i++) {
+  for (let i = 0; i < 366 * 5; i++) {
     if (occursOnDate(reminder, cursor)) return new Date(cursor);
     cursor.setDate(cursor.getDate() + 1);
   }

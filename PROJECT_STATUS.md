@@ -1,29 +1,350 @@
+## 2026-12-07 — Page creation checklist implementation
+
+- Create Page previously accepted only a name/icon and persisted an empty Page; users had to open its editor and find the Capabilities section to choose features.
+- Added optional progressive-disclosure “Choose Page features” checklists to root Page creation and both child-Page creation entry points. They use existing built-in and user-defined capability definitions; no selection still creates a blank Page. The selection draft resets on account changes.
+- `src/data/pages.js` now accepts optional normalized initial config; `src/pages/Pages.jsx` persists the selected capabilities; `scripts/test-pageLifecycle-data.mjs` now asserts selected capabilities persist and navigation remains opt-in.
+- Updated `prd.md`, `design.md`, `CHANGELOG.md` and the continuous audit ledger. Verification is pending on the current PR head.
+- Separate audit lead AUD-006 tracks the distinction between dedicated Page capability sections and embedded Tool views; no model or record behavior has been removed. AUD-007 records duplicate Page creation/editing controls in Settings despite Pages being the canonical Page Builder; consolidation is being traced before any controls are removed.
+
+---
+
+## 2026-12-07 — Sidebar navigation consistency correction
+
+- Inspected the live sidebar implementation and confirmed an extra `pt-1` wrapper padding above user-created Pages, in addition to the parent navigation's normal row spacing.
+- Removed that redundant padding in `src/components/Sidebar.jsx` (commit `cfb74d29e0e1e472e06f914be42d5ee15c5cdd3d`). Page visibility, hierarchy, ordering and Firestore data are unchanged.
+- Added the consistent-navigation rule to `design.md` and recorded AUD-004 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
+- **Verification pending:** browser visual check and current-head CI. Do not mark AUD-004 verified until those checks pass.
+- Product audit also confirms that Page capabilities already exist in the post-create editor, but the create form currently asks only for icon/name and creates an empty Page immediately. The intended choose-capabilities-during-creation flow is not yet implemented; evaluate a progressive creation flow that preserves empty Pages and avoids forcing advanced configuration on every user.
+
+---
+
+## 2026-12-07 — Continuous product audit established
+
+- Established `docs/CONTINUOUS_PRODUCT_AUDIT.md` as the ongoing audit register for product vision, architecture, every frontend/backend file, security, data integrity, tests, accessibility/localization, performance, documentation and release readiness. The 167-path recursive repository inventory is complete; line-by-line file review is explicitly **in progress**, not complete.
+- Initial document comparison found stale Node-first / Workspace wording in `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`. Accepted decision D-002, `prd.md`, `architecture.md` and `PRODUCT_DIRECTION.md` already establish separate Page and Node hierarchies; the older blueprint now carries an explicit supersession note. No owner decision or data migration is required for this settled distinction.
+- Audit and blueprint documentation commits: `7710d438`, `a078c320`, `c56d0d1`. Application code, Firestore rules, production data, dependencies and deployment were not changed by this audit setup.
+- Baseline implementation head remains `b5df690df8fde1c5259600ce691e13f2671e7292`; exact-head GitHub Actions run ID `47834411513` passed verify and E2E. The audit documentation commits are newer and require their own branch/CI status check.
+- Phase 2 order remains P2B → P2C → P2D; Phase 3 remains frozen until Phase 2 exit. The audit runs alongside implementation and does not change that order.
+- Next: reconcile remaining product/architecture/design/rules wording; inspect auth, Firestore rules and data-access contracts; then review every route/component and backend module in recorded file-level batches. Update this status and the audit ledger with evidence as each batch is completed.
+
+---
+
+## 2026-12-07 — P2A complete; P2B is next
+
+- Repository: `mdanasaaq-design/FocusOS`; default branch `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`; active branch `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged. Verified code head: `1e8e6c36bdfb81f37fa5b7629ba7049356366854`.
+- **P2A (Pages, Nodes, Tools and Tasks) is complete and accepted.** CI run [#47822433992](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47822433992) on exact head `1e8e6c36bdfb81f37fa5b7629ba7049356366854` passed both `verify` and `e2e`: `npm ci`, lint, `npm test`, production build, all five Firestore emulator checks, and **49/49 authenticated Phase 2 Playwright tests in 3.6 minutes**.
+- P2A coverage includes Page Builder/runtime save and permission failures; Node CRUD, custom schema/capability validation, hierarchy/reparenting, retry-safe create, archive/restore ordering and values/history; Tool Registry/launcher, duplicate/reorder placements and isolated per-view settings; Task lifecycle, recurrence idempotency, filters/search/sort/group/layout, archive/restore and shared record identity; and the integrated Page/Node/Task journey.
+- Node lifecycle contract: a parent cannot be archived while active descendants remain. Descendants are archived first; restoring a parent does not implicitly restore independently archived descendants. Restore remains parent-first and per-Node. This behavior is explicitly covered.
+- **Execution order:** P2B is now the sole active package. Complete P2B-01 → P2B-02 → P2B-03, then P2C, then P2D. Phase 3 remains frozen until the full Phase 2 exit gate passes. Existing Phase 3 code in PR #91 is preserved but not expanded.
+- Phase 2 is **54% provisional** after the P2A package closeout; this is an implementation-scope estimate, not a test pass rate. Phase 3 remains **25% provisional and inactive**.
+- Verification notes deferred to the quality/release gates: lint passed with 19 warnings and 0 errors; the production App chunk is 647.97 KB (above Vite's 500 KB warning threshold); the dependency inventory reports HIGH transitive `@grpc/grpc-js` advisories. The automated fix preview would downgrade Firebase to 9.14.0; no downgrade was applied.
+- No Firebase rules, production data, dependency versions, migrations or production deployment were changed. User-PC local verification remains pending.
+
+---
+
+## 2026-12-06 — Repository audit and Phase 2 execution checkpoint
+
+- Audited repository identity, branch/PR state, the complete tracked file inventory (167 entries; 85 source files; 28 test/script files; 26 Markdown documents), repository rules, product/architecture/design contracts, phase plan/checklist, backlog, verification history, Firestore rules, CI workflow and Phase 2 source surfaces.
+- Repository: `mdanasaaq-design/FocusOS`; default branch `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`; active implementation branch `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged; audited head `ad7e131cfd1aefab023607b3ebf75cc42951c8be`.
+- PR #88 is a separate stale draft based on an older main SHA. Its overlapping files must not be merged independently or used to overwrite PR #91 work.
+- **Owner execution order:** Phase 2 only, in package order P2A → P2B → P2C → P2D. Phase 3 implementation is frozen/queued until every Phase 2 exit criterion is implemented and verified. Existing Phase 3 changes on PR #91 are preserved but not expanded.
+- Phase 2 remains **48% provisional**. This is not an acceptance rate; do not increase it until complete packages pass their documented tests and acceptance checks. Phase 3 remains **25% provisional and inactive**.
+- Latest exact-head CI run #1237 on exact code head `ad7e131`: `verify` passed (install, dependency-fix preview/audit inventory, lint, unit/domain tests and production build); all five Firestore emulator/regression steps passed; Phase 2 Playwright passed **46/46** in 3.8 minutes. This verifies the Phase 2 browser suite on that code SHA, not whole-package acceptance; remaining package criteria stay open.
+- Firestore rules remain owner-scoped at `users/{uid}/...`; no rules, production data, dependency versions, migrations or deployment were changed by this audit.
+- Next: finish P2A package acceptance before starting P2B; do not start P2B until P2A is verified and closed. Continue to fix independent Phase 2 issues without beginning Phase 3.
+
+---
+
+## 2026-12-06 — Phase 2-only execution checkpoint
+
+- Repository: `mdanasaaq-design/FocusOS`; active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
+- Latest implementation checkpoint before this audit: `05d2fef2357ba8c92c46f05afe369afac93f13ed`. The repository working tree on the user's PC is not accessible through the GitHub connection; this audit covers the remote branch and its committed files.
+- **Execution order (owner direction): Phase 2 must be completed and verified before Phase 3 implementation begins.** Phase 3 work already present from the earlier mixed implementation is frozen; do not add or expand Phase 3 scope while any Phase 2 acceptance item remains open.
+- Phase 2 remains provisionally estimated at 48% implementation scope; this is not an acceptance rate. Phase 3 remains provisionally estimated at 25% based on prior partial work and is not the active phase. Recalculate Phase 2 only from package-level evidence; do not count code presence as acceptance.
+- **Current browser blocker identified:** CI #1226 passed verify, owner-only rules, backup/restore, Node path repair, Page lifecycle and shared-record emulator checks, but all Playwright cases failed at app startup. The trace records `TypeError: ie is not a constructor` in a generated Firebase core chunk, followed by the app's Startup error screen. The common Sign in locator failure was a symptom, not the root cause.
+- **Root-cause fix committed:** `f950a7350e375a5d8548090c4ae7c96cf21d3b20` removes the unsafe custom Firebase-internal chunk splitting and restores Vite's known-good default chunking from `main`. CI #1227 is running against this fix; do not mark the browser gate passed until it completes.
+- Next: confirm CI #1227, then finish Phase 2 in dependency order: P2A (Pages/Nodes/Tools/Tasks), P2B (Calendar/Reminders/Timetables), P2C (Focus/Habits/Goals/Fitness/Study-Work), and P2D (Dashboard/cross-feature journeys). Update this status after each verified package.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Page lifecycle, analytics and runtime recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
+- Latest inspected implementation commit: `29b5122`.
+- Page archive/restore now operates on the full non-trashed Page subtree; the Archived Pages list exposes only subtree roots. Trash remains distinct and preserves its retention timestamps.
+- Analytics range generation now uses timezone-local date keys with UTC date-key arithmetic, preventing host-timezone/DST drift. Added DST-boundary and range-clamping assertions.
+- Page Capability Runtime now displays activity/Page subscription errors and retries both listeners rather than leaving the error state hidden.
+- Regression corrections are in the branch for Page subtree archive/restore, Tasks placement count, Goal target-reached status, Node archive sequencing and reparent selectors. These corrections are not considered verified until the current Playwright rerun passes.
+- CI #47650935139: dependency install, lint, unit/domain tests and production build passed; lint reports 16 warnings and 0 errors. The authenticated emulator/Playwright job is still running at this checkpoint.
+- Phase estimates remain provisional at 44% / 18%; no percentage increase is claimed until package acceptance evidence is complete.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (latest reliability batch)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
+- Latest implementation commit: `a40d662` (separates profile and preference draft state during Settings retries; prior commits add timetable repair/idempotency, Task/Goal/Fitness/Calendar create idempotency, measurement history validation and association-read recovery).
+- New Task, Goal progress, Workout, Measurement, Calendar event and Timetable creation now retain attempt/document IDs across unchanged-form retries. Timetable repair IDs also remain stable across retry.
+- Settings read recovery preserves independent profile/preference/Page/Dashboard drafts, waits for profile and config hydration before saving, and clears previous-owner state on account change. Focus/Goals/Fitness associations now have independent retryable errors; Page Activity emits only complete association results.
+- Regression tests were added but the latest changes remain unverified. CI #47586643562 on older commit `0d49a6a` passed verify but failed in the shared-record emulator script with a 134 MB RESOURCE_EXHAUSTED stream. CI #47587219826 was queued for prior head `b61670e` and had not completed at last inspection.
+- Phase estimates remain provisional at 44% / 18%. Consolidated local PC verification remains pending.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Phase 2/3 continued)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
+- Latest code/test commit: `7bfe8fa` (Timetable malformed placeholder regression; preceding code commits include retry-safe Task/Goal/Fitness/Calendar/Timetable creates, Settings subscription recovery, measurement delta correction and Page Activity query completeness).
+- New create paths retain IDs across unchanged-form retries; malformed timetable IDs are repairable only through explicit validated save; measurement history comparisons are chronological and unit-safe.
+- Settings and embedded capability surfaces now have broader source-specific read recovery and account-state protection. Regression assertions/browser cases were added but are not locally verified.
+- CI #47586643562 (older commit `0d49a6a`) passed verify but failed during the shared-record Firestore emulator test with a gRPC RESOURCE_EXHAUSTED 134 MB message; the remaining emulator scripts before it passed. CI #47587219826 was queued for current head `b61670e` at last check.
+- Phase estimates remain provisional at 44% / 18%. Consolidated local PC verification remains pending.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Timetable create reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `dcf17e8` (Timetable editor uses a preallocated ID and create-if-missing transaction; repaired entry IDs are retained across unchanged-draft retries).
+- Timetable malformed/duplicate IDs are surfaced as repair placeholders; explicit save assigns stable IDs only when time/conflict validation passes. New timetable creation is retry-safe and does not duplicate records or regenerate repaired entry IDs after an ambiguous response.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Timetable data integrity)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `3a75060` (Timetable normalization/validation now separates repairable IDs from invalid time ranges and blocks malformed collections; preceding commits wire the repair flow into Timetables UI).
+- Duplicate/missing legacy entry IDs now render as unique repair placeholders, remain ineligible for check-ins and can be assigned fresh stable IDs only through explicit save when the schedule otherwise validates.
+- Pure regression assertions are added but unverified. Consolidated local PC verification remains pending. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Task create reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `fdbce1a` (Task and Goal create-attempt signatures remain stable across local date rollover; preceding commit adds retry-safe Task create transaction).
+- New Task, Goal progress, Workout, Measurement and Calendar event creation now use retained attempt IDs and create-if-missing transactions to prevent duplicates after ambiguous write responses while preserving distinct intentional actions.
+- Settings read recovery preserves unsaved drafts and clears prior-account state on account switch. Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Settings draft and account isolation)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `38afeea` (clears prior-account Settings data on authenticated-user change; preceding commits add read retry, draft preservation and guarded saves).
+- Settings retries preserve unsaved preferences, Dashboard and Page drafts. Account switching clears previous-owner Settings data before new subscriptions load. Writes remain blocked when required reads fail.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Settings read recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `9c0dd8c` (Settings capability writes are also guarded when their source subscription fails; preceding commits add independent listener errors, Retry, and config-read save protection).
+- Settings now surfaces and retries profile/config/Page/Node/custom-capability subscription failures. Writes requiring unavailable source data are blocked instead of proceeding with stale fallback state.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Fitness history correctness)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `e971744` (authenticated Measurement history regression; implementation fixes chronological/unit-safe deltas).
+- Workout and Measurement creation is retry-safe; measurement history compares only against the nearest strictly earlier record with the same unit. Goal progress and Calendar event creates also use retry-safe create-if-missing transactions.
+- Pure assertions and browser regressions are added but unverified. Consolidated local PC verification remains pending. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Calendar event reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `13abc1d` (Calendar new-event creation now uses a retained reminder ID and transaction create-if-missing; preceding commit adds the data API).
+- Calendar, Goal progress, Workout and Measurement create flows now guard against duplicate records after ambiguous write responses while preserving distinct intentional actions.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Fitness record reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `7adfd71` (authenticated Workout regression verifies repeated identical intentional submissions remain distinct; implementation adds retry-safe transactional creates for Workout and Measurement).
+- Goal progress, Workout and Measurement create flows now use retained attempt IDs and Firestore create-if-missing transactions, preventing ambiguous-response retries from double-counting while preserving distinct user actions.
+- Pure assertions and browser regressions are added but unverified. Consolidated local PC verification remains pending. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Goals progress reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `61f48bc` (Goals browser coverage distinguishes separate same-value logs; implementation commits add unique progress attempt IDs and transactional create-if-missing).
+- Goal progress retries now converge on one Activity record after ambiguous write responses. New intentional logs remain distinct, including repeated same-value logs on the same date.
+- Pure ID assertions and browser regression are added but unverified. Consolidated local PC verification remains pending. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (consolidated Phase 2/3 batch)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest code commit: `f885350` (recurring Task E2E selector targets the source occurrence deterministically). Subsequent documentation commits record the current verification boundary and architecture contracts.
+- Implemented in this batch: Calendar Page/Node filters and subscription retry; Timetable subscription retry; Page Tool View duplicate/reorder; Node Detail reparent; corrected Study ancestor/descendant parent choices; Study/Node/embedded-runtime/Tool Launcher read retries; idempotent recurring Task generation; malformed capability-key normalization; Calendar dialog keyboard focus handling.
+- Regression coverage was added across pure and authenticated browser tests. Latest code has not been verified. Earlier CI #47559913871 passed its verify job at commit `833daa5`, but its E2E job was still running at last inspection and does not cover the current head. Full local PC verification remains deferred. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Node Detail error isolation)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `3ef9edc` (dedicated Node activity history retry; preceded by separate Node/capability error channels).
+- Node Detail now keeps Node and custom-capability read errors independent and offers a dedicated activity-history retry action.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Calendar keyboard accessibility)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `c888801` (Calendar dialog keyboard-accessibility browser coverage; preceded by focus trap/restore implementation).
+- Calendar event dialog now supports initial focus, Tab/Shift+Tab containment, Escape dismissal and focus restoration to the invoking control.
+- Browser coverage is added but unverified. Phase estimates remain provisional at 44% / 18%; consolidated local verification remains pending.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (capability configuration hardening)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `d6d475a` (pure capability-key normalization assertions; preceding commits wire safe normalization through Page and Node configuration and add custom-capability read retry).
+- Capability-key arrays now tolerate malformed entries and duplicates while retaining unknown strings for forward compatibility. Node custom-capability data provides read retry.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (recurring Task idempotency)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `7992193` (recurring Task generation uses a transactional create-if-missing helper); preceding commits add deterministic occurrence IDs and browser coverage.
+- Completing a recurring Task now derives a stable next-occurrence ID from the source Task and next due date. Transactional create-if-missing prevents duplicates after ambiguous responses and avoids overwriting an already-created occurrence that the user has edited.
+- Pure and browser regressions are added but unverified. Phase estimates remain provisional at 44% / 18%; consolidated local verification remains pending.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Tool Launcher read recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `a473f30` (Tool Launcher global-settings subscription retry).
+- Tool Launcher now separates read failures from save errors and retries its global-settings listener without discarding local edits or writing data.
+- Verification is pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (embedded tool read recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `4687922` (Page Capability Runtime activity/Page association read-error and retry handling).
+- Embedded tool views now surface capability activity and Page association listener failures with a shared Retry action. Successful snapshots clear read errors; retry is read-only.
+- Implementation is unverified pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Node read recovery)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `1df6a7a` (clears Node activity subscription errors after recovery; preceded by Study/Node Detail read-retry controls).
+- Study and Node Detail now provide explicit Retry actions for subscription read failures. Node Detail re-subscribes Node, custom-capability and activity listeners; Study re-subscribes its Node listener. These retries are read-only.
+- Verification remains pending the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Study hierarchy correction)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `7c7f601` (browser coverage for moving a nested Node to an ancestor; preceded by the Study parent-choice fix).
+- Fixed a Study UI bug that hid valid ancestor destinations and failed to exclude descendants from the parent selector. Study now derives allowed destinations from the actual descendant graph; the data layer still validates all moves and repairs descendant paths.
+- Added a nested ancestor-move browser regression. It is unverified pending the consolidated local run. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Node hierarchy controls)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `3999a8a` (preserves move feedback across Firestore snapshots; preceded by Node Detail parent selector/action and browser persistence coverage).
+- Node Detail now exposes explicit reparent controls, with same-module/active-parent filtering and descendant exclusion. The data layer remains authoritative for cycle/ancestry validation and descendant path repair; Node values and history remain untouched.
+- Browser coverage is extended but unverified. Phase estimates remain provisional at 44% / 18%; full verification remains deferred to the consolidated PC session.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Page Tool View placements)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `6edef5f` (corrected the new browser scenario's Tool selector); preceding commits add placement duplication and ordering in Pages.
+- Page Tool Views can now be duplicated with a fresh stable ID and moved up/down. Duplicates copy only placement configuration and continue to reference the same tool records.
+- Browser coverage has been extended but is unverified. Phase estimates remain provisional at 44% / 18%; full local verification remains deferred to the consolidated PC session.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Calendar/Timetable reliability)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commits: `7ad4dcd` (Timetable subscription retry) and `0ab11b0` (Calendar subscription retry), following Calendar filter implementation and regression coverage.
+- Calendar supports independent Page/Node filters for events and open Task deadlines. Calendar and Timetables now expose dedicated read-failure alerts and retry their Firestore subscriptions without changing persisted records.
+- Pure and browser filter coverage is added; read-retry behavior is not yet browser-verified. Full verification remains deferred to the consolidated local PC session. Phase estimates remain provisional at 44% / 18%.
+
+---
+
+## Current implementation checkpoint — 2026-12-06 (Calendar filters)
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit before this documentation update: `6cfd81e` (Calendar Page/Node filter browser coverage; preceded by filter helper, UI and domain-test commits).
+- Calendar now supports independent Page and Node filters across linked events and open Task deadlines; selecting both applies both constraints without mutating records. Pure and browser regression coverage is added but not run yet.
+- Full verification remains deferred to the user's consolidated local PC session. Phase 2/3 percentages remain provisional at 44% / 18%; no phase acceptance gate is closed by this implementation alone.
+
+---
+
+## Current implementation checkpoint — 2026-12-06
+
+- Active branch: `work/phase-2-3-mainline-integration`; PR #91 remains draft and unmerged.
+- Latest implementation commit: `df1f79f` (Node restore hierarchy validation and regression coverage; preceded by E2E archive selector corrections).
+- Latest known CI before these changes: #47541826419, verify passed; browser suite 44 passed / 3 failed. The failures were traced to one undefined Page archive fixture variable and two Study archived-row locator mistakes; fixes are committed but not yet verified.
+- New Node lifecycle invariant: a Node cannot be restored while an ancestor remains archived. Restore parent-first. Missing ancestors and cycles fail closed; values/activity remain preserved.
+- The user requested implementation-first work and one consolidated local PC verification session. Do not run repeated full CI/test cycles during routine coding; continue independent implementation and clearly label new changes as unverified until the consolidated local run.
+- Phase 2/3 percentages remain provisional at 44% / 18% until acceptance criteria are reconciled consistently. Do not imply that these are freshly recalculated figures.
+
 # FocusOS — Project Status
 
-**Last updated:** 2026-12-04  
-**Verified application baseline:** `bbcf471d0e98d3046742966a8fd6aaad6598e182`  
-**Implementation branch:** `work/p2c-02-habits-integrity` — PR #90; P2C-02 Habits implementation  
+**Last updated:** 2026-12-05  
+**Verified application baseline:** `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
+**Implementation branch:** `work/phase-2-3-mainline-integration` — draft PR #91; current head `86620b5`; CI #475412 and #475413 verify jobs and all five emulator regressions passed, while both browser suites are still running with the selected-Node wait and scoped archive-row locator fixes. Earlier CI #475395 passed all jobs with 46/46 Playwright and 17 lint warnings / 0 errors.
 **Planning:** PR #64 merged; task-level plan and acceptance checklist are on main
 
 This is the current handoff. Historical sections below are retained for traceability only; they do not override this snapshot. The task-level execution sequence is defined by the accelerated plan, phase checklist, and tasks.md.
 
-## Current execution state — 2026-12-04
+## Current security risk — 2026-12-05
+
+CI audit reports four high vulnerabilities in production Firebase/Firestore dependencies through the pinned gRPC 1.9.x line. The automated proposed Firebase 9.14.0 fix is a semver-major downgrade and has not been accepted. Evaluate a compatible SDK update or a tested narrow override before changing dependencies; no dependency/lockfile change or deployment was made.
+
+## Current execution state — 2026-12-05
 
 | Phase | Estimate complete | Status | Remaining effort |
 |---|---:|---|---:|
 | 0 — Audit and scope lock | 100% | Complete | 0 h |
 | 1 — Secure foundation and data integrity | 100% | Complete; P1-01–P1-05 verified | 0 h |
-| 2 — Integrated product workflows | 44% | Active; P2C-02 Habits passed CI #836; next P2A-01 residual states and P2A-02 | Reforecast package by package |
-| 3 — Product quality and compatibility | 18% | Active tracking; P3-01–P3-07 partially implemented, acceptance mostly open | Reforecast after package audits |
+| 2 — Integrated product workflows | 48% (provisional) | **Only active phase**; P2A–P2D acceptance remains open; latest Playwright run failed at startup and fix f950a73 is under CI #1227 | Reforecast after each verified package |
+| 3 — Product quality and compatibility | 25% (provisional) | **Frozen / queued**; partial implementation already exists in PR #91, but no further Phase 3 work until Phase 2 exit | Reforecast after Phase 2 closes |
 | 4 — Release candidate and production verification | 0% | Blocked by prior gates and owner approval | 4–8 h |
 
 **Remaining engineering effort:** not yet reforecast. The earlier 28–50 hour estimate predates the full source-level Phase 2/3 audit and is no longer treated as reliable. Remaining scope will be estimated package by package. Percentages are phase-scope estimates, not a weighted product completion score.
 
-### Immediate next task
+### Latest completed milestone — P2C-02 Habits
 
-P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. Phase 2 is now estimated at 44%; Phase 3 remains 18%.
+P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain tests, production build, Firestore emulator regressions and all Playwright browser tests. Verified definition add/edit/archive/restore; daily/weekly/monthly cadence and targets; saved week-start and timezone-safe streak/history; idempotent per-day check-ins; optional reminder configuration; shared stable records between standalone and Page views; and additive legacy import with injected partial-failure/retry and cross-Page association reuse. Original `meta/habitList`, `habitLogs` and legacy `/habits` route remain intact. Reminder delivery remains in the P2B Reminders workflow. This was the 2026-12-05 checkpoint at 44% / 18%; it is superseded by the provisional 48% / 25% snapshot above.
 
-**Next execution:** resume dependency-ordered P2A work: close P2A-01 save-error/permission-denied UI acceptance, then P2A-02 Node management/capabilities. P2C-01 Focus remains partial for injected failure/retry, pause/resume/reset, associations and legacy `pomodoroSessions` preservation. Broader P2A-04 acceptance remains open.
+**Latest completed regression:** [CI #47537472785](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47537472785) passed verify, all five emulator regressions and **46/46 Playwright tests**. It verified the Task Priority accessible-name correction, Focus Task/Node association, malformed reminder-date guards, and timetable deletion confirmation/cancel behavior. Newer malformed-timetable normalization and the emulator-test lint cleanup passed the verify job in CI #47538117159; its browser suite is pending. Sidebar navigation subscription error/retry handling is under CI #47538555091.
+
+The verified Node slice now includes schema/tracking editing, required-field validation, built-in/custom capability assignment and configuration, Node presentation independence, dated leaf progress/derived child aggregation, activity history and archive/restore. Calendar events now persist independent Page and Node associations. Tool launcher/settings error handling, timer reset/pause/resume/break transitions and four responsive viewport widths are covered.
+
+### Current next execution
+
+Phase 2 is the only active phase. Complete P2A-01 through P2A-05, then P2B-01 through P2B-03, then P2C-01 through P2C-05, then P2D-01 through P2D-03. Do not start Phase 3 implementation until every Phase 2 exit criterion is verified. Existing partial Phase 3 work on PR #91 is frozen. First resolve and verify the Firebase startup regression; the correction is commit f950a73 and CI #1227 is running. Phase estimates remain provisional and do not close acceptance gates.
 
 ### Latest evidence and known gaps
 
@@ -39,15 +360,16 @@ P2C-02 — Habits is complete on PR #90. CI #836 passed lint, full unit/domain t
 - Local Windows verification on main 283fb2f: `npm ci`, `npm test` and `npm run build` passed; lint completed with 25 warnings and 0 errors. The install audit reported 11 vulnerabilities (1 critical); detailed advisories still need inspection.
 - PR #87 is merged to main as `8024862f392fd21ac9066cc222a0dc1db99d6dcf`; CI #726 passed verify, emulator regression and 24 Playwright tests. P2A-01 remains open only for explicit save-error and permission-state UI verification.
 - A full source-level Phase 2/3 audit on main `8024862` estimates Phase 2 at 40% and Phase 3 at 18%. These are acceptance-scope estimates, not code-volume or checklist ratios; partially implemented packages remain open until their gates are verified.
+- PR #91 (`work/phase-2-3-mainline-integration`) is based on current main `1aa2fbf`. Exact head `1def93f` passed CI #474911: verify, emulator and all 42 Playwright tests. Verified slices include Node schema/required values/capability configuration/progress/archive restore, Calendar Page+Node associations, Tool launcher, Focus timer transitions and responsive checks. Remaining package acceptance is recorded in the phase checklist; phase estimates remain 44% / 18%.
 - PR #89 implements P2C-01 timer reliability: pure countdown updaters, guarded completion effects, stable Firestore session IDs, retry-safe idempotent writes and focused unit tests. CI #818 passed verify, emulator and browser regression; both standalone and Page Focus sessions were persisted exactly once and survived reload. P2C-01 remains partial for failure/retry injection, pause/resume/reset, associations and legacy preservation.
 - Production Hosting source SHA and deployed Firestore rules are not independently established.
 - No production deployment or production-data operation was performed.
 
 ### Current risks
 
-1. Phase 2 feature workflows remain incomplete, especially Focus, Habits, Goals/Analytics, Workouts/Measurements, Study/Work and Dashboard integration.
-2. Translation catalogue is smaller than the available language choices imply.
-3. Responsive, accessibility, offline/error-state and measured-performance checks remain.
+1. Phase 2 feature workflows remain incomplete: Node reparent/subtree lifecycle and error states, Tool placement parity, Tasks residuals, Calendar/Reminder filters/date boundaries, Timetable residuals, Focus retry/association checks and cross-feature integration.
+2. Translation catalogue remains partial; language options and Settings copy now state this explicitly. Full feature-copy translation and RTL layout audit remain open.
+3. Responsive primary surfaces passed four viewport widths; screen-reader/contrast/touch-target, broader offline/error-state and measured query/performance checks remain.
 4. Phase 4 must independently verify production source/rules provenance and obtain owner approval before deployment.
 5. Cloud Smoke is not deployment provenance; production source and rules remain unknown.
 

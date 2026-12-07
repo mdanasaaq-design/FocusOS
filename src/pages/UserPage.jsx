@@ -43,6 +43,7 @@ export default function UserPage() {
   const [nodes, setNodes] = useState([]);
   const [pages, setPages] = useState([]);
   const [childName, setChildName] = useState("");
+  const [childCapabilities, setChildCapabilities] = useState([]);
   const [values, setValues] = useState({});
   const [newChild, setNewChild] = useState("");
   const [saving, setSaving] = useState(false);
@@ -56,25 +57,61 @@ export default function UserPage() {
   const [historyQuery, setHistoryQuery] = useState("");
   const [historyCapability, setHistoryCapability] = useState("all");
   const [historyStatus, setHistoryStatus] = useState("all");
+  const [relatedErrors, setRelatedErrors] = useState({});
+  const [relatedRetryKey, setRelatedRetryKey] = useState(0);
 
   useEffect(() => {
     if (!user || !pageId) return;
     setPage(undefined);
+    setChildCapabilities([]);
     setPageLoadError("");
     setError("");
-    const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page data. Check your connection and try again.");
-    const unsubPage = subscribePage(user.uid, pageId, setPage, (err) => {
+    setRelatedErrors({});
+    const clearRelatedError = (key) => setRelatedErrors((current) => ({ ...current, [key]: "" }));
+    const handleRelatedDataError = (key) => (err) => setRelatedErrors((current) => ({
+      ...current,
+      [key]: err.message || "Unable to load Page data. Check your connection and retry.",
+    }));
+    const unsubPage = subscribePage(user.uid, pageId, (nextPage) => {
+      setPage(nextPage);
+      setPageLoadError("");
+    }, (err) => {
       const message = err.message || "Unable to load this Page. Check your connection and try again.";
       setPageLoadError(message);
       setError(message);
     });
-    const unsubNodes = subscribeNodes(user.uid, "core", setNodes, { onError: handleRelatedDataError });
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
-    const unsubPages = subscribePages(user.uid, setPages, { onError: handleRelatedDataError });
-    const unsubActivity = subscribeCapabilityActivity(user.uid, { pageId, limit: 0, onError: handleRelatedDataError }, setActivity);
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolConfig, handleRelatedDataError);
+    const unsubNodes = subscribeNodes(user.uid, "core", (items) => {
+      setNodes(items);
+      clearRelatedError("nodes");
+    }, { onError: handleRelatedDataError("nodes") });
+    const failNextCapabilitiesRead = import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true"
+      && window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_CAPABILITIES_READ__ === true;
+    if (failNextCapabilitiesRead) {
+      window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_CAPABILITIES_READ__ = false;
+      setRelatedErrors((current) => ({ ...current, capabilities: "Simulated Page capability read failure." }));
+    }
+    const unsubCapabilities = failNextCapabilitiesRead ? () => {} : subscribeUserCapabilities(user.uid, (items) => {
+      setUserCapabilities(items);
+      clearRelatedError("capabilities");
+    }, { onError: handleRelatedDataError("capabilities") });
+    const unsubPages = subscribePages(user.uid, (items) => {
+      setPages(items);
+      clearRelatedError("pages");
+    }, { onError: handleRelatedDataError("pages") });
+    const unsubActivity = subscribeCapabilityActivity(user.uid, {
+      pageId,
+      limit: 0,
+      onError: handleRelatedDataError("activity"),
+    }, (items) => {
+      setActivity(items);
+      clearRelatedError("activity");
+    });
+    const unsubToolSettings = subscribeToolSettings(user.uid, (config) => {
+      setGlobalToolConfig(config);
+      clearRelatedError("toolSettings");
+    }, handleRelatedDataError("toolSettings"));
     return () => { unsubPage(); unsubNodes(); unsubCapabilities(); unsubPages(); unsubActivity(); unsubToolSettings(); };
-  }, [user, pageId]);
+  }, [user, pageId, relatedRetryKey]);
 
   const config = page?.config || {};
   useEffect(() => {
@@ -97,7 +134,13 @@ export default function UserPage() {
   const historyStatuses = useMemo(() => [...new Set(activity.map((item) => item.status || "unknown"))].sort(), [activity]);
   const filteredHistory = useMemo(() => { const query = historyQuery.trim().toLowerCase(); return activity.filter((item) => { if (historyCapability !== "all" && item.capability !== historyCapability) return false; if (historyStatus !== "all" && (item.status || "unknown") !== historyStatus) return false; if (!query) return true; return [item.title, item.type, item.capability, item.date, item.value, item.unit].filter((value) => value !== undefined && value !== null).some((value) => String(value).toLowerCase().includes(query)); }); }, [activity, historyQuery, historyCapability, historyStatus]);
   const selectedNav = navItems.find((item) => item.key === selectedCapability);
+  const relatedReadError = Object.values(relatedErrors).filter(Boolean).join(" ");
   const showOverview = !selectedCapability || (!selectedNav && !showHistory);
+
+  function retryRelatedReads() {
+    setRelatedErrors({});
+    setRelatedRetryKey((key) => key + 1);
+  }
 
   if (page === undefined && pageLoadError) return <div className="p-8 max-w-xl space-y-3"><p role="alert" className="text-sm text-clay-300">{pageLoadError}</p><button type="button" onClick={() => window.location.reload()} className="px-3 py-2 rounded-lg border border-ink-600 text-sm">Retry</button><Link to="/pages" className="block text-sm text-brass-400">Back to Pages</Link></div>;
   if (page === undefined) return <div role="status" className="p-8 text-sm text-parchment-300/60">Loading page…</div>;
@@ -151,8 +194,9 @@ export default function UserPage() {
     if (!childName.trim()) return;
     setError("");
     try {
-      await addPage(user.uid, { name: childName.trim(), parentId: page.id });
+      await addPage(user.uid, { name: childName.trim(), parentId: page.id, config: { capabilities: childCapabilities } });
       setChildName("");
+      setChildCapabilities([]);
     } catch (err) {
       setError(err.message || "Unable to create sub-page.");
     }
@@ -180,7 +224,7 @@ export default function UserPage() {
         </nav>
       </header>
 
-      <main className="py-6">{error && <p role="alert" className="mb-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
+      <main className="py-6">{relatedReadError && <div role="alert" className="mb-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex flex-wrap items-center justify-between gap-3"><span>{relatedReadError}</span><button type="button" onClick={retryRelatedReads} className="rounded border border-clay-500/40 px-3 py-1.5 text-xs font-semibold">Retry Page data</button></div>}{error && <p role="alert" className="mb-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
         {showOverview ? (
           <div className="space-y-6">
             {fields.length > 0 && (
@@ -220,7 +264,7 @@ export default function UserPage() {
                         {(config.showChildren === true || childPages.length > 0) && (
               <section className="card p-6">
                 <div className="flex items-center justify-between gap-3 mb-4"><div><h2 className="font-semibold">Sub-pages</h2><p className="text-xs text-parchment-300/50 mt-1">Build this Page into its own hierarchy.</p></div><span className="text-xs text-parchment-300/50">{childPages.length}</span></div>
-                {config.showChildren === true && <><form onSubmit={createChildPage} className="flex gap-2 mb-4"><input value={childName} onChange={(e) => setChildName(e.target.value)} aria-label="New sub-page name" placeholder="New sub-page" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 text-sm font-semibold">Add</button></form><form onSubmit={createChild} className="flex gap-2 mb-4"><input value={newChild} onChange={(e) => setNewChild(e.target.value)} aria-label="New item name" placeholder="New item" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-3 py-2 rounded-lg border border-ink-600"><Plus size={15}/></button></form></>}
+                {config.showChildren === true && <><form onSubmit={createChildPage} className="space-y-2 mb-4"><div className="flex gap-2"><input value={childName} onChange={(e) => setChildName(e.target.value)} aria-label="New sub-page name" placeholder="New sub-page" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" disabled={!childName.trim()} className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 text-sm font-semibold disabled:opacity-40">Add</button></div><details className="rounded-lg border border-ink-700 bg-ink-800/40 px-3 py-2"><summary className="cursor-pointer text-xs font-medium">Choose sub-page features <span className="text-parchment-300/50">({childCapabilities.length} selected)</span></summary><div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">{[...CAPABILITIES.map((item) => ({ key: item.key, label: item.label, description: item.description })), ...userCapabilities.map((item) => ({ key: "custom:" + item.id, label: item.name, description: item.description || "User-created capability." }))].map((capability) => <label key={capability.key} className="flex items-start gap-2 rounded-md border border-ink-700/70 px-3 py-2 text-xs"><input type="checkbox" checked={childCapabilities.includes(capability.key)} onChange={() => setChildCapabilities((current) => current.includes(capability.key) ? current.filter((key) => key !== capability.key) : [...current, capability.key])} className="mt-0.5 h-4 w-4 accent-brass-500"/><span className="min-w-0"><span className="block">{capability.label}</span><span className="block text-[11px] text-parchment-300/50">{capability.description}</span></span></label>)}</div></details></form><form onSubmit={createChild} className="flex gap-2 mb-4"><input value={newChild} onChange={(e) => setNewChild(e.target.value)} aria-label="New item name" placeholder="New item" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-3 py-2 rounded-lg border border-ink-600"><Plus size={15}/></button></form></>}
                 <div className="space-y-2">{childPages.map((child) => <Link key={child.id} to={`/page/${child.id}`} className="flex items-center gap-3 rounded-lg bg-ink-800/50 border border-ink-700 px-3 py-3 text-sm hover:bg-ink-800"><span style={{ color: child.color || "#428475" }}>{child.icon || "◆"}</span><span className="flex-1">{child.name}</span><span className="text-xs text-parchment-300/40">Open</span></Link>)}{children.map((child) => <Link key={child.id} to={`/pages/node/${child.id}`} className="flex items-center justify-between rounded-lg bg-ink-800/50 border border-ink-700 px-3 py-2 text-sm"><span>{child.name}</span><span className="text-xs text-parchment-300/40">Open item</span></Link>)}</div>
               </section>
             )}

@@ -3,12 +3,10 @@
 // user-owned, portable, and independent from any specific life category.
 
 const TIME_ZONE_ALIASES = { India: "Asia/Kolkata", "Asia/Calcutta": "Asia/Kolkata" };
-const SUPPORTED_LANGUAGES = ["en", "ur", "ar"];
+import { SUPPORTED_LANGUAGES } from "./i18n.js";
 
 const canonicalizeTimeZone = (value) => TIME_ZONE_ALIASES[value] || value;
 
-const DEVICE_LANGUAGE = typeof navigator !== "undefined" ? (navigator.language || "en").split("-")[0] : "en";
-const DEVICE_LOCALE = typeof navigator !== "undefined" ? (navigator.language || "en-IN") : "en-IN";
 const DEVICE_TIME_ZONE = typeof Intl !== "undefined" ? canonicalizeTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata") : "Asia/Kolkata";
 
 export const DEFAULT_PREFERENCES = {

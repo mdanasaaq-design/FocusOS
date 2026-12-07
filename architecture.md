@@ -4,7 +4,7 @@
 
 This document defines the technical architecture FocusOS is moving toward: the main concepts, their boundaries, their relationships, the responsibilities of each system layer, and the rules that protect data integrity.
 
-It is an architectural target, not a claim that every described capability is already implemented. The current application contains a Page data model, a separate Node data model, existing specialist-tool routes, and Firebase/Firestore persistence. The unified tool runtime and registry described below are architectural direction and must be introduced incrementally.
+It is an architectural target and implementation record, not a claim that every described capability is complete. The current application contains separate Page and Node data models, a central Tool Registry, a standalone launcher/runtime, Page-embedded tool views, and Firebase/Firestore persistence. Coverage varies by tool; remaining gaps are tracked in the phase plan and verification record.
 
 Use these documents for their distinct purposes:
 
@@ -27,7 +27,7 @@ When implementation differs from the target, record the difference as implementa
 3. **One source of truth:** A record displayed in multiple places remains one record. A view or Page must not create an accidental duplicate.
 4. **Separate hierarchies:** Page parent-child relationships and Node parent-child relationships serve different purposes and remain separate.
 5. **Configurable composition:** A Page may combine information and multiple tool views. A tool may also run independently.
-6. **Local presentation, shared data:** A view may have its own filters and layout without changing the underlying records or other views.
+6. **Local presentation, shared data:** A view may have its own filters and layout without changing the underlying records or other views. Calendar Page and Node filters are independent constraints; combining or clearing them is presentation state only and never rewrites event/Task associations.
 7. **Safe lifecycle operations:** Moving, hiding, archiving, or deleting a workspace must not silently reassign or destroy underlying records.
 8. **Incremental evolution:** Preserve working features and user data. Introduce the target architecture in verifiable steps rather than rewriting the application solely for conceptual consistency.
 9. **Explicit contracts:** Built-in and future tools must integrate through documented contracts, not arbitrary coupling to Page internals.
@@ -60,7 +60,7 @@ A **Node** is a general-purpose organizational entity, such as a subject, projec
 
 Nodes are not Pages, and Node hierarchy does not define Page navigation. A Node may be shown on a Page without being owned by that Page or automatically appearing in navigation.
 
-A Node may contain identity, description, parent relationship, ordering, custom fields, and supported domain relationships. It may also reference capabilities where that is useful, but it must not become a universal container for every operational record.
+A Node may contain identity, description, parent relationship, ordering, custom fields, tracking configuration, capability bindings/configuration, and presentation settings. It may also reference capabilities where useful, but it must not become a universal container for every operational record. Node navigation/Dashboard presentation is independent of Page navigation and placement.
 
 ### 3.3 Tool
 
@@ -95,7 +95,7 @@ Not all specialized records should be forced into the Node schema. Tools may use
 
 A **Capability** is a defined behavior or operation a tool or Node can support. Capability concepts can describe reusable behavior, but they must not blur the distinction between a tool implementation, a record, a Page placement, and a Node.
 
-The target architecture uses a controlled registry for built-in tools and capabilities. Future extensions must use validated schemas and defined interfaces rather than arbitrary executable code supplied as configuration.
+The target architecture uses a controlled registry for built-in tools and capabilities. Future extensions must use validated schemas and defined interfaces rather than arbitrary executable code supplied as configuration. Persisted capability-key arrays are normalized to unique, trimmed, non-empty strings; malformed non-string values are ignored, while unknown string keys are preserved so newer or legacy capability identifiers are not silently erased by an older client.
 
 ### 3.7 Fixed System Areas
 
@@ -142,11 +142,13 @@ Deleting a Page removes the workspace structure according to the supported delet
 
 Page deletion behavior must be implemented consistently with the existing trash/archive/restore lifecycle and retention policy. Permanent deletion of Page metadata and deletion of underlying records are distinct operations. No destructive behavior should be introduced without explicit review and migration/testing.
 
+Archiving a Page is a non-destructive subtree operation: the selected Page and every non-trashed descendant are marked `archived` together, while records and associations remain unchanged. The Archived Pages surface lists only the top-level archived roots; restoring a root restores its non-trashed subtree. Trash remains a separate lifecycle state using `trashedAt` and the 30-day retention policy. Archived and trashed descendants must not be accidentally untrashed by an archive restore.
+
 Before permanently deleting a Page subtree, remove only the deleted Page IDs from supported association fields in every known owner-scoped record family: `nodes`, `activity`, `reminders`, `timetables`, `timetableCompletions`, `deadlines`, `habits`, `habitLogs`, `pomodoroSessions`, and `exerciseLogs`. The `tasks` collection is also checked defensively for forward-compatible/migrated records, but the current Tool Registry identifies Tasks as stored in generic `activity`; only then delete the Page documents. If a record is associated with multiple Pages, preserve its stable ID, content, completion state, history, and every association to a Page outside the deleted subtree. Do not delete a specialist record merely because its Page association is being removed. Any new collection that supports Page associations must be added to the lifecycle contract and its preservation tests.
 
 ## 5. Tool Registry and Contracts
 
-The target architecture uses a central **Tool Registry** as the discoverable catalog of supported tools. The registry is a definition/catalog, not a single storage bucket for every tool's data.
+The current implementation uses a central **Tool Registry** (`src/tools/registry.js`) as the discoverable catalog of supported tools. The registry is a definition/catalog, not a single storage bucket for every tool's data. `src/pages/ToolLauncher.jsx` provides discovery, `src/pages/StandaloneTool.jsx` provides standalone launch, and `PageCapabilityRuntime` renders supported Page placements. Individual tool surfaces and configuration schemas are not yet at full parity.
 
 A tool definition should specify, as applicable:
 
@@ -162,9 +164,9 @@ A tool definition should specify, as applicable:
 
 The runtime resolves a tool by its stable key and renders a supported view using its validated configuration. A Page stores a placement/reference and placement configuration, not executable code or duplicated records.
 
-Tools may have different internal record models. Shared conventions should be introduced only where they provide a clear cross-tool benefit—for example owner scoping, stable IDs, timestamps, validation, activity history, and export/retention rules.
+Tools may have different internal record models. Shared conventions should be introduced only where they provide a clear cross-tool benefit—for example owner scoping, stable IDs, timestamps, validation, activity history, and export/retention rules. Page-scoped Activity reads merge the direct `pageId` query with the `pageIds` association query; a complete result is emitted only after both listeners succeed. A failure in either query must not be hidden by a successful snapshot from the other query, and partial results must not be presented as complete.
 
-The registry and unified runtime are target architecture; they are not assumed to exist fully in the current codebase. Introduce them incrementally, starting with a small number of tools and preserving existing behavior.
+The registry and shared runtime are implemented for the currently registered tool set, but not every legacy specialist route has been migrated and not every tool supports every view. Extend the registry incrementally, preserving stable record IDs and existing behavior.
 
 ## 6. System Layers
 
@@ -270,6 +272,16 @@ Conceptually, a Node includes:
 - Explicit archive/retention state where applicable
 
 In the current implementation, Node documents include fields such as `moduleKey`, `pageId`, `parentId`, `path`, `tracking`, `capabilities`, `capabilityConfig`, `presentation`, and `fields`. Some legacy module namespaces remain readable. Treat these as current implementation details; do not assume every field belongs in the long-term universal contract.
+ 
+Current Node workflow details:
+- `fields` use stable IDs, unique names and supported types. Schema validation rejects malformed/duplicate definitions, unsupported types, invalid select options and the reserved `__progress` key. A required file field is rejected until file storage is supported.
+- Required Node fields and required custom-capability fields are checked before values are saved. Numeric zero is valid; required checkboxes must be checked.
+- `tracking` defines leaf progress behavior (for example count/target, duration, percentage or checkbox). The daily value is stored as `__progress` in the Node's dated values document. Derived Nodes aggregate the progress of active children.
+- Node values are stored under `users/{uid}/nodes/{nodeId}/values/{dateKey}`; activity/history is stored under `users/{uid}/nodes/{nodeId}/activity/{activityId}`. Date keys use the configured application time zone.
+- `capabilityConfig` is keyed by built-in capability key and stores the selected capability's validated defaults (for example a Tasks view).
+- `presentation` stores Node navigation/Dashboard visibility, collapsed-by-default behavior and independent navigation/Dashboard ordering. These flags do not mutate Page presentation.
+- Archiving a Study Node is non-destructive. The Study surface lists archived Nodes after reload and provides a restore action; values and activity remain attached to the same Node.
+- Archiving a Node with active descendants is refused with an actionable error. Descendants must be archived or moved first, preventing active Nodes from becoming hidden beneath an archived ancestor. Descendants archived independently remain independently restorable; Node values and activity are never deleted.
 
 ### 7.3 Node path invariant
 
@@ -281,7 +293,7 @@ Do not copy this Node path field into Page hierarchy by default. Page hierarchy 
 
 ### 7.4 Timetable and completion contract
 
-Current timetable records are stored under `users/{uid}/timetables/{timetableId}`. Each record contains a name, optional description, an `active` flag, and an entries array. Entry times use strict 24-hour `HH:MM` strings; each end must be after its start, and entries in one timetable must not overlap.
+Current timetable records are stored under `users/{uid}/timetables/{timetableId}`. Each record contains a name, optional description, an `active` flag, and an entries array. Entry times use strict 24-hour `HH:MM` strings; each end must be after its start, and entries in one timetable must not overlap. Entry IDs must be unique. Missing or duplicate legacy IDs are represented by unique invalid repair placeholders and cannot receive completion check-ins. An owner may explicitly save an otherwise valid, non-overlapping timetable to assign fresh stable IDs; invalid time ranges, overlaps and malformed non-array collections remain blocked. Timetable creation allocates a document ID before writing and uses a create-if-missing transaction. The editor retains the same ID and normalized repair data across retries of an unchanged draft, so ambiguous responses cannot create duplicate timetables or regenerate entry IDs and orphan completion history.
 
 At most one timetable should be active for a user. The current activation operation reads the owner-scoped timetable set and updates the active flag on every existing timetable in one atomic Firestore batch. Do not optimize this by updating only apparently changed documents: concurrent activations based on the same earlier snapshot could otherwise leave multiple active flags. The target timetable must exist before any write. This batch is subject to Firestore's 500-write limit; a future scaling change must preserve the single-active invariant rather than splitting the operation into independent chunks.
 
@@ -319,6 +331,32 @@ Reminder time is optional configuration stored on the habit definition. A saved 
 
 Legacy `meta/habitList` and `habitLogs` are retained as source records. Import is explicit, additive and retry-safe. A migration marker is written only after the import completes. Re-importing the same source into another Page reuses the same activity IDs and adds the Page association rather than duplicating the habit or its check-ins. Never delete legacy definitions or logs as part of import.
 
+### 7.9 Recurring Task occurrence idempotency
+
+Recurring Task completion first marks the source Task completed and then creates its next scheduled occurrence. The next occurrence ID is deterministic from the source Task ID and computed next due date. Creation uses a Firestore transaction that writes only when that ID is absent. If the client receives an ambiguous network failure after the write commits, reopening/retrying the source Task converges on the same next occurrence. The retry must not overwrite an existing occurrence or edits made to it. If the next occurrence was not created, the completed source remains completed and the UI must report the partial outcome; it must not claim the full recurring workflow succeeded.
+
+### 7.10 Goal progress attempt idempotency
+
+Each user-initiated Goal progress log receives a unique attempt ID before its Firestore write. The UI retains that ID while the same value/unit submission is retried after an ambiguous failure. A transaction creates the Activity record only if the attempt ID is absent, so a retry cannot double-count progress or overwrite the first committed record. A new intentional log—even with the same value on the same date—receives a new attempt ID and remains a separate history entry. The attempt ID is scoped into the Goal progress document ID; records remain owner-scoped under `users/{uid}/activity`.
+
+### 7.11 User-initiated Activity create attempts
+
+For create operations that represent a distinct user action (for example a Task, Workout or Measurement log), allocate an attempt ID before writing and retain it while retrying the unchanged form submission. Use a Firestore transaction that creates the document only when absent. If the write committed but the client received an ambiguous failure, retry converges on the same Activity ID. Once the submission succeeds, clear the attempt token; a later intentional submission gets a fresh ID even if all values are identical. Editing an existing record continues to use its existing ID and update path.
+
+### 7.12 Measurement history comparison
+
+Measurement deltas are derived from the nearest strictly earlier record with the same measurement name and unit. Newer records must never be used as the baseline for older history rows, and values with different units must not be subtracted or combined. The source measurement records remain unchanged by history rendering.
+
+### 7.13 Calendar reminder create attempts
+
+Creating a Calendar event allocates a reminder document ID before the Firestore write and retains it for retries of the unchanged form. A Firestore transaction creates the reminder only when absent, so an ambiguous response cannot produce duplicate events. A new event form gets a new ID; editing and deleting continue to use the existing reminder ID. Reminders remain owner-scoped under `users/{uid}/reminders`.
+
+### 7.14 Node creation attempt idempotency and Task status acknowledgements
+
+The Study Node creation flow allocates a stable Node document ID before the write and retains it for retries of the unchanged form. When `addNode` receives this `nodeId`, it uses a Firestore transaction to create the Node and its deterministic `created` activity entry only when the Node is absent. If the write commits but the response is lost, retrying with the same ID returns the existing Node without overwriting it or creating a second Node/history entry. A new or changed submission receives a new ID. Existing callers that do not provide an attempt ID retain the legacy generated-ID write path.
+
+Task completion, reopen, archive and restore mutations await the Firestore update before presenting their success status. These messages are acknowledgement feedback only; status filters and per-view presentation remain local view configuration and do not mutate record associations.
+
 ## 8. Configuration Architecture
 
 Configuration has distinct scopes:
@@ -330,6 +368,8 @@ Configuration has distinct scopes:
 - **Record properties:** the actual operational data managed by a tool.
 
 Configuration must have schema validation, normalization, and safe defaults. Missing or invalid optional configuration should not cause data loss. A view configuration must not be used as a hidden substitute for record-level properties.
+
+Settings subscriptions for profile, global config, Pages, Nodes and user capabilities must surface read failures independently and support re-subscription. Focus, Goals, Workout and Measurement association lookups must keep Node and Task/Goal read errors separate and provide a retry that re-establishes the relevant listeners; one successful association listener must not clear another listener's error. A subscription retry must not discard unsaved preference, Dashboard or Page drafts. On authenticated-user changes, Settings clears prior-owner profile, preference, Page, Node, capability and Dashboard state before rendering the new owner's snapshot. Saving profile/config must remain disabled until both profile and authoritative config snapshots are loaded and while either profile/config read is in an error state; Page and capability mutations must not proceed against failed source subscriptions.
 
 ## 9. Dashboard and Calendar
 
@@ -343,7 +383,7 @@ The existing Dashboard configuration approach should be retained and evolved inc
 
 ### 9.2 Calendar
 
-Calendar is a fixed system area and a presentation surface for calendar-related data. Events may be standalone or associated with Nodes and/or Pages when the event type supports those relationships.
+Calendar is a fixed system area and a presentation surface for calendar-related data. Current calendar-event records may be standalone or carry independent optional `pageId` and `nodeId` associations. The event editor exposes both associations separately; neither implies exclusive ownership, and an event may be linked to both. Event details resolve and display the associated Page/Node names. Archiving a Node does not erase the event association or the Node record.
 
 Calendar views must respect configured calendar system, locale, time zone, date/time formatting, and first day of week. Time conversion and recurrence rules belong in shared domain/application logic, not duplicated across screens.
 
@@ -360,6 +400,10 @@ For each tool, migrate incrementally:
 5. Add an explicit, repeatable migration only where storage changes are necessary.
 6. Verify old and new views against the same source records or validate the migrated result.
 7. Retire or redirect the legacy route only after replacement behavior and data integrity are verified.
+
+### Study/Work legacy import contract (implementation on PR #91; verification pending)
+
+Legacy `studyPrograms`, `subjects`, `studySubjects`, `studyContents`, and `study` rows are imported as general-purpose Nodes with `moduleKey: "study"`, not as Pages or activity records. The import uses deterministic IDs derived from source collection and source document ID, resolves parent references across the legacy collections to rebuild arbitrary-depth Node parent/path relationships, and stores `legacySourceCollection`, `legacySourceId`, and the original `legacyData` on each imported Node. Source collections are never deleted or modified. A completion marker makes completed imports no-ops; deterministic IDs make partial failures safe to retry. Broken/cyclic parent references are preserved in `legacyData` and imported at the root rather than silently dropped. Verify the hierarchy, retry and source-preservation contract before marking P2C-05 complete.
 
 Never silently discard history, duplicate records, or reassign records simply because a tool is moved into a Page. Maintain a rollback/recovery plan for data migrations.
 
@@ -413,3 +457,15 @@ Pure domain rules should be testable without Firebase or React where practical. 
 Awwab is a future assistant layer above FocusOS, not the foundation of its data model. It should use validated application/domain interfaces for context retrieval, planning, memory, calendar interaction, notifications, automation, and voice.
 
 Awwab must respect user permissions, record ownership, domain validation, and the same data-integrity rules as the main application. It must not bypass those rules or mutate arbitrary Firestore documents directly.
+
+
+## Node archive and restore ordering
+
+Archiving a Node is rejected while it has active descendants, so active descendants cannot become hidden beneath an archived ancestor. Restoring an archived Node is also rejected while any ancestor remains archived. Restore the hierarchy from the highest archived ancestor downward. Both checks derive ancestry from authoritative `parentId` links; missing ancestors and cycles fail closed. Node values, activity, and stable IDs remain untouched by archive/restore operations.
+
+
+## Page archive and Trash state
+
+Page archive is a non-destructive subtree operation. The root is marked `archived`; descendants newly hidden by that operation receive `archiveRootId`, so restoring a root only clears the matching archive operation. Independently archived descendants remain archived and become separately restorable after their parent is restored. The Archived Pages surface lists only top-level archived roots. Trash remains separate: `archivedBeforeTrash` records each Page's prior archive state, `trashedAt` controls the 30-day retention window, and restore only changes Pages that are actually in Trash. Already-trashed descendants retain their original retention timestamps.
+
+Analytics date windows are derived from the configured timezone's local date key, then shifted using UTC calendar-day arithmetic. Avoid mutating host-local `Date` objects for user-facing date windows because the host timezone and DST rules may differ from the user's configured timezone. Page Runtime, Page Builder, Settings Hub and the authenticated profile gate surface subscription failures separately from mutation errors and provide retry paths that preserve local drafts.

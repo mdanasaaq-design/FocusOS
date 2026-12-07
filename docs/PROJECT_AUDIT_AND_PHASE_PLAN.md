@@ -1,9 +1,9 @@
 # FocusOS — Accelerated Completion Plan
 
-**Plan version:** 2026-12-04 (task-level specification)  
-**Planning baseline:** `main` at `8024862f392fd21ac9066cc222a0dc1db99d6dcf`  
+**Plan version:** 2026-12-07 (P2A closed; sequential Phase 2 execution)  
+**Planning baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
 **Plan branch:** main (PR #64 merged; this is the active execution specification)  
-**Status:** Phase 0 and Phase 1 complete; Phase 2 is the active implementation phase; Phases 3–4 sequenced.  
+**Status:** Phase 0 and Phase 1 complete; P2A accepted; P2B is the sole active package; Phases 3–4 sequenced.  
 **Evidence inventory:** [Phase 0 Source Audit](PHASE0_SOURCE_AUDIT.md)  
 **Execution checklist:** [Phase Execution Checklist](PHASE_EXECUTION_CHECKLIST.md)  
 **Task register:** [tasks.md](../tasks.md)
@@ -36,12 +36,24 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
 | 1 — Secure foundation and data integrity | **100%** | Complete | 0 h |
-| 2 — Integrated product workflows | **44%** | Active; P2C-02 Habits acceptance passed CI #836; resume P2A-01 residual states and P2A-02 | Reforecast package by package |
-| 3 — Product quality and compatibility | **18%** | Active tracking; partial implementation exists, acceptance gates remain open | Reforecast package by package |
+| 2 — Integrated product workflows | **54% (provisional)** | P2A accepted on exact head `1e8e6c3`; P2B is the sole active package; P2C–P2D queued | Reforecast package by package |
+| 3 — Product quality and compatibility | **25% (provisional)** | Frozen / queued; partial implementation exists from the earlier mixed branch, but no new Phase 3 work until Phase 2 exits | Reforecast after Phase 2 closes |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
 | **Remaining** | — | — | **Not reforecast; estimate package by package** |
 
 The previous 28–50 hour estimate is retired because the source-level audit found additional partially implemented and unverified scope. Re-estimate the remaining effort from package-level acceptance criteria as each package is audited.
+
+### PR #91 implementation handoff (2026-12-05)
+
+PR #91 is based on current main `1aa2fbf`. The latest branch head `1def93fd0f6fd8ee0869f71e581a804ed5b41749` passed full CI run [#47491124647](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47491124647): verify (`npm ci`, lint, `npm test`, production build), Firestore emulator regressions (owner rules, backup/restore, Node path repair, Page lifecycle and shared-record contracts), and **42/42 authenticated Playwright tests**.
+
+Verified slices include:
+- Node custom field schema/tracking editing, strict schema validation, required-field enforcement, capability assignment/configuration, independent presentation, daily leaf progress and derived child progress, activity persistence, and archive/restore after reload.
+- Calendar events with independent optional Page and Node associations, recurrence and edit/delete persistence.
+- Standalone Tool launcher routing and a recoverable global-settings read error state.
+- Focus timer reset, pause/resume and focus/break transitions; responsive checks at 320/375/768/1280px; partial localization labels and RTL preference persistence.
+
+That CI result is historical evidence for the exact earlier PR head only. It does not close whole packages automatically. The current package gaps are tracked below. The historical 44% / 18% figures are superseded by the provisional 48% / 25% checkpoint in the status table; neither percentage is an acceptance rate. The latest CI #1226 failure and Firebase chunking root cause are recorded in CURRENT_VERIFICATION.md.
 
 ### Evidence behind current estimates
 
@@ -60,13 +72,13 @@ The previous 28–50 hour estimate is retired because the source-level audit fou
 
 1. **Phase 1 closeout:** complete — backup/restore, Auth/owner isolation, Page/Node lifecycle and shared-record invariants have automated evidence.
 2. **Phase 2A:** Page/Node/Tool/Tasks workflows and shared-record contract. This establishes the common workflow contract for later tool slices.
-3. **Phase 2B:** Calendar, reminders and Timetables. Can proceed after Phase 1; integrate with 2A shared records where relevant.
-4. **Phase 2C:** Focus, Habits, Goals/Analytics, Workouts/Measurements and Study/Work. Keep each tool a vertical slice; reuse 2A contracts.
+3. **Phase 2B:** Calendar, reminders and Timetables. Start only after Phase 2A is accepted; integrate with the verified 2A shared-record contracts.
+4. **Phase 2C:** Focus, Habits, Goals/Analytics, Workouts/Measurements and Study/Work. Start only after Phase 2B is accepted; keep each tool a vertical slice and reuse verified 2A contracts.
 5. **Phase 2D:** Dashboard and cross-feature integration after the source workflows are stable.
 6. **Phase 3:** settings/localization, responsive/accessibility, reliability states, performance and compatibility.
 7. **Phase 4:** release-candidate verification, deployment provenance, owner approval, guarded deployment and production smoke.
 
-Quality checks and regression tests are added alongside each feature; Phase 3 is the consolidated quality gate, not permission to defer basic error handling until then.
+Phase 2 packages include their own domain, persistence, error-state and regression checks. The consolidated Phase 3 implementation and compatibility work starts only after the Phase 2 exit gate is verified; do not run Phase 2 and Phase 3 implementation in parallel.
 
 ---
 
@@ -166,70 +178,36 @@ Tasks:
 
 ## 5. Phase 2 — Integrated product workflows
 
-**Current estimate: 40% complete. Remaining: 16–28 focused hours.**  
+> **Execution order (owner direction, 2026-12-06):** Finish and verify all Phase 2 packages in order (2A → 2B → 2C → 2D) before beginning Phase 3. Earlier Phase 3 work already present on PR #91 is frozen; it will be audited and completed only after Phase 2 closes.
+
+
+**Current estimate: 48% implementation scope (provisional; not an acceptance rate). Remaining effort will be reforecast after each Phase 2 package audit.**  
 **Goal:** complete the real user journeys from UI action through validation and Firestore persistence to refresh/re-login and cross-surface consistency.
 
-### Phase 2A — Pages, Nodes, Tool platform and Tasks
+### Phase 2A — Pages, Nodes, Tool platform and Tasks — COMPLETE
 
-**Estimated remaining: 4–7 h.** Depends on Phase 1.
+**State:** Accepted on PR #91 exact code head `1e8e6c36bdfb81f37fa5b7629ba7049356366854`. CI run [#47822433992](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47822433992) on exact head `1e8e6c36bdfb81f37fa5b7629ba7049356366854` passed both `verify` and `e2e`: `npm ci`, lint, `npm test`, production build, all five Firestore emulator checks, and **49/49 authenticated Phase 2 Playwright tests in 3.6 minutes**.
 
-#### P2A-01 — Page Builder and Page runtime
-- Create empty root and child Pages; edit name, description, icon/color, parent and presentation.
-- Configure fields/capabilities/tool placements; verify only configured sections render.
-- Verify sidebar/Dashboard opt-in and saved ordering/collapse behavior.
-- Open, configure, navigate parent/child, refresh and re-login.
-- Confirm Page runtime references Nodes/records without taking ownership or duplicating data.
-- Test loading, empty, validation, save success/failure and permission-denied states.
+The accepted package covers:
+- Page Builder/runtime lifecycle, configuration, placements, visibility, persistence and save/permission recovery.
+- Node CRUD, custom fields/tracking/capabilities, malformed-schema safety, hierarchy/reparenting, retry-safe creation, values/history and explicit parent-first archive/restore semantics.
+- Stable Tool Registry contracts, standalone launcher, duplicate/reorder Page placements, shared records and isolated per-view configuration.
+- Task lifecycle, recurring occurrence idempotency, status/priority/due-date views, filters/search/sort/group/layout, archive/restore and save acknowledgement feedback.
+- Integrated authenticated Page/Node/Task journey: Page-associated Node hierarchy, shared Task edited from a second Page view, Page reparent/deletion, surviving record identity/associations and Node hierarchy.
 
-**Acceptance:** all visible Page Builder/runtime actions work and persisted Page configuration renders consistently after refresh/re-login.
-
-#### P2A-02 — Node management and capability configuration
-- Verify Node creation/editing, recursive tree navigation, custom fields, tracking, capability binding and capability configuration.
-- Verify supported/unsupported capability keys and invalid configuration are handled safely.
-- Verify Node presentation/navigation is independent of Page navigation and Dashboard placement.
-- Verify activity/history and values are retained.
-- Keep specialist operational records in their own data model.
-
-**Acceptance:** supported Node behaviors pass CRUD, hierarchy, validation and persistence checks without conflating Node and Page concepts.
-
-#### P2A-03 — Tool Registry, launcher and placements
-- Verify registry definitions expose only supported stable tool keys and supported views/actions.
-- Verify launcher discovery, availability, launch, close/back navigation and standalone runtime.
-- Add a tool view to a Page, configure it, add a second view of the same tool, edit/remove a placement.
-- Verify global tool defaults are applied only where a view has no override.
-- Verify per-view filters/sort/group/visible-fields/layout do not leak to another placement.
-- Verify unsupported tool keys and malformed placement config fail safely.
-
-**Acceptance:** supported tools launch standalone and embedded; placement configuration persists; multiple placements share records and remain independently configured.
-
-#### P2A-04 — Tasks complete workflow
-**Implemented:** PR #70 merged as bdef475; CI run [47313103294](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47313103294) passed. Task completion/reopen error handling and persistence are implemented; the full P2A-04 acceptance package remains open.
-
-- Verify create/read/edit/complete/reopen/archive/delete behavior where supported.
-- Verify title, status, priority, due date and any supported Node/Page associations.
-- Verify search/filter by status/priority/due date, completed visibility, sorting, grouping and compact/list layout.
-- Verify creation inside a Page uses default Page association when supported; general Tasks remain possible.
-- Verify the standalone Tasks view and multiple Page views share the same activity record.
-- Verify validation, empty state, save failure, refresh and re-login.
-- Preserve legacy `tasks` collection as backup/import compatibility; current registry storage remains generic `activity` unless an approved architecture change says otherwise.
-
-**Acceptance:** Tasks lifecycle and view configuration pass browser E2E; stable record identity and persistence are proven across standalone and embedded views.
-
-#### P2A-05 — Page/Node/Tool integration regression
-- Run a complete scenario: create Page tree and Node tree separately, add Task view to two Pages, create one Task, edit from another view, move a Page, then verify hierarchy, IDs, associations and filters.
-- Verify no duplicate records, orphaned placements or broken references after refresh/re-login.
-
-**Acceptance:** integrated scenario passes in authenticated Playwright and relevant emulator/data tests.
+**Acceptance:** all P2A browser and emulator/data checks pass. Parent Nodes cannot be archived while active descendants remain; archived descendants are restored individually after their parent. No Task/Node/record ownership is transferred by Page navigation or reparenting.
 
 ### Phase 2B — Calendar, Reminders and Timetables
 
 **Estimated remaining: 3–5 h. Depends on Phase 1; coordinate with P2A record links.**
 
 #### P2B-01 — Calendar event lifecycle and selected-day workflow
+**Verified slice on PR #91 / CI #474911:** authenticated browser coverage creates a Page and Node, associates both independently to one event, reloads, edits and verifies the associations, then deletes the event. Standalone events and selected-day recurrence workflows are also covered. Remaining: Node/Page visibility filters and explicit read/write failure states.
 - Create/edit/delete supported standalone and Node/Page-associated events/reminders.
 - Verify day selection, event details, next/previous navigation, month/week/day views where present.
 - Verify visibility filters for Node-linked and standalone events.
 - Verify save/read failures and refresh/re-login persistence.
+- New Calendar event creation now retains a generated reminder ID across unchanged-form retries and uses transaction create-if-missing (2026-12-06; verification pending).
 - Confirm Page association is distinct from display-only linking.
 
 **Acceptance:** supported event/reminder actions work, source records persist, and selected-day/calendar surfaces agree.
@@ -276,6 +254,7 @@ Tasks:
 
 #### P2C-03 — Goals and Analytics
 - Verify goal creation/edit/status/target/date range and supported links to Nodes or source records.
+- Goal progress logging now retains a unique attempt ID across same-input retries and uses a Firestore create-if-missing transaction (2026-12-06; verification pending); separate intentional logs retain distinct IDs.
 - Verify analytics are derived from source records where practical, with no duplicate/stale aggregate totals.
 - Verify empty ranges, partial data, date boundaries, and invalid/missing source records.
 - Verify filters and date ranges do not mutate source records.
@@ -284,8 +263,9 @@ Tasks:
 
 #### P2C-04 — Workouts, Measurements and weight history
 - Verify workout/session/log CRUD, measurement entry/edit/history and units/date handling.
+- New Workout and Measurement creates now retain a unique attempt ID across unchanged-form retries and use a create-if-missing Firestore transaction (2026-12-06; verification pending); separate intentional submissions remain distinct.
 - Verify links to relevant Nodes/Goals when supported.
-- Verify summaries derive from underlying logs; changing a view does not mutate history.
+- Verify summaries derive from underlying logs; changing a view does not mutate history. Measurement history deltas now use only the nearest strictly earlier record with the same name and unit (2026-12-06; verification pending).
 - Preserve legacy `exerciseLogs` and `weightLogs` until any migration is tested and approved.
 
 **Acceptance:** records and measurement history persist with correct units/dates; summaries reconcile to source records.
@@ -334,12 +314,13 @@ Tasks:
 
 ---
 
-## 6. Phase 3 — Product quality, settings and compatibility
+## 6. Phase 3 — Product quality, settings and compatibility (queued; frozen until Phase 2 exit)
 
-**Current estimate: 10% complete. Remaining: 8–14 focused hours.**  
+**Current estimate: 25% implementation scope (provisional; frozen until Phase 2 exit). Remaining effort will be reforecast after Phase 2 closes.**  
 **Goal:** make implemented workflows reliable across devices, locales and failure conditions.
 
 ### P3-01 — Language and localization policy
+**Verified slice on PR #91 / CI #474911:** the six non-English catalogue choices are explicitly identified as partial in their native labels and Settings copy; browser coverage verifies language persistence and RTL preference behavior. Full feature-copy translation, fallback/pluralization and comprehensive RTL layout remain open.
 - Inventory selector options, locale normalization and actual translation catalogue coverage.
 - Ensure the selector offers only languages with a truthful supported experience, or clearly labels partial translations.
 - Complete translation coverage for all user-facing shared and feature strings for any language claimed as supported.
@@ -357,6 +338,7 @@ Tasks:
 **Acceptance:** onboarding and preferences persist; all relevant surfaces use the same normalized settings and timezone rules.
 
 ### P3-03 — Responsive UX
+**Verified slice on PR #91 / CI #474911:** primary work surfaces were checked for horizontal overflow at 320px, 375px, 768px and 1280px. Detailed modal/popover, touch-target and device-specific layout review remains open.
 - Test narrow mobile, larger mobile, tablet and desktop breakpoints.
 - Verify sidebar/mobile navigation, bottom navigation, Page/Node builders, tool forms, Calendar grids, Dashboard layouts and modal/popover overflow.
 - Verify touch targets, scrolling, focus behavior and no horizontal overflow on critical screens.
@@ -374,6 +356,7 @@ Tasks:
 **Acceptance:** no critical keyboard or screen-reader blocker remains in core workflows; audit findings and exceptions are recorded.
 
 ### P3-05 — Reliability and user feedback
+**Verified slices on PR #91 / CI #474911:** Node/Study and standalone-tool settings subscriptions now expose read errors; required-field validation blocks incomplete saves; browser tests cover recoverable authentication, Page save and capability-data states. **Additional implementation added 2026-12-06, verification pending:** Settings now reports and retries profile/config/Page/Node/custom-capability subscription failures, preserves unsaved drafts, clears prior-owner state on account switch and blocks dependent writes while source reads are unavailable. Full permission/offline/read/write/retry matrix and actionable lint-warning review remain open.
 - Verify loading, empty, success, validation, permission-denied, offline/network, read failure, write failure and retry states.
 - Ensure failed saves never appear successful and forms preserve user input after recoverable failures.
 - Verify subscriptions clean up on navigation/auth changes and stale async responses do not overwrite newer state.
@@ -383,6 +366,7 @@ Tasks:
 **Acceptance:** core workflows provide truthful feedback and recover safely from expected failure classes; no unhandled promise/page error in tested journeys.
 
 ### P3-06 — Performance and compatibility
+**Measured baseline on CI #474911:** auth chunk 553.52 kB minified / 162.27 kB gzip, with a Vite >500 kB warning. Study progress currently reads one dated values document per active leaf Node when the Study surface loads. Query/read limits and route timing still need measurement; do not raise the chunk warning limit or optimize without evidence.
 - Capture baseline build/chunk sizes, route loading, slow screens and representative Firestore query/read behavior.
 - Optimize only measured bottlenecks; verify code splitting does not break auth/route loading.
 - Inspect query limits, pagination, indexes and client-side filtering; propose index changes separately for review.

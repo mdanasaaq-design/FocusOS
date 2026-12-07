@@ -3,6 +3,7 @@ import { db } from "../lib/firebase";
 import { collectPageSubtreeIds, getExpiredTrashPlan } from "../domain/pageLifecycle";
 import { deletePageWorkspace } from "../application/pageLifecycle";
 import { normalizeToolViewPlacements } from "../tools/registry.js";
+import { normalizeCapabilityKeys } from "../modules/capabilities.js";
 import { reparentPageInTree } from "../domain/pageTree.js";
 
 const pagesPath = (uid, ...segments) => ["users", uid, "pages", ...segments];
@@ -25,7 +26,7 @@ export const EMPTY_PAGE_CONFIG = {
 export function normalizePageConfig(config = {}) {
   return {
     fields: Array.isArray(config.fields) ? config.fields : [],
-    capabilities: Array.isArray(config.capabilities) ? config.capabilities : [],
+    capabilities: normalizeCapabilityKeys(config.capabilities),
     showChildren: config.showChildren === true,
     showInNavigation: config.showInNavigation === true || config.showOnDashboard === true,
     navigationPromotedByDashboard: config.navigationPromotedByDashboard === true,
@@ -40,7 +41,7 @@ export function normalizePageConfig(config = {}) {
   };
 }
 
-export async function addPage(uid, { name, description = "", icon = "◆", color = "#428475", parentId = null } = {}) {
+export async function addPage(uid, { name, description = "", icon = "◆", color = "#428475", parentId = null, config = {} } = {}) {
   const trimmed = String(name || "").trim();
   if (!uid) throw new Error("uid is required.");
   if (!trimmed) throw new Error("Page name is required.");
@@ -58,7 +59,7 @@ export async function addPage(uid, { name, description = "", icon = "◆", color
     parentId: parentId || null,
     archived: false,
     trashedAt: null,
-    config: { ...EMPTY_PAGE_CONFIG, capabilityConfig: {} },
+    config: { ...EMPTY_PAGE_CONFIG, ...normalizePageConfig(config) },
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -88,7 +89,46 @@ export async function updatePage(uid, pageId, data = {}) {
 }
 
 export async function archivePage(uid, pageId, archived = true) {
-  return updatePage(uid, pageId, { archived, ...(archived ? {} : { trashedAt: null }) });
+  if (!uid || !pageId) throw new Error("uid and pageId are required.");
+  const subtree = await getPageSubtree(uid, pageId);
+  const byId = new Map(subtree.map((page) => [page.id, page]));
+  const restoreArchiveRootId = byId.get(pageId)?.archiveRootId || pageId;
+  const updates = [];
+
+  for (const page of subtree) {
+    if (page.trashedAt) continue;
+    if (page.id === pageId) {
+      updates.push({ id: page.id, patch: { archived, archiveRootId: null } });
+      continue;
+    }
+
+    if (archived) {
+      let parentId = page.parentId;
+      let insideIndependentArchive = false;
+      while (parentId && parentId !== pageId) {
+        const parent = byId.get(parentId);
+        if (!parent) break;
+        if (parent.archived && parent.archiveRootId !== pageId) {
+          insideIndependentArchive = true;
+          break;
+        }
+        parentId = parent.parentId;
+      }
+      if (!insideIndependentArchive && !page.archived) {
+        updates.push({ id: page.id, patch: { archived: true, archiveRootId: pageId } });
+      }
+    } else if (page.archiveRootId === restoreArchiveRootId) {
+      updates.push({ id: page.id, patch: { archived: false, archiveRootId: null } });
+    }
+  }
+
+  for (let i = 0; i < updates.length; i += 400) {
+    const batch = writeBatch(db);
+    updates.slice(i, i + 400).forEach(({ id, patch }) => {
+      batch.update(doc(db, ...pagesPath(uid, id)), { ...patch, updatedAt: serverTimestamp() });
+    });
+    await batch.commit();
+  }
 }
 
 async function getPageSubtree(uid, pageId) {
@@ -101,11 +141,17 @@ async function getPageSubtree(uid, pageId) {
 export async function trashPage(uid, pageId) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
   const subtree = await getPageSubtree(uid, pageId);
+  const affected = subtree.filter((page) => !page.trashedAt);
   const trashedAt = serverTimestamp();
-  for (let i = 0; i < subtree.length; i += 400) {
+  for (let i = 0; i < affected.length; i += 400) {
     const batch = writeBatch(db);
-    subtree.slice(i, i + 400).forEach((page) => {
-      batch.update(doc(db, ...pagesPath(uid, page.id)), { archived: true, trashedAt, updatedAt: trashedAt });
+    affected.slice(i, i + 400).forEach((page) => {
+      batch.update(doc(db, ...pagesPath(uid, page.id)), {
+        archived: true,
+        archivedBeforeTrash: page.archived === true,
+        trashedAt,
+        updatedAt: trashedAt,
+      });
     });
     await batch.commit();
   }
@@ -114,10 +160,17 @@ export async function trashPage(uid, pageId) {
 export async function restorePage(uid, pageId) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
   const subtree = await getPageSubtree(uid, pageId);
-  for (let i = 0; i < subtree.length; i += 400) {
+  const affected = subtree.filter((page) => Boolean(page.trashedAt));
+  for (let i = 0; i < affected.length; i += 400) {
     const batch = writeBatch(db);
-    subtree.slice(i, i + 400).forEach((page) => {
-      batch.update(doc(db, ...pagesPath(uid, page.id)), { archived: false, trashedAt: null, updatedAt: serverTimestamp() });
+    affected.slice(i, i + 400).forEach((page) => {
+      batch.update(doc(db, ...pagesPath(uid, page.id)), {
+        archived: page.archivedBeforeTrash === true,
+        archiveRootId: page.archivedBeforeTrash === true ? (page.archiveRootId || null) : null,
+        archivedBeforeTrash: null,
+        trashedAt: null,
+        updatedAt: serverTimestamp(),
+      });
     });
     await batch.commit();
   }

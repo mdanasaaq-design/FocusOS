@@ -81,6 +81,10 @@ try {
   const newPageRef = await addPage(uid, { name: "Hidden until configured" });
   const createdPage = fake.read(P(newPageRef.id));
   check("[REQ] a newly created Page is not automatically promoted into primary navigation or Dashboard", [createdPage.config.showInNavigation, createdPage.config.showOnDashboard], [false, false]);
+  const configuredPageRef = await addPage(uid, { name: "Configured at creation", config: { capabilities: ["habits", "tasks"] } });
+  const configuredPage = fake.read(P(configuredPageRef.id));
+  check("[REQ] optional capabilities selected during Page creation are persisted", configuredPage.config.capabilities, ["habits", "tasks"]);
+  check("[REQ] selecting creation-time capabilities does not auto-promote the Page into navigation", configuredPage.config.showInNavigation, false);
   fake.seed(P("existing-visible"), livePage("existing-visible", null, { config: normalizePageConfig({ showInNavigation: true }) }));
   check("[REQ] existing saved Page navigation visibility remains enabled when explicitly configured", fake.read(P("existing-visible")).config.showInNavigation, true);
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ExternalLink, Plus, Save, Trash2, Home, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Circle, CircleDot, Diamond, Triangle, Cloud, Zap, Coffee, BookOpen, Briefcase, House, Target, Dumbbell, FileText, CalendarDays, Lightbulb, Wrench, Palette, Music, Wallet, Sprout, Rocket, Brain, BadgeCheck, Folder, ChevronDown, ChevronRight } from "lucide-react";
+import { ExternalLink, Plus, Save, Trash2, Copy, ArrowUp, ArrowDown, Home, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Circle, CircleDot, Diamond, Triangle, Cloud, Zap, Coffee, BookOpen, Briefcase, House, Target, Dumbbell, FileText, CalendarDays, Lightbulb, Wrench, Palette, Music, Wallet, Sprout, Rocket, Brain, BadgeCheck, Folder, ChevronDown, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { addPage, normalizePageConfig, subscribePages, updatePage, reparentPage, archivePage, trashPage, restorePage, permanentlyDeletePage } from "../data/pages";
@@ -46,8 +46,10 @@ export default function Pages() {
   const [draft, setDraft] = useState(DEFAULT_DRAFT);
   const [newPageName, setNewPageName] = useState("");
   const [newPageIcon, setNewPageIcon] = useState("home");
+  const [newPageCapabilities, setNewPageCapabilities] = useState([]);
   const [childName, setChildName] = useState("");
   const [childIcon, setChildIcon] = useState("folder");
+  const [childCapabilities, setChildCapabilities] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -56,22 +58,65 @@ export default function Pages() {
   const [toolToAdd, setToolToAdd] = useState("tasks");
   const [newParentId, setNewParentId] = useState("");
   const [globalToolSettings, setGlobalToolSettings] = useState({});
+  const [relatedErrors, setRelatedErrors] = useState({ archivedPages: "", capabilities: "", toolSettings: "" });
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    if (!user) return undefined;
+    setPages([]);
+    setArchivedPages([]);
+    setUserCapabilities([]);
+    setGlobalToolSettings({});
+    setSelectedPageId("");
+    setDraft(DEFAULT_DRAFT);
+    setNewPageName("");
+    setNewPageCapabilities([]);
+    setChildName("");
+    setChildCapabilities([]);
+    setPageQuery("");
+    setExpanded({});
+    setMessage("");
+    setError("");
+    setPagesLoadError("");
+    setRelatedErrors({ archivedPages: "", capabilities: "", toolSettings: "" });
+    pendingSelectedPageId.current = "";
+    appliedRequestedPageId.current = "";
+    setPagesLoading(Boolean(user?.uid));
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!user?.uid) return undefined;
     const handlePagesError = (err) => {
       setPagesLoading(false);
       setPagesLoadError(err.message || "Unable to load Pages. Check your connection and try again.");
     };
-    const handleRelatedDataError = (err) => setError(err.message || "Unable to load Page configuration. Check your connection and try again.");
     const unsubPages = subscribePages(user.uid, (items) => { setPages(items); setPagesLoading(false); setPagesLoadError(""); }, { onError: handlePagesError });
-    const unsubArchivedPages = subscribePages(user.uid, (items) => setArchivedPages(items.filter((page) => page.archived)), { includeArchived: true, onError: handleRelatedDataError });
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolSettings, handleRelatedDataError);
+    const unsubArchivedPages = subscribePages(user.uid, (items) => {
+      setArchivedPages(items.filter((page) => page.archived));
+      setRelatedErrors((current) => ({ ...current, archivedPages: "" }));
+    }, { includeArchived: true, onError: (err) => setRelatedErrors((current) => ({ ...current, archivedPages: err.message || "Unable to load archived Pages." })) });
+    const unsubCapabilities = subscribeUserCapabilities(user.uid, (items) => {
+      setUserCapabilities(items);
+      setRelatedErrors((current) => ({ ...current, capabilities: "" }));
+    }, { onError: (err) => setRelatedErrors((current) => ({ ...current, capabilities: err.message || "Unable to load user capabilities." })) });
+    const unsubToolSettings = subscribeToolSettings(user.uid, (settings) => {
+      setGlobalToolSettings(settings);
+      setRelatedErrors((current) => ({ ...current, toolSettings: "" }));
+    }, (err) => setRelatedErrors((current) => ({ ...current, toolSettings: err.message || "Unable to load tool settings." })));
     return () => { unsubPages(); unsubArchivedPages(); unsubCapabilities(); unsubToolSettings(); };
-  }, [user]);
+  }, [user?.uid, retryKey]);
 
-  const activeArchivedPages = useMemo(() => archivedPages.filter((page) => !page.trashedAt), [archivedPages]);
+  function retryPageReads() {
+    setPagesLoading(true);
+    setPagesLoadError("");
+    setRelatedErrors({ archivedPages: "", capabilities: "", toolSettings: "" });
+    setRetryKey((key) => key + 1);
+  }
+
+  const activeArchivedPages = useMemo(() => {
+    const archived = archivedPages.filter((page) => !page.trashedAt);
+    const archivedIds = new Set(archived.map((page) => page.id));
+    return archived.filter((page) => !page.parentId || !archivedIds.has(page.parentId));
+  }, [archivedPages]);
   const trashedPages = useMemo(() => {
     const trashed = archivedPages.filter((page) => Boolean(page.trashedAt));
     const trashedIds = new Set(trashed.map((page) => page.id));
@@ -95,6 +140,8 @@ export default function Pages() {
   }, [pageQuery, visiblePageList]);
 
   const selectedPage = useMemo(() => pages.find((page) => page.id === selectedPageId) || null, [pages, selectedPageId]);
+
+  useEffect(() => { setChildCapabilities([]); }, [selectedPageId]);
   const childPages = useMemo(() => visiblePageList.filter((page) => page.parentId === selectedPageId), [visiblePageList, selectedPageId]);
   const selectedPageSubtreeIds = useMemo(
     () => new Set(selectedPage ? collectPageSubtreeIds(visiblePageList, selectedPage.id) : []),
@@ -187,6 +234,32 @@ export default function Pages() {
     }));
   }
 
+  function duplicateToolView(placementId) {
+    setDraft((current) => {
+      const placements = current.config.toolViews || [];
+      const source = placements.find((placement) => placement.id === placementId);
+      if (!source) return current;
+      const id = globalThis.crypto?.randomUUID?.() || `placement-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const duplicate = createToolViewPlacement({ ...source, id, config: { ...source.config } });
+      const index = placements.findIndex((placement) => placement.id === placementId);
+      return {
+        ...current,
+        config: { ...current.config, toolViews: [...placements.slice(0, index + 1), duplicate, ...placements.slice(index + 1)] },
+      };
+    });
+  }
+
+  function moveToolView(placementId, direction) {
+    setDraft((current) => {
+      const placements = [...(current.config.toolViews || [])];
+      const index = placements.findIndex((placement) => placement.id === placementId);
+      const nextIndex = index + direction;
+      if (index < 0 || nextIndex < 0 || nextIndex >= placements.length) return current;
+      [placements[index], placements[nextIndex]] = [placements[nextIndex], placements[index]];
+      return { ...current, config: { ...current.config, toolViews: placements } };
+    });
+  }
+
   function toggleCapability(key) {
     setDraft((current) => {
       const capabilities = Array.isArray(current.config.capabilities) ? current.config.capabilities : [];
@@ -204,9 +277,9 @@ export default function Pages() {
     if (!user || !newPageName.trim()) return;
     setSaving(true); setMessage(""); setError("");
     try {
-      const ref = await addPage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null });
+      const ref = await addPage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null, config: { capabilities: newPageCapabilities } });
       pendingSelectedPageId.current = ref.id;
-      setNewPageName(""); setNewPageIcon("home"); setSelectedPageId(ref.id); setMessage("Page created.");
+      setNewPageName(""); setNewPageIcon("home"); setNewPageCapabilities([]); setSelectedPageId(ref.id); setMessage("Page created.");
     } catch (err) { setError(err.message || "Unable to create Page."); }
     finally { setSaving(false); }
   }
@@ -223,9 +296,9 @@ export default function Pages() {
       if (selectedPage.config?.showChildren !== true) {
         await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
       }
-      const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
+      const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id, config: { capabilities: childCapabilities } });
       pendingSelectedPageId.current = ref.id;
-      setChildName(""); setChildIcon("folder"); setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
+      setChildName(""); setChildIcon("folder"); setChildCapabilities([]); setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
       setSelectedPageId(ref.id); setMessage("Child Page created.");
     } catch (err) { setError(err.message || "Unable to create Child Page."); }
     finally { setSaving(false); }
@@ -251,6 +324,10 @@ export default function Pages() {
     }
     setSaving(true); setMessage(""); setError("");
     try {
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_PAGE_SAVE__ = false;
+        throw new Error("PERMISSION_DENIED: simulated Page save failure.");
+      }
       await updatePage(user.uid, selectedPage.id, {
         name: draft.name.trim(), description: draft.description.trim(), icon: draft.icon, color: draft.color,
         config: normalizePageConfig(draft.config),
@@ -347,22 +424,35 @@ export default function Pages() {
   return (
     <div className="p-6 sm:p-8 space-y-6 max-w-6xl">
       <section className="card p-5">
-        <form onSubmit={createNewPage} className="flex flex-wrap gap-3">
-          <div className="flex items-center gap-2 flex-1 min-w-[220px]">
-            <select value={newPageIcon} onChange={(event) => setNewPageIcon(event.target.value)} className="w-28 h-10 bg-ink-700 border border-ink-600 rounded-lg px-2 text-sm" aria-label="Page icon">
-              {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
-            </select>
-            <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} placeholder="New Page name..." className="flex-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" />
+        <form onSubmit={createNewPage} className="space-y-3">
+          <div className="flex flex-wrap gap-3">
+            <div className="flex items-center gap-2 flex-1 min-w-[220px]">
+              <select value={newPageIcon} onChange={(event) => setNewPageIcon(event.target.value)} className="w-28 h-10 bg-ink-700 border border-ink-600 rounded-lg px-2 text-sm" aria-label="Page icon">
+                {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
+              </select>
+              <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} aria-label="New Page name" placeholder="New Page name..." className="flex-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" />
+            </div>
+            <button type="submit" disabled={saving || !newPageName.trim()} className="inline-flex items-center gap-2 bg-brass-500 hover:bg-brass-400 disabled:opacity-40 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm"><Plus size={16} /> Create Page</button>
           </div>
-          <button type="submit" disabled={saving || !newPageName.trim()} className="inline-flex items-center gap-2 bg-brass-500 hover:bg-brass-400 disabled:opacity-40 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm"><Plus size={16} /> Create Page</button>
+          <details className="rounded-lg border border-ink-700 bg-ink-800/40 px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-parchment-100">Choose Page features <span className="text-xs text-parchment-300/50">({newPageCapabilities.length} selected)</span></summary>
+            <p className="text-xs text-parchment-300/55 mt-2">Select only what this Page needs. You can change these choices later; leaving everything unchecked creates a blank Page.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+              {allCapabilities.map((capability) => <label key={capability.key} className="flex items-start gap-2 rounded-md border border-ink-700/70 px-3 py-2 text-sm">
+                <input type="checkbox" checked={newPageCapabilities.includes(capability.key)} onChange={() => setNewPageCapabilities((current) => current.includes(capability.key) ? current.filter((key) => key !== capability.key) : [...current, capability.key])} className="mt-0.5 h-4 w-4 accent-brass-500" />
+                <span className="min-w-0"><span className="block">{capability.label}</span><span className="block text-[11px] text-parchment-300/50">{capability.description}</span></span>
+              </label>)}
+            </div>
+          </details>
         </form>
       </section>
 
       {message && <p role="status" className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-300">{message}</p>}
-      {pagesLoadError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{pagesLoadError}</span><button type="button" onClick={() => window.location.reload()} className="shrink-0 underline underline-offset-2">Retry</button></div>}
+      {pagesLoadError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{pagesLoadError}</span><button type="button" onClick={retryPageReads} className="shrink-0 underline underline-offset-2">Retry</button></div>}
+      {Object.values(relatedErrors).some(Boolean) && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{Object.values(relatedErrors).filter(Boolean).join(" ")}</span><button type="button" onClick={retryPageReads} className="shrink-0 underline underline-offset-2">Retry Page configuration</button></div>}
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
 
-      {activeArchivedPages.length > 0 && <section className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Archived Pages</p><p className="text-xs text-parchment-300/50">Archive hides a Page without deleting its data.</p></div><span className="text-xs text-parchment-300/50">{activeArchivedPages.length}</span></div><div className="space-y-2">{activeArchivedPages.map((page) => <div key={page.id} className="flex items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm">{page.name}</span><button type="button" onClick={async () => { setSaving(true); try { await restorePage(user.uid, page.id); setMessage(`Restored ${page.name} ✓`); } catch (err) { setError(err.message || "Unable to restore Page."); } finally { setSaving(false); } }} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400">Restore</button></div>)}</div></section>}
+      {activeArchivedPages.length > 0 && <section className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Archived Pages</p><p className="text-xs text-parchment-300/50">Archive hides a Page and its non-trashed child Pages without deleting their data.</p></div><span className="text-xs text-parchment-300/50">{activeArchivedPages.length}</span></div><div className="space-y-2">{activeArchivedPages.map((page) => <div key={page.id} className="flex items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm">{page.name}</span><button type="button" onClick={async () => { setSaving(true); try { await archivePage(user.uid, page.id, false); setMessage(`Restored ${page.name} and its non-trashed child Pages ✓`); } catch (err) { setError(err.message || "Unable to restore Page."); } finally { setSaving(false); } }} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400">Restore</button></div>)}</div></section>}
 
       {trashedPages.length > 0 && <section aria-label="Trash" className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Trash</p><p className="text-xs text-parchment-300/50">Restore a Page subtree or permanently remove its workspace. Underlying records are preserved.</p></div><span className="text-xs text-parchment-300/50">{trashedPages.length}</span></div><div className="space-y-2">{trashedPages.map((page) => <div key={page.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm min-w-0 flex-1">{page.name}</span><div className="flex gap-2"><button type="button" disabled={saving} onClick={() => handleRestoreTrash(page)} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400 disabled:opacity-40">Restore</button><button type="button" disabled={saving} onClick={() => handlePermanentDelete(page)} className="text-xs px-3 py-1.5 rounded-lg border border-clay-500/40 text-clay-300 disabled:opacity-40">Delete permanently</button></div></div>)}</div></section>}
 
@@ -381,8 +471,8 @@ export default function Pages() {
 
           <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-3">
             <div><p className="text-[11px] text-parchment-300/50 mb-2">Icon</p><div className="flex flex-wrap gap-1.5">{PAGE_ICONS.map(([key, Icon]) => <button key={key} type="button" onClick={() => setDraft((current) => ({ ...current, icon: key }))} aria-label={key} title={key} className={`h-9 w-9 rounded-lg border flex items-center justify-center ${draft.icon === key ? "border-brass-500 bg-brass-500/15 text-brass-400" : "border-ink-600 bg-ink-700"}`}><Icon size={17} /></button>)}</div></div>
-            <div className="space-y-3"><input value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /><textarea value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} rows={2} placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></div>
-            <input type="color" value={draft.color} onChange={(event) => setDraft((current) => ({ ...current, color: event.target.value }))} className="h-10 w-14 bg-transparent border-0" />
+            <div className="space-y-3"><input aria-label="Page name" value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /><textarea value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} rows={2} aria-label="Page description" placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></div>
+            <input type="color" aria-label="Page color" value={draft.color} onChange={(event) => setDraft((current) => ({ ...current, color: event.target.value }))} className="h-10 w-14 bg-transparent border-0" />
           </div>
 
           <section className="border-t border-ink-700 pt-5 space-y-3">
@@ -400,12 +490,23 @@ export default function Pages() {
 
           <section className="border-t border-ink-700 pt-5 space-y-3">
             <div><p className="text-sm font-semibold">Child Pages</p><p className="text-xs text-parchment-300/55 mt-1">Create folders inside this Page. Each child is a complete Page with its own capabilities, items and history.</p></div>
-            <form onSubmit={createChildPage} className="flex flex-wrap gap-2">
-              <select value={childIcon} onChange={(event) => setChildIcon(event.target.value)} className="w-28 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-sm" aria-label="Child Page icon">
-                {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
-              </select>
-              <input value={childName} onChange={(event) => setChildName(event.target.value)} placeholder={`New Page inside “${selectedPage.name}”...`} className="flex-1 min-w-[180px] bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
-              <button type="submit" disabled={saving || !childName.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Plus size={15} /> Add child</button>
+            <form onSubmit={createChildPage} className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <select value={childIcon} onChange={(event) => setChildIcon(event.target.value)} className="w-28 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-sm" aria-label="Child Page icon">
+                  {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
+                </select>
+                <input value={childName} onChange={(event) => setChildName(event.target.value)} aria-label="Child Page name" placeholder={`New Page inside “${selectedPage.name}”...`} className="flex-1 min-w-[180px] bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+                <button type="submit" disabled={saving || !childName.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Plus size={15} /> Add child</button>
+              </div>
+              <details className="rounded-lg border border-ink-700 bg-ink-800/40 px-3 py-2">
+                <summary className="cursor-pointer text-xs font-medium">Choose child Page features <span className="text-parchment-300/50">({childCapabilities.length} selected)</span></summary>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                  {allCapabilities.map((capability) => <label key={capability.key} className="flex items-start gap-2 rounded-md border border-ink-700/70 px-3 py-2 text-xs">
+                    <input type="checkbox" checked={childCapabilities.includes(capability.key)} onChange={() => setChildCapabilities((current) => current.includes(capability.key) ? current.filter((key) => key !== capability.key) : [...current, capability.key])} className="mt-0.5 h-4 w-4 accent-brass-500" />
+                    <span className="min-w-0"><span className="block">{capability.label}</span><span className="block text-[11px] text-parchment-300/50">{capability.description}</span></span>
+                  </label>)}
+                </div>
+              </details>
             </form>
             {childPages.length > 0 && <div className="grid sm:grid-cols-2 gap-2">{childPages.map((child) => { const Icon = PAGE_ICONS.find(([key]) => key === child.icon)?.[1] || FileText; return <button key={child.id} type="button" onClick={() => setSelectedPageId(child.id)} className="flex items-center gap-3 rounded-lg border border-ink-700 bg-ink-800/50 px-3 py-3 text-left hover:bg-ink-800"><Icon size={17} /><span className="min-w-0 flex-1"><span className="block text-sm truncate">{child.name}</span><span className="block text-[11px] text-parchment-300/40">{pageHasChildren(visiblePageList, child.id) ? "Folder" : "Page"}</span></span><ChevronRight size={14} /></button>; })}</div>}
           </section>
@@ -442,10 +543,15 @@ export default function Pages() {
                 const tool = TOOL_DEFINITIONS.find((item) => item.key === placement.toolKey);
                 const view = getToolViewDefinition(placement.toolKey, placement.viewKey);
                 if (!tool || !view) return null;
-                return <div key={placement.id} className="rounded-lg border border-ink-700 bg-ink-800/40 p-3 space-y-3">
+                return <div key={placement.id} data-testid="tool-view-placement" data-placement-id={placement.id} className="rounded-lg border border-ink-700 bg-ink-800/40 p-3 space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <div><p className="text-sm font-semibold">{tool.label}</p><p className="text-[10px] text-parchment-300/45">Placement {index + 1} · {placement.id.slice(0, 8)}</p></div>
-                    <button type="button" onClick={() => removeToolView(placement.id)} aria-label={`Remove ${tool.label} view`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700"><Trash2 size={13}/></button>
+                    <div className="flex items-center gap-1">
+                      <button type="button" onClick={() => moveToolView(placement.id, -1)} disabled={index === 0} aria-label={`Move ${tool.label} view up`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700 disabled:opacity-30"><ArrowUp size={13}/></button>
+                      <button type="button" onClick={() => moveToolView(placement.id, 1)} disabled={index === (draft.config.toolViews || []).length - 1} aria-label={`Move ${tool.label} view down`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700 disabled:opacity-30"><ArrowDown size={13}/></button>
+                      <button type="button" onClick={() => duplicateToolView(placement.id)} aria-label={`Duplicate ${tool.label} view`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700"><Copy size={13}/></button>
+                      <button type="button" onClick={() => removeToolView(placement.id)} aria-label={`Remove ${tool.label} view`} className="px-2 py-1 rounded border border-ink-600 text-xs hover:bg-ink-700"><Trash2 size={13}/></button>
+                    </div>
                   </div>
                   {Object.entries(view.configSchema).length > 0 && <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {Object.entries(view.configSchema).map(([key, definition]) => {
