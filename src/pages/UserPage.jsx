@@ -43,6 +43,7 @@ export default function UserPage() {
   const [nodes, setNodes] = useState([]);
   const [pages, setPages] = useState([]);
   const [childName, setChildName] = useState("");
+  const [childCapabilities, setChildCapabilities] = useState([]);
   const [values, setValues] = useState({});
   const [newChild, setNewChild] = useState("");
   const [saving, setSaving] = useState(false);
@@ -62,6 +63,7 @@ export default function UserPage() {
   useEffect(() => {
     if (!user || !pageId) return;
     setPage(undefined);
+    setChildCapabilities([]);
     setPageLoadError("");
     setError("");
     setRelatedErrors({});
@@ -192,8 +194,9 @@ export default function UserPage() {
     if (!childName.trim()) return;
     setError("");
     try {
-      await addPage(user.uid, { name: childName.trim(), parentId: page.id });
+      await addPage(user.uid, { name: childName.trim(), parentId: page.id, config: { capabilities: childCapabilities } });
       setChildName("");
+      setChildCapabilities([]);
     } catch (err) {
       setError(err.message || "Unable to create sub-page.");
     }
@@ -261,7 +264,7 @@ export default function UserPage() {
                         {(config.showChildren === true || childPages.length > 0) && (
               <section className="card p-6">
                 <div className="flex items-center justify-between gap-3 mb-4"><div><h2 className="font-semibold">Sub-pages</h2><p className="text-xs text-parchment-300/50 mt-1">Build this Page into its own hierarchy.</p></div><span className="text-xs text-parchment-300/50">{childPages.length}</span></div>
-                {config.showChildren === true && <><form onSubmit={createChildPage} className="flex gap-2 mb-4"><input value={childName} onChange={(e) => setChildName(e.target.value)} aria-label="New sub-page name" placeholder="New sub-page" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 text-sm font-semibold">Add</button></form><form onSubmit={createChild} className="flex gap-2 mb-4"><input value={newChild} onChange={(e) => setNewChild(e.target.value)} aria-label="New item name" placeholder="New item" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-3 py-2 rounded-lg border border-ink-600"><Plus size={15}/></button></form></>}
+                {config.showChildren === true && <><form onSubmit={createChildPage} className="space-y-2 mb-4"><div className="flex gap-2"><input value={childName} onChange={(e) => setChildName(e.target.value)} aria-label="New sub-page name" placeholder="New sub-page" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" disabled={!childName.trim()} className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 text-sm font-semibold disabled:opacity-40">Add</button></div><details className="rounded-lg border border-ink-700 bg-ink-800/40 px-3 py-2"><summary className="cursor-pointer text-xs font-medium">Choose sub-page features <span className="text-parchment-300/50">({childCapabilities.length} selected)</span></summary><div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">{[...CAPABILITIES.map((item) => ({ key: item.key, label: item.label, description: item.description })), ...userCapabilities.map((item) => ({ key: "custom:" + item.id, label: item.name, description: item.description || "User-created capability." }))].map((capability) => <label key={capability.key} className="flex items-start gap-2 rounded-md border border-ink-700/70 px-3 py-2 text-xs"><input type="checkbox" checked={childCapabilities.includes(capability.key)} onChange={() => setChildCapabilities((current) => current.includes(capability.key) ? current.filter((key) => key !== capability.key) : [...current, capability.key])} className="mt-0.5 h-4 w-4 accent-brass-500"/><span className="min-w-0"><span className="block">{capability.label}</span><span className="block text-[11px] text-parchment-300/50">{capability.description}</span></span></label>)}</div></details></form><form onSubmit={createChild} className="flex gap-2 mb-4"><input value={newChild} onChange={(e) => setNewChild(e.target.value)} aria-label="New item name" placeholder="New item" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-3 py-2 rounded-lg border border-ink-600"><Plus size={15}/></button></form></>}
                 <div className="space-y-2">{childPages.map((child) => <Link key={child.id} to={`/page/${child.id}`} className="flex items-center gap-3 rounded-lg bg-ink-800/50 border border-ink-700 px-3 py-3 text-sm hover:bg-ink-800"><span style={{ color: child.color || "#428475" }}>{child.icon || "◆"}</span><span className="flex-1">{child.name}</span><span className="text-xs text-parchment-300/40">Open</span></Link>)}{children.map((child) => <Link key={child.id} to={`/pages/node/${child.id}`} className="flex items-center justify-between rounded-lg bg-ink-800/50 border border-ink-700 px-3 py-2 text-sm"><span>{child.name}</span><span className="text-xs text-parchment-300/40">Open item</span></Link>)}</div>
               </section>
             )}
