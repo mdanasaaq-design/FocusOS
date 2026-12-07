@@ -46,6 +46,7 @@ export default function Pages() {
   const [draft, setDraft] = useState(DEFAULT_DRAFT);
   const [newPageName, setNewPageName] = useState("");
   const [newPageIcon, setNewPageIcon] = useState("home");
+  const [newPageCapabilities, setNewPageCapabilities] = useState([]);
   const [childName, setChildName] = useState("");
   const [childIcon, setChildIcon] = useState("folder");
   const [saving, setSaving] = useState(false);
@@ -271,9 +272,9 @@ export default function Pages() {
     if (!user || !newPageName.trim()) return;
     setSaving(true); setMessage(""); setError("");
     try {
-      const ref = await addPage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null });
+      const ref = await addPage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null, config: { capabilities: newPageCapabilities } });
       pendingSelectedPageId.current = ref.id;
-      setNewPageName(""); setNewPageIcon("home"); setSelectedPageId(ref.id); setMessage("Page created.");
+      setNewPageName(""); setNewPageIcon("home"); setNewPageCapabilities([]); setSelectedPageId(ref.id); setMessage("Page created.");
     } catch (err) { setError(err.message || "Unable to create Page."); }
     finally { setSaving(false); }
   }
@@ -418,14 +419,26 @@ export default function Pages() {
   return (
     <div className="p-6 sm:p-8 space-y-6 max-w-6xl">
       <section className="card p-5">
-        <form onSubmit={createNewPage} className="flex flex-wrap gap-3">
-          <div className="flex items-center gap-2 flex-1 min-w-[220px]">
-            <select value={newPageIcon} onChange={(event) => setNewPageIcon(event.target.value)} className="w-28 h-10 bg-ink-700 border border-ink-600 rounded-lg px-2 text-sm" aria-label="Page icon">
-              {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
-            </select>
-            <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} aria-label="New Page name" placeholder="New Page name..." className="flex-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" />
+        <form onSubmit={createNewPage} className="space-y-3">
+          <div className="flex flex-wrap gap-3">
+            <div className="flex items-center gap-2 flex-1 min-w-[220px]">
+              <select value={newPageIcon} onChange={(event) => setNewPageIcon(event.target.value)} className="w-28 h-10 bg-ink-700 border border-ink-600 rounded-lg px-2 text-sm" aria-label="Page icon">
+                {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
+              </select>
+              <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} aria-label="New Page name" placeholder="New Page name..." className="flex-1 bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" />
+            </div>
+            <button type="submit" disabled={saving || !newPageName.trim()} className="inline-flex items-center gap-2 bg-brass-500 hover:bg-brass-400 disabled:opacity-40 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm"><Plus size={16} /> Create Page</button>
           </div>
-          <button type="submit" disabled={saving || !newPageName.trim()} className="inline-flex items-center gap-2 bg-brass-500 hover:bg-brass-400 disabled:opacity-40 text-ink-950 font-semibold rounded-lg px-4 py-2 text-sm"><Plus size={16} /> Create Page</button>
+          <details className="rounded-lg border border-ink-700 bg-ink-800/40 px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-parchment-100">Choose Page features <span className="text-xs text-parchment-300/50">({newPageCapabilities.length} selected)</span></summary>
+            <p className="text-xs text-parchment-300/55 mt-2">Select only what this Page needs. You can change these choices later; leaving everything unchecked creates a blank Page.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+              {allCapabilities.map((capability) => <label key={capability.key} className="flex items-start gap-2 rounded-md border border-ink-700/70 px-3 py-2 text-sm">
+                <input type="checkbox" checked={newPageCapabilities.includes(capability.key)} onChange={() => setNewPageCapabilities((current) => current.includes(capability.key) ? current.filter((key) => key !== capability.key) : [...current, capability.key])} className="mt-0.5 h-4 w-4 accent-brass-500" />
+                <span className="min-w-0"><span className="block">{capability.label}</span><span className="block text-[11px] text-parchment-300/50">{capability.description}</span></span>
+              </label>)}
+            </div>
+          </details>
         </form>
       </section>
 
