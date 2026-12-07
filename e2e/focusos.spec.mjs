@@ -439,8 +439,8 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: "Calendar", exact: true })).toBeVisible({ timeout: 15000 });
     const pageFilter = page.getByLabel("Filter calendar by Page");
     const nodeFilter = page.getByLabel("Filter calendar by Node");
-    await expect(pageFilter.locator("option")).toContainText(secondPageName, { timeout: 15000 });
-    await expect(nodeFilter.locator("option")).toContainText(nodeName, { timeout: 15000 });
+    await expect(pageFilter.getByRole("option", { name: secondPageName, exact: true })).toBeAttached({ timeout: 15000 });
+    await expect(nodeFilter.getByRole("option", { name: nodeName, exact: true })).toBeAttached({ timeout: 15000 });
 
     await pageFilter.selectOption({ label: secondPageName });
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
