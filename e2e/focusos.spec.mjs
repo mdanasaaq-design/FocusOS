@@ -619,7 +619,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page).toHaveURL(/\/page\/[^/]+$/);
     const pageTaskName = "E2E Page Task " + Date.now();
     await page.getByPlaceholder("Task name").fill(pageTaskName);
-    await page.getByLabel("Priority").selectOption("normal");
+    await page.getByLabel("Priority", { exact: true }).selectOption("normal");
     await page.getByRole("button", { name: "Add task", exact: true }).click();
     const pageTaskRow = page.getByTestId("task-record").filter({ hasText: pageTaskName });
     await expect(pageTaskRow).toBeVisible({ timeout: 15000 });
@@ -1793,7 +1793,7 @@ test.describe("FocusOS core regression", () => {
     await expect(measurementRow).toContainText("69.5 kg", { timeout: 15000 });
     // Firestore applies local snapshots before the server acknowledges a write.
     // Wait for the editor reset (which only follows the awaited update) before reload.
-    await expect(page.getByRole("button", { name: "Log measurement", exact: true })).toBeEnabled({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: "Log measurement", exact: true })).toHaveText("Log measurement", { timeout: 15000 });
     await expect(page.getByPlaceholder("Value")).toHaveValue("");
 
     await page.reload();
@@ -1837,11 +1837,15 @@ test.describe("FocusOS core regression", () => {
     await progressInput.fill("5");
     await goalRow.getByRole("button", { name: "Log", exact: true }).click();
     await expect(goalRow).toContainText("5 / 10 pages", { timeout: 15000 });
+    await expect(progressInput).toHaveValue("");
+    await expect(goalRow.getByRole("button", { name: "Log", exact: true })).toHaveText("Log", { timeout: 15000 });
     // A second intentional log with the same value is a distinct user action,
     // not a retry of the previous attempt.
     await progressInput.fill("5");
     await goalRow.getByRole("button", { name: "Log", exact: true }).click();
     await expect(goalRow).toContainText("10 / 10 pages", { timeout: 15000 });
+    await expect(progressInput).toHaveValue("");
+    await expect(goalRow.getByRole("button", { name: "Log", exact: true })).toHaveText("Log", { timeout: 15000 });
 
     await goalRow.getByRole("button", { name: "Complete", exact: true }).click();
     await expect(goalRow).toContainText("Completed", { timeout: 15000 });
@@ -1858,6 +1862,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
     const updatedGoalRow = page.getByRole("group", { name: "Goal " + updatedName });
     await expect(updatedGoalRow).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: "Add goal", exact: true })).toHaveText("Add goal", { timeout: 15000 });
     const history = page.getByRole("region", { name: "Goal progress history" });
     await expect(history.getByText(goalName, { exact: true })).toHaveCount(2, { timeout: 5000 });
 
