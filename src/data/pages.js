@@ -41,7 +41,7 @@ export function normalizePageConfig(config = {}) {
   };
 }
 
-export async function addPage(uid, { name, description = "", icon = "◆", color = "#428475", parentId = null } = {}) {
+export async function addPage(uid, { name, description = "", icon = "◆", color = "#428475", parentId = null, config = {} } = {}) {
   const trimmed = String(name || "").trim();
   if (!uid) throw new Error("uid is required.");
   if (!trimmed) throw new Error("Page name is required.");
@@ -59,7 +59,7 @@ export async function addPage(uid, { name, description = "", icon = "◆", color
     parentId: parentId || null,
     archived: false,
     trashedAt: null,
-    config: { ...EMPTY_PAGE_CONFIG, capabilityConfig: {} },
+    config: { ...EMPTY_PAGE_CONFIG, ...normalizePageConfig(config) },
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
