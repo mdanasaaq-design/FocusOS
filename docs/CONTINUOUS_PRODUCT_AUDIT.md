@@ -157,6 +157,25 @@ The repository inventory includes application routes, components, application se
 **Correction:** Removed the redundant top padding; retained the existing navigation spacing and hierarchy indentation. No Page visibility, ordering, hierarchy, or persisted data behavior changed.  
 **Verification required:** Run lint/build and the authenticated sidebar navigation browser checks at desktop/mobile widths; visually confirm row spacing and active/expanded states.
 
+### AUD-005 — Page creation does not offer capability selection before saving
+
+**Severity:** P2 product workflow gap  
+**Status:** Fixed — verification pending  
+**Sources:** `prd.md` §3.1 and §6; `design.md` §7; `src/pages/Pages.jsx`; `src/data/pages.js`  
+**Observed behavior:** The Create Page form accepted only a name and icon. It immediately created a blank Page; users had to select it and then scroll to the separate Capabilities section to configure what the Page could do. The post-create editor supported capabilities, but the creation journey did not match the intended configurable-system workflow.  
+**Expected behavior:** Before saving, users can optionally choose the capabilities they want on that Page. The checklist is progressive disclosure; selecting nothing must still create a blank Page. Choices remain editable after creation.  
+**Correction:** Added a collapsed-by-default “Choose Page features” checklist using the existing built-in and user-defined capability definitions. Extended `addPage` with an optional normalized config argument and passed selected capability keys into the new Page document. Existing callers and default blank-Page behavior remain compatible. Added a data-layer regression check for persistence and opt-in navigation.  
+**Verification required:** Run the Page lifecycle data script, full unit suite, lint/build and authenticated browser tests for selected and empty creation, reload persistence, and custom capability selection.
+
+### AUD-006 — Capability access and embedded tool-view semantics need clearer separation
+
+**Severity:** P2 UX/product clarity  
+**Status:** Investigating  
+**Sources:** `src/pages/Pages.jsx` capability and Tool views sections; `src/pages/UserPage.jsx`; `src/components/PageCapabilityRuntime.jsx`  
+**Observed behavior:** A Page can expose a capability as a dedicated feature entry and can also place the same tool as an embedded view on the Page overview. Both use shared underlying activity records, but the distinction and the possibility of intentionally having both are not sufficiently explained at the point of configuration.  
+**Risk:** Users may think they are adding two separate features or duplicate data when they are choosing between a dedicated feature surface and an embedded presentation of the same tool.  
+**Required work:** Clarify the two placement types in the UI and verify that choosing both is intentional and useful. Do not remove either model or alter record associations until the product/runtime contract and tests are reviewed.
+
 ## 7. Requirements traceability
 
 Create and maintain a traceability table as requirements are reconciled:
