@@ -32,7 +32,7 @@ A Page may have a parent Page, child Pages, identity, display configuration, nav
 
 Any Page may contain subpages. Nesting is recursive; a Page with children acts as a parent or “Master Page” because of its relationships, not because it is a separate entity type. A Page with no children is still complete.
 
-A newly created Page should be able to start empty. It must not receive mandatory fields, capabilities, widgets, child content, or automatic sidebar visibility unless the user or an explicitly selected template configures them.
+A newly created Page should be able to start empty. It must not receive mandatory fields, capabilities, widgets, child content, or automatic sidebar visibility unless the user or an explicitly selected template configures them. The creation flow should offer an optional, progressively disclosed feature checklist so users can select the capabilities they want before saving; skipping the checklist must still create a genuinely blank Page. These choices remain editable after creation.
 
 ### 3.2 Node
 
