@@ -430,7 +430,7 @@ test.describe("FocusOS core regression", () => {
     await submitTaskForm(page, taskForm);
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
 
-    await page.locator('a[href="/study"]').first().click();
+    await page.goto("/study");
     await page.getByPlaceholder("e.g. Neural Networks").fill(nodeName);
     await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect(page.getByRole("heading", { name: nodeName, exact: true })).toBeVisible({ timeout: 15000 });
