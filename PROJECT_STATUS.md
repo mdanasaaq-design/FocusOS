@@ -4,7 +4,7 @@
 - Added optional progressive-disclosure “Choose Page features” checklists to root Page creation and both child-Page creation entry points. They use existing built-in and user-defined capability definitions; no selection still creates a blank Page. The selection draft resets on account changes.
 - `src/data/pages.js` now accepts optional normalized initial config; `src/pages/Pages.jsx` persists the selected capabilities; `scripts/test-pageLifecycle-data.mjs` now asserts selected capabilities persist and navigation remains opt-in.
 - Updated `prd.md`, `design.md`, `CHANGELOG.md` and the continuous audit ledger. Verification is pending on the current PR head.
-- Separate audit lead AUD-006 tracks the distinction between dedicated Page capability sections and embedded Tool views; no model or record behavior has been removed.
+- Separate audit lead AUD-006 tracks the distinction between dedicated Page capability sections and embedded Tool views; no model or record behavior has been removed. AUD-007 records duplicate Page creation/editing controls in Settings despite Pages being the canonical Page Builder; consolidation is being traced before any controls are removed.
 
 ---
 
