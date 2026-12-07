@@ -591,18 +591,20 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Add tool view", exact: true }).click();
 
     const placements = page.getByTestId("tool-view-placement");
+    const taskLayout = (placement) => placement.locator("label").filter({ hasText: "Task layout" }).locator("select");
     await expect(placements).toHaveCount(2);
     await expect(placements.nth(0).locator("p.font-semibold").first()).toHaveText("Tasks");
     await expect(placements.nth(1).locator("p.font-semibold").first()).toHaveText("Focus Sessions");
+    await expect(taskLayout(placements.nth(0))).toHaveCount(1);
 
-    await placements.nth(0).getByLabel("Task layout", { exact: true }).selectOption("compact");
+    await taskLayout(placements.nth(0)).selectOption("compact");
     await placements.nth(0).getByRole("button", { name: "Duplicate Tasks view", exact: true }).click();
     await expect(placements).toHaveCount(3);
-    await expect(placements.nth(1).getByLabel("Task layout", { exact: true })).toHaveValue("compact");
+    await expect(taskLayout(placements.nth(1))).toHaveValue("compact");
 
-    await placements.nth(0).getByLabel("Task layout", { exact: true }).selectOption("list");
-    await expect(placements.nth(0).getByLabel("Task layout", { exact: true })).toHaveValue("list");
-    await expect(placements.nth(1).getByLabel("Task layout", { exact: true })).toHaveValue("compact");
+    await taskLayout(placements.nth(0)).selectOption("list");
+    await expect(taskLayout(placements.nth(0))).toHaveValue("list");
+    await expect(taskLayout(placements.nth(1))).toHaveValue("compact");
 
     await placements.nth(2).getByRole("button", { name: "Move Focus Sessions view up", exact: true }).click();
     const orderAfterMove = await placements.evaluateAll((cards) => cards.map((card) => card.querySelector("p.font-semibold")?.textContent?.trim()));
