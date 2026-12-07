@@ -422,8 +422,9 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await page.locator("details").filter({ hasText: "Page associations" }).locator("summary").click();
-    const taskForm = page.locator("form").filter({ has: page.getByPlaceholder("Task name") });
-    await taskForm.getByPlaceholder("Task name").fill(taskName);
+    const taskNameInput = page.getByPlaceholder("Task name").first();
+    const taskForm = taskNameInput.locator("xpath=ancestor::form");
+    await taskNameInput.fill(taskName);
     await taskForm.getByLabel("Deadline").fill(dueDate);
     await page.getByLabel(`Associate task with ${secondPageName}`).check();
     await submitTaskForm(page, taskForm);
@@ -979,10 +980,12 @@ test.describe("FocusOS core regression", () => {
     await newItemForm.getByPlaceholder("New item").press("Enter");
     const nodeRootLink = page.locator('a[href^="/pages/node/"]').filter({ hasText: nodeRootName });
     await expect(nodeRootLink).toBeVisible({ timeout: 15000 });
+    await expect(newItemForm.getByPlaceholder("New item")).toHaveValue("", { timeout: 15000 });
     await newItemForm.getByPlaceholder("New item").fill(nodeChildName);
     await newItemForm.getByPlaceholder("New item").press("Enter");
     const nodeChildLink = page.locator('a[href^="/pages/node/"]').filter({ hasText: nodeChildName });
     await expect(nodeChildLink).toBeVisible({ timeout: 15000 });
+    await expect(newItemForm.getByPlaceholder("New item")).toHaveValue("", { timeout: 15000 });
     const nodeChildHref = await nodeChildLink.getAttribute("href");
 
     await page.goto(nodeChildHref);
@@ -1758,7 +1761,7 @@ test.describe("FocusOS core regression", () => {
     const nodeSelect = page.getByLabel("Measurement Node", { exact: true });
     const goalSelect = page.getByLabel("Measurement Goal", { exact: true });
     await nodeSelect.selectOption({ label: nodeName });
-    await expect(goalSelect.locator("option")).toContainText(goalName, { timeout: 15000 });
+    await expect(goalSelect.getByRole("option", { name: goalName, exact: true })).toBeAttached({ timeout: 15000 });
     await goalSelect.selectOption({ label: goalName });
     const nodeId = await nodeSelect.inputValue();
     const goalId = await goalSelect.inputValue();
