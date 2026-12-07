@@ -42,6 +42,11 @@ export default function CalendarPage() {
       setLoadError(err.message || "Unable to load calendar data. Check your connection and try again.");
       setEventsLoading(false);
     };
+    if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_READ__ === true) {
+      window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_READ__ = false;
+      handleLoadError(new Error("Simulated Calendar read failure."));
+      return () => {};
+    }
     const u1 = subscribeConfig(user.uid, (config) => setPreferences(config?.preferences || {}), handleLoadError);
     const u2 = subscribePages(user.uid, setPages, { onError: handleLoadError });
     const uNodes = subscribeAllNodes(user.uid, setNodes, { includeArchived: true, onError: handleLoadError });
@@ -130,8 +135,12 @@ export default function CalendarPage() {
           createAttemptRef.current = { signature, id: createReminderId(user.uid) };
         }
         await createReminderIfMissing(user.uid, createAttemptRef.current.id, payload);
-        createAttemptRef.current = null;
       }
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_SAVE_AFTER_WRITE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_SAVE_AFTER_WRITE__ = false;
+        throw new Error("Simulated Calendar save response failure after persistence.");
+      }
+      if (!editingId) createAttemptRef.current = null;
       setFormOpen(false);
     } catch (err) {
       setError(err.message || "Unable to save this event. Your changes are still available to retry.");
@@ -147,6 +156,10 @@ export default function CalendarPage() {
     setError("");
     try {
       await deleteReminder(user.uid, editingId);
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true" && window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_DELETE_AFTER_WRITE__ === true) {
+        window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_DELETE_AFTER_WRITE__ = false;
+        throw new Error("Simulated Calendar delete response failure after persistence.");
+      }
       setFormOpen(false);
     } catch (err) {
       setError(err.message || "Unable to delete this event. Please try again.");

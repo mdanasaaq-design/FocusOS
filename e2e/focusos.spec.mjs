@@ -397,6 +397,16 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("Calendar read errors expose a retry path", async ({ page }) => {
+    await login(page);
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_READ__ = true; });
+    await page.goto("/calendar");
+    await expect(page.getByRole("alert")).toContainText("Simulated Calendar read failure.", { timeout: 15000 });
+    await page.getByRole("button", { name: "Retry loading calendar", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Calendar", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Selected day", { exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
     await login(page);
     await page.locator('a[href="/calendar"]').first().click();
@@ -2075,8 +2085,14 @@ test.describe("FocusOS core regression", () => {
     const nodeSelect = page.getByRole("combobox", { name: "Node", exact: true });
     await expect(nodeSelect.locator("option").filter({ hasText: linkedNodeName })).toHaveCount(1);
     await nodeSelect.selectOption({ label: linkedNodeName });
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_SAVE_AFTER_WRITE__ = true; });
     await page.getByRole("button", { name: "Save event", exact: true }).click();
+    await expect(eventDialog.getByRole("alert")).toContainText("Simulated Calendar save response failure after persistence.", { timeout: 15000 });
+    await expect(eventDialog).toBeVisible();
+    await page.getByRole("button", { name: "Save event", exact: true }).click();
+    await expect(eventDialog).toHaveCount(0);
     await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button").filter({ hasText: title })).toHaveCount(1);
 
     const generalTitle = "E2E General Event " + Date.now();
     await page.getByRole("button", { name: "Event", exact: true }).click();
@@ -2110,14 +2126,24 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("combobox", { name: "Node", exact: true }).locator("option:checked")).toHaveText(linkedNodeName);
     await expect(page.getByRole("combobox", { name: "Page", exact: true }).locator("option:checked")).toHaveText(linkedPageName);
     await page.getByPlaceholder("Event name").fill(updatedTitle);
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_SAVE_AFTER_WRITE__ = true; });
     await page.getByRole("button", { name: "Save event", exact: true }).click();
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Simulated Calendar save response failure after persistence.", { timeout: 15000 });
+    await page.getByRole("button", { name: "Save event", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button").filter({ hasText: updatedTitle }).last()).toBeVisible({ timeout: 15000 });
     await page.getByRole("button").filter({ hasText: updatedTitle }).last().click();
     await expect(page.getByRole("heading", { name: "Edit event", exact: true })).toBeVisible();
 
     await expect(page.getByRole("button", { name: "Delete", exact: true })).toBeEnabled({ timeout: 15000 });
+    await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_DELETE_AFTER_WRITE__ = true; });
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Simulated Calendar delete response failure after persistence.", { timeout: 15000 });
+    await expect(page.getByRole("dialog")).toBeVisible();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button").filter({ hasText: updatedTitle })).toHaveCount(0);
   });
 

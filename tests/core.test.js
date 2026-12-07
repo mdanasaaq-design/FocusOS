@@ -60,6 +60,10 @@ assert.equal(matchesCalendarFilters(filteredEvent, { pageId: "page-2" }), false)
 assert.equal(matchesCalendarFilters(filteredEvent, { nodeId: "node-2" }), false);
 assert.equal(matchesCalendarFilters(filteredEvent, { pageId: "page-1", nodeId: "node-2" }), false, "Page and Node filters combine without changing source records");
 assert.equal(matchesCalendarFilters({ id: "general" }, { pageId: "all", nodeId: "node-1" }), false, "unlinked records are excluded from a specific Node filter");
+const multiPageTask = { id: "task-multi-page", pageId: "page-1", pageIds: ["page-1", "page-2"], nodeId: "node-1" };
+assert.equal(matchesCalendarFilters(multiPageTask, { pageId: "page-2" }), true, "Calendar deadlines must match every associated Page, not only the primary Page");
+assert.equal(matchesCalendarFilters(multiPageTask, { pageId: "page-3" }), false);
+assert.equal(matchesCalendarFilters(multiPageTask, { pageId: "page-2", nodeId: "node-2" }), false, "Page and Node constraints still combine with AND semantics");
 
 const previousTimeZone = process.env.TZ;
 process.env.TZ = "America/New_York";

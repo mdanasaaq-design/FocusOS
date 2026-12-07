@@ -68,7 +68,10 @@ export function occursOnDate(reminder, date) {
 // leaves that dimension unrestricted; filtering never mutates reminder data.
 export function matchesCalendarFilters(item, { pageId = "all", nodeId = "all" } = {}) {
   if (!item || typeof item !== "object") return false;
-  if (pageId !== "all" && (item.pageId || "") !== pageId) return false;
+  if (pageId !== "all") {
+    const associatedPageIds = Array.isArray(item.pageIds) ? item.pageIds : [];
+    if ((item.pageId || "") !== pageId && !associatedPageIds.includes(pageId)) return false;
+  }
   if (nodeId !== "all" && (item.nodeId || "") !== nodeId) return false;
   return true;
 }
