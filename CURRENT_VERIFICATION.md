@@ -2,7 +2,7 @@
 
 - Branch: `work/phase-2-3-mainline-integration`; PR #91 remains open, draft and unmerged.
 - Sidebar spacing correction: `cfb74d29e0e1e472e06f914be42d5ee15c5cdd3d` removes redundant top padding above user-created Page links.
-- Page creation checklist implementation: `74f2ec95051f38b59da7f1286bb61696cf236248` updates the Page data API; `a4e4c55ed54012794a544f11eae6d9e03604a55e` updates the creation UI; `fb967627cb1151c74621b3820308179da67c8e33` adds data-layer regression assertions.
+- Page creation checklist implementation: `74f2ec95051f38b59da7f1286bb61696cf236248` updates the Page data API; `a4e4c55ed54012794a544f11eae6d9e03604a55e`, `193e92feaf52e0f78e9773759d2331433d2e65da` and `5924a466b6f523faa85816482428418b2dcb4766` add root/child creation UI and account-reset behavior; `d23c08861f0a1d16423b4b6ae80787e7f99595fd` adds the same option to Page runtime subpage creation; `fb967627cb1151c74621b3820308179da67c8e33` adds data-layer regression assertions.
 - Documentation commits: `e84d461`, `dff6e00`, `6942ce4`, `ac2165c`, plus the Page-creation requirement and audit updates in this change batch.
 - GitHub Actions run #1274 was observed in progress on an earlier documentation-only head `ac2165c`; it does not verify the later Page-creation code. A new exact-head CI run is required.
 - **No test, lint, build, emulator or browser result is claimed for these latest application changes.** The data-layer script and authenticated UI journey must pass before AUD-004/AUD-005 can be marked Verified.
