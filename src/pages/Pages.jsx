@@ -140,6 +140,8 @@ export default function Pages() {
   }, [pageQuery, visiblePageList]);
 
   const selectedPage = useMemo(() => pages.find((page) => page.id === selectedPageId) || null, [pages, selectedPageId]);
+
+  useEffect(() => { setChildCapabilities([]); }, [selectedPageId]);
   const childPages = useMemo(() => visiblePageList.filter((page) => page.parentId === selectedPageId), [visiblePageList, selectedPageId]);
   const selectedPageSubtreeIds = useMemo(
     () => new Set(selectedPage ? collectPageSubtreeIds(visiblePageList, selectedPage.id) : []),
