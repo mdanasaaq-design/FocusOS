@@ -100,7 +100,7 @@ The design must avoid assuming that all Nodes have the same fields or capabiliti
 
 The **Pages** area (`/pages`) is the Page Builder (formerly called Workspace), not a generic folder manager. The primary action is **Create page**. Users can create root Pages or child Pages to form any hierarchy they want.
 
-A new Page is intentionally empty. The user chooses its data fields, capabilities, child-content support, sidebar visibility and future presentation. The runtime must not render sections that were not configured.
+A new Page is intentionally empty. The user chooses its data fields, capabilities, child-content support, sidebar visibility and future presentation. The runtime must not render sections that were not configured. The Create Page form should offer an optional, collapsed-by-default feature checklist before saving. Each option must briefly explain what it enables; selecting none creates a blank Page. Users can revise these choices later in the Page Builder.
 
 For each Page, the builder must make these controls understandable:
 
