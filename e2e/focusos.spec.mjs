@@ -425,7 +425,7 @@ test.describe("FocusOS core regression", () => {
     const taskNameInput = page.getByPlaceholder("Task name").first();
     const taskForm = taskNameInput.locator("xpath=ancestor::form[1]");
     await taskNameInput.fill(taskName);
-    await taskForm.getByLabel("Deadline").fill(dueDate);
+    await taskForm.getByLabel("Deadline", { exact: true }).fill(dueDate);
     await page.getByLabel(`Associate task with ${secondPageName}`).check();
     await submitTaskForm(page, taskForm);
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
