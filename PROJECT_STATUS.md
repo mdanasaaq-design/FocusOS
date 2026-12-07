@@ -1,3 +1,13 @@
+## 2026-12-07 — Sidebar navigation consistency correction
+
+- Inspected the live sidebar implementation and confirmed an extra `pt-1` wrapper padding above user-created Pages, in addition to the parent navigation's normal row spacing.
+- Removed that redundant padding in `src/components/Sidebar.jsx` (commit `cfb74d29e0e1e472e06f914be42d5ee15c5cdd3d`). Page visibility, hierarchy, ordering and Firestore data are unchanged.
+- Added the consistent-navigation rule to `design.md` and recorded AUD-004 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
+- **Verification pending:** browser visual check and current-head CI. Do not mark AUD-004 verified until those checks pass.
+- Product audit also confirms that Page capabilities already exist in the post-create editor, but the create form currently asks only for icon/name and creates an empty Page immediately. The intended choose-capabilities-during-creation flow is not yet implemented; evaluate a progressive creation flow that preserves empty Pages and avoids forcing advanced configuration on every user.
+
+---
+
 ## 2026-12-07 — Continuous product audit established
 
 - Established `docs/CONTINUOUS_PRODUCT_AUDIT.md` as the ongoing audit register for product vision, architecture, every frontend/backend file, security, data integrity, tests, accessibility/localization, performance, documentation and release readiness. The 167-path recursive repository inventory is complete; line-by-line file review is explicitly **in progress**, not complete.
