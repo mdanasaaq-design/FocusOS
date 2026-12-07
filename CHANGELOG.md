@@ -1,3 +1,12 @@
+## 2026-12-07 — Establish continuous full-project audit
+
+- Added `docs/CONTINUOUS_PRODUCT_AUDIT.md` to track file-by-file review, requirements traceability, findings, severity, regression tests and release-readiness gates alongside Phase 2.
+- Inventoried all 167 tracked paths. This is inventory coverage only; full line-by-line frontend/backend and documentation review remains in progress.
+- Reconciled stale Node-first / Workspace wording in the historical product architecture blueprint with accepted decision D-002 and the current Page/Node separation. Added an explicit supersession note rather than changing data models or initiating a migration.
+- Recorded the audit process and next workstreams in `PROJECT_STATUS.md`. No application code, production data, Firestore rules, dependencies or deployment changed.
+
+---
+
 ## 2026-12-07 — Complete Phase 2A and accept the package gate
 
 - Closed P2A-01 through P2A-05 after CI #47822433992 passed verify, all five Firestore emulator checks and 49/49 authenticated Phase 2 browser tests on exact head `1e8e6c36bdfb81f37fa5b7629ba7049356366854`.
