@@ -4,7 +4,8 @@
 **Started:** 2026-12-07  
 **Audited repository:** `mdanasaaq-design/FocusOS`  
 **Audit branch:** `work/phase-2-3-mainline-integration`  
-**Baseline code commit:** `b5df690df8fde1c5259600ce691e13f2671e7292`  
+**Initial baseline code commit:** `b5df690df8fde1c5259600ce691e13f2671e7292`  
+**Current audit change:** `cfb74d29e0e1e472e06f914be42d5ee15c5cdd3d` (sidebar spacing correction; verification pending)  
 **Owner:** FocusOS product owner  
 **Execution:** ChatGPT, alongside the dependency-ordered Phase 2 implementation
 
@@ -145,6 +146,16 @@ The product documents describe a broad target system (configurable Dashboard, Pa
 The repository inventory includes application routes, components, application services, domain logic, data access, Firebase integration, tools, tests, scripts and CI. Their existence and successful CI execution do not establish that every path, error case, caller and contract is correct.
 
 **Required work:** Inspect all tracked source/config/test files in bounded batches; trace each public data operation to its UI callers and tests. Record exact file/line findings and add regression coverage. Continue while Phase 2 packages are implemented.
+
+### AUD-004 — Excess spacing separates fixed navigation from user Pages
+
+**Severity:** P2 UX consistency defect  
+**Status:** Fixed — verification pending  
+**Source:** `src/components/Sidebar.jsx` — navigation tree wrapper  
+**Observed behavior:** The user Page tree had additional top padding (`pt-1`) on top of the parent navigation's existing `space-y-1` spacing. This made the first user-created Page appear more separated from Dashboard/Pages/Tools/Calendar than the normal spacing between navigation rows.  
+**Expected behavior:** Fixed system links and user-created Page links should read as one coherent navigation list, with consistent row rhythm and no unexplained extra gap.  
+**Correction:** Removed the redundant top padding; retained the existing navigation spacing and hierarchy indentation. No Page visibility, ordering, hierarchy, or persisted data behavior changed.  
+**Verification required:** Run lint/build and the authenticated sidebar navigation browser checks at desktop/mobile widths; visually confirm row spacing and active/expanded states.
 
 ## 7. Requirements traceability
 
