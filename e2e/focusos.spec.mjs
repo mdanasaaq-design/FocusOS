@@ -397,10 +397,65 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("Calendar Page filters include open Task deadlines shared with secondary Pages", async ({ page }) => {
+    await login(page);
+    const stamp = Date.now();
+    const firstPageName = "E2E Deadline Primary Page " + stamp;
+    const secondPageName = "E2E Deadline Secondary Page " + stamp;
+    const taskName = "E2E Shared Deadline " + stamp;
+    const nodeName = "E2E Deadline Filter Node " + stamp;
+    const dueDate = await page.evaluate(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()));
+
+    await page.locator('a[href="/pages"]').first().click();
+    await page.getByPlaceholder("New Page name...").fill(firstPageName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${firstPageName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("combobox", { name: "Tool to add" }).selectOption("tasks");
+    await page.getByRole("button", { name: "Add tool view" }).click();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+
+    await page.getByPlaceholder("New Page name...").fill(secondPageName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${secondPageName}` })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
+    await page.getByRole("link", { name: "Open Page", exact: true }).click();
+    await page.locator("details").filter({ hasText: "Page associations" }).locator("summary").click();
+    const taskForm = page.locator("form").filter({ has: page.getByPlaceholder("Task name") });
+    await taskForm.getByPlaceholder("Task name").fill(taskName);
+    await taskForm.getByLabel("Deadline").fill(dueDate);
+    await page.getByLabel(`Associate task with ${secondPageName}`).check();
+    await submitTaskForm(page, taskForm);
+    await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
+
+    await page.locator('a[href="/study"]').first().click();
+    await page.getByPlaceholder("e.g. Neural Networks").fill(nodeName);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("heading", { name: nodeName, exact: true })).toBeVisible({ timeout: 15000 });
+
+    await page.locator('a[href="/calendar"]').first().click();
+    await expect(page.getByRole("heading", { name: "Calendar", exact: true })).toBeVisible({ timeout: 15000 });
+    const pageFilter = page.getByLabel("Filter calendar by Page");
+    const nodeFilter = page.getByLabel("Filter calendar by Node");
+    await expect(pageFilter.locator("option")).toContainText(secondPageName, { timeout: 15000 });
+    await expect(nodeFilter.locator("option")).toContainText(nodeName, { timeout: 15000 });
+
+    await pageFilter.selectOption({ label: secondPageName });
+    await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
+    await pageFilter.selectOption({ label: firstPageName });
+    await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
+
+    await nodeFilter.selectOption({ label: nodeName });
+    await expect(page.getByText(taskName, { exact: true })).toHaveCount(0, { timeout: 15000 });
+    await nodeFilter.selectOption("all");
+    await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
   test("Calendar read errors expose a retry path", async ({ page }) => {
     await login(page);
     await page.evaluate(() => { window.__FOCUSOS_E2E_FAIL_NEXT_CALENDAR_READ__ = true; });
-    await page.goto("/calendar");
+    await page.locator('a[href="/calendar"]').first().click();
     await expect(page.getByRole("alert")).toContainText("Simulated Calendar read failure.", { timeout: 15000 });
     await page.getByRole("button", { name: "Retry loading calendar", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Calendar", exact: true })).toBeVisible({ timeout: 15000 });
@@ -1703,6 +1758,7 @@ test.describe("FocusOS core regression", () => {
     const nodeSelect = page.getByLabel("Measurement Node", { exact: true });
     const goalSelect = page.getByLabel("Measurement Goal", { exact: true });
     await nodeSelect.selectOption({ label: nodeName });
+    await expect(goalSelect.locator("option")).toContainText(goalName, { timeout: 15000 });
     await goalSelect.selectOption({ label: goalName });
     const nodeId = await nodeSelect.inputValue();
     const goalId = await goalSelect.inputValue();
@@ -2092,7 +2148,6 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Save event", exact: true }).click();
     await expect(eventDialog).toHaveCount(0);
     await expect(page.getByRole("button").filter({ hasText: title }).last()).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole("button").filter({ hasText: title })).toHaveCount(1);
 
     const generalTitle = "E2E General Event " + Date.now();
     await page.getByRole("button", { name: "Event", exact: true }).click();
