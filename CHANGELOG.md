@@ -1,7 +1,7 @@
 ## 2026-12-07 — Add capability checklist to Page creation
 
-- Added an optional, collapsed-by-default feature checklist to the Create Page form. Users can select built-in or user-created capabilities before saving; selecting none still creates a blank Page.
-- Extended `addPage` to accept and normalize optional initial Page configuration. Existing callers retain the prior empty-Page defaults.
+- Added optional, collapsed-by-default feature checklists to root Page creation and both child-Page creation entry points. Users can select built-in or user-created capabilities before saving; selecting none still creates a blank Page.
+- Extended `addPage` to accept and normalize optional initial Page configuration. Existing callers retain the prior empty-Page defaults. The capability draft resets when the authenticated account changes.
 - Added data-layer regression assertions for selected capability persistence and the default hidden navigation state.
 - Lint, data-layer, browser and build verification are pending on the updated PR head.
 
