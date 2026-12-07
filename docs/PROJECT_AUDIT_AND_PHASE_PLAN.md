@@ -36,7 +36,7 @@ Percentages estimate acceptance scope completed within each phase. They are not 
 |---|---:|---|---:|
 | 0 — Audit and scope lock | **100%** | Complete | 0 h |
 | 1 — Secure foundation and data integrity | **100%** | Complete | 0 h |
-| 2 — Integrated product workflows | **54% (provisional)** | P2A accepted on exact head `1e8e6c3`; P2B is the sole active package; P2C–P2D queued |Phase 2 Playwright 46/46 on code SHA `ad7e131` | Reforecast package by package |
+| 2 — Integrated product workflows | **54% (provisional)** | P2A accepted on exact head `1e8e6c3`; P2B is the sole active package; P2C–P2D queued | Reforecast package by package |
 | 3 — Product quality and compatibility | **25% (provisional)** | Frozen / queued; partial implementation exists from the earlier mixed branch, but no new Phase 3 work until Phase 2 exits | Reforecast after Phase 2 closes |
 | 4 — Release candidate and production verification | **0%** | Blocked by prior gates | 4–8 h |
 | **Remaining** | — | — | **Not reforecast; estimate package by package** |
