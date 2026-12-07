@@ -1,3 +1,11 @@
+## 2026-12-07 — Align sidebar Page navigation spacing
+
+- Removed redundant top padding above the user-created Page tree so Page links follow the same vertical rhythm as fixed system navigation entries.
+- Preserved the existing Page visibility rules, hierarchy indentation, ordering and persisted data.
+- Visual/browser verification is pending; this is a focused UX correction, not a claim that the broader navigation audit is complete.
+
+---
+
 ## 2026-12-07 — Establish continuous full-project audit
 
 - Added `docs/CONTINUOUS_PRODUCT_AUDIT.md` to track file-by-file review, requirements traceability, findings, severity, regression tests and release-readiness gates alongside Phase 2.
