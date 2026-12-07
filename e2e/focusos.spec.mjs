@@ -621,7 +621,7 @@ test.describe("FocusOS core regression", () => {
     await expect(placements).toHaveCount(2);
     const persistedOrder = await placements.evaluateAll((cards) => cards.map((card) => card.querySelector("p.font-semibold")?.textContent?.trim()));
     expect(persistedOrder).toEqual(["Tasks", "Focus Sessions"]);
-    await expect(placements.nth(0).getByLabel("Task layout", { exact: true })).toHaveValue("list");
+    await expect(taskLayout(placements.nth(0))).toHaveValue("list");
   });
 
   test("Trash restores Page subtrees and permanent deletion preserves underlying records", async ({ page }) => {
@@ -1444,6 +1444,7 @@ test.describe("FocusOS core regression", () => {
 
     page.once("dialog", (confirmation) => confirmation.accept());
     await page.getByRole("button", { name: "Archive task: " + taskName, exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Task archived." })).toBeVisible({ timeout: 15000 });
     await expect(task).toHaveCount(0);
     await page.reload();
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(0);
@@ -1451,7 +1452,8 @@ test.describe("FocusOS core regression", () => {
     const archivedTask = page.getByTestId("task-record").filter({ hasText: taskName });
     await expect(archivedTask).toBeVisible();
     await archivedTask.getByRole("button", { name: "Restore task: " + taskName, exact: true }).click();
-    await expect(archivedTask).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Task restored." })).toBeVisible({ timeout: 15000 });
+    await expect(archivedTask.getByRole("button", { name: "Complete task: " + taskName, exact: true })).toBeVisible();
   });
 
   test("Dashboard layouts and widgets create, configure, duplicate, remove and persist", async ({ page }) => {
