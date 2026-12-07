@@ -49,6 +49,7 @@ export default function Pages() {
   const [newPageCapabilities, setNewPageCapabilities] = useState([]);
   const [childName, setChildName] = useState("");
   const [childIcon, setChildIcon] = useState("folder");
+  const [childCapabilities, setChildCapabilities] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -70,6 +71,7 @@ export default function Pages() {
     setNewPageName("");
     setNewPageCapabilities([]);
     setChildName("");
+    setChildCapabilities([]);
     setPageQuery("");
     setExpanded({});
     setMessage("");
@@ -292,9 +294,9 @@ export default function Pages() {
       if (selectedPage.config?.showChildren !== true) {
         await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
       }
-      const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
+      const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id, config: { capabilities: childCapabilities } });
       pendingSelectedPageId.current = ref.id;
-      setChildName(""); setChildIcon("folder"); setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
+      setChildName(""); setChildIcon("folder"); setChildCapabilities([]); setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
       setSelectedPageId(ref.id); setMessage("Child Page created.");
     } catch (err) { setError(err.message || "Unable to create Child Page."); }
     finally { setSaving(false); }
@@ -486,12 +488,23 @@ export default function Pages() {
 
           <section className="border-t border-ink-700 pt-5 space-y-3">
             <div><p className="text-sm font-semibold">Child Pages</p><p className="text-xs text-parchment-300/55 mt-1">Create folders inside this Page. Each child is a complete Page with its own capabilities, items and history.</p></div>
-            <form onSubmit={createChildPage} className="flex flex-wrap gap-2">
-              <select value={childIcon} onChange={(event) => setChildIcon(event.target.value)} className="w-28 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-sm" aria-label="Child Page icon">
-                {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
-              </select>
-              <input value={childName} onChange={(event) => setChildName(event.target.value)} aria-label="Child Page name" placeholder={`New Page inside “${selectedPage.name}”...`} className="flex-1 min-w-[180px] bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
-              <button type="submit" disabled={saving || !childName.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Plus size={15} /> Add child</button>
+            <form onSubmit={createChildPage} className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <select value={childIcon} onChange={(event) => setChildIcon(event.target.value)} className="w-28 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-sm" aria-label="Child Page icon">
+                  {PAGE_ICONS.map(([key]) => <option key={key} value={key}>{key}</option>)}
+                </select>
+                <input value={childName} onChange={(event) => setChildName(event.target.value)} aria-label="Child Page name" placeholder={`New Page inside “${selectedPage.name}”...`} className="flex-1 min-w-[180px] bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
+                <button type="submit" disabled={saving || !childName.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Plus size={15} /> Add child</button>
+              </div>
+              <details className="rounded-lg border border-ink-700 bg-ink-800/40 px-3 py-2">
+                <summary className="cursor-pointer text-xs font-medium">Choose child Page features <span className="text-parchment-300/50">({childCapabilities.length} selected)</span></summary>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                  {allCapabilities.map((capability) => <label key={capability.key} className="flex items-start gap-2 rounded-md border border-ink-700/70 px-3 py-2 text-xs">
+                    <input type="checkbox" checked={childCapabilities.includes(capability.key)} onChange={() => setChildCapabilities((current) => current.includes(capability.key) ? current.filter((key) => key !== capability.key) : [...current, capability.key])} className="mt-0.5 h-4 w-4 accent-brass-500" />
+                    <span className="min-w-0"><span className="block">{capability.label}</span><span className="block text-[11px] text-parchment-300/50">{capability.description}</span></span>
+                  </label>)}
+                </div>
+              </details>
             </form>
             {childPages.length > 0 && <div className="grid sm:grid-cols-2 gap-2">{childPages.map((child) => { const Icon = PAGE_ICONS.find(([key]) => key === child.icon)?.[1] || FileText; return <button key={child.id} type="button" onClick={() => setSelectedPageId(child.id)} className="flex items-center gap-3 rounded-lg border border-ink-700 bg-ink-800/50 px-3 py-3 text-left hover:bg-ink-800"><Icon size={17} /><span className="min-w-0 flex-1"><span className="block text-sm truncate">{child.name}</span><span className="block text-[11px] text-parchment-300/40">{pageHasChildren(visiblePageList, child.id) ? "Folder" : "Page"}</span></span><ChevronRight size={14} /></button>; })}</div>}
           </section>
