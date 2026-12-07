@@ -1,3 +1,13 @@
+## 2026-12-07 — Page creation checklist implementation
+
+- Create Page previously accepted only a name/icon and persisted an empty Page; users had to open its editor and find the Capabilities section to choose features.
+- Added an optional progressive-disclosure “Choose Page features” checklist to the creation form. It uses the existing built-in and user-defined capability registry; no selection still creates a blank Page.
+- `src/data/pages.js` now accepts optional normalized initial config; `src/pages/Pages.jsx` persists the selected capabilities; `scripts/test-pageLifecycle-data.mjs` now asserts selected capabilities persist and navigation remains opt-in.
+- Updated `prd.md`, `design.md`, `CHANGELOG.md` and the continuous audit ledger. Verification is pending on the current PR head.
+- Separate audit lead AUD-006 tracks the distinction between dedicated Page capability sections and embedded Tool views; no model or record behavior has been removed.
+
+---
+
 ## 2026-12-07 — Sidebar navigation consistency correction
 
 - Inspected the live sidebar implementation and confirmed an extra `pt-1` wrapper padding above user-created Pages, in addition to the parent navigation's normal row spacing.
