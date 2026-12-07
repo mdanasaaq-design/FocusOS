@@ -68,6 +68,7 @@ export default function Pages() {
     setSelectedPageId("");
     setDraft(DEFAULT_DRAFT);
     setNewPageName("");
+    setNewPageCapabilities([]);
     setChildName("");
     setPageQuery("");
     setExpanded({});
