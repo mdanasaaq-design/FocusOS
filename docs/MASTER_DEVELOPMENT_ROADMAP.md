@@ -1,0 +1,356 @@
+# FocusOS — Master Development Roadmap
+
+**Status:** Owner-approved development strategy; Phase 0 audit is active  
+**Adopted:** 2026-12-08  
+**Product objective:** Deliver FocusOS as a coherent, reliable, secure and intuitive Personal Operating System.
+
+This roadmap replaces the previous feature-package execution order for all new work. The older PROJECT_AUDIT_AND_PHASE_PLAN.md and PHASE_EXECUTION_CHECKLIST.md remain in the repository as historical records, not active execution authorities.
+
+## 1. Product quality standard
+
+Every phase and feature is judged against all three dimensions:
+
+1. **Engineering:** correctness, architecture, persistence, security, data integrity, recovery, maintainability and performance.
+2. **Product:** a real user problem, a clear purpose, coherent workflows and meaningful integration with the rest of FocusOS.
+3. **Experience:** understandable navigation, consistent interaction, visual hierarchy, accessibility, responsiveness and useful feedback.
+
+A feature is not complete because its screen exists or its code compiles. It must satisfy all applicable dimensions and its phase acceptance criteria.
+
+## 2. Execution rules
+
+- Work through phases in the order below. Only one phase is the active implementation phase at a time.
+- Complete the phase exit gate before starting its dependent phase.
+- Phase 0 is the current gate. Do not begin a new implementation phase until the repository audit, product scope, architecture map, file ownership map and documentation reconciliation are accepted.
+- Preserve existing working code and user data. Existing code is evidence to assess, not a reason to skip acceptance.
+- Every existing file has one primary owner phase in FILE_OWNERSHIP_MATRIX.md. New files must be assigned before or in the same change that creates them.
+- A file is frozen after its owner phase passes its exit gate. Later phases should consume its public contracts rather than redesigning it.
+- “One file, one phase” means one primary implementation owner, not a ban on necessary fixes. Reopen a frozen file only for a reproduced defect, security/data-integrity issue, or an approved contract change. Record the reason, impact, tests and re-freeze decision.
+- Prefer new feature-specific modules over repeatedly expanding shared files. Shared components and contracts should be stabilised before feature implementation.
+- Do not split work across phases in parallel. Independent audit observations may be recorded, but implementation still follows the active phase order.
+- Do not delete legacy code or records until callers, data ownership, backup coverage, migration and replacement behavior are verified.
+- No production data operation, Firestore rules deployment, destructive migration or Hosting deployment without the required explicit owner approval.
+
+## 3. Phase sequence
+
+### Phase 0 — Product definition and complete repository audit
+**Status: In progress**
+
+Purpose: establish the actual product, actual code baseline and a single accurate plan before further implementation.
+
+Work:
+- Read the repository instructions, PRD, architecture, design, decisions, product direction and historical audit records.
+- Inventory every tracked file and classify its purpose, active callers, dependencies, data contracts, tests and current disposition.
+- Compare the default branch with the current integration branch and account for every unmerged change.
+- Identify implemented, verified, incomplete, duplicated, misplaced, obsolete and defective functionality.
+- Trace the active routes, navigation, Page/Node/Tool model, data flows, Firestore collections, migrations, backups, tests and CI.
+- Decide which existing work should be preserved, completed, consolidated, redirected or retired.
+- Record unresolved product decisions instead of inventing answers.
+- Produce the file ownership matrix, dependency map, prioritised findings and a reconciled backlog.
+- Reconcile all active project documentation and clearly mark historical plans.
+
+Exit gate:
+- Complete tracked-file inventory with one primary owner phase per file.
+- Relevant source files, callers, tests and data contracts reviewed; remaining review gaps explicitly listed.
+- Every known issue has severity, evidence, impact, disposition and verification requirement.
+- Unmerged PR #91 work is mapped and preserved.
+- Product scope and unresolved owner decisions are explicit.
+- Active documentation agrees on one roadmap and one status source.
+- No implementation phase begins while a P0 audit gap or material product ambiguity remains.
+
+### Phase 1 — Architecture and engineering contracts
+**Dependency: Phase 0**
+
+Purpose: stabilise how the product is built before designing or implementing dependent layers.
+
+Work:
+- Finalise Pages, Nodes, capabilities, Tools, Tool Views, operational records and associations.
+- Define domain ownership, repository boundaries, application services and dependency direction.
+- Define stable IDs, ownership, persistence, lifecycle, archive/trash, idempotency, retry and migration contracts.
+- Define authentication-to-data access boundaries, Firestore ownership/security model and backup inventory.
+- Define shared error, loading, empty, validation and recovery contracts.
+- Review dependency and build-tool strategy.
+- Map legacy adapters and compatibility boundaries.
+- Document public interfaces and file ownership.
+
+Exit gate:
+- No unresolved core Page/Node/Tool or data-ownership contradiction.
+- Every domain has a clear owner and dependency direction.
+- Data contracts and migration invariants are documented and testable.
+- Shared interfaces are stable enough for UX, frontend and feature implementation.
+
+### Phase 2 — UX and information architecture
+**Dependency: Phase 1**
+
+Purpose: decide how people understand and use FocusOS before polishing or building screens.
+
+Work:
+- Define first-run onboarding and first successful user journey.
+- Define the fixed system areas: Dashboard, Pages, Calendar and Settings.
+- Define the separate Tools discovery/launcher experience.
+- Define Page creation, hierarchy, editing, child Pages, Nodes, capability assignment and Tool View placement.
+- Clarify the difference between a capability, a Tool, a Tool View and an underlying record.
+- Consolidate Page management into Pages and global configuration into Settings.
+- Define Calendar, Tasks, Focus, Habits, Goals, Fitness and Study/Work workflows.
+- Decide the intended role of Timetables and legacy specialist routes.
+- Specify loading, empty, success, validation, failure, retry and destructive-action journeys.
+- Review mobile navigation and responsive task flows.
+
+Exit gate:
+- Approved information architecture, navigation map and key user journeys.
+- No duplicate or competing management surfaces in the target UX.
+- Every retained feature has a clear purpose, entry point and workflow.
+- Open product decisions are explicitly approved or excluded from scope.
+
+### Phase 3 — UI and design system
+**Dependency: Phase 2**
+
+Purpose: establish one visual and interaction language before building the application shell.
+
+Work:
+- Define design tokens for colour, typography, spacing, radius, elevation and motion.
+- Define shared buttons, inputs, forms, dialogs, menus, navigation rows, cards, tables, empty states and feedback patterns.
+- Define responsive breakpoints and interaction targets.
+- Define keyboard focus, semantic structure, contrast and reduced-motion behavior.
+- Define icon and illustration usage.
+- Remove one-off component styling where a shared primitive is appropriate.
+
+Exit gate:
+- Documented and implemented design tokens.
+- Reusable components cover the agreed common patterns.
+- Component states and responsive behavior are specified.
+- Accessibility baseline is built into the shared system.
+
+### Phase 4 — Frontend application foundation
+**Dependency: Phase 3**
+
+Purpose: build the stable client shell on top of the approved UX and UI system.
+
+Work:
+- Finalise app entry, route composition, authenticated layout boundary and error boundary.
+- Implement fixed navigation and the separate Tools entry point.
+- Stabilise desktop, tablet and mobile navigation.
+- Establish shared layout, modal, form, feedback and page-loading patterns.
+- Consolidate Settings and remove duplicate Page Builder controls from Settings.
+- Establish the shared preference/runtime context contract.
+- Ensure feature routes can be registered without repeatedly redesigning App.jsx.
+
+Exit gate:
+- Stable shell, route contracts and shared layout.
+- Navigation matches the approved information architecture.
+- Settings and Pages have one clear responsibility each.
+- Shared frontend components are reusable and documented.
+- No feature-specific business logic or persistence is embedded in the shell.
+
+### Phase 5 — Authentication and user identity
+**Dependency: Phase 4**
+
+Purpose: make identity, onboarding and account state reliable.
+
+Work:
+- Stabilise Firebase app initialization and Auth provider behind the agreed interface.
+- Implement sign-in, account creation, sign-out, remembered sessions and protected routes.
+- Complete profile setup and onboarding with safe partial-failure recovery and retry.
+- Handle account switching and clear user-scoped client state.
+- Decide and implement account recovery and email-verification requirements.
+- Provide clear authentication loading and failure states.
+
+Exit gate:
+- Authenticated and unauthenticated route behavior is verified.
+- Session restoration and account switching are verified.
+- Onboarding can recover from partial writes without trapping users or duplicating Pages.
+- No cross-user client state leakage.
+- Auth flows pass emulator and browser regression tests.
+
+### Phase 6 — Database and backend foundation
+**Dependency: Phase 5**
+
+Purpose: establish dependable persistence and data safety before completing feature modules.
+
+Work:
+- Finalise Firestore collection/document contracts, indexes and owner-scoped access.
+- Review Firestore rules and prove unauthenticated and cross-user access is denied.
+- Stabilise data repositories, validation, subscriptions, error propagation and query patterns.
+- Isolate legacy data access behind compatibility adapters; prevent new features from expanding the legacy monolith.
+- Define pagination/limits and read-cost expectations for growing collections.
+- Verify backup manifests, export, additive restore and recovery.
+- Verify retry-safe, additive and non-destructive migrations.
+- Define retention and deletion behavior.
+
+Exit gate:
+- Security rules and owner isolation tests pass.
+- Every persisted domain has a documented owner and repository boundary.
+- Reads/writes validate inputs and surface recoverable errors.
+- Backup/restore covers every retained data family and is retry-safe.
+- No unresolved data-loss, duplicate-write or cross-user access defect.
+
+### Phase 7 — Core product architecture and reusable platform
+**Dependency: Phase 6**
+
+Purpose: complete the generic platform that all feature modules use.
+
+Work:
+- Stabilise Page Builder and Page lifecycle.
+- Stabilise Node hierarchy, schema, values, progress and lifecycle.
+- Stabilise capabilities and custom capability definitions.
+- Stabilise the versioned Tool Registry and supported view contracts.
+- Stabilise standalone Tools and Page-embedded Tool Views.
+- Enforce shared record identity and independent view configuration.
+- Stabilise associations between Pages, Nodes and records.
+- Separate application/domain/data/UI responsibilities.
+- Split the oversized shared Page Capability Runtime into bounded tool/runtime modules before expanding features.
+
+Exit gate:
+- Page and Node hierarchies remain distinct and verified.
+- Tool Registry, standalone and embedded views use stable contracts.
+- Shared records retain identity across contexts.
+- Lifecycle operations preserve associations and history.
+- Feature modules can be added without changing the application shell or unrelated shared files.
+
+### Phase 8 — Product feature modules
+**Dependency: Phase 7**
+
+Purpose: complete the retained user-facing capabilities as isolated, end-to-end vertical slices.
+
+Proposed internal order:
+1. Calendar, events, task deadlines and reminders.
+2. Timetable behavior, only after its product role is approved.
+3. Tasks and recurring task behavior.
+4. Focus Sessions and Timer.
+5. Habits and check-in history.
+6. Goals and progress history.
+7. Workouts and Measurements.
+8. Study/Work hierarchy and legacy import compatibility.
+9. Any additional capability explicitly approved in Phase 0.
+
+For each retained module:
+- Define the user problem and complete workflow.
+- Use the shared platform and repository contracts.
+- Implement create/read/update/archive/restore behavior as applicable.
+- Preserve record identity and associations.
+- Add domain, persistence, failure/retry and browser tests.
+- Provide consistent loading, empty, success and error states.
+- Do not create a second implementation of an existing Tool.
+
+Exit gate:
+- Every in-scope feature passes its own acceptance checklist.
+- No duplicate specialist implementation remains in primary navigation.
+- Legacy data is preserved and migration status is explicit.
+- Features work independently and inside Pages where supported.
+
+### Phase 9 — Dashboard and cross-feature integration
+**Dependency: Phase 8**
+
+Purpose: make FocusOS feel like one system rather than separate tools.
+
+Work:
+- Finalise Dashboard configuration and widget behavior.
+- Connect Pages, Tasks, Calendar, reminders, Focus, Habits, Goals and other retained modules.
+- Prevent duplicate counting across legacy and migrated records.
+- Ensure Dashboard metrics reflect source records and user preferences.
+- Verify deep links and cross-feature navigation.
+- Remove redundant metrics and widgets that do not help users act.
+
+Exit gate:
+- Dashboard configuration persists.
+- Metrics are accurate and deduplicated.
+- Cross-feature workflows preserve record identity.
+- Dashboard is useful, understandable and not overloaded.
+
+### Phase 10 — Product-wide quality and hardening
+**Dependency: Phase 9**
+
+Purpose: verify the entire product against engineering, product and experience standards.
+
+Work:
+- Full unit, integration, Firestore emulator and authenticated browser suites.
+- Full responsive review across supported viewports.
+- Keyboard, screen-reader, focus, contrast and reduced-motion review.
+- Complete localization or reduce advertised language support to what is genuinely translated.
+- Regional date/time/time-zone consistency.
+- Performance profiling, bundle analysis and query-cost review.
+- Dependency and supply-chain security review.
+- Review lint warnings, error handling, logging and recovery.
+- Remove dead code only after references, data and compatibility are proven safe.
+
+Exit gate:
+- All P0/P1 defects resolved and verified.
+- P2 defects fixed or explicitly accepted by the owner with rationale.
+- Full automated suites pass on the exact candidate commit.
+- No misleading language-support or completion claims.
+- No known critical performance, accessibility, security or data-integrity blocker.
+
+### Phase 11 — Release and production readiness
+**Dependency: Phase 10**
+
+Purpose: safely publish and operate the verified product.
+
+Work:
+- Freeze the exact release candidate and verify source provenance.
+- Verify Firebase project, Hosting configuration, Firestore rules and indexes.
+- Verify backup and recovery procedures.
+- Review production security and dependency posture.
+- Obtain explicit owner approval for deployment and any production rules/data operation.
+- Deploy only the approved artifacts.
+- Run post-deployment smoke and authenticated checks.
+- Record deployed commit, rules provenance, rollback path and release notes.
+
+Exit gate:
+- Exact deployed source and Firebase configuration are known.
+- Production smoke checks pass.
+- Backup/recovery and rollback are documented.
+- No unresolved release blocker.
+- Owner approves final production sign-off.
+
+## 4. Current transition baseline
+
+The repository was inspected through GitHub on 2026-12-08.
+
+- Repository: mdanasaaq-design/FocusOS.
+- Default branch baseline: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.
+- Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
+- PR #91 is open and draft; it changes 70 files relative to main and contains mixed implementation/quality scope. Preserve it; do not merge it as-is.
+- The audited tree contains 150 tracked files, including 77 files under src/.
+- The repository-wide structural inventory and import scan are complete. The full behavioral/source audit and product-scope reconciliation remain in progress.
+- Latest CI on e6acb1d: verify passed; Playwright had 50 passes and one Goals progress failure. See CURRENT_VERIFICATION.md.
+- A scheduled Cloud Smoke run passed on main commit 1aa2fbf; it does not establish the exact deployed source SHA.
+- No production data, Firestore rules or Hosting deployment was changed by this transition.
+- Local uncommitted working-tree state was not available through the GitHub repository connection and has not been assumed clean.
+
+Old Phase 0–4 percentages are not carried into this roadmap. They measured a different phase model and are not comparable. New phase progress begins only after Phase 0 establishes acceptance scope.
+
+## 5. Immediate interim file freezes
+
+These are temporary protections against incidental changes, not claims that their future owner phases are complete:
+
+- Pure hierarchy/lifecycle contracts: src/domain/nodeTree.js, src/domain/pageTree.js, src/domain/pageLifecycle.js and src/domain/progress.js. Reuse them; do not rewrite them without a reproduced defect or Phase 7 contract review.
+- Backup contracts: src/data/export.js, src/data/exportManifest.js and src/data/restore.js. Preserve their additive and retry-safe behavior; change only for a verified defect or Phase 6 review.
+- Firestore owner rules: firestore.rules. Do not weaken or casually edit before Phase 6 security review.
+- Firebase/Auth baseline: src/lib/firebase.js and src/lib/auth.jsx. No incidental changes before Phase 5; security or account-access defects are exceptions.
+- Legacy data compatibility: do not add new feature APIs to src/lib/data.js while Phase 6 defines the adapter boundary.
+
+Do not freeze yet: App.jsx/Sidebar, Settings surfaces, Dashboard, PageCapabilityRuntime, feature screens, or the legacy routes. Their ownership and consolidation work is explicitly scheduled.
+
+## 6. Product decisions to close in Phase 0
+
+The following must be resolved from current product direction and owner intent before affected implementation begins:
+
+- Whether Timetables remains a standalone tool, becomes part of Calendar, or is retired as a primary surface.
+- Whether Study/Work remains a specialist route or becomes only an example/use case of the universal Node/Page model.
+- Which legacy specialist routes should redirect to canonical Tools and which are compatibility-only.
+- Which legacy data families remain importable/exportable, and which receive no new UI.
+- Whether all six advertised languages must be fully translated before release, or the language selector must be narrowed until translations are complete.
+- Whether password reset and email verification are required in the first production release.
+
+Until decided, preserve existing records and avoid destructive cleanup.
+
+## 7. Progress reporting
+
+For every phase report:
+- Scope and files owned.
+- Implemented behavior.
+- Verified behavior and exact evidence.
+- Open findings and accepted risks.
+- Files frozen at exit.
+- Commit, branch and pull/deployment requirements.
+
+Never report code presence as verification, or a passing build as product completion.

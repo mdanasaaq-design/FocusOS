@@ -18,8 +18,10 @@ Use each document for one purpose:
 - `rules.md`: FocusOS-specific product, data, capability, UI, and deployment rules; read and follow alongside this file.
 - `memory.md`: concise durable project context and approved decisions; reconcile it when product decisions change.
 - `PROJECT_STATUS.md`: current work state and next priorities; update it before handing off work.
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`: authoritative dependency-ordered completion phases and exit gates.
-- `docs/PHASE_EXECUTION_CHECKLIST.md`: actionable phase acceptance and verification checklist.
+- `docs/MASTER_DEVELOPMENT_ROADMAP.md`: sole active sequential phase order, dependencies and exit gates.
+- `docs/FILE_OWNERSHIP_MATRIX.md`: one primary owner phase per file and the freeze/reopen policy.
+- `docs/CONTINUOUS_PRODUCT_AUDIT.md`: repository audit evidence, findings and review coverage.
+- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md`: historical plans only; not active execution authorities.
 - `CLAUDE.md`: Claude-specific instructions that supplement this contract. Treat stale project names, Firebase references, or architecture statements as documentation defects to reconcile, not as permission to violate current source-of-truth documents.
 
 If a file is absent, create it only when it serves one of these purposes or fills a concrete documentation gap. Avoid duplicate documents that compete to define the same thing.
@@ -34,7 +36,7 @@ If a file is absent, create it only when it serves one of these purposes or fill
 
 ## 2. Required workflow
 
-1. Inspect the current branch, recent changes, relevant source files, related tests, and relevant documentation before editing.
+1. Read docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md, verify the active phase and file ownership, then inspect the current branch, recent changes, relevant source files, related tests and documentation before editing. Phase 0 audit must pass before new implementation phases begin.
 2. Identify the user-visible goal, affected contracts, data risks, and acceptance criteria.
 3. Make changes in a focused branch or pull request. Do not push directly to `main` unless the user explicitly authorizes direct-to-main changes and repository policy permits it.
 4. Implement related work in coherent batches. Avoid unrelated refactors and repeated micro-commits.
@@ -116,5 +118,7 @@ Use status labels consistently: **Implemented**, **Partial**, **Planned**, **Ver
 
 - Make reasonable engineering decisions without asking the user to approve routine implementation details.
 - Ask a question only when a missing decision materially affects product direction, user data, security, cost, or an irreversible action.
+- Work in the exact sequential phase order in docs/MASTER_DEVELOPMENT_ROADMAP.md; never run implementation phases in parallel.
+- Give each file one primary owner phase. Freeze it after that phase passes its exit gate; reopen only for a reproduced defect, security/data-integrity issue or approved contract change, with regression coverage and a recorded reason.
 - Work in large, coherent phases, but keep changes reviewable and preserve a reliable rollback path.
 - Provide concise, evidence-based progress updates. Do not claim background work continues after a response unless an actual supported process has been started.

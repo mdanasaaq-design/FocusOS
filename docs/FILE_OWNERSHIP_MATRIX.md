@@ -1,0 +1,250 @@
+# FocusOS — File Ownership and Phase Allocation Matrix
+
+**Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
+**Baseline inventory:** 150 tracked files; 77 files under src/  
+**Rule:** Every baseline file appears exactly once and has one primary owner phase. This is a primary responsibility assignment, not a claim that the file is complete or verified.
+
+## 1. How to use this matrix
+
+- The phase listed for a file owns its planned structural or behavioral changes.
+- A file is frozen after its owner phase passes its exit gate.
+- Later phases consume its public interface and should not redesign it.
+- A frozen file may be reopened only for a reproduced defect, security/data-integrity issue or approved contract change. Record the reason, affected dependants, regression tests and re-freeze decision.
+- New files must be assigned to one phase before or in the same change that creates them.
+- Tests are assigned to the phase that owns the behavior they primarily verify. Broad integration harnesses are assigned to Phase 10.
+- The two new planning documents are listed separately below because they were created as part of this transition and are not in the 150-file source baseline.
+
+## 2. Baseline file allocation
+
+### P0 — Product definition and repository audit (16 files)
+
+- APP_BENCHMARK.md
+- AUDIT/APPENDIX_A_NARRATIVE_AND_SECTIONS.md
+- AUDIT/APPENDIX_B_FULL_BACKLOG_FOS-001_to_038.md
+- AUDIT/CLAUDE_AUDIT_STATE.md
+- AUDIT/FINAL_CLAUDE_AUDIT.md
+- AUDIT/FINAL_REMEDIATION_STATUS.md
+- CHANGELOG.md
+- PRODUCT_DIRECTION.md
+- PROJECT_STATUS.md
+- README.md
+- docs/CONTINUOUS_PRODUCT_AUDIT.md
+- docs/PHASE0_SOURCE_AUDIT.md
+- docs/PHASE_EXECUTION_CHECKLIST.md
+- docs/PROJECT_AUDIT_AND_PHASE_PLAN.md
+- prd.md
+- tasks.md
+
+### P1 — Architecture and engineering contracts (12 files)
+
+- .gitignore
+- .oxlintrc.json
+- AGENTS.md
+- CLAUDE.md
+- architecture.md
+- docs/DECISIONS.md
+- docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md
+- memory.md
+- package-lock.json
+- package.json
+- rules.md
+- vite.config.js
+
+### P2 — UX and information architecture (2 files)
+
+- design.md
+- docs/FOCUSOS_SITE_MAP.md
+
+### P3 — UI and design system (10 files)
+
+- postcss.config.js
+- public/favicon.svg
+- public/icons.svg
+- src/components/LiveClock.jsx
+- src/components/Logo.jsx
+- src/components/ProgressRing.jsx
+- src/components/StatCard.jsx
+- src/components/TimePicker.jsx
+- src/index.css
+- tailwind.config.js
+
+### P4 — Frontend application foundation (9 files)
+
+- index.html
+- src/App.jsx
+- src/components/Layout.jsx
+- src/components/PreferenceRuntime.jsx
+- src/components/Sidebar.jsx
+- src/components/SystemPreferences.jsx
+- src/main.jsx
+- src/pages/Settings.jsx
+- src/pages/SettingsHub.jsx
+
+### P5 — Authentication and user identity (6 files)
+
+- .env.example
+- src/lib/auth.jsx
+- src/lib/firebase.js
+- src/lib/preferences.js
+- src/pages/Login.jsx
+- src/pages/ProfileSetup.jsx
+
+### P6 — Database and backend foundation (12 files)
+
+- firestore.indexes.json
+- firestore.rules
+- scripts/test-backup-restore-emulator.mjs
+- scripts/test-backup-restore.mjs
+- scripts/test-firestore-rules.mjs
+- scripts/test-legacyMigration.mjs
+- src/data/export.js
+- src/data/exportManifest.js
+- src/data/legacyMigration.js
+- src/data/restore.js
+- src/lib/data.js
+- tests/export-manifest.test.js
+
+### P7 — Core product architecture and reusable platform (36 files)
+
+- scripts/test-nodePathRepair-emulator.mjs
+- scripts/test-nodeTree.mjs
+- scripts/test-nodeValidation.mjs
+- scripts/test-pageLifecycle-data.mjs
+- scripts/test-pageLifecycle-emulator.mjs
+- scripts/test-pageLifecycle.mjs
+- scripts/test-pageTree.mjs
+- scripts/test-progress.mjs
+- scripts/test-shared-records-emulator.mjs
+- src/application/nodePathWrites.js
+- src/application/pageLifecycle.js
+- src/components/NodeCapabilityDataEditor.jsx
+- src/components/NodeFieldBuilder.jsx
+- src/components/NodeFieldValueEditor.jsx
+- src/components/PageCapabilityRuntime.jsx
+- src/data/capabilityActivity.js
+- src/data/nodeActivity.js
+- src/data/nodeValidation.js
+- src/data/nodeValues.js
+- src/data/nodes.js
+- src/data/pages.js
+- src/data/toolSettings.js
+- src/data/userCapabilities.js
+- src/domain/nodeTree.js
+- src/domain/pageLifecycle.js
+- src/domain/pageTree.js
+- src/domain/progress.js
+- src/modules/capabilities.js
+- src/modules/registry.js
+- src/pages/NodeDetail.jsx
+- src/pages/Pages.jsx
+- src/pages/StandaloneTool.jsx
+- src/pages/ToolLauncher.jsx
+- src/pages/UserPage.jsx
+- src/tools/registry.js
+- tests/tool-registry.test.js
+
+### P8 — Product feature modules (25 files)
+
+- src/application/focusTimer.js
+- src/data/habitRules.js
+- src/data/planning.js
+- src/domain/activityAttempt.js
+- src/domain/goalProgress.js
+- src/domain/measurement.js
+- src/domain/taskSchedule.js
+- src/lib/dates.js
+- src/lib/hijri.js
+- src/lib/reminders.js
+- src/lib/study.js
+- src/lib/timetable.js
+- src/pages/Academics.jsx
+- src/pages/Calendar.jsx
+- src/pages/ComingSoon.jsx
+- src/pages/Exercise.jsx
+- src/pages/Habits.jsx
+- src/pages/Pomodoro.jsx
+- src/pages/Study.jsx
+- src/pages/Tasks.jsx
+- src/pages/Timetables.jsx
+- tests/focusTimer.test.js
+- tests/habitRules.test.js
+- tests/planning.test.js
+- tests/timetable.test.js
+
+### P9 — Dashboard and cross-feature integration (6 files)
+
+- src/components/DashboardBuilder.jsx
+- src/components/DraggableDashboardGrid.jsx
+- src/domain/dashboardMetrics.js
+- src/modules/dashboard.js
+- src/pages/Dashboard.jsx
+- tests/dashboardMetrics.test.mjs
+
+### P10 — Product-wide quality and hardening (11 files)
+
+- .github/workflows/ci.yml
+- CURRENT_VERIFICATION.md
+- docs/testing.md
+- e2e/focusos.spec.mjs
+- playwright.config.mjs
+- playwright.smoke.config.mjs
+- scripts/support/fakeFirestore.mjs
+- scripts/support/firebaseAppStub.mjs
+- src/lib/i18n.js
+- tests/core.test.js
+- tests/preferences.test.mjs
+
+### P11 — Release and production readiness (5 files)
+
+- .firebaserc
+- .github/workflows/production-smoke.yml
+- firebase.json
+- scripts/check-production-firebase-config.mjs
+- tests/production-smoke.spec.js
+
+## 3. New planning documents
+
+- docs/MASTER_DEVELOPMENT_ROADMAP.md — Phase 0, product definition and audit authority.
+- docs/FILE_OWNERSHIP_MATRIX.md — Phase 1, architecture and engineering ownership contract.
+
+## 4. Files requiring special handling
+
+| File or group | Current finding | Required disposition |
+|---|---|---|
+| src/components/PageCapabilityRuntime.jsx | Large shared runtime containing multiple tool implementations | Phase 7 must split stable shared runtime contracts from feature-specific modules before Phase 8 expands tools |
+| src/lib/data.js | Legacy data gateway still used by multiple active and legacy screens | Phase 6 defines a compatibility boundary; do not add new feature APIs here |
+| src/pages/Settings.jsx and src/pages/SettingsHub.jsx | Page Builder and preference controls overlap across Settings surfaces | Phase 4 consolidates responsibilities; Pages is the canonical Page Builder |
+| src/components/SystemPreferences.jsx and src/pages/Settings.jsx | Both edit overlapping preferences stored in the same user config document | Phase 4 establishes one authoritative editor and shared preference state |
+| src/modules/registry.js | Legacy app-module metadata coexists with active Node namespace validation | Phase 7 preserves NODE_MODULE_KEYS and retires obsolete navigation metadata only after full reference verification |
+| src/pages/Academics.jsx, src/pages/ComingSoon.jsx, src/pages/Tasks.jsx, src/components/ProgressRing.jsx | No incoming imports were found in the source import scan | Candidate dead code only; verify route, compatibility, test and data responsibilities before removal |
+| src/pages/Pomodoro.jsx, src/pages/Exercise.jsx, src/pages/Habits.jsx, src/pages/Study.jsx and src/pages/Timetables.jsx | Legacy/specialist routes remain in App.jsx while the sidebar uses the fixed system areas and Tool launcher | Phase 0 decides retained product purpose; later redirect or retire only after data preservation and replacement verification |
+| src/domain/nodeTree.js, src/domain/pageTree.js, src/domain/pageLifecycle.js, src/domain/progress.js | Pure domain contracts with existing test/CI evidence | Interim freeze; reuse and do not rewrite without a reproduced defect |
+| src/data/export.js, src/data/exportManifest.js, src/data/restore.js | Explicit backup inventory and additive restore contract with emulator/unit coverage | Interim freeze; preserve current recovery semantics |
+| firestore.rules | Owner-scoped user subtree rules with emulator owner-isolation evidence | Interim freeze; no weakening; Phase 6 owns any security review/change |
+| src/pages/ProfileSetup.jsx | Onboarding labels the first item as a Node while the current action creates a Page; profile/config/Page writes are sequential | Phase 5 corrects terminology and verifies partial-failure/retry/idempotency behavior |
+| src/pages/Dashboard.jsx and src/lib/dates.js | Some Dashboard date helpers use hardcoded en-IN formatting and browser-local day math | Phase 8/9 verifies configured locale and time-zone consistency |
+| src/data/capabilityActivity.js | Page-scoped activity listeners merge direct and array associations; current Page queries do not apply the optional limit/sinceDate server-side | Phase 7 measures read volume and defines safe pagination/query behavior before scaling |
+| src/data/pages.js | Permanent Page deletion deletes the root before later descendant chunks; a failure after the first 400-document chunk can strand descendants and make root-based retry fail | Phase 7 makes subtree deletion resumable and tests a >400-Page injected failure; do not freeze this file before that acceptance |
+| Dashboard configuration and Page lifecycle | Global Dashboard widgets retain Page IDs after permanent Page deletion | Phase 7/9 defines and tests safe cleanup of stale Page widget references |
+
+## 5. Interim freeze policy
+
+The following files are protected against incidental edits immediately. This is not phase acceptance:
+
+- Pure Node/Page hierarchy and lifecycle domain modules listed above.
+- Backup export, manifest and additive restore contracts.
+- Firestore owner-isolation rules.
+- Firebase/Auth initialization and provider, except a reproduced access/security defect.
+- Legacy data gateway: no new feature APIs until Phase 6 defines the adapter boundary.
+
+The frontend shell, Settings, Dashboard, Page runtime and legacy specialist routes are deliberately not frozen; they have known consolidation or architecture work in their assigned phases.
+
+## 6. Inventory validation
+
+- Baseline tracked files mapped: 150.
+- Source files under src/: 77.
+- Files assigned exactly once: 150.
+- Unassigned files: 0.
+- Duplicate assignments: 0.
+
+If the repository tree changes, update this matrix in the same commit that adds, removes or reassigns a file.

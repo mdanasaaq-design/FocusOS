@@ -1,5 +1,13 @@
 # FocusOS
 
+## Current development roadmap — 2026-12-08
+
+FocusOS is being developed as a Personal Operating System across three quality dimensions: Engineering, Product and Experience. The active sequential roadmap is docs/MASTER_DEVELOPMENT_ROADMAP.md; primary file ownership and freeze rules are in docs/FILE_OWNERSHIP_MATRIX.md.
+
+**Current phase:** Phase 0 — complete repository audit and product-definition reconciliation. No new implementation phase starts until its exit gate passes. The previous Phase 0–4 feature-package plan is historical.
+
+**Current baseline:** the audited integration branch is work/phase-2-3-mainline-integration at e6acb1d; PR #91 is open and draft. Its changes are preserved but not accepted as a complete release. See PROJECT_STATUS.md and CURRENT_VERIFICATION.md for exact evidence.
+
 FocusOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
 
 > **FocusOS provides the tools; the user builds their own FocusOS.**
@@ -7,8 +15,15 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 
 ## Project documentation and execution plan
 
-- [Accelerated phased completion plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) — authoritative phase sequence, scope, dependencies, and exit gates.
-- [Phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — actionable acceptance and verification gates.
+- Active sequential roadmap: docs/MASTER_DEVELOPMENT_ROADMAP.md
+- File ownership and freeze matrix: docs/FILE_OWNERSHIP_MATRIX.md
+- Audit findings and coverage: docs/CONTINUOUS_PRODUCT_AUDIT.md
+- Historical package plan/checklist: docs/PROJECT_AUDIT_AND_PHASE_PLAN.md and docs/PHASE_EXECUTION_CHECKLIST.md (not active)
+
+- [Master development roadmap](docs/MASTER_DEVELOPMENT_ROADMAP.md) — active sequential phases, dependencies and exit gates.
+- [File ownership matrix](docs/FILE_OWNERSHIP_MATRIX.md) — primary phase owner and freeze rules for every audited file.
+- [Continuous product audit](docs/CONTINUOUS_PRODUCT_AUDIT.md) — audit coverage, findings and requirements traceability.
+- [Historical package plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [historical checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — retained for traceability, not active execution.
 - [Phase 0 source audit](docs/PHASE0_SOURCE_AUDIT.md) — current feature inventory, data ownership, CI evidence, and P0 findings.
 - [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next task.
 - [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.
