@@ -128,3 +128,32 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** Repeated edits to shared files across feature phases increase regression risk, blur ownership and make it difficult to know when a foundation is stable.
 - **Consequences:** New files are assigned before or in the same change that creates them. A frozen file may be reopened only for a reproduced defect, security/data-integrity issue or approved contract change; the reason, affected dependants, regression tests and re-freeze decision must be recorded. This is a primary-owner rule, not an absolute ban on necessary fixes.
 - **Source:** Owner direction in the 2026-12-08 FocusOS project conversation; docs/FILE_OWNERSHIP_MATRIX.md.
+
+
+## D-015 — Node deletion and retention policy (2026-12-08)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** Whether Nodes remain archive/restore-only, gain a 30-day Trash lifecycle, or support another explicit deletion policy.
+- **Current implementation:** Node archive/restore exists; there is no permanent-delete operation or Node Trash flow. Node values and activity are stored in nested subcollections, and operational records may reference Nodes.
+- **Proposed interim safeguard:** Keep Nodes archive/restore-only. Do not add permanent deletion or recursive cleanup until the owner approves the retention and recovery contract.
+- **Alternatives and trade-offs:** Archive-only preserves history but can accumulate unused Nodes; Trash supports recovery but requires recursive descendant and reference handling; permanent deletion is simpler for users but risks destroying Node history and dangling linked records.
+- **Required consequences if deletion is approved:** Define descendant behavior, Node values/activity subcollections, Activity/Dashboard references, backup/restore, recovery and retention before Phase 7 implementation.
+- **Source:** AUD-027 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `prd.md` §5.2.
+
+## D-016 — Task recurrence and reminder delivery semantics (2026-12-08)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** Separate recurrence from reminders. The current Task control labeled “Reminder” actually configures completion-driven recurrence; Habit reminder time is stored/displayed but no notification is delivered.
+- **Proposed interim direction:** Rename the Task control to “Repeat” and reserve “Reminder” for a behavior that actually alerts the user. Decide whether Task/Habit reminders are display-only preferred times, in-app alerts while FocusOS is open, or device notifications.
+- **Alternatives and trade-offs:** Display-only preferences are simple but must be labeled honestly; in-app alerts need an active-session scheduler; device notifications require permission, scheduling, offline behavior and potentially additional Firebase infrastructure.
+- **Required consequences:** Update PRD/Product Direction, define permissions and delivery semantics, and add tests before advertising reminders as functional.
+- **Source:** AUD-034 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.
+
+## D-017 — Navigation visibility for child Pages with hidden ancestors (2026-12-08)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** How a child Page configured for primary navigation behaves when its parent Page is hidden from navigation.
+- **Proposed direction:** A child with `showInNavigation = true` should remain discoverable by being promoted to the nearest visible ancestor or root level while retaining its actual `parentId`. This matches the Page editor's promise that a visible Page appears alongside the fixed system areas.
+- **Alternative:** Require every ancestor to be visible and make the child visibility control inherit/reflect that constraint. This preserves strict tree navigation but must not silently accept an ineffective visible setting.
+- **Required consequences:** Implement the chosen rule in Sidebar and Page editor, including search, active state and Dashboard-pinned children; add authenticated browser tests.
+- **Source:** AUD-032 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.

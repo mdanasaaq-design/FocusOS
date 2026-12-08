@@ -967,3 +967,14 @@ No application code, build, or deployment is part of this planning change.
 - Confirmed Task's “Reminder” field is persisted as recurrence and generates a next Task on completion; no notification is delivered. Habit reminder time is stored/displayed only, with no notification delivery module. Record AUD-034 for UX semantics and product scope.
 - Confirmed Focus supports only focus and short-break phases; long-break duration and sessions-until-long-break are absent from runtime and Tool Registry config despite the Product Direction requirement. Record AUD-035.
 - Verified Measurements already shows change since previous entry and Workout shows recent volume; no gap recorded for those requirements.
+
+
+## Owner decisions required before Phase 0 exit
+
+The following decisions are recorded as proposals, not accepted product behavior:
+
+- **D-015 / AUD-027 — Node deletion:** archive-only versus 30-day Trash/permanent deletion, including descendants and history retention.
+- **D-016 / AUD-034 — Reminder semantics:** Task recurrence label and whether Task/Habit reminder settings should deliver actual notifications or remain display-only.
+- **D-017 / AUD-032 — Child Page navigation:** promote a visible child when its parent is hidden, or require visible ancestors and enforce that rule in the editor.
+
+No implementation decision has been made on the owner's behalf.
