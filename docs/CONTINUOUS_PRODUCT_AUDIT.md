@@ -275,12 +275,12 @@ At baseline `b5df690` (audit-ledger commit `7710d438d2ba296844c06723115315e0746a
 
 SettingsHub renders SystemPreferences while Settings.jsx also exposes overlapping language, locale, time-zone, clock, greeting and calendar preferences. Both write overlapping values to the same user config document through separate component state. The controls expose different input options and can overwrite each other's changes. Establish one authoritative editor and shared preference state before freezing Settings.
 
-### AUD-009 — Onboarding terminology and partial-write recovery
+### AUD-009 — Onboarding partial-write recovery
 
 **Severity:** P1  
-**Status:** Investigating — Phase 5 acceptance blocker
+**Status:** Confirmed code-path defect — detailed root cause and correction criteria are recorded in AUD-028
 
-ProfileSetup describes the optional first item as a Node, but its finish handler creates a Page. The handler writes profile, then preferences, then the optional Page as separate operations. The profile is marked onboardingCompleted before the remaining writes finish, while the route Gate uses profile existence to leave setup. A failure after the profile write may leave onboarding partially persisted; retrying an ambiguous Page write may also create duplicates because the Page uses an auto-generated ID. Reproduce and design retry-safe onboarding before Phase 5 acceptance.
+The audited user-facing label in `src/pages/ProfileSetup.jsx` is “Create your first Page (optional)”; the earlier claim that the screen calls it a Node was incorrect and is superseded by AUD-020's source recheck. The actual defect is the multi-write completion sequence: profile is written with `onboardingCompleted: true`, then preferences, then the optional Page. The route Gate exits setup on profile existence, before later writes are acknowledged. An ambiguous Page write also uses an auto-generated ID and may duplicate on retry. See AUD-028 for the exact control-flow evidence and Phase 5 acceptance tests.
 
 ### AUD-010 — Legacy specialist routes and app-module registry drift
 
@@ -358,12 +358,12 @@ src/lib/data.js remains a broad legacy Firestore gateway used by active screens 
 
 The E2E file contains six @phase3 tests for time format, language/RTL, keyboard focus/reduced motion, accessible names, responsive surfaces and regional preferences. package.json exposes test:e2e:phase3, but the current CI workflow runs the phase2 subset. Include the required quality suite in Phase 10 CI before release.
 
-### AUD-020 — Product and implementation terminology drift in onboarding
+### AUD-020 — Historical onboarding terminology report was a false positive
 
-**Severity:** P2 UX  
-**Status:** Confirmed
+**Severity:** P3 documentation correction  
+**Status:** Superseded after source recheck on e6acb1d
 
-ProfileSetup says “first node” and stores a Page. This conflicts with the accepted distinction between Pages and Nodes. Correct user-facing terminology and ensure onboarding creates the intended entity.
+The current audited `ProfileSetup.jsx` visibly labels the optional item “Create your first Page (optional)” and creates a Page. The internal React state variable remains named `firstNode`, but that implementation identifier is not user-facing and does not establish a product terminology defect. Do not change the product model or onboarding copy on the basis of this old finding. The separate onboarding partial-write defect remains open under AUD-009/AUD-028.
 
 ### AUD-021 — Product status and historical documentation are inconsistent
 

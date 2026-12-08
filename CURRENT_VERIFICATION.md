@@ -22,9 +22,11 @@
 The Goals target-progress workflow failed in the test “Goals support target progress, date range, Node association, status, editing, archive and history persistence”.
 
 Expected: “5 / 10 pages”.  
-Received: “0 / 10 pages”; the save control remained in its saving state in the failure snapshot.
+Received: “0 / 10 pages”.
 
-This is an open P1 investigation until the root cause is reproduced, fixed and verified on a new exact head. Do not mark the Goals workflow complete based on the earlier successful test run.
+The downloaded Playwright artifact proves the write succeeded: the progress input cleared and the “Recent progress” history showed a 5-page entry dated 07 Dec 2026. The Goal itself had `metadata.startDate = 2026-12-08`, so the aggregation correctly excluded the earlier-dated event. The trace shows the document timezone was UTC after PreferenceRuntime loaded, while the Goal form had initialized its start date using the Asia/Kolkata fallback before preference hydration. The defect is a timezone/date initialization race, not a failed Firestore write. See AUD-011 for the source-level trace and correction requirements.
+
+This remains an open P1 defect until Goal date state and progress event dates use the same resolved timezone and a deterministic timezone-boundary regression passes on a new exact head. Do not mark the Goals workflow complete.
 
 ### Other current verification limits
 
@@ -641,3 +643,10 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 
 - CI #47655009935 (PR #91 workflow checkpoint) passed `npm ci`, lint, `npm test` and `npm run build`; lint reported 18 warnings and 0 errors. Build output: main App chunk 77.13 KB; largest emitted JS chunk 243.83 KB; no >500 KB chunk warning.
 - Its authenticated emulator/Playwright job is still running. The expanded accessibility audit and all 51 browser tests must pass before this branch is treated as verified.
+
+
+## 2026-12-08 — Additional source-trace corrections
+
+- Goals CI failure: persisted progress history is dated 2026-12-07 while the Goal start date is 2026-12-08; preference hydration changes the document timezone to UTC after the Goal form's Asia/Kolkata fallback initialization. See AUD-011.
+- Onboarding: profile completion is published before config and optional Page writes complete; Gate exits on profile existence. See AUD-028. The current visible label already says Page; the earlier “first Node” terminology finding is superseded.
+- Node lifecycle: archive/restore exists, but the permanent-delete/Trash policy is not specified. Owner decision required; see AUD-027.

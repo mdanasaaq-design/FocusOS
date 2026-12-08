@@ -42,7 +42,7 @@
 ### Highest-priority audit findings
 1. Duplicate Page Builder controls in Settings and Pages.
 2. Duplicate preference editors in Settings and System Settings write overlapping values to the same user config.
-3. Onboarding calls its first Page a Node and marks the profile complete before config/first-Page writes finish; Gate exits setup on profile existence. This is a confirmed partial-failure defect (AUD-028).
+3. Onboarding visibly labels the optional first item as a Page (the older contrary audit note was a false positive), but marks the profile complete before config/first-Page writes finish; Gate exits setup on profile existence. This is a confirmed partial-failure defect (AUD-028).
 4. Legacy specialist routes and old MODULES metadata coexist with the fixed navigation and Tool Registry.
 5. PageCapabilityRuntime is a large multi-tool component; lib/data.js remains a legacy data gateway beside newer repositories.
 6. Latest Goals progress E2E regression is open; the Activity write succeeds, but timezone-inconsistent date initialization causes the aggregate to exclude the entry (AUD-011).
@@ -52,6 +52,8 @@
 10. Page-scoped Activity reads do not apply the optional limit/sinceDate server-side.
 11. Permanent deletion of a Page subtree larger than 400 documents may strand descendants if a later chunk fails, because the root is deleted first.
 12. Dashboard widget configuration can retain Page IDs after Page deletion; Calendar and Dashboard use different deadline sources.
+13. Node archive/restore exists, but permanent deletion/Trash policy is undefined and requires an owner decision (AUD-027).
+14. Onboarding can exit before preferences/first Page persist because profile completion is written first (AUD-028).
 
 ### Next action
 Complete the Phase 0 source/behavior audit, trace all data and route contracts, finish the findings and product decisions, and reconcile the documentation. Do not start Phase 1 or feature implementation before Phase 0 passes.
