@@ -24,7 +24,7 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - [File ownership matrix](docs/FILE_OWNERSHIP_MATRIX.md) — primary phase owner and freeze rules for every audited file.
 - [Continuous product audit](docs/CONTINUOUS_PRODUCT_AUDIT.md) — audit coverage, findings and requirements traceability.
 - [Historical package plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [historical checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — retained for traceability, not active execution.
-- [Phase 0 source audit](docs/PHASE0_SOURCE_AUDIT.md) — current feature inventory, data ownership, CI evidence, and P0 findings.
+- [Historical Phase 0 source-audit snapshot](docs/PHASE0_SOURCE_AUDIT.md) — 2026-12-03 baseline only; use the continuous audit for current evidence.
 - [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next task.
 - [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.
 - [Current verification](CURRENT_VERIFICATION.md) — observed test/CI evidence and deployment status.
@@ -161,14 +161,16 @@ firebase deploy --only firestore:rules
 - `architecture.md` — technical contracts, domain boundaries, and data-integrity rules
 - `design.md` — visual, interaction, responsive, and accessibility rules
 - `docs/DECISIONS.md` — durable product and architecture decisions
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` — authoritative phased completion plan
-- `docs/PHASE_EXECUTION_CHECKLIST.md` — phase exit gates
+- `docs/MASTER_DEVELOPMENT_ROADMAP.md` — sole active sequential phase plan and exit gates
+- `docs/FILE_OWNERSHIP_MATRIX.md` — primary file ownership and freeze/reopen policy
+- `docs/CONTINUOUS_PRODUCT_AUDIT.md` — current audit findings and requirements traceability
+- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` — historical plans only
 - `tasks.md` — detailed task inventory
 - `PROJECT_STATUS.md` — current project state and next priority
 - `CURRENT_VERIFICATION.md` — observed verification and release evidence
 - `memory.md` — concise durable project context
 - `CHANGELOG.md` — chronological change history
-- `APP_BENCHMARK.md` — specialist-app pattern research
+- `APP_BENCHMARK.md` — historical specialist-app pattern research
 
 
 ## Project structure
