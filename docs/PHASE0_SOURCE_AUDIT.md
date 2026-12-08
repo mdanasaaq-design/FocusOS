@@ -1,7 +1,3 @@
-> **Historical source-audit snapshot.** This inventory was captured before the 2026-12-08 repository baseline. The current tracked-file inventory and phase allocation are in docs/FILE_OWNERSHIP_MATRIX.md; current findings and coverage are in docs/CONTINUOUS_PRODUCT_AUDIT.md.
-
----
-
 # FocusOS — Phase 0 Source Audit
 
 **Audit date:** 2026-12-03  

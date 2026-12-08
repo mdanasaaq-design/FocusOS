@@ -15,6 +15,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Build a structural import map and identify unreferenced code candidates.
 - [x] Create the new sequential roadmap and primary file ownership matrix.
 - [x] Identify the latest exact-head CI result and current Goals browser regression.
+- [x] Inspect the Playwright artifact and trace the Goals failure to a persisted progress date falling before the Goal start date after timezone preference hydration.
 - [ ] Complete line-by-line review of all in-scope source, data, tests, scripts and configuration files.
 - [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
 - [ ] Review Page permanent deletion for >400-descendant chunk failure/retry; add the finding to Phase 7 acceptance.
@@ -88,6 +89,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Stabilise Pages, Nodes, fields, capabilities and lifecycle.
 - [ ] Stabilise Tool Registry, standalone tools, Page Tool Views and shared records.
 - [ ] Split PageCapabilityRuntime into bounded shared/runtime and feature modules.
+- [ ] Resolve Goal date initialization against the final configured timezone; verify progress-event dates and Goal start-date filtering agree at UTC/non-UTC day boundaries.
 - [ ] Verify associations, archive/trash/restore and history preservation.
 - [ ] Prove permanent subtree deletion is resumable across multiple 400-document chunks and preserves/retries safely after injected failure.
 - [ ] Clean stale Page references from Dashboard widget configuration without altering unrelated layout.
@@ -138,7 +140,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 ## Current blockers and known findings
 
 - PR #91 remains open/draft and mixed scope; do not merge as-is.
-- Latest exact-head CI on e6acb1d: verify passed; Playwright 50/51, with a Goals progress failure.
+- Latest exact-head CI on e6acb1d: verify and all emulator checks passed; Playwright 50/51. The Goal progress Activity is persisted but excluded from its aggregate due to a one-day timezone/date-boundary mismatch (AUD-011).
 - npm audit reports four high production dependency advisories through the gRPC dependency chain; the proposed automatic fix would downgrade Firebase to 9.14.0 and has not been applied.
 - Lint reports 20 warnings; production build reports an App chunk of 647.96 KB minified (196.04 KB gzip).
 - Six @phase3 browser tests are excluded from the standard CI E2E run.

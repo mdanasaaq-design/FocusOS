@@ -22,6 +22,7 @@
 - [x] New sequential roadmap and one-primary-owner file matrix created.
 - [x] Latest exact-head CI evidence retrieved.
 - [ ] Full line-by-line source, tests, scripts and configuration audit.
+- [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
 - [ ] Complete product-scope and requirements-to-code reconciliation.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phase model; semantic acceptance and re-porting decisions remain open.
 - [ ] All active documentation reconciled.
@@ -29,7 +30,7 @@
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
-- Failure: Goals progress browser test expected 5 / 10 pages but received 0 / 10 pages while the save control remained in its saving state.
+- Failure: Goals progress browser test expected 5 / 10 pages but received 0 / 10 pages. The Playwright artifact proves the progress record was saved and appeared in history, but its 2026-12-07 date was excluded by the Goal's 2026-12-08 start-date filter. The browser timezone changed to UTC after the Goal form initialized with an Asia/Kolkata fallback; see AUD-011.
 - Lint: 20 warnings, 0 errors.
 - Unit tests: passed.
 - Production build: passed; App chunk 647.96 KB minified / 196.04 KB gzip, above the 500 KB warning threshold.
@@ -44,7 +45,7 @@
 3. Onboarding calls its first Page a Node and writes profile/config/Page sequentially; partial-failure and retry behavior needs verification.
 4. Legacy specialist routes and old MODULES metadata coexist with the fixed navigation and Tool Registry.
 5. PageCapabilityRuntime is a large multi-tool component; lib/data.js remains a legacy data gateway beside newer repositories.
-6. Latest Goals progress E2E regression is open.
+6. Latest Goals progress E2E regression is open; the Activity write succeeds, but timezone-inconsistent date initialization causes the aggregate to exclude the entry (AUD-011).
 7. Four high production dependency advisories remain unresolved; do not force the Firebase downgrade suggested by npm audit.
 8. Dashboard date helpers do not consistently use configured locale/time zone.
 9. Expired-trash cleanup is triggered from both the authenticated route Gate and Settings.
@@ -902,3 +903,13 @@ No application code, build, or deployment is part of this planning change.
 - The Page lifecycle emulator test verifies legacy association query shapes, Page reparent/reorder preservation, a real partial detach after an injected batch failure, persisted partial state, retry, and preservation of Node/activity/Habit records and surviving associations.
 - **F-04 verification:** complete on PR #49's head; PR merge is pending. **Phase 2:** all listed verification gates now pass on the PR head and will be marked complete after the PR is merged.
 - **Phase 1 remains open:** deployed Hosting source SHA and deployed Firestore rules have not been independently verified. No deployment or production-data operation was performed.
+
+
+## 2026-12-08 — Phase 0 audit batch: Goal regression diagnosis
+
+- Inspected the full relevant Goal runtime and Activity repository paths, preference runtime, date utilities, and the exact Playwright failure artifact for CI run #47894059378.
+- Confirmed the progress event is persisted and shown in history. The defect is aggregation: the event is dated 2026-12-07 while the Goal start date is 2026-12-08, so the current date-range filter excludes it.
+- Traced the mismatch to Goal date state initializing with the Asia/Kolkata fallback before asynchronous preference hydration applies UTC in CI. Progress logging then uses UTC.
+- Added the deterministic correction and regression requirements to AUD-011. Source implementation remains untouched until the owning phase.
+- Independently validated the ownership matrix against the exact 150-file Git tree: 150 assignments, 150 unique, zero missing, zero duplicates or extra paths.
+- Phase 0 remains active. No Phase 1 implementation, merge, deployment or production data operation was started.

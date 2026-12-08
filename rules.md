@@ -90,15 +90,3 @@
 3. Deploy Firestore rules separately when they change.
 4. Verify authentication, protected routes, dashboard rendering, and data persistence after deployment.
 5. Record deployment-related failures and resolutions in project memory or tracking documents.
-
-
-## 9. Sequential development and file ownership
-
-- Follow docs/MASTER_DEVELOPMENT_ROADMAP.md as the only active phase order.
-- Phase 0 audit and product-scope reconciliation must pass before new implementation phases begin.
-- Never implement dependent phases in parallel.
-- Every tracked file has one primary owner phase in docs/FILE_OWNERSHIP_MATRIX.md. Assign new files before creating them.
-- Freeze a file after its owner phase passes acceptance. Reopen only for a reproduced defect, security/data-integrity issue or approved contract change, with a documented reason and regression test.
-- Do not edit shared files merely because a feature needs a quick change. First use the stable contract or add a feature-specific module owned by the active phase.
-- Each feature must pass Engineering, Product and Experience acceptance. Code presence, a passing build or a green partial test suite is not sufficient.
-- Keep old phase documents as historical records; do not revive their percentages or execution order.

@@ -113,6 +113,7 @@ Use one entry per inspected file or a clearly defined, bounded file group. Recor
 | `e6acb1d` | `src/App.jsx`, Auth/Firebase, data repositories, Pages/Nodes, Tool runtime, Settings, Dashboard, Calendar, Timetables, Study and migration modules | Targeted line-level review of high-risk contracts and cross-feature flows | AUD-007–AUD-018 | Partial — remaining files and callers require detailed review |
 | `e6acb1d` | CI verify/emulator/Playwright jobs and scheduled Cloud Smoke run | Exact-head job logs and run metadata | AUD-011–AUD-013, AUD-019 | Complete — evidence captured; one browser failure remains |
 | `e6acb1d` | All 70 files changed by PR #91 | Changed-file allocation to the new phase model | PR #91 transition allocation | Complete — allocation only; semantic acceptance/porting remains open |
+| `e6acb1d` | `src/components/PageCapabilityRuntime.jsx` (Goals: lines 788–1011 and runtime subscription: 1280–1420); `src/data/capabilityActivity.js` (1–155); `src/components/PreferenceRuntime.jsx` (1–20); `src/lib/preferences.js` (1–80); `src/lib/dates.js` (1–120); `e2e/focusos.spec.mjs` (Goals workflow); CI run #47894059378 and its Playwright artifact | Targeted full-range review plus exact browser trace and Firestore request evidence | AUD-011 | Complete for diagnosis; implementation and regression pending |
 
 ## 6. Initial findings to investigate
 
@@ -288,12 +289,18 @@ ProfileSetup describes the optional first item as a Node, but its finish handler
 
 App.jsx still registers legacy specialist routes such as Study, Pomodoro, Exercise, Habits and Timetables. The Sidebar uses the fixed Dashboard/Pages/Tools/Calendar navigation with Settings in its footer, while src/modules/registry.js still contains older app-module definitions. src/tools/registry.js is the current Tool Registry. Decide which legacy routes remain useful, redirect them to canonical Tools where appropriate, and preserve data until migration/replacement is verified. NODE_MODULE_KEYS in the old registry remains an active Node contract and must not be removed casually.
 
-### AUD-011 — Goals progress regression on the latest exact head
+### AUD-011 — Goals progress aggregation excludes a persisted event at a timezone boundary
 
 **Severity:** P1  
-**Status:** Open — verified CI failure on e6acb1d
+**Status:** Open — root cause narrowed by exact CI trace; Phase 7 correction and regression required
 
-CI run #47894059378 passed verify and emulator checks but Playwright failed the Goals progress persistence test. It expected 5 / 10 pages and received 0 / 10 pages while the save control remained in its saving state. Reproduce, identify whether the failure is in write, subscription, aggregation or UI state, fix the root cause and rerun the full exact-head suite.
+CI run #47894059378 on e6acb1d passed the verify job and all Firestore emulator checks. Playwright passed 50 tests and failed one Goals progress assertion. The test expected 5 / 10 pages but the Goal remained at 0 / 10.
+
+The downloaded Playwright error context and trace establish that the progress write did succeed: the “Recent progress” history displayed a 5-page entry dated 07 Dec 2026, and the progress input cleared after the write. The aggregate remained zero because the saved Goal had `metadata.startDate = 2026-12-08`, while its progress Activity had `date = 2026-12-07`. The Goal's `current()` aggregation filters progress entries to dates on or after the Goal start date, so it correctly excludes that mismatched event under the persisted data it receives.
+
+The trace also shows the document timezone as UTC after the preference runtime loaded. `PageCapabilityRuntime.jsx` initializes Goal date state with a hard-coded Asia/Kolkata fallback before the asynchronous preference subscription applies the device's UTC setting; subsequent progress logging uses the now-configured UTC timezone. This creates a one-day mismatch around midnight for users whose resolved timezone differs from that fallback. This is a date-initialization/aggregation defect, not a failed Firestore write.
+
+**Required correction:** ensure Goal date state and progress event dates use one resolved timezone from the same preference state, and do not initialize date-sensitive form state against a temporary timezone fallback. Preserve explicitly selected dates when preferences finish loading. Add a deterministic browser/emulator regression with a UTC clock and a non-UTC initial fallback (and the reverse boundary), then rerun the full Phase 7/feature integration suite. Do not mark resolved until the aggregate and history both show the same saved progress.
 
 ### AUD-012 — High dependency advisories in the gRPC dependency chain
 
@@ -446,3 +453,38 @@ DashboardBuilder stores Page IDs in global Dashboard widget configuration. Perma
 **Status:** Confirmed code-path mismatch — Phase 9
 
 Calendar derives task deadlines from Activity records with dueDate. Dashboard's deadlines widget currently reads the legacy deadlines collection, while its Tasks widget lists Activity tasks separately. A Task dueDate can therefore appear in Calendar but not in the Dashboard deadlines widget; legacy deadlines are also not part of the Calendar task subscription. Decide the canonical deadline model and make Dashboard and Calendar consistent without double-counting or losing legacy records.
+
+
+## 15. Audit batch — 2026-12-08: Goal progress trace and ownership validation
+
+### Exact-head Goal regression diagnosis
+
+- Source baseline: `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`.
+- CI run: [#47894059378](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47894059378).
+- Verify job: passed. E2E job: failed only at the Goals progress assertion; 50 browser tests passed.
+- Firestore owner-isolation, backup/restore, Node path repair, Page lifecycle and shared-record emulator checks all passed.
+- Playwright artifact confirms the Goal progress Activity was persisted and displayed in history, but the aggregate excluded it because its date (2026-12-07) precedes the Goal's saved start date (2026-12-08).
+- The browser document timezone was UTC after PreferenceRuntime loaded. Goal form state had been initialized using the Asia/Kolkata fallback before that asynchronous preference hydration. The progress logger then used UTC. This establishes the date-boundary mismatch described in AUD-011.
+- No application code was changed in this audit batch. Correction belongs to the PageCapabilityRuntime owner phase and must include deterministic timezone-boundary regression coverage.
+
+### File ownership matrix validation
+
+The Phase 0 matrix was independently checked against the recursive Git tree at the exact audited source commit. The check parsed only the P0–P11 baseline allocation sections and excluded the separate planning-document and special-handling sections.
+
+| Check | Result |
+|---|---:|
+| Git tree files | 150 |
+| Matrix assignments | 150 |
+| Unique assignments | 150 |
+| Missing files | 0 |
+| Extra paths / duplicate assignments | 0 |
+
+This validates the inventory-to-owner mapping only. It does not mean all 150 files have received a complete line-by-line review.
+
+### Remaining Phase 0 work
+
+- Complete the file-by-file review of source, UI, domain/data, scripts, tests, configuration and documentation.
+- Finish requirements-to-code-to-test traceability and identify all unmapped requirements.
+- Complete legacy collection/caller disposition and the independent security review.
+- Confirm all file freeze decisions and cross-phase shared contracts.
+- Reconcile active documentation and pass the Phase 0 exit gate. Phase 1 remains queued.

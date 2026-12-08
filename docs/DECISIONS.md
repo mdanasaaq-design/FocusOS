@@ -70,7 +70,7 @@ This log records durable decisions that affect product behavior, architecture, d
 
 ## D-008 — Outcome-based accelerated completion phases (2026-12-03)
 
-- **Status:** Superseded by D-013 on 2026-12-08; retained for historical traceability
+- **Status:** Accepted
 - **Decision:** Organize remaining FocusOS work into five outcome-based phases: (0) current-state audit and scope lock, (1) secure foundation and core data workflows, (2) complete product workflows, (3) product quality/settings/compatibility, and (4) release candidate and production verification.
 - **Rationale:** The previous package portfolio mixed architecture, product features, governance, cleanup, and release tasks into many separate units. Grouping work by user-visible outcomes and dependencies reduces sequencing overhead while preserving data-safety and verification gates.
 - **Consequences:** The phase plan and checklist become the authoritative execution sequence. Historical package IDs remain traceability references, not mandatory standalone work packages. Revalidate old findings against current source; close work already satisfied; defer speculative cleanup. Reforecast timing only after the Phase 0 audit. Awwab remains deferred.
@@ -102,29 +102,3 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** A recovery feature must not turn a backup into an accidental destructive import. Users need a predictable way to recover missing records while preserving current work.
 - **Consequences:** Validate the backup manifest and document IDs before writing; restore only manifest-owned paths; include Node values/activity subcollections; report added/skipped counts; keep a safe-account restore rehearsal as a separate release gate.
 - **Source:** architecture.md, src/data/restore.js
-
-## D-012 — Sequential phase execution (2026-12-06)
-
-- **Status:** Superseded by D-013 on 2026-12-08; its no-parallel-phases rule is retained and strengthened
-- **Decision:** Complete and verify Phase 2 in full before starting Phase 3 implementation. Phase 2 is executed in dependency order: 2A (Pages/Nodes/Tools/Tasks), 2B (Calendar/Reminders/Timetables), 2C (Focus/Habits/Goals/Fitness/Study-Work), then 2D (Dashboard/cross-feature integration). Phase 3 remains queued until the Phase 2 exit gate is satisfied.
-- **Rationale:** The owner explicitly requested completion of Phase 2 followed by Phase 3. Parallel phase implementation diluted focus and made phase-level closure unclear.
-- **Consequences:** Do not add Phase 3 feature work while any Phase 2 acceptance item remains open. Existing partial Phase 3 code already present on PR #91 is frozen and may be reconciled after Phase 2 closes. Each Phase 2 package must be implemented, verified, documented and accepted before proceeding to the next package.
-- **Source:** Owner direction in the 2026-12-06 FocusOS project conversation; `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`
-
-
-
-## D-013 — Layered, dependency-ordered product development (2026-12-08)
-
-- **Status:** Accepted
-- **Decision:** Replace the feature-package execution order with a sequential product-layer roadmap: (0) product definition and repository audit, (1) architecture and engineering contracts, (2) UX and information architecture, (3) UI/design system, (4) frontend foundation, (5) authentication/identity, (6) database/backend, (7) core Pages/Nodes/Tools platform, (8) feature modules, (9) Dashboard/cross-feature integration, (10) product-wide quality, and (11) release/production readiness.
-- **Rationale:** Repeatedly completing feature packages caused shared files and foundational contracts to be revisited across phases. Stabilising product scope, architecture, UX, UI and platform dependencies first reduces rework and prevents feature implementations from diverging.
-- **Consequences:** Phase 0 is the only active phase until its exit gate passes. No dependent implementation phases run in parallel. The previous Phase 0–4 percentages and execution order are historical and must not be reused. Existing code is audited and allocated to the new phases; it is not automatically rebuilt or accepted.
-- **Source:** Owner direction in the 2026-12-08 FocusOS project conversation; docs/MASTER_DEVELOPMENT_ROADMAP.md.
-
-## D-014 — One primary owner phase per file; freeze after acceptance (2026-12-08)
-
-- **Status:** Accepted
-- **Decision:** Every audited file has one primary owner phase in docs/FILE_OWNERSHIP_MATRIX.md. The owner phase is responsible for its planned structural/behavioral changes and for stabilising the file's contract. After the phase passes acceptance, the file is frozen against incidental changes.
-- **Rationale:** Repeated edits to shared files across feature phases increase regression risk, blur ownership and make it difficult to know when a foundation is stable.
-- **Consequences:** New files are assigned before or in the same change that creates them. A frozen file may be reopened only for a reproduced defect, security/data-integrity issue or approved contract change; the reason, affected dependants, regression tests and re-freeze decision must be recorded. This is a primary-owner rule, not an absolute ban on necessary fixes.
-- **Source:** Owner direction in the 2026-12-08 FocusOS project conversation; docs/FILE_OWNERSHIP_MATRIX.md.
