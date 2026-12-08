@@ -69,3 +69,6 @@ Firebase Auth and Firestore emulator tests must use disposable accounts and synt
 
 
 - AUD-041: Production build emits a 647.96 KB minified / 196.04 KB gzip App chunk because routes are statically imported; route-level code splitting remains pending.
+
+
+- AUD-042: Timetable deletion leaves orphaned completion keys in the date-keyed completion collection; lifecycle cleanup/retention remains unresolved.

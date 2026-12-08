@@ -1016,3 +1016,8 @@ No implementation decision has been made on the owner's behalf.
 
 - Confirmed App.jsx statically imports every route; CI build emits a 647.96 KB minified / 196.04 KB gzip App chunk and Vite warns above 500 KB.
 - Recorded AUD-041 for Phase 4 route-level lazy loading and measurable bundle budgets.
+
+
+## Additional audit finding — legacy timetable cleanup
+
+- AUD-042 (P2): deleting a Timetable leaves date-keyed completion map entries referencing the deleted timetable. Resolve if Timetables remains supported; preserve/export history if retired.

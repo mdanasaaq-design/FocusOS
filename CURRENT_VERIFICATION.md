@@ -688,3 +688,6 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 
 - AUD-041: App.jsx statically imports every route; production build emits a 647.96 KB minified / 196.04 KB gzip App chunk with Vite's >500 KB warning. Phase 4 must split routes and measure first-load size.
+
+
+- AUD-042: Timetable deletion removes the timetable document but leaves date-keyed `timetableCompletions` map entries referencing its ID. No cleanup test exists.

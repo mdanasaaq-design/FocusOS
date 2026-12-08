@@ -22,7 +22,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
 - [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
-- [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces, including whether overlapping old routes redirect or become read-only after migration.
+- [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces, including whether overlapping old routes redirect or become read-only after migration; if Timetables remains, define completion cleanup/retention (AUD-042).
 - [ ] Obtain the owner decision for Node deletion/Trash/retention behavior; do not implement destructive Node semantics before approval.
 - [x] Trace onboarding completion and confirm the profile-first write can unmount setup before config/first-Page persistence (AUD-028).
 - [x] Compare the committed lockfile with the CI dependency-fix artifact; confirm verify and E2E use different dependency graphs and record AUD-013.
@@ -36,6 +36,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Review authentication entry points and E2E coverage; confirm no password-reset flow exists (AUD-040).
 - [x] Compare App route imports with production build output; confirm static imports produce a 647.96 KB initial chunk (AUD-041).
 - [x] Compare Focus countdown with Time Tracking wall-clock calculation; confirm background interval drift risk (AUD-039).
+- [x] Trace Timetable deletion and completion storage; confirm orphaned completion keys remain (AUD-042).
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
 - [ ] Complete the requirements-to-code-to-test traceability register.
 - [ ] Reconcile all active documentation and mark old phase plans as historical.

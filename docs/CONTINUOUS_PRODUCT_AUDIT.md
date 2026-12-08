@@ -766,3 +766,20 @@ The active Focus timer uses `setInterval(..., 1000)` to decrement a remaining-se
 - Confirmed every route is statically imported and the App chunk is 647.96 KB minified / 196.04 KB gzip, above Vite's 500 KB warning threshold.
 - Recorded AUD-041 for Phase 4 route-level code splitting and bundle-budget verification.
 - No dependency or build configuration was changed.
+
+
+### AUD-042 — Deleting a Timetable leaves orphaned completion records
+
+**Severity:** P2 legacy data integrity  
+**Status:** Confirmed code-path gap — Phase 8/10 cleanup required if Timetables remains supported
+
+`src/lib/data.js:deleteTimetable()` deletes only the timetable document. Completion state is stored separately in `users/{uid}/timetableCompletions/{dateKey}` as map keys formatted `{timetableId}:{entryId}`. The delete handler in `Timetables.jsx` calls `deleteTimetable()` and does not remove the matching completion keys. Deleting a timetable therefore leaves its historical completion markers in every date document indefinitely. The backup manifest also exports these completion documents, so the orphaned keys persist through backup/restore.
+
+**Required correction:** if Timetables remains a supported route, delete or explicitly archive all completion keys for the timetable ID as part of its lifecycle, with chunking/retry safety and an emulator test. If the route is retired, define how legacy completion history remains accessible/exportable and do not silently discard it.
+
+
+## 26. Audit batch — 2026-12-08: Timetable lifecycle
+
+- Traced Timetables delete UI to `deleteTimetable()` and the separate date-keyed completion map.
+- Confirmed deletion removes only the timetable document and leaves `{timetableId}:{entryId}` completion keys in `timetableCompletions`.
+- Recorded AUD-042. No legacy timetable data was changed.
