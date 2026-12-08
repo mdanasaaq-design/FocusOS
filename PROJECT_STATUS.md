@@ -42,7 +42,7 @@
 ### Highest-priority audit findings
 1. Duplicate Page Builder controls in Settings and Pages.
 2. Duplicate preference editors in Settings and System Settings write overlapping values to the same user config.
-3. Onboarding calls its first Page a Node and writes profile/config/Page sequentially; partial-failure and retry behavior needs verification.
+3. Onboarding calls its first Page a Node and marks the profile complete before config/first-Page writes finish; Gate exits setup on profile existence. This is a confirmed partial-failure defect (AUD-028).
 4. Legacy specialist routes and old MODULES metadata coexist with the fixed navigation and Tool Registry.
 5. PageCapabilityRuntime is a large multi-tool component; lib/data.js remains a legacy data gateway beside newer repositories.
 6. Latest Goals progress E2E regression is open; the Activity write succeeds, but timezone-inconsistent date initialization causes the aggregate to exclude the entry (AUD-011).
@@ -913,3 +913,10 @@ No application code, build, or deployment is part of this planning change.
 - Added the deterministic correction and regression requirements to AUD-011. Source implementation remains untouched until the owning phase.
 - Independently validated the ownership matrix against the exact 150-file Git tree: 150 assignments, 150 unique, zero missing, zero duplicates or extra paths.
 - Phase 0 remains active. No Phase 1 implementation, merge, deployment or production data operation was started.
+
+
+## 2026-12-08 — Phase 0 audit batch: Node lifecycle and onboarding
+
+- Confirmed the Node data layer and UI currently support archive/restore but no permanent deletion or Trash. The PRD requires explicit deletion semantics; no Node deletion policy is approved. Recorded AUD-027 as an owner decision, not an implementation assumption.
+- Confirmed ProfileSetup writes `onboardingCompleted: true` before preferences and the optional first Page, while App Gate exits setup as soon as any profile document exists. A later write failure can leave the user in a partially configured app. Recorded AUD-028 for Phase 5.
+- No application source, Firestore rules, production data or deployment changed.

@@ -488,3 +488,59 @@ This validates the inventory-to-owner mapping only. It does not mean all 150 fil
 - Complete legacy collection/caller disposition and the independent security review.
 - Confirm all file freeze decisions and cross-phase shared contracts.
 - Reconcile active documentation and pass the Phase 0 exit gate. Phase 1 remains queued.
+
+
+### AUD-027 — Node deletion and retention lifecycle is not defined by the current product contract
+
+**Severity:** Decision required — P2 product/lifecycle scope  
+**Status:** Owner decision required before Phase 7 Node lifecycle acceptance
+
+The PRD `prd.md` §5.2 says Node archive and deletion rules must be explicit, and §5.2/§5.3 require lifecycle behavior that preserves meaningful history. The audited implementation exposes Node archive/restore behavior (`src/data/nodes.js`, `src/pages/Study.jsx`) but has no `deleteNode` data operation, Node Trash state/retention flow, or permanent-delete action in `src/pages/NodeDetail.jsx`. Node values and activity are stored in nested subcollections and may be linked to operational records, so silently adding a delete action would create unresolved cascade/preservation semantics.
+
+**Owner decision required:** Should Nodes support permanent deletion, a 30-day Trash lifecycle, archive-only retention, or another explicit policy? If deletion is approved, define descendant behavior, Node value/activity preservation, Activity/Dashboard references, recovery and backup implications before implementing it. Do not invent destructive semantics or add a delete operation during Phase 0.
+
+### AUD-028 — Onboarding marks the profile complete before setup writes finish
+
+**Severity:** P1 core onboarding reliability  
+**Status:** Confirmed code-path defect; Phase 5 correction and failure-injection coverage required
+
+`src/pages/ProfileSetup.jsx` `finish()` writes the profile with `onboardingCompleted: true` first, then writes preferences to `config/main`, then optionally creates the first Page. `src/App.jsx` `Gate` subscribes to the profile and switches to the main Layout as soon as the profile document exists; it does not wait for the config or first-Page write and does not inspect the completion flag. Therefore, a config or Page write failure can unmount ProfileSetup and route the user into the app with partially completed setup. The catch handler may then update state on an unmounted component, and the profile's existence prevents onboarding from being offered again. The first-setup E2E test covers only the happy path and does not inject failures between these writes.
+
+**Required correction:** define an explicit onboarding state/completion contract; do not publish completion until all required writes are acknowledged. Make first-Page creation retry-safe with a stable attempt ID or deterministic idempotency key. Add browser/emulator failure injection after profile, config and Page writes; prove the user can resume safely without duplicate Pages or lost preferences. Phase 5 owns the correction.
+
+## 16. Audit batch — 2026-12-08: Node lifecycle and onboarding control flow
+
+### Node lifecycle review
+
+- Reviewed the complete Node data API, Node detail surface, Study Node lifecycle controls, Node hierarchy domain contract, PRD, architecture and design requirements.
+- Current code supports archive/restore and reparenting; there is no permanent-delete data operation or Node Trash lifecycle. The PRD requires deletion behavior to be explicit but does not specify the Node policy.
+- Recorded AUD-027 as an owner decision. No delete semantics or destructive implementation are assumed.
+
+### Onboarding failure-path review
+
+- Reviewed `src/App.jsx` Gate, `src/pages/ProfileSetup.jsx` finish handler, profile/config repository functions and the new-account Playwright test.
+- Confirmed the profile write sets `onboardingCompleted: true` before preferences and optional first-Page creation. Gate exits setup on profile existence, so later failures can leave setup partially complete and unresumable.
+- Recorded AUD-028 for Phase 5 with stable-ID retry and failure-injection acceptance requirements. No application code was changed.
+
+### Remaining Phase 0 review
+
+The full line-by-line audit, all route/data caller tracing, independent Firestore security review, legacy data-family disposition, product decision resolution and requirements traceability remain open. The new findings do not change the active phase: Phase 0 only.
+
+
+### AUD-027 — Node deletion and retention lifecycle is not defined by the current product contract
+
+**Severity:** Decision required — P2 product/lifecycle scope  
+**Status:** Owner decision required before Phase 7 Node lifecycle acceptance
+
+The PRD `prd.md` §5.2 says Node archive and deletion rules must be explicit, and §5.2/§5.3 require lifecycle behavior that preserves meaningful history. The audited implementation exposes Node archive/restore behavior (`src/data/nodes.js`, `src/pages/Study.jsx`) but has no `deleteNode` data operation, Node Trash state/retention flow, or permanent-delete action in `src/pages/NodeDetail.jsx`. Node values and activity are stored in nested subcollections and may be linked to operational records, so silently adding a delete action would create unresolved cascade/preservation semantics.
+
+**Owner decision required:** Should Nodes support permanent deletion, a 30-day Trash lifecycle, archive-only retention, or another explicit policy? If deletion is approved, define descendant behavior, Node value/activity preservation, Activity/Dashboard references, recovery and backup implications before implementing it. Do not invent destructive semantics or add a delete operation during Phase 0.
+
+### AUD-028 — Onboarding marks the profile complete before setup writes finish
+
+**Severity:** P1 core onboarding reliability  
+**Status:** Confirmed code-path defect; Phase 5 correction and failure-injection coverage required
+
+`src/pages/ProfileSetup.jsx` `finish()` writes the profile with `onboardingCompleted: true` first, then writes preferences to `config/main`, then optionally creates the first Page. `src/App.jsx` `Gate` subscribes to the profile and switches to the main Layout as soon as the profile document exists; it does not wait for the config or first-Page write and does not inspect the completion flag. Therefore, a config or Page write failure can unmount ProfileSetup and route the user into the app with partially completed setup. The catch handler may then update state on an unmounted component, and the profile's existence prevents onboarding from being offered again. The first-setup E2E test covers only the happy path and does not inject failures between these writes.
+
+**Required correction:** define an explicit onboarding state/completion contract; do not publish completion until all required writes are acknowledged. Make first-Page creation retry-safe with a stable attempt ID or deterministic idempotency key. Add browser/emulator failure injection after profile, config and Page writes; prove the user can resume safely without duplicate Pages or lost preferences. Phase 5 owns the correction.

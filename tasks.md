@@ -23,6 +23,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
 - [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
 - [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces.
+- [ ] Obtain the owner decision for Node deletion/Trash/retention behavior; do not implement destructive Node semantics before approval.
+- [x] Trace onboarding completion and confirm the profile-first write can unmount setup before config/first-Page persistence (AUD-028).
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
 - [ ] Complete the requirements-to-code-to-test traceability register.
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
@@ -68,7 +70,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Verify sign-in, account creation, logout, remembered sessions and protected routes.
-- [ ] Fix onboarding terminology, partial-write recovery and retry idempotency.
+- [ ] Fix onboarding terminology, partial-write recovery and retry idempotency; completion must be committed only after required setup writes succeed, with a stable first-Page attempt ID.
 - [ ] Verify account switching and user-scoped state isolation.
 - [ ] Decide account recovery/email-verification requirements.
 - [ ] Pass authentication exit gate.
