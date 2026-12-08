@@ -685,3 +685,6 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 
 - AUD-040: Email/password authentication has no password-recovery flow; AuthProvider exposes sign-in/create/logout only and Login has no Forgot Password action. Phase 5 must add Firebase password reset and non-enumerating tests.
+
+
+- AUD-041: App.jsx statically imports every route; production build emits a 647.96 KB minified / 196.04 KB gzip App chunk with Vite's >500 KB warning. Phase 4 must split routes and measure first-load size.

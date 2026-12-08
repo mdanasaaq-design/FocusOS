@@ -748,3 +748,21 @@ The active Focus timer uses `setInterval(..., 1000)` to decrement a remaining-se
 - Reviewed AuthProvider, Login UI, App route handling and authenticated Playwright coverage.
 - Confirmed there is no password-reset API exposed by AuthProvider and no Forgot Password UI; current tests cover session restoration/expiry but not account recovery.
 - Recorded AUD-040 as a Phase 5 production-readiness requirement. No Firebase Auth configuration or production account was changed.
+
+
+### AUD-041 — Static route imports produce an oversized initial application bundle
+
+**Severity:** P2 initial-load performance  
+**Status:** Confirmed build/source finding — Phase 4 frontend foundation required
+
+`src/App.jsx` statically imports the Dashboard, Pages, UserPage, ToolLauncher, NodeDetail, Calendar, legacy specialist routes and both Settings surfaces. There is no route-level `React.lazy()`/dynamic import boundary. The exact CI production build on e6acb1d emits an App JavaScript chunk of **647.96 KB minified (196.04 KB gzip)** and Vite reports the chunk exceeds its 500 KB warning threshold. This causes every initial visit to download code for routes the user has not opened, including legacy surfaces.
+
+**Required correction:** introduce route-level lazy loading with a shared Suspense/loading boundary; keep shared auth/layout code in a stable common chunk; verify that Dashboard first-load excludes unrelated feature/legacy route code. Track initial and route chunk sizes and run authenticated navigation plus production build tests. Do not split files arbitrarily without measuring the resulting chunks.
+
+
+## 25. Audit batch — 2026-12-08: initial bundle review
+
+- Compared App route imports with the exact CI production build output.
+- Confirmed every route is statically imported and the App chunk is 647.96 KB minified / 196.04 KB gzip, above Vite's 500 KB warning threshold.
+- Recorded AUD-041 for Phase 4 route-level code splitting and bundle-budget verification.
+- No dependency or build configuration was changed.
