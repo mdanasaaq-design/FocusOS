@@ -656,3 +656,9 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 ## Dependency graph provenance
 
 The dependency-fix preview artifact from run #47894059378 contains a modified package-lock. The verify job's lint/unit/build therefore ran with Firebase 12.19.0 and Firestore 4.17.2, while the E2E job used the committed Firebase 12.18.0 and Firestore 4.17.1 lockfile. Both retained @grpc/grpc-js 1.9.16 and the four high advisories remained. Treat this run as valid evidence that both jobs passed/failed on their respective graphs, not as a single coherent dependency-baseline verification. AUD-013 tracks the workflow correction.
+
+
+## Additional audit findings
+
+- AUD-029: Legacy Tasks, Focus and Fitness migrations are idempotent only within one target Page. Importing the same source into a second Page can create duplicate Activity records; Habits is the only family with a cross-Page reuse test.
+- AUD-030: PreferenceRuntime applies the configured timezone after child mount. Date-dependent screens that initialize with `todayKey()` or establish subscriptions before preference hydration may retain inconsistent date keys. The Goal CI failure is a reproduced example (AUD-011).

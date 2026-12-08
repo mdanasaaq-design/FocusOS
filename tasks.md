@@ -26,6 +26,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Obtain the owner decision for Node deletion/Trash/retention behavior; do not implement destructive Node semantics before approval.
 - [x] Trace onboarding completion and confirm the profile-first write can unmount setup before config/first-Page persistence (AUD-028).
 - [x] Compare the committed lockfile with the CI dependency-fix artifact; confirm verify and E2E use different dependency graphs and record AUD-013.
+- [x] Trace legacy Tasks/Focus/Fitness migration IDs and markers; confirm cross-Page imports can duplicate Activity records (AUD-029).
+- [x] Audit date-key call sites across all 19 page modules and confirm timezone readiness gaps (AUD-030).
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
 - [ ] Complete the requirements-to-code-to-test traceability register.
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
@@ -37,6 +39,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
 - [ ] Finalise repository/application/domain boundaries and dependency direction.
 - [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
+- [ ] Define source-level migration identity and shared Page associations for Tasks, Focus and Fitness; add cross-Page idempotency tests.
 - [ ] Define Firestore query, validation, authorization and backup contracts.
 - [ ] Define error/recovery and shared state contracts.
 - [ ] Pass architecture exit gate.
@@ -125,6 +128,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Run complete unit, integration, emulator and authenticated browser suites against the committed lockfile only.
+- [ ] Verify date-key correctness across UTC/non-UTC zones, midnight boundaries and timezone changes while screens remain mounted.
 - [ ] Move dependency-fix previews out of the verify/test installation path so they cannot alter the tested lockfile.
 - [ ] Run Phase 3 accessibility/responsive/regional browser checks in CI.
 - [ ] Complete localization or narrow advertised language support.

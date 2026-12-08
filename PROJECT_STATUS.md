@@ -57,6 +57,8 @@
 12. Dashboard widget configuration can retain Page IDs after Page deletion; Calendar and Dashboard use different deadline sources.
 13. Node archive/restore exists, but permanent deletion/Trash policy is undefined and requires an owner decision (AUD-027).
 14. Onboarding can exit before preferences/first Page persist because profile completion is written first (AUD-028).
+15. Legacy Tasks/Focus/Fitness imports can create duplicate Activity records when repeated into a second Page (AUD-029).
+16. Date-sensitive screens can initialize before configured timezone hydration and retain inconsistent day keys (AUD-030).
 
 ### Next action
 Complete the Phase 0 source/behavior audit, trace all data and route contracts, finish the findings and product decisions, and reconcile the documentation. Do not start Phase 1 or feature implementation before Phase 0 passes.
@@ -932,3 +934,10 @@ No application code, build, or deployment is part of this planning change.
 - Compared the committed package lock with the exact CI dependency-fix preview artifact. Verify tests against Firebase 12.19.0 / Firestore 4.17.2; E2E tests against Firebase 12.18.0 / Firestore 4.17.1. Both retain @grpc/grpc-js 1.9.16.
 - Exact CI audit still reports four high production advisories and suggests a breaking Firebase 9.14.0 downgrade. No package or lockfile change was made.
 - Recorded the split dependency graph as AUD-013 for Phase 10 correction. Main verification must use the committed lockfile.
+
+
+## 2026-12-08 — Phase 0 audit batch: legacy migration and date readiness
+
+- Confirmed cross-Page migration duplication paths for legacy Tasks, Focus sessions and Fitness records. The migration IDs and markers include target Page ID; cross-Page sharing is implemented/tested only for Habits. Recorded AUD-029.
+- Reviewed all 19 page modules for date-key calls. PreferenceRuntime applies timezone asynchronously after child mount; several screens do not depend on preference readiness/timeZone, and Dashboard's activity query uses a different timezone source from its displayed current day. Recorded AUD-030.
+- Refined the Page lifecycle emulator evidence: existing failure injection covers a two-Page subtree and 403 Activity docs, but failure occurs during reference detachment, not Page-document deletion.

@@ -442,7 +442,7 @@ Do not rewrite these foundations merely to conform to a new phase label. Their o
 **Severity:** P1 data integrity  
 **Status:** Confirmed code-path defect; regression test and correction required in Phase 7
 
-src/data/pages.js collects a Page subtree with the root first, then deletes Page documents in chunks of 400. If a subtree exceeds 400 documents and a later delete batch fails, the first batch may already have deleted the root while descendants remain. A retry by root ID then reaches collectPageSubtreeIds with a missing root and cannot reliably rediscover the orphaned descendants. The existing failure-injection test covers a one-Page subtree, not a multi-chunk subtree. Make deletion resumable (for example, delete descendants before the root or use a durable deletion plan) and add an emulator regression with more than 400 Pages plus a failure after the first chunk. Do not change the lifecycle code before its Phase 7 owner phase, except if the defect is reproduced as an immediate blocker.
+src/data/pages.js collects a Page subtree with the root first, then deletes Page documents in chunks of 400. If a subtree exceeds 400 documents and a later delete batch fails, the first batch may already have deleted the root while descendants remain. A retry by root ID then reaches collectPageSubtreeIds with a missing root and cannot reliably rediscover the orphaned descendants. The existing emulator failure-injection test uses a two-Page subtree and 403 Activity records. It injects failure during association detachment (after one Node detach and the first 400 Activity updates), before Page-document deletion begins. It therefore does not test a Page subtree spanning more than one 400-document deletion chunk or a failure during Page-document deletion. Make deletion resumable (for example, delete descendants before the root or use a durable deletion plan) and add an emulator regression with more than 400 Pages plus a failure after the first chunk. Do not change the lifecycle code before its Phase 7 owner phase, except if the defect is reproduced as an immediate blocker.
 
 ### AUD-024 — Page deletion leaves stale Dashboard widget references
 
@@ -557,3 +557,42 @@ The PRD `prd.md` §5.2 says Node archive and deletion rules must be explicit, an
 - Verify job runs lint/unit/build against the preview lock; E2E installs the committed lock. This confirms two dependency graphs are used within one CI run.
 - The audit still reports four high production findings. npm proposes a breaking downgrade to Firebase 9.14.0; no downgrade or dependency change was applied.
 - Record AUD-013 as a Phase 10 workflow correction. Keep all test gates on the committed dependency graph.
+
+
+### AUD-029 — Legacy migration can duplicate the same source records across Pages
+
+**Severity:** P2 data integrity / migration consistency  
+**Status:** Confirmed code-path mismatch — Phase 6 migration contract required
+
+`src/data/legacyMigration.js` scopes the deterministic IDs and completion markers for Tasks, Focus sessions and Fitness records to the selected target Page: `tasks-to-{pageId}`, `pomodoro-to-{pageId}` and `fitness-to-{pageId}`. Their `importActivity()` calls use the default `shareAcrossPages = false`, and the deterministic ID includes `pageId`. Importing the same legacy source rows into Page A and then Page B therefore creates separate Activity documents instead of adding Page B to the existing record's `pageIds`. The SettingsHub migration UI permits changing the destination Page and re-running these imports; `getLegacyCounts()` does not expose imported status for Tasks, Focus or Fitness. The migration tests verify same-Page retry for those families, but only Habits has a cross-Page reuse test.
+
+This conflicts with the shared-record architecture: one Task/Focus/Workout/Measurement record should be visible in standalone and multiple Page views without duplication. Duplicates can inflate counts, analytics and history.
+
+**Required correction:** define source-record identity independent of the target Page for these global legacy source collections; make re-import attach another Page association to the same Activity ID, or explicitly decide that a family is intentionally copied. Add cross-Page idempotency tests for Tasks, Focus and Fitness and show accurate migration state in Settings. Keep legacy source rows intact.
+
+### AUD-030 — Date-dependent screens can initialize before the configured time zone is available
+
+**Severity:** P2 cross-feature date/data consistency  
+**Status:** Confirmed architectural timing gap — Phase 4/8/9 integration required
+
+`PreferenceRuntime` subscribes to config in a React effect and applies the resolved timezone to `document.documentElement.dataset.timeZone` after the application and its child screens have mounted. It exposes no readiness state/context that prevents date-dependent screens from initializing before this subscription resolves. `todayKey()` reads the DOM dataset only when called; a component that initializes state or a subscription once before hydration is not automatically notified when the dataset changes.
+
+Observed call sites include:
+- `PageCapabilityRuntime.jsx`: Goal start-date state uses a separate timezone helper with an Asia/Kolkata fallback, while later progress logging uses the resolved timezone. This is the exact AUD-011 failure.
+- `Dashboard.jsx`: its Activity subscription calculates `sinceDate` without passing the loaded preference timezone, while the displayed “today” key uses `preferences.timeZone`; the subscription effect depends only on the user.
+- `UserPage.jsx`: reads today's Page values using `configuredTimeZone()`, but writes the history snapshot date with `todayKey()` and no explicit timezone.
+- `NodeDetail.jsx` and `Study.jsx`: daily Node value dates are initialized/read without subscribing to the configured timezone.
+- Legacy specialist screens `Exercise.jsx`, `Habits.jsx`, `Pomodoro.jsx`, `Tasks.jsx` and `Timetables.jsx` also call `todayKey()` without an explicit preference dependency.
+
+For users whose configured timezone differs from the device timezone, or when preferences hydrate after a screen's initial render, daily records can be written, queried or grouped under different date keys. `daysUntil()` and `formatDate()` also remain browser-local / hardcoded-locale helpers (AUD-014).
+
+**Required correction:** expose a resolved-preferences readiness contract before date-sensitive initialization; pass the configured timezone explicitly through date helpers and data operations; re-establish subscriptions when the timezone changes; and test UTC/non-UTC midnight boundaries, preference changes while a screen is mounted, Goal progress, Node values and Page history. Coordinate Phase 4 preference readiness with Phase 8 date helpers and the owning feature phases.
+
+
+## 18. Audit batch — 2026-12-08: legacy migration identity and date readiness
+
+- Reviewed the full migration path, Settings migration UI, Tool Registry record model, legacy migration tests and architecture shared-record contract.
+- Confirmed Tasks, Focus and Fitness legacy imports use target-Page-scoped IDs/markers and can create duplicate Activity records when imported into another Page. Habits already uses shared identity and has a cross-Page test. Recorded AUD-029.
+- Reviewed PreferenceRuntime, date helpers and all 19 page files for `todayKey()` call sites. Confirmed several date-dependent screens initialize without an explicit configured-timezone dependency, and Dashboard's Activity subscription uses a different date source from its displayed “today”. Recorded AUD-030.
+- Refined AUD-023 test evidence: the existing emulator test injects failure during detachment with two Page docs and 403 Activity docs; it does not exercise failure during >400 Page-document deletion.
+- No source code, dependencies, Firestore rules or production data changed.
