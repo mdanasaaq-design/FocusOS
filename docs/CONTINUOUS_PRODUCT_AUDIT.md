@@ -648,3 +648,33 @@ This creates multiple places to change the same user preferences and Page config
 - Confirmed a visible child Page is dropped from the sidebar if its parent is not in the visible Page set. Recorded AUD-032; visibility semantics need an explicit UX decision and regression coverage.
 - Compared `SettingsHub.jsx`, `SystemPreferences.jsx`, `Settings.jsx` and `Pages.jsx`. Confirmed overlapping preference editors and a second Page Builder surface. Recorded AUD-033 for sequential UX consolidation.
 - No source code was changed.
+
+
+### AUD-034 — Task “Reminder” control actually configures recurrence; Habit reminder time has no delivery contract
+
+**Severity:** P2 user-facing behavior mismatch  
+**Status:** Confirmed — product semantics and reminder scope require Phase 2 decision
+
+In the Tasks capability, the control is labeled “Reminder” with daily/weekly/monthly options, but its value is passed to `createSchedule({ recurrence })` and stored as `metadata.recurrence`. Completing a recurring Task creates the next Task using `nextScheduledDate()`; no reminder is scheduled or delivered. The control is therefore a recurrence setting, not a notification reminder. The task list copy also says “deadline, priority and reminders,” which reinforces the wrong expectation.
+
+Habits stores `metadata.reminderTime` and displays the selected time, but the audited repository has no notification delivery module, service worker or messaging integration. Calendar reminders are separate documents and are not generated from Task recurrence or Habit reminder time.
+
+**Required decision:** rename the Task control to “Repeat” (or “Repeat schedule”) and describe completion-driven recurrence. Decide whether Task/Habit reminders mean display-only preferred times, in-app alerts while FocusOS is open, or actual device notifications. If delivery is required, define permissions, scheduling, offline behavior and Firebase infrastructure before implementation. Do not present a stored time/cadence as a delivered reminder.
+
+### AUD-035 — Focus Sessions lack the required long-break cycle
+
+**Severity:** P2 capability completeness  
+**Status:** Confirmed product-direction gap — Phase 8 feature completion required
+
+The active Focus runtime exposes only `focusMinutes` and `breakMinutes`, transitions from Focus to one short Break and then back to Focus, and offers 25/5, 50/10 and 90/15 presets. The Tool Registry global config schema contains no long-break duration or sessions-until-long-break counter. The accepted `PRODUCT_DIRECTION.md` Focus contract explicitly requires a configurable long break and a sessions-until-long-break setting.
+
+**Required correction:** add a configurable long-break duration and cycle count, persist them in the Tool Registry global config, define pause/reset/completion behavior across the cycle, and add timer-domain plus browser tests for the transition sequence and exactly-once session persistence.
+
+
+## 21. Audit batch — 2026-12-08: capability behavior against product direction
+
+- Compared the active Focus runtime and Tool Registry config with the accepted Product Direction. Confirmed there is no long-break duration or sessions-until-long-break cycle; recorded AUD-035.
+- Traced Task recurrence from the UI label through `createSchedule()` and `nextScheduledDate()`. Confirmed the “Reminder” control creates the next Task on completion and does not schedule a notification.
+- Habit reminder time is persisted and displayed, but no delivery mechanism is present in the audited app. Calendar reminder documents are a separate workflow. Recorded AUD-034 for product semantics and scope.
+- Measurement history includes the required delta from the previous measurement, and Workout history includes recent volume; these were checked and not recorded as gaps.
+- No source code changed.

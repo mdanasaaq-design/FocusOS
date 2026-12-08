@@ -62,6 +62,8 @@
 17. Page and Page-scoped Node creation lack stable attempt IDs and can duplicate after an ambiguous successful write (AUD-031).
 18. A child Page marked visible is not rendered if its parent is hidden from navigation (AUD-032).
 19. Settings duplicates preference editors and Page Builder functionality already owned by System Preferences and Pages (AUD-033).
+20. Task “Reminder” is actually completion-driven recurrence; Habit reminder time has no delivery mechanism or defined notification scope (AUD-034).
+21. Focus Sessions implement only a short break and omit the required long-break cycle (AUD-035).
 
 ### Next action
 Complete the Phase 0 source/behavior audit, trace all data and route contracts, finish the findings and product decisions, and reconcile the documentation. Do not start Phase 1 or feature implementation before Phase 0 passes.
@@ -958,3 +960,10 @@ No application code, build, or deployment is part of this planning change.
 - Verified the sidebar spacing correction in PR #91 source: fixed links and custom Page links now share one consistent navigation stack. It remains unmerged and still needs visual browser verification.
 - Confirmed visible child Pages are silently omitted when their parent is hidden; record AUD-032 for a clear visibility rule and browser test.
 - Confirmed SettingsHub/SystemPreferences and Settings contain overlapping preference controls, while Settings duplicates Page Builder functions already available in Pages. Record AUD-033 for consolidation; no UI code changed.
+
+
+## 2026-12-08 — Phase 0 audit batch: capability behavior
+
+- Confirmed Task's “Reminder” field is persisted as recurrence and generates a next Task on completion; no notification is delivered. Habit reminder time is stored/displayed only, with no notification delivery module. Record AUD-034 for UX semantics and product scope.
+- Confirmed Focus supports only focus and short-break phases; long-break duration and sessions-until-long-break are absent from runtime and Tool Registry config despite the Product Direction requirement. Record AUD-035.
+- Verified Measurements already shows change since previous entry and Workout shows recent volume; no gap recorded for those requirements.

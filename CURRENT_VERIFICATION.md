@@ -670,3 +670,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-032: Sidebar only renders visible Pages beneath visible ancestors. A visible child with a hidden parent is omitted; the visibility rule needs a product decision and browser test.
 - AUD-033: SettingsHub/SystemPreferences and Settings contain overlapping preference editors; Settings also duplicates Page Builder functionality available in Pages. Consolidation remains pending.
 - AUD-004: Sidebar spacing correction is present on the unmerged PR #91 integration head; visual desktop/mobile verification is pending.
+
+
+- AUD-034: Task's “Reminder” field is recurrence and creates the next Task on completion; Habit reminder time is stored/displayed without delivery. Reminder semantics and notification scope require a product decision.
+- AUD-035: Focus runtime has only focus and short-break phases; long-break duration and sessions-until-long-break are absent despite the Product Direction requirement.
