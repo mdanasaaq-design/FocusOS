@@ -109,6 +109,11 @@ Use one entry per inspected file or a clearly defined, bounded file group. Recor
 | `b5df690` | Repository tree (167 tracked paths; recursive tree not truncated) | Inventory only | Establishes audit scope, not line-level review | Complete — inventory only |
 | `b5df690` | `AGENTS.md`, `CLAUDE.md`, `PRODUCT_DIRECTION.md`, `prd.md`, `architecture.md`, `design.md`, `rules.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `docs/DECISIONS.md` | Initial document review; selected full/chunked reads | AUD-001, AUD-002 | Partial — detailed reconciliation pending |
 
+| `e6acb1d` | All 150 tracked files | Complete tree inventory, file-size inventory and source import graph | AUD-003 | Complete — structural inventory only |
+| `e6acb1d` | `src/App.jsx`, Auth/Firebase, data repositories, Pages/Nodes, Tool runtime, Settings, Dashboard, Calendar, Timetables, Study and migration modules | Targeted line-level review of high-risk contracts and cross-feature flows | AUD-007–AUD-018 | Partial — remaining files and callers require detailed review |
+| `e6acb1d` | CI verify/emulator/Playwright jobs and scheduled Cloud Smoke run | Exact-head job logs and run metadata | AUD-011–AUD-013, AUD-019 | Complete — evidence captured; one browser failure remains |
+| `e6acb1d` | All 70 files changed by PR #91 | Changed-file allocation to the new phase model | PR #91 transition allocation | Complete — allocation only; semantic acceptance/porting remains open |
+
 ## 6. Initial findings to investigate
 
 These are evidence-backed documentation conflicts or leads, not yet confirmed implementation bugs.
@@ -400,3 +405,22 @@ PR #91 changes 70 files relative to main. The changed-file list was retrieved fr
 **Interpretation:** PR #91 spans ten different new phases and contains product, architecture, frontend, identity, database, core platform, feature, Dashboard and QA changes in one branch. It was created under the previous execution model and cannot be accepted as one phase-complete unit under D-013.
 
 **Disposition:** Preserve PR #91 and its useful changes. Do not merge it as-is. After Phase 0, review each changed behavior and test against the new acceptance criteria, then stage or port accepted changes in the new phase order. Do not discard changes solely because they were developed out of order; do not assume they are complete solely because they are present.
+
+
+## 14. Existing implementation strengths to preserve
+
+The audit has identified substantial work that should be reused rather than rebuilt. These are verified slices or strong architectural foundations on the audited branch, not claims that their entire future phase is complete.
+
+- **Clear Firestore boundary:** the source import/API scan found no direct firebase/firestore imports in React page or component files. Firestore operations are concentrated in src/data, the legacy src/lib/data.js gateway and Firebase initialization. Preserve this separation while the legacy gateway is isolated.
+- **Owner isolation:** firestore.rules scopes user data beneath the authenticated UID, and the emulator owner-isolation suite passed on the audited head.
+- **Backup and restore:** src/data/export.js, exportManifest.js and restore.js implement explicit inventory/versioning and additive restore behavior. Backup/restore emulator tests passed. Preserve IDs, nested data, timestamps and retry behavior.
+- **Page and Node separation:** Page and Node hierarchies have separate data/domain modules. src/domain/nodeTree.js, pageTree.js and pageLifecycle.js hold reusable domain logic; hierarchy and lifecycle regressions passed.
+- **Lifecycle and path repair:** src/application/pageLifecycle.js and nodePathWrites.js centralize multi-document lifecycle/path operations. Page lifecycle and Node path-repair emulator tests passed.
+- **Reusable Tool platform:** src/tools/registry.js and src/data/capabilityActivity.js establish a shared Tool/Activity model. Standalone and Page-embedded surfaces use the same underlying activity records; shared-record emulator tests passed.
+- **Migration safety:** src/data/legacyMigration.js uses deterministic source-derived IDs for supported imports and preserves legacy source rows. Migration tests passed, but every legacy data family still needs a disposition.
+- **Feature domain helpers:** src/data/habitRules.js, src/application/focusTimer.js, src/domain/taskSchedule.js, goalProgress.js, activityAttempt.js and measurement.js separate important rules from UI and have focused tests.
+- **Dashboard de-duplication:** src/domain/dashboardMetrics.js provides a helper to avoid counting legacy records already represented by migrated Activity records. Its helper tests exist; full Dashboard acceptance remains open.
+- **Scheduling workflows:** Calendar event/recurrence and Timetable persistence/completion flows have focused browser or domain test coverage. Their final product placement and end-to-end acceptance remain open.
+- **Authentication baseline:** src/lib/auth.jsx, protected routes and session restoration have authenticated browser coverage. Onboarding partial-failure recovery is not yet proven.
+
+Do not rewrite these foundations merely to conform to a new phase label. Their owner phases must review them, close their remaining acceptance gaps and freeze the stable contracts.
