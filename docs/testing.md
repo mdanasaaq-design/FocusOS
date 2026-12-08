@@ -63,3 +63,6 @@ Firebase Auth and Firestore emulator tests must use disposable accounts and synt
 
 - AUD-036/AUD-038: Universal Node archive/restore and Study-to-core namespace migration remain incomplete.
 - AUD-037: Legacy specialist routes remain writable after one-way migration; verify route retirement/compatibility before declaring data migration complete.
+
+
+- AUD-040: No password-reset flow exists yet; Phase 5 authentication acceptance must include Firebase recovery, generic responses and browser/emulator tests.

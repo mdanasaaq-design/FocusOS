@@ -68,6 +68,7 @@
 23. Legacy Habits/Pomodoro/Exercise routes remain writable after migration into Activity, allowing data divergence (AUD-037).
 24. Study migration still creates Nodes in the separate legacy `study` namespace rather than universal `core` Nodes (AUD-038).
 25. Focus countdown uses interval decrements and can drift when the browser throttles background timers (AUD-039).
+26. Firebase email/password authentication has no in-product password recovery flow (AUD-040).
 
 ### Next action
 Complete the Phase 0 source/behavior audit, trace all data and route contracts, finish the findings and product decisions, and reconcile the documentation. Do not start Phase 1 or feature implementation before Phase 0 passes.
@@ -1002,3 +1003,9 @@ No implementation decision has been made on the owner's behalf.
 - Confirmed Focus timer decrements by interval callback count instead of computing remaining time from an absolute deadline. Background throttling/device sleep can delay completion (AUD-039).
 - Time Tracking uses wall-clock elapsed time and is not affected in the same way.
 - No source code changed.
+
+
+## 2026-12-08 — Phase 0 audit batch: authentication recovery
+
+- Confirmed AuthProvider exposes sign-in, account creation and logout only; Login has no Forgot Password flow or password-reset test.
+- Recorded AUD-040 for Phase 5. No Firebase Auth settings or production accounts were changed.

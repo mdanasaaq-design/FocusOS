@@ -682,3 +682,6 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 
 - AUD-039: Focus countdown uses interval decrements rather than an absolute end timestamp; browser background throttling/device sleep can delay completion. Time Tracking already uses wall-clock elapsed time.
+
+
+- AUD-040: Email/password authentication has no password-recovery flow; AuthProvider exposes sign-in/create/logout only and Login has no Forgot Password action. Phase 5 must add Firebase password reset and non-enumerating tests.

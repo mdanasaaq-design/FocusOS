@@ -731,3 +731,20 @@ The active Focus timer uses `setInterval(..., 1000)` to decrement a remaining-se
 - Compared Focus countdown and Time Tracking elapsed-time implementations.
 - Confirmed Focus decrements one second per interval callback, so background timer throttling/device sleep causes countdown drift; Time Tracking derives elapsed time from wall-clock timestamps.
 - Recorded AUD-039 for Phase 8. No source code changed.
+
+
+### AUD-040 — Firebase email/password authentication has no password-recovery flow
+
+**Severity:** P1 account recovery / production readiness  
+**Status:** Confirmed missing capability — Phase 5 authentication acceptance required
+
+`AuthProvider` exposes login, account creation and logout only; it does not expose Firebase `sendPasswordResetEmail()`. `Login.jsx` provides sign-in/create-account modes but no “Forgot password” action or recovery state. The authenticated browser suite covers protected routes, logout/re-login and expired-session handling, but contains no password-reset test. A user who loses their password has no in-product path to regain access to the account and its Firestore data.
+
+**Required correction:** implement a password-reset flow using Firebase Auth's `sendPasswordResetEmail()`; provide accessible success/error states and a generic response that does not reveal whether an email is registered. Verify allowed domains/action URL configuration, emulator behavior and rate-limit handling. Add E2E coverage for valid, invalid and unknown email responses without account enumeration. Do not change production Auth settings as part of this audit.
+
+
+## 24. Audit batch — 2026-12-08: authentication recovery
+
+- Reviewed AuthProvider, Login UI, App route handling and authenticated Playwright coverage.
+- Confirmed there is no password-reset API exposed by AuthProvider and no Forgot Password UI; current tests cover session restoration/expiry but not account recovery.
+- Recorded AUD-040 as a Phase 5 production-readiness requirement. No Firebase Auth configuration or production account was changed.
