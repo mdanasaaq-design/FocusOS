@@ -662,3 +662,6 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - AUD-029: Legacy Tasks, Focus and Fitness migrations are idempotent only within one target Page. Importing the same source into a second Page can create duplicate Activity records; Habits is the only family with a cross-Page reuse test.
 - AUD-030: PreferenceRuntime applies the configured timezone after child mount. Date-dependent screens that initialize with `todayKey()` or establish subscriptions before preference hydration may retain inconsistent date keys. The Goal CI failure is a reproduced example (AUD-011).
+
+
+- AUD-031: Root/child Page creation and Page-scoped Node creation use auto-ID writes without retry identity. Study Node creation has a stable-ID response-loss test; these other paths do not. Phase 7 must add idempotent creation and equivalent failure-injection tests.

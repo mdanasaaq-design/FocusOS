@@ -596,3 +596,26 @@ For users whose configured timezone differs from the device timezone, or when pr
 - Reviewed PreferenceRuntime, date helpers and all 19 page files for `todayKey()` call sites. Confirmed several date-dependent screens initialize without an explicit configured-timezone dependency, and Dashboard's Activity subscription uses a different date source from its displayed “today”. Recorded AUD-030.
 - Refined AUD-023 test evidence: the existing emulator test injects failure during detachment with two Page docs and 403 Activity docs; it does not exercise failure during >400 Page-document deletion.
 - No source code, dependencies, Firestore rules or production data changed.
+
+
+### AUD-031 — Page and Page-scoped Node creation are not retry-idempotent
+
+**Severity:** P1 core data integrity  
+**Status:** Confirmed code-path gap — Phase 7 persistence correction required
+
+`src/data/pages.js:addPage()` always uses `addDoc()` and does not accept a stable Page ID or perform create-if-missing. Both `Pages.jsx:createNewPage()` and `Pages.jsx:createChildPage()` call it without an attempt identity; `UserPage.jsx:createChildPage()` also creates a child Page this way. If Firestore commits the Page but the client loses the response, retrying the still-populated form creates a second Page.
+
+The same inconsistency exists for core Nodes created from a Page: `UserPage.jsx:createChild()` calls `addNode()` without `nodeId`, which selects the auto-ID `addDoc()` path. The Study Node flow already uses `createNodeId()` and a create-if-missing transaction, and its Playwright test injects a response failure after persistence to prove retry safety. The Page-scoped Node creation path does not use that contract.
+
+Current E2E coverage includes ambiguous-response retries for Tasks and Study Nodes, but no equivalent failure-injection test for Page creation, child-Page creation or Page-scoped core Node creation.
+
+**Required correction:** add stable attempt IDs and create-if-missing semantics for Page creation; pass a retained stable Node ID through the Page-scoped Node flow; preserve the attempt ID until success or an intentional draft change. Add emulator/browser tests that commit the write, simulate a lost response, retry, and assert exactly one Page/Node exists with its expected parent and associations. Phase 7 owns the data contract and UI integration.
+
+
+## 19. Audit batch — 2026-12-08: creation retry semantics
+
+- Reviewed `addPage()`, Pages root/child creation handlers, UserPage child-Page and child-Node handlers, the Node data API and relevant Playwright tests.
+- Confirmed Page creation always uses auto-ID `addDoc()`; Page-scoped Node creation also takes the auto-ID path because it does not pass `nodeId`.
+- Confirmed the Study Node path already has stable-ID/create-if-missing behavior and a response-loss E2E test, demonstrating the desired existing pattern.
+- No corresponding ambiguous-response test exists for Page creation, child-Page creation or Page-scoped Node creation. Recorded AUD-031 for Phase 7.
+- No application source code was changed.
