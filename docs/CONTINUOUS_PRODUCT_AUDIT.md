@@ -714,3 +714,20 @@ The module registry documents `core` as the universal Node namespace and `study`
 - Confirmed old Habits/Pomodoro/Exercise routes still write legacy collections after one-way migration to Activity; no route redirect, read-only mode or synchronization exists. Recorded AUD-037.
 - Confirmed Study migration still creates `moduleKey: "study"` Nodes and Study subscribes only to that namespace, while Page-created Nodes use `core`. The old `MODULES` registry is not the current navigation source. Recorded AUD-038.
 - No source code or legacy user data was modified.
+
+
+### AUD-039 — Focus countdown drifts when the browser throttles background timers
+
+**Severity:** P2 timer accuracy  
+**Status:** Confirmed implementation limitation — Phase 8 correction required
+
+The active Focus timer uses `setInterval(..., 1000)` to decrement a remaining-seconds state by exactly one on each callback (`PageCapabilityRuntime.jsx`, `application/focusTimer.js`). Browser background-tab throttling and device sleep can delay interval callbacks, so the timer can run substantially longer than the configured duration after the user switches tabs or locks the device. The separate Time Tracking timer correctly derives elapsed time from `Date.now() - started`; the Focus countdown does not use an absolute end timestamp.
+
+**Required correction:** represent a running phase using an absolute `endsAt` timestamp; derive remaining seconds from `endsAt - Date.now()` on each render/tick and after `visibilitychange`/resume. On pause, preserve the exact remaining duration; on resume, recompute `endsAt`. Keep the existing exactly-once completion guard and stable Activity attempt ID. Add a deterministic test that advances wall-clock time while interval callbacks are throttled and verifies completion at the intended deadline.
+
+
+## 23. Audit batch — 2026-12-08: Focus timer accuracy
+
+- Compared Focus countdown and Time Tracking elapsed-time implementations.
+- Confirmed Focus decrements one second per interval callback, so background timer throttling/device sleep causes countdown drift; Time Tracking derives elapsed time from wall-clock timestamps.
+- Recorded AUD-039 for Phase 8. No source code changed.

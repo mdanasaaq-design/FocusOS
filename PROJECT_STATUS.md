@@ -67,6 +67,7 @@
 22. Universal core Nodes cannot be archived/restored from the Page/Node UI; only legacy Study Nodes expose controls (AUD-036).
 23. Legacy Habits/Pomodoro/Exercise routes remain writable after migration into Activity, allowing data divergence (AUD-037).
 24. Study migration still creates Nodes in the separate legacy `study` namespace rather than universal `core` Nodes (AUD-038).
+25. Focus countdown uses interval decrements and can drift when the browser throttles background timers (AUD-039).
 
 ### Next action
 Complete the Phase 0 source/behavior audit, trace all data and route contracts, finish the findings and product decisions, and reconcile the documentation. Do not start Phase 1 or feature implementation before Phase 0 passes.
@@ -994,3 +995,10 @@ No implementation decision has been made on the owner's behalf.
 
 - **D-018 / AUD-037 — Legacy route compatibility:** decide redirect, read-only or supported dual-write behavior after each data family migrates.
 - **D-019 / AUD-038 — Study namespace:** decide whether Study Nodes move into universal `core` while preserving IDs and history, or remain a separately justified namespace.
+
+
+## 2026-12-08 — Phase 0 audit batch: Focus timer accuracy
+
+- Confirmed Focus timer decrements by interval callback count instead of computing remaining time from an absolute deadline. Background throttling/device sleep can delay completion (AUD-039).
+- Time Tracking uses wall-clock elapsed time and is not affected in the same way.
+- No source code changed.

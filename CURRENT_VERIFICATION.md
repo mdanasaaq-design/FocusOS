@@ -679,3 +679,6 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-036: Node archive/restore is exposed only in the legacy Study UI; Page-created core Nodes have no archive/restore control.
 - AUD-037: Legacy Habits/Pomodoro/Exercise routes still write their source collections after one-way migration into Activity; no sync or deprecation guard exists.
 - AUD-038: Study migration still writes `moduleKey: "study"` while universal Page Nodes use `core`; the old MODULES registry is not active navigation.
+
+
+- AUD-039: Focus countdown uses interval decrements rather than an absolute end timestamp; browser background throttling/device sleep can delay completion. Time Tracking already uses wall-clock elapsed time.
