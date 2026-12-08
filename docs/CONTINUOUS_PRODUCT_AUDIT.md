@@ -8,7 +8,7 @@
 **Inventory:** 150 tracked files, including 77 under `src/`  
 **Current audit change:** `cfb74d29e0e1e472e06f914be42d5ee15c5cdd3d` (sidebar spacing correction; verification pending)  
 **Owner:** FocusOS product owner  
-**Execution:** ChatGPT, alongside the dependency-ordered Phase 2 implementation
+**Execution:** ChatGPT; Phase 0 audit only until the new roadmap's audit exit gate passes
 
 > This document tracks audit coverage and evidence. It is not a claim that every file has already been read or that the product is release-ready.
 
@@ -195,19 +195,27 @@ Create and maintain a traceability table as requirements are reconciled:
 
 | Requirement ID | Owner-approved expected behavior | Source of truth | Implementation files | Tests/evidence | Status | Release gate |
 |---|---|---|---|---|---|---|
+| PROD-01 | Fixed system areas are Dashboard, Pages, Calendar and Settings; Tools are separate | prd.md; PRODUCT_DIRECTION.md; design.md | src/App.jsx; src/components/Sidebar.jsx; src/pages/ToolLauncher.jsx | Playwright navigation coverage; exact-head CI | Partial — legacy routes remain |
+| PAGE-01 | Pages is the sole Page Builder; Pages can be nested and configured without forcing navigation visibility | prd.md; design.md; D-002 | src/pages/Pages.jsx; src/data/pages.js; src/domain/pageTree.js | scripts/test-pageTree.mjs; scripts/test-pageLifecycle-data.mjs; Playwright Page flows | Verified slices; duplicate Settings controls remain |
+| NODE-01 | Nodes have a separate hierarchy and parentId is authoritative; path is derived | architecture.md; D-002 | src/data/nodes.js; src/domain/nodeTree.js; src/application/nodePathWrites.js | scripts/test-nodeTree.mjs; scripts/test-nodePathRepair-emulator.mjs | Verified slices |
+| TOOL-01 | Standalone and Page-embedded Tool Views use the same record identity | architecture.md; design.md | src/tools/registry.js; src/data/capabilityActivity.js; src/pages/StandaloneTool.jsx; src/components/PageCapabilityRuntime.jsx | tests/tool-registry.test.js; shared-record emulator; Playwright | Partial; runtime decomposition and semantics remain |
+| AUTH-01 | Protected routes and Firestore records are owner-scoped | prd.md §9/11; architecture.md §7.6 | src/lib/auth.jsx; src/lib/firebase.js; firestore.rules | Authenticated Playwright; scripts/test-firestore-rules.mjs | Core CI evidence passed; onboarding recovery remains open |
+| DATA-01 | Backup/restore is versioned, additive and retry-safe; existing records are not overwritten | architecture.md §7.5 | src/data/export.js; src/data/exportManifest.js; src/data/restore.js | tests/export-manifest.test.js; scripts/test-backup-restore*.mjs; emulator | Verified in current CI |
+| CAL-01 | Calendar events, recurrence and configured date/time preferences behave consistently | prd.md §8; PRODUCT_DIRECTION.md | src/pages/Calendar.jsx; src/lib/reminders.js; src/data/planning.js; src/lib/dates.js | tests/planning.test.js; Playwright Calendar flows | Partial; Dashboard date helper inconsistency remains |
+| FEATURE-01 | Tasks, Focus, Habits, Goals and Fitness preserve records/history and support required workflows | prd.md; PRODUCT_DIRECTION.md | src/components/PageCapabilityRuntime.jsx; src/data/habitRules.js; src/application/focusTimer.js; src/domain/goalProgress.js | tests/focusTimer.test.js; tests/habitRules.test.js; Playwright | Partial; latest Goals progress E2E failed |
+| DASH-01 | Dashboard widgets persist and metrics do not double-count legacy and migrated records | prd.md; design.md | src/pages/Dashboard.jsx; src/modules/dashboard.js; src/domain/dashboardMetrics.js | tests/dashboardMetrics.test.mjs; Playwright Dashboard flows | Partial |
+| UX-01 | Settings has one preference editor; Pages owns Page management; core flows are responsive and accessible | design.md; PRODUCT_DIRECTION.md | src/pages/Settings.jsx; src/pages/SettingsHub.jsx; src/components/SystemPreferences.jsx; src/components/Sidebar.jsx | Six @phase3 tests exist but are excluded from standard CI | Open |
+| REL-01 | Exact deployed source, Firestore rules and recovery process are known | rules.md; architecture.md; roadmap Phase 11 | firebase.json; .firebaserc; .github/workflows/production-smoke.yml | Cloud Smoke #47835617456 passed on main, but deployed SHA/rules provenance unknown | Not verified |
 
-A requirement without a known source, implementation, or acceptance test remains an explicit gap. Split broad requirements into testable behaviors.
+## 8. Sequential audit and implementation cadence
 
-## 8. Continuous execution cadence
-
-- **During every Phase 2 package:** audit the touched code and its dependencies/callers; check nearby shared contracts and add findings to the backlog.
-- **In parallel with feature work:** process independent audit batches (product/docs, shared UI, data/security, tests, performance) without changing Phase 2 → Phase 3 order.
-- **At each package close:** run package acceptance and cross-check its related audit findings; update requirements traceability and verification.
-- **At Phase 2 exit:** complete cross-feature, security, data-integrity, UX and regression review before Phase 3 begins.
-- **At Phase 3 exit:** repeat integration and full regression review.
+- **Before Phase 1:** complete the repository-wide baseline audit, product-scope reconciliation, requirements traceability, file ownership matrix and active documentation reconciliation. Phase 0 is not complete until its exit gate passes.
+- **During an active phase:** review the files owned by that phase, their callers and tests; record any newly discovered dependency or defect. Do not start implementation work from a later phase.
+- **At each phase exit:** run the phase-specific acceptance checks, review the complete diff, update the file freeze status, backlog, audit findings and verification record.
+- **Before the next phase:** confirm that the prior phase's exit gate passes and that no unresolved P0/P1 issue blocks the dependent work.
 - **Before release:** run the complete release checklist against the exact candidate commit and deployed Firebase project; no unresolved P0/P1 findings, owner decisions or mandatory verification gaps.
 
-When an audit reveals a defect, fix it in the smallest coherent batch, add regression coverage, verify it, update documentation and record the resolving commit. If the fix risks user data, security, production configuration or an irreversible migration, stop that operation and obtain explicit approval.
+When an audit reveals a defect, fix it within the active phase when it is in scope. If it requires reopening a frozen file or changing an approved contract, record the reason, affected dependants and regression coverage. If the fix risks user data, security, production configuration or an irreversible migration, stop that operation and obtain explicit approval.
 
 ## 9. Initial release-readiness gates
 

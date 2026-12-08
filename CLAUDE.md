@@ -1,6 +1,6 @@
 # CLAUDE.md — FocusOS Implementation Instructions
 
-Before working, read `AGENTS.md`, `rules.md`, and this file. Then check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md`, and the relevant source-of-truth documents. `AGENTS.md` defines the repository-wide workflow; `rules.md` defines FocusOS-specific rules. If this file conflicts with the current `architecture.md`, `prd.md`, `design.md`, or repository identity, reconcile the stale instruction rather than following it blindly. See `PROJECT_STATUS.md` for current work and `CHANGELOG.md` for history.
+Before working, read `AGENTS.md`, `rules.md`, this file, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/FILE_OWNERSHIP_MATRIX.md`. Then check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md` and the relevant source-of-truth documents. `AGENTS.md` defines repository workflow; `rules.md` defines FocusOS-specific rules; the roadmap defines the only active phase order; the matrix defines file ownership. If this file conflicts with `architecture.md`, `prd.md`, `design.md` or current owner decisions, reconcile the stale instruction rather than following it blindly.
 
 Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focusos-7cd08` (Hosting: `https://focusos-7cd08.web.app`). Do not use historical repository or Firebase identifiers elsewhere in this file as active configuration.
 

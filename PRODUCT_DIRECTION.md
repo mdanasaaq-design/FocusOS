@@ -1,6 +1,6 @@
 # FocusOS — Product Direction & Current Alignment
 
-**Updated:** 2026-10-18
+**Updated:** 2026-12-08
 
 **Purpose:** Durable user-facing behavior contract. A requirement listed here is not proof that the implementation or production deployment has been verified. Track observed implementation and test evidence in `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
 

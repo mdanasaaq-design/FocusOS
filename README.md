@@ -20,8 +20,10 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - Audit findings and coverage: docs/CONTINUOUS_PRODUCT_AUDIT.md
 - Historical package plan/checklist: docs/PROJECT_AUDIT_AND_PHASE_PLAN.md and docs/PHASE_EXECUTION_CHECKLIST.md (not active)
 
-- [Accelerated phased completion plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) — authoritative phase sequence, scope, dependencies, and exit gates.
-- [Phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — actionable acceptance and verification gates.
+- [Master development roadmap](docs/MASTER_DEVELOPMENT_ROADMAP.md) — active sequential phases, dependencies and exit gates.
+- [File ownership matrix](docs/FILE_OWNERSHIP_MATRIX.md) — primary phase owner and freeze rules for every audited file.
+- [Continuous product audit](docs/CONTINUOUS_PRODUCT_AUDIT.md) — audit coverage, findings and requirements traceability.
+- [Historical package plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [historical checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — retained for traceability, not active execution.
 - [Phase 0 source audit](docs/PHASE0_SOURCE_AUDIT.md) — current feature inventory, data ownership, CI evidence, and P0 findings.
 - [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next task.
 - [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.

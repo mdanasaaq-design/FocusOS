@@ -1,7 +1,3 @@
-> **Historical audit artifact.** This review/remediation record predates the 2026-12-08 layered roadmap and is retained for context only. Its findings and completion claims are not current verification evidence; consult docs/CONTINUOUS_PRODUCT_AUDIT.md and CURRENT_VERIFICATION.md for the active audit and exact-head evidence.
-
----
-
 # FocusOS — Full Audit Remediation Status
 
 Updated: 2026-10-03
