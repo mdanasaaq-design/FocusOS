@@ -27,7 +27,7 @@ The fixed system areas are:
 
 The sidebar is configurable. It may contain fixed system entries, selected user-created Pages or Nodes where supported, capability views, and shortcuts. Creating a Page or Node does not automatically require displaying it in the sidebar; visibility must follow the relevant user configuration and product contract.
 
-Navigation must make the current location and hierarchy clear, provide predictable back/parent navigation, and remain usable on narrow screens and with keyboard navigation.
+Navigation must make the current location and hierarchy clear, provide predictable back/parent navigation, and remain usable on narrow screens and with keyboard navigation. Fixed system links and user-created Page links must share a consistent row height and vertical rhythm; do not add unexplained separator padding or visual grouping that makes user Pages feel like a secondary application.
 
 ## 3. Dashboard Design
 
@@ -78,7 +78,7 @@ The Node builder should guide the user through:
 7. Dashboard/presentation
 8. Save and review
 
-The builder must support returning to earlier steps and editing an existing Node. It should not be a one-time irreversible wizard.
+The builder must support returning to earlier steps and editing an existing Node. It should not be a one-time irreversible wizard. The Node Identity editor must list both built-in and active user-created capability definitions; selected custom capabilities retain their stable `custom:<id>` references and expose their configured fields in Node detail.
 
 ## 6. Node Detail Design
 
@@ -90,15 +90,17 @@ A Node detail screen should present:
 - Attached capabilities
 - Activity/history
 - Relationships
+- Daily progress input and calculated progress (derived parent progress averages active children)
 - Visibility and configuration controls
+- Archived Node recovery and restore
 
-The design must avoid assuming that all Nodes have the same fields or capabilities.
+The design must avoid assuming that all Nodes have the same fields or capabilities. Schema editing must preserve existing dated values and activity when fields or tracking rules change; field definitions require stable IDs and unambiguous names.
 
 ## 7. Page Builder UX
 
 The **Pages** area (`/pages`) is the Page Builder (formerly called Workspace), not a generic folder manager. The primary action is **Create page**. Users can create root Pages or child Pages to form any hierarchy they want.
 
-A new Page is intentionally empty. The user chooses its data fields, capabilities, child-content support, sidebar visibility and future presentation. The runtime must not render sections that were not configured.
+A new Page is intentionally empty. The user chooses its data fields, capabilities, child-content support, sidebar visibility and future presentation. The runtime must not render sections that were not configured. The Create Page form should offer an optional, collapsed-by-default feature checklist before saving. Each option must briefly explain what it enables; selecting none creates a blank Page. Users can revise these choices later in the Page Builder.
 
 For each Page, the builder must make these controls understandable:
 
@@ -146,7 +148,7 @@ Settings should be grouped into understandable sections:
   - JSON backup export and restore preview with explicit confirmation; restore only adds missing records, skips existing documents, and reports outcomes
 - Account
 
-Settings should explain consequences before destructive actions and should preserve unsaved changes safely.
+Settings should explain consequences before destructive actions and should preserve unsaved changes safely. Non-English language choices are currently partial: navigation/shared labels are translated, while most feature copy remains English; the selector and explanatory copy must continue to identify that limitation.
 
 ## 10. Calendar Design
 
@@ -160,7 +162,7 @@ Calendar views should support configurable:
 - Event visibility
 - Node-linked event filtering
 
-The interface should clearly distinguish standalone events from Node-linked events.
+The interface should clearly distinguish standalone events from Page- and Node-associated events. Page and Node associations are independent selectors; an event may have either, both, or neither.
 
 ## 11. Accessibility Design
 
@@ -196,3 +198,20 @@ Grid layouts should degrade gracefully. Controls must remain usable without prec
 ## 14. Node Presentation
 
 Node hierarchy and presentation are separate. A Node may be configured to appear in navigation, appear on the Dashboard, start collapsed, and have independent navigation/dashboard ordering. Dashboard bindings may reference a specific Node and capability without changing the underlying hierarchy.
+
+
+## 15. Verified responsive and accessibility slices
+
+The authenticated browser suite checks primary work surfaces at 320px, 375px, 768px and 1280px widths for horizontal overflow. Keyboard-focus visibility and reduced-motion preference behavior are covered. Node custom-capability fields have associated input labels, and Node progress feedback is exposed as a status. These checks are useful regression gates, not a substitute for a full screen-reader, contrast and WCAG 2.2 AA review.
+
+
+## 16. Product-surface ownership and UX consolidation
+
+- Pages is the only Page creation and Page editing surface. Settings must not provide a second Page Builder.
+- Settings is the global system configuration surface. Each persisted preference must have one authoritative editor and one shared preference state contract; multiple forms must not independently overwrite the same configuration document.
+- Tools are discovered through the Tools launcher. A Tool View placed on a Page is a configured presentation of the same underlying records, not a second feature or duplicate data store.
+- Explain the difference between enabling a Page capability and placing a Tool View. The choice must be understandable at the point of configuration.
+- Onboarding must use the same product terminology and entity type as the action it performs. Do not label a Page creation action as Node creation.
+- Legacy specialist routes are not primary navigation surfaces unless Phase 0 approves a distinct user purpose. Preserve their records and compatibility until replacement and migration behavior are verified.
+- The desktop and mobile navigation must provide a discoverable path to Tools. The fixed system areas remain Dashboard, Pages, Calendar and Settings.
+- The current language catalogue is partial. The UI must not imply complete translation until all user-facing strings for a language are translated and verified.
