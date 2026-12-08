@@ -17,6 +17,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Identify the latest exact-head CI result and current Goals browser regression.
 - [ ] Complete line-by-line review of all in-scope source, data, tests, scripts and configuration files.
 - [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
+- [ ] Review Page permanent deletion for >400-descendant chunk failure/retry; add the finding to Phase 7 acceptance.
+- [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
 - [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
 - [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces.
@@ -87,6 +89,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Stabilise Tool Registry, standalone tools, Page Tool Views and shared records.
 - [ ] Split PageCapabilityRuntime into bounded shared/runtime and feature modules.
 - [ ] Verify associations, archive/trash/restore and history preservation.
+- [ ] Prove permanent subtree deletion is resumable across multiple 400-document chunks and preserves/retries safely after injected failure.
+- [ ] Clean stale Page references from Dashboard widget configuration without altering unrelated layout.
 - [ ] Pass core platform exit gate.
 
 ## Phase 8 — Product feature modules
@@ -108,6 +112,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 
 - [ ] Complete Dashboard configuration and persistence.
 - [ ] Integrate retained features without duplicate records or metrics.
+- [ ] Use one canonical deadline model across Calendar and Dashboard, including Activity task dueDate and preserved legacy deadlines.
 - [ ] Verify configured locale/time-zone behavior and actionable insights.
 - [ ] Pass cross-feature integration gate.
 

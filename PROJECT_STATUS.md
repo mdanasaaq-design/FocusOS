@@ -49,6 +49,8 @@
 8. Dashboard date helpers do not consistently use configured locale/time zone.
 9. Expired-trash cleanup is triggered from both the authenticated route Gate and Settings.
 10. Page-scoped Activity reads do not apply the optional limit/sinceDate server-side.
+11. Permanent deletion of a Page subtree larger than 400 documents may strand descendants if a later chunk fails, because the root is deleted first.
+12. Dashboard widget configuration can retain Page IDs after Page deletion; Calendar and Dashboard use different deadline sources.
 
 ### Next action
 Complete the Phase 0 source/behavior audit, trace all data and route contracts, finish the findings and product decisions, and reconcile the documentation. Do not start Phase 1 or feature implementation before Phase 0 passes.

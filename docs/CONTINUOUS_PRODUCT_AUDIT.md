@@ -424,3 +424,25 @@ The audit has identified substantial work that should be reused rather than rebu
 - **Authentication baseline:** src/lib/auth.jsx, protected routes and session restoration have authenticated browser coverage. Onboarding partial-failure recovery is not yet proven.
 
 Do not rewrite these foundations merely to conform to a new phase label. Their owner phases must review them, close their remaining acceptance gaps and freeze the stable contracts.
+
+
+### AUD-023 — Large Page subtree permanent deletion is not retry-safe after a later chunk fails
+
+**Severity:** P1 data integrity  
+**Status:** Confirmed code-path defect; regression test and correction required in Phase 7
+
+src/data/pages.js collects a Page subtree with the root first, then deletes Page documents in chunks of 400. If a subtree exceeds 400 documents and a later delete batch fails, the first batch may already have deleted the root while descendants remain. A retry by root ID then reaches collectPageSubtreeIds with a missing root and cannot reliably rediscover the orphaned descendants. The existing failure-injection test covers a one-Page subtree, not a multi-chunk subtree. Make deletion resumable (for example, delete descendants before the root or use a durable deletion plan) and add an emulator regression with more than 400 Pages plus a failure after the first chunk. Do not change the lifecycle code before its Phase 7 owner phase, except if the defect is reproduced as an immediate blocker.
+
+### AUD-024 — Page deletion leaves stale Dashboard widget references
+
+**Severity:** P2 product/data consistency  
+**Status:** Confirmed — Phase 7/9 integration required
+
+DashboardBuilder stores Page IDs in global Dashboard widget configuration. Permanent Page deletion detaches Page references from operational collections but does not currently clean the Dashboard configuration document. Dashboard can therefore retain a widget that points to a deleted Page and display a “Page no longer available” state. Define the cleanup contract between Page lifecycle and Dashboard configuration; preserve unrelated widgets and user layout.
+
+### AUD-025 — Dashboard deadline widget and Calendar use different deadline sources
+
+**Severity:** P2 product integration  
+**Status:** Confirmed code-path mismatch — Phase 9
+
+Calendar derives task deadlines from Activity records with dueDate. Dashboard's deadlines widget currently reads the legacy deadlines collection, while its Tasks widget lists Activity tasks separately. A Task dueDate can therefore appear in Calendar but not in the Dashboard deadlines widget; legacy deadlines are also not part of the Calendar task subscription. Decide the canonical deadline model and make Dashboard and Calendar consistent without double-counting or losing legacy records.

@@ -224,6 +224,8 @@
 | src/pages/ProfileSetup.jsx | Onboarding labels the first item as a Node while the current action creates a Page; profile/config/Page writes are sequential | Phase 5 corrects terminology and verifies partial-failure/retry/idempotency behavior |
 | src/pages/Dashboard.jsx and src/lib/dates.js | Some Dashboard date helpers use hardcoded en-IN formatting and browser-local day math | Phase 8/9 verifies configured locale and time-zone consistency |
 | src/data/capabilityActivity.js | Page-scoped activity listeners merge direct and array associations; current Page queries do not apply the optional limit/sinceDate server-side | Phase 7 measures read volume and defines safe pagination/query behavior before scaling |
+| src/data/pages.js | Permanent Page deletion deletes the root before later descendant chunks; a failure after the first 400-document chunk can strand descendants and make root-based retry fail | Phase 7 makes subtree deletion resumable and tests a >400-Page injected failure; do not freeze this file before that acceptance |
+| Dashboard configuration and Page lifecycle | Global Dashboard widgets retain Page IDs after permanent Page deletion | Phase 7/9 defines and tests safe cleanup of stale Page widget references |
 
 ## 5. Interim freeze policy
 
