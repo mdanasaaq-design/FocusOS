@@ -25,6 +25,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces.
 - [ ] Obtain the owner decision for Node deletion/Trash/retention behavior; do not implement destructive Node semantics before approval.
 - [x] Trace onboarding completion and confirm the profile-first write can unmount setup before config/first-Page persistence (AUD-028).
+- [x] Compare the committed lockfile with the CI dependency-fix artifact; confirm verify and E2E use different dependency graphs and record AUD-013.
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
 - [ ] Complete the requirements-to-code-to-test traceability register.
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
@@ -123,7 +124,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 ## Phase 10 — Product-wide quality and hardening
 **Status: Queued**
 
-- [ ] Run complete unit, integration, emulator and authenticated browser suites.
+- [ ] Run complete unit, integration, emulator and authenticated browser suites against the committed lockfile only.
+- [ ] Move dependency-fix previews out of the verify/test installation path so they cannot alter the tested lockfile.
 - [ ] Run Phase 3 accessibility/responsive/regional browser checks in CI.
 - [ ] Complete localization or narrow advertised language support.
 - [ ] Resolve dependency advisories, lint warnings and bundle/query performance issues.

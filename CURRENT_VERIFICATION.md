@@ -31,7 +31,8 @@ This remains an open P1 defect until Goal date state and progress event dates us
 ### Other current verification limits
 
 - Six tests tagged @phase3 are excluded from the standard CI E2E run. The package script for the Phase 3 subset exists, but the current workflow runs the Phase 2 suite only.
-- npm audit reports four high production dependency advisories through the gRPC dependency chain. The reported automatic fix path would downgrade Firebase to 9.14.0; no forced downgrade has been applied.
+- npm audit reports four high production dependency advisories across `firebase`, `@firebase/firestore`, `@firebase/firestore-compat` and `@grpc/grpc-js`. The suggested fix is a breaking Firebase 9.14.0 downgrade; no downgrade has been applied.
+- CI verify mutates the lockfile with an audit-fix preview before lint/unit/build, while E2E installs the committed lockfile. The preview changes Firebase 12.18.0 → 12.19.0 and Firestore 4.17.1 → 4.17.2; gRPC remains 1.9.16. See AUD-013.
 - Lint warnings include synchronous state updates in effects, Fast Refresh export warnings and a test-hook mutation warning. They require review; do not suppress them simply to obtain a clean report.
 - The scheduled Cloud Smoke run #47835617456 passed on main commit 1aa2fbf98318c362febf6a767aa2597ab32ab436. It verifies the smoke target, not the exact deployed source SHA or Firestore rules provenance.
 - Local Windows working-tree status and local emulator state were not inspected in this repository-only audit.
@@ -650,3 +651,8 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 - Goals CI failure: persisted progress history is dated 2026-12-07 while the Goal start date is 2026-12-08; preference hydration changes the document timezone to UTC after the Goal form's Asia/Kolkata fallback initialization. See AUD-011.
 - Onboarding: profile completion is published before config and optional Page writes complete; Gate exits on profile existence. See AUD-028. The current visible label already says Page; the earlier “first Node” terminology finding is superseded.
 - Node lifecycle: archive/restore exists, but the permanent-delete/Trash policy is not specified. Owner decision required; see AUD-027.
+
+
+## Dependency graph provenance
+
+The dependency-fix preview artifact from run #47894059378 contains a modified package-lock. The verify job's lint/unit/build therefore ran with Firebase 12.19.0 and Firestore 4.17.2, while the E2E job used the committed Firebase 12.18.0 and Firestore 4.17.1 lockfile. Both retained @grpc/grpc-js 1.9.16 and the four high advisories remained. Treat this run as valid evidence that both jobs passed/failed on their respective graphs, not as a single coherent dependency-baseline verification. AUD-013 tracks the workflow correction.

@@ -20,9 +20,12 @@
 - [x] Source import graph and unreferenced-code candidates identified.
 - [x] Initial feature, route, data-layer and test inventory reviewed.
 - [x] New sequential roadmap and one-primary-owner file matrix created.
+- [x] Independently validate the matrix against the audited tree: 150/150 files assigned exactly once, no missing or duplicate paths.
 - [x] Latest exact-head CI evidence retrieved.
 - [ ] Full line-by-line source, tests, scripts and configuration audit.
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
+- [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
+- [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
 - [ ] Complete product-scope and requirements-to-code reconciliation.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phase model; semantic acceptance and re-porting decisions remain open.
 - [ ] All active documentation reconciled.
@@ -46,7 +49,7 @@
 4. Legacy specialist routes and old MODULES metadata coexist with the fixed navigation and Tool Registry.
 5. PageCapabilityRuntime is a large multi-tool component; lib/data.js remains a legacy data gateway beside newer repositories.
 6. Latest Goals progress E2E regression is open; the Activity write succeeds, but timezone-inconsistent date initialization causes the aggregate to exclude the entry (AUD-011).
-7. Four high production dependency advisories remain unresolved; do not force the Firebase downgrade suggested by npm audit.
+7. Four high production dependency advisories remain unresolved; do not force the Firebase downgrade suggested by npm audit. CI verify also tests a preview lockfile (Firebase 12.19.0) while E2E uses the committed lockfile (12.18.0); see AUD-013.
 8. Dashboard date helpers do not consistently use configured locale/time zone.
 9. Expired-trash cleanup is triggered from both the authenticated route Gate and Settings.
 10. Page-scoped Activity reads do not apply the optional limit/sinceDate server-side.
@@ -922,3 +925,10 @@ No application code, build, or deployment is part of this planning change.
 - Confirmed the Node data layer and UI currently support archive/restore but no permanent deletion or Trash. The PRD requires explicit deletion semantics; no Node deletion policy is approved. Recorded AUD-027 as an owner decision, not an implementation assumption.
 - Confirmed ProfileSetup writes `onboardingCompleted: true` before preferences and the optional first Page, while App Gate exits setup as soon as any profile document exists. A later write failure can leave the user in a partially configured app. Recorded AUD-028 for Phase 5.
 - No application source, Firestore rules, production data or deployment changed.
+
+
+## 2026-12-08 — Phase 0 audit batch: CI dependency provenance
+
+- Compared the committed package lock with the exact CI dependency-fix preview artifact. Verify tests against Firebase 12.19.0 / Firestore 4.17.2; E2E tests against Firebase 12.18.0 / Firestore 4.17.1. Both retain @grpc/grpc-js 1.9.16.
+- Exact CI audit still reports four high production advisories and suggests a breaking Firebase 9.14.0 downgrade. No package or lockfile change was made.
+- Recorded the split dependency graph as AUD-013 for Phase 10 correction. Main verification must use the committed lockfile.

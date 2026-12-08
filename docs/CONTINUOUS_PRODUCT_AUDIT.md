@@ -309,12 +309,16 @@ The trace also shows the document timezone as UTC after the preference runtime l
 
 The current CI dependency audit reports four high production dependency advisories through the @grpc/grpc-js dependency chain. The reported automatic fix path would downgrade Firebase to 9.14.0. Do not apply a major downgrade or force fix without verifying the advisory, dependency path and supported patched versions. Keep the release gate open until a safe resolution or documented owner-approved risk disposition exists.
 
-### AUD-013 — CI dependency-fix preview can diverge from the committed lockfile
+### AUD-013 — CI verification uses a dependency graph different from the committed lockfile
 
 **Severity:** P2  
-**Status:** Confirmed workflow design risk
+**Status:** Confirmed workflow design defect — Phase 10 CI correction required
 
-The CI verify job runs npm ci, then npm audit fix --package-lock-only, then npm ci again before lint/tests/build. If the preview changes the lockfile, the tests run against a dependency graph different from the committed lockfile. Keep verification on the committed lockfile; run any dependency-fix preview in a separate non-gating job/artifact.
+The CI `verify` job runs `npm ci`, then `npm audit fix --package-lock-only --ignore-scripts`, then another `npm ci` before lint, unit tests and build. The dependency-fix preview artifact for run #47894059378 confirms the lockfile changed: committed `firebase` 12.18.0 / `@firebase/firestore` 4.17.1 became 12.19.0 / 4.17.2 in the verify job; `@grpc/grpc-js` remained 1.9.16. The separate `e2e` job checks out the source and runs `npm ci` against the committed lockfile, so verify and E2E do not test the same dependency graph.
+
+The preview did not resolve the security inventory: the exact CI audit still reports four high findings across `firebase`, `@firebase/firestore`, `@firebase/firestore-compat` and `@grpc/grpc-js`. npm's suggested fix is `firebase@9.14.0`, explicitly marked as a breaking/major downgrade. Do not apply that downgrade automatically.
+
+**Required correction:** make the primary verify and E2E jobs install and test the committed lockfile unchanged. Run `npm audit` and any lockfile remediation preview in a separate job/artifact that cannot mutate the dependency graph used by tests. Evaluate a supported patched dependency path with compatibility tests before changing package versions.
 
 ### AUD-014 — Dashboard date formatting is not consistently preference-aware
 
@@ -544,3 +548,12 @@ The PRD `prd.md` §5.2 says Node archive and deletion rules must be explicit, an
 `src/pages/ProfileSetup.jsx` `finish()` writes the profile with `onboardingCompleted: true` first, then writes preferences to `config/main`, then optionally creates the first Page. `src/App.jsx` `Gate` subscribes to the profile and switches to the main Layout as soon as the profile document exists; it does not wait for the config or first-Page write and does not inspect the completion flag. Therefore, a config or Page write failure can unmount ProfileSetup and route the user into the app with partially completed setup. The catch handler may then update state on an unmounted component, and the profile's existence prevents onboarding from being offered again. The first-setup E2E test covers only the happy path and does not inject failures between these writes.
 
 **Required correction:** define an explicit onboarding state/completion contract; do not publish completion until all required writes are acknowledged. Make first-Page creation retry-safe with a stable attempt ID or deterministic idempotency key. Add browser/emulator failure injection after profile, config and Page writes; prove the user can resume safely without duplicate Pages or lost preferences. Phase 5 owns the correction.
+
+## 17. Audit batch — 2026-12-08: dependency verification provenance
+
+- Retrieved the exact verify job log and dependency-fix preview artifact for CI run #47894059378.
+- Committed source lock: `firebase@12.18.0`, `@firebase/firestore@4.17.1`, `@grpc/grpc-js@1.9.16`.
+- Verify-job preview lock: `firebase@12.19.0`, `@firebase/firestore@4.17.2`, `@grpc/grpc-js@1.9.16`.
+- Verify job runs lint/unit/build against the preview lock; E2E installs the committed lock. This confirms two dependency graphs are used within one CI run.
+- The audit still reports four high production findings. npm proposes a breaking downgrade to Firebase 9.14.0; no downgrade or dependency change was applied.
+- Record AUD-013 as a Phase 10 workflow correction. Keep all test gates on the committed dependency graph.
