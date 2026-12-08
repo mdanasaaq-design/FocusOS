@@ -65,7 +65,7 @@ Purpose: stabilise how the product is built before designing or implementing dep
 Work:
 - Finalise Pages, Nodes, capabilities, Tools, Tool Views, operational records and associations.
 - Define domain ownership, repository boundaries, application services and dependency direction.
-- Define stable IDs, ownership, persistence, lifecycle, archive/trash, idempotency, retry and migration contracts.
+- Define stable IDs, ownership, persistence, lifecycle, archive/trash, idempotency, retry and migration contracts, including universal core Node archive/restore and Study namespace convergence.
 - Define authentication-to-data access boundaries, Firestore ownership/security model and backup inventory.
 - Define shared error, loading, empty, validation and recovery contracts.
 - Review dependency and build-tool strategy.
@@ -90,7 +90,7 @@ Work:
 - Define Page creation, hierarchy, editing, child Pages, Nodes, capability assignment and Tool View placement.
 - Clarify the difference between a capability, a Tool, a Tool View and an underlying record.
 - Consolidate Page management into Pages and global configuration into Settings.
-- Define Calendar, Tasks, Focus, Habits, Goals, Fitness and Study/Work workflows.
+- Define Calendar, Tasks, Focus, Habits, Goals, Fitness and Study/Work workflows, including reminder semantics, long-break cycles and legacy-route retirement.
 - Decide the intended role of Timetables and legacy specialist routes.
 - Specify loading, empty, success, validation, failure, retry and destructive-action journeys.
 - Review mobile navigation and responsive task flows.
@@ -128,6 +128,7 @@ Purpose: build the stable client shell on top of the approved UX and UI system.
 Work:
 - Finalise app entry, route composition, authenticated layout boundary and error boundary.
 - Implement fixed navigation and the separate Tools entry point.
+- Add route-level lazy loading so Dashboard does not download unvisited feature and legacy routes; define and enforce an initial-chunk budget (AUD-041).
 - Stabilise desktop, tablet and mobile navigation.
 - Establish shared layout, modal, form, feedback and page-loading patterns.
 - Consolidate Settings and remove duplicate Page Builder controls from Settings.
@@ -151,7 +152,7 @@ Work:
 - Implement sign-in, account creation, sign-out, remembered sessions and protected routes.
 - Complete profile setup and onboarding with safe partial-failure recovery and retry.
 - Handle account switching and clear user-scoped client state.
-- Decide and implement account recovery and email-verification requirements.
+- Implement Firebase password recovery with non-enumerating UI states; decide whether email verification is required.
 - Provide clear authentication loading and failure states.
 
 Exit gate:

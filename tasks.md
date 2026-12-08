@@ -60,6 +60,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Finalise fixed navigation and Tools discovery.
 - [ ] Define Page/Node/Tool configuration workflows.
 - [ ] Consolidate Page Builder in Pages and global settings in Settings.
+- [ ] Define and enforce child Page navigation when an ancestor is hidden (AUD-032).
+- [ ] Decide Task recurrence versus reminder delivery semantics and the intended Habit reminder behavior (D-016/AUD-034).
+- [ ] Decide post-migration behavior for legacy specialist routes and Study namespace (D-018/D-019).
 - [ ] Define empty, loading, success, validation and failure journeys.
 - [ ] Approve responsive navigation and core user flows.
 
@@ -75,6 +78,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
+- [ ] Add route-level lazy loading and a measured initial-bundle budget; avoid downloading every legacy/tool route on Dashboard load (AUD-041).
 - [ ] Consolidate Settings and Page Builder responsibilities.
 - [ ] Establish shared preference and state providers.
 - [ ] Freeze frontend shell contracts.
@@ -85,7 +89,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Verify sign-in, account creation, logout, remembered sessions and protected routes.
 - [ ] Fix onboarding terminology, partial-write recovery and retry idempotency; completion must be committed only after required setup writes succeed, with a stable first-Page attempt ID.
 - [ ] Verify account switching and user-scoped state isolation.
-- [ ] Decide account recovery/email-verification requirements.
+- [ ] Implement Firebase password reset with non-enumerating success/error states and emulator/browser tests (AUD-040).
+- [ ] Decide whether email verification is required for this product.
 - [ ] Pass authentication exit gate.
 
 ## Phase 6 — Database and backend foundation
@@ -102,6 +107,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Stabilise Pages, Nodes, fields, capabilities and lifecycle.
+- [ ] Add stable attempt IDs/create-if-missing for root/child Pages and Page-scoped Nodes (AUD-031).
+- [ ] Expose archive/restore for universal core Nodes, not only legacy Study Nodes (AUD-036).
+- [ ] Complete the approved Study-to-core Node migration while preserving IDs, hierarchy and history (D-019/AUD-038).
 - [ ] Stabilise Tool Registry, standalone tools, Page Tool Views and shared records.
 - [ ] Split PageCapabilityRuntime into bounded shared/runtime and feature modules.
 - [ ] Resolve Goal date initialization against the final configured timezone; verify progress-event dates and Goal start-date filtering agree at UTC/non-UTC day boundaries.
@@ -114,13 +122,13 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Calendar, events, task deadlines and reminders.
-- [ ] Timetables, subject to Phase 0 product decision.
-- [ ] Tasks and recurring behavior.
-- [ ] Focus Sessions and Timer.
+- [ ] Timetables, subject to Phase 0 product decision; if retained, remove/archive completion keys when a timetable is deleted (AUD-042).
+- [ ] Tasks and recurring behavior: label recurrence honestly and implement only the approved reminder-delivery scope (AUD-034).
+- [ ] Focus Sessions and Timer: configurable long-break cycle, sessions-until-long-break, absolute-deadline countdown and background-resume correctness (AUD-035/AUD-039).
 - [ ] Habits.
 - [ ] Goals and progress history.
 - [ ] Workouts and Measurements.
-- [ ] Study/Work hierarchy and legacy import compatibility.
+- [ ] Study/Work hierarchy and legacy import compatibility; retire or make overlapping legacy routes read-only/redirect after validated migration (AUD-037).
 - [ ] Any further approved capabilities.
 - [ ] Pass each feature acceptance gate sequentially.
 
@@ -128,6 +136,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Complete Dashboard configuration and persistence.
+- [ ] Clean deleted Page IDs from Dashboard widget configuration without changing unrelated widgets (AUD-024).
 - [ ] Integrate retained features without duplicate records or metrics.
 - [ ] Use one canonical deadline model across Calendar and Dashboard, including Activity task dueDate and preserved legacy deadlines.
 - [ ] Verify configured locale/time-zone behavior and actionable insights.
