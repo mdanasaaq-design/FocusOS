@@ -159,11 +159,11 @@ The repository inventory includes application routes, components, application se
 ### AUD-004 — Excess spacing separates fixed navigation from user Pages
 
 **Severity:** P2 UX consistency defect  
-**Status:** Fixed — verification pending  
+**Status:** Source correction present on PR #91's unmerged integration head; visual verification pending  
 **Source:** `src/components/Sidebar.jsx` — navigation tree wrapper  
 **Observed behavior:** The user Page tree had additional top padding (`pt-1`) on top of the parent navigation's existing `space-y-1` spacing. This made the first user-created Page appear more separated from Dashboard/Pages/Tools/Calendar than the normal spacing between navigation rows.  
 **Expected behavior:** Fixed system links and user-created Page links should read as one coherent navigation list, with consistent row rhythm and no unexplained extra gap.  
-**Correction:** Removed the redundant top padding; retained the existing navigation spacing and hierarchy indentation. No Page visibility, ordering, hierarchy, or persisted data behavior changed.  
+**Correction:** The current integration-head Sidebar renders fixed system links and the PageTree inside one navigation stack using the same `space-y-1` rhythm; the redundant top padding is absent. The root Page links and user Page links use matching row padding/typography. No Page visibility, ordering, hierarchy, or persisted data behavior changed. This source correction is still only in unmerged PR #91.  
 **Verification required:** Run lint/build and the authenticated sidebar navigation browser checks at desktop/mobile widths; visually confirm row spacing and active/expanded states.
 
 ### AUD-005 — Page creation does not offer capability selection before saving
@@ -619,3 +619,32 @@ Current E2E coverage includes ambiguous-response retries for Tasks and Study Nod
 - Confirmed the Study Node path already has stable-ID/create-if-missing behavior and a response-loss E2E test, demonstrating the desired existing pattern.
 - No corresponding ambiguous-response test exists for Page creation, child-Page creation or Page-scoped Node creation. Recorded AUD-031 for Phase 7.
 - No application source code was changed.
+
+
+### AUD-032 — A visible child Page can disappear when its parent is hidden from navigation
+
+**Severity:** P2 navigation/visibility contract  
+**Status:** Confirmed code-path gap — Phase 2 UX contract and Phase 4 implementation required
+
+`Sidebar.jsx` first filters the full Page list to `showInNavigation === true`, then renders the remaining Pages recursively starting only at `parentId === null`. If a child Page is configured as visible while its parent is not visible, the child remains in `visiblePages` but its parent is absent from the filtered tree. It is therefore never rendered at the root or under a parent. The Page editor's “Primary navigation” control says the Page should appear alongside Dashboard, Pages and Calendar, and Dashboard pinning automatically sets that visibility flag, but the sidebar silently ignores a visible child whose ancestor is hidden.
+
+**Required decision/correction:** define whether child visibility requires every ancestor to be visible or whether a visible child is promoted to the nearest visible ancestor/root. Make the editor explain/enforce the chosen rule and add browser coverage for hidden-parent/visible-child, Dashboard-pinned child and search behavior. Do not leave a saved visibility setting that has no visible effect.
+
+### AUD-033 — Settings has overlapping preference editors and a second Page Builder surface
+
+**Severity:** P2 UX duplication / configuration consistency  
+**Status:** Confirmed source duplication — Phase 2/4 consolidation required
+
+The primary `/settings` route renders `SettingsHub.jsx` with `SystemPreferences`, backup/restore, Trash and legacy migration. It links to `/settings/configuration`, which renders `Settings.jsx`. That second surface contains another preference editor for language, locale, timezone, time format, week start, clock and greeting, plus Page creation/editing/capabilities and Dashboard Builder. `SystemPreferences.jsx` already edits overlapping language/locale/timezone/time format/calendar/date/week/greeting/clock/accessibility settings. Separately, `Pages.jsx` is already the canonical Page Builder with root/child creation, identity, fields, capabilities, navigation visibility/order, archive, Trash and reparenting.
+
+This creates multiple places to change the same user preferences and Page configuration. The components write overlapping preference/config data through separate flows, and the user is sent from Settings to a second configuration route to find these controls.
+
+**Required disposition:** retain one canonical global-preferences editor; retain Dashboard layout and reusable capability-definition management in Settings; keep all Page creation/editing/lifecycle in Pages; keep backup/restore, Trash and migration in Settings. Remove the duplicate Page editor and duplicate preference controls only after mapping any Settings-only behavior and routes. Add navigation and save-conflict regression tests.
+
+
+## 20. Audit batch — 2026-12-08: navigation and settings UX
+
+- Reviewed the Sidebar tree rendering and Page visibility filters. The earlier excess spacing correction is present in the integration branch: fixed links and user Page links share one navigation spacing stack. It remains unmerged with PR #91; visual browser verification is still required.
+- Confirmed a visible child Page is dropped from the sidebar if its parent is not in the visible Page set. Recorded AUD-032; visibility semantics need an explicit UX decision and regression coverage.
+- Compared `SettingsHub.jsx`, `SystemPreferences.jsx`, `Settings.jsx` and `Pages.jsx`. Confirmed overlapping preference editors and a second Page Builder surface. Recorded AUD-033 for sequential UX consolidation.
+- No source code was changed.

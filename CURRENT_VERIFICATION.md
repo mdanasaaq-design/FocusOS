@@ -665,3 +665,8 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 
 - AUD-031: Root/child Page creation and Page-scoped Node creation use auto-ID writes without retry identity. Study Node creation has a stable-ID response-loss test; these other paths do not. Phase 7 must add idempotent creation and equivalent failure-injection tests.
+
+
+- AUD-032: Sidebar only renders visible Pages beneath visible ancestors. A visible child with a hidden parent is omitted; the visibility rule needs a product decision and browser test.
+- AUD-033: SettingsHub/SystemPreferences and Settings contain overlapping preference editors; Settings also duplicates Page Builder functionality available in Pages. Consolidation remains pending.
+- AUD-004: Sidebar spacing correction is present on the unmerged PR #91 integration head; visual desktop/mobile verification is pending.

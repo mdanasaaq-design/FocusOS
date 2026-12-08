@@ -29,6 +29,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace legacy Tasks/Focus/Fitness migration IDs and markers; confirm cross-Page imports can duplicate Activity records (AUD-029).
 - [x] Audit date-key call sites across all 19 page modules and confirm timezone readiness gaps (AUD-030).
 - [x] Trace Page and Page-scoped Node creation paths; confirm missing stable IDs and missing ambiguous-response tests (AUD-031).
+- [x] Verify sidebar spacing correction on source: fixed and custom links share the same spacing stack; PR #91 remains unmerged and visual verification is pending.
+- [x] Trace hidden-parent/visible-child sidebar behavior and duplicate Settings/Pages surfaces (AUD-032/AUD-033).
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
 - [ ] Complete the requirements-to-code-to-test traceability register.
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
