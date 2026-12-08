@@ -1,156 +1,143 @@
-# FocusOS — Execution Backlog
+# FocusOS — Active Execution Backlog
 
-**Reconciled:** 2026-12-04  
-**Baseline:** main at bbcf471d0e98d3046742966a8fd6aaad6598e182  
-**Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
+**Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
+**File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
+**Current active phase:** Phase 0 — Product definition and complete repository audit  
+**Last reconciled:** 2026-12-08
 
-This file is the ordered task register. Product requirements remain in `prd.md`, architecture/data contracts in `architecture.md`, UI contracts in `design.md`, and observed verification in `CURRENT_VERIFICATION.md`.
+Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate a new overall percentage until Phase 0 defines the accepted scope and phase criteria.
 
-**Status discipline:** `[x]` means implemented and verified to the stated scope; `[ ]` means open. Do not check an item based on code presence or unrelated green CI. Phase percentages are scope estimates, not checkbox ratios.
+## Phase 0 — Product definition and repository audit
+**Status: In progress**
 
-## Phase estimates
+- [x] Verify repository, default branch, integration branch, PR #91 and exact baseline commits.
+- [x] Inventory the audited branch tree: 150 tracked files, including 77 files under src/.
+- [x] Build a structural import map and identify unreferenced code candidates.
+- [x] Create the new sequential roadmap and primary file ownership matrix.
+- [x] Identify the latest exact-head CI result and current Goals browser regression.
+- [ ] Complete line-by-line review of all in-scope source, data, tests, scripts and configuration files.
+- [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
+- [ ] Reconcile every unmerged PR #91 change into the new phase model; preserve useful work and isolate mixed-scope changes.
+- [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
+- [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces.
+- [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
+- [ ] Complete the requirements-to-code-to-test traceability register.
+- [ ] Reconcile all active documentation and mark old phase plans as historical.
+- [ ] Pass the Phase 0 exit gate before starting Phase 1.
 
-| Phase | Estimate complete | Status | Remaining effort |
-|---|---:|---|---:|
-| 0 — Audit/scope lock | 100% | Complete | 0 h |
-| 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 44% | Active; P2C-02 Habits passed CI #836; resume P2A-01 residual states and P2A-02 | Reforecast package by package |
-| 3 — Quality/compatibility | 18% | Active tracking; partial implementation exists | Reforecast package by package |
-| 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
+## Phase 1 — Architecture and engineering contracts
+**Status: Queued**
 
-## Immediate security triage
+- [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
+- [ ] Finalise repository/application/domain boundaries and dependency direction.
+- [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
+- [ ] Define Firestore query, validation, authorization and backup contracts.
+- [ ] Define error/recovery and shared state contracts.
+- [ ] Pass architecture exit gate.
 
-- [ ] **SEC-01 npm dependency audit:** inspect the full `npm audit` advisory output and safely remediate the reported 11 vulnerabilities (2 moderate, 8 high, 1 critical). The Windows `npm ci` output reported counts only; affected packages, advisory IDs and compatible fixed versions are not yet known. Do not run `npm audit fix --force` or approve install scripts without reviewing the exact changes.
+## Phase 2 — UX and information architecture
+**Status: Queued**
 
-## Phase 0 — Audit and scope lock
+- [ ] Map onboarding and first successful user journey.
+- [ ] Finalise fixed navigation and Tools discovery.
+- [ ] Define Page/Node/Tool configuration workflows.
+- [ ] Consolidate Page Builder in Pages and global settings in Settings.
+- [ ] Define empty, loading, success, validation and failure journeys.
+- [ ] Approve responsive navigation and core user flows.
 
-- [x] P0-01 Confirm current source baseline, repository rules and recent merged CI evidence.
-- [x] P0-02 Inventory product surfaces, routes, principal data APIs and Firestore data families.
-- [x] P0-03 Reconcile Page/Node/capability and Page navigation decisions.
-- [x] P0-04 Map remaining work to dependency-ordered phases and acceptance gates.
-- [x] P0-05 Expand all remaining phases into task-level scenarios, source areas and acceptance criteria.
-- [ ] P0-D01 Historical PR/issue archaeology and old FOS-ID disposition — deferred unless an active task depends on it.
+## Phase 3 — UI and design system
+**Status: Queued**
 
-## Phase 1 — Secure foundation and data integrity (100%, complete)
+- [ ] Finalise design tokens and component inventory.
+- [ ] Standardise forms, buttons, dialogs, navigation, cards and feedback.
+- [ ] Define responsive, keyboard, contrast and reduced-motion behavior.
+- [ ] Pass shared UI system acceptance.
 
-### P1-01 Disposable-account backup/restore rehearsal
-- [x] Seed every current/compatibility export manifest family, profile/config documents and nested Node values/activity.
-- [x] Verify v3 export completeness, manifest IDs, configuration and nested Node data.
-- [x] Verify legacy v2 preview and incomplete-inventory warning.
-- [x] Restore into a clean disposable Auth account and verify every family, singleton document and Page association.
-- [x] Restore into a second account with a same-ID existing Page; prove additive no-overwrite behavior.
-- [x] Repeat restore; prove idempotency and no duplicate records.
-- [x] Exercise partial transaction failure/retry and verify convergence without duplicate writes.
-- [x] Record evidence; no production data used.
+## Phase 4 — Frontend application foundation
+**Status: Queued**
 
-**Evidence:** PR #67 / CI #644 and PR #78 / CI #667. The emulator rehearsal verifies all 21 manifest collections, three singleton documents, two nested Node records, Page associations, clean restore counts, existing-record preservation and repeat-restore skip counts. The standard fake-Firestore test injects partial failure and verifies retry. Settings UI legacy-warning visibility before restore is covered by PR #83 / CI #680 (passed).
+- [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
+- [ ] Consolidate Settings and Page Builder responsibilities.
+- [ ] Establish shared preference and state providers.
+- [ ] Freeze frontend shell contracts.
 
-### P1-02 Authentication and owner isolation
-- [x] Authenticated sign-in/out, protected routes, profile setup, refresh/session restoration and re-login.
-- [x] Invalid-credential and network-failure UI states.
-- [x] Emulator rules: unauthenticated reads/writes denied.
-- [x] Cross-owner get/list/create/update/delete denied; owner CRUD/list remains allowed.
-- [x] Cross-owner Page/Node parent references rejected by the data layer.
+## Phase 5 — Authentication and user identity
+**Status: Queued**
 
-**Evidence:** PR #72 / CI #656 and PR #76 / CI #665; cross-owner Page/Node parent checks also run in PR #77 / CI #666.
+- [ ] Verify sign-in, account creation, logout, remembered sessions and protected routes.
+- [ ] Fix onboarding terminology, partial-write recovery and retry idempotency.
+- [ ] Verify account switching and user-scoped state isolation.
+- [ ] Decide account recovery/email-verification requirements.
+- [ ] Pass authentication exit gate.
 
-### P1-03 Page lifecycle
-- [x] Create/edit/nest/reorder/reparent Pages and reject invalid parents/cycles.
-- [x] Verify opt-in navigation/Dashboard defaults and preservation of existing settings.
-- [x] Archive/trash/restore/expiry/permanent deletion and 30-day retention.
-- [x] Malformed/missing timestamps fail safe.
-- [x] Page moves preserve Node hierarchy and record associations.
-- [x] Page deletion detaches only deleted IDs; preserves records/history/surviving associations.
-- [x] Partial detach failure and retry preserve unrelated data.
+## Phase 6 — Database and backend foundation
+**Status: Queued**
 
-**Evidence:** PR #49 / CI #516; Page lifecycle emulator and browser regression also passed in PR #67 / CI #644 and PR #72 / CI #656.
+- [ ] Define Firestore schema, indexes, repository boundaries and query limits.
+- [ ] Verify owner isolation and all security rules.
+- [ ] Isolate legacy data access behind a compatibility boundary.
+- [ ] Verify backup manifest, export, additive restore and retry behavior.
+- [ ] Verify migration safety and preservation.
+- [ ] Pass database exit gate.
 
-### P1-04 Node lifecycle
-- [x] Create/edit/order/archive/restore and authenticated persistence.
-- [x] Validate names, module keys, tracking, parent ownership/existence and cycles.
-- [x] Verify parentId/path invariant and descendant updates.
-- [x] Emulator partial chunk failure/readback/retry.
-- [x] Preserve custom fields, capability configuration, values and activity/history.
+## Phase 7 — Core product architecture and reusable platform
+**Status: Queued**
 
-**Evidence:** PR #77 / CI #666. The emulator test covers a 451-record partial-chunk failure/retry, authenticated Node CRUD, invalid-name rejection, archive/restore, recursive reparenting, path reconstruction, nested-data preservation and cross-owner parent rejection.
+- [ ] Stabilise Pages, Nodes, fields, capabilities and lifecycle.
+- [ ] Stabilise Tool Registry, standalone tools, Page Tool Views and shared records.
+- [ ] Split PageCapabilityRuntime into bounded shared/runtime and feature modules.
+- [ ] Verify associations, archive/trash/restore and history preservation.
+- [ ] Pass core platform exit gate.
 
-### P1-05 Shared-record and hierarchy separation
-- [x] Page and Node hierarchies independently mutable.
-- [x] Page association defaults and general/unassociated records.
-- [x] One stable record shared by standalone and multiple Page views.
-- [x] Record edits propagate; per-view configuration remains isolated.
-- [x] Page move/delete does not orphan or duplicate records.
+## Phase 8 — Product feature modules
+**Status: Queued**
 
-**Evidence:** PR #81 adds an authenticated Firestore Emulator contract for one stable Task record across two Page views and standalone, edit propagation, unassociated records, isolated placement configuration and independent Page/Node trees; PR #81 / main CI #679 passed. Existing browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
+- [ ] Calendar, events, task deadlines and reminders.
+- [ ] Timetables, subject to Phase 0 product decision.
+- [ ] Tasks and recurring behavior.
+- [ ] Focus Sessions and Timer.
+- [ ] Habits.
+- [ ] Goals and progress history.
+- [ ] Workouts and Measurements.
+- [ ] Study/Work hierarchy and legacy import compatibility.
+- [ ] Any further approved capabilities.
+- [ ] Pass each feature acceptance gate sequentially.
 
-**Phase 1 exit:** all P1-01–P1-05 acceptance checks have automated evidence. No production account, production data, production rules or deployment was used for Phase 1 verification.
+## Phase 9 — Dashboard and cross-feature integration
+**Status: Queued**
 
+- [ ] Complete Dashboard configuration and persistence.
+- [ ] Integrate retained features without duplicate records or metrics.
+- [ ] Verify configured locale/time-zone behavior and actionable insights.
+- [ ] Pass cross-feature integration gate.
 
-## Phase 2 — Integrated workflows (44%)
+## Phase 10 — Product-wide quality and hardening
+**Status: Queued**
 
-### 2A — Pages, Nodes, Tools and Tasks
+- [ ] Run complete unit, integration, emulator and authenticated browser suites.
+- [ ] Run Phase 3 accessibility/responsive/regional browser checks in CI.
+- [ ] Complete localization or narrow advertised language support.
+- [ ] Resolve dependency advisories, lint warnings and bundle/query performance issues.
+- [ ] Resolve all P0/P1 findings; disposition P2 findings.
+- [ ] Pass product-wide quality gate.
 
-- [ ] P2A-01 Page Builder/runtime (**merged in PR #87 — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
-- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
-- [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
-- [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
-- **PR #70 is merged:** Task completion/reopen reliability and persistence coverage passed CI #47313103294; broader P2A-04 acceptance remains open.
-- [ ] P2A-05 Integrated Page/Node/Task journey proving stable shared record IDs, independent hierarchies and no configuration leakage.
+## Phase 11 — Release and production readiness
+**Status: Queued**
 
-**Storage constraint:** current Tasks registry runtime uses generic `activity`; legacy `tasks` remains a compatibility/backup input. Do not introduce a second active store without an approved architecture decision.
+- [ ] Verify exact release source, Firebase project, Hosting and Firestore rules provenance.
+- [ ] Verify backup/recovery and rollback.
+- [ ] Obtain explicit owner approval for deployment and production data/rules operations.
+- [ ] Deploy and run post-deployment smoke checks.
+- [ ] Record production sign-off.
 
-### 2B — Calendar, Reminders and Timetables
+## Current blockers and known findings
 
-- [ ] P2B-01 Event/reminder CRUD, selected-day details, navigation, visibility filters, associations and persistence.
-- [ ] P2B-02 Recurrence (daily/weekly/monthly/yearly), month/leap-year boundaries, timezone, DST, locale, week start and Gregorian/Hijri behavior.
-- [ ] P2B-03 Timetable CRUD, strict time validation, conflict rules, single-active behavior, completion history, malformed data and read/write errors.
+- PR #91 remains open/draft and mixed scope; do not merge as-is.
+- Latest exact-head CI on e6acb1d: verify passed; Playwright 50/51, with a Goals progress failure.
+- npm audit reports four high production dependency advisories through the gRPC dependency chain; the proposed automatic fix would downgrade Firebase to 9.14.0 and has not been applied.
+- Lint reports 20 warnings; production build reports an App chunk of 647.96 KB minified (196.04 KB gzip).
+- Six @phase3 browser tests are excluded from the standard CI E2E run.
+- Settings has duplicate Page Builder and preference editors; PageCapabilityRuntime and lib/data.js need bounded ownership/refactoring.
+- Production Hosting source SHA and deployed Firestore rules provenance are not established.
 
-### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
-
-- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 verify, emulator and browser regression all passed, including standalone and Page Focus completion with one persisted session after reload. Remaining: injected failure/retry, pause/resume/reset, associations and legacy preservation.
-- [x] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Verified CI #836:** definition add/edit/archive/restore; daily/weekly/monthly periods and targets; saved week-start and timezone-safe streak/history; deterministic per-day check-ins; optional reminder configuration; standalone/Page shared records; explicit additive legacy import with partial failure/retry and cross-Page association reuse. Original `meta/habitList` and `habitLogs` remain intact. Reminder delivery itself remains part of P2B Reminders.
-- [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
-- [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.
-- [ ] P2C-05 Arbitrary-depth Study/Work Nodes; explicit idempotent legacy import preserving IDs/history/sources.
-
-### 2D — Dashboard and cross-feature integration
-
-- [ ] P2D-01 Dashboard layouts/widgets, supported editing actions, viewer/editor separation and persistence.
-- [ ] P2D-02 Widget source mapping and derived metric integrity; no source record mutation.
-- [ ] P2D-03 Cross-feature journeys and authenticated browser regression across refresh/re-login.
-
-**Phase 2 exit:** every supported workflow passes CRUD/archive, persistence, associations, shared-record and targeted browser/emulator checks.
-
-## Phase 3 — Quality and compatibility (18%)
-
-- [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence.
-- [ ] P3-02 Onboarding and regional preferences consistent across all relevant surfaces.
-- [ ] P3-03 Responsive verification at narrow mobile, large mobile, tablet and desktop.
-- [ ] P3-04 Keyboard, focus, semantic labels, screen reader, contrast, touch targets and reduced motion (WCAG 2.2 AA review target).
-- [ ] P3-05 Loading/empty/success/validation/permission/offline/read/write/retry states; actionable lint-warning review.
-- [ ] P3-06 Measure performance/query behavior; optimize only demonstrated bottlenecks; preserve legacy compatibility.
-- [ ] P3-07 Backup/restore help copy accurately explains v2/v3 and additive restore.
-
-**Phase 3 exit:** no known critical/high usability, accessibility, data-loss, reliability or performance defect remains.
-
-## Phase 4 — Release candidate and production verification (0%)
-
-- [ ] P4-01 Freeze exact release SHA; clean install, lint, tests, standalone domain scripts, build, emulator and authenticated E2E.
-- [ ] P4-02 Dependency/security/environment/rules/data-migration/rollback review.
-- [ ] P4-03 Independently verify deployed Hosting SHA and deployed Firestore rules.
-- [ ] P4-04 Obtain explicit owner approval; guarded Hosting deployment; rules deployment separately only if approved.
-- [ ] P4-05 Post-deployment Cloud Smoke, safe authenticated spot checks, rollback readiness and sign-off.
-
-## Deferred / not part of this completion
-
-- Awwab assistant layer, voice, memory and autonomous planning.
-- Multi-user collaboration and sharing.
-- Arbitrary executable plugins.
-- Speculative integrations and feature families.
-- Broad `src/lib/data.js` extraction without a concrete need/caller map.
-- Historical PR/issue archaeology unrelated to a reproduced current defect.
-
-## Implementation protocol
-
-Before each work package, inspect the current branch/head, AGENTS.md, rules.md, CLAUDE.md, source-of-truth docs, affected callers and tests. Define exact files only after inspection. Implement a vertical slice, add regression tests, review the diff, run relevant checks, update affected docs, then commit/push through a focused PR. Never perform production data operations or deployment without explicit approval.
+Do not start Phase 1 until all Phase 0 checklist items and its exit gate are satisfied.
