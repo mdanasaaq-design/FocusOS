@@ -59,3 +59,7 @@ Firebase Auth and Firestore emulator tests must use disposable accounts and synt
 - AUD-031: Page and Page-scoped Node creation lack stable attempt IDs for ambiguous-response retries.
 - AUD-032/AUD-033: Child Page visibility can be silently lost under a hidden parent; Settings duplicates preference and Page Builder surfaces.
 - AUD-034/AUD-035: Task “Reminder” is recurrence, Habit reminder delivery is undefined, and Focus long-break cycling is missing.
+
+
+- AUD-036/AUD-038: Universal Node archive/restore and Study-to-core namespace migration remain incomplete.
+- AUD-037: Legacy specialist routes remain writable after one-way migration; verify route retirement/compatibility before declaring data migration complete.

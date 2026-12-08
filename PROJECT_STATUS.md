@@ -64,6 +64,9 @@
 19. Settings duplicates preference editors and Page Builder functionality already owned by System Preferences and Pages (AUD-033).
 20. Task “Reminder” is actually completion-driven recurrence; Habit reminder time has no delivery mechanism or defined notification scope (AUD-034).
 21. Focus Sessions implement only a short break and omit the required long-break cycle (AUD-035).
+22. Universal core Nodes cannot be archived/restored from the Page/Node UI; only legacy Study Nodes expose controls (AUD-036).
+23. Legacy Habits/Pomodoro/Exercise routes remain writable after migration into Activity, allowing data divergence (AUD-037).
+24. Study migration still creates Nodes in the separate legacy `study` namespace rather than universal `core` Nodes (AUD-038).
 
 ### Next action
 Complete the Phase 0 source/behavior audit, trace all data and route contracts, finish the findings and product decisions, and reconcile the documentation. Do not start Phase 1 or feature implementation before Phase 0 passes.
@@ -978,3 +981,16 @@ The following decisions are recorded as proposals, not accepted product behavior
 - **D-017 / AUD-032 — Child Page navigation:** promote a visible child when its parent is hidden, or require visible ancestors and enforce that rule in the editor.
 
 No implementation decision has been made on the owner's behalf.
+
+
+## 2026-12-08 — Phase 0 audit batch: Node lifecycle and legacy convergence
+
+- Confirmed the Node archive API is exposed only by the legacy Study UI; Page-created core Nodes cannot be archived/restored from their primary surface (AUD-036).
+- Confirmed legacy Habits, Pomodoro and Exercise routes remain writable after additive migration into Activity, with no synchronization or deprecation behavior (AUD-037).
+- Confirmed Study migration still creates `study` namespace Nodes while universal Page Nodes use `core`; the old MODULES navigation registry is not the active Sidebar source (AUD-038).
+
+
+## Additional owner decisions required before Phase 0 exit
+
+- **D-018 / AUD-037 — Legacy route compatibility:** decide redirect, read-only or supported dual-write behavior after each data family migrates.
+- **D-019 / AUD-038 — Study namespace:** decide whether Study Nodes move into universal `core` while preserving IDs and history, or remain a separately justified namespace.

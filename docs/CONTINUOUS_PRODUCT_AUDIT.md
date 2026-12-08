@@ -678,3 +678,39 @@ The active Focus runtime exposes only `focusMinutes` and `breakMinutes`, transit
 - Habit reminder time is persisted and displayed, but no delivery mechanism is present in the audited app. Calendar reminder documents are a separate workflow. Recorded AUD-034 for product semantics and scope.
 - Measurement history includes the required delta from the previous measurement, and Workout history includes recent volume; these were checked and not recorded as gaps.
 - No source code changed.
+
+
+### AUD-036 — Universal core Nodes have no archive/restore action in their primary UI
+
+**Severity:** P2 lifecycle completeness  
+**Status:** Confirmed code-path gap — Phase 7 correction required
+
+`src/data/nodes.js` provides `archiveNode()`, but the audited UI exposes it only from `Study.jsx`, which subscribes to the legacy `study` namespace. Page-created universal Nodes use `moduleKey: "core"`; `UserPage.jsx` creates and lists these Nodes without archive/restore controls, and `NodeDetail.jsx` imports only `subscribeAllNodes`, `updateNode` and `reparentNode` (not `archiveNode`). NodeDetail displays archived status but offers no action to change it. Thus the generic Node hierarchy cannot use the archive/restore lifecycle from its primary Page/Node UI.
+
+**Required correction:** expose consistent archive/restore controls for core Nodes in the universal Node surface, respecting descendant/parent rules and preserving values/activity. Add authenticated tests for archive, restore, archived-parent constraints and Page-created Nodes. This is separate from the unresolved permanent-delete policy in AUD-027.
+
+### AUD-037 — Legacy specialist routes remain writable after one-way migration
+
+**Severity:** P1 data-source divergence  
+**Status:** Confirmed transition risk — Phase 6/8 route disposition required
+
+`App.jsx` still serves legacy `/habits`, `/pomodoro` and `/exercise` routes alongside the new `/tools/habits`, `/tools/focus`, `/tools/workout` and `/tools/measurements` surfaces. The old screens continue writing `habits`/`habitLogs`, `pomodoroSessions`, `exerciseLogs` and `weightLogs`; the new Tool Runtime reads/writes Activity records. The Settings migration imports legacy rows into Activity additively and preserves the original collections, but there is no synchronization, read-only mode, migration-complete redirect or warning on the old routes. After import, a user can continue changing the old route while the new Tool surface remains unchanged, creating two sources of truth. `/tasks` already redirects to `/tools/tasks`, demonstrating a compatibility pattern that is not applied to the other overlapping routes.
+
+**Required correction:** choose a route-retirement/compatibility policy. For overlapping features, redirect to the new Tool after a validated migration or make the legacy surface read-only with a clear migration state. Preserve source collections in backup until validation and an explicit retention decision. Decide separate dispositions for Study and Timetables, which have no direct one-to-one Tool replacement.
+
+### AUD-038 — Study Nodes remain in a separate legacy namespace instead of the universal core hierarchy
+
+**Severity:** P2 architecture/product-model mismatch  
+**Status:** Confirmed source-model gap — Phase 7 migration contract required
+
+The module registry documents `core` as the universal Node namespace and `study` as legacy until Study is migrated into the universal Node model. However, `migrateStudyWork()` creates Nodes with `moduleKey: "study"`; `Study.jsx` subscribes only to that namespace, while Page-created universal Nodes use `moduleKey: "core"`. The two hierarchies therefore remain separate after the migration function runs. In addition, `src/modules/registry.js` still exports the old `MODULES` and `isModuleEnabled()` navigation model, but the current Sidebar and App navigation are driven by fixed routes/PageTree and the Tool Registry; the old module list is not the runtime navigation source. Preserve `NODE_MODULE_KEYS` validation until migration is complete, but do not treat the old `MODULES` list as an active navigation contract.
+
+**Required correction:** define whether Study records should be migrated into `core` Nodes (preserving stable IDs, parent hierarchy, fields, values, activity and references) and Study should become a capability/surface over universal Nodes. Remove or clearly mark the unused module navigation registry only after all callers and compatibility routes are accounted for.
+
+
+## 22. Audit batch — 2026-12-08: Node lifecycle and legacy route convergence
+
+- Confirmed the archive API exists but only the legacy Study surface exposes archive/restore; Page-created core Nodes have no archive action in UserPage or NodeDetail. Recorded AUD-036.
+- Confirmed old Habits/Pomodoro/Exercise routes still write legacy collections after one-way migration to Activity; no route redirect, read-only mode or synchronization exists. Recorded AUD-037.
+- Confirmed Study migration still creates `moduleKey: "study"` Nodes and Study subscribes only to that namespace, while Page-created Nodes use `core`. The old `MODULES` registry is not the current navigation source. Recorded AUD-038.
+- No source code or legacy user data was modified.

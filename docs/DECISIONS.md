@@ -157,3 +157,22 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Alternative:** Require every ancestor to be visible and make the child visibility control inherit/reflect that constraint. This preserves strict tree navigation but must not silently accept an ineffective visible setting.
 - **Required consequences:** Implement the chosen rule in Sidebar and Page editor, including search, active state and Dashboard-pinned children; add authenticated browser tests.
 - **Source:** AUD-032 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.
+
+
+## D-018 — Legacy specialist route retirement and compatibility policy (2026-12-08)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** What happens to legacy `/habits`, `/pomodoro`, `/exercise`, `/study` and `/timetables` routes after their data is migrated or replaced by Pages/Tools.
+- **Proposed direction:** Redirect overlapping routes to their new Tool equivalents only after the corresponding migration is validated; until then, use a read-only compatibility surface or clear migration warning. Preserve legacy source collections in backup/export.
+- **Alternatives and trade-offs:** Keep routes writable with explicit bidirectional synchronization (higher complexity); keep them as separate supported products (duplicate data model and UX); retire them with redirects after verified migration (simpler but requires a careful compatibility window).
+- **Required consequences:** Define per-route destination, migration completion state, source retention and rollback. Study and Timetables require explicit separate dispositions.
+- **Source:** AUD-037/AUD-038 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.
+
+## D-019 — Study namespace migration into universal Nodes (2026-12-08)
+
+- **Status:** Proposed — architecture decision required in Phase 1/7
+- **Decision under consideration:** Whether legacy Study Nodes should be migrated from `moduleKey: "study"` into the universal `core` Node namespace.
+- **Proposed direction:** Treat the Study data as Nodes in the universal hierarchy and expose Study/Work as a capability/surface over those Nodes, not as a parallel Node namespace. Preserve existing Node IDs, parent hierarchy, fields, values, activity and external references during migration.
+- **Alternative:** Keep `study` as a permanent namespace with an explicit product reason and a unified Node browser that can manage both namespaces.
+- **Required consequences:** Add an idempotent migration with source/target reconciliation and backup verification; do not remove the legacy namespace until every existing Study record is accessible in the approved universal surface.
+- **Source:** AUD-038 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `src/modules/registry.js` and `src/data/legacyMigration.js`.

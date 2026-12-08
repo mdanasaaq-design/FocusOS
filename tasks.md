@@ -22,7 +22,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
 - [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
-- [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces.
+- [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces, including whether overlapping old routes redirect or become read-only after migration.
 - [ ] Obtain the owner decision for Node deletion/Trash/retention behavior; do not implement destructive Node semantics before approval.
 - [x] Trace onboarding completion and confirm the profile-first write can unmount setup before config/first-Page persistence (AUD-028).
 - [x] Compare the committed lockfile with the CI dependency-fix artifact; confirm verify and E2E use different dependency graphs and record AUD-013.
@@ -32,6 +32,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Verify sidebar spacing correction on source: fixed and custom links share the same spacing stack; PR #91 remains unmerged and visual verification is pending.
 - [x] Trace hidden-parent/visible-child sidebar behavior and duplicate Settings/Pages surfaces (AUD-032/AUD-033).
 - [x] Compare Task/Habit reminder behavior and Focus cycle against Product Direction; record recurrence/reminder mismatch and missing long-break cycle (AUD-034/AUD-035).
+- [x] Trace Node archive/restore UI, legacy route writes after migration, and Study/core namespace separation (AUD-036/AUD-037/AUD-038).
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
 - [ ] Complete the requirements-to-code-to-test traceability register.
 - [ ] Reconcile all active documentation and mark old phase plans as historical.

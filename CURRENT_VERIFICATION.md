@@ -674,3 +674,8 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - AUD-034: Task's “Reminder” field is recurrence and creates the next Task on completion; Habit reminder time is stored/displayed without delivery. Reminder semantics and notification scope require a product decision.
 - AUD-035: Focus runtime has only focus and short-break phases; long-break duration and sessions-until-long-break are absent despite the Product Direction requirement.
+
+
+- AUD-036: Node archive/restore is exposed only in the legacy Study UI; Page-created core Nodes have no archive/restore control.
+- AUD-037: Legacy Habits/Pomodoro/Exercise routes still write their source collections after one-way migration into Activity; no sync or deprecation guard exists.
+- AUD-038: Study migration still writes `moduleKey: "study"` while universal Page Nodes use `core`; the old MODULES registry is not active navigation.
