@@ -10,8 +10,10 @@
 - Unit suite: passed.
 - Production build: passed; App chunk 647.96 KB minified / 196.04 KB gzip.
 - Firestore emulator regressions: owner isolation, backup/restore, Node path repair, Page lifecycle and shared-record contracts passed.
-- Playwright: 50 passed, 1 failed. The Goals progress persistence test expected 5 / 10 pages and observed 0 / 10 pages while saving. This remains open.
-- Six @phase3 tests are excluded from the standard CI E2E run.
+- Playwright: 50 passed, 1 failed. The Goals progress Activity was persisted and appeared in history dated 2026-12-07, but the Goal start date was 2026-12-08. Preference hydration changed the document timezone to UTC after Goal form state initialized with the Asia/Kolkata fallback, so the aggregate excluded the entry. This is a timezone/date-boundary defect, not a failed write; see AUD-011.
+- Six @phase3 tests are excluded from the standard CI E2E run. The Phase 3 subset exists but is not currently part of CI.
+- CI verify mutates the lockfile with an audit-fix preview before lint/unit/build, while E2E installs the committed lockfile. Verify used Firebase 12.19.0 / Firestore 4.17.2; E2E used Firebase 12.18.0 / Firestore 4.17.1. Both retain @grpc/grpc-js 1.9.16 and the four high advisories. See AUD-013.
+- Phase 0 of the new sequential roadmap remains active. No Phase 1 or later acceptance is claimed.
 
 ## Required local checks
 
@@ -31,7 +33,7 @@ npm run build
 
 ## Browser and emulator checks
 
-The CI workflow runs authenticated browser and emulator regression coverage. The Phase 3 subset is available through:
+The CI workflow runs authenticated browser and emulator regression coverage, but verify and E2E currently use different dependency graphs (AUD-013). Treat the run as separate job evidence until the lockfile mutation is removed. The Phase 3 subset is available through:
 
 ```bash
 npm run test:e2e:phase3
@@ -48,3 +50,12 @@ Firebase Auth and Firestore emulator tests must use disposable accounts and synt
 - A green CI or Cloud Smoke run does not establish which source SHA or rules are deployed.
 - Do not close a phase until its complete acceptance criteria have relevant evidence.
 - Do not deploy Hosting, deploy Firestore rules, migrate data or perform destructive production operations without explicit owner approval.
+
+
+## Open audit coverage gaps
+
+- AUD-029: Legacy Tasks/Focus/Fitness imports can duplicate Activity records when the same source rows are imported into a second Page.
+- AUD-030: Date-sensitive screens can initialize before configured timezone hydration.
+- AUD-031: Page and Page-scoped Node creation lack stable attempt IDs for ambiguous-response retries.
+- AUD-032/AUD-033: Child Page visibility can be silently lost under a hidden parent; Settings duplicates preference and Page Builder surfaces.
+- AUD-034/AUD-035: Task “Reminder” is recurrence, Habit reminder delivery is undefined, and Focus long-break cycling is missing.
