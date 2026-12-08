@@ -376,3 +376,27 @@ SettingsHub links to a Settings configuration page that contains Page creation, 
 - Full line-by-line source/test/config review: still in progress.
 - Requirements-to-code-to-test matrix: not yet complete.
 - Phase 0 exit gate: not passed.
+
+
+## 13. PR #91 change allocation against the new roadmap
+
+PR #91 changes 70 files relative to main. The changed-file list was retrieved from GitHub and each path was assigned to its primary phase using FILE_OWNERSHIP_MATRIX.md.
+
+| New phase | Changed files | Allocation |
+|---|---:|---|
+| Phase 0 — Product definition/audit | 7 | CHANGELOG.md, PROJECT_STATUS.md, docs/CONTINUOUS_PRODUCT_AUDIT.md, docs/PHASE_EXECUTION_CHECKLIST.md, docs/PROJECT_AUDIT_AND_PHASE_PLAN.md, prd.md, tasks.md |
+| Phase 1 — Architecture/contracts | 5 | architecture.md, docs/DECISIONS.md, docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md, memory.md, package.json |
+| Phase 2 — UX/information architecture | 0 | No changed files |
+| Phase 3 — UI/design system | 0 | No changed files |
+| Phase 4 — Frontend foundation | 5 | src/App.jsx, src/components/Sidebar.jsx, src/components/SystemPreferences.jsx, src/pages/Settings.jsx, src/pages/SettingsHub.jsx |
+| Phase 5 — Authentication/identity | 1 | src/lib/preferences.js |
+| Phase 6 — Database/backend | 3 | scripts/test-legacyMigration.mjs, src/data/legacyMigration.js, src/lib/data.js |
+| Phase 7 — Core Pages/Nodes/Tools platform | 22 | scripts/test-nodePathRepair-emulator.mjs, scripts/test-nodeTree.mjs, scripts/test-nodeValidation.mjs, scripts/test-pageLifecycle-data.mjs, scripts/test-shared-records-emulator.mjs, src/components/NodeCapabilityDataEditor.jsx, src/components/PageCapabilityRuntime.jsx, src/data/capabilityActivity.js, src/data/nodeActivity.js, src/data/nodeValidation.js, src/data/nodes.js, src/data/pages.js, src/data/userCapabilities.js, src/domain/nodeTree.js, src/modules/capabilities.js, src/modules/registry.js, src/pages/NodeDetail.jsx, src/pages/Pages.jsx, src/pages/StandaloneTool.jsx, src/pages/ToolLauncher.jsx, src/pages/UserPage.jsx, src/tools/registry.js |
+| Phase 8 — Feature modules | 15 | src/data/planning.js, src/domain/activityAttempt.js, src/domain/goalProgress.js, src/domain/measurement.js, src/domain/taskSchedule.js, src/lib/reminders.js, src/lib/timetable.js, src/pages/Calendar.jsx, src/pages/Exercise.jsx, src/pages/Habits.jsx, src/pages/Pomodoro.jsx, src/pages/Study.jsx, src/pages/Timetables.jsx, tests/planning.test.js, tests/timetable.test.js |
+| Phase 9 — Dashboard/integration | 4 | src/components/DashboardBuilder.jsx, src/domain/dashboardMetrics.js, src/pages/Dashboard.jsx, tests/dashboardMetrics.test.mjs |
+| Phase 10 — Quality/hardening | 7 | .github/workflows/ci.yml, CURRENT_VERIFICATION.md, docs/testing.md, e2e/focusos.spec.mjs, src/lib/i18n.js, tests/core.test.js, tests/preferences.test.mjs |
+| Phase 11 — Release | 0 | No changed files |
+
+**Interpretation:** PR #91 spans ten different new phases and contains product, architecture, frontend, identity, database, core platform, feature, Dashboard and QA changes in one branch. It was created under the previous execution model and cannot be accepted as one phase-complete unit under D-013.
+
+**Disposition:** Preserve PR #91 and its useful changes. Do not merge it as-is. After Phase 0, review each changed behavior and test against the new acceptance criteria, then stage or port accepted changes in the new phase order. Do not discard changes solely because they were developed out of order; do not assume they are complete solely because they are present.

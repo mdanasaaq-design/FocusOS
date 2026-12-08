@@ -23,7 +23,7 @@
 - [x] Latest exact-head CI evidence retrieved.
 - [ ] Full line-by-line source, tests, scripts and configuration audit.
 - [ ] Complete product-scope and requirements-to-code reconciliation.
-- [ ] Full PR #91 change allocation and preservation plan.
+- [x] Initial allocation of all 70 PR #91 changed files to the new phase model; semantic acceptance and re-porting decisions remain open.
 - [ ] All active documentation reconciled.
 - [ ] Phase 0 exit gate accepted.
 

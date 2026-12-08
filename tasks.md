@@ -17,7 +17,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Identify the latest exact-head CI result and current Goals browser regression.
 - [ ] Complete line-by-line review of all in-scope source, data, tests, scripts and configuration files.
 - [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
-- [ ] Reconcile every unmerged PR #91 change into the new phase model; preserve useful work and isolate mixed-scope changes.
+- [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
 - [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
 - [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces.
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
