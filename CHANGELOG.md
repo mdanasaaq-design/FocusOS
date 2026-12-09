@@ -1,3 +1,12 @@
+## 2026-12-09 — Validate file ownership by dependency scope
+
+- Mapped all 70 files changed by PR #91 to the new ownership matrix. The changes span 10 phases, confirming that the PR must be decomposed into phase-ordered work rather than merged as one mixed implementation batch.
+- Rechecked ownership semantics, not just inventory coverage. Moved `src/lib/firebase.js`, `src/lib/preferences.js` and `src/lib/dates.js` to Phase 1 because they define shared Firebase, preference and date/timezone contracts consumed by later domains (AUD-045).
+- The matrix still assigns every one of the 150 baseline files exactly once. Phase counts are now P1=15, P5=4 and P8=24; all other phase allocations are unchanged.
+- Updated Phase 1 roadmap and backlog gates. Documentation-only changes; no application code or Firebase configuration changed. No tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Continue Phase 0 source audit
 
 - Corrected the audit's initial-bundle diagnosis: `src/App.jsx` already uses `React.lazy()` for route modules. The 647.96 KB initial/shared chunk warning remains, but its dependency composition must be profiled before prescribing more code splitting (AUD-041).

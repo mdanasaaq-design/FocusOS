@@ -34,7 +34,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Compare Task/Habit reminder behavior and Focus cycle against Product Direction; record recurrence/reminder mismatch and missing long-break cycle (AUD-034/AUD-035).
 - [x] Trace Node archive/restore UI, legacy route writes after migration, and Study/core namespace separation (AUD-036/AUD-037/AUD-038).
 - [x] Review authentication entry points and E2E coverage; confirm no password-reset flow exists (AUD-040).
-- [x] Compare App route imports with production build output; confirm static imports produce a 647.96 KB initial chunk (AUD-041).
+- [x] Recheck App route imports: route modules already use React.lazy; the 647.96 KB initial/shared chunk still requires dependency profiling (AUD-041).
 - [x] Compare Focus countdown with Time Tracking wall-clock calculation; confirm background interval drift risk (AUD-039).
 - [x] Trace Timetable deletion and completion storage; confirm orphaned completion keys remain (AUD-042).
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
@@ -42,6 +42,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Recheck onboarding terminology: the Page input label is correct, but the final-step subtitle and Workspace card remain inconsistent (AUD-020).
 - [x] Identify Page Trash restore behavior that can untrash independently trashed descendants (AUD-043).
 - [x] Identify Dashboard listeners that can fail without visible loading/error/retry feedback (AUD-044).
+- [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
 - [ ] Complete the requirements-to-code-to-test traceability register.
@@ -51,6 +52,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 ## Phase 1 — Architecture and engineering contracts
 **Status: Queued**
 
+- [ ] Stabilise Firebase app initialization and shared preference, locale, timezone and date-key contracts before dependent phases (AUD-045).
 - [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
 - [ ] Finalise repository/application/domain boundaries and dependency direction.
 - [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.

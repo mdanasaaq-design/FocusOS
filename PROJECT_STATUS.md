@@ -9,7 +9,7 @@
 - Repository: mdanasaaq-design/FocusOS.
 - Default branch: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.
 - Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
-- PR #91: open, draft, 70 files changed relative to main; mixed implementation and quality scope. Preserve it; do not merge as-is.
+- PR #91: open, draft, 70 files changed relative to main; the ownership matrix maps them across 10 phases. Preserve it; do not merge as-is or treat it as a single implementation package.
 - Audited tree: 150 tracked files, 77 under src/.
 - New active planning authorities: docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
 - New phase percentages have not been calculated. Old Phase 0–4 percentages are not comparable and are superseded.
@@ -32,6 +32,7 @@
 - [x] Confirmed parent Page restore can untrash descendants that were already in Trash (AUD-043).
 - [x] Confirmed Dashboard subscriptions can fail without visible read-error/retry feedback (AUD-044).
 - [x] Rechecked onboarding copy: the Page field label is correct, but the subtitle still says “first node” and a card says “Workspace” (AUD-020).
+- [x] Revalidated file ownership semantics and moved Firebase initialization, global preferences and date/timezone contracts to Phase 1 (AUD-045).
 - [ ] All active documentation reconciled.
 - [ ] Phase 0 exit gate accepted.
 
@@ -78,6 +79,7 @@
 28. Restoring a parent Page also restores independently trashed descendants because restorePage clears every descendant trash marker (AUD-043).
 29. Dashboard listeners and config reads can fail without visible per-source loading/error/retry feedback, making failed reads look like empty data (AUD-044).
 30. Onboarding's first-Page input label is correct, but the final-step subtitle still says “first node” and the explanatory card uses “Workspace” terminology (AUD-020).
+31. The original ownership matrix assigned shared Firebase initialization, preferences and date/timezone contracts to Authentication or Feature Modules; these are now reassigned to Phase 1 before dependent work (AUD-045).
 
 ### Next action
 Continue the full line-by-line source, caller, test, script and configuration audit; add regression coverage for AUD-043/AUD-044; reconcile active documentation; and resolve owner decisions D-015–D-019 before the Phase 0 exit gate. Do not start Phase 1 or feature implementation before Phase 0 passes.
