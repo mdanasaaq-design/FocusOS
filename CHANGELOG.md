@@ -1,3 +1,12 @@
+## 2026-12-09 — Audit create safety, custom fields and Page navigation
+
+- Identified additional retry-idempotency gaps: Goal/custom Activity and user-defined capability creation use auto-ID writes, so a retry after an ambiguous acknowledgement can create duplicates (AUD-046).
+- Compared the declared Node/Page field types with all three value-rendering paths. File storage is not implemented, and File/Duration handling differs across Page and Node views (AUD-047).
+- Traced Page Tool View routes and Sidebar tree behavior. The owning Page loses its active state on embedded routes, and search can hide nested matches under collapsed ancestors (AUD-048).
+- Extended Phase 7 and Phase 4 acceptance tasks; added the Node field editor's local-timezone date-key behavior to AUD-030. Documentation-only audit changes; no application code, Firebase rules, dependencies, data or deployment changed. No tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Validate file ownership by dependency scope
 
 - Mapped all 70 files changed by PR #91 to the new ownership matrix. The changes span 10 phases, confirming that the PR must be decomposed into phase-ordered work rather than merged as one mixed implementation batch.

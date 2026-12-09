@@ -32,6 +32,9 @@
 - [x] Confirmed parent Page restore can untrash descendants that were already in Trash (AUD-043).
 - [x] Confirmed Dashboard subscriptions can fail without visible read-error/retry feedback (AUD-044).
 - [x] Rechecked onboarding copy: the Page field label is correct, but the subtitle still says “first node” and a card says “Workspace” (AUD-020).
+- [x] Confirmed non-idempotent Goal/custom-record/user-capability creation paths (AUD-046).
+- [x] Confirmed inconsistent custom-field type rendering for File/Duration across Page and Node views (AUD-047).
+- [x] Confirmed Sidebar active-state and nested search expansion gaps for Page Tool Views (AUD-048).
 - [x] Revalidated file ownership semantics and moved Firebase initialization, global preferences and date/timezone contracts to Phase 1 (AUD-045).
 - [ ] All active documentation reconciled.
 - [ ] Phase 0 exit gate accepted.
@@ -80,6 +83,9 @@
 29. Dashboard listeners and config reads can fail without visible per-source loading/error/retry feedback, making failed reads look like empty data (AUD-044).
 30. Onboarding's first-Page input label is correct, but the final-step subtitle still says “first node” and the explanatory card uses “Workspace” terminology (AUD-020).
 31. The original ownership matrix assigned shared Firebase initialization, preferences and date/timezone contracts to Authentication or Feature Modules; these are now reassigned to Phase 1 before dependent work (AUD-045).
+32. Goal/custom Activity and user-defined capability creation still use auto-ID writes; retry after an ambiguous successful write can create duplicates (AUD-046).
+33. Node/Page field schemas expose File and Duration types that the three value editors do not implement consistently; File storage does not exist (AUD-047).
+34. Sidebar active-state matching fails on embedded Tool View routes, and nested search results remain hidden beneath collapsed ancestors (AUD-048).
 
 ### Next action
 Continue the full line-by-line source, caller, test, script and configuration audit; add regression coverage for AUD-043/AUD-044; reconcile active documentation; and resolve owner decisions D-015–D-019 before the Phase 0 exit gate. Do not start Phase 1 or feature implementation before Phase 0 passes.
