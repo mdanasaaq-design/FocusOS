@@ -1,3 +1,11 @@
+## 2026-12-09 — Audit accessibility controls and preference editing
+
+- Confirmed that High contrast currently changes only card/input borders and Density only changes card padding; the settings are presented as system-wide controls but do not yet cover the full UI (AUD-053).
+- Confirmed SystemPreferences runs normalization on every keystroke, which resets incomplete timezone/locale/text inputs, and its config listener can overwrite unsaved drafts (AUD-054).
+- Added Phase 3 design-system, Phase 4 settings-form and Phase 10 accessibility acceptance tasks. No code or user preference records changed; no tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Audit localization scope and first-run timezone policy
 
 - Confirmed the language selector hardcodes six options and omits the partial-translation qualifiers already defined in `LANGUAGE_OPTIONS`; most feature strings still fall back to English (AUD-051). Added Phase 4 selector-copy and Phase 10 localization acceptance.
