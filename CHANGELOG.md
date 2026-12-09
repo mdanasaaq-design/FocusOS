@@ -1,3 +1,12 @@
+## 2026-12-09 — Validate Page navigation correction and account state surfaces
+
+- Confirmed PR #91 contains the reported Sidebar spacing correction: it removes the extra `pt-1` top gap before Page entries. The change remains unmerged and has not received visual desktop/mobile acceptance.
+- Expanded the navigation audit to cover active Page state on embedded Tool Views and search results beneath collapsed ancestors; these behaviors remain unfixed in the integration branch (AUD-048).
+- Expanded the account-isolation audit to include UserPage's retained related-data state when the UID changes directly (AUD-049). A central AuthProvider session-boundary reset should unmount all protected surfaces before the next account loads.
+- No application code changed. No tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Audit authentication identity boundaries
 
 - Traced the Firebase auth-state callback and protected-route lifecycle. A direct UID change does not clear the previous published user before awaiting the new token, so protected UI can remain mounted during the transition (AUD-049).
