@@ -38,6 +38,12 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Compare Focus countdown with Time Tracking wall-clock calculation; confirm background interval drift risk (AUD-039).
 - [x] Trace Timetable deletion and completion storage; confirm orphaned completion keys remain (AUD-042).
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
+- [x] Recheck App route imports and correct AUD-041: route modules already use React.lazy; oversized initial/shared chunk still requires profiling.
+- [x] Recheck onboarding terminology: the Page input label is correct, but the final-step subtitle and Workspace card remain inconsistent (AUD-020).
+- [x] Identify Page Trash restore behavior that can untrash independently trashed descendants (AUD-043).
+- [x] Identify Dashboard listeners that can fail without visible loading/error/retry feedback (AUD-044).
+- [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
+- [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
 - [ ] Complete the requirements-to-code-to-test traceability register.
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
 - [ ] Pass the Phase 0 exit gate before starting Phase 1.
@@ -78,7 +84,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
-- [ ] Add route-level lazy loading and a measured initial-bundle budget; avoid downloading every legacy/tool route on Dashboard load (AUD-041).
+- [ ] Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - [ ] Consolidate Settings and Page Builder responsibilities.
 - [ ] Establish shared preference and state providers.
 - [ ] Freeze frontend shell contracts.
@@ -106,7 +112,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 ## Phase 7 — Core product architecture and reusable platform
 **Status: Queued**
 
-- [ ] Stabilise Pages, Nodes, fields, capabilities and lifecycle.
+- [ ] Stabilise Pages, Nodes, fields, capabilities and lifecycle, including independent Trash-state preservation on parent restore (AUD-043).
 - [ ] Add stable attempt IDs/create-if-missing for root/child Pages and Page-scoped Nodes (AUD-031).
 - [ ] Expose archive/restore for universal core Nodes, not only legacy Study Nodes (AUD-036).
 - [ ] Complete the approved Study-to-core Node migration while preserving IDs, hierarchy and history (D-019/AUD-038).
@@ -140,6 +146,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Integrate retained features without duplicate records or metrics.
 - [ ] Use one canonical deadline model across Calendar and Dashboard, including Activity task dueDate and preserved legacy deadlines.
 - [ ] Verify configured locale/time-zone behavior and actionable insights.
+- [ ] Distinguish Dashboard empty data from failed reads and provide safe retry feedback (AUD-044).
 - [ ] Pass cross-feature integration gate.
 
 ## Phase 10 — Product-wide quality and hardening

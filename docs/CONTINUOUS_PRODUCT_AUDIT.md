@@ -41,8 +41,8 @@ Read and reconcile these sources before deciding that code is correct:
 8. `docs/MASTER_DEVELOPMENT_ROADMAP.md` for the active delivery order and exit gates.
 9. `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze status.
 10. `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` are historical traceability only.
-9. Actual code, callers, tests, Firestore rules and observed behavior for implementation evidence.
-10. `CURRENT_VERIFICATION.md` for checks actually run; it is never proof of requirements by itself.
+11. Actual code, callers, tests, Firestore rules and observed behavior for implementation evidence.
+12. `CURRENT_VERIFICATION.md` for checks actually run; it is never proof of requirements by itself.
 
 When sources disagree:
 - Do not silently choose the easiest interpretation.
@@ -154,7 +154,7 @@ The product documents describe a broad target system (configurable Dashboard, Pa
 
 The repository inventory includes application routes, components, application services, domain logic, data access, Firebase integration, tools, tests, scripts and CI. Their existence and successful CI execution do not establish that every path, error case, caller and contract is correct.
 
-**Required work:** Inspect all tracked source/config/test files in bounded batches; trace each public data operation to its UI callers and tests. Record exact file/line findings and add regression coverage. Continue while Phase 2 packages are implemented.
+**Required work:** Inspect all tracked source/config/test files in bounded batches; trace each public data operation to its UI callers and tests. Record exact file/line findings and add regression coverage. Do not begin later implementation phases until the Phase 0 exit gate passes; audit observations may continue, but implementation remains strictly sequential.
 
 ### AUD-004 — Excess spacing separates fixed navigation from user Pages
 
@@ -362,12 +362,14 @@ src/lib/data.js remains a broad legacy Firestore gateway used by active screens 
 
 The E2E file contains six @phase3 tests for time format, language/RTL, keyboard focus/reduced motion, accessible names, responsive surfaces and regional preferences. package.json exposes test:e2e:phase3, but the current CI workflow runs the phase2 subset. Include the required quality suite in Phase 10 CI before release.
 
-### AUD-020 — Historical onboarding terminology report was a false positive
+### AUD-020 — Onboarding terminology report was only partially a false positive
 
-**Severity:** P3 documentation correction  
-**Status:** Superseded after source recheck on e6acb1d
+**Severity:** P3 user-facing terminology consistency  
+**Status:** Original label claim superseded; residual copy inconsistency confirmed
 
-The current audited `ProfileSetup.jsx` visibly labels the optional item “Create your first Page (optional)” and creates a Page. The internal React state variable remains named `firstNode`, but that implementation identifier is not user-facing and does not establish a product terminology defect. Do not change the product model or onboarding copy on the basis of this old finding. The separate onboarding partial-write defect remains open under AUD-009/AUD-028.
+The first-item input is correctly labelled “Create your first Page (optional)” and calls `addPage()`; the earlier claim that this input itself was labelled as a Node was incorrect. However, the same screen's final-step subtitle still says “create your first node”, and a card is titled “Workspace”, while `PRODUCT_DIRECTION.md` explicitly says Workspace is not a product concept. The user-facing copy therefore remains internally inconsistent even though the input label and persisted entity are correct.
+
+**Required correction:** use the approved Page terminology consistently in the subtitle and final-step explanatory copy. Do not rename the Page data model or treat the internal `firstNode` state variable as a schema contract. The separate onboarding partial-write defect remains open under AUD-009/AUD-028.
 
 ### AUD-021 — Product status and historical documentation are inconsistent
 
@@ -376,12 +378,12 @@ The current audited `ProfileSetup.jsx` visibly labels the optional item “Creat
 
 PROJECT_STATUS, tasks.md, CURRENT_VERIFICATION and docs/testing contain historical snapshots and older phase percentages. The old plan/checklist and older benchmark/site-map documents describe superseded execution or product assumptions. The new roadmap is the active authority; historical records must be clearly labelled and must not compete with it.
 
-### AUD-022 — Duplicate Settings and Page Builder ownership
+### AUD-022 — Duplicate reference to the Settings/Page Builder finding
 
 **Severity:** P2 UX/product  
-**Status:** Confirmed — Phase 4 consolidation required
+**Status:** Consolidated into AUD-007 and AUD-033
 
-SettingsHub links to a Settings configuration page that contains Page creation, editing, fields, capabilities and navigation controls, while Pages is already the canonical Page Builder. Remove the competing management surface after tracing all Settings-only behavior and tests. Preserve all Firestore Page documents.
+This describes the same competing Page Builder surface already recorded in AUD-007. AUD-033 expands the finding to include duplicate preference editors. Track remediation through those canonical findings; do not create a separate implementation task for AUD-022.
 
 ## 12. Current Phase 0 checkpoint
 
@@ -530,24 +532,6 @@ The PRD `prd.md` §5.2 says Node archive and deletion rules must be explicit, an
 
 The full line-by-line audit, all route/data caller tracing, independent Firestore security review, legacy data-family disposition, product decision resolution and requirements traceability remain open. The new findings do not change the active phase: Phase 0 only.
 
-
-### AUD-027 — Node deletion and retention lifecycle is not defined by the current product contract
-
-**Severity:** Decision required — P2 product/lifecycle scope  
-**Status:** Owner decision required before Phase 7 Node lifecycle acceptance
-
-The PRD `prd.md` §5.2 says Node archive and deletion rules must be explicit, and §5.2/§5.3 require lifecycle behavior that preserves meaningful history. The audited implementation exposes Node archive/restore behavior (`src/data/nodes.js`, `src/pages/Study.jsx`) but has no `deleteNode` data operation, Node Trash state/retention flow, or permanent-delete action in `src/pages/NodeDetail.jsx`. Node values and activity are stored in nested subcollections and may be linked to operational records, so silently adding a delete action would create unresolved cascade/preservation semantics.
-
-**Owner decision required:** Should Nodes support permanent deletion, a 30-day Trash lifecycle, archive-only retention, or another explicit policy? If deletion is approved, define descendant behavior, Node value/activity preservation, Activity/Dashboard references, recovery and backup implications before implementing it. Do not invent destructive semantics or add a delete operation during Phase 0.
-
-### AUD-028 — Onboarding marks the profile complete before setup writes finish
-
-**Severity:** P1 core onboarding reliability  
-**Status:** Confirmed code-path defect; Phase 5 correction and failure-injection coverage required
-
-`src/pages/ProfileSetup.jsx` `finish()` writes the profile with `onboardingCompleted: true` first, then writes preferences to `config/main`, then optionally creates the first Page. `src/App.jsx` `Gate` subscribes to the profile and switches to the main Layout as soon as the profile document exists; it does not wait for the config or first-Page write and does not inspect the completion flag. Therefore, a config or Page write failure can unmount ProfileSetup and route the user into the app with partially completed setup. The catch handler may then update state on an unmounted component, and the profile's existence prevents onboarding from being offered again. The first-setup E2E test covers only the happy path and does not inject failures between these writes.
-
-**Required correction:** define an explicit onboarding state/completion contract; do not publish completion until all required writes are acknowledged. Make first-Page creation retry-safe with a stable attempt ID or deterministic idempotency key. Add browser/emulator failure injection after profile, config and Page writes; prove the user can resume safely without duplicate Pages or lost preferences. Phase 5 owns the correction.
 
 ## 17. Audit batch — 2026-12-08: dependency verification provenance
 
@@ -750,21 +734,21 @@ The active Focus timer uses `setInterval(..., 1000)` to decrement a remaining-se
 - Recorded AUD-040 as a Phase 5 production-readiness requirement. No Firebase Auth configuration or production account was changed.
 
 
-### AUD-041 — Static route imports produce an oversized initial application bundle
+### AUD-041 — Initial application bundle exceeds the warning threshold despite route-level lazy loading
 
 **Severity:** P2 initial-load performance  
-**Status:** Confirmed build/source finding — Phase 4 frontend foundation required
+**Status:** Bundle-size warning confirmed; original root-cause attribution corrected; composition investigation required
 
-`src/App.jsx` statically imports the Dashboard, Pages, UserPage, ToolLauncher, NodeDetail, Calendar, legacy specialist routes and both Settings surfaces. There is no route-level `React.lazy()`/dynamic import boundary. The exact CI production build on e6acb1d emits an App JavaScript chunk of **647.96 KB minified (196.04 KB gzip)** and Vite reports the chunk exceeds its 500 KB warning threshold. This causes every initial visit to download code for routes the user has not opened, including legacy surfaces.
+The exact CI production build on e6acb1d emits an App JavaScript chunk of **647.96 KB minified (196.04 KB gzip)** and Vite reports the chunk exceeds its 500 KB warning threshold. However, reinspection of `src/App.jsx` shows that page routes are already declared with `React.lazy(() => import(...))`; the earlier claim that all route modules are statically imported was incorrect. The App entry still statically imports shared/authenticated dependencies, including Firebase-backed profile and expired-Trash functions, Layout and PreferenceRuntime. The current evidence confirms an oversized initial/shared chunk but does not yet isolate which dependencies account for its size.
 
-**Required correction:** introduce route-level lazy loading with a shared Suspense/loading boundary; keep shared auth/layout code in a stable common chunk; verify that Dashboard first-load excludes unrelated feature/legacy route code. Track initial and route chunk sizes and run authenticated navigation plus production build tests. Do not split files arbitrarily without measuring the resulting chunks.
+**Required work:** inspect the production chunk graph/manifest and identify the actual large initial dependencies. Preserve existing route-level lazy loading, verify Dashboard first-load excludes unvisited feature route modules, and set measured initial/route chunk budgets. Do not add arbitrary manual chunks or dependencies before profiling the actual output. Phase 4 owns the frontend bundle investigation.
 
 
 ## 25. Audit batch — 2026-12-08: initial bundle review
 
-- Compared App route imports with the exact CI production build output.
-- Confirmed every route is statically imported and the App chunk is 647.96 KB minified / 196.04 KB gzip, above Vite's 500 KB warning threshold.
-- Recorded AUD-041 for Phase 4 route-level code splitting and bundle-budget verification.
+- Rechecked `src/App.jsx` on exact head e6acb1d: route page modules are already loaded through `React.lazy()` dynamic imports. The earlier static-route attribution was incorrect.
+- Confirmed the exact CI build warning: the App chunk is 647.96 KB minified / 196.04 KB gzip, above Vite's 500 KB warning threshold.
+- The oversized initial/shared chunk remains a valid performance finding, but its dependency composition has not yet been profiled. AUD-041 is reclassified as a bundle-composition investigation, not a missing route-lazy-loading fix.
 - No dependency or build configuration was changed.
 
 
@@ -783,3 +767,24 @@ The active Focus timer uses `setInterval(..., 1000)` to decrement a remaining-se
 - Traced Timetables delete UI to `deleteTimetable()` and the separate date-keyed completion map.
 - Confirmed deletion removes only the timetable document and leaves `{timetableId}:{entryId}` completion keys in `timetableCompletions`.
 - Recorded AUD-042. No legacy timetable data was changed.
+
+
+## 27. Audit batch — 2026-12-09: Page Trash restoration and Dashboard failure states
+
+### AUD-043 — Restoring a parent Page also restores descendants that were already in Trash
+
+**Severity:** P2 Page lifecycle/data-state integrity  
+**Status:** Confirmed code-path defect — Phase 7 lifecycle correction and regression required
+
+`src/data/pages.js:141-174` has asymmetric subtree handling. `trashPage()` updates only descendants whose `trashedAt` is empty, correctly leaving a child that was independently trashed earlier untouched. `restorePage()`, however, selects every descendant with any `trashedAt` value and clears it, without distinguishing Pages trashed by the parent operation from Pages that were already in Trash. Restoring the parent can therefore unexpectedly restore an independently trashed child and restart its retention lifecycle. The existing data-layer test covers a fully active subtree being trashed and restored; it does not cover a pre-trashed descendant.
+
+**Required correction:** persist enough operation provenance to restore only Pages moved to Trash by the specific parent operation. Preserve a descendant's prior Trash state and original `trashedAt`. Add data-layer and emulator tests for an independently trashed child, parent Trash/restore, and retention expiry. Do not delete or rewrite Page records as part of the audit.
+
+### AUD-044 — Dashboard data subscriptions can fail without visible loading or error feedback
+
+**Severity:** P2 core-surface reliability and experience  
+**Status:** Confirmed code-path gap — Phase 9 Dashboard integration and quality acceptance required
+
+`src/pages/Dashboard.jsx:45-72` subscribes to deadlines, legacy Habits/logs, profile, reminders, Timetables/completions, Pomodoro, exercise logs, Pages, Nodes and config without supplying error callbacks to most listeners. The Activity listener only writes failures to `console.error`; the config read also logs and falls back silently. The Dashboard has no consolidated per-source loading/error state or user-visible retry path. A permission/network failure can therefore appear as an empty or incomplete Dashboard rather than a failed read, which is misleading for a primary system surface.
+
+**Required correction:** define source-level loading and error state for Dashboard data, distinguish genuinely empty data from failed reads, expose retry where safe, and avoid hiding partial failures behind zero-valued metrics. Add authenticated browser coverage for representative read failures and recovery. Reuse existing repository error callbacks where available; extend shared subscription contracts only if necessary.

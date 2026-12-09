@@ -128,7 +128,7 @@ Purpose: build the stable client shell on top of the approved UX and UI system.
 Work:
 - Finalise app entry, route composition, authenticated layout boundary and error boundary.
 - Implement fixed navigation and the separate Tools entry point.
-- Add route-level lazy loading so Dashboard does not download unvisited feature and legacy routes; define and enforce an initial-chunk budget (AUD-041).
+- Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - Stabilise desktop, tablet and mobile navigation.
 - Establish shared layout, modal, form, feedback and page-loading patterns.
 - Consolidate Settings and remove duplicate Page Builder controls from Settings.
@@ -190,7 +190,7 @@ Exit gate:
 Purpose: complete the generic platform that all feature modules use.
 
 Work:
-- Stabilise Page Builder and Page lifecycle.
+- Stabilise Page Builder and Page lifecycle, including preservation of independently trashed descendants during parent restore and resumable large-subtree deletion (AUD-023/AUD-043).
 - Stabilise Node hierarchy, schema, values, progress and lifecycle.
 - Stabilise capabilities and custom capability definitions.
 - Stabilise the versioned Tool Registry and supported view contracts.
@@ -249,6 +249,7 @@ Work:
 - Prevent duplicate counting across legacy and migrated records.
 - Ensure Dashboard metrics reflect source records and user preferences.
 - Verify deep links and cross-feature navigation.
+- Ensure Dashboard reads distinguish empty data from permission/network failures and provide safe retry feedback (AUD-044).
 - Remove redundant metrics and widgets that do not help users act.
 
 Exit gate:
