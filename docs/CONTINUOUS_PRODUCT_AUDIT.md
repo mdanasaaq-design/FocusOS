@@ -830,3 +830,15 @@ The ownership matrix assigned `src/lib/firebase.js` and `src/lib/preferences.js`
 `src/pages/UserPage.jsx:34` builds embedded capability routes as `/page/:pageId/:viewKey`, but `src/components/Sidebar.jsx:20` marks a Page active only when `location.pathname === /page/:pageId`. Opening a Tool View therefore removes the active state from its owning Page. The same tree builds `matchedIds` with matching Pages and their ancestors, but `PageTree` still renders descendants only when the parent's saved `isExpanded` state is true (line 35); searching for a nested Page under a collapsed ancestor can report a match while hiding the actual result. Active-child highlighting also checks only direct children.
 
 **Required correction:** derive the owning Page from route parameters/path and keep it active for all embedded Tool Views; expand matching ancestors while a search is active (and ensure active descendants remain discoverable). Add browser tests for nested Tool View routes, deep descendants and search beneath collapsed parents.
+
+
+## 30. Audit batch — 2026-12-09: authentication identity transitions and account isolation
+
+### AUD-049 — A direct Firebase UID change can retain the previous account's UI state and write its settings into the new account
+
+**Severity:** P1 account isolation / data integrity  
+**Status:** Confirmed cross-surface code-path risk — Phase 5 authentication acceptance required
+
+In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-null user by awaiting `u.getIdToken()` before calling `setUser(u)`, but it does not first clear the previously authenticated user when the UID changes. During that interval the app can continue rendering the previous account's protected route. After the new UID is published, several surfaces retain account-scoped state instead of resetting it: `Dashboard.jsx` retains activity/legacy data arrays; `ToolLauncher.jsx` retains `globalSettings` and its `editedTools` ref; `PreferenceRuntime.jsx` retains the previous preference object/document settings; `StandaloneTool.jsx` retains global tool config; and `NodeDetail.jsx` retains Nodes/capabilities until new snapshots arrive. The Settings and Pages surfaces explicitly reset state, while other surfaces do not. In ToolLauncher, an edited tool key is skipped when the new user's settings arrive; saving can therefore write the previous user's local defaults into the new user's account.
+
+**Required correction:** treat every authenticated UID change as a hard session boundary. Clear the published user state before validating the new user's token so `Gate` unmounts protected routes and shows its loading state; only publish the new user after token validation. Ensure the authenticated subtree (including PreferenceRuntime) remounts for the new UID. Add an authenticated browser test that switches directly from account A to B without an intermediate null user, delays B's token resolution, and proves A's data/preferences/tool defaults are never rendered or written into B's account. Also verify same-UID refresh and transient token-network failure behavior remain correct.

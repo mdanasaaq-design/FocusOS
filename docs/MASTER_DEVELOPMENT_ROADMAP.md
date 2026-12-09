@@ -152,6 +152,7 @@ Purpose: make identity, onboarding and account state reliable.
 Work:
 - Stabilise Firebase app initialization and Auth provider behind the agreed interface.
 - Implement sign-in, account creation, sign-out, remembered sessions and protected routes.
+- Treat every authenticated UID change as a hard session boundary: clear/unmount the previous account's protected state before validating and mounting the new account (AUD-049).
 - Complete profile setup and onboarding with safe partial-failure recovery and retry.
 - Handle account switching and clear user-scoped client state.
 - Implement Firebase password recovery with non-enumerating UI states; decide whether email verification is required.

@@ -45,6 +45,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Confirm Goal/custom-record/user-capability creation paths that can duplicate after ambiguous write acknowledgements (AUD-046).
 - [x] Compare custom-field schema types with Page/Node renderers and identify File/Duration mismatches (AUD-047).
 - [x] Trace Sidebar active route matching and nested search expansion gaps (AUD-048).
+- [x] Trace AuthProvider UID transitions and cross-surface state retention; identify the ToolLauncher cross-account settings write risk (AUD-049).
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
@@ -99,6 +100,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Verify sign-in, account creation, logout, remembered sessions and protected routes.
+- [ ] Clear the previous authenticated subtree before a changed UID is published; test direct A-to-B account switching, delayed token validation and zero cross-account state leakage (AUD-049).
 - [ ] Fix onboarding terminology, partial-write recovery and retry idempotency; completion must be committed only after required setup writes succeed, with a stable first-Page attempt ID.
 - [ ] Verify account switching and user-scoped state isolation.
 - [ ] Implement Firebase password reset with non-enumerating success/error states and emulator/browser tests (AUD-040).
