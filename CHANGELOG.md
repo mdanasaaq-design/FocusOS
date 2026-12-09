@@ -1,3 +1,10 @@
+## 2026-12-09 — Audit backup restore size preflight
+
+- Confirmed restore chunking enforces a 6 MiB transaction budget but does not validate Firestore's 1 MiB per-document limit. A malformed oversized record can fail after earlier chunks commit, and retries will repeatedly fail on the same record (AUD-056).
+- Added a Phase 6 preflight requirement to reject oversized documents and identify the exact record before any restore write begins. No backup or production data was touched; no tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Audit Node mutation/history failure semantics
 
 - Confirmed Node update/archive/restore/reparent operations commit their primary writes before appending a separate activity event. If the log write fails, the UI can report failure after the mutation has committed; retries can duplicate or omit history depending on the operation (AUD-055).

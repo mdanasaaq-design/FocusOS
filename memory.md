@@ -85,6 +85,7 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-053 High contrast only changes card/input borders and Density only changes card padding; both controls are narrower than their system-wide labels imply.
 - AUD-054 SystemPreferences normalizes raw input on every keystroke and replaces dirty drafts on config snapshots; timezone/locale/greeting editing needs draft state and validation.
 - AUD-055 Node mutations and activity-log writes are non-atomic; failed log writes can leave committed changes with misleading errors and inconsistent retry history.
+- AUD-056 backup restore enforces transaction bytes but not Firestore's 1 MiB per-document limit; oversized records can leave a partially restored backup.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
 ## Pending owner / architecture decisions
