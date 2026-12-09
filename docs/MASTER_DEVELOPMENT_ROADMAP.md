@@ -198,6 +198,7 @@ Purpose: complete the generic platform that all feature modules use.
 Work:
 - Stabilise Page Builder and Page lifecycle, including preservation of independently trashed descendants during parent restore and resumable large-subtree deletion (AUD-023/AUD-043).
 - Stabilise Node hierarchy, schema, values, progress and lifecycle.
+- Make Node mutations and activity history atomic or explicitly best-effort, with stable operation IDs and retry-safe logging (AUD-055).
 - Stabilise capabilities and custom capability definitions.
 - Make Goal/custom Activity and user-defined capability creation retry-idempotent with stable attempt IDs (AUD-046).
 - Standardise custom-field types and renderers across Page and Node views; do not expose File fields without working storage and implement duration values consistently (AUD-047).

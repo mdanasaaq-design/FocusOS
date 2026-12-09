@@ -902,3 +902,15 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 `src/components/SystemPreferences.jsx:14` replaces the entire local preferences state whenever the config subscription emits, even if the user has unsaved edits. Its `update()` and `updateNested()` handlers at lines 18-19 call `normalizePreferences()` on every input change. That normalizer immediately replaces invalid/incomplete timezone and locale values with defaults and replaces empty greeting/time-message text with defaults. Consequently, manually typing a multi-character IANA timezone or locale can reset the field on an intermediate keystroke; clearing and retyping greeting text can also be interrupted. A concurrent config snapshot can discard a dirty local draft without warning.
 
 **Required correction:** maintain raw editable draft values separately from normalized persisted preferences. Validate locale/timezone and required text on blur or save, show field-specific errors, and only normalize after successful validation. Track dirty fields so remote config snapshots do not silently overwrite unsaved edits; add browser tests for manual typing, invalid values, and concurrent config updates.
+
+
+## 34. Audit batch — 2026-12-09: Node mutation and activity-history consistency
+
+### AUD-055 — Node mutations and their activity-log writes are separate, non-atomic operations
+
+**Severity:** P2 data integrity and user feedback  
+**Status:** Confirmed partial-commit behavior — Phase 7 Node lifecycle acceptance required
+
+`src/data/nodes.js` performs the primary Node mutation and then writes a separate activity document. `updateNode()` calls `updateDoc()` before `logNodeActivity()`; `archiveNode()` and `restoreNode()` follow the same pattern. `reparentNode()` commits the parent/path changes (potentially across multiple 400-write chunks) before appending its activity event. If the activity write fails after the primary mutation commits, the function rejects and the UI can report that the operation failed even though the Node has changed. A retry can append a duplicate event for ordinary updates, while a reparent retry can observe that the parent is already changed and omit the missing activity event. The stable-ID `addNode(nodeId)` path already demonstrates a transaction for creation plus its initial activity record, but update/archive/restore/reparent do not have equivalent operation semantics.
+
+**Required correction:** define whether Node activity history is mandatory or best-effort. For single-document mutations, use stable operation IDs and transactionally commit the mutation plus activity event where feasible. For multi-chunk reparenting, persist a resumable operation marker and idempotent activity ID, or report the committed mutation separately from a failed audit-log append. Add injected-failure tests proving no false failure, duplicate event or permanently missing event after retry.

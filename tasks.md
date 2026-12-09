@@ -47,6 +47,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace Sidebar active route matching and nested search expansion gaps (AUD-048).
 - [x] Trace AuthProvider UID transitions and cross-surface state retention; identify the ToolLauncher cross-account settings write risk (AUD-049).
 - [x] Trace Dashboard Activity query limits against long-lived Tasks and habit streak semantics; identify 90-day truncation (AUD-050).
+- [x] Trace Node update/archive/restore/reparent writes against activity-log writes; confirm partial-commit and retry-history gaps (AUD-055).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -133,6 +134,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Stabilise Pages, Nodes, fields, capabilities and lifecycle, including independent Trash-state preservation on parent restore (AUD-043).
+- [ ] Make Node mutations and activity-history writes atomic or explicitly best-effort; test injected log failures and retries (AUD-055).
 - [ ] Add stable attempt IDs/create-if-missing for root/child Pages and Page-scoped Nodes (AUD-031).
 - [ ] Expose archive/restore for universal core Nodes, not only legacy Study Nodes (AUD-036).
 - [ ] Complete the approved Study-to-core Node migration while preserving IDs, hierarchy and history (D-019/AUD-038).
