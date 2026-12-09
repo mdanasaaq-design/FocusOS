@@ -31,6 +31,7 @@ CI run #47894059378 on source head e6acb1d:
 - Authenticated Playwright: 50 passed, 1 failed. The Goals progress failure is a timezone/date-boundary mismatch: progress persisted on 2026-12-07 while Goal start date was 2026-12-08 after timezone preference hydration. See AUD-011.
 - Lint: 20 warnings, 0 errors. Production build passed; App chunk 647.96 KB minified / 196.04 KB gzip, above Vite's 500 KB warning.
 - Six `@phase3` E2E tests are excluded from the standard CI run.
+- The integration branch's `package.json` now defines `npm run test:e2e`, `test:e2e:phase2` and `test:e2e:phase3`; the earlier local missing-script observation predates this branch head.
 - CI verify mutates the lockfile with an audit-fix preview; E2E uses the committed lockfile. Verify used Firebase 12.19.0 / Firestore 4.17.2, E2E used 12.18.0 / 4.17.1; both retain `@grpc/grpc-js@1.9.16`. Four high production advisories remain. See AUD-013.
 - This run is not one coherent dependency-baseline verification until AUD-013 is fixed. It does not prove a production deployment.
 - Local Windows environment previously verified on 2026-12-06: Node 24.22.3, npm 11.19.1, Temurin Java 21.0.13; Vite dev server and Auth/Firestore emulators started successfully. The current local working tree has not been inspected in this audit.
@@ -79,6 +80,8 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-048 Sidebar active Page state fails on Tool View routes and nested search does not expand collapsed ancestors; PR #91's spacing correction remains visually unverified.
 - AUD-049 direct Auth UID changes can retain prior account state; ToolLauncher can write previous-account defaults into the new account.
 - AUD-050 Dashboard's 90-day/2,000-record Activity query truncates long-lived open Tasks and habit streaks.
+- AUD-051 the System Preferences language selector omits the partial-translation labels and explanatory copy required by design.md.
+- AUD-052 the product blueprint says Asia/Kolkata is the default timezone, while preferences.js uses the device timezone; D-020 requires owner decision.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
 ## Pending owner / architecture decisions
@@ -90,6 +93,8 @@ Proposals are recorded in `docs/DECISIONS.md`; none has been accepted on the use
 - D-017: child Page visibility when an ancestor is hidden.
 - D-018: retirement/compatibility policy for legacy specialist routes.
 - D-019: migrate Study Nodes into universal `core` or retain a justified separate namespace.
+- D-020: choose device timezone versus Asia/Kolkata versus explicit first-run timezone selection.
+- D-021: decide full six-language translation before release versus explicitly partial language support.
 
 ## Historical context retained
 
