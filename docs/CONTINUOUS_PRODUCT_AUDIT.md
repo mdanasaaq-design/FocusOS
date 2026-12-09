@@ -914,3 +914,15 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 `src/data/nodes.js` performs the primary Node mutation and then writes a separate activity document. `updateNode()` calls `updateDoc()` before `logNodeActivity()`; `archiveNode()` and `restoreNode()` follow the same pattern. `reparentNode()` commits the parent/path changes (potentially across multiple 400-write chunks) before appending its activity event. If the activity write fails after the primary mutation commits, the function rejects and the UI can report that the operation failed even though the Node has changed. A retry can append a duplicate event for ordinary updates, while a reparent retry can observe that the parent is already changed and omit the missing activity event. The stable-ID `addNode(nodeId)` path already demonstrates a transaction for creation plus its initial activity record, but update/archive/restore/reparent do not have equivalent operation semantics.
 
 **Required correction:** define whether Node activity history is mandatory or best-effort. For single-document mutations, use stable operation IDs and transactionally commit the mutation plus activity event where feasible. For multi-chunk reparenting, persist a resumable operation marker and idempotent activity ID, or report the committed mutation separately from a failed audit-log append. Add injected-failure tests proving no false failure, duplicate event or permanently missing event after retry.
+
+
+## 35. Audit batch — 2026-12-09: backup restore document-size preflight
+
+### AUD-056 — Restore checks transaction size but not Firestore's per-document size limit
+
+**Severity:** P2 backup/recovery reliability  
+**Status:** Confirmed validation gap — Phase 6 persistence acceptance required
+
+`src/data/restore.js:128-145` uses `MAX_TRANSACTION_BYTES = 6 MiB` to split restore work and rejects a record only when its serialized size exceeds that transaction threshold. It does not enforce Firestore's 1 MiB per-document size limit. A malformed or manually edited backup record between 1 MiB and 6 MiB therefore passes `chunkRecords()` and fails only when Firestore processes the transaction. `restoreFocusOSData()` commits earlier chunks sequentially before reaching that record, so the restore can be left partially applied; retry skips already-created documents but fails on the same oversized record again. The backup inspection step also does not report the offending record before writes begin.
+
+**Required correction:** preflight every serialized document against the Firestore per-document limit (with an allowance for Firestore encoding overhead) before committing any restore chunk. Report the exact collection/document path and size. Add a test with an oversized record positioned after otherwise valid records and assert that inspection/restore rejects it before any write occurs.

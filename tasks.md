@@ -48,6 +48,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace AuthProvider UID transitions and cross-surface state retention; identify the ToolLauncher cross-account settings write risk (AUD-049).
 - [x] Trace Dashboard Activity query limits against long-lived Tasks and habit streak semantics; identify 90-day truncation (AUD-050).
 - [x] Trace Node update/archive/restore/reparent writes against activity-log writes; confirm partial-commit and retry-history gaps (AUD-055).
+- [x] Inspect backup restore chunk sizing and compare transaction limits with Firestore's per-document size limit (AUD-056).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -127,6 +128,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Verify owner isolation and all security rules.
 - [ ] Isolate legacy data access behind a compatibility boundary.
 - [ ] Verify backup manifest, export, additive restore and retry behavior.
+- [ ] Reject oversized backup documents during preflight before any restore chunk commits; test a late oversized record (AUD-056).
 - [ ] Verify migration safety and preservation.
 - [ ] Pass database exit gate.
 

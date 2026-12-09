@@ -180,6 +180,7 @@ Work:
 - Isolate legacy data access behind compatibility adapters; prevent new features from expanding the legacy monolith.
 - Define pagination/limits and read-cost expectations for growing collections.
 - Verify backup manifests, export, additive restore and recovery.
+- Preflight every restored document against Firestore's per-document size limit before committing any chunk (AUD-056).
 - Verify retry-safe, additive and non-destructive migrations.
 - Define retention and deletion behavior.
 
