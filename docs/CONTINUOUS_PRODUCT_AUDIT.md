@@ -881,3 +881,24 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md:252` and project memory describe Asia/Kolkata as the default timezone, while the same blueprint later says FocusOS must not assume a particular timezone. The implementation in `src/lib/preferences.js:10,19` sets the initial default to the browser/device-resolved timezone and falls back to Asia/Kolkata only when timezone detection is unavailable. The PRD and architecture require configured-timezone correctness but do not settle this first-run default. Existing users with a saved timezone are unaffected; the discrepancy concerns new accounts and accounts with no saved preference.
 
 **Required decision:** choose whether a new account defaults to the device timezone, Asia/Kolkata, or an explicit onboarding selection. Preserve existing saved timezone values. Record the approved policy in the PRD, blueprint, preference defaults and tests before Phase 1 closes.
+
+
+## 33. Audit batch — 2026-12-09: accessibility presentation and preference editing behavior
+
+### AUD-053 — High-contrast and density preferences affect only a subset of the interface
+
+**Severity:** P2 accessibility and experience completeness  
+**Status:** Confirmed partial implementation — Phase 3 design-system and Phase 10 accessibility acceptance required
+
+`SystemPreferences.jsx:69-70` presents Density and High contrast as system-wide accessibility/presentation preferences. `preferences.js` applies the corresponding root attributes/classes, but `src/index.css:120-126` only changes card padding for density and only changes card/input border colours for high contrast. It does not define a high-contrast surface/text/link/focus palette or apply density consistently to navigation, lists, tables and other interactive surfaces. The current controls therefore promise broader system-wide behavior than the CSS implements.
+
+**Required correction:** define the intended scope for each preference in the design system. Implement density tokens across the agreed surfaces and a real high-contrast palette covering text, surfaces, controls, links, focus indicators and states. Verify contrast ratios and keyboard focus in visual/accessibility tests; do not label a border-only adjustment as a complete high-contrast mode.
+
+### AUD-054 — System Preferences normalizes every keystroke and can overwrite unsaved drafts
+
+**Severity:** P2 configuration UX and data integrity  
+**Status:** Confirmed code-path defect — Phase 4 preference form correction required
+
+`src/components/SystemPreferences.jsx:14` replaces the entire local preferences state whenever the config subscription emits, even if the user has unsaved edits. Its `update()` and `updateNested()` handlers at lines 18-19 call `normalizePreferences()` on every input change. That normalizer immediately replaces invalid/incomplete timezone and locale values with defaults and replaces empty greeting/time-message text with defaults. Consequently, manually typing a multi-character IANA timezone or locale can reset the field on an intermediate keystroke; clearing and retyping greeting text can also be interrupted. A concurrent config snapshot can discard a dirty local draft without warning.
+
+**Required correction:** maintain raw editable draft values separately from normalized persisted preferences. Validate locale/timezone and required text on blur or save, show field-specific errors, and only normalize after successful validation. Track dirty fields so remote config snapshots do not silently overwrite unsaved edits; add browser tests for manual typing, invalid values, and concurrent config updates.

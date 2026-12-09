@@ -49,6 +49,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace Dashboard Activity query limits against long-lived Tasks and habit streak semantics; identify 90-day truncation (AUD-050).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
+- [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
+- [x] Trace SystemPreferences draft normalization and config subscription; identify keystroke reset and unsaved-draft overwrite risks (AUD-054).
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
@@ -90,6 +92,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Finalise design tokens and component inventory.
 - [ ] Standardise forms, buttons, dialogs, navigation, cards and feedback.
 - [ ] Define responsive, keyboard, contrast and reduced-motion behavior.
+- [ ] Implement high-contrast and density tokens across the agreed UI surfaces and verify contrast/focus behavior (AUD-053).
 - [ ] Pass shared UI system acceptance.
 
 ## Phase 4 — Frontend application foundation
@@ -99,6 +102,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Keep the owning Page active for embedded Tool View routes, auto-expand matching ancestors during search and visually verify Page-link spacing at desktop/mobile widths (AUD-048).
 - [ ] Expose preference readiness so date-sensitive screens do not initialize from fallback timezone/locale values; reset on preference changes (AUD-030).
 - [ ] Use LANGUAGE_OPTIONS for language selection and clearly label partial translations in the selector and explanatory copy (AUD-051).
+- [ ] Keep raw preference drafts separate from normalized saved values; validate locale/timezone on save and preserve dirty fields across remote snapshots (AUD-054).
 - [ ] Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - [ ] Consolidate Settings and Page Builder responsibilities.
 - [ ] Establish shared preference and state providers.
@@ -175,6 +179,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Verify date-key correctness across UTC/non-UTC zones, midnight boundaries and timezone changes while screens remain mounted.
 - [ ] Move dependency-fix previews out of the verify/test installation path so they cannot alter the tested lockfile.
 - [ ] Run Phase 3 accessibility/responsive/regional browser checks in CI.
+- [ ] Verify high-contrast mode across text/surfaces/controls/focus and density across navigation, cards, lists and tables (AUD-053).
 - [ ] Complete localization or narrow advertised language support.
 - [ ] Resolve dependency advisories, lint warnings and bundle/query performance issues.
 - [ ] Resolve all P0/P1 findings; disposition P2 findings.

@@ -113,6 +113,7 @@ Work:
 - Define shared buttons, inputs, forms, dialogs, menus, navigation rows, cards, tables, empty states and feedback patterns.
 - Define responsive breakpoints and interaction targets.
 - Define keyboard focus, semantic structure, contrast and reduced-motion behavior.
+- Implement complete high-contrast and density tokens across the agreed surfaces, not only card/input borders and card padding (AUD-053).
 - Define icon and illustration usage.
 - Remove one-off component styling where a shared primitive is appropriate.
 
