@@ -42,6 +42,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Recheck onboarding terminology: the Page input label is correct, but the final-step subtitle and Workspace card remain inconsistent (AUD-020).
 - [x] Identify Page Trash restore behavior that can untrash independently trashed descendants (AUD-043).
 - [x] Identify Dashboard listeners that can fail without visible loading/error/retry feedback (AUD-044).
+- [x] Confirm Goal/custom-record/user-capability creation paths that can duplicate after ambiguous write acknowledgements (AUD-046).
+- [x] Compare custom-field schema types with Page/Node renderers and identify File/Duration mismatches (AUD-047).
+- [x] Trace Sidebar active route matching and nested search expansion gaps (AUD-048).
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
@@ -86,6 +89,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
+- [ ] Keep the owning Page active for embedded Tool View routes and auto-expand matching ancestors during search (AUD-048).
 - [ ] Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - [ ] Consolidate Settings and Page Builder responsibilities.
 - [ ] Establish shared preference and state providers.
@@ -119,6 +123,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Expose archive/restore for universal core Nodes, not only legacy Study Nodes (AUD-036).
 - [ ] Complete the approved Study-to-core Node migration while preserving IDs, hierarchy and history (D-019/AUD-038).
 - [ ] Stabilise Tool Registry, standalone tools, Page Tool Views and shared records.
+- [ ] Add stable attempt IDs/create-if-missing for Goal/custom Activity and user-defined capability creation (AUD-046).
+- [ ] Unify custom-field type validation/rendering across Page and Node views; disable File until storage exists and implement Duration consistently (AUD-047).
 - [ ] Split PageCapabilityRuntime into bounded shared/runtime and feature modules.
 - [ ] Resolve Goal date initialization against the final configured timezone; verify progress-event dates and Goal start-date filtering agree at UTC/non-UTC day boundaries.
 - [ ] Verify associations, archive/trash/restore and history preservation.

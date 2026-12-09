@@ -566,6 +566,7 @@ Observed call sites include:
 - `Dashboard.jsx`: its Activity subscription calculates `sinceDate` without passing the loaded preference timezone, while the displayed “today” key uses `preferences.timeZone`; the subscription effect depends only on the user.
 - `UserPage.jsx`: reads today's Page values using `configuredTimeZone()`, but writes the history snapshot date with `todayKey()` and no explicit timezone.
 - `NodeDetail.jsx` and `Study.jsx`: daily Node value dates are initialized/read without subscribing to the configured timezone.
+- `NodeFieldValueEditor.jsx`: defines a separate `todayKey()` using the browser's local offset instead of the shared timezone-aware helper, so Node value reads/writes can use a different date key from the configured preference.
 - Legacy specialist screens `Exercise.jsx`, `Habits.jsx`, `Pomodoro.jsx`, `Tasks.jsx` and `Timetables.jsx` also call `todayKey()` without an explicit preference dependency.
 
 For users whose configured timezone differs from the device timezone, or when preferences hydrate after a screen's initial render, daily records can be written, queried or grouped under different date keys. `daysUntil()` and `formatDate()` also remain browser-local / hardcoded-locale helpers (AUD-014).
@@ -800,3 +801,32 @@ The exact CI production build on e6acb1d emits an App JavaScript chunk of **647.
 The ownership matrix assigned `src/lib/firebase.js` and `src/lib/preferences.js` to Phase 5 (Authentication), and `src/lib/dates.js` to Phase 8 (Feature Modules). These files define cross-cutting contracts consumed well beyond those phases: Firebase app initialization exposes both Auth and Firestore clients; preferences define the global user-preference schema, normalization and document behavior used by onboarding, Settings, navigation, Dashboard and Calendar; date helpers define timezone-aware date keys and calendar calculations used across multiple feature and system surfaces. Treating them as Authentication or one feature's files would force later phases to reopen shared foundations and undermines the one-owner/freeze objective.
 
 **Required correction:** assign all three files to Phase 1 (Architecture and engineering contracts), audit their current contracts and dependencies there, then freeze them. Phase 4, Phase 5, Phase 6 and feature phases consume the approved interfaces. This is an ownership/documentation correction only; no application code was changed.
+
+## 29. Audit batch — 2026-12-09: create retry safety, field contracts and Page navigation
+
+### AUD-046 — Goal, custom-record and user-capability creation is not retry-idempotent
+
+**Severity:** P2 data integrity  
+**Status:** Confirmed code-path gap — Phase 7 creation contract and failure-injection tests required
+
+`src/data/capabilityActivity.js:38` implements `addCapabilityActivity()` with Firestore `addDoc()`, which always allocates a new document ID. It is used by Goal creation in `src/components/PageCapabilityRuntime.jsx:856` and custom-capability record creation at line 1330. `src/data/userCapabilities.js:23` similarly creates definitions with `addDoc()`, called by `Settings.jsx:269`. These forms preserve user input after a caught write error and allow retry; their `saving` flags prevent concurrent clicks but cannot distinguish a rejected write from a committed write whose acknowledgement was lost. Retrying after an ambiguous success can create duplicate Goals, custom records or capability definitions. The codebase already has `createCapabilityActivityIfMissing()` for other activity types, but these paths do not use a stable attempt ID.
+
+**Required correction:** generate and retain one stable attempt ID per create attempt, use create-if-missing transactional writes, and clear the attempt only after confirmed success. Add failure-injection tests where the server-side write commits but the client observes an error, then prove retry does not duplicate or overwrite user data.
+
+### AUD-047 — Node and Page custom-field types are not implemented consistently across views
+
+**Severity:** P2 product completeness and experience consistency  
+**Status:** Confirmed implementation mismatch — Phase 7 field contract and renderer consolidation required
+
+`src/data/nodeValidation.js:8-20` accepts `duration` and `file` field types, and `src/components/NodeFieldBuilder.jsx` exposes both in the field builder. The three value-rendering paths diverge: `NodeDetail.jsx` displays a “File storage will be connected in a later step” placeholder and falls back to text for duration; `UserPage.jsx` falls back to text for both file and duration; `NodeFieldValueEditor.jsx` also falls back to text and does not normalize duration as a number. No actual file-storage workflow exists. A field's behavior therefore changes depending on whether it is viewed through a Node or Page, and a configured File field is not a functional capability.
+
+**Required correction:** define one supported field-type contract and shared renderer/normalizer for Page and Node views. Either implement and test file storage end-to-end or remove/disable File as a selectable type until storage exists. Implement duration input/normalization consistently, and add per-type tests across every supported surface. Do not silently persist a text string where the schema promises a typed duration or file value.
+
+### AUD-048 — Sidebar does not preserve active Page context for Tool Views or reveal nested search results
+
+**Severity:** P2 navigation experience  
+**Status:** Confirmed route/rendering mismatch — Phase 4 navigation correction required
+
+`src/pages/UserPage.jsx:34` builds embedded capability routes as `/page/:pageId/:viewKey`, but `src/components/Sidebar.jsx:20` marks a Page active only when `location.pathname === /page/:pageId`. Opening a Tool View therefore removes the active state from its owning Page. The same tree builds `matchedIds` with matching Pages and their ancestors, but `PageTree` still renders descendants only when the parent's saved `isExpanded` state is true (line 35); searching for a nested Page under a collapsed ancestor can report a match while hiding the actual result. Active-child highlighting also checks only direct children.
+
+**Required correction:** derive the owning Page from route parameters/path and keep it active for all embedded Tool Views; expand matching ancestors while a search is active (and ensure active descendants remain discoverable). Add browser tests for nested Tool View routes, deep descendants and search beneath collapsed parents.

@@ -129,6 +129,7 @@ Purpose: build the stable client shell on top of the approved UX and UI system.
 Work:
 - Finalise app entry, route composition, authenticated layout boundary and error boundary.
 - Implement fixed navigation and the separate Tools entry point.
+- Keep the owning Page active for embedded Tool View routes and reveal nested Page search results by expanding matching ancestors (AUD-048).
 - Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - Stabilise desktop, tablet and mobile navigation.
 - Establish shared layout, modal, form, feedback and page-loading patterns.
@@ -194,6 +195,8 @@ Work:
 - Stabilise Page Builder and Page lifecycle, including preservation of independently trashed descendants during parent restore and resumable large-subtree deletion (AUD-023/AUD-043).
 - Stabilise Node hierarchy, schema, values, progress and lifecycle.
 - Stabilise capabilities and custom capability definitions.
+- Make Goal/custom Activity and user-defined capability creation retry-idempotent with stable attempt IDs (AUD-046).
+- Standardise custom-field types and renderers across Page and Node views; do not expose File fields without working storage and implement duration values consistently (AUD-047).
 - Stabilise the versioned Tool Registry and supported view contracts.
 - Stabilise standalone Tools and Page-embedded Tool Views.
 - Enforce shared record identity and independent view configuration.
