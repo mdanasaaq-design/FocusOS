@@ -11,6 +11,7 @@
 - Later phases consume its public interface and should not redesign it.
 - A frozen file may be reopened only for a reproduced defect, security/data-integrity issue or approved contract change. Record the reason, affected dependants, regression tests and re-freeze decision.
 - New files must be assigned to one phase before or in the same change that creates them.
+- Cross-cutting contracts for Firebase initialization, user preferences and date/timezone semantics are owned by Phase 1; dependent phases consume these stable interfaces.
 - Tests are assigned to the phase that owns the behavior they primarily verify. Broad integration harnesses are assigned to Phase 10.
 - The two new planning documents are listed separately below because they were created as part of this transition and are not in the 150-file source baseline.
 
@@ -35,7 +36,7 @@
 - prd.md
 - tasks.md
 
-### P1 — Architecture and engineering contracts (12 files)
+### P1 — Architecture and engineering contracts (15 files)
 
 - .gitignore
 - .oxlintrc.json
@@ -80,7 +81,7 @@
 - src/pages/Settings.jsx
 - src/pages/SettingsHub.jsx
 
-### P5 — Authentication and user identity (6 files)
+### P5 — Authentication and user identity (4 files)
 
 - .env.example
 - src/lib/auth.jsx
@@ -143,7 +144,7 @@
 - src/tools/registry.js
 - tests/tool-registry.test.js
 
-### P8 — Product feature modules (25 files)
+### P8 — Product feature modules (24 files)
 
 - src/application/focusTimer.js
 - src/data/habitRules.js

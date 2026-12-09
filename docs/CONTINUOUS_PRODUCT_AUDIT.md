@@ -788,3 +788,15 @@ The exact CI production build on e6acb1d emits an App JavaScript chunk of **647.
 `src/pages/Dashboard.jsx:45-72` subscribes to deadlines, legacy Habits/logs, profile, reminders, Timetables/completions, Pomodoro, exercise logs, Pages, Nodes and config without supplying error callbacks to most listeners. The Activity listener only writes failures to `console.error`; the config read also logs and falls back silently. The Dashboard has no consolidated per-source loading/error state or user-visible retry path. A permission/network failure can therefore appear as an empty or incomplete Dashboard rather than a failed read, which is misleading for a primary system surface.
 
 **Required correction:** define source-level loading and error state for Dashboard data, distinguish genuinely empty data from failed reads, expose retry where safe, and avoid hiding partial failures behind zero-valued metrics. Add authenticated browser coverage for representative read failures and recovery. Reuse existing repository error callbacks where available; extend shared subscription contracts only if necessary.
+
+
+## 28. Audit batch — 2026-12-09: semantic file ownership review
+
+### AUD-045 — Shared Firebase, preference and date contracts are assigned to downstream owner phases
+
+**Severity:** P2 architecture sequencing / file ownership  
+**Status:** Confirmed matrix allocation defect — Phase 0 correction required
+
+The ownership matrix assigned `src/lib/firebase.js` and `src/lib/preferences.js` to Phase 5 (Authentication), and `src/lib/dates.js` to Phase 8 (Feature Modules). These files define cross-cutting contracts consumed well beyond those phases: Firebase app initialization exposes both Auth and Firestore clients; preferences define the global user-preference schema, normalization and document behavior used by onboarding, Settings, navigation, Dashboard and Calendar; date helpers define timezone-aware date keys and calendar calculations used across multiple feature and system surfaces. Treating them as Authentication or one feature's files would force later phases to reopen shared foundations and undermines the one-owner/freeze objective.
+
+**Required correction:** assign all three files to Phase 1 (Architecture and engineering contracts), audit their current contracts and dependencies there, then freeze them. Phase 4, Phase 5, Phase 6 and feature phases consume the approved interfaces. This is an ownership/documentation correction only; no application code was changed.

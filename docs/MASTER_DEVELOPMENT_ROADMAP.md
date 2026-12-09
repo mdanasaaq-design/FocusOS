@@ -66,6 +66,7 @@ Work:
 - Finalise Pages, Nodes, capabilities, Tools, Tool Views, operational records and associations.
 - Define domain ownership, repository boundaries, application services and dependency direction.
 - Define stable IDs, ownership, persistence, lifecycle, archive/trash, idempotency, retry and migration contracts, including universal core Node archive/restore and Study namespace convergence.
+- Stabilise Firebase app initialization and the shared preference, locale and timezone/date-key contracts before dependent authentication, database and feature phases.
 - Define authentication-to-data access boundaries, Firestore ownership/security model and backup inventory.
 - Define shared error, loading, empty, validation and recovery contracts.
 - Review dependency and build-tool strategy.
