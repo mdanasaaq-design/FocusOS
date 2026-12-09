@@ -46,6 +46,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Compare custom-field schema types with Page/Node renderers and identify File/Duration mismatches (AUD-047).
 - [x] Trace Sidebar active route matching and nested search expansion gaps (AUD-048).
 - [x] Trace AuthProvider UID transitions and cross-surface state retention; identify the ToolLauncher cross-account settings write risk (AUD-049).
+- [x] Trace Dashboard Activity query limits against long-lived Tasks and habit streak semantics; identify 90-day truncation (AUD-050).
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
@@ -157,6 +158,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Use one canonical deadline model across Calendar and Dashboard, including Activity task dueDate and preserved legacy deadlines.
 - [ ] Verify configured locale/time-zone behavior and actionable insights.
 - [ ] Distinguish Dashboard empty data from failed reads and provide safe retry feedback (AUD-044).
+- [ ] Separate active Task and full streak queries from the bounded recent Activity feed; test old/missing-date Tasks and streaks longer than 90 days (AUD-050).
 - [ ] Pass cross-feature integration gate.
 
 ## Phase 10 — Product-wide quality and hardening

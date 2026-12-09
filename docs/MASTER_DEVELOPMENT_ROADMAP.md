@@ -255,6 +255,7 @@ Work:
 - Ensure Dashboard metrics reflect source records and user preferences.
 - Verify deep links and cross-feature navigation.
 - Ensure Dashboard reads distinguish empty data from permission/network failures and provide safe retry feedback (AUD-044).
+- Separate bounded recent Activity from long-lived active Tasks and full streak history so Dashboard totals agree with Tool views (AUD-050).
 - Remove redundant metrics and widgets that do not help users act.
 
 Exit gate:
