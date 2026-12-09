@@ -105,7 +105,7 @@
 42. Backup restore checks a 6 MiB transaction budget but not Firestore's 1 MiB document limit; an oversized record can cause a partially applied restore that fails on every retry (AUD-056).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-050; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-056; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
