@@ -1,6 +1,6 @@
 # FocusOS — Current Project Status
 
-## 2026-12-08 — Layered roadmap transition
+## 2026-12-09 — Phase 0 audit continuation
 
 **Current phase:** Phase 0 — Product definition and complete repository audit  
 **Status:** In progress; no new implementation phase is active.
@@ -28,6 +28,10 @@
 - [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
 - [ ] Complete product-scope and requirements-to-code reconciliation.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phase model; semantic acceptance and re-porting decisions remain open.
+- [x] Rechecked App route loading: route modules already use React.lazy; corrected AUD-041's inaccurate static-import attribution.
+- [x] Confirmed parent Page restore can untrash descendants that were already in Trash (AUD-043).
+- [x] Confirmed Dashboard subscriptions can fail without visible read-error/retry feedback (AUD-044).
+- [x] Rechecked onboarding copy: the Page field label is correct, but the subtitle still says “first node” and a card says “Workspace” (AUD-020).
 - [ ] All active documentation reconciled.
 - [ ] Phase 0 exit gate accepted.
 
@@ -41,6 +45,7 @@
 - Six @phase3 Playwright tests are excluded from the standard CI E2E run.
 - Scheduled Cloud Smoke run #47835617456 passed on main SHA 1aa2fbf. It does not prove the exact deployed source SHA.
 - No local working-tree state was available through the GitHub connection. No production data, rules or Hosting deployment was changed.
+- The 2026-12-09 audit continuation changed planning documentation only. No application code, dependencies, Firestore rules, production data or deployment changed; no new local test/lint/build run was performed.
 
 ### Highest-priority audit findings
 1. Duplicate Page Builder controls in Settings and Pages.
@@ -69,10 +74,13 @@
 24. Study migration still creates Nodes in the separate legacy `study` namespace rather than universal `core` Nodes (AUD-038).
 25. Focus countdown uses interval decrements and can drift when the browser throttles background timers (AUD-039).
 26. Firebase email/password authentication has no in-product password recovery flow (AUD-040).
-27. App statically imports every route into a 647.96 KB minified initial chunk (AUD-041).
+27. The initial App/shared chunk is 647.96 KB minified despite existing route-level React.lazy imports; its actual dependency composition still needs profiling (AUD-041).
+28. Restoring a parent Page also restores independently trashed descendants because restorePage clears every descendant trash marker (AUD-043).
+29. Dashboard listeners and config reads can fail without visible per-source loading/error/retry feedback, making failed reads look like empty data (AUD-044).
+30. Onboarding's first-Page input label is correct, but the final-step subtitle still says “first node” and the explanatory card uses “Workspace” terminology (AUD-020).
 
 ### Next action
-Complete the Phase 0 source/behavior audit, trace all data and route contracts, finish the findings and product decisions, and reconcile the documentation. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; add regression coverage for AUD-043/AUD-044; reconcile active documentation; and resolve owner decisions D-015–D-019 before the Phase 0 exit gate. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 

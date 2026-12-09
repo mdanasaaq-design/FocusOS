@@ -1,3 +1,13 @@
+## 2026-12-09 — Continue Phase 0 source audit
+
+- Corrected the audit's initial-bundle diagnosis: `src/App.jsx` already uses `React.lazy()` for route modules. The 647.96 KB initial/shared chunk warning remains, but its dependency composition must be profiled before prescribing more code splitting (AUD-041).
+- Confirmed a Page lifecycle edge case: restoring a parent currently clears Trash state from descendants that were independently trashed before the parent operation (AUD-043).
+- Confirmed Dashboard read failures can be presented as empty/partial data because most subscriptions lack visible error and retry handling (AUD-044).
+- Corrected the onboarding terminology assessment: the first-Page input label is accurate, but the subtitle and explanatory copy still use “node” and “Workspace” inconsistently (AUD-020).
+- Updated the sequential roadmap and Phase 0 backlog. Documentation-only changes; no application code, dependencies, Firebase rules, production data or deployment changed. No new tests, lint or build were run in this audit batch.
+
+---
+
 ## 2026-12-08 — Adopt layered product roadmap and file ownership
 
 - Added the sequential architecture-first development roadmap covering product definition, architecture, UX, UI, frontend, authentication, database, core platform, feature modules, Dashboard integration, quality and release.
