@@ -1,6 +1,6 @@
 # FocusOS
 
-## Current development roadmap — 2026-12-08
+## Current development roadmap — 2026-12-09
 
 FocusOS is being developed as a Personal Operating System across three quality dimensions: Engineering, Product and Experience. The active sequential roadmap is docs/MASTER_DEVELOPMENT_ROADMAP.md; primary file ownership and freeze rules are in docs/FILE_OWNERSHIP_MATRIX.md.
 

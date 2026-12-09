@@ -14,14 +14,14 @@
 - The user is product owner. ChatGPT owns architecture, implementation, integration and GitHub changes; Claude reviews/documentation; Perplexity researches when needed. Do not use Antigravity.
 - Execute one phase at a time. Do not implement later phases in parallel. Preserve existing user data and contracts; ask before destructive production operations, migrations, security-sensitive Firebase changes or deployment.
 
-## Current repository state — 2026-12-08
+## Current repository state — 2026-12-09
 
 - `main`: `1aa2fbf98318c362febf6a767aa2597ab32ab436`.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
-- PR #91 is open, draft, unmerged, 70 changed files. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
+- PR #91 is open, draft, unmerged, 70 changed files spanning 10 owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
 - Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files). It does not include PR #91's source changes.
 - Phase 0 is the only active phase. Full source/behavioral audit and owner-decision reconciliation are still incomplete. No Phase 1+ implementation has started under the new roadmap.
-- The 150-file ownership matrix is validated: 150 assigned, 150 unique, no duplicates or unassigned files.
+- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24).
 - No application source, dependencies, Firestore rules, production data or deployment changed in the documentation transition.
 
 ## Latest exact-head verification
@@ -69,8 +69,16 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-038 Study migration remains in the separate `study` namespace.
 - AUD-039 Focus countdown drifts under background timer throttling.
 - AUD-040 Firebase email/password authentication has no password-reset flow.
-- AUD-041 static route imports produce a 647.96 KB initial App chunk.
+- AUD-041 the initial App/shared chunk is 647.96 KB minified despite existing React.lazy route imports; its dependency composition still needs profiling.
 - AUD-042 deleting a Timetable leaves orphaned completion keys.
+- AUD-043 restoring a parent Page also restores descendants that were independently in Trash before the parent operation.
+- AUD-044 Dashboard subscriptions/config reads can fail without visible loading/error/retry feedback.
+- AUD-045 shared Firebase/preferences/date contracts were assigned to downstream owner phases; the matrix now assigns them to Phase 1.
+- AUD-046 Goal/custom Activity and user-defined capability creation can duplicate after ambiguous write acknowledgements.
+- AUD-047 File/Duration custom-field types are not implemented consistently across Page and Node renderers; File storage is not implemented.
+- AUD-048 Sidebar active Page state fails on Tool View routes and nested search does not expand collapsed ancestors; PR #91's spacing correction remains visually unverified.
+- AUD-049 direct Auth UID changes can retain prior account state; ToolLauncher can write previous-account defaults into the new account.
+- AUD-050 Dashboard's 90-day/2,000-record Activity query truncates long-lived open Tasks and habit streaks.
 
 ## Pending owner / architecture decisions
 
