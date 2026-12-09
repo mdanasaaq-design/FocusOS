@@ -37,6 +37,8 @@
 - [x] Confirmed Sidebar active-state and nested search expansion gaps for Page Tool Views (AUD-048); PR #91 also removes the extra Page-tree top gap, with visual acceptance still pending.
 - [x] Confirmed AuthProvider UID changes can retain prior account state and ToolLauncher can write prior settings into a new account (AUD-049).
 - [x] Confirmed Dashboard's 90-day/2,000-record Activity query truncates long-lived open Tasks and habit streak calculations (AUD-050).
+- [x] Confirmed the language selector hides partial-translation qualifiers required by the design standard (AUD-051).
+- [x] Confirmed the documented Asia/Kolkata default conflicts with the device-timezone implementation (AUD-052).
 - [x] Expanded AUD-030 to include local date arithmetic, reminder recurrence, Calendar grids, Hijri conversion and Dashboard locale/timezone handling.
 - [x] Revalidated file ownership semantics and moved Firebase initialization, global preferences and date/timezone contracts to Phase 1 (AUD-045).
 - [ ] All active documentation reconciled.
@@ -91,9 +93,11 @@
 34. Sidebar active-state matching fails on embedded Tool View routes, and nested search results remain hidden beneath collapsed ancestors; PR #91 removes the extra Page-tree top gap but still needs visual acceptance (AUD-048).
 35. AuthProvider does not clear the old user before validating a changed UID; stale Dashboard/Tool/Node/Page/preference state can remain visible, and ToolLauncher can write the previous account's defaults into the new account (AUD-049).
 36. Dashboard uses a single 90-day/2,000-record Activity result for active Task totals and habit streaks, omitting older open Tasks and truncating long streaks (AUD-050).
+37. System Preferences lists Urdu, Hindi, Arabic, Telugu and Bengali without the partial-translation qualifiers defined in LANGUAGE_OPTIONS/design.md, although most feature copy remains English (AUD-051).
+38. The product blueprint/memory specify Asia/Kolkata as the default timezone, but preferences.js defaults to the device timezone; the first-run policy needs owner approval (AUD-052/D-020).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-050; reconcile active documentation and project memory; and resolve owner decisions D-015–D-019 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-050; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 

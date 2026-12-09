@@ -1,3 +1,12 @@
+## 2026-12-09 — Audit localization scope and first-run timezone policy
+
+- Confirmed the language selector hardcodes six options and omits the partial-translation qualifiers already defined in `LANGUAGE_OPTIONS`; most feature strings still fall back to English (AUD-051). Added Phase 4 selector-copy and Phase 10 localization acceptance.
+- Found a default-timezone policy conflict: the product blueprint/memory say Asia/Kolkata, while `preferences.js` defaults to the device-detected timezone. Added owner decision D-020; no existing saved timezone should be changed automatically (AUD-052).
+- Added owner decision D-021 for the release scope of the six partially translated languages. Phase 0 exit now requires D-015 through D-021 to be resolved or explicitly excluded.
+- Documentation-only changes; no application code, preference records or production data changed. No tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Expand cross-surface date and locale audit
 
 - Extended AUD-030 beyond preference hydration: shared date helpers still use device-local date arithmetic, hardcoded `en-IN` formatting, and local-time reminder recurrence; Calendar grids, Hijri conversion and Dashboard labels can diverge from the configured timezone/locale.

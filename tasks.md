@@ -47,11 +47,14 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace Sidebar active route matching and nested search expansion gaps (AUD-048).
 - [x] Trace AuthProvider UID transitions and cross-surface state retention; identify the ToolLauncher cross-account settings write risk (AUD-049).
 - [x] Trace Dashboard Activity query limits against long-lived Tasks and habit streak semantics; identify 90-day truncation (AUD-050).
+- [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
+- [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
 - [ ] Complete the requirements-to-code-to-test traceability register.
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
+- [ ] Resolve owner decisions D-015 through D-021 before the Phase 0 exit gate.
 - [ ] Pass the Phase 0 exit gate before starting Phase 1.
 
 ## Phase 1 — Architecture and engineering contracts
@@ -59,6 +62,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 
 - [ ] Stabilise Firebase app initialization and shared preference, locale, timezone and date-key contracts before dependent phases (AUD-045).
 - [ ] Standardise date-only arithmetic, configured locale formatting, reminder recurrence, Calendar grids and Hijri conversion across UTC/non-UTC device zones (AUD-030).
+- [ ] Resolve the first-run default timezone policy and align preference defaults/docs without changing existing saved user timezones (D-020/AUD-052).
 - [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
 - [ ] Finalise repository/application/domain boundaries and dependency direction.
 - [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
@@ -94,6 +98,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
 - [ ] Keep the owning Page active for embedded Tool View routes, auto-expand matching ancestors during search and visually verify Page-link spacing at desktop/mobile widths (AUD-048).
 - [ ] Expose preference readiness so date-sensitive screens do not initialize from fallback timezone/locale values; reset on preference changes (AUD-030).
+- [ ] Use LANGUAGE_OPTIONS for language selection and clearly label partial translations in the selector and explanatory copy (AUD-051).
 - [ ] Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - [ ] Consolidate Settings and Page Builder responsibilities.
 - [ ] Establish shared preference and state providers.
