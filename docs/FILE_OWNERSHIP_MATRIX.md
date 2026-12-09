@@ -49,6 +49,9 @@
 - package-lock.json
 - package.json
 - rules.md
+- src/lib/dates.js
+- src/lib/firebase.js
+- src/lib/preferences.js
 - vite.config.js
 
 ### P2 — UX and information architecture (2 files)
@@ -85,8 +88,6 @@
 
 - .env.example
 - src/lib/auth.jsx
-- src/lib/firebase.js
-- src/lib/preferences.js
 - src/pages/Login.jsx
 - src/pages/ProfileSetup.jsx
 
@@ -153,7 +154,6 @@
 - src/domain/goalProgress.js
 - src/domain/measurement.js
 - src/domain/taskSchedule.js
-- src/lib/dates.js
 - src/lib/hijri.js
 - src/lib/reminders.js
 - src/lib/study.js
