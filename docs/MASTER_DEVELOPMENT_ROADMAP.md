@@ -129,7 +129,7 @@ Purpose: build the stable client shell on top of the approved UX and UI system.
 Work:
 - Finalise app entry, route composition, authenticated layout boundary and error boundary.
 - Implement fixed navigation and the separate Tools entry point.
-- Keep the owning Page active for embedded Tool View routes and reveal nested Page search results by expanding matching ancestors (AUD-048).
+- Keep the owning Page active for embedded Tool View routes, reveal nested Page search results by expanding matching ancestors, and verify consistent spacing between fixed links and Page entries (AUD-048).
 - Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - Stabilise desktop, tablet and mobile navigation.
 - Establish shared layout, modal, form, feedback and page-loading patterns.
