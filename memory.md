@@ -82,6 +82,8 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-050 Dashboard's 90-day/2,000-record Activity query truncates long-lived open Tasks and habit streaks.
 - AUD-051 the System Preferences language selector omits the partial-translation labels and explanatory copy required by design.md.
 - AUD-052 the product blueprint says Asia/Kolkata is the default timezone, while preferences.js uses the device timezone; D-020 requires owner decision.
+- AUD-053 High contrast only changes card/input borders and Density only changes card padding; both controls are narrower than their system-wide labels imply.
+- AUD-054 SystemPreferences normalizes raw input on every keystroke and replaces dirty drafts on config snapshots; timezone/locale/greeting editing needs draft state and validation.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
 ## Pending owner / architecture decisions
