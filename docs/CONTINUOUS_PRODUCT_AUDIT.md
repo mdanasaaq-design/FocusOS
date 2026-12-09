@@ -571,7 +571,13 @@ Observed call sites include:
 
 For users whose configured timezone differs from the device timezone, or when preferences hydrate after a screen's initial render, daily records can be written, queried or grouped under different date keys. `daysUntil()` and `formatDate()` also remain browser-local / hardcoded-locale helpers (AUD-014).
 
-**Required correction:** expose a resolved-preferences readiness contract before date-sensitive initialization; pass the configured timezone explicitly through date helpers and data operations; re-establish subscriptions when the timezone changes; and test UTC/non-UTC midnight boundaries, preference changes while a screen is mounted, Goal progress, Node values and Page history. Coordinate Phase 4 preference readiness with Phase 8 date helpers and the owning feature phases.
+Additional cross-surface findings:
+- `dates.js`: `daysUntil`, `formatDate`, `getMonthGrid`, `isSameDay` and `timeOfDayGreeting` still use device-local dates; `formatDate` also hardcodes `en-IN` rather than the configured locale.
+- `reminders.js`: `nextOccurrence` derives recurrence dates from the device-local timezone, while Calendar day matching uses configured-timezone date keys. The same reminder can therefore resolve to different days in Calendar and Dashboard.
+- `hijri.js`: conversion reads local Date fields, while Calendar/Dashboard may be displaying a different configured-timezone date.
+- `Dashboard.jsx`: analysis-series date stepping and day labels use device-local calendar/locale operations rather than the configured timezone/locale.
+
+**Required correction:** define one resolved-preferences readiness contract before date-sensitive initialization; pass configured timezone and locale through all date helpers and data operations; make date-only arithmetic independent of the host timezone; align reminder recurrence, Calendar grids, Hijri conversion and Dashboard date labels; and re-establish subscriptions when timezone changes. Test UTC/non-UTC midnight and month boundaries, preference changes while screens remain mounted, reminder recurrence, Hijri day display, Goal progress, Node values and Page history. Coordinate Phase 1 shared contracts with Phase 4 preference readiness and Phase 8 feature consumers.
 
 
 ## 18. Audit batch — 2026-12-08: legacy migration identity and date readiness

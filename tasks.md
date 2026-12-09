@@ -58,6 +58,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Stabilise Firebase app initialization and shared preference, locale, timezone and date-key contracts before dependent phases (AUD-045).
+- [ ] Standardise date-only arithmetic, configured locale formatting, reminder recurrence, Calendar grids and Hijri conversion across UTC/non-UTC device zones (AUD-030).
 - [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
 - [ ] Finalise repository/application/domain boundaries and dependency direction.
 - [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
@@ -92,6 +93,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 
 - [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
 - [ ] Keep the owning Page active for embedded Tool View routes, auto-expand matching ancestors during search and visually verify Page-link spacing at desktop/mobile widths (AUD-048).
+- [ ] Expose preference readiness so date-sensitive screens do not initialize from fallback timezone/locale values; reset on preference changes (AUD-030).
 - [ ] Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - [ ] Consolidate Settings and Page Builder responsibilities.
 - [ ] Establish shared preference and state providers.
@@ -138,7 +140,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 ## Phase 8 — Product feature modules
 **Status: Queued**
 
-- [ ] Calendar, events, task deadlines and reminders.
+- [ ] Calendar, events, task deadlines and reminders using the shared configured-timezone/locale contracts (AUD-030).
 - [ ] Timetables, subject to Phase 0 product decision; if retained, remove/archive completion keys when a timetable is deleted (AUD-042).
 - [ ] Tasks and recurring behavior: label recurrence honestly and implement only the approved reminder-delivery scope (AUD-034).
 - [ ] Focus Sessions and Timer: configurable long-break cycle, sessions-until-long-break, absolute-deadline countdown and background-resume correctness (AUD-035/AUD-039).

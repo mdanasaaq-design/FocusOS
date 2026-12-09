@@ -67,6 +67,7 @@ Work:
 - Define domain ownership, repository boundaries, application services and dependency direction.
 - Define stable IDs, ownership, persistence, lifecycle, archive/trash, idempotency, retry and migration contracts, including universal core Node archive/restore and Study namespace convergence.
 - Stabilise Firebase app initialization and the shared preference, locale and timezone/date-key contracts before dependent authentication, database and feature phases.
+- Unify date-only arithmetic, locale formatting, reminder recurrence, Calendar grids and Hijri conversion around the configured timezone/locale (AUD-030).
 - Define authentication-to-data access boundaries, Firestore ownership/security model and backup inventory.
 - Define shared error, loading, empty, validation and recovery contracts.
 - Review dependency and build-tool strategy.
@@ -130,6 +131,7 @@ Work:
 - Finalise app entry, route composition, authenticated layout boundary and error boundary.
 - Implement fixed navigation and the separate Tools entry point.
 - Keep the owning Page active for embedded Tool View routes, reveal nested Page search results by expanding matching ancestors, and verify consistent spacing between fixed links and Page entries (AUD-048).
+- Expose preference readiness and apply configured timezone/locale before date-sensitive pages initialize (AUD-030).
 - Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - Stabilise desktop, tablet and mobile navigation.
 - Establish shared layout, modal, form, feedback and page-loading patterns.
@@ -218,7 +220,7 @@ Exit gate:
 Purpose: complete the retained user-facing capabilities as isolated, end-to-end vertical slices.
 
 Proposed internal order:
-1. Calendar, events, task deadlines and reminders.
+1. Calendar, events, task deadlines and reminders using the shared configured-timezone/locale contracts (AUD-030).
 2. Timetable behavior, only after its product role is approved.
 3. Tasks and recurring task behavior.
 4. Focus Sessions and Timer.
