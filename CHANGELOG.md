@@ -1,3 +1,11 @@
+## 2026-12-09 — Audit Dashboard data scope and long-lived records
+
+- Confirmed the Dashboard applies a 90-day date filter and 2,000-record cap to one Activity subscription, then uses that result for active Task totals and habit streaks.
+- Older open Tasks can disappear from Dashboard totals while remaining available in the Task tool. Migrated legacy Tasks without a date are also excluded, and daily/weekly habit streaks longer than the query window are under-reported (AUD-050).
+- Added a Phase 9 acceptance gate to separate long-lived active records/full streak history from bounded recent-activity widgets. No application code changed; no tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Validate Page navigation correction and account state surfaces
 
 - Confirmed PR #91 contains the reported Sidebar spacing correction: it removes the extra `pt-1` top gap before Page entries. The change remains unmerged and has not received visual desktop/mobile acceptance.
