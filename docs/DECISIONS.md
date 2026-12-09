@@ -176,3 +176,25 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Alternative:** Keep `study` as a permanent namespace with an explicit product reason and a unified Node browser that can manage both namespaces.
 - **Required consequences:** Add an idempotent migration with source/target reconciliation and backup verification; do not remove the legacy namespace until every existing Study record is accessible in the approved universal surface.
 - **Source:** AUD-038 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `src/modules/registry.js` and `src/data/legacyMigration.js`.
+
+
+## D-020 — First-run default timezone policy (2026-12-09)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** Whether a new FocusOS account should default to the device-detected timezone, fixed Asia/Kolkata, or require an explicit onboarding choice.
+- **Current implementation:** `DEFAULT_PREFERENCES.timeZone` uses the device-resolved timezone and falls back to Asia/Kolkata only when detection is unavailable.
+- **Conflicting product record:** The product architecture blueprint and project memory state Asia/Kolkata as the default, while the blueprint also says FocusOS must not assume a particular timezone.
+- **Recommended direction for consideration:** Use the device timezone for new accounts, persist any explicit user selection, and never change an existing saved timezone automatically. This is consistent with a multi-region product, but the owner must approve it.
+- **Alternatives and trade-offs:** Fixed Asia/Kolkata provides a consistent India-first default but is surprising for users elsewhere; explicit onboarding avoids assumptions but adds setup friction.
+- **Required consequences:** Align `prd.md`, `architecture.md`, the product blueprint, `preferences.js`, onboarding copy and timezone tests. Do not migrate or overwrite existing users' saved timezone preferences.
+- **Source:** AUD-052; `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `src/lib/preferences.js`, `memory.md`.
+
+## D-021 — Localization scope and partial-language release policy (2026-12-09)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** Whether the first production release requires full translation and RTL verification for all six listed languages, or whether English is the only fully supported language while other options remain explicitly marked partial.
+- **Current implementation:** English, Urdu, Hindi, Arabic, Telugu and Bengali are selectable. The shared translation catalogue currently contains only a small set of common labels per language; most feature copy falls back to English.
+- **Recommended direction for consideration:** Keep the six options only if the UI visibly labels partial translations and states the limitation; do not claim full language support until every user-facing string and RTL layout passes coverage.
+- **Alternatives and trade-offs:** Narrow the first release to English for stronger consistency, or delay release until all six languages are complete and verified.
+- **Required consequences:** Align the PRD, design standard, language selector, translation catalogue, RTL layout and automated string-coverage tests. The selector must never hide partial status.
+- **Source:** AUD-051; `src/lib/i18n.js`, `src/components/SystemPreferences.jsx`, `design.md`.

@@ -860,3 +860,24 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 `src/pages/Dashboard.jsx:67` subscribes to capability Activity with both `limit: 2000` and a `sinceDate` 90 days in the past. That single bounded result is then reused for fundamentally different purposes: recent activity, the full open/completed Task counts (`taskItems` at lines 138-140), and habit streak calculations (`activityHabitCheckins`/ `calculateHabitStreak`). A Task created more than 90 days ago remains valid and may still be open, but it is excluded from `openTasks` and the Dashboard's task totals. This is particularly clear for migrated legacy Tasks: `src/data/legacyMigration.js:92-103` preserves `row.date || null`, so a source Task without a date is excluded by the date-filtered Activity query; Dashboard has no corresponding legacy `tasks` subscription/fallback. The Task tool can still load the record, so Dashboard and Tool views disagree. The same 90-day window truncates a daily or weekly habit streak longer than the query window, causing the Dashboard to under-report the true streak. The 2,000-record cap can truncate results further.
 
 **Required correction:** separate bounded recent-history data from long-lived active records. Load all active/open Tasks (with pagination or an appropriate status query) independently of creation date; ensure migrated Tasks with missing legacy dates remain visible. Calculate streaks from complete required check-in history or a verified aggregate that preserves the true streak. Keep the 90-day/2,000-record window only for widgets whose semantics are explicitly recent-history. Add tests for a 91-day-old open Task, a migrated Task with no date, and a habit streak longer than 90 days.
+
+
+## 32. Audit batch — 2026-12-09: language support claims and default timezone policy
+
+### AUD-051 — Language selector hides the documented partial-translation status
+
+**Severity:** P2 product honesty and experience  
+**Status:** Confirmed UI/documentation mismatch — Phase 4 correction and Phase 10 translation gate required
+
+`src/lib/i18n.js:1-13` defines only ten shared translation keys per language and deliberately labels Urdu, Hindi, Arabic, Telugu and Bengali as partial translations in `LANGUAGE_OPTIONS`; `t()` falls back to English for untranslated keys. `design.md:151,217` explicitly requires the selector and explanatory copy to identify that most feature copy remains English. However, `src/components/SystemPreferences.jsx:37-40` hardcodes the six language options without the partial-translation qualifiers and provides no limitation note. Users can therefore reasonably interpret the listed choices as fully translated application languages.
+
+**Required correction:** render the selector from `LANGUAGE_OPTIONS` and explain that only navigation/shared labels are currently translated. Keep the partial status visible until each language passes full user-facing string coverage and RTL/accessibility verification. Add tests that verify the labels and fallback behavior; do not claim complete localization prematurely.
+
+### AUD-052 — Default timezone policy conflicts between product blueprint and implementation
+
+**Severity:** P2 product configuration contract  
+**Status:** Confirmed specification/implementation discrepancy — owner decision D-020 required
+
+`docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md:252` and project memory describe Asia/Kolkata as the default timezone, while the same blueprint later says FocusOS must not assume a particular timezone. The implementation in `src/lib/preferences.js:10,19` sets the initial default to the browser/device-resolved timezone and falls back to Asia/Kolkata only when timezone detection is unavailable. The PRD and architecture require configured-timezone correctness but do not settle this first-run default. Existing users with a saved timezone are unaffected; the discrepancy concerns new accounts and accounts with no saved preference.
+
+**Required decision:** choose whether a new account defaults to the device timezone, Asia/Kolkata, or an explicit onboarding selection. Preserve existing saved timezone values. Record the approved policy in the PRD, blueprint, preference defaults and tests before Phase 1 closes.

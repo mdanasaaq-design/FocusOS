@@ -350,6 +350,8 @@ The following must be resolved from current product direction and owner intent b
 - Which legacy data families remain importable/exportable, and which receive no new UI.
 - Whether all six advertised languages must be fully translated before release, or the language selector must be narrowed until translations are complete.
 - Whether password reset and email verification are required in the first production release.
+- Which first-run timezone policy applies to new accounts: device timezone, Asia/Kolkata or explicit onboarding choice (D-020/AUD-052).
+- Whether all six listed languages must be fully translated before release or remain explicitly partial (D-021/AUD-051).
 
 Until decided, preserve existing records and avoid destructive cleanup.
 
