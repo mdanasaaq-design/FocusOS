@@ -84,6 +84,7 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-052 the product blueprint says Asia/Kolkata is the default timezone, while preferences.js uses the device timezone; D-020 requires owner decision.
 - AUD-053 High contrast only changes card/input borders and Density only changes card padding; both controls are narrower than their system-wide labels imply.
 - AUD-054 SystemPreferences normalizes raw input on every keystroke and replaces dirty drafts on config snapshots; timezone/locale/greeting editing needs draft state and validation.
+- AUD-055 Node mutations and activity-log writes are non-atomic; failed log writes can leave committed changes with misleading errors and inconsistent retry history.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
 ## Pending owner / architecture decisions

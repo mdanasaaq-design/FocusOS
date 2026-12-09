@@ -1,3 +1,10 @@
+## 2026-12-09 — Audit Node mutation/history failure semantics
+
+- Confirmed Node update/archive/restore/reparent operations commit their primary writes before appending a separate activity event. If the log write fails, the UI can report failure after the mutation has committed; retries can duplicate or omit history depending on the operation (AUD-055).
+- Added Phase 7 acceptance for stable operation IDs, atomic or explicitly best-effort logging, and injected-failure retry tests. No Node data or application code changed; no tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Audit accessibility controls and preference editing
 
 - Confirmed that High contrast currently changes only card/input borders and Density only changes card padding; the settings are presented as system-wide controls but do not yet cover the full UI (AUD-053).
