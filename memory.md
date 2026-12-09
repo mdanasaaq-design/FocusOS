@@ -79,6 +79,7 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-048 Sidebar active Page state fails on Tool View routes and nested search does not expand collapsed ancestors; PR #91's spacing correction remains visually unverified.
 - AUD-049 direct Auth UID changes can retain prior account state; ToolLauncher can write previous-account defaults into the new account.
 - AUD-050 Dashboard's 90-day/2,000-record Activity query truncates long-lived open Tasks and habit streaks.
+- AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
 ## Pending owner / architecture decisions
 

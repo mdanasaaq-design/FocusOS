@@ -37,6 +37,7 @@
 - [x] Confirmed Sidebar active-state and nested search expansion gaps for Page Tool Views (AUD-048); PR #91 also removes the extra Page-tree top gap, with visual acceptance still pending.
 - [x] Confirmed AuthProvider UID changes can retain prior account state and ToolLauncher can write prior settings into a new account (AUD-049).
 - [x] Confirmed Dashboard's 90-day/2,000-record Activity query truncates long-lived open Tasks and habit streak calculations (AUD-050).
+- [x] Expanded AUD-030 to include local date arithmetic, reminder recurrence, Calendar grids, Hijri conversion and Dashboard locale/timezone handling.
 - [x] Revalidated file ownership semantics and moved Firebase initialization, global preferences and date/timezone contracts to Phase 1 (AUD-045).
 - [ ] All active documentation reconciled.
 - [ ] Phase 0 exit gate accepted.
@@ -69,7 +70,7 @@
 13. Node archive/restore exists, but permanent deletion/Trash policy is undefined and requires an owner decision (AUD-027).
 14. Onboarding can exit before preferences/first Page persist because profile completion is written first (AUD-028).
 15. Legacy Tasks/Focus/Fitness imports can create duplicate Activity records when repeated into a second Page (AUD-029).
-16. Date-sensitive screens can initialize before configured timezone hydration and retain inconsistent day keys (AUD-030).
+16. Date-sensitive screens can initialize before configured timezone hydration; date helpers, reminder recurrence, Calendar grids, Hijri conversion and Dashboard labels still use device-local timezone/locale in several paths (AUD-030).
 17. Page and Page-scoped Node creation lack stable attempt IDs and can duplicate after an ambiguous successful write (AUD-031).
 18. A child Page marked visible is not rendered if its parent is hidden from navigation (AUD-032).
 19. Settings duplicates preference editors and Page Builder functionality already owned by System Preferences and Pages (AUD-033).

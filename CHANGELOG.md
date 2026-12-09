@@ -1,3 +1,10 @@
+## 2026-12-09 — Expand cross-surface date and locale audit
+
+- Extended AUD-030 beyond preference hydration: shared date helpers still use device-local date arithmetic, hardcoded `en-IN` formatting, and local-time reminder recurrence; Calendar grids, Hijri conversion and Dashboard labels can diverge from the configured timezone/locale.
+- Added Phase 1 shared-contract, Phase 4 preference-readiness and Phase 8 feature-consumer acceptance tasks. The exact timezone boundary regression remains open; no code changed and no tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Audit Dashboard data scope and long-lived records
 
 - Confirmed the Dashboard applies a 90-day date filter and 2,000-record cap to one Activity subscription, then uses that result for active Task totals and habit streaks.
