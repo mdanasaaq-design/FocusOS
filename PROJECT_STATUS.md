@@ -35,6 +35,7 @@
 - [x] Confirmed non-idempotent Goal/custom-record/user-capability creation paths (AUD-046).
 - [x] Confirmed inconsistent custom-field type rendering for File/Duration across Page and Node views (AUD-047).
 - [x] Confirmed Sidebar active-state and nested search expansion gaps for Page Tool Views (AUD-048).
+- [x] Confirmed AuthProvider UID changes can retain prior account state and ToolLauncher can write prior settings into a new account (AUD-049).
 - [x] Revalidated file ownership semantics and moved Firebase initialization, global preferences and date/timezone contracts to Phase 1 (AUD-045).
 - [ ] All active documentation reconciled.
 - [ ] Phase 0 exit gate accepted.
@@ -86,6 +87,7 @@
 32. Goal/custom Activity and user-defined capability creation still use auto-ID writes; retry after an ambiguous successful write can create duplicates (AUD-046).
 33. Node/Page field schemas expose File and Duration types that the three value editors do not implement consistently; File storage does not exist (AUD-047).
 34. Sidebar active-state matching fails on embedded Tool View routes, and nested search results remain hidden beneath collapsed ancestors (AUD-048).
+35. AuthProvider does not clear the old user before validating a changed UID; stale Dashboard/Tool/Node/preference state can remain visible, and ToolLauncher can write the previous account's defaults into the new account (AUD-049).
 
 ### Next action
 Continue the full line-by-line source, caller, test, script and configuration audit; add regression coverage for AUD-043/AUD-044; reconcile active documentation; and resolve owner decisions D-015–D-019 before the Phase 0 exit gate. Do not start Phase 1 or feature implementation before Phase 0 passes.

@@ -1,3 +1,12 @@
+## 2026-12-09 — Audit authentication identity boundaries
+
+- Traced the Firebase auth-state callback and protected-route lifecycle. A direct UID change does not clear the previous published user before awaiting the new token, so protected UI can remain mounted during the transition (AUD-049).
+- Confirmed additional state retention in Dashboard, ToolLauncher, PreferenceRuntime, StandaloneTool and NodeDetail. ToolLauncher also retains edited-tool markers, which can cause previous-account defaults to be written to the newly authenticated account.
+- Added a Phase 5 acceptance gate for direct A-to-B switching, delayed token validation and zero cross-account state leakage. This is a P1 security/data-integrity issue; no auth code was changed during Phase 0.
+- Documentation-only changes; no tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Audit create safety, custom fields and Page navigation
 
 - Identified additional retry-idempotency gaps: Goal/custom Activity and user-defined capability creation use auto-ID writes, so a retry after an ambiguous acknowledgement can create duplicates (AUD-046).
