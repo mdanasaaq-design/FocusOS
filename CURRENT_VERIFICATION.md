@@ -699,6 +699,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-062: Habit streak calculation stops after 520 periods despite loading all scoped check-ins; daily streaks longer than 520 days are under-reported.
 - AUD-063: Habit creation generates a fresh Activity ID on every click/retry; an ambiguous committed write can produce duplicate Habits.
 - AUD-064: Backup export JSON-serializes Firestore Timestamps, but restore writes parsed tagged objects without rehydrating them to Timestamp instances.
+- AUD-065: Timetable activation rewrites every Timetable in one batch; Firestore's 500-write ceiling makes activation fail once a user has 500 or more Timetables.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -750,3 +751,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Traced backup export and restore end-to-end. Firestore Timestamp values are JSON-serialized into tagged objects by the export payload, but restore writes parsed objects directly without reviving Timestamp instances (AUD-064).
 - Added Phase 6 acceptance for lossless Firestore-value serialization and timestamp lifecycle/query round-trip tests. No backup was generated or restored.
+
+
+## 2026-12-12 — Phase 0 Timetable scalability audit
+
+- Traced the active Timetable contract. setActiveTimetable() reads every Timetable and writes every document in one atomic batch; Firestore's 500-write ceiling means the operation fails at 500 or more Timetables (AUD-065).
+- Added Phase 6 acceptance for a bounded active-ID contract, backward compatibility and emulator coverage around the write limit. No Timetable records were changed.

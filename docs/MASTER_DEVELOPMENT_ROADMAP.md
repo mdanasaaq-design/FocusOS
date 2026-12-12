@@ -179,6 +179,7 @@ Work:
 - Stabilise data repositories, validation, subscriptions, error propagation and query patterns.
 - Isolate legacy data access behind compatibility adapters; prevent new features from expanding the legacy monolith.
 - Define pagination/limits and read-cost expectations for growing collections.
+- Replace the unbounded all-Timetable activation batch with a bounded active-ID contract; test 500+ records and concurrent activation (AUD-065).
 - Verify backup manifests, export, additive restore and recovery.
 - Define and test export consistency under concurrent writes; use a verified snapshot or change-detection/retry contract before claiming point-in-time backup recovery (AUD-061).
 - Preserve Firestore Timestamp and other supported Firestore value types through JSON export/restore; rehydrate tagged values and verify lifecycle/query behavior (AUD-064).

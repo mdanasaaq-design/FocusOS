@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Timetable activation scaling
+
+- Confirmed setActiveTimetable() writes every Timetable in one batch; Firestore's 500-write limit makes activation fail for collections of 500 or more records (AUD-065).
+- Added Phase 6 acceptance for a bounded active-ID design and emulator tests at the operation limit. No Timetable data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Firestore Timestamp backup round-trip
 
 - Confirmed Firestore Timestamp values are JSON-serialized into tagged objects by export, but restore writes those parsed objects directly without rehydrating Timestamp instances (AUD-064).

@@ -1022,3 +1022,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `src/data/export.js` places raw Firestore document data into the backup payload and downloads it with `JSON.stringify()`. Firestore `Timestamp` values serialize through their JSON representation (a tagged object containing seconds and nanoseconds). `src/data/restore.js:restoreFocusOSData()` writes the parsed record data directly with `transaction.set()`; it does not revive tagged Timestamp objects into Firestore `Timestamp` instances. A backup restore can therefore turn timestamp fields such as `createdAt`, `updatedAt`, `trashedAt` and other persisted timestamps into ordinary nested maps. Code that expects Timestamp methods or Firestore timestamp ordering/queries may then fail or behave differently after restore.
 
 **Required correction:** define a versioned, lossless serialization contract for Firestore-specific values. Rehydrate tagged Timestamp values to SDK Timestamp instances before any restore write, and explicitly handle or reject other non-JSON Firestore value types. Add export → JSON stringify/parse → inspect → restore round-trip tests that verify restored timestamp types and lifecycle/query behavior. Do not treat a backup as recoverable until this passes.
+
+
+## 44. Audit batch — 2026-12-12: Timetable activation scale limit
+
+### AUD-065 — Activating a Timetable writes every Timetable in one Firestore batch
+
+**Severity:** P2 scalability and availability  
+**Status:** Confirmed Firestore operation-limit gap — Phase 6 correction required
+
+`src/lib/data.js:setActiveTimetable()` reads the entire `timetables` collection and issues one `writeBatch` update for every document so exactly one record has `active: true`. Firestore batches are limited to 500 writes. Since the application does not cap the number of Timetables, a user with 500 or more records cannot activate any Timetable; the atomic batch fails. The full-collection read and rewrite also creates increasing read/write cost for a simple active-selection operation.
+
+**Required correction:** replace the fan-out flag update with a bounded single-source-of-truth active Timetable reference (for example, an active ID in the user config) or another design that preserves the single-active invariant without rewriting every record. Define backward compatibility for existing `active` flags and add emulator tests at and above the 500-document boundary, including concurrent activation.
