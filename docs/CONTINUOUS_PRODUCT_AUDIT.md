@@ -1706,3 +1706,17 @@ This inconsistency can cause later work to preserve or add duplicate specialist 
 5. Trace each owner decision D-015–D-018 and D-020–D-021 to affected requirements and acceptance tests. D-019 remains a Phase 1/7 dependency.
 6. Resolve known omissions before marking any capability Verified: Page creation checklist selection, Page deletion >400 subtree retry, Node concurrent editors, active timer recovery, custom-record management, Dashboard live bindings, large Activity/Reminder query behavior, and Phase 3 browser checks.
 7. Preserve the distinction between **Implemented**, **Tested**, **Verified on exact CI head**, and **Accepted for release**. No requirement is complete merely because a corresponding route or test exists.
+
+
+### AUD-107 — Claude architecture map misclassifies legacy modules, Tool storage and Calendar capability
+
+**Severity:** P2 developer documentation accuracy  
+**Status:** Confirmed and corrected in the documentation transition
+
+`CLAUDE.md` described `src/modules/registry.js` as the active closed capability catalog, although the current source uses it for legacy specialist app-module metadata and Node namespace validation; the active built-in Page capability list is `src/modules/capabilities.js`, and the current Tool catalog is `src/tools/registry.js`. It also said all eight Tool Registry entries store records in `activity`, although Analytics is derived and has no operational record types. The Calendar map said “Gregorian+Hijri grid,” while the current surface is a Gregorian month grid with secondary Hijri date display; a primary Hijri month grid is not implemented. Finally, Academics.jsx was described as an app being superseded by Study even though no active route/import was found in the audited source graph.
+
+These statements can mislead future implementation/review work about which registry controls capabilities, where records are persisted, what Calendar actually supports and whether legacy modules are active.
+
+**Correction:** `CLAUDE.md` now distinguishes legacy app-module metadata, current capability definitions and the Tool Registry; clarifies that Analytics derives summaries; accurately describes the Calendar's secondary Hijri display; and labels Academics as an unreferenced/unrouted dead-code candidate whose data compatibility must be preserved pending review.
+
+**Verification required:** retain these descriptions only while they match the exact source graph; do not remove legacy code or data based solely on the dead-code classification.
