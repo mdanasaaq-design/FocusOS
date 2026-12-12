@@ -117,7 +117,7 @@ Users should be able to combine capabilities to suit their needs. Examples inclu
 - A Study Page combining Tasks, Focus Sessions, and Time Tracking.
 - A Personal Page combining Habits, Notes, and Goals.
 
-Specialist-app features should not become fixed top-level modules unless they provide essential system infrastructure. Existing standalone Pomodoro, Habits, Exercise, Tasks, Timetables, and Study/Work surfaces should migrate toward Page-bound capabilities only after the replacement foundation is verified.
+Specialist-app features should not become fixed top-level modules unless they provide essential system infrastructure. Existing standalone Pomodoro, Habits, Exercise, Tasks, Timetables and Study/Work surfaces are compatibility surfaces. Their final route disposition is governed by the Phase 2 UX decision and D-018 where applicable; migrate a surface toward Page-bound capabilities only after the replacement foundation is verified and the owner-approved scope is explicit.
 
 ### 6.3 Capability quality requirements
 
