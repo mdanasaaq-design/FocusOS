@@ -119,7 +119,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
 - [ ] Complete the requirements-to-code-to-test traceability register, including the production smoke test's critical-request failure policy (AUD-057).
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
-- [ ] Resolve Phase 0 owner decisions D-015–D-018 and D-020–D-021 before the Phase 0 exit gate; record D-019 as a Phase 1/7 architecture dependency.
+- [ ] Resolve Phase 0 owner decisions D-015–D-018 and D-020–D-023 before the Phase 0 exit gate; record D-019 as a Phase 1/7 architecture dependency.
 - [ ] Pass the Phase 0 exit gate before starting Phase 1.
 
 ## Phase 1 — Architecture and engineering contracts
@@ -148,6 +148,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Decide Task recurrence versus reminder delivery semantics and the intended Habit reminder behavior (D-016/AUD-034).
 - [ ] Decide whether hidden child Pages remain discoverable through search/direct navigation when an ancestor is hidden (D-017).
 - [ ] Decide whether all six listed languages must be fully translated before release or remain explicitly partial (D-021/AUD-051).
+- [ ] Decide whether a Page can expose the same built-in feature as both a capability and a Tool View, and how duplicate surfaces should behave (D-022).
+- [ ] Decide whether primary Hijri month-grid support is required in the first release or should be gated until implemented (D-023/AUD-109).
 - [ ] Decide which legacy specialist routes redirect, remain compatibility-only or are retired (D-018).
 - [ ] Record whether Study Nodes remain in moduleKey=study or migrate to core as a Phase 1/7 architecture dependency (D-019).
 - [ ] Define empty, loading, success, validation and failure journeys.
