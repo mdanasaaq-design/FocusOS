@@ -1581,3 +1581,13 @@ firebase.json defines the Hosting site, public directory, ignore rules and SPA r
 - Rechecked firebase.json, .firebaserc, the deployment preflight and production-smoke test. Confirmed no explicit Hosting response-header policy or header assertions are defined in the repository.
 - Added AUD-103 as a release-hardening requirement; no header policy was deployed or changed during this audit.
 - No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### Audit milestone — 2026-12-13: Test, E2E and CI harness review complete
+
+- Reviewed all nine tests/*.test.* files, the 57 E2E test declarations in e2e/focusos.spec.mjs, all test and emulator scripts under scripts/, both GitHub Actions workflows, Playwright configurations, package scripts, Firebase rules/indexes/configuration and the production smoke test.
+- Six E2E tests tagged @phase3 are excluded from the standard CI E2E job; the included suite has 51 tests, with the latest observed exact-head result of 50 passed and one Goals date/timezone failure.
+- Confirmed npm test includes the Node validation/tree, Page tree/lifecycle, migration and backup domain scripts, but excludes scripts/test-progress.mjs (AUD-100).
+- Confirmed emulator-backed CI checks cover owner rules, backup/restore, Node path repair, Page lifecycle and shared records; their current fixtures do not cover every large-volume, draft-conflict, active-session or custom-record workflow listed in the audit.
+- Recorded test/workflow findings AUD-100–AUD-103. No test, lint, build, emulator or browser command was executed during this review; this is source inspection, not new verification evidence.
+- Remaining Phase 0 work is requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-021, final active-document reconciliation and the exit-gate review.
