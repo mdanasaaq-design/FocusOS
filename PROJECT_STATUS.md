@@ -102,7 +102,7 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 22. Universal core Nodes cannot be archived/restored from the Page/Node UI; only legacy Study Nodes expose controls (AUD-036).
 23. Legacy Habits/Pomodoro/Exercise routes remain writable after migration into Activity, allowing data divergence (AUD-037).
 24. Study migration still creates Nodes in the separate legacy `study` namespace rather than universal `core` Nodes (AUD-038).
-25. Focus countdown uses interval decrements and can drift when the browser throttles background timers (AUD-039).
+25. Focus and legacy Pomodoro countdowns use interval decrements and can drift when the browser throttles background timers (AUD-039).
 26. Firebase email/password authentication has no in-product password recovery flow (AUD-040).
 27. The initial App/shared chunk is 647.96 KB minified despite existing route-level React.lazy imports; its actual dependency composition still needs profiling (AUD-041).
 28. Restoring a parent Page also restores independently trashed descendants because restorePage clears every descendant trash marker (AUD-043).
@@ -112,7 +112,7 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 32. Goal/custom Activity and user-defined capability creation still use auto-ID writes; retry after an ambiguous successful write can create duplicates (AUD-046).
 33. Node/Page field schemas expose File and Duration types that the three value editors do not implement consistently; File storage does not exist (AUD-047).
 34. Sidebar active-state matching fails on embedded Tool View routes, and nested search results remain hidden beneath collapsed ancestors; PR #91 removes the extra Page-tree top gap but still needs visual acceptance (AUD-048).
-35. AuthProvider does not clear the old user before validating a changed UID; stale Dashboard/Tool/Node/Page/preference state can remain visible, and ToolLauncher can write the previous account's defaults into the new account (AUD-049).
+35. AuthProvider does not clear the old user before validating a changed UID; stale Dashboard/Calendar/Study/Tool/Node/Page and legacy-route state can remain visible, and ToolLauncher can write the previous account's defaults into the new account (AUD-049).
 36. Dashboard uses a single 90-day/2,000-record Activity result for active Task totals and habit streaks, omitting older open Tasks and truncating long streaks (AUD-050).
 37. System Preferences lists Urdu, Hindi, Arabic, Telugu and Bengali without the partial-translation qualifiers defined in LANGUAGE_OPTIONS/design.md, although most feature copy remains English (AUD-051).
 38. The product blueprint/memory specify Asia/Kolkata as the default timezone, but preferences.js defaults to the device timezone; the first-run policy needs owner approval (AUD-052/D-020).
@@ -135,9 +135,16 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 55. Standalone/Page Tool runtimes mount before saved settings hydrate; the later Focus configuration snapshot can silently reset an active timer (AUD-070).
 56. Dashboard Page/Node capability bindings display metadata placeholders rather than the selected capability's live data (AUD-071).
 57. Dashboard reads complete legacy deadlines/reminders/Timetables/Pomodoro/Exercise/Habit collections for widgets that mainly need bounded current/upcoming data (AUD-072).
+58. Settings and every Habits runtime can download all legacy collections solely to display migration counts (AUD-088).
+59. NodeDetail snapshot hydration can discard another open Node editor's unsaved draft (AUD-089).
+60. Native Node fields and custom-capability fields keep independent stale copies of the same dated values document and can overwrite each other (AUD-090).
+61. Study performs one dated Node-value read per active leaf and repeats all reads after any Node snapshot (AUD-091).
+62. Calendar downloads all Reminder records and broad 365-day Activity history before filtering client-side; recovered subscription errors also remain visible until manual retry (AUD-092).
+63. Pages editor snapshot hydration can discard unsaved Page configuration drafts without a dirty-state guard (AUD-094).
+64. TimePicker rounds valid non-five-minute timetable values and can wrap 60 minutes without carrying the hour (AUD-095).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-087 (AUD-068 withdrawn); reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-095 (AUD-068 withdrawn); reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
