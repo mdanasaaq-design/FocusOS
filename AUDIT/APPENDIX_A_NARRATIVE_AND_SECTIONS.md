@@ -1,5 +1,9 @@
 # FocusOS — Complete Product & Code Audit
 
+> **Historical audit snapshot — 2026-10-03, main @ 07cd4e3.** This report predates the current 150-file baseline and the 2026-12-08 layered roadmap. Its findings and verification claims are not current status. Use docs/CONTINUOUS_PRODUCT_AUDIT.md, PROJECT_STATUS.md and CURRENT_VERIFICATION.md as the current authorities.
+
+
+
 **Audit date:** 2026-10-03 · **Repository:** `mdanasaaq-design/FocusOS`, branch `main` @ `07cd4e3` ("fix: close Sidebar function correctly"; 311 commits) · **Live app:** https://focusos-7cd08.web.app
 **Scope:** audit only. Nothing in the repository was modified, committed or pushed (the audited clone shows 0 changed files; builds and tests ran in a separate throwaway copy).
 
