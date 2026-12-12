@@ -46,6 +46,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Confirmed Calendar subscribes to all Reminder records and broad 365-day Activity history before filtering client-side (AUD-092).
 - [x] Reviewed Calendar and legacy specialist route implementations against D-018; legacy route disposition remains an owner decision.
 - [x] Confirmed Pages editor snapshot hydration can discard unsaved configuration drafts when selectedPage object changes (AUD-094).
+- [x] Confirmed TimePicker rounds valid non-five-minute values and can wrap 60 minutes without carrying the hour (AUD-095).
+- [x] Reviewed shared UI primitives and primary Vite/Firebase/Playwright/Tailwind configuration files; remaining configuration and full test traceability are still open.
 
 - [x] Recheck App route imports and correct AUD-041: route modules already use React.lazy; oversized initial/shared chunk still requires profiling.
 - [x] Recheck onboarding terminology: the Page input label is correct, but the final-step subtitle and Workspace card remain inconsistent (AUD-020).
