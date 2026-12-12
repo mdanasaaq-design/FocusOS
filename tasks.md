@@ -16,7 +16,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Create the new sequential roadmap and primary file ownership matrix.
 - [x] Identify the latest exact-head CI result and current Goals browser regression.
 - [x] Inspect the Playwright artifact and trace the Goals failure to a persisted progress date falling before the Goal start date after timezone preference hydration.
-- [ ] Complete line-by-line review of all in-scope source, data, tests, scripts and configuration files.
+- [x] Complete end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d; record findings in docs/CONTINUOUS_PRODUCT_AUDIT.md.
+- [ ] Complete line-by-line review of every test/E2E file, script, workflow and non-source configuration file.
+- [ ] Complete requirements-to-code-to-test traceability for every retained product capability.
 - [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
 - [ ] Review Page permanent deletion for >400-descendant chunk failure/retry; add the finding to Phase 7 acceptance.
 - [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
