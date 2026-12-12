@@ -4,6 +4,8 @@
 
 # FocusOS — Phase 0 Source Audit
 
+> **Historical snapshot — 2026-12-03.** This records the earlier Phase 0 baseline and completed first implementation slice. It is not the current audit or execution authority; use docs/CONTINUOUS_PRODUCT_AUDIT.md and docs/MASTER_DEVELOPMENT_ROADMAP.md.
+
 **Audit date:** 2026-12-03  
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Audited ref:** source audit at `7e78ccc441fdb396e6306a86cca796805c9f82d4`; implementation status reconciled through main `edef7b474e025382e855d241c98993c21c971318`  
