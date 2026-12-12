@@ -316,6 +316,7 @@ Work:
 - Freeze the exact release candidate and verify source provenance.
 - Verify Firebase project, Hosting configuration, Firestore rules and indexes.
 - Validate the effective Vite production environment—not only root `.env`—and reject emulator/E2E test flags before release build/deploy (AUD-060).
+- Pin Hosting deployment explicitly to Firebase project focusos-7cd08 rather than relying on the mutable CLI default (AUD-079).
 - Verify backup and recovery procedures.
 - Review production security and dependency posture.
 - Obtain explicit owner approval for deployment and any production rules/data operation.

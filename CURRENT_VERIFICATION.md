@@ -712,6 +712,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-076: Sidebar reads/writes localStorage without consistent exception handling; blocked storage can crash initialization or emit uncaught effect errors.
 - AUD-077: Academics/ComingSoon/Tasks pages and NodeFieldValueEditor/study.js helpers are unreachable or unreferenced candidates that retain obsolete models and duplicate renderers.
 - AUD-078: Six Phase 3 Playwright tests for locale, RTL, keyboard, accessibility and responsive behavior are excluded from standard CI.
+- AUD-079: Hosting deployment omits an explicit Firebase CLI --project target; it relies on the mutable default project even though the Web SDK preflight checks focusos-7cd08.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -851,3 +852,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Confirmed the standard CI E2E script excludes six existing @phase3 tests covering time format, language/RTL, keyboard focus/reduced motion, accessible names, responsive surfaces and regional preferences (AUD-078).
 - Added Phase 10 acceptance to make this suite part of the required release gate after failures are resolved. No CI workflow or test code changed.
+
+
+## 2026-12-12 — Phase 0 Hosting target audit
+
+- Confirmed deploy:hosting runs firebase deploy --only hosting without --project. The committed .firebaserc currently defaults to focusos-7cd08, but the command does not pin the CLI target and the preflight validates only the Web SDK project ID (AUD-079).
+- Added Phase 11 acceptance for an explicit focusos-7cd08 deployment target. No deployment was attempted.

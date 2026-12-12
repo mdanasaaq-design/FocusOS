@@ -973,7 +973,7 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 
 `package.json` runs `scripts/check-production-firebase-config.mjs` before `vite build` in `deploy:hosting`. The checker reads process environment variables and parses only the root `.env` file. Vite's production build also loads mode-specific `.env.production` and `.env.production.local` files, with mode-specific values taking precedence over generic `.env` values. The preflight can therefore validate a correct project ID/API key from `.env` while Vite embeds different production-mode values, or reject a valid production-only configuration because it never reads that file. This means the deployment guard does not necessarily validate the configuration that is actually built.
 
-**Required correction:** validate the effective production configuration using Vite's own environment-loading rules (or a shared parser that exactly reproduces them), then pass the same resolved values to the build. Add tests for precedence and conflicting project IDs/API keys across process environment, `.env`, `.env.production` and `.env.production.local`. Keep deployment blocked unless the effective configuration targets `focusos-7cd08` and emulators are disabled. No deployment was attempted.
+**Required correction:** validate the effective production configuration using Vite's own environment-loading rules (or a shared parser that exactly reproduces them), then pass the same resolved values to the build. Add tests for precedence and conflicting project IDs/API keys across process environment, `.env`, `.env.production` and `.env.production.local`. Keep deployment blocked unless the effective configuration targets `focusos-7cd08`, emulators are disabled and E2E test flags are off. Pin the Firebase CLI deployment target explicitly to `focusos-7cd08` (AUD-079). No deployment was attempted.
 
 
 ## 40. Audit batch — 2026-12-12: backup export consistency
@@ -1189,3 +1189,15 @@ These files preserve obsolete concepts and duplicate implementations in the sour
 The E2E suite contains six `@phase3` tests covering time-format behavior, language/RTL, keyboard focus and reduced motion, accessible names, responsive surfaces and regional preferences. `package.json` exposes a separate `test:e2e:phase3` script, but the standard CI workflow runs only the Phase 2 E2E subset and excludes these quality tests. As a result, changes can pass the normal CI gate without exercising several release-critical Experience requirements.
 
 **Required correction:** include the Phase 3 suite in the required CI/release gate after its known failures are resolved. If runtime cost requires a separate job, make it a required check for the release candidate rather than an optional/manual-only workflow. Keep test tags and exclusions documented and fail CI if a new test is silently excluded.
+
+
+## 58. Audit batch — 2026-12-12: Firebase Hosting target pinning
+
+### AUD-079 — Hosting deploy command relies on the mutable Firebase CLI default project
+
+**Severity:** P1 production deployment safety  
+**Status:** Confirmed deployment-target gap — Phase 11 correction required
+
+`package.json` defines `deploy:hosting` as a preflight, Vite build and `firebase deploy --only hosting`. The command does not pass an explicit `--project` argument. The committed `.firebaserc` currently sets `default` to `focusos-7cd08`, but the Firebase CLI target is still controlled by the active/default project selection and can be changed in a local checkout. The preflight validates the Vite Web SDK project ID; it does not validate or pin the Firebase CLI deployment target. A correct client bundle can therefore be deployed to a different Firebase project if the CLI default is changed.
+
+**Required correction:** make the deploy command explicitly use `firebase deploy --project focusos-7cd08 --only hosting` and have the preflight assert the intended deployment target. Add a test that changes the local/default CLI project and verifies the production deploy command remains pinned to `focusos-7cd08`. Do not deploy during this audit.

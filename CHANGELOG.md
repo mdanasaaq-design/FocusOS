@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Firebase Hosting deployment target
+
+- Confirmed deploy:hosting invokes firebase deploy without an explicit --project, relying on the mutable CLI default even though the committed .firebaserc currently points to focusos-7cd08 (AUD-079).
+- Added Phase 11 acceptance to pin the deployment target explicitly. No deployment or Firebase configuration change was made.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Phase 3 browser quality CI coverage
 
 - Confirmed six Phase 3 Playwright tests covering locale/RTL, keyboard/reduced motion, accessibility and responsive behavior are excluded from standard CI (AUD-078).
