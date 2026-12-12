@@ -374,14 +374,12 @@ The following must be resolved from current product direction and owner intent b
 
 - Whether Timetables remains a standalone tool, becomes part of Calendar, or is retired as a primary surface.
 - Whether Study/Work remains a specialist route or becomes only an example/use case of the universal Node/Page model.
-- Which legacy specialist routes should redirect to canonical Tools and which are compatibility-only.
+- Which legacy specialist routes should redirect to canonical Tools and which are compatibility-only (D-018).
 - Which legacy data families remain importable/exportable, and which receive no new UI.
-- Whether all six advertised languages must be fully translated before release, or the language selector must be narrowed until translations are complete.
 - Whether password reset and email verification are required in the first production release.
 - Whether Node archive, Trash, deletion and retention are separate lifecycle states, including what permanent deletion must detach and preserve (D-015).
 - Whether Task and Habit reminders mean due dates, recurrence, time-of-day notifications or a combination; define delivery semantics before implementing reminders (D-016).
 - Whether a child Page is hidden when an ancestor is hidden, or remains discoverable through search/direct navigation (D-017).
-- Which legacy specialist routes redirect to canonical Tools and which remain compatibility-only (D-018).
 - Whether Study Nodes remain in moduleKey=study or migrate to the universal core namespace; record this as a Phase 1/7 architecture dependency, not a Phase 0 approval blocker if migration is explicitly planned (D-019).
 - Which first-run timezone policy applies to new accounts: device timezone, Asia/Kolkata or explicit onboarding choice (D-020/AUD-052).
 - Whether all six listed languages must be fully translated before release or remain explicitly partial (D-021/AUD-051).
