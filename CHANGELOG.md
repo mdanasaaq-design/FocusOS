@@ -1,7 +1,7 @@
 ## 2026-12-13 — Phase 0 source audit and documentation reconciliation
 
 - Continued source review across authentication, Page/Node persistence, backup/restore, migrations, Dashboard, Settings, Calendar, Study and legacy specialist routes.
-- Added or expanded AUD-088–AUD-101, including migration-count read amplification, Node editor data integrity, Study N+1 reads, Calendar unbounded subscriptions, Page draft loss and TimePicker minute corruption.
+- Added or expanded AUD-088–AUD-102, including migration-count read amplification, Node editor data integrity, Study N+1 reads, Calendar unbounded subscriptions, Page draft loss and TimePicker minute corruption.
 - Reconciled README, Claude instructions and testing documentation with the active Phase 0 roadmap and current audit count.
 - Reconciled durable memory, Page-creation product direction, current/legacy data-model guidance, and historical audit/blueprint labels; corrected the README's legacy prayer-data and calendar capability claims.
 - Completed line-by-line review of all 77 tracked source files; remaining Phase 0 work is tests/scripts/configuration, requirements traceability, owner decisions and active-doc reconciliation.
