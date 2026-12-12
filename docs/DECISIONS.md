@@ -215,8 +215,8 @@ This log records durable decisions that affect product behavior, architecture, d
 
 - **Status:** Proposed — owner decision required before Phase 0 exit.
 - **Decision under consideration:** Should FocusOS support a true Hijri primary month grid in the first release, or should the Calendar remain a Gregorian month grid with optional secondary Hijri dates?
-- **Observed implementation:** Onboarding and Settings allow `calendarSystem = "hijri"`, but `Calendar.jsx` still constructs Gregorian month cells and changes only the month label. The selected primary system is therefore not honored (AUD-109).
+- **Observed implementation:** Onboarding and Settings allow `calendarSystem = "hijri"`, but `Calendar.jsx` still constructs Gregorian month cells and changes only the month label. The selected primary system is therefore not honored (AUD-086).
 - **Options:** (1) Implement a complete Hijri month grid for the supported Tabular and Umm al-Qura methods, including month lengths, month navigation, selected-day mapping and timezone-safe date keys; or (2) remove/disable the primary-Hijri selector until that behavior is implemented, retaining secondary Hijri display on Gregorian dates.
 - **Constraints:** Do not present a preference as supported when the UI does not honor it. Date keys, event associations, reminders and existing saved preferences must remain stable across any calendar-system change.
 - **Required consequences:** Align PRD, design, onboarding, Settings and Calendar; add deterministic tests for both methods, month boundaries, leap years, selected-day mapping, timezone transitions and secondary-date display.
-- **Source:** AUD-109 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `src/pages/Calendar.jsx`, `src/lib/hijri.js`, `src/components/SystemPreferences.jsx`, `src/pages/ProfileSetup.jsx`.
+- **Source:** AUD-086 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `src/pages/Calendar.jsx`, `src/lib/hijri.js`, `src/components/SystemPreferences.jsx`, `src/pages/ProfileSetup.jsx`.
