@@ -198,3 +198,14 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Alternatives and trade-offs:** Narrow the first release to English for stronger consistency, or delay release until all six languages are complete and verified.
 - **Required consequences:** Align the PRD, design standard, language selector, translation catalogue, RTL layout and automated string-coverage tests. The selector must never hide partial status.
 - **Source:** AUD-051; `src/lib/i18n.js`, `src/components/SystemPreferences.jsx`, `design.md`.
+
+
+## D-022 — Page capability and Tool View dual-surface semantics (2026-12-13)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit.
+- **Decision under consideration:** Whether a Page may enable a built-in capability and also place a Tool View for the same underlying feature key, producing two separate Page surfaces for the same record family.
+- **Observed implementation:** The built-in `CAPABILITIES` and `TOOL_DEFINITIONS` registries overlap. `Pages.jsx` stores Page capabilities and Tool View placements separately; `UserPage.jsx` renders capability navigation and Tool View placements separately through the shared runtime. The same key can therefore appear in both forms on one Page.
+- **Options:** (1) Allow both intentionally, with clear user-facing explanations and distinct purpose/configuration; (2) prevent duplicate same-key surfaces and make the Tool View the configurable Page presentation; or (3) define capability sections as the default Page surface and allow Tool Views only for additional, explicitly distinct views.
+- **Constraints:** Do not duplicate underlying records. Standalone Tools and Page-embedded Tool Views must retain shared record identity; view configuration must remain independent. The Page creation feature checklist must remain understandable and must not create duplicate UI unexpectedly.
+- **Required consequences:** Update PRD, architecture, design and Page Builder/runtime behavior; add acceptance tests for same-key capability plus Tool View, duplicate placement, record identity and independent view configuration.
+- **Source:** Requirements-to-code-to-test traceability in `docs/CONTINUOUS_PRODUCT_AUDIT.md` (Tool catalog and capability contracts); D-003, D-006, D-009; `src/modules/capabilities.js`, `src/tools/registry.js`, `src/pages/Pages.jsx`, `src/pages/UserPage.jsx`.
