@@ -1225,3 +1225,15 @@ The E2E suite contains six `@phase3` tests covering time-format behavior, langua
 The active Page and Node field renderers use `<input type="number">` for Number and Percentage fields but pass `event.target.value` directly into state. `NodeCapabilityDataEditor` does the same, and `setNodeFieldValues()` writes the values object without schema-aware normalization. The Page save path likewise persists the raw input value. Consequently, values declared as Number/Percentage (and Duration where supported) are stored as strings, while Checkbox and Tags values are stored as boolean/arrays. This makes the persisted value type inconsistent with the declared field schema and forces every future calculation/export/validation consumer to coerce values independently.
 
 **Required correction:** normalize typed values centrally at the data boundary using the field schema: finite numbers for Number/Percentage/Duration, booleans for Checkbox, arrays for Tags, and strings for text/date/time/select/URL. Reject invalid numeric input without overwriting the previous saved value. Add Page, Node and custom-capability round-trip tests for every field type.
+
+
+## 61. Audit batch — 2026-12-12: Page daily-value document growth
+
+### AUD-082 — Daily Page field values accumulate inside one Page document
+
+**Severity:** P2 data integrity and scalability  
+**Status:** Confirmed unbounded document growth — Phase 6 correction required
+
+`src/data/pages.js:setPageValues()` writes each day's field values into a date-keyed map on the Page document itself (`values.{dateKey}`). The map is never pruned or paginated, so every daily entry increases the size of the same Page document. Firestore limits a document to 1 MiB; a Page with multiple fields and a long daily history can eventually reach the limit, after which further Page value updates fail. This differs from the Node value model, which stores each date in a separate `nodes/{nodeId}/values/{dateKey}` document.
+
+**Required correction:** move Page daily values to a per-date subcollection or another bounded history model aligned with Node values. Define a backward-compatible migration/read fallback, include the new records in export/restore, and add emulator tests for long histories and migration retry safety. Do not delete existing embedded Page values until migration is verified.

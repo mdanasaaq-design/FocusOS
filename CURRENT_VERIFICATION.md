@@ -715,6 +715,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-079: Hosting deployment omits an explicit Firebase CLI --project target; it relies on the mutable default project even though the Web SDK preflight checks focusos-7cd08.
 - AUD-080: Required string fields accept whitespace-only values because validation does not trim strings.
 - AUD-081: Number/Percentage/Duration inputs persist raw strings rather than schema-normalized numbers.
+- AUD-082: Page daily field values are stored in a growing date-keyed map on one Page document and can eventually exceed Firestore's 1 MiB document limit.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -867,3 +868,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - Confirmed getMissingRequiredFields() treats whitespace-only strings as filled values (AUD-080).
 - Compared Page, Node and custom capability field inputs with persistence functions. Numeric field types pass event.target.value strings directly to storage, with no schema-aware normalization at the data boundary (AUD-081).
 - Added Phase 6 acceptance for whitespace validation and central typed-value normalization. No field values or application code changed.
+
+
+## 2026-12-12 — Phase 0 Page-value storage audit
+
+- Traced setPageValues(): every date's values are stored under values.{dateKey} on the Page document, unlike Node values which use per-date subcollection documents. This creates unbounded document growth against Firestore's 1 MiB document limit (AUD-082).
+- Added Phase 6 acceptance for a per-date Page-value store, backward-compatible migration and backup/restore coverage. No Page values were changed.

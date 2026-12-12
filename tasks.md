@@ -73,6 +73,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace deploy:hosting and confirm Firebase CLI target is not explicitly pinned despite .firebaserc's current default (AUD-079).
 - [x] Inspect required-field validation and confirm whitespace-only strings pass (AUD-080).
 - [x] Compare Page/Node/custom field input values with persistence and confirm numeric types are stored as strings (AUD-081).
+- [x] Trace Page daily-value persistence and confirm date-keyed values accumulate on the Page document rather than in bounded per-date documents (AUD-082).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).

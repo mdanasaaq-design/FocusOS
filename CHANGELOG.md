@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Page daily-value storage growth
+
+- Confirmed Page daily values are stored in a growing date-keyed map on one Page document, unlike Node values stored per date in a subcollection (AUD-082).
+- Added Phase 6 acceptance for per-date storage, migration and backup/restore coverage. No Page values or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Page/Node field value validation
 
 - Confirmed required string fields accept whitespace-only values (AUD-080).

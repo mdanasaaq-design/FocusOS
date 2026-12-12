@@ -189,6 +189,7 @@ Work:
 - Subscribe to today's Timetable completion document only; use bounded date ranges for any future history view (AUD-066).
 - Replace Dashboard full legacy collection listeners with active/current/upcoming queries and a documented Habit-history strategy (AUD-072).
 - Enforce required-field whitespace validation and schema-aware Page/Node/custom value normalization at the data boundary (AUD-080/AUD-081).
+- Move Page daily values out of the unbounded Page document map into per-date storage with backward-compatible migration and backup coverage (AUD-082).
 - Verify backup manifests, export, additive restore and recovery.
 - Define and test export consistency under concurrent writes; use a verified snapshot or change-detection/retry contract before claiming point-in-time backup recovery (AUD-061).
 - Preserve Firestore Timestamp and other supported Firestore value types through JSON export/restore; rehydrate tagged values and verify lifecycle/query behavior (AUD-064).
