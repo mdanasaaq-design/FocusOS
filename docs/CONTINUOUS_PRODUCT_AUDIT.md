@@ -1591,3 +1591,22 @@ firebase.json defines the Hosting site, public directory, ignore rules and SPA r
 - Confirmed emulator-backed CI checks cover owner rules, backup/restore, Node path repair, Page lifecycle and shared records; their current fixtures do not cover every large-volume, draft-conflict, active-session or custom-record workflow listed in the audit.
 - Recorded test/workflow findings AUD-100–AUD-103. No test, lint, build, emulator or browser command was executed during this review; this is source inspection, not new verification evidence.
 - Remaining Phase 0 work is requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-021, final active-document reconciliation and the exit-gate review.
+
+
+### AUD-104 — Multi-batch Page deletion can remove the root before all descendants are deleted
+
+**Severity:** P1 data integrity / lifecycle recovery  
+**Status:** Confirmed partial-commit failure path — Phase 7 correction and emulator regression required
+
+`collectPageSubtreeIds()` in `src/domain/pageLifecycle.js:12–28` initializes its ordered Set with the requested root Page and returns that root first. `deletePageWorkspace()` in `src/application/pageLifecycle.js:23–27` passes this ordered ID list to the persistence adapter after all record references have been detached. `deletePageDocuments()` in `src/data/pages.js:224–231` deletes the IDs in sequential batches of 400. If a subtree contains more than 400 Pages and a later delete batch fails, the first batch has already permanently deleted the root Page while one or more descendants remain. A retry through `permanentlyDeletePage(uid, rootId)` then fails because the root no longer exists and cannot be collected as a subtree. The remaining descendants are orphaned from their original root and cannot be recovered through the normal root-based retry flow.
+
+The existing tests do not cover this case. `scripts/test-pageLifecycle-data.mjs` exercises 401 associated Activity records and a failure during reference detachment, then separately exercises a single Page-document deletion failure. `scripts/test-pageLifecycle-emulator.mjs` exercises a real Firestore failure during record detachment and retry, but uses a two-Page subtree. Neither injects a failure in the second Page-document deletion batch for a subtree larger than 400 Pages.
+
+**Required correction:** make Page-document deletion resumable without requiring the root document to remain present, or use a deletion protocol that preserves a durable operation/root marker until every descendant is confirmed deleted. The operation must remain retryable after any committed chunk and must not leave untracked orphan Pages. Add fake-adapter and real Firestore-emulator tests with at least 401 trashed Pages, inject failure in the second Page-document batch, verify the persisted partial state, retry through the supported recovery entry point, and prove all Page documents are removed without touching unrelated Pages, Nodes, values, history or records. Keep record detachment idempotent across retries.
+
+### Audit batch — 2026-12-13 continuation: Page subtree deletion chunk failure
+
+- Reviewed `collectPageSubtreeIds()`, `deletePageWorkspace()`, `deletePageDocuments()`, and the fake/emulator Page lifecycle tests.
+- Confirmed the root Page is first in the deletion list and Page documents are deleted in sequential 400-write batches. A failure after the first batch can delete the root while leaving descendants, making the normal root-based retry impossible (AUD-104).
+- Existing 401-record tests cover Activity detachment batches, not a 401-Page subtree deletion batch.
+- No application code, user data, Firestore rules or deployment changed. No tests, lint or build were run during this audit-only batch.
