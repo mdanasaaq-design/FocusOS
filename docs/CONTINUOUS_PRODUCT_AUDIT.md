@@ -1903,3 +1903,14 @@ The 2026-12-13 review re-confirmed the primary-Hijri selector/grid mismatch alre
 | Provide a reproducible disposable account and emulator fixture for browser tests | `e2e/focusos.spec.mjs`, CI workflow and emulator seed scripts | CI provisions `e2e@focusos.test`; E2E creates unique accounts and uses demo Auth/Firestore endpoints | **Developer workflow gap.** Local Playwright dependency/setup and disposable account/emulator instructions remain incomplete (AUD-102). Never point these destructive E2E flows at production user data. |
 
 **Authentication/account acceptance conclusion:** basic email/password authentication, route gating, owner-scoped Firestore rules and onboarding happy paths exist. Account lifecycle is not release-accepted: interrupted onboarding recovery, password reset, seamless UID switching without stale account state, full route/legacy disposition and reproducible local E2E setup remain open. AUD-049 must be treated as a P1 security/data-isolation issue and changed only in the Phase 1 security/data-integrity phase with explicit regression coverage.
+
+### AUD-110 — GitHub Actions workflows do not declare least-privilege token permissions
+
+**Severity:** P2 security hardening  
+**Status:** Confirmed workflow configuration gap — Phase 1 security hardening required
+
+Neither `.github/workflows/ci.yml` nor `.github/workflows/production-smoke.yml` declares a workflow- or job-level `permissions` block. Both workflows perform checkout, dependency installation, build/test execution and artifact upload; neither requires the repository's `GITHUB_TOKEN` to write repository contents, create releases, manage deployments or modify pull requests. Without an explicit permission declaration, the effective token scope depends on repository/organization defaults and can be broader than the workflow requires.
+
+**Required correction:** declare the minimum required permissions explicitly, starting with `permissions: contents: read` at workflow scope; add any additional permission only to the specific job that demonstrably requires it. Do not grant `contents: write`, `pull-requests: write`, `deployments: write` or `id-token: write` to test/smoke jobs. Add a workflow configuration check or review gate that prevents accidental permission expansion.
+
+**Verification required:** inspect the effective permissions for pull-request, push, scheduled and workflow_dispatch events after the change; verify checkout, cache and artifact upload still work. No workflow or application configuration was changed during this audit-only review.
