@@ -1722,3 +1722,14 @@ These statements could mislead future implementation/review work about which reg
 **Correction:** `CLAUDE.md` now distinguishes legacy app-module metadata, Node namespace validation, current Page capability definitions and the Tool Registry; clarifies that Analytics derives summaries; accurately describes the Calendar's secondary Hijri display; labels Academics as an unreferenced/unrouted dead-code candidate; and replaces the obsolete module-toggle instructions with the fixed-area/Page/Tool Launcher navigation contract. Legacy code and data remain protected pending compatibility review.
 
 **Verification required:** retain these descriptions only while they match the exact source graph; do not remove legacy code or data based solely on the dead-code classification.
+
+### AUD-108 — Page runtime snapshot hydration can discard unsaved Page field values
+
+**Severity:** P2 data integrity / editing reliability  
+**Status:** Confirmed dirty-draft loss path — Phase 7 correction and browser regression required
+
+`src/pages/UserPage.jsx:117–120` runs `setValues(...)` whenever the subscribed Page object changes. `subscribePage()` in `src/data/pages.js:267–271` emits a new Page object for every Firestore document snapshot, including changes unrelated to the local field editor. The Page field editor stores edits in local `values` state and saves them separately through `setPageValues()` (`UserPage.jsx:149–177`; `pages.js:274–277`). There is no dirty-draft guard or comparison of the persisted field-values payload before replacing local state. If another tab/editor changes Page metadata/configuration while the user has unsaved Page field edits, the resulting snapshot overwrites those local edits without warning. The same can occur after any external Page document update before the user presses Save.
+
+This is distinct from AUD-094, which covers the Pages configuration editor replacing its draft when the selected Page snapshot changes. Both editors need explicit dirty-state and authoritative-hydration contracts.
+
+**Required correction:** initialize field values only on first Page load or when the Page identity changes; when a snapshot updates the persisted field-values payload, preserve a dirty local draft and surface a conflict/reload choice rather than silently replacing it. Define how successful local saves reconcile with the authoritative snapshot. Add a two-tab Playwright regression: edit a required/custom Page field without saving in tab A, update Page metadata/config in tab B, assert tab A retains the draft and shows a conflict/reload affordance, then verify save/reload behavior and that no edit is silently lost.
