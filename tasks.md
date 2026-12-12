@@ -56,6 +56,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace backup export read ordering and confirm collections, singleton documents and Node subcollections are not captured as one consistent snapshot (AUD-061).
 - [x] Trace Habit streak helper limits and confirm the hard 520-period cap under-reports long-running streaks (AUD-062).
 - [x] Compare Habit creation with other Activity creation flows and confirm retry attempts allocate different IDs (AUD-063).
+- [x] Trace Firestore Timestamp serialization through JSON export and restore; confirm tagged objects are not revived before writes (AUD-064).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -138,6 +139,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Verify backup manifest, export, additive restore and retry behavior.
 - [ ] Reject oversized backup documents during preflight before any restore chunk commits; test a late oversized record (AUD-056).
 - [ ] Define and verify backup export consistency under concurrent writes; do not claim point-in-time recovery unless a consistent snapshot or change-detection protocol is implemented (AUD-061).
+- [ ] Preserve Firestore Timestamp types through backup JSON round-trip; revive tagged values and test restored lifecycle/query behavior (AUD-064).
 - [ ] Verify migration safety and preservation.
 - [ ] Pass database exit gate.
 

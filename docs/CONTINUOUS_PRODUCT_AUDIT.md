@@ -1010,3 +1010,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `src/components/PageCapabilityRuntime.jsx:564-565` creates a fresh `createCapabilityActivityId(user.uid)` inside every `Habits.add()` invocation, then calls `setCapabilityActivity()`. Unlike the Task, Workout and Measurement creation paths, it does not retain an attempt ID in a ref. If Firestore commits the Habit but the client receives an ambiguous network error, the form remains available and the next click generates a different document ID, creating a duplicate Habit.
 
 **Required correction:** retain one stable attempt ID for the pending Habit creation and use a create-if-missing transaction (or an equivalent idempotent write). Clear the ID only after confirmed success or an explicit user cancellation. Add a failure-injection test where the first write commits but the client sees an error, then verify retry leaves exactly one Habit.
+
+
+## 43. Audit batch — 2026-12-12: Firestore Timestamp backup round-trip
+
+### AUD-064 — Backup export serializes Firestore Timestamps as JSON objects but restore does not rehydrate them
+
+**Severity:** P1 data integrity and recoverability  
+**Status:** Confirmed serialization mismatch — Phase 6 correction required
+
+`src/data/export.js` places raw Firestore document data into the backup payload and downloads it with `JSON.stringify()`. Firestore `Timestamp` values serialize through their JSON representation (a tagged object containing seconds and nanoseconds). `src/data/restore.js:restoreFocusOSData()` writes the parsed record data directly with `transaction.set()`; it does not revive tagged Timestamp objects into Firestore `Timestamp` instances. A backup restore can therefore turn timestamp fields such as `createdAt`, `updatedAt`, `trashedAt` and other persisted timestamps into ordinary nested maps. Code that expects Timestamp methods or Firestore timestamp ordering/queries may then fail or behave differently after restore.
+
+**Required correction:** define a versioned, lossless serialization contract for Firestore-specific values. Rehydrate tagged Timestamp values to SDK Timestamp instances before any restore write, and explicitly handle or reject other non-JSON Firestore value types. Add export → JSON stringify/parse → inspect → restore round-trip tests that verify restored timestamp types and lifecycle/query behavior. Do not treat a backup as recoverable until this passes.

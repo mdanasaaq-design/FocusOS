@@ -698,6 +698,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-061: Backup export reads each collection, singleton and Node subcollection through independent Firestore reads rather than one consistent snapshot; concurrent user edits can produce a mixed-time backup.
 - AUD-062: Habit streak calculation stops after 520 periods despite loading all scoped check-ins; daily streaks longer than 520 days are under-reported.
 - AUD-063: Habit creation generates a fresh Activity ID on every click/retry; an ambiguous committed write can produce duplicate Habits.
+- AUD-064: Backup export JSON-serializes Firestore Timestamps, but restore writes parsed tagged objects without rehydrating them to Timestamp instances.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -743,3 +744,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Compared creation idempotency across Task, Workout, Measurement and Habit flows. Habit creation creates a new Activity ID inside each add attempt rather than retaining one across ambiguous failures, so retries can duplicate a committed Habit (AUD-063).
 - Added Phase 8 acceptance for stable attempt IDs and a commit-then-client-error failure-injection test. No Habit records or application code changed.
+
+
+## 2026-12-12 — Phase 0 backup serialization audit
+
+- Traced backup export and restore end-to-end. Firestore Timestamp values are JSON-serialized into tagged objects by the export payload, but restore writes parsed objects directly without reviving Timestamp instances (AUD-064).
+- Added Phase 6 acceptance for lossless Firestore-value serialization and timestamp lifecycle/query round-trip tests. No backup was generated or restored.

@@ -110,9 +110,10 @@
 47. Backup export reads collections and Node subcollections through independent snapshots, so concurrent changes can produce a mixed-time backup (AUD-061).
 48. Habit streak calculation caps at 520 periods even when all check-ins are loaded, under-reporting daily streaks longer than 520 days (AUD-062).
 49. Habit creation generates a fresh Activity ID on every retry, so an ambiguous committed write can create duplicate Habits (AUD-063).
+50. Backup restore does not rehydrate JSON-serialized Firestore Timestamp values, so restored timestamp fields can become ordinary maps (AUD-064).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-063; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-064; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 

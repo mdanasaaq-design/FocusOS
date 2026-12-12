@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Firestore Timestamp backup round-trip
+
+- Confirmed Firestore Timestamp values are JSON-serialized into tagged objects by export, but restore writes those parsed objects directly without rehydrating Timestamp instances (AUD-064).
+- Added Phase 6 acceptance for lossless Firestore-value serialization and round-trip tests. No backup was generated or restored; no user data changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Habit creation retry behavior
 
 - Confirmed Habit creation generates a fresh Activity ID on every add attempt; retrying after an ambiguous committed write can create duplicates (AUD-063).
