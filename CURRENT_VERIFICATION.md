@@ -711,6 +711,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-075: Dashboard line/area charts expose SVG shapes without accessible data summaries; bar/heatmap values are conveyed mainly through geometry/opacity.
 - AUD-076: Sidebar reads/writes localStorage without consistent exception handling; blocked storage can crash initialization or emit uncaught effect errors.
 - AUD-077: Academics/ComingSoon/Tasks pages and NodeFieldValueEditor/study.js helpers are unreachable or unreferenced candidates that retain obsolete models and duplicate renderers.
+- AUD-078: Six Phase 3 Playwright tests for locale, RTL, keyboard, accessibility and responsive behavior are excluded from standard CI.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -844,3 +845,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 ## 2026-12-12 — Correct active-path references after dead-code review
 
 - Updated AUD-030 and AUD-047 to distinguish active date/field-rendering paths from the unused NodeFieldValueEditor and unrouted Tasks page candidates recorded in AUD-077. No runtime behavior changed.
+
+
+## 2026-12-12 — Phase 0 CI quality-suite audit
+
+- Confirmed the standard CI E2E script excludes six existing @phase3 tests covering time format, language/RTL, keyboard focus/reduced motion, accessible names, responsive surfaces and regional preferences (AUD-078).
+- Added Phase 10 acceptance to make this suite part of the required release gate after failures are resolved. No CI workflow or test code changed.

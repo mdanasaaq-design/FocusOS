@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Phase 3 browser quality CI coverage
+
+- Confirmed six Phase 3 Playwright tests covering locale/RTL, keyboard/reduced motion, accessibility and responsive behavior are excluded from standard CI (AUD-078).
+- Added Phase 10 acceptance to make them required release checks after known failures are fixed. No CI or test code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Refine active-path audit references
 
 - Corrected AUD-030 and AUD-047 to avoid treating unused NodeFieldValueEditor and unrouted Tasks.jsx as active runtime paths after the AUD-077 import/route review.

@@ -1177,3 +1177,15 @@ The active route table in src/App.jsx does not import or render Academics.jsx, C
 These files preserve obsolete concepts and duplicate implementations in the source tree, making it harder to identify the authoritative product contract and increasing the risk that future work is applied to the wrong surface.
 
 **Required correction:** verify the full import/test graph, then remove or explicitly archive unreachable modules and their obsolete data helpers after preserving any required migration/backup compatibility. Update the file-ownership matrix and tests so no active import depends on removed files. Do not delete legacy Firestore collections or user data as part of code cleanup.
+
+
+## 57. Audit batch — 2026-12-12: Phase 3 browser quality suite in CI
+
+### AUD-078 — Six existing Phase 3 Playwright quality tests are excluded from standard CI
+
+**Severity:** P2 verification coverage  
+**Status:** Confirmed CI coverage gap — Phase 10 correction required
+
+The E2E suite contains six `@phase3` tests covering time-format behavior, language/RTL, keyboard focus and reduced motion, accessible names, responsive surfaces and regional preferences. `package.json` exposes a separate `test:e2e:phase3` script, but the standard CI workflow runs only the Phase 2 E2E subset and excludes these quality tests. As a result, changes can pass the normal CI gate without exercising several release-critical Experience requirements.
+
+**Required correction:** include the Phase 3 suite in the required CI/release gate after its known failures are resolved. If runtime cost requires a separate job, make it a required check for the release candidate rather than an optional/manual-only workflow. Keep test tags and exclusions documented and fail CI if a new test is silently excluded.
