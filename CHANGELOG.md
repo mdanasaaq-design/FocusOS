@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit RTL layout completeness
+
+- Confirmed Arabic/Urdu set document direction RTL, but Sidebar positioning, content offset and Page-tree indentation remain physically LTR (AUD-087).
+- Added Phase 4 acceptance for logical-direction layout and RTL browser coverage. No UI code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Primary Calendar behavior
 
 - Confirmed Calendar remains a Gregorian grid when Primary Calendar is set to Hijri; only its caption changes, while Dashboard uses the preference for its primary date display (AUD-086).

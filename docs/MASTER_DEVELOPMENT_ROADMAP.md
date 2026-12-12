@@ -138,6 +138,7 @@ Work:
 - Guard Sidebar localStorage access and fall back to in-memory navigation state when browser storage is unavailable (AUD-076).
 - Apply Date Format preference consistently through the shared formatter and active date displays (AUD-083).
 - Apply Time Format preference consistently to all active time displays and TimePicker controls while retaining HH:mm storage (AUD-085).
+- Implement logical-direction RTL layout for Sidebar, content offset, Page tree and modal/action alignment (AUD-087).
 - Implement a true Hijri Calendar grid or narrow the Primary Calendar preference contract explicitly (AUD-086).
 - Track Tool Launcher settings readiness per UID and prevent saving defaults until the initial persisted snapshot succeeds (AUD-069).
 - Expose Tool-settings readiness to Page/Standalone runtimes and prevent late config hydration from resetting active Focus sessions (AUD-070).

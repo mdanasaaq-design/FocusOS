@@ -720,6 +720,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-084: Monthly Reminder recurrence requires the exact anchor day, so anchors on days 29–31 skip shorter months; yearly Feb 29 behavior is undefined.
 - AUD-085: Time Format preference is applied by LiveClock but active Timetable/TimePicker surfaces continue to display 12-hour time.
 - AUD-086: Calendar page remains a Gregorian month grid when Primary Calendar is set to Hijri; only the caption changes.
+- AUD-087: RTL document direction is set for Arabic/Urdu, but physical left/right layout classes keep the Sidebar and Page tree in LTR positions.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -902,3 +903,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Compared Calendar's primary calendar setting with its month grid. The setting changes only the Hijri caption; month header, grid and day numbers remain Gregorian, unlike Dashboard's primary date display (AUD-086).
 - Added Phase 4 acceptance for a true Hijri grid or an explicitly narrower preference contract. No calendar preferences or data changed.
+
+
+## 2026-12-12 — Phase 0 RTL layout audit
+
+- Traced RTL document direction from preferences into Layout and Sidebar. The shell still uses physical left positioning/margins/padding, so the navigation and Page-tree hierarchy do not mirror for Arabic/Urdu (AUD-087).
+- Added Phase 4 acceptance for logical-direction layout and desktop/mobile RTL browser tests. No UI code changed.
