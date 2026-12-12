@@ -21,7 +21,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Create an initial requirements-to-code-to-test traceability map across the major product domains in docs/CONTINUOUS_PRODUCT_AUDIT.md.
 - [ ] Complete acceptance-level traceability for every retained PRD criterion, caller, persistence contract, failure/retry path and regression test.
 - [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
-- [x] Review Page permanent deletion for >400-descendant chunk failure/retry; record confirmed root-first partial-commit defect as AUD-104 and add its recovery test to Phase 7 acceptance.
+- [x] Review Page permanent deletion for >400-descendant chunk failure/retry; record confirmed root-first partial-commit defect as AUD-104, including the existing test that codifies root-first deletion order, and add its recovery test to Phase 7 acceptance.
 - [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
 - [x] Correct the PRD's ambiguous Settings/Page Builder ownership statement to match PRODUCT_DIRECTION and architecture (AUD-105).
