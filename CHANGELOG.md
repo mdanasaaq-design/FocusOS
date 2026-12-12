@@ -1816,4 +1816,4 @@ This is the foundational commit all subsequent batches build on.
 
 - Added AUD-108 after tracing Page runtime field hydration: any Page snapshot replaces local field values, so an unrelated metadata/config update from another tab can silently discard an unsaved field draft. Added a two-tab dirty-state regression requirement for Phase 7.
 
-- Added AUD-109: the primary Hijri calendar selector is exposed in onboarding and Settings, but Calendar still builds Gregorian month cells and only changes the month label. A true Hijri grid or honest option gating is required before release.
+- AUD-109 was withdrawn as a duplicate of AUD-086 after merging the onboarding/Settings primary-Hijri selector evidence and the missing E2E grid assertion into the existing finding. Active count is 105 through AUD-109 (AUD-068 and AUD-109 withdrawn).
