@@ -142,6 +142,8 @@ node scripts/test-nodeValidation.mjs
 
 ## Firebase deployment
 
+> **Reference commands only — deployment is currently blocked.** Do not execute these commands until AUD-060 and AUD-079 are corrected and the owner explicitly approves the operation.
+
 ```bash
 npm run build
 firebase deploy --only hosting --project focusos-7cd08
