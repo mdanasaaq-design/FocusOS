@@ -224,7 +224,7 @@ hijri.js — Gregorian<->Hijri conversion (tabular/civil algorithm,
 ±adjustmentDays offset from profile settings)
 reminders.js — recurrence logic: occursOnDate(), nextOccurrence()
 timetable.js — duration/conflict validation for Timetables
-study.js — current Study content/progress helpers; review current product and architecture contracts before extending its fixed content-type options
+study.js — legacy fixed-schema Study content helpers; no active imports were found in the audited source graph. Treat as a dead-code candidate and do not extend or delete until migration/backup compatibility is confirmed.
 components/
 Sidebar.jsx — collapsible nav, localStorage-persisted collapse state
 Layout.jsx — wraps authenticated pages with Sidebar
