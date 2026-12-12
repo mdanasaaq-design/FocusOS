@@ -63,6 +63,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace UserPage Page-ID changes and confirm Page-scoped values/history/Undo state are not cleared before new subscriptions emit (AUD-068).
 - [x] Trace Tool Launcher initial settings load and confirm Save defaults remains enabled before persisted values arrive (AUD-069).
 - [x] Trace StandaloneTool/Page runtime config hydration and confirm a late Focus config snapshot triggers a timer reset (AUD-070).
+- [x] Compare DashboardBuilder live-binding promises with Page/Node widget renderers; confirm only metadata/links/counts are rendered (AUD-071).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).

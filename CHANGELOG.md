@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Dashboard capability binding behavior
+
+- Confirmed Page/Node Dashboard bindings show metadata and navigation/count placeholders rather than the selected capability's live data, despite “live capability” language in the builder (AUD-071).
+- Added Phase 7 acceptance for real capability summary views or a clearly labeled navigation-shortcut contract. No Dashboard data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Tool runtime configuration hydration
 
 - Confirmed Tool runtimes mount before saved defaults load; a late Focus config snapshot triggers an effect that resets the active timer (AUD-070).

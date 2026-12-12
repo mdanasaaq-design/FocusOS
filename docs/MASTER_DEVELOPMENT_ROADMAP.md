@@ -212,6 +212,7 @@ Work:
 - Standardise custom-field types and renderers across Page and Node views; do not expose File fields without working storage and implement duration values consistently (AUD-047).
 - Enforce non-empty names for user-created capabilities on both create and update, with no-write validation tests (AUD-059).
 - Use a shared typed field renderer and enforce required/type validation for custom capability records (AUD-067).
+- Implement actual capability data summaries for Page/Node Dashboard bindings, or relabel them as navigation shortcuts until live data views exist (AUD-071).
 - Stabilise the versioned Tool Registry and supported view contracts.
 - Stabilise standalone Tools and Page-embedded Tool Views.
 - Enforce shared record identity and independent view configuration.

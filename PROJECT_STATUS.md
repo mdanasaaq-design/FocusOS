@@ -117,9 +117,10 @@
 54. UserPage can briefly show the previous Page's field values/history and Undo state after navigating to another Page (AUD-068).
 55. Tool Launcher can save registry defaults before its initial settings snapshot, overwriting persisted defaults during slow/failed reads (AUD-069).
 56. Standalone/Page Tool runtimes mount before saved settings hydrate; the later Focus configuration snapshot can silently reset an active timer (AUD-070).
+57. Dashboard Page/Node capability bindings display metadata placeholders rather than the selected capability's live data (AUD-071).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-070; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-071; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 

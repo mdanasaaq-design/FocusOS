@@ -1094,3 +1094,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `StandaloneTool.jsx` initializes `globalToolConfig` as `{}` and mounts `PageCapabilityRuntime` immediately, before `subscribeToolSettings()` emits the user's saved defaults. The Page runtime resolves fallback registry values during that interval. In particular, the Focus component's effect resets its phase, remaining time and running state whenever `focusMinutes` or `breakMinutes` changes. If a user starts a Focus timer before the settings snapshot arrives, the later snapshot can silently reset/cancel that active session to the saved configuration. The same readiness gap exists for Page runtimes that mount before the global Tool settings snapshot is available.
 
 **Required correction:** expose explicit Tool-settings readiness and either defer runtime mounting until the first successful snapshot or preserve in-progress runtime state when configuration hydrates. A read failure may use clearly identified defaults, but a later retry must not silently discard active work. Add delayed-snapshot browser tests for Focus and any other stateful Tool.
+
+
+## 50. Audit batch — 2026-12-12: Dashboard capability binding completeness
+
+### AUD-071 — Page and Node Dashboard bindings render placeholders instead of capability data
+
+**Severity:** P2 product completeness  
+**Status:** Confirmed feature-contract mismatch — Phase 7 correction required
+
+`DashboardBuilder.jsx` describes Page bindings as live capabilities and allows users to add both Page and Node capability widgets. However, `Dashboard.jsx` renders a Page-capability widget as only the Page name, capability key and an “Open Page” link. Node-capability widgets similarly show the Node name, capability key and total capability count, not the selected capability's actual data or activity. The stored `view` value is not used to select a capability-specific renderer. Users can therefore configure a widget that appears to bind live capability data but displays only a navigation/metadata placeholder.
+
+**Required correction:** define supported summary views per capability and implement real data bindings for them, or relabel these as navigation shortcuts and disable “live capability” language until supported. Add acceptance tests proving each advertised widget displays the selected Page/Node capability's current data and respects record scope.

@@ -705,6 +705,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-068: UserPage clears the Page object on Page-ID changes but retains old Page field values, history and hidden-record Undo state until new snapshots arrive.
 - AUD-069: Tool Launcher allows Save defaults before the first settings snapshot; it can overwrite persisted values with registry defaults during a slow/failed read.
 - AUD-070: Standalone/Page Tool runtimes mount before saved Tool settings hydrate; a later Focus config snapshot can reset an active timer.
+- AUD-071: Page/Node Dashboard capability bindings render Page/Node metadata and a link/count rather than the selected capability's live data.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -792,3 +793,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Traced StandaloneTool's initial empty global config through resolveToolViewConfig into Focus. A delayed settings snapshot changes focus/break values and triggers Focus's reset effect, which can cancel a timer started before hydration (AUD-070).
 - Added Phase 4 acceptance for explicit Tool-settings readiness and delayed-snapshot tests. No Focus session or Tool settings were changed.
+
+
+## 2026-12-12 — Phase 0 Dashboard binding audit
+
+- Compared DashboardBuilder's “live capability” binding language with Dashboard renderers. Page widgets show a Page/capability label and link; Node widgets show a Node/capability label and capability count, not capability data (AUD-071).
+- Added Phase 7 acceptance for real capability summary views or an honest navigation-shortcut contract. No Dashboard data or application code changed.
