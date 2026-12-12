@@ -311,7 +311,7 @@ Work:
 - Performance profiling, bundle analysis and query-cost review.
 - Dependency and supply-chain security review.
 - Review lint warnings, error handling, logging and recovery.
-- Harden the production smoke gate: evaluate application-critical failed requests, HTTP errors and console errors with an explicit allowlist, and preserve successful-run diagnostics (AUD-057).
+- Harden the CI workflow token permissions to explicit read-only scope unless a job proves it needs more (AUD-110; Phase 1 defines the security policy, Phase 10 owns ci.yml).
 - Remove dead code only after references, data and compatibility are proven safe.
 
 Exit gate:
@@ -331,6 +331,10 @@ Work:
 - Verify Firebase project, Hosting configuration, Firestore rules and indexes.
 - Validate the effective Vite production environment—not only root `.env`—and reject emulator/E2E test flags before release build/deploy (AUD-060).
 - Pin Hosting deployment explicitly to Firebase project focusos-7cd08 rather than relying on the mutable CLI default (AUD-079).
+- Harden production smoke diagnostics and assert application-critical failed requests, HTTP errors and console errors with an explicit allowlist (AUD-057).
+- Align production-smoke Node runtime with the supported project version (AUD-101).
+- Define and assert Firebase Hosting security headers, including CSP/report-only rollout (AUD-103).
+- Apply explicit read-only token permissions to the production-smoke workflow (AUD-110; Phase 11 owns production-smoke.yml).
 - Verify backup and recovery procedures.
 - Review production security and dependency posture.
 - Obtain explicit owner approval for deployment and any production rules/data operation.
