@@ -25,7 +25,7 @@
 - [x] Independently validate the matrix against the audited tree: 150/150 files assigned exactly once, no missing or duplicate paths.
 - [x] Latest exact-head CI evidence retrieved.
 - [x] Full end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d.
-- [ ] Full line-by-line review of all tests/E2E files, scripts, workflows and non-source configuration.
+- [x] Full line-by-line review of all nine tests/*.test.* files, 57 E2E test declarations, all test/emulator scripts, both workflows, Playwright configs and primary Firebase/Vite/build configuration.
 - [ ] Complete requirements-to-code-to-test traceability.
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
 - [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
@@ -67,7 +67,7 @@
 
 
 ### Next priority
-Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: every E2E/test/script/workflow and non-source configuration file, requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-021, and final active-document reconciliation. D-019 is explicitly a Phase 1/7 architecture dependency and need not be approved to close Phase 0 if its migration requirement remains documented. Do not start Phase 1 or implement application changes until the Phase 0 exit gate passes and owner decisions D-015–D-018 and D-020–D-021 are approved or explicitly scoped out. D-019 remains a Phase 1/7 architecture dependency.
+Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-021, and final active-document reconciliation. D-019 is explicitly a Phase 1/7 architecture dependency and need not be approved to close Phase 0 if its migration requirement remains documented. Do not start Phase 1 or implement application changes until the Phase 0 exit gate passes and owner decisions D-015–D-018 and D-020–D-021 are approved or explicitly scoped out. D-019 remains a Phase 1/7 architecture dependency.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
