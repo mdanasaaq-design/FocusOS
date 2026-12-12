@@ -104,7 +104,7 @@ Capabilities represent reusable behavior supported by tools or Nodes. Pages plac
 
 - **Productivity:** Tasks, Checklists, Notes, Timer, Focus Sessions, Goals, and record-linked reminders where supported (not a standalone primary tool).
 - **Planning:** Events, Scheduling, Recurring Schedules, and Timeline. Timetables remain subject to the explicit product/route decision in D-018.
-- **Tracking:** Checkbox, Counts, Duration, Percentage, Numeric Measurements, Habits, Streaks, Progress.
+- **Tracking primitives:** Checkbox, counts, duration, percentage and progress values used within a defined Tool or Node workflow. Do not expose a generic Tracking tool as a primary capability; Habits and Measurements remain distinct purpose-built tools.
 - **Organization:** Tables, Lists, Tags, Categories, Files, Links.
 - **Analytics and presentation:** Progress Indicators, Counters, Statistics, Charts, Calendar Views, Timeline Views, Cards.
 - **Future capabilities:** Forms, Automations, Workflows, Dependencies, Calculations, Integrations, AI, and a user-facing capability builder.
