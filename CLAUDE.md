@@ -292,10 +292,7 @@ The active/legacy classification is not exhaustive; use src/lib/data.js, src/dat
 4. Never claim something is tested/working without actually running the
    build command in this session.
 
-Notes on what `npm test` covers: it does not run `scripts/test-progress.mjs`
-or `scripts/test-nodeValidation.mjs`, so run them explicitly when changing
-those domain contracts and record the exact result in CURRENT_VERIFICATION.md.
-The Firestore-emulator checks
+`npm test` includes `scripts/test-nodeValidation.mjs`, `scripts/test-nodeTree.mjs`, `scripts/test-pageTree.mjs`, `scripts/test-pageLifecycle.mjs`, `scripts/test-pageLifecycle-data.mjs`, `scripts/test-legacyMigration.mjs` and the listed `tests/*.test.*` contracts. It does not run `scripts/test-progress.mjs` or the emulator-only rules, backup/restore, Node path-repair, Page lifecycle and shared-record checks; run the progress script explicitly when changing that contract and rely on the CI emulator job for the real-Firestore checks. Record exact results in CURRENT_VERIFICATION.md. The Firestore-emulator checks
 (`scripts/test-firestore-rules.mjs`, `scripts/test-nodePathRepair-emulator.mjs`)
 and the Playwright E2E suite run in CI against the Firebase emulators and are
 not part of `npm test`. Passing CI is not verification of the deployed site
