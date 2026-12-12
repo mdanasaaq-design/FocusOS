@@ -25,7 +25,7 @@
 - [x] Independently validate the matrix against the audited tree: 150/150 files assigned exactly once, no missing or duplicate paths.
 - [x] Latest exact-head CI evidence retrieved.
 - [x] Full end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d.
-- [x] Full line-by-line review of all nine tests/*.test.* files, 57 E2E test declarations, all test/emulator scripts, both workflows, Playwright configs and primary Firebase/Vite/build configuration.
+- [ ] Final line-by-line review of remaining E2E/test/script/configuration ranges; initial inventory of all nine unit-test files, 57 E2E declarations, test/emulator scripts, both workflows, Playwright configs and primary Firebase/Vite/build configuration is complete.
 - [ ] Complete requirements-to-code-to-test traceability.
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
 - [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
