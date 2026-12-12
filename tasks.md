@@ -205,7 +205,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Make Node mutations and activity-history writes atomic or explicitly best-effort; test injected log failures and retries (AUD-055).
 - [ ] Add stable attempt IDs/create-if-missing for root/child Pages and Page-scoped Nodes (AUD-031).
 - [ ] Expose archive/restore for universal core Nodes, not only legacy Study Nodes (AUD-036).
-- [ ] Complete the approved Study-to-core Node migration while preserving IDs, hierarchy and history (D-019/AUD-038).
+- [ ] Implement the owner-approved Study namespace decision (retain moduleKey=study or migrate to core), preserving IDs, hierarchy and history; this is a Phase 1/7 dependency (D-019/AUD-038).
 - [ ] Stabilise Tool Registry, standalone tools, Page Tool Views and shared records.
 - [ ] Add stable attempt IDs/create-if-missing for Goal/custom Activity and user-defined capability creation (AUD-046).
 - [ ] Use one shared typed field renderer and enforce required/type validation for custom capability records (AUD-067).
