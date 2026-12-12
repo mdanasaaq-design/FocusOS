@@ -962,3 +962,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `src/data/userCapabilities.js:25-34` validates that a new capability has a non-empty name, but `updateUserCapability()` only applies `String(data.name).trim()` and writes the result. Passing an empty or whitespace-only name therefore persists a capability definition with no usable label. This is inconsistent with the create contract and can leave capability selectors and Page configuration displaying an unnamed option.
 
 **Required correction:** apply the same non-empty string validation to updates before any Firestore write; reject invalid input without changing `updatedAt` or any other field. Add data-layer tests for empty, whitespace-only, null and valid renamed values, including a no-write assertion on rejection.
+
+
+## 39. Audit batch — 2026-12-12: production Firebase configuration preflight
+
+### AUD-060 — Deployment preflight validates .env rather than Vite's effective production environment
+
+**Severity:** P1 release safety  
+**Status:** Confirmed configuration mismatch — Phase 11 correction required
+
+`package.json` runs `scripts/check-production-firebase-config.mjs` before `vite build` in `deploy:hosting`. The checker reads process environment variables and parses only the root `.env` file. Vite's production build also loads mode-specific `.env.production` and `.env.production.local` files, with mode-specific values taking precedence over generic `.env` values. The preflight can therefore validate a correct project ID/API key from `.env` while Vite embeds different production-mode values, or reject a valid production-only configuration because it never reads that file. This means the deployment guard does not necessarily validate the configuration that is actually built.
+
+**Required correction:** validate the effective production configuration using Vite's own environment-loading rules (or a shared parser that exactly reproduces them), then pass the same resolved values to the build. Add tests for precedence and conflicting project IDs/API keys across process environment, `.env`, `.env.production` and `.env.production.local`. Keep deployment blocked unless the effective configuration targets `focusos-7cd08` and emulators are disabled. No deployment was attempted.

@@ -694,6 +694,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-057: The production smoke test captures console errors, failed requests and HTTP errors but does not evaluate them on the success path; only uncaught page errors are asserted. Harden the smoke gate with an explicit critical-request/error policy and successful-run diagnostics.
 - AUD-058: `.gitignore` excludes `.env` and `.env.local` but not all standard Vite mode files such as `.env.production`; no real env file is currently tracked. Broaden the ignore rule and explicitly retain `.env.example`.
 - AUD-059: `updateUserCapability()` trims but does not reject an empty/whitespace-only name, unlike capability creation; a malformed definition can be persisted. Add symmetric validation and no-write regression tests.
+- AUD-060: Hosting preflight reads process env and `.env` but not Vite's higher-precedence production-mode files; it can validate a different Firebase config than the one embedded in the production build.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -715,3 +716,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - Compared user-created capability creation and update validation. Creation rejects empty names, but update persists the trimmed result without checking that it remains non-empty (AUD-059).
 - Phase 7 should enforce the same required-name contract for create/update and test that rejected updates perform no write.
 - Documentation-only audit update. No capability definitions, application source, dependencies, Firebase rules, production data or deployment changed. No tests, lint or build were run.
+
+
+## 2026-12-12 — Phase 0 deployment-configuration audit
+
+- Traced `npm run deploy:hosting`: the Firebase preflight parses only process environment variables and root `.env`, while Vite production builds also load higher-precedence `.env.production` and `.env.production.local` files. The checked configuration can therefore differ from the configuration embedded in the deployed bundle (AUD-060).
+- Added Phase 11 acceptance for validating Vite's effective production environment and testing precedence/conflicting Firebase project IDs. No build or deployment was run.

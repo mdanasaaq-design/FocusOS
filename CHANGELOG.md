@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit production Firebase environment validation
+
+- Confirmed the Hosting preflight reads process environment and the root .env file but not Vite's higher-precedence .env.production / .env.production.local files, so the validated Firebase project may differ from the one embedded in the production build (AUD-060).
+- Added Phase 11 acceptance for validating Vite's effective production environment and testing configuration precedence. No build, deployment, Firebase configuration or production data was changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit custom capability update validation
 
 - Confirmed updateUserCapability() can persist an empty or whitespace-only name, although addUserCapability() rejects it (AUD-059).
