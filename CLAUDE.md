@@ -95,18 +95,24 @@ git history. Small, precise diffs only.
   `migrateAcademicsToStudy_DISABLED_DO_NOT_CALL` for what NOT to do and
   why it was disabled.
 - Do NOT let a user invent an arbitrary `moduleKey` value on a generic
-  node, and do NOT let a user add an arbitrary entry to the module
-  registry (`src/modules/registry.js`). Both are FocusOS-controlled closed
-  sets. Users control node `name`, `parentId`/hierarchy placement, and
-  (via configuration, once built) module visibility/order — never the
-  identifiers themselves.
-- Do NOT delete a feature's Firestore data as a way of disabling that
-  feature. Visibility is a configuration concern (`config/main`,
-  `src/modules/registry.js`); data is a persistence concern. They must
-  stay decoupled. (This is why Tasks' data and CRUD functions in
-  `data.js` were kept even while its nav/route were removed — the nav
-  removal was the wrong mechanism and should eventually be replaced with
-  a config-driven toggle, not deleted data.)
+  Node. Node namespaces are a FocusOS-controlled contract validated by
+  `NODE_MODULE_KEYS` in `src/modules/registry.js` (currently `core` and
+  legacy `study`); do not add namespaces without an approved architecture
+  and migration decision.
+- `src/modules/registry.js` also retains legacy `MODULES` metadata for
+  specialist app navigation. That list is not the current Sidebar/navigation
+  model or the Page capability catalog; do not expand it or use it to create
+  new primary navigation entries. Current built-in Page capabilities live
+  in `src/modules/capabilities.js`, and reusable Tools live in
+  `src/tools/registry.js`.
+- Current navigation uses the fixed system areas and user Page visibility
+  configuration. Tool discovery belongs to the Tool Launcher; Page Tool
+  Views are configured through Page placements. Do not introduce a
+  `config/main.enabledModules` toggle model unless the owner approves a
+  product/architecture change.
+- Disabling or removing a Page Tool View must not delete the underlying
+  operational records. Preserve legacy collections and CRUD compatibility
+  until the relevant migration and replacement behavior are verified.
 - Do NOT expose `.env` or commit real Firebase keys to git (already
   gitignored — keep it that way).
 - Do NOT use localStorage for important application data — Firestore only.
