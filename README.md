@@ -58,7 +58,7 @@ These areas exist in the repository, but implementation and verification status 
 - 12-hour / 24-hour live clock with optional seconds
 - Gregorian month Calendar with secondary Hijri date display; a primary Hijri month grid is not implemented
 - Calendar reminders and recurrence; Task/Habit notification delivery semantics remain unresolved
-- Custom Timetables with duration calculation and conflict validation
+- Legacy Timetables with duration calculation and conflict validation; long-term role and route disposition remain pending D-018
 - Habit tracking and streaks (long-history calculation and migration-read costs remain under audit)
 - Focus Sessions and saved history; the legacy Pomodoro route remains pending compatibility review
 - Workouts and Measurements; legacy Exercise and weight-history routes remain pending consolidation
