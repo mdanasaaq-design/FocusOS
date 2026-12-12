@@ -1237,3 +1237,15 @@ The active Page and Node field renderers use `<input type="number">` for Number 
 `src/data/pages.js:setPageValues()` writes each day's field values into a date-keyed map on the Page document itself (`values.{dateKey}`). The map is never pruned or paginated, so every daily entry increases the size of the same Page document. Firestore limits a document to 1 MiB; a Page with multiple fields and a long daily history can eventually reach the limit, after which further Page value updates fail. This differs from the Node value model, which stores each date in a separate `nodes/{nodeId}/values/{dateKey}` document.
 
 **Required correction:** move Page daily values to a per-date subcollection or another bounded history model aligned with Node values. Define a backward-compatible migration/read fallback, include the new records in export/restore, and add emulator tests for long histories and migration retry safety. Do not delete existing embedded Page values until migration is verified.
+
+
+## 62. Audit batch — 2026-12-12: Date-format preference implementation
+
+### AUD-083 — Date Format preference is persisted but not applied by the shared formatter
+
+**Severity:** P2 preference correctness  
+**Status:** Confirmed inactive preference — Phase 4 correction required
+
+`DEFAULT_PREFERENCES` defines `dateFormat` and `SystemPreferences.jsx` lets users choose Short, Medium, Long or Full. However, `formatConfiguredDate()` in `src/lib/preferences.js` does not read `preferences.dateFormat`; it only forwards caller-supplied Intl options. The inspected date-rendering call sites either pass their own fixed options or use other hard-coded/local formatters. Changing Date Format therefore does not consistently change displayed dates, despite the setting being presented as a system-wide preference.
+
+**Required correction:** define one mapping from the four preference values to Intl `dateStyle` and use it as the default in the shared date formatter, while allowing explicit per-component overrides only where product requirements justify them. Migrate active date displays to the shared formatter and add tests for all four formats across locale/timezone settings.

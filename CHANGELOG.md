@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Date Format preference behavior
+
+- Confirmed the Date Format setting is persisted but not consumed by formatConfiguredDate(), so selecting Short/Medium/Long/Full does not consistently affect date displays (AUD-083).
+- Added Phase 4 acceptance for a shared dateStyle mapping and cross-locale/timezone tests. No preference data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Page daily-value storage growth
 
 - Confirmed Page daily values are stored in a growing date-keyed map on one Page document, unlike Node values stored per date in a subcollection (AUD-082).

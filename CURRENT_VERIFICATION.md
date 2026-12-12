@@ -716,6 +716,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-080: Required string fields accept whitespace-only values because validation does not trim strings.
 - AUD-081: Number/Percentage/Duration inputs persist raw strings rather than schema-normalized numbers.
 - AUD-082: Page daily field values are stored in a growing date-keyed map on one Page document and can eventually exceed Firestore's 1 MiB document limit.
+- AUD-083: Date Format is exposed and persisted in preferences but formatConfiguredDate() does not apply it.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -874,3 +875,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Traced setPageValues(): every date's values are stored under values.{dateKey} on the Page document, unlike Node values which use per-date subcollection documents. This creates unbounded document growth against Firestore's 1 MiB document limit (AUD-082).
 - Added Phase 6 acceptance for a per-date Page-value store, backward-compatible migration and backup/restore coverage. No Page values were changed.
+
+
+## 2026-12-12 — Phase 0 date-format preference audit
+
+- Compared SystemPreferences Date Format options with the shared formatter. dateFormat is persisted but not read by formatConfiguredDate(), and active date displays use fixed/local options instead (AUD-083).
+- Added Phase 4 acceptance for a shared dateStyle mapping and tests across all four formats, locales and timezones. No preferences or application code changed.

@@ -136,6 +136,7 @@ Work:
 - Implement accessible mobile Sidebar drawer behavior with inert closed state, focus entry/trap, Escape dismissal and focus restoration (AUD-074).
 - Verify the full import/test graph and remove or archive unreachable legacy pages/helpers without deleting legacy Firestore data (AUD-077).
 - Guard Sidebar localStorage access and fall back to in-memory navigation state when browser storage is unavailable (AUD-076).
+- Apply Date Format preference consistently through the shared formatter and active date displays (AUD-083).
 - Track Tool Launcher settings readiness per UID and prevent saving defaults until the initial persisted snapshot succeeds (AUD-069).
 - Expose Tool-settings readiness to Page/Standalone runtimes and prevent late config hydration from resetting active Focus sessions (AUD-070).
 - Expose preference readiness and apply configured timezone/locale before date-sensitive pages initialize (AUD-030).
