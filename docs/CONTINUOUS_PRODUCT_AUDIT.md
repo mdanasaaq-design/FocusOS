@@ -1342,8 +1342,8 @@ The shared `formatConfiguredTime()` respects the user's 12h/24h preference and i
 
 ### Audit batch — 2026-12-13 continuation: Dashboard, Settings and capability runtime review
 
-- Full-file review completed for `src/pages/SettingsHub.jsx` (1–233), `src/components/DashboardBuilder.jsx` (1–207), `src/pages/StandaloneTool.jsx` (1–53), `src/pages/ToolLauncher.jsx` (1–112), and `src/data/toolSettings.js` (1–43).
-- Full-file review completed for `src/pages/Dashboard.jsx` (1–274) and `src/pages/UserPage.jsx` (1–288); targeted line-level review covered the major Tasks, Focus, Habits, Goals, Workout, Measurement and Custom Capability sections of `src/components/PageCapabilityRuntime.jsx` (1–1437). The large runtime still needs a clean uninterrupted line-by-line pass and caller/test trace.
+- Full-file review completed for `src/pages/SettingsHub.jsx` (1–233), `src/components/DashboardBuilder.jsx` (1–207), `src/pages/StandaloneTool.jsx` (1–53), `src/pages/ToolLauncher.jsx` (1–112), and `src/data/toolSettings.js` (1–31).
+- Full-file review completed for `src/pages/Dashboard.jsx` (1–274) and `src/pages/UserPage.jsx` (1–288); targeted extracts reviewed the Tasks, Focus, Habits, Goals, Workout, Measurement and Custom Capability sections of `src/components/PageCapabilityRuntime.jsx` (1–180, 181–360, 361–540, 541–720, 721–900, 901–1080, 1081–1260 and 1261–1437). Because the large-file output was partially truncated during review, this is not counted as a complete line-by-line audit; a clean pass and caller/test trace remain required.
 - Reconfirmed AUD-015/AUD-016, AUD-044, AUD-050, AUD-067, AUD-070, AUD-071, AUD-072, AUD-073 and AUD-088.
 - Confirmed the Dashboard binding selector excludes user-created `custom:` capabilities; incorporated this limitation into AUD-071.
 - The Page creation feature checklist is present in the audited source (`src/pages/Pages.jsx`); acceptance of the complete create/edit/child-Page flow and visual sidebar spacing remains pending.
