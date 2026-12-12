@@ -304,7 +304,7 @@ or deployed Firestore rules.
 npm install
 npm run dev        # test locally first
 npm run build
-firebase deploy --project focusos-7cd08
+firebase deploy --only hosting --project focusos-7cd08
 git add .
 git commit -m "..."
 git push
