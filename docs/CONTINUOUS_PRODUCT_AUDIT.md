@@ -1348,3 +1348,32 @@ The shared `formatConfiguredTime()` respects the user's 12h/24h preference and i
 - Confirmed the Dashboard binding selector excludes user-created `custom:` capabilities; incorporated this limitation into AUD-071.
 - The Page creation feature checklist is present in the audited source (`src/pages/Pages.jsx`); acceptance of the complete create/edit/child-Page flow and visual sidebar spacing remains pending.
 - No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run in this audit-only batch.
+
+
+### AUD-089 — Node snapshot hydration can discard drafts in other open Node editors
+
+**Severity:** P2 data integrity / unsaved-work loss  
+**Status:** Confirmed state-reset path — Phase 7 correction required
+
+`NodeDetail.jsx:89-96` runs an effect whenever the subscribed `node` object changes. It unconditionally replaces the identity, capability, capability-config, parent and schema drafts from the latest snapshot. The Identity and Configure schema panels can be open at the same time. Saving one panel updates the same Node document; the resulting snapshot runs this effect and can silently replace the other panel's unsaved draft. The same reset can occur when another tab/session updates the Node. The current E2E test saves Identity and schema sequentially, so it does not cover concurrent open drafts.
+
+**Required correction:** give each editable panel an explicit dirty state and conflict policy. A remote snapshot may update untouched drafts, but must not overwrite a dirty draft without explicit user resolution. Add a browser regression that edits both panels, saves one, and verifies the other draft remains intact; also cover a remote snapshot while a draft is dirty.
+
+### AUD-090 — Native Node fields and custom-capability fields use independent stale copies of the same values document
+
+**Severity:** P1 data integrity / silent value overwrite  
+**Status:** Confirmed competing write paths — Phase 7 correction required
+
+`NodeDetail.jsx` loads a dated Node values document into its own `values` state and saves that complete object through `setNodeFieldValues()`. The same page mounts `NodeCapabilityDataEditor.jsx`, which independently calls `getNodeFieldValues()`, keeps a second local `values` object, and also saves the complete object through the same `setNodeFieldValues()` function. Both editors therefore hold separate snapshots of the same `users/{uid}/nodes/{nodeId}/values/{dateKey}` document. If one editor saves and the other subsequently saves its stale copy, fields changed by the first editor can be reverted. Neither component subscribes to the other's writes or submits a field-scoped patch. The current E2E tests validate native fields and custom capability fields separately, not interleaved saves.
+
+**Required correction:** use one shared values state/repository for the entire Node detail surface, or implement atomic field-path updates with conflict-safe merging. Add emulator/browser tests that save native fields, then custom fields, and vice versa, proving neither write reverts the other's values. Include two-tab conflict behavior if the chosen contract supports concurrent editing.
+
+### Audit batch — 2026-12-13 continuation: Node detail editors and test coverage
+
+- Full-file review completed for `src/pages/NodeDetail.jsx` (1–339), `src/components/NodeFieldBuilder.jsx` (1–149), `src/components/NodeCapabilityDataEditor.jsx` (1–129), and `src/data/nodeValues.js` (1–29).
+- Targeted review of E2E coverage at `e2e/focusos.spec.mjs:2257-2428` confirmed Node schema and identity save/retry tests are sequential, not simultaneous; the custom capability test does not interleave custom and native field saves. Added AUD-089/AUD-090.
+- Reviewed pure domain tests, backup/restore tests, Firestore owner-rule tests, legacy migration tests, Page lifecycle data/emulator tests, Node tree/path tests, shared-record emulator tests, and the production smoke test/workflow.
+- Confirmed that the 2,624-line E2E suite contains six `@phase3` tests excluded by the standard CI job; the current exact-head CI evidence remains 50 passed / 1 failed on the Phase 2 run.
+- Existing Page lifecycle emulator coverage exercises 403 Activity references and detach-batch retry, but it does not exercise a Page subtree with more than 450 Page documents where the root Page deletion batch succeeds and a later Page-document chunk fails. AUD-003 remains open for this distinct retry case.
+- Existing Node detail E2E coverage verifies a native required field and a custom capability separately, but does not cover interleaved writes to their shared dated values document.
+- No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this source-review batch.
