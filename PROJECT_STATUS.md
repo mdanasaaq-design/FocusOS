@@ -144,6 +144,7 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 64. TimePicker rounds valid non-five-minute timetable values and can wrap 60 minutes without carrying the hour (AUD-095).
 65. Focus, Time Tracking and legacy Pomodoro active sessions are held only in component state until completion and can be lost on route change/reload (AUD-096).
 66. Custom capability records can be written but have no Page history/edit/archive management surface (AUD-097).
+67. Focus Task association query limits the mixed Activity collection to 500 before filtering to Tasks, which can omit older Tasks (AUD-098).
 
 ### Next action
 Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-095 (AUD-068 withdrawn); reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
