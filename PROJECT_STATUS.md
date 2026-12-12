@@ -13,7 +13,7 @@
 - Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
 - PR #91: open, draft, 70 files changed relative to main; the ownership matrix maps them across 10 phases. Preserve it; do not merge as-is or treat it as a single implementation package.
 - Audited tree: 150 tracked files, 77 under src/.
-- Continuous audit: 103 active findings through AUD-106; AUD-068 is withdrawn and retained for traceability.
+- Continuous audit: 104 active findings through AUD-107; AUD-068 is withdrawn and retained for traceability.
 - New active planning authorities: docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
 - New phase percentages have not been calculated. Old Phase 0–4 percentages are not comparable and are superseded.
 
@@ -59,13 +59,13 @@
 - Re-established the exact main, source-integration and documentation-transition baselines; PR #91 and PR #92 remain open and unmerged.
 - Completed full-file source reviews for the app/auth/onboarding shell, Page/Node persistence and lifecycle, backup/restore/migration, core domain/date helpers, Firestore owner rules, CI and Hosting preflight; exact file ranges and corroborated findings are recorded in `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
 - Reconfirmed account-switch state retention (AUD-049), onboarding partial completion (AUD-028), independently trashed descendant restore (AUD-043), Node mutation/activity partial commits (AUD-055), non-atomic backup export and Timestamp JSON restoration (AUD-061/AUD-064), unbounded Page-scoped activity reads, and unpinned Firebase CLI deploy target (AUD-079).
-- Full-file reviews completed for Dashboard, DashboardBuilder, SettingsHub, UserPage, StandaloneTool, ToolLauncher and Tool settings; targeted PageCapabilityRuntime extracts reviewed, but the 1,437-line runtime still needs a clean uninterrupted line-by-line pass.
+- Full-file reviews completed for Dashboard, DashboardBuilder, SettingsHub, UserPage, StandaloneTool, ToolLauncher and Tool settings; the complete 1,437-line PageCapabilityRuntime has also been reviewed end to end.
 - Added AUD-088: Settings and each Habits runtime download all legacy collections merely to display migration counts. Dashboard binding gaps in AUD-071 now also record that custom capabilities are excluded.
 - Added AUD-089/AUD-090: Node snapshot hydration can discard another editor's unsaved draft, and the native/custom Node field editors can overwrite each other's stale values.
 - Pages creation feature checklist is present in source; complete create/edit/child-Page acceptance and visual sidebar verification remain pending.
 - Completed full-file review of Calendar, Study, Habits, Pomodoro, Exercise, Timetables, Pages and shared UI/build configuration. Added AUD-091 (Study N+1 reads), AUD-092 (Calendar unbounded subscriptions), AUD-094 (Pages draft loss) and AUD-095 (TimePicker minute corruption); expanded AUD-039/AUD-049 with legacy timer and account-state evidence.
 - Reviewed the nine pure test modules, all 57 E2E test declarations, migration/backup/rules/lifecycle/Node-tree/shared-record emulator scripts, both workflows and Playwright/Firebase/Vite configuration. The final line-by-line pass over remaining E2E/test/script/configuration ranges and full requirements-to-code-to-test traceability remains open.
-- Documentation-only audit update. Confirmed AUD-104: multi-batch Page deletion can remove the root before a later descendant batch fails, preventing the normal retry path. Corrected PRD Page/Settings ownership wording under AUD-105 and aligned the architecture contract with resumable Page deletion. Added an initial domain-level requirements-to-code-to-test matrix in the continuous audit; detailed subrequirement/caller/persistence/test traceability remains open. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
+- Documentation-only audit update. Confirmed AUD-104: multi-batch Page deletion can remove the root before a later descendant batch fails, preventing the normal retry path. Corrected PRD Page/Settings ownership wording under AUD-105, PRD capability scope under AUD-106, and Claude architecture/navigation guidance under AUD-107; aligned the architecture contract with resumable Page deletion. Added an initial domain-level requirements-to-code-to-test matrix in the continuous audit; detailed subrequirement/caller/persistence/test traceability remains open. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
 
 
 ### Next priority
@@ -162,7 +162,7 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 76. CLAUDE.md misclassified the legacy app-module registry, implied obsolete config/main module toggles, overstated Analytics storage and Calendar's Hijri grid, and described an unreferenced Academics route as active; its architecture/navigation guidance is corrected (AUD-107).
 
 ### Next action
-Finish the line-by-line review of remaining E2E/test/script/configuration ranges; complete acceptance-level requirements-to-code-to-test traceability; reconcile all active documents and project memory, including the corrected PRD wording in AUD-105/AUD-106; and resolve owner decisions D-015–D-018 and D-020–D-021 before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Finish the line-by-line review of remaining E2E/test/script/configuration ranges; complete acceptance-level requirements-to-code-to-test traceability; reconcile all active documents and project memory, including PRD corrections AUD-105/AUD-106 and Claude guidance AUD-107; and resolve owner decisions D-015–D-018 and D-020–D-021 before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
