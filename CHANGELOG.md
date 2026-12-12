@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Habit creation retry behavior
+
+- Confirmed Habit creation generates a fresh Activity ID on every add attempt; retrying after an ambiguous committed write can create duplicates (AUD-063).
+- Added Phase 8 acceptance for a retained attempt ID, create-if-missing write and failure-injection test. No Habit data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit long-term Habit streak accuracy
 
 - Confirmed Habit runtimes load all scoped check-ins, but calculateHabitStreak() stops after 520 periods; daily streaks longer than 520 days are under-reported (AUD-062).

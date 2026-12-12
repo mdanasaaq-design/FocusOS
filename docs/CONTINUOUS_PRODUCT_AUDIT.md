@@ -998,3 +998,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `src/data/habitRules.js:111-123` stops `calculateHabitStreak()` after 520 completed periods. Page and standalone Habit runtimes load the full Activity history for the selected record scope (`limit: 0`), so this cap is not imposed by Firestore pagination; it is a hard calculation limit. A daily Habit streak longer than 520 days (about 17 months) is therefore reported as 520 even when older consecutive check-ins exist. Weekly/monthly streaks have much longer effective caps, but are subject to the same unexplained truncation.
 
 **Required correction:** remove the arbitrary cap or replace it with a documented, evidence-based computation strategy that preserves exact streak counts. Add tests for daily streaks beyond 520 periods and weekly/monthly boundaries. Ensure the Dashboard and Page Habit views use the same authoritative calculation.
+
+
+## 42. Audit batch — 2026-12-12: Habit creation retry safety
+
+### AUD-063 — Habit creation allocates a new ID on every retry
+
+**Severity:** P2 data integrity  
+**Status:** Confirmed retry gap — Phase 8 correction required
+
+`src/components/PageCapabilityRuntime.jsx:564-565` creates a fresh `createCapabilityActivityId(user.uid)` inside every `Habits.add()` invocation, then calls `setCapabilityActivity()`. Unlike the Task, Workout and Measurement creation paths, it does not retain an attempt ID in a ref. If Firestore commits the Habit but the client receives an ambiguous network error, the form remains available and the next click generates a different document ID, creating a duplicate Habit.
+
+**Required correction:** retain one stable attempt ID for the pending Habit creation and use a create-if-missing transaction (or an equivalent idempotent write). Clear the ID only after confirmed success or an explicit user cancellation. Add a failure-injection test where the first write commits but the client sees an error, then verify retry leaves exactly one Habit.
