@@ -2,6 +2,7 @@
 
 - Continued source review across authentication, Page/Node persistence, backup/restore, migrations, Dashboard, Settings, Calendar, Study and legacy specialist routes.
 - Added or expanded AUD-088–AUD-103, covering migration-count read amplification, Node/Page draft loss and stale-value overwrites, Study/Calendar query costs, TimePicker and timer validation/continuity, custom-record workflow gaps, Focus Task query truncation, missing progress CI coverage, Node runtime drift, local E2E setup, and Hosting security headers.
+- Added AUD-104 after reviewing Page subtree deletion batching: a later 400-Page batch failure can leave descendants after the root has already been deleted, making normal retry impossible. Added the required fake-adapter and real-emulator recovery coverage to Phase 7 acceptance.
 - Reconciled README, Claude instructions and testing documentation with the active Phase 0 roadmap and current audit count.
 - Reconciled durable memory, Page-creation product direction, current/legacy data-model guidance, and historical audit/blueprint labels; corrected README's legacy prayer-data and calendar capability claims, pinned manual Firebase commands to the intended project, and blocked unapproved deployment while AUD-060/AUD-079 remain open.
 - Clarified that the latest code verification remains the 2026-12-08 exact-head CI run, and corrected README's automated-versus-manual domain test instructions and deployment warnings.
