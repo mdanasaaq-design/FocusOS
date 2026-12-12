@@ -55,6 +55,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Confirmed Pages editor snapshot hydration can discard unsaved configuration drafts when selectedPage object changes (AUD-094).
 - [x] Confirmed Page runtime field values are reset on every Page document snapshot without a dirty-state guard, allowing cross-tab metadata/config changes to discard unsaved field edits (AUD-108).
 - [x] Merged the additional primary-Hijri selector and E2E evidence into existing AUD-086; withdrew duplicate AUD-109. Phase 4 acceptance remains tracked under AUD-086.
+- [x] Confirmed both GitHub Actions workflows omit explicit least-privilege token permissions; record read-only permission requirement for Phase 1 (AUD-110).
 - [x] Confirmed TimePicker rounds valid non-five-minute values and can wrap 60 minutes without carrying the hour (AUD-095).
 - [x] Confirmed Focus/Time Tracking/Pomodoro active sessions are component-local until completion and can be lost on unmount/reload (AUD-096).
 - [x] Confirmed custom capability records persist but have no Page history/edit/archive management surface (AUD-097).
