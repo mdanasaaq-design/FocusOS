@@ -42,6 +42,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Confirmed Dashboard Page binding excludes user-created `custom:` capabilities and built-in Page/Node widgets render metadata placeholders rather than selected capability data (AUD-071).
 - [x] Confirmed Node detail snapshot hydration can discard another open editor's dirty draft (AUD-089).
 - [x] Confirmed native Node fields and custom-capability fields maintain independent copies of one dated values document and can overwrite one another (AUD-090).
+- [x] Confirmed Study progress loads one dated Node values document per active leaf and repeats the full set after Node snapshots (AUD-091).
+- [x] Confirmed Calendar subscribes to all Reminder records and broad 365-day Activity history before filtering client-side (AUD-092).
+- [x] Reviewed Calendar and legacy specialist route implementations against D-018; legacy route disposition remains an owner decision.
 
 - [x] Recheck App route imports and correct AUD-041: route modules already use React.lazy; oversized initial/shared chunk still requires profiling.
 - [x] Recheck onboarding terminology: the Page input label is correct, but the final-step subtitle and Workspace card remain inconsistent (AUD-020).
