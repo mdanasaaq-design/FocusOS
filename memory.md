@@ -126,7 +126,7 @@ Proposals are recorded in `docs/DECISIONS.md`; none has been accepted on the use
 - D-016: Task/Habit reminder semantics and whether notifications are required.
 - D-017: child Page visibility when an ancestor is hidden.
 - D-018: retirement/compatibility policy for legacy specialist routes.
-- D-019: migrate Study Nodes into universal `core` or retain a justified separate namespace.
+- D-019: migrate Study Nodes into universal `core` or retain a justified separate namespace. This is a Phase 1/7 architecture dependency, not a Phase 0 approval blocker if the migration requirement remains explicit.
 - D-020: choose device timezone versus Asia/Kolkata versus explicit first-run timezone selection.
 - D-021: decide full six-language translation before release versus explicitly partial language support.
 
