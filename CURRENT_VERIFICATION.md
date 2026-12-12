@@ -706,6 +706,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-070: Standalone/Page Tool runtimes mount before saved Tool settings hydrate; a later Focus config snapshot can reset an active timer.
 - AUD-071: Page/Node Dashboard capability bindings render Page/Node metadata and a link/count rather than the selected capability's live data.
 - AUD-072: Dashboard subscribes to complete legacy collections for upcoming/current-day widgets, without server-side bounds.
+- AUD-073: PreferenceRuntime and Sidebar independently subscribe to the same config; route remounts recreate listeners and independently hydrate preferences.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -804,3 +805,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Traced Dashboard subscriptions and found unbounded listeners for legacy deadlines, reminders, Timetables, Pomodoro sessions, Exercise logs and date-keyed Habit logs. Several widgets use only current/upcoming/active records, while Habit history needs an explicit aggregate/range strategy (AUD-072).
 - Added Phase 6 acceptance for purpose-specific bounded queries and history pagination/aggregation. No Dashboard data or application code changed.
+
+
+## 2026-12-12 — Phase 0 preference subscription audit
+
+- Confirmed PreferenceRuntime and Sidebar each create a config subscription; Gate/route changes remount the layout, while Dashboard and other screens also maintain independent config reads. This causes duplicate listeners and asynchronous preference hydration (AUD-073).
+- Added Phase 4 acceptance for one shared authenticated preference store with readiness/error state and route-navigation listener-count tests. No preferences or application code changed.

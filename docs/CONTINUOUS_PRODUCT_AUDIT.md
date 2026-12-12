@@ -1115,3 +1115,15 @@ The initial concern was based on `UserPage.jsx` resetting Page state in a passiv
 The Dashboard subscribes to the complete `deadlines`, `reminders`, `timetables`, `pomodoroSessions` and `exerciseLogs` collections through `subscribeCollection()`, and to all date-keyed `habitLogs` through `subscribeHabitLogs()`. Its current widgets primarily need upcoming deadlines/reminders, the active Timetable, today's Pomodoro sessions and today's Exercise logs; Habit streaks need a separately defined history/aggregation strategy. These listeners have no server-side query bounds, so read volume and listener update payloads grow with the user's entire legacy history. The same Dashboard also has a bounded 90-day Activity query, but that does not constrain these legacy collections.
 
 **Required correction:** replace full-collection subscriptions with purpose-specific query contracts: active Timetable only, date-bounded Pomodoro/Exercise/Deadline reads, recurrence-aware Reminder reads, and a documented bounded/aggregated Habit-history strategy. Preserve any historical views through pagination. Add emulator tests that seed old records and verify current Dashboard widgets do not read unrelated history.
+
+
+## 52. Audit batch — 2026-12-12: shared preference subscription lifecycle
+
+### AUD-073 — PreferenceRuntime and Sidebar create separate config listeners on every route mount
+
+**Severity:** P2 performance and experience consistency  
+**Status:** Confirmed duplicated subscription contract — Phase 4 correction required
+
+`PreferenceRuntime.jsx` exports `usePreferences()` as a hook that creates its own `subscribeConfig()` listener for each consumer, while the default `PreferenceRuntime` component creates a second listener to apply the same preferences to the document. `Layout.jsx` mounts both the Sidebar (which calls `usePreferences()`) and PreferenceRuntime, and the authenticated `Gate` is declared separately on each route. Navigating between routes therefore tears down and recreates these config listeners, causing repeated initial reads and independent asynchronous preference hydration. Other screens such as Dashboard also maintain their own config reads/listeners. This can briefly revert language/timezone/document settings to defaults and creates avoidable Firestore listener/read overhead.
+
+**Required correction:** establish one authenticated preference store/provider with explicit readiness and error state, keep it mounted across route changes, and have Sidebar, date-dependent screens and document-level preference application consume the same snapshot. Remove duplicate `getConfig`/subscription reads where possible. Add route-navigation tests that assert one active config listener and no default-preference flash.

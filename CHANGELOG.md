@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit shared preference subscription lifecycle
+
+- Confirmed PreferenceRuntime and Sidebar independently subscribe to config, with route remounts recreating listeners and multiple screens performing additional reads (AUD-073).
+- Added Phase 4 acceptance for a shared preference store, readiness/error state and route-navigation tests. No preferences or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Re-evaluate and withdraw AUD-068
 
 - Withdrew AUD-068 after inspecting Layout.jsx: the route-content wrapper is keyed by location.pathname, so Page-ID navigation remounts UserPage and clears Page-scoped state. The proposed leakage does not occur through that route transition.
