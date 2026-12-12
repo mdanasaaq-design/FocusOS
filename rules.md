@@ -69,7 +69,7 @@
 2. Page hierarchy and Page navigation visibility are separate concerns.
 3. Creating a Page must not automatically require a sidebar entry.
 4. Page behavior is configured through fields, capabilities, capability configuration and presentation settings.
-5. The Pages area (`/pages`) is the Page Builder (formerly called Workspace; `/workspace` only redirects); Settings is the configuration surface; Page Detail is the runtime surface.
+5. The Pages area (`/pages`) is the sole Page Builder (formerly called Workspace; `/workspace` only redirects) and owns Page creation, hierarchy, identity, fields, capabilities, Tool Views and Page presentation/navigation settings. Settings owns account-wide preferences, Dashboard layouts/widgets, backup/restore and system-wide configuration; it must not duplicate Page editing. Page Detail is the runtime surface.
 6. Do not create product categories by treating parent Pages as predefined life areas.
 
 ## 7. Collaboration Rules
