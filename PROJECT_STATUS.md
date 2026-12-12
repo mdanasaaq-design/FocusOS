@@ -22,7 +22,9 @@
 - [x] New sequential roadmap and one-primary-owner file matrix created.
 - [x] Independently validate the matrix against the audited tree: 150/150 files assigned exactly once, no missing or duplicate paths.
 - [x] Latest exact-head CI evidence retrieved.
-- [ ] Full line-by-line source, tests, scripts and configuration audit.
+- [x] Full end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d.
+- [ ] Full line-by-line review of all tests/E2E files, scripts, workflows and non-source configuration.
+- [ ] Complete requirements-to-code-to-test traceability.
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
 - [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
 - [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
@@ -63,7 +65,7 @@
 
 
 ### Next priority
-Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. Full line-by-line review of the 1,437-line PageCapabilityRuntime is complete. Remaining review: the remaining E2E/test/script/configuration lines, requirements-to-code-to-test traceability, and final active-document reconciliation. Do not start Phase 1 or implement application changes until the Phase 0 exit gate and owner decisions D-015 through D-021 are resolved.
+Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: every E2E/test/script/workflow and non-source configuration file, requirements-to-code-to-test traceability, unresolved owner decisions D-015–D-021, and final active-document reconciliation. Do not start Phase 1 or implement application changes until the Phase 0 exit gate and owner decisions D-015 through D-021 are resolved.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
