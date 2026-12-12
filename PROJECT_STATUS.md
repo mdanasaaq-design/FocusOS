@@ -55,8 +55,9 @@
 - Reconfirmed account-switch state retention (AUD-049), onboarding partial completion (AUD-028), independently trashed descendant restore (AUD-043), Node mutation/activity partial commits (AUD-055), non-atomic backup export and Timestamp JSON restoration (AUD-061/AUD-064), unbounded Page-scoped activity reads, and unpinned Firebase CLI deploy target (AUD-079).
 - Full-file reviews completed for Dashboard, DashboardBuilder, SettingsHub, UserPage, StandaloneTool, ToolLauncher and Tool settings; targeted PageCapabilityRuntime extracts reviewed, but the 1,437-line runtime still needs a clean uninterrupted line-by-line pass.
 - Added AUD-088: Settings and each Habits runtime download all legacy collections merely to display migration counts. Dashboard binding gaps in AUD-071 now also record that custom capabilities are excluded.
+- Added AUD-089/AUD-090: Node snapshot hydration can discard another editor's unsaved draft, and the native/custom Node field editors can overwrite each other's stale values.
 - Pages creation feature checklist is present in source; complete create/edit/child-Page acceptance and visual sidebar verification remain pending.
-- Remaining review: other feature modules, every test/script/configuration file, and full requirements-to-code-to-test traceability.
+- Reviewed pure tests, migration/backup/rules/lifecycle/Node-tree/shared-record emulator scripts, production smoke and selected E2E journeys. Remaining review: all other feature modules, remaining E2E and test/script/configuration lines, and full requirements-to-code-to-test traceability.
 - Documentation-only audit update. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
 
 ### Latest verification evidence
