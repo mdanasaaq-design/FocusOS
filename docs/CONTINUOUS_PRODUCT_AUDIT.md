@@ -1574,11 +1574,11 @@ scripts/test-progress.mjs exercises calculateLeafProgress(), aggregateChildrenPr
 ### AUD-101 — Production smoke workflow builds and tests on Node 22 while primary CI uses Node 24
 
 **Severity:** P2 verification consistency  
-**Status:** Confirmed workflow version drift — Phase 11 release-runtime correction required
+**Status:** Confirmed runtime-contract and release-workflow drift — Phase 1 declares the supported Node range; Phase 11 aligns production-smoke.yml
 
 The primary CI workflow uses Node 24 for npm ci, lint, unit/domain tests and production build. The separate production-smoke workflow uses Node 22 for npm ci, npm test and build. The repository's documented development baseline and current CI verification use Node 24, so the smoke workflow can exercise a different runtime/dependency behavior from the release verification path. package.json does not declare an engines.node range, so the supported runtime is not enforced for local installs either. The smoke test also targets the deployed URL rather than proving the checked-out commit is deployed; that limitation remains documented separately under AUD-057.
 
-**Required correction:** align the smoke workflow's Node version with the supported project runtime, or explicitly test a declared Node support matrix. Keep deployed-site smoke status separate from source-commit verification.
+**Required correction:** Phase 1 must declare the supported Node range in package.json and align the local/primary CI baseline; Phase 11 must align production-smoke.yml with that declared range or explicitly test a supported matrix. Keep deployed-site smoke status separate from source-commit verification.
 
 ### Audit batch — 2026-12-13 continuation: CI and workflow configuration
 
