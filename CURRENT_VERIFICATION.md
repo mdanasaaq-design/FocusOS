@@ -713,6 +713,8 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-077: Academics/ComingSoon/Tasks pages and NodeFieldValueEditor/study.js helpers are unreachable or unreferenced candidates that retain obsolete models and duplicate renderers.
 - AUD-078: Six Phase 3 Playwright tests for locale, RTL, keyboard, accessibility and responsive behavior are excluded from standard CI.
 - AUD-079: Hosting deployment omits an explicit Firebase CLI --project target; it relies on the mutable default project even though the Web SDK preflight checks focusos-7cd08.
+- AUD-080: Required string fields accept whitespace-only values because validation does not trim strings.
+- AUD-081: Number/Percentage/Duration inputs persist raw strings rather than schema-normalized numbers.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -858,3 +860,10 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Confirmed deploy:hosting runs firebase deploy --only hosting without --project. The committed .firebaserc currently defaults to focusos-7cd08, but the command does not pin the CLI target and the preflight validates only the Web SDK project ID (AUD-079).
 - Added Phase 11 acceptance for an explicit focusos-7cd08 deployment target. No deployment was attempted.
+
+
+## 2026-12-12 — Phase 0 field validation/type audit
+
+- Confirmed getMissingRequiredFields() treats whitespace-only strings as filled values (AUD-080).
+- Compared Page, Node and custom capability field inputs with persistence functions. Numeric field types pass event.target.value strings directly to storage, with no schema-aware normalization at the data boundary (AUD-081).
+- Added Phase 6 acceptance for whitespace validation and central typed-value normalization. No field values or application code changed.

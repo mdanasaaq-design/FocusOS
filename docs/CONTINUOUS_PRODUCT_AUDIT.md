@@ -1201,3 +1201,27 @@ The E2E suite contains six `@phase3` tests covering time-format behavior, langua
 `package.json` defines `deploy:hosting` as a preflight, Vite build and `firebase deploy --only hosting`. The command does not pass an explicit `--project` argument. The committed `.firebaserc` currently sets `default` to `focusos-7cd08`, but the Firebase CLI target is still controlled by the active/default project selection and can be changed in a local checkout. The preflight validates the Vite Web SDK project ID; it does not validate or pin the Firebase CLI deployment target. A correct client bundle can therefore be deployed to a different Firebase project if the CLI default is changed.
 
 **Required correction:** make the deploy command explicitly use `firebase deploy --project focusos-7cd08 --only hosting` and have the preflight assert the intended deployment target. Add a test that changes the local/default CLI project and verifies the production deploy command remains pinned to `focusos-7cd08`. Do not deploy during this audit.
+
+
+## 59. Audit batch — 2026-12-12: required-field whitespace validation
+
+### AUD-080 — Required text fields accept whitespace-only values
+
+**Severity:** P2 data validation  
+**Status:** Confirmed validation gap — Phase 6 correction required
+
+`src/data/nodeValidation.js:getMissingRequiredFields()` rejects undefined, null, empty strings and empty arrays, but it does not trim string values before checking emptiness. A required Text/URL or other string-backed field containing only spaces is therefore treated as complete and can be saved on a Page or Node. The same helper is used for custom capability fields.
+
+**Required correction:** treat whitespace-only strings as empty for required string fields while preserving valid numeric zero, boolean false where permitted, and non-empty arrays. Add tests for spaces, tabs, newlines, zero, checkbox false/true, tags and valid values.
+
+
+## 60. Audit batch — 2026-12-12: typed field value normalization
+
+### AUD-081 — Numeric Page/Node field inputs persist strings instead of numbers
+
+**Severity:** P2 data-contract integrity  
+**Status:** Confirmed type mismatch — Phase 6 correction required
+
+The active Page and Node field renderers use `<input type="number">` for Number and Percentage fields but pass `event.target.value` directly into state. `NodeCapabilityDataEditor` does the same, and `setNodeFieldValues()` writes the values object without schema-aware normalization. The Page save path likewise persists the raw input value. Consequently, values declared as Number/Percentage (and Duration where supported) are stored as strings, while Checkbox and Tags values are stored as boolean/arrays. This makes the persisted value type inconsistent with the declared field schema and forces every future calculation/export/validation consumer to coerce values independently.
+
+**Required correction:** normalize typed values centrally at the data boundary using the field schema: finite numbers for Number/Percentage/Duration, booleans for Checkbox, arrays for Tags, and strings for text/date/time/select/URL. Reject invalid numeric input without overwriting the previous saved value. Add Page, Node and custom-capability round-trip tests for every field type.

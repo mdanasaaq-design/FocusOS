@@ -1,3 +1,12 @@
+## 2026-12-12 — Audit Page/Node field value validation
+
+- Confirmed required string fields accept whitespace-only values (AUD-080).
+- Confirmed Number/Percentage/Duration inputs persist raw strings rather than schema-normalized numbers across Page/Node/custom field paths (AUD-081).
+- Added Phase 6 acceptance for whitespace validation and typed value normalization. No field data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Firebase Hosting deployment target
 
 - Confirmed deploy:hosting invokes firebase deploy without an explicit --project, relying on the mutable CLI default even though the committed .firebaserc currently points to focusos-7cd08 (AUD-079).
