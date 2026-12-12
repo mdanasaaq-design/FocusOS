@@ -339,7 +339,7 @@ The authenticated route Gate calls purgeExpiredTrash, and SettingsHub also calls
 **Severity:** P2 performance/data-cost review  
 **Status:** Confirmed code-path gap — Phase 7
 
-subscribeCapabilityActivity applies optional limit and sinceDate constraints to the unscoped query, but its Page-scoped direct pageId and pageIds array-contains queries fetch all matching records and apply filtering/limit in memory. Measure expected history size and define pagination or safe query bounds before data volume grows. Preserve the complete-result behavior when combining direct and associated records.
+subscribeCapabilityActivity applies optional limit and sinceDate constraints to the unscoped query, but its Page-scoped direct pageId and pageIds array-contains queries fetch all matching records and apply filtering/limit in memory. Measure expected history size and define pagination or safe query bounds before data volume grows. The unscoped query also applies the capabilities filter only after documents are fetched; standalone tools and Page views with recordScope=all therefore download unrelated Activity records before filtering to the requested capability. Preserve the complete-result behavior when combining direct and associated records.
 
 ### AUD-017 — Shared Page Capability Runtime is oversized
 
@@ -815,7 +815,7 @@ The ownership matrix assigned `src/lib/firebase.js` and `src/lib/preferences.js`
 **Severity:** P2 data integrity  
 **Status:** Confirmed code-path gap — Phase 7 creation contract and failure-injection tests required
 
-`src/data/capabilityActivity.js:38` implements `addCapabilityActivity()` with Firestore `addDoc()`, which always allocates a new document ID. It is used by Goal creation in `src/components/PageCapabilityRuntime.jsx:856` and custom-capability record creation at line 1330. `src/data/userCapabilities.js:23` similarly creates definitions with `addDoc()`, called by `Settings.jsx:269`. These forms preserve user input after a caught write error and allow retry; their `saving` flags prevent concurrent clicks but cannot distinguish a rejected write from a committed write whose acknowledgement was lost. Retrying after an ambiguous success can create duplicate Goals, custom records or capability definitions. The codebase already has `createCapabilityActivityIfMissing()` for other activity types, but these paths do not use a stable attempt ID.
+`src/data/capabilityActivity.js:38` implements `addCapabilityActivity()` with Firestore `addDoc()`, which always allocates a new document ID. It is used by Goal creation in `src/components/PageCapabilityRuntime.jsx:856` and custom-capability record creation at line 1330. Habit creation at `src/components/PageCapabilityRuntime.jsx:552-565` generates a fresh Activity ID for each click and writes it with `setCapabilityActivity()`, so an ambiguous acknowledgement followed by retry can also create a duplicate Habit definition. `src/data/userCapabilities.js:23` similarly creates definitions with `addDoc()`, called by `Settings.jsx:269`. These forms preserve user input after a caught write error and allow retry; their `saving` flags prevent concurrent clicks but cannot distinguish a rejected write from a committed write whose acknowledgement was lost. Retrying after an ambiguous success can create duplicate Goals, custom records or capability definitions. The codebase already has `createCapabilityActivityIfMissing()` for other activity types, but these paths do not use a stable attempt ID.
 
 **Required correction:** generate and retain one stable attempt ID per create attempt, use create-if-missing transactional writes, and clear the attempt only after confirmed success. Add failure-injection tests where the server-side write commits but the client observes an error, then prove retry does not duplicate or overwrite user data.
 
@@ -1440,3 +1440,30 @@ TimePicker.jsx lines 14–18 rounds any minute that is not a multiple of five to
 - Reconfirmed AUD-058 (.env.production is not excluded by .gitignore), AUD-079 (Hosting deployment target is not explicitly pinned by the deployment command), AUD-041 (initial/shared bundle remains above the warning threshold), AUD-013 (CI dependency graph mismatch) and AUD-019 (Phase 3 E2E suite excluded from standard CI).
 - NodeFieldValueEditor.jsx appears unreferenced by active routes/components in the reviewed source graph; retain as a dead-code candidate only until the full import/caller inventory is verified.
 - No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### AUD-096 — Active Focus and Time Tracking sessions exist only in component memory until completion
+
+**Severity:** P2 data integrity / session continuity  
+**Status:** Confirmed unpersisted active-session state — Phase 7/8 correction required
+
+The Focus component keeps running state, remaining time, phase, associations and its attempt ID only in React state/refs. The Time Tracking Timer similarly keeps startedAt and elapsed state only in component state; the legacy Pomodoro route also keeps its phase and countdown in component state. No active-session document or durable local recovery record is written until the user completes/stops the timer. Navigating to another route, switching to another Page, refreshing, closing the tab or unmounting the component discards the active session and elapsed work without a warning. Focus also allows Reset while running, which clears the active session ID without saving or confirming the discard.
+
+**Required correction:** define the lifecycle of an active timer explicitly. Persist a minimal active-session record (owner, tool, Page/Node/Task association, startedAt, configured duration/phase and status) or provide a deliberate stop/discard confirmation and recovery behavior. On mount, reconcile stale active sessions using wall-clock timestamps. Add browser tests for route navigation, reload, tab close/reopen and reset while running; verify no elapsed work disappears silently.
+
+### AUD-097 — Custom capability records can be created but are not displayed or managed in the Page runtime
+
+**Severity:** P2 product completeness  
+**Status:** Confirmed incomplete record workflow — Phase 7 correction required
+
+The CustomCapability component in PageCapabilityRuntime.jsx:1325-1359 receives only the user capability definition and renders a data-entry form. It calls addCapabilityActivity() to persist a custom_record with capability=custom:{id}, but it does not receive or query the existing matching Activity records and renders no saved-record list, history, edit, archive or delete controls. The user can therefore submit custom records successfully but cannot view or manage those records from the Page where the capability is configured. This compounds AUD-067's field-type/required-validation gap and AUD-046's retry-idempotency gap.
+
+**Required correction:** implement a complete custom-record workflow: query records for the exact custom capability and Page scope, render history and empty/loading/error states, support edit/archive with stable IDs, and preserve shared-record semantics across Page views. Add E2E coverage for create, reload, edit, archive, restore and multi-Page display before calling custom capabilities complete.
+
+### Audit batch — 2026-12-13 continuation: Page capability runtime completion
+
+- Completed targeted line-level review of PageCapabilityRuntime.jsx across Tasks, Focus, Time Tracking, Habits, Goals, Workouts, Measurements, Analytics and Custom Capability sections. The complete 1,437-line file still needs a final uninterrupted review and test/caller trace before Phase 0 can close.
+- Expanded AUD-016 to include unscoped Activity queries that fetch unrelated capabilities before client-side filtering.
+- Expanded AUD-046 to include non-idempotent Habit definition creation.
+- Added AUD-096 for active timer state being lost on component unmount/reload and AUD-097 for custom capability records having no Page history/management surface.
+- No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
