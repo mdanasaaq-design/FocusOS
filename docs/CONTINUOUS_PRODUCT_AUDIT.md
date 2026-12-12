@@ -1100,7 +1100,7 @@ The initial concern was based on `UserPage.jsx` resetting Page state in a passiv
 **Severity:** P2 product completeness  
 **Status:** Confirmed feature-contract mismatch — Phase 7 correction required
 
-`DashboardBuilder.jsx` describes Page bindings as live capabilities and allows users to add both Page and Node capability widgets. However, `Dashboard.jsx` renders a Page-capability widget as only the Page name, capability key and an “Open Page” link. Node-capability widgets similarly show the Node name, capability key and total capability count, not the selected capability's actual data or activity. The stored `view` value is not used to select a capability-specific renderer. Users can therefore configure a widget that appears to bind live capability data but displays only a navigation/metadata placeholder.
+`DashboardBuilder.jsx` describes Page bindings as live capabilities and allows users to add both Page and Node capability widgets. However, `Dashboard.jsx` renders a Page-capability widget as only the Page name, capability key and an “Open Page” link. Node-capability widgets similarly show the Node name, capability key and total capability count, not the selected capability's actual data or activity. The stored `view` value is not used to select a capability-specific renderer. In addition, `DashboardBuilder.jsx` filters `custom:` keys out of its Page capability selector, so user-created capabilities cannot be selected for Page Dashboard binding even though they are supported Page capabilities. Users can therefore configure only a subset of the advertised binding surface, and configured built-in widgets still display navigation/metadata placeholders rather than live data.
 
 **Required correction:** define supported summary views per capability and implement real data bindings for them, or relabel these as navigation shortcuts and disable “live capability” language until supported. Add acceptance tests proving each advertised widget displays the selected Page/Node capability's current data and respects record scope.
 
@@ -1329,3 +1329,22 @@ The shared `formatConfiguredTime()` respects the user's 12h/24h preference and i
 - The standard CI workflow still performs a lockfile-mutating dependency-fix preview in the verify job while E2E installs the committed lockfile, and its normal browser step excludes the @phase3 suite. This corroborates AUD-013/AUD-078.
 
 **No new finding was added in this batch.** The reviewed evidence corroborates existing findings. The full Phase 0 audit remains incomplete: Dashboard, Settings/SettingsHub, the large Page runtime, remaining feature modules, all test files/scripts and the full requirements-to-code-to-test matrix still require complete review. No application source, dependencies, Firestore rules, production data or deployment changed. No new tests, lint or build were run in this documentation-only audit batch.
+
+
+### AUD-088 — Legacy migration counts download entire collections on Settings and Habit runtime mount
+
+**Severity:** P2 scalability and Firestore read-cost  
+**Status:** Confirmed unbounded read path — Phase 1/7 correction required
+
+`getLegacyCounts()` in `src/data/legacyMigration.js:321-339` calls `getCollection()` for the complete `pomodoroSessions`, `tasks`, `exerciseLogs`, `weightLogs`, `meta`, `studyPrograms`, `subjects`, `studySubjects`, `studyContents` and `study` collections in parallel, then uses only array lengths (plus the legacy habit list and one migration marker) to produce counts. `SettingsHub.jsx:43-70` invokes this automatically whenever Settings mounts. The Habits capability in `PageCapabilityRuntime.jsx:488-507` also invokes the same full-count operation whenever a Page/standalone Habits runtime mounts, although that surface only consumes the habit count and imported flag. A user with large legacy history therefore downloads every document across multiple collections just to display migration counts; opening Settings or a Page with Habits can repeat the read volume.
+
+**Required correction:** replace full-document reads used only for counts with Firestore aggregation count queries or maintained migration metadata, and fetch only the specific legacy habit-list and migration-marker documents needed by the Habits runtime. Keep full record reads inside an explicit, user-triggered migration operation. Add emulator tests that prove opening Settings or a Habits view does not download unrelated legacy records and that displayed counts remain accurate.
+
+### Audit batch — 2026-12-13 continuation: Dashboard, Settings and capability runtime review
+
+- Full-file review completed for `src/pages/SettingsHub.jsx` (1–233), `src/components/DashboardBuilder.jsx` (1–207), `src/pages/StandaloneTool.jsx` (1–53), `src/pages/ToolLauncher.jsx` (1–112), and `src/data/toolSettings.js` (1–43).
+- Full-file review completed for `src/pages/Dashboard.jsx` (1–274) and `src/pages/UserPage.jsx` (1–288); targeted line-level review covered the major Tasks, Focus, Habits, Goals, Workout, Measurement and Custom Capability sections of `src/components/PageCapabilityRuntime.jsx` (1–1437). The large runtime still needs a clean uninterrupted line-by-line pass and caller/test trace.
+- Reconfirmed AUD-015/AUD-016, AUD-044, AUD-050, AUD-067, AUD-070, AUD-071, AUD-072, AUD-073 and AUD-088.
+- Confirmed the Dashboard binding selector excludes user-created `custom:` capabilities; incorporated this limitation into AUD-071.
+- The Page creation feature checklist is present in the audited source (`src/pages/Pages.jsx`); acceptance of the complete create/edit/child-Page flow and visual sidebar spacing remains pending.
+- No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run in this audit-only batch.
