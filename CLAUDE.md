@@ -303,9 +303,9 @@ Page capability activity; the Tool Registry's records for all 8 tools),
    build command in this session.
 
 Notes on what `npm test` covers: it does not run `scripts/test-progress.mjs`
-or `scripts/test-nodeValidation.mjs`, so run them explicitly
-(`scripts/test-nodeValidation.mjs` is not part of npm test; run it explicitly when changing Node validation and record the result in CURRENT_VERIFICATION.md. Do not rely on a stale pass/fail statement in this file. See
-`CURRENT_VERIFICATION.md`). The Firestore-emulator checks
+or `scripts/test-nodeValidation.mjs`, so run them explicitly when changing
+those domain contracts and record the exact result in CURRENT_VERIFICATION.md.
+The Firestore-emulator checks
 (`scripts/test-firestore-rules.mjs`, `scripts/test-nodePathRepair-emulator.mjs`)
 and the Playwright E2E suite run in CI against the Firebase emulators and are
 not part of `npm test`. Passing CI is not verification of the deployed site
