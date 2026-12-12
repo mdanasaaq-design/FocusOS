@@ -117,11 +117,11 @@ For each Page, the builder must make these controls understandable:
 
 A Page is only shown in the left sidebar when the user enables its navigation visibility. This keeps the sidebar user-defined instead of mirroring the entire hierarchy automatically.
 
-**Current implementation (source inspected 2026-12-04; P2A-01 CI #726 passed, with save-error/permission UI verification still open):**
+**Current implementation notes reconciled 2026-12-13 against source baseline e6acb1d. No UI/browser checks were run during this documentation-only update; see CURRENT_VERIFICATION.md for the exact verification baseline.**
 
 - Pages are created and configured in the Pages area (`src/pages/Pages.jsx`), the canonical Page Builder: root/child Page creation, identity, Page custom fields, capabilities and their configuration, tool-view placements, child-content support, primary navigation, Dashboard pinning, independent sidebar/Dashboard ordering, and collapsed-by-default sidebar branches.
 - The Page runtime (`src/pages/UserPage.jsx`) renders only configured fields, capabilities and tool views. Page field values persist on the Page document; Nodes created from a Page carry a Page association but remain separate Node records.
-- `/settings/configuration` (`src/pages/Settings.jsx`) still contains overlapping Page configuration controls. Treat Pages as the canonical Page Builder; avoid adding further duplicate Page-builder behavior to Settings while parity and consolidation are assessed.
+- `/settings/configuration` (`src/pages/Settings.jsx`) still contains overlapping Page configuration controls. Treat Pages as the canonical Page Builder; avoid adding further duplicate Page-builder behavior to Settings while parity and consolidation are assessed. Node identity, hierarchy and schema editing belong in Node Detail/Node surfaces, not a Settings-level Node Builder.
 - **Resolved 2026-12-03:** new Pages default to `showInNavigation: false` and `showOnDashboard: false`. Users explicitly opt into sidebar or Dashboard visibility. Existing saved Page configuration is unchanged; regression coverage is in `scripts/test-pageLifecycle-data.mjs`.
 - The sidebar lists Dashboard, Pages, Tools and Calendar as fixed entries, then user Pages whose navigation visibility is on and that are not archived or trashed. Page links follow saved navigation order. Settings and Sign out are in the sidebar footer. The mobile bottom bar shows Dashboard, Pages, Calendar and Settings.
 - The legacy `/workspace` route only redirects to `/pages`.
@@ -141,9 +141,8 @@ Settings should be grouped into understandable sections:
 - Accessibility
 - Dashboard
 - Sidebar
-- Capabilities
-- Nodes and Builder
-- Notifications
+- Global capability definitions and Tool defaults
+- Notifications (delivery scope and behavior remain subject to D-016)
 - Data and Privacy
   - JSON backup export and restore preview with explicit confirmation; restore only adds missing records, skips existing documents, and reports outcomes
 - Account
