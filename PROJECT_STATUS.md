@@ -157,7 +157,7 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 71. E2E scripts require a transient undeclared Playwright dependency and local emulator setup not documented from a clean checkout (AUD-102).
 72. Firebase Hosting has no explicit, verified application security-header policy or production smoke assertions (AUD-103).
 73. Permanent deletion of a Page subtree larger than 400 Pages can commit the root deletion in the first batch and strand descendants if a later Page-document batch fails; root-based retry then cannot find the deleted root (AUD-104).
-74. PRD and rules.md Page/Settings ownership wording has been corrected; verify cross-document consistency before closing the finding (AUD-105).
+74. PRD, rules.md and design.md Page/Settings ownership wording has been corrected; verify cross-document consistency before closing the finding (AUD-105).
 75. PRD capability examples and the Timetables scope qualifier have been corrected; verify cross-document consistency before closing the finding (AUD-106).
 76. CLAUDE.md misclassified the legacy app-module registry, implied obsolete config/main module toggles, overstated Analytics storage and Calendar's Hijri grid, and described an unreferenced Academics route as active; its architecture/navigation guidance is corrected (AUD-107).
 77. UserPage replaces local Page field values on every Firestore Page snapshot without checking for dirty edits, so another tab's Page metadata/config change can silently discard unsaved field values (AUD-108).
