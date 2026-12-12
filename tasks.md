@@ -51,6 +51,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Inspect backup restore chunk sizing and compare transaction limits with Firestore's per-document size limit (AUD-056).
 - [x] Audit production smoke assertions and confirm captured console/request/HTTP diagnostics are ignored on the success path (AUD-057).
 - [x] Audit `.gitignore` against Vite's standard environment-file names; confirm `.env.production` is not excluded and no real env file is tracked (AUD-058).
+- [x] Compare user-created capability create/update validation and confirm update accepts empty names (AUD-059).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).

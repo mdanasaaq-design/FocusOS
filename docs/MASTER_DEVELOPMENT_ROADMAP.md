@@ -203,6 +203,7 @@ Work:
 - Stabilise capabilities and custom capability definitions.
 - Make Goal/custom Activity and user-defined capability creation retry-idempotent with stable attempt IDs (AUD-046).
 - Standardise custom-field types and renderers across Page and Node views; do not expose File fields without working storage and implement duration values consistently (AUD-047).
+- Enforce non-empty names for user-created capabilities on both create and update, with no-write validation tests (AUD-059).
 - Stabilise the versioned Tool Registry and supported view contracts.
 - Stabilise standalone Tools and Page-embedded Tool Views.
 - Enforce shared record identity and independent view configuration.

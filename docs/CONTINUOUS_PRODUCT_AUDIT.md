@@ -950,3 +950,15 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*.local` rule excludes files such as `.env.production.local`. It does not exclude Vite mode files such as `.env.production`, `.env.development` or other `.env.*` files without a `.local` suffix. These are valid Vite environment-file names and can be staged accidentally. README.md says never to commit secrets, but the ignore policy does not enforce that guidance for all standard Vite environment files. The audited tree currently contains only the intended `.env.example`; no leaked environment file was found.
 
 **Required correction:** ignore `.env*` by default and explicitly allow `.env.example` (and any other intentionally safe template). Verify the tracked-file inventory contains no real environment files. Document that all `VITE_*` values are embedded in the browser bundle and must contain public client configuration only, never server credentials.
+
+
+## 38. Audit batch — 2026-12-12: custom capability write validation
+
+### AUD-059 — Updating a user-created capability can persist an empty name
+
+**Severity:** P2 data-contract integrity  
+**Status:** Confirmed data-layer validation gap — Phase 7 correction required
+
+`src/data/userCapabilities.js:25-34` validates that a new capability has a non-empty name, but `updateUserCapability()` only applies `String(data.name).trim()` and writes the result. Passing an empty or whitespace-only name therefore persists a capability definition with no usable label. This is inconsistent with the create contract and can leave capability selectors and Page configuration displaying an unnamed option.
+
+**Required correction:** apply the same non-empty string validation to updates before any Firestore write; reject invalid input without changing `updatedAt` or any other field. Add data-layer tests for empty, whitespace-only, null and valid renamed values, including a no-write assertion on rejection.

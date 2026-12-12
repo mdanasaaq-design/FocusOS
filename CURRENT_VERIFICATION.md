@@ -693,6 +693,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-042: Timetable deletion removes the timetable document but leaves date-keyed `timetableCompletions` map entries referencing its ID. No cleanup test exists.
 - AUD-057: The production smoke test captures console errors, failed requests and HTTP errors but does not evaluate them on the success path; only uncaught page errors are asserted. Harden the smoke gate with an explicit critical-request/error policy and successful-run diagnostics.
 - AUD-058: `.gitignore` excludes `.env` and `.env.local` but not all standard Vite mode files such as `.env.production`; no real env file is currently tracked. Broaden the ignore rule and explicitly retain `.env.example`.
+- AUD-059: `updateUserCapability()` trims but does not reject an empty/whitespace-only name, unlike capability creation; a malformed definition can be persisted. Add symmetric validation and no-write regression tests.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -707,3 +708,10 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - Confirmed `.gitignore` does not exclude all standard Vite mode environment files (for example, `.env.production`), despite README guidance not to commit secrets. The audited tree contains only `.env.example`; no exposed environment file or credential leak was identified (AUD-058).
 - Phase 1 should ignore `.env*` by default, explicitly allow safe templates, and document that `VITE_*` variables are public because they are embedded into the browser bundle.
 - Documentation-only audit update. No application source, environment file, dependency, Firebase rule, production data or deployment changed. No tests, lint or build were run.
+
+
+## 2026-12-12 — Phase 0 custom-capability contract audit
+
+- Compared user-created capability creation and update validation. Creation rejects empty names, but update persists the trimmed result without checking that it remains non-empty (AUD-059).
+- Phase 7 should enforce the same required-name contract for create/update and test that rejected updates perform no write.
+- Documentation-only audit update. No capability definitions, application source, dependencies, Firebase rules, production data or deployment changed. No tests, lint or build were run.

@@ -1,3 +1,10 @@
+## 2026-12-12 — Audit custom capability update validation
+
+- Confirmed updateUserCapability() can persist an empty or whitespace-only name, although addUserCapability() rejects it (AUD-059).
+- Added a Phase 7 requirement for symmetric validation and no-write regression tests. No capability data or application code changed; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit environment-file protection
 
 - Confirmed `.gitignore` does not exclude all standard Vite mode files such as `.env.production`; the audited tree contains only `.env.example`, so no current credential exposure was identified (AUD-058).
