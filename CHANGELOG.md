@@ -298,7 +298,7 @@
 
 - Confirmed the language selector hardcodes six options and omits the partial-translation qualifiers already defined in `LANGUAGE_OPTIONS`; most feature strings still fall back to English (AUD-051). Added Phase 4 selector-copy and Phase 10 localization acceptance.
 - Found a default-timezone policy conflict: the product blueprint/memory say Asia/Kolkata, while `preferences.js` defaults to the device-detected timezone. Added owner decision D-020; no existing saved timezone should be changed automatically (AUD-052).
-- Added owner decision D-021 for the release scope of the six partially translated languages. Phase 0 exit now requires D-015 through D-021 to be resolved or explicitly excluded.
+- Added owner decision D-021 for the release scope of the six partially translated languages, D-022 for Page capability/Tool View dual-surface behavior, and D-023 for primary Hijri calendar scope. Phase 0 exit requires D-015–D-018 and D-020–D-023 to be resolved or explicitly excluded; D-019 remains a Phase 1/7 architecture dependency.
 - Documentation-only changes; no application code, preference records or production data changed. No tests, lint or build were run.
 
 ---
