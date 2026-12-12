@@ -23,6 +23,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Review Page permanent deletion for >400-descendant chunk failure/retry; record confirmed root-first partial-commit defect as AUD-104 and add its recovery test to Phase 7 acceptance.
 - [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
+- [x] Correct the PRD's ambiguous Settings/Page Builder ownership statement to match PRODUCT_DIRECTION and architecture (AUD-105).
 - [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
 - [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces, including whether overlapping old routes redirect or become read-only after migration; if Timetables remains, define completion cleanup/retention (AUD-042).
 - [ ] Obtain the owner decision for Node deletion/Trash/retention behavior; do not implement destructive Node semantics before approval.
@@ -58,6 +59,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Confirmed local E2E scripts require an undeclared transient Playwright dependency and undocumented emulator setup (AUD-102).
 - [x] Confirmed Firebase Hosting has no explicit, verified application security-header policy (AUD-103).
 - [x] Confirmed Page deletion can remove the root in the first 400-document batch and strand descendants after a later batch failure (AUD-104).
+- [x] Confirmed and corrected PRD wording that assigned Page Builder responsibility to Settings despite the approved Pages-only ownership contract (AUD-105).
 - [x] Completed full line-by-line review of PageCapabilityRuntime.jsx across Tasks, Focus, Timer, Habits, Goals, Workouts, Measurements, Analytics and Custom Capability.
 - [x] Reviewed shared UI primitives and primary Vite/Firebase/Playwright/Tailwind configuration files; remaining configuration and full test traceability are still open.
 
