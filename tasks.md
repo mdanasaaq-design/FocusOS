@@ -18,7 +18,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Inspect the Playwright artifact and trace the Goals failure to a persisted progress date falling before the Goal start date after timezone preference hydration.
 - [x] Complete end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d; record findings in docs/CONTINUOUS_PRODUCT_AUDIT.md.
 - [ ] Complete the final line-by-line review of remaining E2E/test/script/configuration ranges. Initial inventory of all nine unit-test files, 57 E2E test declarations, test/emulator scripts, both workflows, Playwright configs and Firebase/Vite/build configuration is complete.
-- [ ] Complete requirements-to-code-to-test traceability for every retained product capability.
+- [x] Create an initial requirements-to-code-to-test traceability map across the major product domains in docs/CONTINUOUS_PRODUCT_AUDIT.md.
+- [ ] Complete acceptance-level traceability for every retained PRD criterion, caller, persistence contract, failure/retry path and regression test.
 - [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
 - [x] Review Page permanent deletion for >400-descendant chunk failure/retry; record confirmed root-first partial-commit defect as AUD-104 and add its recovery test to Phase 7 acceptance.
 - [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
