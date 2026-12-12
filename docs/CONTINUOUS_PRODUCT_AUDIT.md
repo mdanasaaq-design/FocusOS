@@ -1483,3 +1483,18 @@ The Focus component in PageCapabilityRuntime.jsx:62 subscribes to Activity with 
 - Expanded AUD-016 to record that unscoped capability filtering occurs after the Firestore limit and can truncate relevant records.
 - Added AUD-098 for the Focus Task association selector's 500 mixed-Activity record limit.
 - No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### AUD-099 — Time Tracking accepts zero/negative manual duration and Focus break input is not clamped
+
+**Severity:** P2 input/data validation  
+**Status:** Confirmed handler-level validation gap — Phase 7 correction required
+
+The Time Tracking Timer renders its manual-minutes input with min=1, but the Add manual button calls save() directly rather than submitting a form, and save() only converts Number(minutes) without requiring a finite positive value. A user can enter 0 or a negative number and persist an invalid time_entry. The Focus component clamps the Focus duration to at least one minute in its input handler, but the Break input handler stores the raw string; the completion path later multiplies Number(breakMin) by 60 without enforcing a positive value. A zero/empty break can therefore silently skip the configured break.
+
+**Required correction:** validate finite positive durations inside the save/transition handlers, not only through HTML min attributes. Normalize or reject invalid Focus/Break settings consistently. Add unit and browser tests for empty, zero, negative, non-numeric and valid positive values; invalid values must never be persisted or silently treated as a zero-duration break.
+
+### Audit batch — 2026-12-13 continuation: runtime input validation
+
+- Added AUD-099 for Time Tracking manual-duration validation and Focus break-duration normalization.
+- No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
