@@ -66,7 +66,7 @@ A Node may contain identity, description, parent relationship, ordering, custom 
 
 ### 3.3 Tool
 
-A **Tool** is a reusable feature implementation that performs a kind of work, such as Tasks, Habits, Timetable, Exercise, Focus Sessions, Notes, or Measurements.
+A **Tool** is a reusable feature implementation that performs a kind of work, such as Tasks, Habits, Exercise, Focus Sessions, Notes, or Measurements. Timetables currently exists as a legacy specialist route; whether it remains a standalone surface or becomes a Page-bound workflow is pending D-018, so do not treat it as a settled Tool Registry capability.
 
 Tools can:
 - Launch independently through a tool-discovery/launcher interface.
