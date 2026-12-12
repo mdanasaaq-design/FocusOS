@@ -104,9 +104,10 @@
 41. Node update/archive/restore/reparent mutations commit separately from their activity-log writes; a failed log can make a committed change appear failed and produce duplicate or missing history on retry (AUD-055).
 42. Backup restore checks a 6 MiB transaction budget but not Firestore's 1 MiB document limit; an oversized record can cause a partially applied restore that fails on every retry (AUD-056).
 43. Production smoke tests collect console/request/HTTP diagnostics but ignore them on the success path, so application-critical request failures can pass the smoke gate (AUD-057).
+44. `.gitignore` does not exclude standard Vite mode files such as `.env.production`; no real environment file is currently tracked, but accidental secret commits are not fully guarded (AUD-058).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-057; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-058; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 

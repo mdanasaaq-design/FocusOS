@@ -50,6 +50,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace Node update/archive/restore/reparent writes against activity-log writes; confirm partial-commit and retry-history gaps (AUD-055).
 - [x] Inspect backup restore chunk sizing and compare transaction limits with Firestore's per-document size limit (AUD-056).
 - [x] Audit production smoke assertions and confirm captured console/request/HTTP diagnostics are ignored on the success path (AUD-057).
+- [x] Audit `.gitignore` against Vite's standard environment-file names; confirm `.env.production` is not excluded and no real env file is tracked (AUD-058).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -73,6 +74,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
 - [ ] Define source-level migration identity and shared Page associations for Tasks, Focus and Fitness; add cross-Page idempotency tests.
 - [ ] Define Firestore query, validation, authorization and backup contracts.
+- [ ] Ignore `.env*` by default while allowing `.env.example`; document that browser-exposed `VITE_*` values must never contain server secrets (AUD-058).
 - [ ] Define error/recovery and shared state contracts.
 - [ ] Pass architecture exit gate.
 

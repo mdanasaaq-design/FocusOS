@@ -938,3 +938,15 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 `tests/production-smoke.spec.js:4-18` collects browser console errors, failed requests and HTTP responses with status 400 or higher. The test includes those arrays in failure diagnostics only when the app fails to mount or displays its startup-error screen. On the normal success path, the only browser-runtime assertion is that `pageErrors` is empty; `consoleErrors`, `failedRequests` and `badResponses` are never asserted, surfaced or attached to the test result. A production page can therefore pass the smoke test while a Firestore/API request or an application asset returns an error, provided the sign-in/navigation UI still mounts.
 
 **Required correction:** define an explicit allowlist for expected non-critical failures (for example, blocked telemetry) and fail or report on application-critical failed requests, HTTP errors and console errors. Include the captured diagnostics in successful-run artifacts as well as failure messages. Add a deterministic test proving a critical request failure makes the smoke test fail while an allowlisted telemetry failure does not. Keep the test read-only and unauthenticated; do not add production data writes.
+
+
+## 37. Audit batch — 2026-12-12: environment-file protection
+
+### AUD-058 — Git ignore rules do not cover all Vite mode-specific environment files
+
+**Severity:** P2 security hygiene  
+**Status:** Confirmed repository configuration gap — Phase 1 hardening required
+
+The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*.local` rule excludes files such as `.env.production.local`. It does not exclude Vite mode files such as `.env.production`, `.env.development` or other `.env.*` files without a `.local` suffix. These are valid Vite environment-file names and can be staged accidentally. README.md says never to commit secrets, but the ignore policy does not enforce that guidance for all standard Vite environment files. The audited tree currently contains only the intended `.env.example`; no leaked environment file was found.
+
+**Required correction:** ignore `.env*` by default and explicitly allow `.env.example` (and any other intentionally safe template). Verify the tracked-file inventory contains no real environment files. Document that all `VITE_*` values are embedded in the browser bundle and must contain public client configuration only, never server credentials.

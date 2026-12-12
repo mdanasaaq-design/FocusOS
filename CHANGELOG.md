@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit environment-file protection
+
+- Confirmed `.gitignore` does not exclude all standard Vite mode files such as `.env.production`; the audited tree contains only `.env.example`, so no current credential exposure was identified (AUD-058).
+- Added Phase 1 hardening to ignore `.env*` by default, explicitly allow safe templates, and clarify that `VITE_*` values are public browser configuration.
+- Documentation-only audit update. No application source, environment files, dependencies, Firebase rules, production data or deployment changed. No tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit production smoke-test coverage
 
 - Confirmed the production smoke test captures console errors, failed requests and HTTP error responses but does not assert or report them when the application mounts successfully (AUD-057).
