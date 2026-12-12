@@ -60,7 +60,7 @@ The browser E2E scripts are CI-first and are not runnable from npm ci alone: @pl
 ## Current audit status — 2026-12-13
 
 - The exact verification baseline remains CI run #47894059378 on source commit e6acb1d. No later application-code change has been accepted or verified.
-- The Phase 0 source audit has continued as documentation-only work. It records 100 active findings through AUD-103; AUD-068 is withdrawn and retained for traceability.
+- The Phase 0 source audit has continued as documentation-only work. It records 103 active findings through AUD-106; AUD-068 is withdrawn and retained for traceability.
 - The test/E2E/script/workflow source review is complete: nine unit/domain test files, 57 E2E test declarations, all test/emulator scripts and both workflows were inspected. Six @phase3 tests remain excluded from standard CI.
 - The latest audit-only commits did not run tests, lint, build, emulator checks or browser tests. Do not interpret audit progress as new verification evidence.
 - Use docs/CONTINUOUS_PRODUCT_AUDIT.md for the authoritative finding list, evidence, file-review coverage and remaining Phase 0 gaps. Use CURRENT_VERIFICATION.md only for observed test/CI/deployment evidence.
