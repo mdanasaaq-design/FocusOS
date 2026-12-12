@@ -1724,7 +1724,7 @@ The earlier `CLAUDE.md` instructions also described `MODULES` as the active togg
 
 These statements could mislead future implementation/review work about which registry controls capabilities, where records are persisted, how navigation visibility works, what Calendar supports and whether legacy modules are active.
 
-**Correction:** `CLAUDE.md` now distinguishes legacy app-module metadata, Node namespace validation, current Page capability definitions and the Tool Registry; clarifies that Analytics derives summaries; accurately describes the Calendar's secondary Hijri display; labels Academics as an unreferenced/unrouted dead-code candidate; and replaces the obsolete module-toggle instructions with the fixed-area/Page/Tool Launcher navigation contract. Legacy code and data remain protected pending compatibility review.
+**Correction:** `CLAUDE.md` now distinguishes legacy app-module metadata, Node namespace validation, current Page capability definitions and the Tool Registry; clarifies that Analytics derives summaries; accurately describes the Calendar's secondary Hijri display; labels Academics as an unreferenced/unrouted dead-code candidate; and replaces the obsolete module-toggle instructions with the fixed-area/Page/Tool Launcher navigation contract. It also clarifies that Settings.jsx is a legacy configuration surface containing duplicate Page controls and that ComingSoon.jsx is unreferenced/unrouted. Legacy code and data remain protected pending compatibility review.
 
 **Verification required:** retain these descriptions only while they match the exact source graph; do not remove legacy code or data based solely on the dead-code classification.
 
