@@ -1818,4 +1818,4 @@ This is the foundational commit all subsequent batches build on.
 
 - AUD-109 was withdrawn as a duplicate of AUD-086 after merging the onboarding/Settings primary-Hijri selector evidence and the missing E2E grid assertion into the existing finding. Active count is 106 through AUD-110 (AUD-068 and AUD-109 withdrawn).
 
-- Added AUD-110: CI and production-smoke workflows omit explicit least-privilege GITHUB_TOKEN permissions. Phase 1 acceptance requires read-only workflow permissions unless a specific job proves it needs more.
+- Added AUD-110: CI and production-smoke workflows omit explicit least-privilege GITHUB_TOKEN permissions. Phase 1 defines the least-privilege policy; Phase 10 applies it to ci.yml and Phase 11 applies it to production-smoke.yml.
