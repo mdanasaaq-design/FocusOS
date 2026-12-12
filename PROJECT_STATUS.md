@@ -1,6 +1,6 @@
 # FocusOS — Current Project Status
 
-## 2026-12-12 — Phase 0 audit continuation
+## 2026-12-13 — Phase 0 audit continuation
 
 **Current phase:** Phase 0 — Product definition and complete repository audit  
 **Status:** In progress; no new implementation phase is active.
@@ -47,6 +47,14 @@
 - [x] Revalidated file ownership semantics and moved Firebase initialization, global preferences and date/timezone contracts to Phase 1 (AUD-045).
 - [ ] All active documentation reconciled.
 - [ ] Phase 0 exit gate accepted.
+
+
+### 2026-12-13 source-review batch
+- Re-established the exact main, source-integration and documentation-transition baselines; PR #91 and PR #92 remain open and unmerged.
+- Completed full-file source reviews for the app/auth/onboarding shell, Page/Node persistence and lifecycle, backup/restore/migration, core domain/date helpers, Firestore owner rules, CI and Hosting preflight; exact file ranges and corroborated findings are recorded in `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
+- Reconfirmed account-switch state retention (AUD-049), onboarding partial completion (AUD-028), independently trashed descendant restore (AUD-043), Node mutation/activity partial commits (AUD-055), non-atomic backup export and Timestamp JSON restoration (AUD-061/AUD-064), unbounded Page-scoped activity reads, and unpinned Firebase CLI deploy target (AUD-079).
+- Dashboard, Settings/SettingsHub, Page runtime, remaining feature modules, all test/script files and requirements traceability remain under review.
+- Documentation-only audit update. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
