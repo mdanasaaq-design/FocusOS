@@ -38,6 +38,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Compare Focus countdown with Time Tracking wall-clock calculation; confirm background interval drift risk (AUD-039).
 - [x] Trace Timetable deletion and completion storage; confirm orphaned completion keys remain (AUD-042).
 - [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
+- [x] Confirmed Settings and each Habits runtime can download every legacy collection solely to display migration counts (AUD-088).
+- [x] Confirmed Dashboard Page binding excludes user-created `custom:` capabilities and built-in Page/Node widgets render metadata placeholders rather than selected capability data (AUD-071).
+
 - [x] Recheck App route imports and correct AUD-041: route modules already use React.lazy; oversized initial/shared chunk still requires profiling.
 - [x] Recheck onboarding terminology: the Page input label is correct, but the final-step subtitle and Workspace card remain inconsistent (AUD-020).
 - [x] Identify Page Trash restore behavior that can untrash independently trashed descendants (AUD-043).
