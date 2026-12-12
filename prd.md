@@ -233,13 +233,13 @@ These labels summarize the current assessment of major capability groups. They a
 | Capability group | Current assessment | Qualification |
 |---|---|---|
 | Product identity and architecture | Defined; audit reconciliation in progress | Pages, Nodes, capabilities, Tools and Tool Views are distinct concepts; remaining documentation and implementation drift is being reconciled |
-| Authentication and owner isolation | Implemented baseline; core CI evidence exists | Auth/session and Firestore owner-isolation checks passed on the audited integration branch; onboarding failure recovery and production provenance remain open |
-| Pages, Nodes and Tool platform | Partial; verified slices exist | Hierarchy, lifecycle, shared-record and Tool-view tests exist; latest integrated browser run still has an open Goals regression |
-| Calendar and scheduling | Partial; verified slices exist | Calendar event, recurrence and Timetable workflows have browser/emulator coverage; full product acceptance is not complete |
-| Tasks, Focus, Habits, Goals and Fitness | Partial; mixed verification | Core feature implementations exist; the latest Goals progress browser test failed and must be fixed before acceptance |
-| Dashboard and cross-feature integration | Partial / unverified | Configurable widgets and metric helpers exist; complete end-to-end accuracy and de-duplication remain open |
+| Authentication and owner isolation | Partial; core owner-rule CI evidence exists | Firestore owner isolation passes in emulator CI, but onboarding can complete before all setup writes and a direct UID transition can retain prior-account state (AUD-028/AUD-049) |
+| Pages, Nodes and Tool platform | Partial; verified slices exist | Hierarchy, lifecycle, shared-record and Tool-view tests exist; Page creation checklist acceptance, field-type consistency, draft preservation and complete custom-record workflows remain open (AUD-005/AUD-047/AUD-067/AUD-089/AUD-090/AUD-097) |
+| Calendar and scheduling | Partial; verified slices exist | Event, recurrence and Timetable flows have browser/emulator coverage; timezone/date initialization, reminder semantics, broad reads and TimePicker normalization remain open (AUD-011/AUD-030/AUD-034/AUD-092/AUD-095) |
+| Tasks, Focus, Habits, Goals and Fitness | Partial; mixed verification | Core workflows have E2E slices; Goals timezone failure, Habit/Goal create idempotency, streak horizon, Focus timer drift/recovery and custom duration validation remain open (AUD-011/AUD-039/AUD-046/AUD-062/AUD-096/AUD-099) |
+| Dashboard and cross-feature integration | Partial / unverified | Configurable widgets and metric helpers exist; live Page/Node widget bindings, subscription error recovery, long-history bounds and query cost remain open (AUD-044/AUD-050/AUD-071/AUD-072) |
 | Accessibility, responsiveness and localization | Partial | Some responsive, keyboard and regional preference checks exist; six-language support is currently partial and Phase 3 browser checks are not in the standard CI run |
-| Production release | Not verified | A scheduled Cloud Smoke run passed on main, but deployed source SHA and production Firestore rules provenance are not established |
+| Production release | Not verified | A scheduled Cloud Smoke run passed on main, but deployed source SHA/rules provenance, project-pinned deployment, environment preflight and Hosting security headers remain open (AUD-057/AUD-060/AUD-079/AUD-103) |
 | Awwab and advanced autonomous behavior | Planned / out of current scope | Consider only after the FocusOS foundation and its domain interfaces are stable |
 
 Status definitions:
