@@ -112,9 +112,10 @@
 49. Habit creation generates a fresh Activity ID on every retry, so an ambiguous committed write can create duplicate Habits (AUD-063).
 50. Backup restore does not rehydrate JSON-serialized Firestore Timestamp values, so restored timestamp fields can become ordinary maps (AUD-064).
 51. Timetable activation rewrites all Timetables in one batch and fails when the collection reaches Firestore's 500-write limit (AUD-065).
+52. Dashboard and Timetables read the entire date-keyed completion history although both only use today's record (AUD-066).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-065; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-066; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 

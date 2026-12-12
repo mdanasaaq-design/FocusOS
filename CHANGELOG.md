@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Timetable completion read scope
+
+- Confirmed Dashboard and Timetables subscribe to every date-keyed completion document even though both screens only read today's completion map (AUD-066).
+- Added Phase 6 acceptance for a current-day document subscription and bounded historical queries. No Timetable data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Timetable activation scaling
 
 - Confirmed setActiveTimetable() writes every Timetable in one batch; Firestore's 500-write limit makes activation fail for collections of 500 or more records (AUD-065).

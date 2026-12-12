@@ -58,6 +58,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Compare Habit creation with other Activity creation flows and confirm retry attempts allocate different IDs (AUD-063).
 - [x] Trace Firestore Timestamp serialization through JSON export and restore; confirm tagged objects are not revived before writes (AUD-064).
 - [x] Inspect Timetable activation write strategy and confirm one batch includes every document with no 500-write guard (AUD-065).
+- [x] Trace Timetable completion subscriptions and confirm current-day screens read the full unbounded date history (AUD-066).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).

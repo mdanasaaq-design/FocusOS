@@ -700,6 +700,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-063: Habit creation generates a fresh Activity ID on every click/retry; an ambiguous committed write can produce duplicate Habits.
 - AUD-064: Backup export JSON-serializes Firestore Timestamps, but restore writes parsed tagged objects without rehydrating them to Timestamp instances.
 - AUD-065: Timetable activation rewrites every Timetable in one batch; Firestore's 500-write ceiling makes activation fail once a user has 500 or more Timetables.
+- AUD-066: Dashboard and Timetables subscribe to the entire date-keyed completion collection although both only read today's document.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -757,3 +758,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Traced the active Timetable contract. setActiveTimetable() reads every Timetable and writes every document in one atomic batch; Firestore's 500-write ceiling means the operation fails at 500 or more Timetables (AUD-065).
 - Added Phase 6 acceptance for a bounded active-ID contract, backward compatibility and emulator coverage around the write limit. No Timetable records were changed.
+
+
+## 2026-12-12 — Phase 0 Timetable completion read-cost audit
+
+- Confirmed both Dashboard and Timetables consume only the current date's completion map, while subscribeTimetableCompletions() listens to every date document with no query bound (AUD-066).
+- Added Phase 6 acceptance for a current-day document subscription and bounded historical range reads. No completion records were changed.

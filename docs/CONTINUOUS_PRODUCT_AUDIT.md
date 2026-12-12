@@ -1034,3 +1034,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `src/lib/data.js:setActiveTimetable()` reads the entire `timetables` collection and issues one `writeBatch` update for every document so exactly one record has `active: true`. Firestore batches are limited to 500 writes. Since the application does not cap the number of Timetables, a user with 500 or more records cannot activate any Timetable; the atomic batch fails. The full-collection read and rewrite also creates increasing read/write cost for a simple active-selection operation.
 
 **Required correction:** replace the fan-out flag update with a bounded single-source-of-truth active Timetable reference (for example, an active ID in the user config) or another design that preserves the single-active invariant without rewriting every record. Define backward compatibility for existing `active` flags and add emulator tests at and above the 500-document boundary, including concurrent activation.
+
+
+## 45. Audit batch — 2026-12-12: Timetable completion query scope
+
+### AUD-066 — Dashboard and Timetables subscribe to the entire completion history to read today's record
+
+**Severity:** P2 scalability and read-cost  
+**Status:** Confirmed unbounded read — Phase 6 correction required
+
+`src/lib/data.js:346-350` subscribes to the entire `timetableCompletions` collection with no date filter or limit. Both `Dashboard.jsx` and `Timetables.jsx` use the subscription only to read `completions[today]`; neither screen needs the full historical collection for its current UI. Since the collection stores one document per date, the listener grows by roughly one document per active day and re-reads the entire history for both screens.
+
+**Required correction:** subscribe to the current date document directly for current-day completion state. If historical completion views are introduced, use bounded date-range queries and pagination. Add tests proving the current-day UI does not read unrelated historical documents and that changing the configured date/timezone selects the correct date key.
