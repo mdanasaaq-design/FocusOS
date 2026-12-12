@@ -1530,3 +1530,21 @@ scripts/test-progress.mjs exercises calculateLeafProgress(), aggregateChildrenPr
 - Added AUD-100: progress-domain checks are not part of npm test or the standard CI workflow; the manual script also has a stale assertion label.
 - Reviewed package.json: npm test does include nodeValidation, nodeTree, pageTree, pageLifecycle, pageLifecycle-data and legacyMigration scripts; it does not include test-progress. Emulator-specific real-Firestore scripts are invoked by the CI emulator job.
 - No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### AUD-101 — Production smoke workflow builds and tests on Node 22 while primary CI uses Node 24
+
+**Severity:** P2 verification consistency  
+**Status:** Confirmed workflow version drift — Phase 10 correction required
+
+The primary CI workflow uses Node 24 for npm ci, lint, unit/domain tests and production build. The separate production-smoke workflow uses Node 22 for npm ci, npm test and build. The repository's documented development baseline and current CI verification use Node 24, so the smoke workflow can exercise a different runtime/dependency behavior from the release verification path. The smoke test also targets the deployed URL rather than proving the checked-out commit is deployed; that limitation remains documented separately under AUD-057.
+
+**Required correction:** align the smoke workflow's Node version with the supported project runtime, or explicitly test a declared Node support matrix. Keep deployed-site smoke status separate from source-commit verification.
+
+### Audit batch — 2026-12-13 continuation: CI and workflow configuration
+
+- Reviewed the full primary CI and production-smoke workflows, Playwright configurations and test orchestration. Confirmed primary CI uses Node 24, while production smoke uses Node 22.
+- Confirmed the E2E job builds with VITE_FOCUSOS_E2E_TESTS=true and emulator credentials, and the source hooks are guarded by that explicit Vite environment flag.
+- Confirmed docs-only changes are excluded from the primary CI workflow by paths-ignore; no CI run is expected for this documentation-only PR.
+- Added AUD-101 for Node runtime drift in the production-smoke workflow. Existing AUD-012/AUD-013/AUD-057 remain the authority for dependency advisories, split dependency graphs and deployed-smoke limitations.
+- No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
