@@ -1812,3 +1812,5 @@ This is the foundational commit all subsequent batches build on.
 - Page capability runtime activity subscriptions are now bounded to the most recent 30 days.
 - Full Page History remains available separately, while live capability tools avoid loading unbounded historical activity.
 - This reduces unnecessary client-side activity processing as a Page's history grows.
+
+- Added AUD-108 after tracing Page runtime field hydration: any Page snapshot replaces local field values, so an unrelated metadata/config update from another tab can silently discard an unsaved field draft. Added a two-tab dirty-state regression requirement for Phase 7.
