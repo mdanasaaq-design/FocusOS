@@ -248,7 +248,7 @@ Purpose: complete the retained user-facing capabilities as isolated, end-to-end 
 
 Proposed internal order:
 1. Calendar, events, task deadlines and reminders using the shared configured-timezone/locale contracts (AUD-030).
-   - The primary-calendar preference must either drive a true Hijri month grid or be unavailable until that grid is implemented. Verify Tabular and Umm al-Qura month boundaries, month lengths, selected-day mapping, timezone-safe date keys and secondary Gregorian display (AUD-109).
+   - The primary-calendar preference must either drive a true Hijri month grid or be unavailable until that grid is implemented. Verify Tabular and Umm al-Qura month boundaries, month lengths, selected-day mapping, timezone-safe date keys and secondary Gregorian display (AUD-086).
 2. Timetable behavior, only after its product role is approved.
 3. Tasks and recurring task behavior.
 4. Focus Sessions and Timer.
@@ -354,7 +354,7 @@ The repository transition audit began on 2026-12-08 and continued through 2026-1
 - PR #92 is the documentation/roadmap transition on docs/layered-roadmap-transition; it remains open and unmerged. No application source or dependency changes are included in the audit continuation.
 - The audited tree contains 150 tracked files, including 77 files under src/.
 - All 77 tracked source files and the complete test/E2E/script/workflow/primary-configuration source set have now been reviewed line by line. The generated package-lock was assessed through dependency-version and npm audit evidence rather than manually line-by-line. Acceptance-level requirements-to-code-to-test traceability, owner decisions and final active-document reconciliation remain in progress.
-- The continuous audit records 106 active findings through AUD-109; AUD-068 is withdrawn and retained for traceability.
+- The continuous audit records 105 active findings through AUD-109; AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright had 50 passes and one Goals progress failure. No later application-code verification was performed. See CURRENT_VERIFICATION.md.
 - A scheduled Cloud Smoke run passed on main commit 1aa2fbf; it does not establish the exact deployed source SHA.
 - No production data, Firestore rules or Hosting deployment was changed by this transition.
