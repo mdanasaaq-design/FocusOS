@@ -21,7 +21,7 @@
 - PR #91 is open, draft, unmerged, 70 changed files spanning 10 owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
 - Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files), branch HEAD is tracked by PR #92 on `docs/layered-roadmap-transition`; verify the live head before resuming. It does not include PR #91's source changes.
 - Phase 0 is the only active phase. Full source/behavioral audit and owner-decision reconciliation are still incomplete. No Phase 1+ implementation has started under the new roadmap.
-- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. All 77 tracked src/ files have now been reviewed line by line on baseline e6acb1d. Initial inventory and coverage review are complete for all nine unit/domain test files, 57 E2E declarations, test/emulator scripts, workflows and primary configuration; final line-by-line review of remaining ranges and requirements-to-code-to-test traceability are still open. No new test commands were run. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24). The 2026-12-13 audit continuation has recorded 102 active findings through AUD-105; AUD-068 remains withdrawn. AUD-104 confirms a root-first, multi-batch Page deletion failure can strand descendants after a later 400-Page batch fails. AUD-105 records and corrects the PRD's conflict over whether Settings or Pages owns Page Builder behavior.
+- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. All 77 tracked src/ files have now been reviewed line by line on baseline e6acb1d. Initial inventory and coverage review are complete for all nine unit/domain test files, 57 E2E declarations, test/emulator scripts, workflows and primary configuration; final line-by-line review of remaining ranges and requirements-to-code-to-test traceability are still open. No new test commands were run. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24). The 2026-12-13 audit continuation has recorded 103 active findings through AUD-106; AUD-068 remains withdrawn. AUD-104 confirms a root-first, multi-batch Page deletion failure can strand descendants after a later 400-Page batch fails. AUD-105 records and corrects the PRD's conflict over whether Settings or Pages owns Page Builder behavior. AUD-106 aligns PRD capability examples with Product Direction and leaves Timetables pending D-018.
 - No application source, dependencies, Firestore rules, production data or deployment changed in the documentation transition.
 
 ## Latest exact-head verification
@@ -47,7 +47,7 @@ CI run #47894059378 on source head e6acb1d:
 - Product docs specify first-run defaults of language `en`, locale `en-IN`, timezone `Asia/Kolkata`, LTR and Gregorian with secondary Hijri display. The implementation currently resolves the device timezone; D-020 remains an owner decision.
 - Preserve stable IDs, Page/Node associations, history and existing collection contracts.
 
-## Highest-priority open audit findings (102 active findings recorded through AUD-105; AUD-068 was withdrawn after confirming route remounting)
+## Highest-priority open audit findings (103 active findings recorded through AUD-106; AUD-068 was withdrawn after confirming route remounting)
 
 See the continuous audit for full evidence and acceptance criteria. Key current findings:
 
@@ -111,6 +111,7 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-095 TimePicker can round valid timetable minutes and wrap 60 minutes without carrying the hour.
 - AUD-104 Page deletion can remove the root before a later 400-document batch fails, leaving descendants that cannot be retried through the root-based API.
 - AUD-105 PRD Settings ownership wording conflicted with the approved Pages-only Page Builder direction; the PRD text is now corrected.
+- AUD-106 PRD examples advertised Routines, standalone Reminders and Pomodoro contrary to Product Direction; examples are corrected and Timetables remain pending D-018.
 - AUD-096 Focus, Time Tracking and legacy Pomodoro active sessions are component-local until completion and can be lost on unmount/reload.
 - AUD-097 custom capability records can be created but have no Page history/edit/archive management workflow.
 - AUD-098 Focus Task association query applies its 500-record limit before filtering, potentially hiding older Tasks.
