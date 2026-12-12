@@ -144,13 +144,13 @@ node scripts/test-nodeValidation.mjs
 
 ```bash
 npm run build
-firebase deploy
+firebase deploy --project focusos-7cd08
 ```
 
 Rules only:
 
 ```bash
-firebase deploy --only firestore:rules
+firebase deploy --only firestore:rules --project focusos-7cd08
 ```
 
 ## Repository documentation
@@ -198,10 +198,6 @@ firebase.json         Firebase configuration
 
 The Firebase Web configuration is embedded into the Vite bundle at build time. Before building for production, populate the local `.env` file with the six `VITE_FIREBASE_*` values from **Firebase Console → Project settings → General → Your apps → Web app configuration**. In particular, `VITE_FIREBASE_API_KEY` must be the valid Web API key for project `focusos-7cd08`; do not use emulator/demo values in a production build.
 
-After correcting the configuration, run the guarded Hosting deployment command. It checks the production Firebase settings, builds the bundle, and then deploys Hosting:
+**Deployment is currently blocked by open release-gate findings.** The preflight does not mirror Vite's production environment-file precedence (AUD-060), and the Hosting script does not explicitly pin the Firebase project (AUD-079). Do not run `npm run deploy:hosting` or change Firestore rules until these findings are corrected and the owner explicitly approves the operation.
 
-```bash
-npm run deploy:hosting
-```
-
-Then verify the deployed app with the production smoke workflow. A successful HTTP response is not sufficient: the smoke test must confirm that the sign-in screen or authenticated navigation actually renders.
+For any future authorized manual deployment, always specify `--project focusos-7cd08` explicitly as shown above. After the deployment workflow is corrected and approved, verify the deployed app with the production smoke workflow. A successful HTTP response is not sufficient: the smoke test must confirm that the sign-in screen or authenticated navigation actually renders.
