@@ -69,6 +69,7 @@ Work:
 - Stabilise Firebase app initialization and the shared preference, locale and timezone/date-key contracts before dependent authentication, database and feature phases.
 - Unify date-only arithmetic, locale formatting, reminder recurrence, Calendar grids and Hijri conversion around the configured timezone/locale (AUD-030).
 - Define authentication-to-data access boundaries, Firestore ownership/security model and backup inventory.
+- Set explicit least-privilege GitHub Actions token permissions for every workflow, starting with `contents: read`; add permissions only to jobs that demonstrably require them and verify push, pull-request, schedule and workflow_dispatch behavior (AUD-110).
 - Define shared error, loading, empty, validation and recovery contracts.
 - Review dependency and build-tool strategy.
 - Map legacy adapters and compatibility boundaries.
@@ -78,6 +79,7 @@ Exit gate:
 - No unresolved core Page/Node/Tool or data-ownership contradiction.
 - Every domain has a clear owner and dependency direction.
 - Data contracts and migration invariants are documented and testable.
+- CI and production-smoke workflows declare explicit least-privilege token permissions and no unnecessary repository/deployment write scopes.
 - Shared interfaces are stable enough for UX, frontend and feature implementation.
 
 ### Phase 2 — UX and information architecture
