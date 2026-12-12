@@ -1565,3 +1565,19 @@ package.json exposes test:e2e, test:e2e:phase2 and test:e2e:phase3 scripts, and 
 - Confirmed CI installs @playwright/test@1.55.0 transiently, while the package manifest and lockfile do not declare it; docs/testing.md exposes the Phase 3 command without explaining local prerequisites.
 - Added AUD-102 for clean-checkout local E2E reproducibility. CI remains the current browser verification authority; no local browser run was performed.
 - No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### AUD-103 — Firebase Hosting has no explicit, verified application security-header policy
+
+**Severity:** P2 production security hardening  
+**Status:** Confirmed repository configuration gap — Phase 10 release gate
+
+firebase.json defines the Hosting site, public directory, ignore rules and SPA rewrite, but no explicit response headers. The repository therefore does not define or test an application policy for Content-Security-Policy/frame-ancestors, X-Content-Type-Options, Referrer-Policy, Permissions-Policy or HSTS expectations. The production smoke test verifies HTTP response and application mount but does not assert security headers. Firebase Hosting may provide platform defaults, but those defaults are not a substitute for a documented and verified application policy.
+
+**Required correction:** define a least-privilege header policy compatible with Firebase Auth, required Google endpoints and the current external font source; add production smoke assertions for the headers actually expected. Verify CSP in report-only mode before enforcement to avoid breaking authentication, fonts or emulator/browser workflows.
+
+### Audit batch — 2026-12-13 continuation: Hosting security posture
+
+- Rechecked firebase.json, .firebaserc, the deployment preflight and production-smoke test. Confirmed no explicit Hosting response-header policy or header assertions are defined in the repository.
+- Added AUD-103 as a release-hardening requirement; no header policy was deployed or changed during this audit.
+- No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
