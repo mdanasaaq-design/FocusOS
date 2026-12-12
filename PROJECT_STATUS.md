@@ -13,7 +13,7 @@
 - Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
 - PR #91: open, draft, 70 files changed relative to main; the ownership matrix maps them across 10 phases. Preserve it; do not merge as-is or treat it as a single implementation package.
 - Audited tree: 150 tracked files, 77 under src/.
-- Continuous audit: 106 active findings through AUD-109; AUD-068 is withdrawn and retained for traceability.
+- Continuous audit: 105 active findings through AUD-109; AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - New active planning authorities: docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
 - New phase percentages have not been calculated. Old Phase 0–4 percentages are not comparable and are superseded.
 
@@ -161,7 +161,7 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 75. PRD capability examples and the Timetables scope qualifier have been corrected; verify cross-document consistency before closing the finding (AUD-106).
 76. CLAUDE.md misclassified the legacy app-module registry, implied obsolete config/main module toggles, overstated Analytics storage and Calendar's Hijri grid, and described an unreferenced Academics route as active; its architecture/navigation guidance is corrected (AUD-107).
 77. UserPage replaces local Page field values on every Firestore Page snapshot without checking for dirty edits, so another tab's Page metadata/config change can silently discard unsaved field values (AUD-108).
-78. Settings and onboarding allow Hijri as the primary calendar, but Calendar always renders Gregorian month cells and only changes the month label, so the selected primary system is misleading (AUD-109).
+78. AUD-109 was withdrawn as a duplicate of AUD-086; its onboarding/Settings selector and E2E coverage evidence has been merged into the existing primary-Hijri Calendar finding.
 
 ### Next action
 Complete acceptance-level requirements-to-code-to-test traceability; reconcile all active documents and project memory, including PRD/rules corrections AUD-105, capability-scope correction AUD-106 and Claude guidance AUD-107; and resolve owner decisions D-015–D-018 and D-020–D-021 before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
