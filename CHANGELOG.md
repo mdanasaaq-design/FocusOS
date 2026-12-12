@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Reminder recurrence boundaries
+
+- Confirmed monthly Reminders anchored on days 29–31 skip shorter months, unlike the planning recurrence helper which clamps to month end; yearly Feb 29 policy is undefined (AUD-084).
+- Added Phase 7 acceptance for a shared recurrence contract and month-end/leap-year tests. No Reminder data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Date Format preference behavior
 
 - Confirmed the Date Format setting is persisted but not consumed by formatConfiguredDate(), so selecting Short/Medium/Long/Full does not consistently affect date displays (AUD-083).

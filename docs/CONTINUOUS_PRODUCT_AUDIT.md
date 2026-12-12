@@ -1249,3 +1249,15 @@ The active Page and Node field renderers use `<input type="number">` for Number 
 `DEFAULT_PREFERENCES` defines `dateFormat` and `SystemPreferences.jsx` lets users choose Short, Medium, Long or Full. However, `formatConfiguredDate()` in `src/lib/preferences.js` does not read `preferences.dateFormat`; it only forwards caller-supplied Intl options. The inspected date-rendering call sites either pass their own fixed options or use other hard-coded/local formatters. Changing Date Format therefore does not consistently change displayed dates, despite the setting being presented as a system-wide preference.
 
 **Required correction:** define one mapping from the four preference values to Intl `dateStyle` and use it as the default in the shared date formatter, while allowing explicit per-component overrides only where product requirements justify them. Migrate active date displays to the shared formatter and add tests for all four formats across locale/timezone settings.
+
+
+## 63. Audit batch — 2026-12-12: monthly/yearly Reminder calendar boundaries
+
+### AUD-084 — Monthly Reminders anchored on days 29–31 skip months without that day
+
+**Severity:** P2 recurrence correctness  
+**Status:** Confirmed boundary behavior — Phase 7 correction required
+
+`src/lib/reminders.js:37-40` implements monthly recurrence by requiring the occurrence day-of-month to equal the anchor day exactly. A Reminder anchored on the 29th, 30th or 31st therefore has no occurrence in shorter months (for example, a 31st-anchored Reminder skips February, April, June, September and November). The shared planning helper `nextScheduledDate()` already clamps monthly recurrences to the last valid day of the month, so the two recurrence systems behave inconsistently. Yearly February 29 Reminders also have no occurrence in non-leap years, but the intended fallback is not documented.
+
+**Required correction:** define one recurrence policy for month-end and leap-day anchors and use it consistently in Reminder and Task/Goal scheduling. Prefer clamping to the last valid day for monthly anchors; explicitly decide whether Feb 29 yearly events move to Feb 28 or Mar 1. Add tests for 29th/30th/31st, leap years and timezone boundaries.

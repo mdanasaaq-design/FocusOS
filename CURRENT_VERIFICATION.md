@@ -717,6 +717,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-081: Number/Percentage/Duration inputs persist raw strings rather than schema-normalized numbers.
 - AUD-082: Page daily field values are stored in a growing date-keyed map on one Page document and can eventually exceed Firestore's 1 MiB document limit.
 - AUD-083: Date Format is exposed and persisted in preferences but formatConfiguredDate() does not apply it.
+- AUD-084: Monthly Reminder recurrence requires the exact anchor day, so anchors on days 29–31 skip shorter months; yearly Feb 29 behavior is undefined.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -881,3 +882,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Compared SystemPreferences Date Format options with the shared formatter. dateFormat is persisted but not read by formatConfiguredDate(), and active date displays use fixed/local options instead (AUD-083).
 - Added Phase 4 acceptance for a shared dateStyle mapping and tests across all four formats, locales and timezones. No preferences or application code changed.
+
+
+## 2026-12-12 — Phase 0 Reminder recurrence audit
+
+- Compared Reminder monthly recurrence with planning.nextScheduledDate(). Reminder recurrence requires an exact day-of-month and skips shorter months for anchors on days 29–31, while planning clamps to the last day (AUD-084). Yearly Feb 29 behavior also lacks a defined policy.
+- Added Phase 7 acceptance for one shared recurrence policy and month-end/leap-year tests. No reminders or application code changed.
