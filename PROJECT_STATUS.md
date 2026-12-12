@@ -164,10 +164,10 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 78. AUD-109 was withdrawn as a duplicate of AUD-086; its onboarding/Settings selector and E2E coverage evidence has been merged into the existing primary-Hijri Calendar finding.
 79. The same built-in feature key can be enabled as a Page capability and placed as a Tool View on the same Page, creating potentially duplicate surfaces; owner decision D-022 is pending.
 80. The primary-Hijri selector/grid mismatch remains tracked under AUD-086; owner decision D-023 must choose true Hijri month-grid support or explicit capability gating.
-79. Neither GitHub Actions workflow declares least-privilege GITHUB_TOKEN permissions; current effective token scope depends on repository defaults (AUD-110).
+80. Neither GitHub Actions workflow declares least-privilege GITHUB_TOKEN permissions; current effective token scope depends on repository defaults (AUD-110).
 
 ### Next action
-Complete acceptance-level requirements-to-code-to-test traceability; reconcile all active documents and project memory, including PRD/rules corrections AUD-105, capability-scope correction AUD-106 and Claude guidance AUD-107; and resolve owner decisions D-015–D-018 and D-020–D-023 before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Complete acceptance-level requirements-to-code-to-test traceability; reconcile all active documents and project memory, including PRD/rules corrections AUD-105, capability-scope correction AUD-106, Claude guidance AUD-107 and least-privilege workflow permissions AUD-110; and resolve owner decisions D-015–D-018 and D-020–D-023 before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
