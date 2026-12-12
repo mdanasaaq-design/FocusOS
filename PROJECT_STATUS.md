@@ -13,7 +13,7 @@
 - Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
 - PR #91: open, draft, 70 files changed relative to main; the ownership matrix maps them across 10 phases. Preserve it; do not merge as-is or treat it as a single implementation package.
 - Audited tree: 150 tracked files, 77 under src/.
-- Continuous audit: 105 active findings through AUD-109; AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- Continuous audit: 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - New active planning authorities: docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
 - New phase percentages have not been calculated. Old Phase 0–4 percentages are not comparable and are superseded.
 
