@@ -232,7 +232,7 @@ Proposed internal order:
 2. Timetable behavior, only after its product role is approved.
 3. Tasks and recurring task behavior.
 4. Focus Sessions and Timer.
-5. Habits and check-in history.
+5. Habits and check-in history, including exact long-term streak calculation and retry-safe Habit creation (AUD-062/AUD-063).
 6. Goals and progress history.
 7. Workouts and Measurements.
 8. Study/Work hierarchy and legacy import compatibility.
@@ -306,6 +306,7 @@ Purpose: safely publish and operate the verified product.
 Work:
 - Freeze the exact release candidate and verify source provenance.
 - Verify Firebase project, Hosting configuration, Firestore rules and indexes.
+- Validate the effective Vite production environment—not only root `.env`—and reject emulator/E2E test flags before release build/deploy (AUD-060).
 - Verify backup and recovery procedures.
 - Review production security and dependency posture.
 - Obtain explicit owner approval for deployment and any production rules/data operation.
@@ -322,7 +323,7 @@ Exit gate:
 
 ## 4. Current transition baseline
 
-The repository was inspected through GitHub on 2026-12-08.
+The initial repository transition audit began on 2026-12-08 and was extended through 2026-12-12.
 
 - Repository: mdanasaaq-design/FocusOS.
 - Default branch baseline: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.

@@ -14,12 +14,12 @@
 - The user is product owner. ChatGPT owns architecture, implementation, integration and GitHub changes; Claude reviews/documentation; Perplexity researches when needed. Do not use Antigravity.
 - Execute one phase at a time. Do not implement later phases in parallel. Preserve existing user data and contracts; ask before destructive production operations, migrations, security-sensitive Firebase changes or deployment.
 
-## Current repository state — 2026-12-09
+## Current repository state — 2026-12-12
 
 - `main`: `1aa2fbf98318c362febf6a767aa2597ab32ab436`.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
 - PR #91 is open, draft, unmerged, 70 changed files spanning 10 owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
-- Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files). It does not include PR #91's source changes.
+- Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files), latest head `7ca0b6a`. It does not include PR #91's source changes.
 - Phase 0 is the only active phase. Full source/behavioral audit and owner-decision reconciliation are still incomplete. No Phase 1+ implementation has started under the new roadmap.
 - The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24).
 - No application source, dependencies, Firestore rules, production data or deployment changed in the documentation transition.
@@ -47,7 +47,7 @@ CI run #47894059378 on source head e6acb1d:
 - Default preferences: language `en`, locale `en-IN`, timezone `Asia/Kolkata`, LTR, Gregorian calendar with secondary Hijri display.
 - Preserve stable IDs, Page/Node associations, history and existing collection contracts.
 
-## Highest-priority open audit findings
+## Highest-priority open audit findings (65 findings recorded through AUD-066)
 
 See the continuous audit for full evidence and acceptance criteria. Key current findings:
 
@@ -86,6 +86,16 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-054 SystemPreferences normalizes raw input on every keystroke and replaces dirty drafts on config snapshots; timezone/locale/greeting editing needs draft state and validation.
 - AUD-055 Node mutations and activity-log writes are non-atomic; failed log writes can leave committed changes with misleading errors and inconsistent retry history.
 - AUD-056 backup restore enforces transaction bytes but not Firestore's 1 MiB per-document limit; oversized records can leave a partially restored backup.
+- AUD-057 production smoke captures console/request/HTTP errors but does not evaluate them on the success path.
+- AUD-058 `.gitignore` does not cover all Vite mode files such as `.env.production`; no real env file is currently tracked.
+- AUD-059 custom capability updates can persist empty names although creation rejects them.
+- AUD-060 Hosting preflight reads `.env` but not Vite's higher-precedence production-mode files; it can validate a different Firebase config than the build embeds.
+- AUD-061 backup export reads collections and Node subcollections through independent snapshots, so concurrent edits can produce a mixed-time backup.
+- AUD-062 Habit streak calculation silently caps at 520 periods even though all scoped check-ins are loaded.
+- AUD-063 Habit creation allocates a new Activity ID on every retry and can duplicate after an ambiguous committed write.
+- AUD-064 backup restore does not rehydrate JSON-serialized Firestore Timestamp values.
+- AUD-065 Timetable activation rewrites all records in one batch and fails at Firestore's 500-write ceiling.
+- AUD-066 Dashboard and Timetables subscribe to the entire date-keyed completion history although both use only today's record.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
 ## Pending owner / architecture decisions

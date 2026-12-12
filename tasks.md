@@ -142,6 +142,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Reject oversized backup documents during preflight before any restore chunk commits; test a late oversized record (AUD-056).
 - [ ] Define and verify backup export consistency under concurrent writes; do not claim point-in-time recovery unless a consistent snapshot or change-detection protocol is implemented (AUD-061).
 - [ ] Preserve Firestore Timestamp types through backup JSON round-trip; revive tagged values and test restored lifecycle/query behavior (AUD-064).
+- [ ] Replace all-Timetable activation batch with a bounded active-ID contract; test 500+ records and concurrent activation (AUD-065).
+- [ ] Subscribe to today's Timetable completion document only; use bounded date ranges for any future history view (AUD-066).
 - [ ] Verify migration safety and preservation.
 - [ ] Pass database exit gate.
 
@@ -206,6 +208,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 ## Phase 11 — Release and production readiness
 **Status: Queued**
 
+- [ ] Validate the effective Vite production Firebase configuration, including `.env.production` precedence and rejection of emulator/E2E test flags (AUD-060).
 - [ ] Verify exact release source, Firebase project, Hosting and Firestore rules provenance.
 - [ ] Verify backup/recovery and rollback.
 - [ ] Obtain explicit owner approval for deployment and production data/rules operations.
