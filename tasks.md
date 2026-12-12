@@ -55,6 +55,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Confirmed Time Tracking accepts zero/negative manual durations and Focus break duration is not clamped at the handler boundary (AUD-099).
 - [x] Confirmed the Node progress-domain script is excluded from npm test and CI (AUD-100).
 - [x] Confirmed production-smoke workflow uses Node 22 while primary CI uses Node 24 (AUD-101).
+- [x] Confirmed local E2E scripts require an undeclared transient Playwright dependency and undocumented emulator setup (AUD-102).
 - [x] Completed full line-by-line review of PageCapabilityRuntime.jsx across Tasks, Focus, Timer, Habits, Goals, Workouts, Measurements, Analytics and Custom Capability.
 - [x] Reviewed shared UI primitives and primary Vite/Firebase/Playwright/Tailwind configuration files; remaining configuration and full test traceability are still open.
 
