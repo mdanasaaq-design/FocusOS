@@ -1106,3 +1106,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `DashboardBuilder.jsx` describes Page bindings as live capabilities and allows users to add both Page and Node capability widgets. However, `Dashboard.jsx` renders a Page-capability widget as only the Page name, capability key and an “Open Page” link. Node-capability widgets similarly show the Node name, capability key and total capability count, not the selected capability's actual data or activity. The stored `view` value is not used to select a capability-specific renderer. Users can therefore configure a widget that appears to bind live capability data but displays only a navigation/metadata placeholder.
 
 **Required correction:** define supported summary views per capability and implement real data bindings for them, or relabel these as navigation shortcuts and disable “live capability” language until supported. Add acceptance tests proving each advertised widget displays the selected Page/Node capability's current data and respects record scope.
+
+
+## 51. Audit batch — 2026-12-12: Dashboard legacy query bounds
+
+### AUD-072 — Dashboard subscribes to several unbounded legacy collections for current-day/active records
+
+**Severity:** P2 scalability and read-cost  
+**Status:** Confirmed unbounded query scope — Phase 6 correction required
+
+The Dashboard subscribes to the complete `deadlines`, `reminders`, `timetables`, `pomodoroSessions` and `exerciseLogs` collections through `subscribeCollection()`, and to all date-keyed `habitLogs` through `subscribeHabitLogs()`. Its current widgets primarily need upcoming deadlines/reminders, the active Timetable, today's Pomodoro sessions and today's Exercise logs; Habit streaks need a separately defined history/aggregation strategy. These listeners have no server-side query bounds, so read volume and listener update payloads grow with the user's entire legacy history. The same Dashboard also has a bounded 90-day Activity query, but that does not constrain these legacy collections.
+
+**Required correction:** replace full-collection subscriptions with purpose-specific query contracts: active Timetable only, date-bounded Pomodoro/Exercise/Deadline reads, recurrence-aware Reminder reads, and a documented bounded/aggregated Habit-history strategy. Preserve any historical views through pagination. Add emulator tests that seed old records and verify current Dashboard widgets do not read unrelated history.

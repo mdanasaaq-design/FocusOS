@@ -706,6 +706,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-069: Tool Launcher allows Save defaults before the first settings snapshot; it can overwrite persisted values with registry defaults during a slow/failed read.
 - AUD-070: Standalone/Page Tool runtimes mount before saved Tool settings hydrate; a later Focus config snapshot can reset an active timer.
 - AUD-071: Page/Node Dashboard capability bindings render Page/Node metadata and a link/count rather than the selected capability's live data.
+- AUD-072: Dashboard subscribes to complete legacy collections for upcoming/current-day widgets, without server-side bounds.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -799,3 +800,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Compared DashboardBuilder's “live capability” binding language with Dashboard renderers. Page widgets show a Page/capability label and link; Node widgets show a Node/capability label and capability count, not capability data (AUD-071).
 - Added Phase 7 acceptance for real capability summary views or an honest navigation-shortcut contract. No Dashboard data or application code changed.
+
+
+## 2026-12-12 — Phase 0 Dashboard query-scope audit
+
+- Traced Dashboard subscriptions and found unbounded listeners for legacy deadlines, reminders, Timetables, Pomodoro sessions, Exercise logs and date-keyed Habit logs. Several widgets use only current/upcoming/active records, while Habit history needs an explicit aggregate/range strategy (AUD-072).
+- Added Phase 6 acceptance for purpose-specific bounded queries and history pagination/aggregation. No Dashboard data or application code changed.

@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Dashboard legacy query bounds
+
+- Confirmed Dashboard subscribes to full legacy deadlines, reminders, Timetables, Pomodoro sessions, Exercise logs and Habit logs without server-side bounds, although several widgets use only current/upcoming records (AUD-072).
+- Added Phase 6 acceptance for purpose-specific bounded queries and explicit Habit-history strategy. No user data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Dashboard capability binding behavior
 
 - Confirmed Page/Node Dashboard bindings show metadata and navigation/count placeholders rather than the selected capability's live data, despite “live capability” language in the builder (AUD-071).
