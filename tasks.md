@@ -25,7 +25,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Review Page permanent deletion for >400-descendant chunk failure/retry; record confirmed root-first partial-commit defect as AUD-104, including the existing test that codifies root-first deletion order, and add its recovery test to Phase 7 acceptance.
 - [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
-- [x] Correct the PRD's ambiguous Settings/Page Builder ownership statement to match PRODUCT_DIRECTION and architecture (AUD-105).
+- [x] Correct PRD and rules.md Settings/Page Builder ownership statements to match PRODUCT_DIRECTION and architecture (AUD-105).
 - [x] Align PRD capability families/examples with PRODUCT_DIRECTION: Focus Sessions, record-linked reminders, tracking primitives rather than a generic Tracking tool, no Routines example, and Timetables explicitly pending D-018 (AUD-106).
 - [x] Correct CLAUDE.md's legacy module/capability registry map, obsolete enabledModules navigation guidance, Analytics storage claim, Calendar Hijri description and Academics route status against source (AUD-107).
 - [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
