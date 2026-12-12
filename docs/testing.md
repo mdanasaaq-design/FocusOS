@@ -55,6 +55,6 @@ Firebase Auth and Firestore emulator tests must use disposable accounts and synt
 ## Current audit status — 2026-12-13
 
 - The exact verification baseline remains CI run #47894059378 on source commit e6acb1d. No later application-code change has been accepted or verified.
-- The Phase 0 source audit has continued as documentation-only work. It records 94 active findings through AUD-097; AUD-068 is withdrawn and retained for traceability.
+- The Phase 0 source audit has continued as documentation-only work. It records 95 active findings through AUD-098; AUD-068 is withdrawn and retained for traceability.
 - The latest audit-only commits did not run tests, lint, build, emulator checks or browser tests. Do not interpret audit progress as new verification evidence.
 - Use docs/CONTINUOUS_PRODUCT_AUDIT.md for the authoritative finding list, evidence, file-review coverage and remaining Phase 0 gaps. Use CURRENT_VERIFICATION.md only for observed test/CI/deployment evidence.
