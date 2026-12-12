@@ -26,7 +26,7 @@
 - [x] Independently validate the matrix against the audited tree: 150/150 files assigned exactly once, no missing or duplicate paths.
 - [x] Latest exact-head CI evidence retrieved.
 - [x] Full end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d.
-- [ ] Final line-by-line review of remaining E2E/test/script/configuration ranges; initial inventory of all nine unit-test files, 57 E2E declarations, test/emulator scripts, both workflows, Playwright configs and primary Firebase/Vite/build configuration is complete.
+- [x] Final line-by-line review of all nine unit/domain test files, 57 E2E declarations, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line-by-line.
 - [x] Create an initial requirements-to-code-to-test traceability map across the major product domains.
 - [ ] Complete acceptance-level mapping for every retained PRD criterion, caller, persistence contract, failure/retry path and regression test.
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
@@ -164,7 +164,7 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 78. Settings and onboarding allow Hijri as the primary calendar, but Calendar always renders Gregorian month cells and only changes the month label, so the selected primary system is misleading (AUD-109).
 
 ### Next action
-Finish the line-by-line review of remaining E2E/test/script/configuration ranges; complete acceptance-level requirements-to-code-to-test traceability; reconcile all active documents and project memory, including PRD/rules corrections AUD-105, capability-scope correction AUD-106 and Claude guidance AUD-107; and resolve owner decisions D-015–D-018 and D-020–D-021 before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Complete acceptance-level requirements-to-code-to-test traceability; reconcile all active documents and project memory, including PRD/rules corrections AUD-105, capability-scope correction AUD-106 and Claude guidance AUD-107; and resolve owner decisions D-015–D-018 and D-020–D-021 before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
