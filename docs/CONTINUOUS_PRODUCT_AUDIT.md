@@ -1151,3 +1151,15 @@ The Dashboard subscribes to the complete `deadlines`, `reminders`, `timetables`,
 The Dashboard's custom `lineChart` and `areaChart` widgets render SVG polylines/polygons without accessible names, titles or an equivalent data summary. The `barChart` and `heatmap` widgets communicate values primarily through bar height/opacity; the rendered text contains day labels but not the underlying numeric values or an accessible series description. Users relying on screen readers cannot retrieve the same chart information available visually.
 
 **Required correction:** provide each chart with a meaningful accessible name and a textual data summary or table containing the underlying labels and values. Ensure decorative SVG paths are hidden from assistive technology when a complete text alternative is present. Add accessibility tests for all chart widget types.
+
+
+## 55. Audit batch — 2026-12-12: Sidebar storage failure handling
+
+### AUD-076 — Sidebar localStorage access is not consistently guarded
+
+**Severity:** P3 resilience  
+**Status:** Confirmed browser-storage edge case — Phase 4 correction required
+
+`src/components/Sidebar.jsx` reads `localStorage.getItem(LS_KEY)` directly in a state initializer, while the expanded-state initializer catches read failures. Both `localStorage.setItem()` effects are also unguarded. In browsers or embedded contexts where storage access is disabled or throws a `SecurityError`/quota exception, the initial read can crash Sidebar rendering and writes can emit uncaught effect errors.
+
+**Required correction:** centralize storage access behind safe read/write helpers that catch access and serialization failures, fall back to in-memory defaults, and do not prevent navigation from rendering. Add tests with getItem/setItem throwing.

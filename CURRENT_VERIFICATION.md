@@ -709,6 +709,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-073: PreferenceRuntime and Sidebar independently subscribe to the same config; route remounts recreate listeners and independently hydrate preferences.
 - AUD-074: Closed mobile Sidebar is visually translated off-screen but remains keyboard-focusable; the open drawer lacks focus trap, Escape handling and focus restoration.
 - AUD-075: Dashboard line/area charts expose SVG shapes without accessible data summaries; bar/heatmap values are conveyed mainly through geometry/opacity.
+- AUD-076: Sidebar reads/writes localStorage without consistent exception handling; blocked storage can crash initialization or emit uncaught effect errors.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -825,3 +826,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Inspected all Dashboard chart renderers. Line/area charts have no accessible name or data alternative; bar/heatmap values are primarily visual and do not expose their numeric series to assistive technology (AUD-075).
 - Added Phase 10 acceptance for accessible names and textual data summaries/tables across chart types. No Dashboard data or application code changed.
+
+
+## 2026-12-12 — Phase 0 Sidebar storage resilience audit
+
+- Compared Sidebar localStorage reads/writes. Expanded-state read catches errors, but collapsed-state read and both write effects are unguarded (AUD-076).
+- Added Phase 4 acceptance for safe storage helpers and throwing-storage tests. No browser storage or user settings were changed.

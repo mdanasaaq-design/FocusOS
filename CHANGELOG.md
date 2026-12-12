@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Sidebar storage resilience
+
+- Confirmed Sidebar's collapsed-state localStorage read and both storage writes are unguarded, unlike the expanded-state read (AUD-076).
+- Added Phase 4 acceptance for safe storage helpers and throwing-storage tests. No browser storage or user settings changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Dashboard chart accessibility
 
 - Confirmed line/area chart SVGs lack accessible data alternatives and bar/heatmap values are primarily visual (AUD-075).
