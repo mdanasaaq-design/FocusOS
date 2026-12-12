@@ -1422,3 +1422,21 @@ Pages.jsx lines 176–186 run an effect whenever the selectedPage object changes
 - Added AUD-094: the Pages editor's selectedPage hydration effect resets its draft on every selected Page object change without respecting the existing isDirty state.
 - Confirmed the E2E Page save failure test covers a rejected save with a retained local draft, but does not cover an incoming Firestore snapshot while the draft is dirty.
 - No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### AUD-095 — TimePicker silently rounds valid timetable minutes and can wrap 60 minutes without carrying the hour
+
+**Severity:** P2 user-data integrity  
+**Status:** Confirmed value transformation mismatch — Phase 8 correction required
+
+TimePicker.jsx lines 14–18 rounds any minute that is not a multiple of five to the nearest five-minute option. When the rounded result is 60, it applies modulo 60 and returns 00 without incrementing the hour. Timetable validation in lib/timetable.js accepts every valid HH:mm minute value (00–59), so values such as 09:58 are valid and can exist in persisted data. Opening such an entry displays 09:00; changing only the hour or AM/PM then writes the snapped 00 minutes, silently changing the stored time. Other non-five-minute values are also silently changed when the user interacts with the hour/period controls.
+
+**Required correction:** preserve arbitrary valid minutes when editing, or make five-minute snapping an explicit user-confirmed normalization that carries overflow into the hour and is reflected in the draft. Add unit/browser tests for 09:58, 09:59, 09:02, 12:58 and 23:59; changing hour or AM/PM must not silently change minutes or wrap the day.
+
+### Audit batch — 2026-12-13 continuation: shared UI primitives and build/runtime configuration
+
+- Full-file review completed for src/components/LiveClock.jsx (1–37), src/components/Logo.jsx (1–10), src/components/ProgressRing.jsx (1–50), src/components/StatCard.jsx (1–26), src/components/TimePicker.jsx (1–66), src/components/NodeFieldValueEditor.jsx (1–91), src/data/nodeActivity.js (1–27), src/domain/measurement.js (1–37), src/lib/study.js (1–63), src/modules/dashboard.js (1–154), src/domain/dashboardMetrics.js (1–13), src/lib/i18n.js (1–22), src/main.jsx (1–45), src/index.css (1–127), firebase.json (1–23), .firebaserc (1–7), vite.config.js (1–8), playwright.config.mjs (1–20), playwright.smoke.config.mjs (1–14), tailwind.config.js (1–50), postcss.config.js (1–7), .gitignore (1–33), index.html (1–14) and firestore.indexes.json (1–14).
+- Added AUD-095 for TimePicker's valid-minute rounding/data-loss path. The timetable domain validator accepts arbitrary valid minutes, while the UI only offers five-minute increments.
+- Reconfirmed AUD-058 (.env.production is not excluded by .gitignore), AUD-079 (Hosting deployment target is not explicitly pinned by the deployment command), AUD-041 (initial/shared bundle remains above the warning threshold), AUD-013 (CI dependency graph mismatch) and AUD-019 (Phase 3 E2E suite excluded from standard CI).
+- NodeFieldValueEditor.jsx appears unreferenced by active routes/components in the reviewed source graph; retain as a dead-code candidate only until the full import/caller inventory is verified.
+- No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
