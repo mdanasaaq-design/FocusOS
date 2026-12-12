@@ -1657,3 +1657,17 @@ This ambiguity can perpetuate the duplicate Page Builder and overlapping prefere
 **Correction:** the PRD's Fixed System Areas section now states that Settings owns account-wide preferences, Dashboard layouts/widgets, backup/restore and system-wide behavior, while Pages alone owns Page creation, hierarchy, fields, capabilities, Tool Views and Page navigation visibility. This is a documentation correction to align the PRD with the existing owner-approved PRODUCT_DIRECTION contract; it does not authorize removal of current Settings controls until the owning UX/frontend phases and migration/compatibility review.
 
 **Verification required:** complete active-document reconciliation and requirements-to-code-to-test traceability; confirm Pages and Settings acceptance criteria consistently identify one canonical Page Builder and one owner for each preference/configuration scope. No application code or user data changed.
+
+
+### AUD-106 — PRD capability examples still advertise reconsidered legacy features as primary capabilities
+
+**Severity:** P2 product-scope and terminology consistency  
+**Status:** Confirmed source-of-truth conflict — corrected examples; Timetables remain subject to D-018
+
+`prd.md:103–120` previously listed Reminders and Pomodoro as Productivity capabilities, Timetables as an unconditional Planning capability, and used a Personal Page combining Habits, Routines and Notes as a composition example. `PRODUCT_DIRECTION.md` explicitly says to remove/reconsider Routines, generic Tracking, standalone Reminders, duplicate Timetables and legacy specialist surfaces unless each has a clear user-facing purpose. It defines Focus Sessions as the intended Page-bound experience and distinguishes record-linked reminders from a standalone Reminders product surface. D-018 separately requires an owner decision on Timetables and legacy specialist route disposition.
+
+This inconsistency can cause later work to preserve or add duplicate specialist products that the approved product direction intends to consolidate.
+
+**Correction:** the PRD now names Focus Sessions instead of Pomodoro in the capability family, describes reminders as record-linked behavior rather than a standalone primary tool, removes Routines from the Personal Page example, and explicitly marks Timetables as subject to D-018. No owner decision about retaining/removing the Timetables product has been assumed.
+
+**Verification required:** complete product-scope reconciliation and requirements-to-code-to-test traceability; resolve D-018 with the owner before changing legacy specialist routes or Timetable product scope.
