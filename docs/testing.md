@@ -60,8 +60,8 @@ The browser E2E scripts are CI-first and are not runnable from npm ci alone: @pl
 ## Current audit status — 2026-12-13
 
 - The exact verification baseline remains CI run #47894059378 on source commit e6acb1d. No later application-code change has been accepted or verified.
-- The Phase 0 source audit has continued as documentation-only work. It records 105 active findings through AUD-108; AUD-068 is withdrawn and retained for traceability.
-- The audit added AUD-104 (root-first multi-batch Page deletion recovery), AUD-105/AUD-106 (PRD ownership and capability-scope corrections), and AUD-107 (Claude architecture/navigation documentation drift), and AUD-108 (Page runtime field-draft loss on snapshot hydration). An initial 16-area requirements-to-code-to-test matrix is recorded in docs/CONTINUOUS_PRODUCT_AUDIT.md; acceptance-level traceability remains incomplete.
+- The Phase 0 source audit has continued as documentation-only work. It records 106 active findings through AUD-109; AUD-068 is withdrawn and retained for traceability.
+- The audit added AUD-104 (root-first multi-batch Page deletion recovery), AUD-105/AUD-106 (PRD ownership and capability-scope corrections), and AUD-107 (Claude architecture/navigation documentation drift), and AUD-108 (Page runtime field-draft loss on snapshot hydration). AUD-109 confirms that the primary Hijri selector changes only the month label while the grid remains Gregorian. An initial 16-area requirements-to-code-to-test matrix is recorded in docs/CONTINUOUS_PRODUCT_AUDIT.md; acceptance-level traceability remains incomplete.
 - The test/E2E/script/workflow source review is complete: nine unit/domain test files, 57 E2E test declarations, all test/emulator scripts and both workflows were inspected. Six @phase3 tests remain excluded from standard CI.
 - The latest audit-only commits did not run tests, lint, build, emulator checks or browser tests. Do not interpret audit progress as new verification evidence.
 - Use docs/CONTINUOUS_PRODUCT_AUDIT.md for the authoritative finding list, evidence, file-review coverage and remaining Phase 0 gaps. Use CURRENT_VERIFICATION.md only for observed test/CI/deployment evidence.
