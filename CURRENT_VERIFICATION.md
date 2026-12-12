@@ -695,6 +695,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-058: `.gitignore` excludes `.env` and `.env.local` but not all standard Vite mode files such as `.env.production`; no real env file is currently tracked. Broaden the ignore rule and explicitly retain `.env.example`.
 - AUD-059: `updateUserCapability()` trims but does not reject an empty/whitespace-only name, unlike capability creation; a malformed definition can be persisted. Add symmetric validation and no-write regression tests.
 - AUD-060: Hosting preflight reads process env and `.env` but not Vite's higher-precedence production-mode files; it can validate a different Firebase config than the one embedded in the production build.
+- AUD-061: Backup export reads each collection, singleton and Node subcollection through independent Firestore reads rather than one consistent snapshot; concurrent user edits can produce a mixed-time backup.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -722,3 +723,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Traced `npm run deploy:hosting`: the Firebase preflight parses only process environment variables and root `.env`, while Vite production builds also load higher-precedence `.env.production` and `.env.production.local` files. The checked configuration can therefore differ from the configuration embedded in the deployed bundle (AUD-060).
 - Added Phase 11 acceptance for validating Vite's effective production environment and testing precedence/conflicting Firebase project IDs. No build or deployment was run.
+
+
+## 2026-12-12 — Phase 0 backup-export consistency audit
+
+- Traced the v3 export path: top-level collections and singleton documents are fetched independently, then Node values/activity are fetched separately. Concurrent writes can therefore produce a backup assembled from different Firestore read times (AUD-061).
+- Added a Phase 6 requirement to define snapshot consistency and test concurrent Node/subcollection and association changes. No backup was generated or restored during this audit.

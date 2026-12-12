@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit backup export consistency
+
+- Confirmed the v3 backup export fetches top-level collections, singleton documents and Node subcollections in independent Firestore reads. Concurrent edits can produce a mixed-time backup (AUD-061).
+- Added Phase 6 acceptance for a defined snapshot-consistency contract and concurrent-write regression coverage. No backup was created or restored; no application code or user data changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit production Firebase environment validation
 
 - Confirmed the Hosting preflight reads process environment and the root .env file but not Vite's higher-precedence .env.production / .env.production.local files, so the validated Firebase project may differ from the one embedded in the production build (AUD-060).

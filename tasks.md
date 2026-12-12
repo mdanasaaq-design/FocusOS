@@ -53,6 +53,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Audit `.gitignore` against Vite's standard environment-file names; confirm `.env.production` is not excluded and no real env file is tracked (AUD-058).
 - [x] Compare user-created capability create/update validation and confirm update accepts empty names (AUD-059).
 - [x] Trace Hosting preflight versus Vite production environment loading; confirm `.env.production` can override the configuration the preflight validates (AUD-060).
+- [x] Trace backup export read ordering and confirm collections, singleton documents and Node subcollections are not captured as one consistent snapshot (AUD-061).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -134,6 +135,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Isolate legacy data access behind a compatibility boundary.
 - [ ] Verify backup manifest, export, additive restore and retry behavior.
 - [ ] Reject oversized backup documents during preflight before any restore chunk commits; test a late oversized record (AUD-056).
+- [ ] Define and verify backup export consistency under concurrent writes; do not claim point-in-time recovery unless a consistent snapshot or change-detection protocol is implemented (AUD-061).
 - [ ] Verify migration safety and preservation.
 - [ ] Pass database exit gate.
 

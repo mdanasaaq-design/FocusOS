@@ -974,3 +974,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `package.json` runs `scripts/check-production-firebase-config.mjs` before `vite build` in `deploy:hosting`. The checker reads process environment variables and parses only the root `.env` file. Vite's production build also loads mode-specific `.env.production` and `.env.production.local` files, with mode-specific values taking precedence over generic `.env` values. The preflight can therefore validate a correct project ID/API key from `.env` while Vite embeds different production-mode values, or reject a valid production-only configuration because it never reads that file. This means the deployment guard does not necessarily validate the configuration that is actually built.
 
 **Required correction:** validate the effective production configuration using Vite's own environment-loading rules (or a shared parser that exactly reproduces them), then pass the same resolved values to the build. Add tests for precedence and conflicting project IDs/API keys across process environment, `.env`, `.env.production` and `.env.production.local`. Keep deployment blocked unless the effective configuration targets `focusos-7cd08` and emulators are disabled. No deployment was attempted.
+
+
+## 40. Audit batch — 2026-12-12: backup export consistency
+
+### AUD-061 — Backup export reads collections and Node history across independent snapshots
+
+**Severity:** P2 recoverability  
+**Status:** Confirmed consistency limitation — Phase 6 correction/contract required
+
+`src/data/export.js:createFocusOSBackup()` reads every top-level collection and singleton document through separate `getDocs()`/`getDoc()` calls, then separately reads each Node's `values` and `activity` subcollections. These reads run concurrently but are not part of one consistent Firestore snapshot. If the user creates, edits, moves or deletes records while export is running, the downloaded backup can combine states from different points in time—for example, a Node definition from one read with missing or newer history/values from another. The Settings export flow does not pause writes or disclose that the export is only best-effort.
+
+**Required correction:** define a recoverable export consistency contract. Prefer a consistent read strategy where Firestore limits permit; otherwise introduce a bounded export protocol that detects concurrent changes (for example, read version/update markers before and after collection enumeration and retry or warn when the snapshot changed). Add failure-injection/concurrency tests covering Node plus subcollections and cross-record associations. Do not claim point-in-time backup consistency until verified.
