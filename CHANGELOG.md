@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Tool Launcher settings readiness
+
+- Confirmed Tool Launcher allows saving registry defaults before persisted settings load; a delayed/failed initial read can lead to existing values being overwritten (AUD-069).
+- Added Phase 4 acceptance for per-UID readiness and delayed-snapshot protection. No Tool settings or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Page-context state reset
 
 - Confirmed UserPage clears the Page object on Page-ID changes but retains prior Page field values, Activity history and hidden-record Undo state until new snapshots arrive (AUD-068).

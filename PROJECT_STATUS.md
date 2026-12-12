@@ -115,9 +115,10 @@
 52. Dashboard and Timetables read the entire date-keyed completion history although both only use today's record (AUD-066).
 53. Custom Capability runtime renders typed fields as plain text and does not enforce required fields (AUD-067).
 54. UserPage can briefly show the previous Page's field values/history and Undo state after navigating to another Page (AUD-068).
+55. Tool Launcher can save registry defaults before its initial settings snapshot, overwriting persisted defaults during slow/failed reads (AUD-069).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-068; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-069; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 

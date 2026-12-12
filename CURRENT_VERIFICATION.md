@@ -703,6 +703,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-066: Dashboard and Timetables subscribe to the entire date-keyed completion collection although both only read today's document.
 - AUD-067: Custom Capability runtime renders every declared field as text and does not enforce required fields, despite typed definitions.
 - AUD-068: UserPage clears the Page object on Page-ID changes but retains old Page field values, history and hidden-record Undo state until new snapshots arrive.
+- AUD-069: Tool Launcher allows Save defaults before the first settings snapshot; it can overwrite persisted values with registry defaults during a slow/failed read.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -778,3 +779,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Traced UserPage's pageId-change effect and confirmed it clears the Page object but not Page-scoped field values, Activity history or hidden-record Undo state before subscribing to the next Page (AUD-068).
 - Added Phase 4 acceptance for Page-context reset/remount behavior and a delayed-subscription browser regression. No Page data or application code changed.
+
+
+## 2026-12-12 — Phase 0 Tool Launcher save-state audit
+
+- Confirmed ToolLauncher displays registry defaults before the settings snapshot but leaves Save defaults enabled; saving during a delayed/failed read writes normalized defaults over existing persisted values (AUD-069).
+- Added Phase 4 acceptance for per-UID readiness state and delayed-snapshot protection. No Tool settings were changed.

@@ -1070,3 +1070,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `src/pages/UserPage.jsx:63-105` responds to a `pageId` change by clearing the current Page object and errors, then subscribing to the new Page and its Activity. It does not clear Page-scoped `values`, `activity` or `deletedItem` state before the new snapshots arrive. The component is reused across `/page/:pageId` route changes, so the new Page can render one or more times with the previous Page's field values or history while the new Activity listener is still pending. A prior Page's “History record hidden” Undo action can also remain visible after navigating to another Page.
 
 **Required correction:** reset all Page-scoped state synchronously when `pageId` changes, or key/remount the Page content by UID and Page ID. Keep global user-level state separate. Add a browser regression that switches between two Pages with distinct values/history and verifies no old Page data or Undo action appears in the new Page, including delayed subscription responses.
+
+
+## 48. Audit batch — 2026-12-12: Tool Launcher initial-load save guard
+
+### AUD-069 — Tool Launcher allows saving defaults before persisted settings have loaded
+
+**Severity:** P2 data integrity and UX  
+**Status:** Confirmed UI state gap — Phase 4 correction required
+
+`src/pages/ToolLauncher.jsx` initializes `globalSettings` as an empty object and subscribes to persisted settings asynchronously. The UI displays registry defaults while the subscription is pending or has failed, but the Save defaults buttons remain enabled. `saveDefaults()` passes `globalSettings[toolKey] || {}` to `updateToolGlobalConfig()`, which normalizes and writes those defaults. If a user clicks Save before the initial snapshot arrives, existing saved values can be overwritten by defaults; the same risk exists after a settings-read error.
+
+**Required correction:** track initial settings readiness per authenticated UID. Disable Save until the first successful snapshot has loaded, and keep it disabled when the read has failed until retry succeeds. Distinguish “no saved settings” from “settings not loaded.” Add a delayed-snapshot browser test proving an early click cannot overwrite existing persisted defaults.

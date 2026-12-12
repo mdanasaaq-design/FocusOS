@@ -133,6 +133,7 @@ Work:
 - Implement fixed navigation and the separate Tools entry point.
 - Keep the owning Page active for embedded Tool View routes, reveal nested Page search results by expanding matching ancestors, and verify consistent spacing between fixed links and Page entries (AUD-048).
 - Reset/remount Page-scoped UserPage state on UID/Page-ID changes; test delayed snapshots so previous Page values/history/Undo actions cannot appear in the next Page (AUD-068).
+- Track Tool Launcher settings readiness per UID and prevent saving defaults until the initial persisted snapshot succeeds (AUD-069).
 - Expose preference readiness and apply configured timezone/locale before date-sensitive pages initialize (AUD-030).
 - Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - Stabilise desktop, tablet and mobile navigation.
