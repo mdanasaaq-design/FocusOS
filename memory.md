@@ -14,14 +14,14 @@
 - The user is product owner. ChatGPT owns architecture, implementation, integration and GitHub changes; Claude reviews/documentation; Perplexity researches when needed. Do not use Antigravity.
 - Execute one phase at a time. Do not implement later phases in parallel. Preserve existing user data and contracts; ask before destructive production operations, migrations, security-sensitive Firebase changes or deployment.
 
-## Current repository state — 2026-12-12
+## Current repository state — 2026-12-13
 
 - `main`: `1aa2fbf98318c362febf6a767aa2597ab32ab436`.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
 - PR #91 is open, draft, unmerged, 70 changed files spanning 10 owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
-- Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files), latest head `5e93c8d`. It does not include PR #91's source changes.
+- Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files), latest head `2d72bbce`. It does not include PR #91's source changes.
 - Phase 0 is the only active phase. Full source/behavioral audit and owner-decision reconciliation are still incomplete. No Phase 1+ implementation has started under the new roadmap.
-- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24).
+- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24). The 2026-12-13 audit continuation has recorded 92 active findings through AUD-095; AUD-068 remains withdrawn.
 - No application source, dependencies, Firestore rules, production data or deployment changed in the documentation transition.
 
 ## Latest exact-head verification
@@ -44,10 +44,10 @@ CI run #47894059378 on source head e6acb1d:
 - `core` is the universal Node namespace. `study` remains a legacy namespace pending an approved migration decision.
 - Capabilities define behavior; Tools are reusable applications; operational records remain separate from both. A record displayed in multiple views should remain the same underlying record.
 - Firestore data is owner-scoped under `users/{uid}`. Backup/restore is additive and preserves source data; no destructive migration without explicit approval.
-- Default preferences: language `en`, locale `en-IN`, timezone `Asia/Kolkata`, LTR, Gregorian calendar with secondary Hijri display.
+- Product docs specify first-run defaults of language `en`, locale `en-IN`, timezone `Asia/Kolkata`, LTR and Gregorian with secondary Hijri display. The implementation currently resolves the device timezone; D-020 remains an owner decision.
 - Preserve stable IDs, Page/Node associations, history and existing collection contracts.
 
-## Highest-priority open audit findings (70 active findings recorded through AUD-072; AUD-068 was withdrawn after confirming route remounting)
+## Highest-priority open audit findings (92 active findings recorded through AUD-095; AUD-068 was withdrawn after confirming route remounting)
 
 See the continuous audit for full evidence and acceptance criteria. Key current findings:
 
@@ -68,7 +68,7 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-036 universal core Nodes have no archive/restore action in their primary UI.
 - AUD-037 legacy Habits/Pomodoro/Exercise routes remain writable after one-way migration.
 - AUD-038 Study migration remains in the separate `study` namespace.
-- AUD-039 Focus countdown drifts under background timer throttling.
+- AUD-039 Focus and legacy Pomodoro countdowns drift under background timer throttling.
 - AUD-040 Firebase email/password authentication has no password-reset flow.
 - AUD-041 the initial App/shared chunk is 647.96 KB minified despite existing React.lazy route imports; its dependency composition still needs profiling.
 - AUD-042 deleting a Timetable leaves orphaned completion keys.
@@ -78,7 +78,7 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-046 Goal/custom Activity and user-defined capability creation can duplicate after ambiguous write acknowledgements.
 - AUD-047 File/Duration custom-field types are not implemented consistently across Page and Node renderers; File storage is not implemented.
 - AUD-048 Sidebar active Page state fails on Tool View routes and nested search does not expand collapsed ancestors; PR #91's spacing correction remains visually unverified.
-- AUD-049 direct Auth UID changes can retain prior account state; ToolLauncher can write previous-account defaults into the new account.
+- AUD-049 direct Auth UID changes can retain prior account state across Dashboard, Calendar, Study, Node/Page detail and legacy routes; ToolLauncher can write previous-account defaults into the new account.
 - AUD-050 Dashboard's 90-day/2,000-record Activity query truncates long-lived open Tasks and habit streaks.
 - AUD-051 the System Preferences language selector omits the partial-translation labels and explanatory copy required by design.md.
 - AUD-052 the product blueprint says Asia/Kolkata is the default timezone, while preferences.js uses the device timezone; D-020 requires owner decision.
@@ -102,6 +102,13 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-070 Standalone/Page Tool runtimes mount before settings hydrate; late Focus configuration can reset an active timer.
 - AUD-071 Page/Node Dashboard bindings show metadata placeholders rather than selected capability data.
 - AUD-072 Dashboard reads complete legacy collections for current/upcoming widgets without server-side bounds.
+- AUD-088 Settings and each Habits runtime download every legacy collection solely to display migration counts.
+- AUD-089 NodeDetail snapshot hydration can discard unsaved drafts in another open Node editor.
+- AUD-090 Native Node fields and custom-capability fields use separate stale copies of the same dated values document and can overwrite each other.
+- AUD-091 Study performs one dated Node-value read per active leaf and repeats the full set after any Node snapshot.
+- AUD-092 Calendar downloads all Reminder records and broad 365-day Activity history before client-side filtering.
+- AUD-094 Pages editor snapshot hydration can discard unsaved Page configuration drafts.
+- AUD-095 TimePicker can round valid timetable minutes and wrap 60 minutes without carrying the hour.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
 ## Pending owner / architecture decisions
