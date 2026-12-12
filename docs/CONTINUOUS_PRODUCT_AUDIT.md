@@ -1548,3 +1548,20 @@ The primary CI workflow uses Node 24 for npm ci, lint, unit/domain tests and pro
 - Confirmed docs-only changes are excluded from the primary CI workflow by paths-ignore; no CI run is expected for this documentation-only PR.
 - Added AUD-101 for Node runtime drift in the production-smoke workflow. Existing AUD-012/AUD-013/AUD-057 remain the authority for dependency advisories, split dependency graphs and deployed-smoke limitations.
 - No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### AUD-102 — E2E scripts are exposed but Playwright is not a declared dependency or fully documented local prerequisite
+
+**Severity:** P2 developer-workflow reproducibility  
+**Status:** Confirmed clean-checkout setup gap — Phase 10 correction required
+
+package.json exposes test:e2e, test:e2e:phase2 and test:e2e:phase3 scripts, and playwright.config.mjs imports @playwright/test. However, @playwright/test is not declared in package.json or package-lock.json. CI installs @playwright/test@1.55.0 with --no-save and installs Chromium separately, but the required local installation, emulator build environment, emulator startup and seed-account steps are not documented as a reproducible local procedure. A clean npm ci checkout cannot run the E2E scripts as advertised without additional undocumented setup.
+
+**Required correction:** either declare and lock the Playwright test dependency (with browser installation remaining an explicit setup step) or provide a maintained script/documented command sequence that pins the no-save dependency, builds with emulator/E2E flags, starts Auth/Firestore emulators, seeds the account and runs the selected suite. Verify the documented procedure from a clean Windows and Linux checkout.
+
+### Audit batch — 2026-12-13 continuation: local browser-test reproducibility
+
+- Reviewed package.json, Playwright config and CI install/build steps against docs/testing.md.
+- Confirmed CI installs @playwright/test@1.55.0 transiently, while the package manifest and lockfile do not declare it; docs/testing.md exposes the Phase 3 command without explaining local prerequisites.
+- Added AUD-102 for clean-checkout local E2E reproducibility. CI remains the current browser verification authority; no local browser run was performed.
+- No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
