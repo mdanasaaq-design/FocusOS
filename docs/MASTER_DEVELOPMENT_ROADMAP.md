@@ -350,7 +350,7 @@ The repository transition audit began on 2026-12-08 and continued through 2026-1
 - PR #92 is the documentation/roadmap transition on docs/layered-roadmap-transition; it remains open and unmerged. No application source or dependency changes are included in the audit continuation.
 - The audited tree contains 150 tracked files, including 77 files under src/.
 - All 77 tracked source files have now been reviewed line by line. The full test/E2E/script/workflow and non-source configuration review, requirements-to-code-to-test traceability, owner decisions and final active-document reconciliation remain in progress.
-- The continuous audit records 100 active findings through AUD-103; AUD-068 is withdrawn and retained for traceability.
+- The continuous audit records 103 active findings through AUD-106; AUD-068 is withdrawn and retained for traceability.
 - Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright had 50 passes and one Goals progress failure. No later application-code verification was performed. See CURRENT_VERIFICATION.md.
 - A scheduled Cloud Smoke run passed on main commit 1aa2fbf; it does not establish the exact deployed source SHA.
 - No production data, Firestore rules or Hosting deployment was changed by this transition.
