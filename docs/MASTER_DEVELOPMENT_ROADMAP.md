@@ -69,8 +69,9 @@ Work:
 - Stabilise Firebase app initialization and the shared preference, locale and timezone/date-key contracts before dependent authentication, database and feature phases.
 - Unify date-only arithmetic, locale formatting, reminder recurrence, Calendar grids and Hijri conversion around the configured timezone/locale (AUD-030).
 - Define authentication-to-data access boundaries, Firestore ownership/security model and backup inventory.
-- Set explicit least-privilege GitHub Actions token permissions for every workflow, starting with `contents: read`; add permissions only to jobs that demonstrably require them and verify push, pull-request, schedule and workflow_dispatch behavior (AUD-110).
+- Define the least-privilege GitHub Actions token policy and per-workflow permission matrix, starting with `contents: read`; Phase 10 applies it to `ci.yml` and Phase 11 applies it to `production-smoke.yml` according to file ownership (AUD-110).
 - Define shared error, loading, empty, validation and recovery contracts.
+- Declare the supported Node.js runtime range in `package.json` and align the local/primary CI baseline; Phase 11 aligns the production-smoke workflow with that contract (AUD-101).
 - Review dependency and build-tool strategy.
 - Map legacy adapters and compatibility boundaries.
 - Document public interfaces and file ownership.
@@ -79,7 +80,7 @@ Exit gate:
 - No unresolved core Page/Node/Tool or data-ownership contradiction.
 - Every domain has a clear owner and dependency direction.
 - Data contracts and migration invariants are documented and testable.
-- CI and production-smoke workflows declare explicit least-privilege token permissions and no unnecessary repository/deployment write scopes.
+- The least-privilege workflow permission policy and per-file acceptance criteria are approved; implementation remains assigned to Phase 10/11 owners.
 - Shared interfaces are stable enough for UX, frontend and feature implementation.
 
 ### Phase 2 — UX and information architecture
@@ -311,7 +312,7 @@ Work:
 - Performance profiling, bundle analysis and query-cost review.
 - Dependency and supply-chain security review.
 - Review lint warnings, error handling, logging and recovery.
-- Harden the CI workflow token permissions to explicit read-only scope unless a job proves it needs more (AUD-110; Phase 1 defines the security policy, Phase 10 owns ci.yml).
+- Harden the CI workflow token permissions to explicit read-only scope unless a job proves it needs more (AUD-110; Phase 1 defines the policy, Phase 10 owns ci.yml).
 - Remove dead code only after references, data and compatibility are proven safe.
 
 Exit gate:
