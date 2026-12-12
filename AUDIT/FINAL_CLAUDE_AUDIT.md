@@ -1,4 +1,8 @@
 # FINAL CLAUDE AUDIT — FocusOS
+
+> **Historical audit snapshot — 2026-10-03, main @ 07cd4e3.** This report is retained for traceability only. It does not describe the current source baseline or current verification status. Use docs/CONTINUOUS_PRODUCT_AUDIT.md and CURRENT_VERIFICATION.md for current evidence.
+
+
 Repo main @ 07cd4e3 · audited 2026-10-03 · AUDIT ONLY: no application file changed, no commit, nothing pushed.
 Full per-item detail (problem/evidence/why/change/files/dependencies) is in `APPENDIX_B_FULL_BACKLOG_FOS-001_to_038.md`; narrative sections A–J in `APPENDIX_A_...`. Section files 01–11 hold the per-section evidence.
 **Not verified:** live application (no credentials/browser; sandbox cannot reach *.web.app) — all runtime/visual claims are code-derived.
