@@ -49,25 +49,26 @@ The core rule is:
 
 > **Do not force the user's life into a fixed product category.**
 
-## Current capabilities
+## Current implementation inventory
+
+These areas exist in the repository, but implementation and verification status varies; this list is not a claim that every workflow has passed release acceptance.
 
 - Profile and dynamic greeting
-- Configurable language, locale, timezone, date and calendar preferences
+- Configurable language, locale, timezone, date and calendar preferences (default timezone policy remains an owner decision)
 - 12-hour / 24-hour live clock with optional seconds
-- Gregorian and Hijri calendar support
-- Reminders and recurrence
-- Custom timetables with duration calculation and conflict validation
-- Habit tracking and streaks
-- Namaz/prayer tracking
-- Pomodoro focus sessions
-- Exercise and weight history
-- Pages for user-created areas
+- Gregorian month Calendar with secondary Hijri date display; a primary Hijri month grid is not implemented
+- Calendar reminders and recurrence; Task/Habit notification delivery semantics remain unresolved
+- Custom Timetables with duration calculation and conflict validation
+- Habit tracking and streaks (long-history calculation and migration-read costs remain under audit)
+- Focus Sessions and saved history; the legacy Pomodoro route remains pending compatibility review
+- Workouts and Measurements; legacy Exercise and weight-history routes remain pending consolidation
+- Pages for user-created areas, including an optional feature checklist at creation
 - Universal Nodes with arbitrary nesting
-- Capability configuration and runtime
+- Built-in and user-created capability configuration; typed custom-field behavior is not yet consistent across all views
 - Page activity/history
-- Dashboard widgets, analytics and configurable layouts
-- Settings-based dashboard configuration
-- Legacy specialist capabilities retained during architecture consolidation
+- Dashboard widgets, analytics and configurable layouts; live Page/Node capability bindings remain incomplete
+- Settings-based global and Dashboard configuration; duplicate settings surfaces remain under review
+- Legacy prayerLogs data is preserved for backup/migration compatibility; there is no current prayer-tracking UI route
 
 ## Dashboard rules
 
