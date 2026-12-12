@@ -27,7 +27,7 @@ This project is developed across multiple Claude sessions/accounts,
 sequentially, never simultaneously. Every session must:
 
 1. Read this file (`CLAUDE.md`) in full.
-2. Read `PROJECT_STATUS.md` — specifically the "Next Task" section. That is
+2. Read `PROJECT_STATUS.md` — and use its current next-priority section as the handoff. That is
    your assignment unless the user says otherwise.
 3. Read `CHANGELOG.md` to understand recent history (last 3-5 entries is
    usually enough — don't need the full history for routine work).
@@ -36,7 +36,7 @@ sequentially, never simultaneously. Every session must:
    the real files, since docs can drift from code if a previous session
    forgot to update them.
 5. Do the assigned work. Test it (see Testing Discipline below).
-6. Update `PROJECT_STATUS.md` — move completed items, update "Next Task",
+6. Update `PROJECT_STATUS.md` — move completed items, update the current next-priority section,
    log any new bugs found.
 7. Add an entry to `CHANGELOG.md`.
 8. Hand the user: updated code files (only what changed, never a full
@@ -224,8 +224,7 @@ hijri.js — Gregorian<->Hijri conversion (tabular/civil algorithm,
 ±adjustmentDays offset from profile settings)
 reminders.js — recurrence logic: occursOnDate(), nextOccurrence()
 timetable.js — duration/conflict validation for Timetables
-study.js — Study content helpers tied to the OLD fixed schema; do
-not extend, being replaced (see PROJECT_STATUS.md)
+study.js — current Study content/progress helpers; review current product and architecture contracts before extending its fixed content-type options
 components/
 Sidebar.jsx — collapsible nav, localStorage-persisted collapse state
 Layout.jsx — wraps authenticated pages with Sidebar
@@ -242,7 +241,7 @@ Academics.jsx — legacy Subjects -> Units -> Notes; kept, untouched,
 being superseded in UX by Study.jsx but never auto-migrated
 Study.jsx — CURRENTLY uses the generic nodes hierarchy for Study/Work. Legacy study collections remain only for compatibility/data preservation.
 Pomodoro.jsx, Exercise.jsx — feature-specific, own collections
-Tasks.jsx — legacy specialist runtime/data remains available; do not re-add it as a fixed primary navigation item.
+Tasks.jsx — currently not routed; /tasks redirects to /tools/tasks. Preserve legacy tasks data/CRUD for migration and compatibility; do not treat this file as an active runtime or re-add it as a fixed primary navigation item.
 Pages.jsx — Page Builder; UserPage.jsx — Page runtime; NodeDetail.jsx
 ToolLauncher.jsx, StandaloneTool.jsx — Tools launcher and standalone tools
 SettingsHub.jsx — Settings landing, Trash, backup export, legacy imports
@@ -271,15 +270,12 @@ Also live: `timetables/{id}`, `timetableCompletions/{date}`,
 `pomodoroSessions/{id}`, `exerciseLogs/{id}`, `weightLogs/{date}`.
 
 `studyPrograms/{id}`, `studySubjects/{id}`, `studyContents/{id}` also
-currently exist (written by `Study.jsx`) but are being replaced — see
-"Generic node system" above. Do not add new fields or features to these
-three collections; new Study/Work work happens on `nodes` instead.
+may remain from earlier versions and are included in explicit migration/backup review. The current Study.jsx runtime reads/writes the generic nodes hierarchy in the study namespace; it does not write these legacy collections. Do not extend the old collections or delete their records before migration and backup acceptance.
 
-Current (checked in source at `beb203d`): `pages/{pageId}`, `nodes/{nodeId}`
+Current source baseline and exact commit are recorded in PROJECT_STATUS.md. The audited model includes `pages/{pageId}`, `nodes/{nodeId}`
 (with `values/{date}` and `activity` subcollections), `activity/{id}` (shared
 Page capability activity; the Tool Registry's records for all 8 tools),
-`config/main`, `config/tools`, and `prayerLogs/{date}`. Continue to verify
-actual code before treating this list as exhaustive.
+`config/main`, `config/tools`, and `prayerLogs/{date}`. Verify the current source and backup manifest before treating any collection list as exhaustive.
 
 ## Design system
 
@@ -308,7 +304,7 @@ actual code before treating this list as exhaustive.
 
 Notes on what `npm test` covers: it does not run `scripts/test-progress.mjs`
 or `scripts/test-nodeValidation.mjs`, so run them explicitly
-(`scripts/test-nodeValidation.mjs` currently fails; see
+(`scripts/test-nodeValidation.mjs` is not part of npm test; run it explicitly when changing Node validation and record the result in CURRENT_VERIFICATION.md. Do not rely on a stale pass/fail statement in this file. See
 `CURRENT_VERIFICATION.md`). The Firestore-emulator checks
 (`scripts/test-firestore-rules.mjs`, `scripts/test-nodePathRepair-emulator.mjs`)
 and the Playwright E2E suite run in CI against the Firebase emulators and are
@@ -321,7 +317,7 @@ or deployed Firestore rules.
 npm install
 npm run dev        # test locally first
 npm run build
-firebase deploy
+firebase deploy --project focusos-7cd08
 git add .
 git commit -m "..."
 git push
@@ -331,6 +327,4 @@ Firebase project alias: `default` -> `focusos-7cd08`. Live Hosting site:
 `https://focusos-7cd08.web.app`. Local project folder: environment-specific
 (do not assume a fixed path). GitHub repo: `mdanasaaq-design/FocusOS`.
 
-Prefer `npm run deploy:hosting` for Hosting (it runs
-`scripts/check-production-firebase-config.mjs`, builds, and deploys Hosting
-only). Deploy Firestore rules separately (see `rules.md`, Deployment Rules).
+The Hosting script currently does not pin --project (AUD-079), and its preflight does not yet mirror Vite production-mode env precedence (AUD-060). Do not deploy until those release-gate findings are corrected and the owner explicitly approves. Any authorized deployment must specify --project focusos-7cd08. Deploy Firestore rules separately (see rules.md, Deployment Rules).
