@@ -1,6 +1,6 @@
 # FocusOS — Product Direction & Current Alignment
 
-**Updated:** 2026-12-08
+**Updated:** 2026-12-13
 
 **Purpose:** Durable user-facing behavior contract. A requirement listed here is not proof that the implementation or production deployment has been verified. Track observed implementation and test evidence in `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
 
@@ -14,7 +14,7 @@ The top area is reserved for the optional greeting prefix, time-based greeting, 
 Fixed navigation: Dashboard, Pages, Calendar, Settings. User-created Pages may be promoted to primary navigation and appear as first-class siblings of the fixed areas.
 
 ## Page creation
-Creation should be visual and simple: name, broad icon/symbol choices, optional color, optional description. The Pages surface is the Page Builder.
+Creation should be visual and simple: name, broad icon/symbol choices, optional color and optional description. Before saving, offer a collapsed-by-default optional feature checklist that lets the user choose capabilities and child-content support; selecting nothing creates a blank Page. The Pages surface is the sole Page Builder.
 
 ## Capability UX contract
 ### Tasks
