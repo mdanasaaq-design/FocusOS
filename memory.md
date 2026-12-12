@@ -47,7 +47,7 @@ CI run #47894059378 on source head e6acb1d:
 - Product docs specify first-run defaults of language `en`, locale `en-IN`, timezone `Asia/Kolkata`, LTR and Gregorian with secondary Hijri display. The implementation currently resolves the device timezone; D-020 remains an owner decision.
 - Preserve stable IDs, Page/Node associations, history and existing collection contracts.
 
-## Highest-priority open audit findings (92 active findings recorded through AUD-095; AUD-068 was withdrawn after confirming route remounting)
+## Highest-priority open audit findings (100 active findings recorded through AUD-103; AUD-068 was withdrawn after confirming route remounting)
 
 See the continuous audit for full evidence and acceptance criteria. Key current findings:
 
