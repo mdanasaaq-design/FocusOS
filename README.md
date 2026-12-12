@@ -144,7 +144,7 @@ node scripts/test-nodeValidation.mjs
 
 ```bash
 npm run build
-firebase deploy --project focusos-7cd08
+firebase deploy --only hosting --project focusos-7cd08
 ```
 
 Rules only:
