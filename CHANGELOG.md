@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Dashboard chart accessibility
+
+- Confirmed line/area chart SVGs lack accessible data alternatives and bar/heatmap values are primarily visual (AUD-075).
+- Added Phase 10 acceptance for accessible names and textual data summaries/tables across chart types. No Dashboard code or data changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit mobile Sidebar accessibility
 
 - Confirmed the visually closed mobile Sidebar remains keyboard-focusable and the open drawer has no focus entry/trap, Escape handling or focus restoration (AUD-074).

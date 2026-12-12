@@ -1139,3 +1139,15 @@ The Dashboard subscribes to the complete `deadlines`, `reminders`, `timetables`,
 `src/components/Sidebar.jsx` hides the mobile Sidebar visually with a translate transform when `mobileOpen` is false, but leaves the `aside` and its links/buttons in the accessibility tree and tab order. When opened, focus is not moved into the drawer, trapped within it, or restored to the trigger on close; Escape does not close the drawer. The backdrop is also a generic clickable `div` rather than an accessible dismiss control. Keyboard and screen-reader users can therefore focus invisible navigation when closed and lose predictable focus when the drawer opens.
 
 **Required correction:** make the closed drawer inert/hidden from assistive technology and keyboard focus; when opened, expose it as a labelled modal navigation region, move focus inside, support Escape and backdrop dismissal, trap focus while open, and restore focus to the opener. Add keyboard and screen-reader-oriented browser tests at mobile breakpoints.
+
+
+## 54. Audit batch — 2026-12-12: Dashboard chart accessibility
+
+### AUD-075 — Dashboard chart widgets expose visual shapes without accessible data descriptions
+
+**Severity:** P2 accessibility  
+**Status:** Confirmed accessible-output gap — Phase 10 correction required
+
+The Dashboard's custom `lineChart` and `areaChart` widgets render SVG polylines/polygons without accessible names, titles or an equivalent data summary. The `barChart` and `heatmap` widgets communicate values primarily through bar height/opacity; the rendered text contains day labels but not the underlying numeric values or an accessible series description. Users relying on screen readers cannot retrieve the same chart information available visually.
+
+**Required correction:** provide each chart with a meaningful accessible name and a textual data summary or table containing the underlying labels and values. Ensure decorative SVG paths are hidden from assistive technology when a complete text alternative is present. Add accessibility tests for all chart widget types.

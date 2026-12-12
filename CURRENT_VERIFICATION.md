@@ -708,6 +708,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-072: Dashboard subscribes to complete legacy collections for upcoming/current-day widgets, without server-side bounds.
 - AUD-073: PreferenceRuntime and Sidebar independently subscribe to the same config; route remounts recreate listeners and independently hydrate preferences.
 - AUD-074: Closed mobile Sidebar is visually translated off-screen but remains keyboard-focusable; the open drawer lacks focus trap, Escape handling and focus restoration.
+- AUD-075: Dashboard line/area charts expose SVG shapes without accessible data summaries; bar/heatmap values are conveyed mainly through geometry/opacity.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -818,3 +819,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Inspected the mobile Sidebar state. Closed navigation remains in the tab order; opening does not move/trap focus, Escape is not handled, and focus is not restored to the opener (AUD-074).
 - Added Phase 4 acceptance for inert/hidden closed state and accessible modal-drawer focus management with keyboard/browser tests. No UI code changed.
+
+
+## 2026-12-12 — Phase 0 Dashboard chart accessibility audit
+
+- Inspected all Dashboard chart renderers. Line/area charts have no accessible name or data alternative; bar/heatmap values are primarily visual and do not expose their numeric series to assistive technology (AUD-075).
+- Added Phase 10 acceptance for accessible names and textual data summaries/tables across chart types. No Dashboard data or application code changed.
