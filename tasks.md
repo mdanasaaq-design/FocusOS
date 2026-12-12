@@ -60,6 +60,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Inspect Timetable activation write strategy and confirm one batch includes every document with no 500-write guard (AUD-065).
 - [x] Trace Timetable completion subscriptions and confirm current-day screens read the full unbounded date history (AUD-066).
 - [x] Compare custom capability field definitions with runtime rendering; confirm type and required metadata are ignored (AUD-067).
+- [x] Trace UserPage Page-ID changes and confirm Page-scoped values/history/Undo state are not cleared before new subscriptions emit (AUD-068).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -114,6 +115,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 
 - [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
 - [ ] Keep the owning Page active for embedded Tool View routes, auto-expand matching ancestors during search and visually verify Page-link spacing at desktop/mobile widths (AUD-048).
+- [ ] Reset or remount Page-scoped UserPage state on UID/Page-ID changes; test delayed snapshots and verify prior Page values/history/Undo actions never appear on the next Page (AUD-068).
 - [ ] Expose preference readiness so date-sensitive screens do not initialize from fallback timezone/locale values; reset on preference changes (AUD-030).
 - [ ] Use LANGUAGE_OPTIONS for language selection and clearly label partial translations in the selector and explanatory copy (AUD-051).
 - [ ] Keep raw preference drafts separate from normalized saved values; validate locale/timezone on save and preserve dirty fields across remote snapshots (AUD-054).

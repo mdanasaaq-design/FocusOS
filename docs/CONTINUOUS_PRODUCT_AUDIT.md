@@ -1058,3 +1058,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `Settings.jsx` creates user-defined capabilities with field definitions that include type, required, options and unit metadata. The shared `CustomCapability` runtime in `PageCapabilityRuntime.jsx:1317-1359` renders every declared field as a plain text input and does not validate required fields before saving. A capability configured with a Number, Date, Select, Checkbox or other supported field type is therefore not rendered according to its definition; a required field can remain empty as long as some other field has a value. This undermines the user's ability to define reusable, structured capabilities.
 
 **Required correction:** use one shared field schema and renderer for custom capability definitions and record entry. Enforce required-field validation and type-specific normalization before writes. Add browser/data tests for every supported type, select options, required/optional behavior and invalid-value rejection.
+
+
+## 47. Audit batch — 2026-12-12: Page-to-Page state isolation
+
+### AUD-068 — UserPage retains Page-scoped values and history when the route changes Page IDs
+
+**Severity:** P2 experience and record-context integrity  
+**Status:** Confirmed state-reset gap — Phase 4 correction required
+
+`src/pages/UserPage.jsx:63-105` responds to a `pageId` change by clearing the current Page object and errors, then subscribing to the new Page and its Activity. It does not clear Page-scoped `values`, `activity` or `deletedItem` state before the new snapshots arrive. The component is reused across `/page/:pageId` route changes, so the new Page can render one or more times with the previous Page's field values or history while the new Activity listener is still pending. A prior Page's “History record hidden” Undo action can also remain visible after navigating to another Page.
+
+**Required correction:** reset all Page-scoped state synchronously when `pageId` changes, or key/remount the Page content by UID and Page ID. Keep global user-level state separate. Add a browser regression that switches between two Pages with distinct values/history and verifies no old Page data or Undo action appears in the new Page, including delayed subscription responses.

@@ -702,6 +702,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-065: Timetable activation rewrites every Timetable in one batch; Firestore's 500-write ceiling makes activation fail once a user has 500 or more Timetables.
 - AUD-066: Dashboard and Timetables subscribe to the entire date-keyed completion collection although both only read today's document.
 - AUD-067: Custom Capability runtime renders every declared field as text and does not enforce required fields, despite typed definitions.
+- AUD-068: UserPage clears the Page object on Page-ID changes but retains old Page field values, history and hidden-record Undo state until new snapshots arrive.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -771,3 +772,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Compared custom capability definition fields with the Page runtime renderer. Definitions preserve type/options/required metadata, but CustomCapability renders all fields as text and saves without required-field validation (AUD-067).
 - Added Phase 7 acceptance for a shared typed field renderer, normalization and required-field tests. No capability records or application code changed.
+
+
+## 2026-12-12 — Phase 0 Page-context state audit
+
+- Traced UserPage's pageId-change effect and confirmed it clears the Page object but not Page-scoped field values, Activity history or hidden-record Undo state before subscribing to the next Page (AUD-068).
+- Added Phase 4 acceptance for Page-context reset/remount behavior and a delayed-subscription browser regression. No Page data or application code changed.

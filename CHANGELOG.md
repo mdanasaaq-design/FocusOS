@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Page-context state reset
+
+- Confirmed UserPage clears the Page object on Page-ID changes but retains prior Page field values, Activity history and hidden-record Undo state until new snapshots arrive (AUD-068).
+- Added Phase 4 acceptance for keyed Page context/reset and delayed-subscription browser coverage. No Page data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit custom capability field behavior
 
 - Confirmed custom capability definitions retain field type/options/required metadata, but the Page runtime renders all fields as text and does not enforce required values (AUD-067).
