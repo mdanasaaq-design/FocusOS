@@ -970,7 +970,7 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 ### AUD-057 — Production smoke test captures request diagnostics but does not evaluate them
 
 **Severity:** P2 verification reliability  
-**Status:** Confirmed test-coverage gap — Phase 10 hardening required
+**Status:** Confirmed test-coverage gap — Phase 11 release-smoke correction required
 
 `tests/production-smoke.spec.js:4-18` collects browser console errors, failed requests and HTTP responses with status 400 or higher. The test includes those arrays in failure diagnostics only when the app fails to mount or displays its startup-error screen. On the normal success path, the only browser-runtime assertion is that `pageErrors` is empty; `consoleErrors`, `failedRequests` and `badResponses` are never asserted, surfaced or attached to the test result. A production page can therefore pass the smoke test while a Firestore/API request or an application asset returns an error, provided the sign-in/navigation UI still mounts.
 
@@ -1574,7 +1574,7 @@ scripts/test-progress.mjs exercises calculateLeafProgress(), aggregateChildrenPr
 ### AUD-101 — Production smoke workflow builds and tests on Node 22 while primary CI uses Node 24
 
 **Severity:** P2 verification consistency  
-**Status:** Confirmed workflow version drift — Phase 10 correction required
+**Status:** Confirmed workflow version drift — Phase 11 release-runtime correction required
 
 The primary CI workflow uses Node 24 for npm ci, lint, unit/domain tests and production build. The separate production-smoke workflow uses Node 22 for npm ci, npm test and build. The repository's documented development baseline and current CI verification use Node 24, so the smoke workflow can exercise a different runtime/dependency behavior from the release verification path. package.json does not declare an engines.node range, so the supported runtime is not enforced for local installs either. The smoke test also targets the deployed URL rather than proving the checked-out commit is deployed; that limitation remains documented separately under AUD-057.
 
@@ -1609,7 +1609,7 @@ package.json exposes test:e2e, test:e2e:phase2 and test:e2e:phase3 scripts, and 
 ### AUD-103 — Firebase Hosting has no explicit, verified application security-header policy
 
 **Severity:** P2 production security hardening  
-**Status:** Confirmed repository configuration gap — Phase 10 release gate
+**Status:** Confirmed repository configuration gap — Phase 11 production-security release gate
 
 firebase.json defines the Hosting site, public directory, ignore rules and SPA rewrite, but no explicit response headers. The repository therefore does not define or test an application policy for Content-Security-Policy/frame-ancestors, X-Content-Type-Options, Referrer-Policy, Permissions-Policy or HSTS expectations. The production smoke test verifies HTTP response and application mount but does not assert security headers. Firebase Hosting may provide platform defaults, but those defaults are not a substitute for a documented and verified application policy.
 
@@ -1907,7 +1907,7 @@ The 2026-12-13 review re-confirmed the primary-Hijri selector/grid mismatch alre
 ### AUD-110 — GitHub Actions workflows do not declare least-privilege token permissions
 
 **Severity:** P2 security hardening  
-**Status:** Confirmed workflow configuration gap — Phase 1 security hardening required
+**Status:** Confirmed workflow configuration gap — Phase 1 defines least-privilege policy; Phase 10 owns ci.yml and Phase 11 owns production-smoke.yml implementation
 
 Neither `.github/workflows/ci.yml` nor `.github/workflows/production-smoke.yml` declares a workflow- or job-level `permissions` block. Both workflows perform checkout, dependency installation, build/test execution and artifact upload; neither requires the repository's `GITHUB_TOKEN` to write repository contents, create releases, manage deployments or modify pull requests. Without an explicit permission declaration, the effective token scope depends on repository/organization defaults and can be broader than the workflow requires.
 
