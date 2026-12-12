@@ -1642,3 +1642,17 @@ The existing tests do not cover this case. `scripts/test-pageLifecycle-data.mjs`
 - Confirmed the root Page is first in the deletion list and Page documents are deleted in sequential 400-write batches. A failure after the first batch can delete the root while leaving descendants, making the normal root-based retry impossible (AUD-104).
 - Existing 401-record tests cover Activity detachment batches, not a 401-Page subtree deletion batch.
 - No application code, user data, Firestore rules or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### AUD-105 — PRD assigns Page Builder responsibilities to Settings, contradicting the approved product direction
+
+**Severity:** P2 product-scope and documentation consistency  
+**Status:** Confirmed source-of-truth conflict — corrected in this documentation transition; final document reconciliation pending
+
+`prd.md:64` previously described Settings as configuring “preferences, Pages, capabilities, and system behavior.” This conflicts with `PRODUCT_DIRECTION.md` § Ownership and consolidation rules, which states that Pages is the sole Page Builder and owns Page creation, identity, hierarchy, fields, capabilities, Tool Views and navigation visibility; Settings owns global preferences, Dashboard configuration, backup/restore and system-wide configuration, and must not duplicate Page editing. `architecture.md` §3.7 likewise describes Settings as the application-preference/system-behavior surface, while `design.md` §7 identifies Pages as the canonical Page Builder and treats the existing Settings Page controls as duplicate implementation to consolidate.
+
+This ambiguity can perpetuate the duplicate Page Builder and overlapping preference/configuration surfaces already recorded in AUD-033, and can lead future implementation work to add Page editing to Settings as if it were an intended requirement.
+
+**Correction:** the PRD's Fixed System Areas section now states that Settings owns account-wide preferences, Dashboard layouts/widgets, backup/restore and system-wide behavior, while Pages alone owns Page creation, hierarchy, fields, capabilities, Tool Views and Page navigation visibility. This is a documentation correction to align the PRD with the existing owner-approved PRODUCT_DIRECTION contract; it does not authorize removal of current Settings controls until the owning UX/frontend phases and migration/compatibility review.
+
+**Verification required:** complete active-document reconciliation and requirements-to-code-to-test traceability; confirm Pages and Settings acceptance criteria consistently identify one canonical Page Builder and one owner for each preference/configuration scope. No application code or user data changed.
