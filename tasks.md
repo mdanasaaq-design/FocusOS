@@ -77,6 +77,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Compare Date Format preference options with the shared formatter and confirm dateFormat is never applied (AUD-083).
 - [x] Compare Reminder monthly recurrence with planning recurrence and confirm short months are skipped for anchors on days 29–31 (AUD-084).
 - [x] Compare Time Format preference with active Timetable and TimePicker surfaces; confirm they remain 12-hour (AUD-085).
+- [x] Compare Primary Calendar preference with Calendar grid behavior; confirm Hijri setting changes only the caption, not the grid (AUD-086).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).

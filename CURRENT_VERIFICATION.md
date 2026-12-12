@@ -719,6 +719,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-083: Date Format is exposed and persisted in preferences but formatConfiguredDate() does not apply it.
 - AUD-084: Monthly Reminder recurrence requires the exact anchor day, so anchors on days 29–31 skip shorter months; yearly Feb 29 behavior is undefined.
 - AUD-085: Time Format preference is applied by LiveClock but active Timetable/TimePicker surfaces continue to display 12-hour time.
+- AUD-086: Calendar page remains a Gregorian month grid when Primary Calendar is set to Hijri; only the caption changes.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -895,3 +896,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Compared Time Format preference with active displays. LiveClock uses formatConfiguredTime(), but Timetable display uses formatTime12() and TimePicker is hard-coded to 12-hour controls (AUD-085).
 - Added Phase 4 acceptance for consistent 12h/24h formatting while retaining canonical HH:mm storage. No preferences or application code changed.
+
+
+## 2026-12-12 — Phase 0 primary calendar preference audit
+
+- Compared Calendar's primary calendar setting with its month grid. The setting changes only the Hijri caption; month header, grid and day numbers remain Gregorian, unlike Dashboard's primary date display (AUD-086).
+- Added Phase 4 acceptance for a true Hijri grid or an explicitly narrower preference contract. No calendar preferences or data changed.

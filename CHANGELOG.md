@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Primary Calendar behavior
+
+- Confirmed Calendar remains a Gregorian grid when Primary Calendar is set to Hijri; only its caption changes, while Dashboard uses the preference for its primary date display (AUD-086).
+- Added Phase 4 acceptance for a true Hijri grid or an explicitly narrower preference contract. No calendar preferences or data changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Time Format preference behavior
 
 - Confirmed Time Format preference is respected by LiveClock but Timetable display and TimePicker remain hard-coded to 12-hour time (AUD-085).
