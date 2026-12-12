@@ -52,23 +52,9 @@ Firebase Auth and Firestore emulator tests must use disposable accounts and synt
 - Do not deploy Hosting, deploy Firestore rules, migrate data or perform destructive production operations without explicit owner approval.
 
 
-## Open audit coverage gaps
+## Current audit status — 2026-12-13
 
-- AUD-029: Legacy Tasks/Focus/Fitness imports can duplicate Activity records when the same source rows are imported into a second Page.
-- AUD-030: Date-sensitive screens can initialize before configured timezone hydration.
-- AUD-031: Page and Page-scoped Node creation lack stable attempt IDs for ambiguous-response retries.
-- AUD-032/AUD-033: Child Page visibility can be silently lost under a hidden parent; Settings duplicates preference and Page Builder surfaces.
-- AUD-034/AUD-035: Task “Reminder” is recurrence, Habit reminder delivery is undefined, and Focus long-break cycling is missing.
-
-
-- AUD-036/AUD-038: Universal Node archive/restore and Study-to-core namespace migration remain incomplete.
-- AUD-037: Legacy specialist routes remain writable after one-way migration; verify route retirement/compatibility before declaring data migration complete.
-
-
-- AUD-040: No password-reset flow exists yet; Phase 5 authentication acceptance must include Firebase recovery, generic responses and browser/emulator tests.
-
-
-- AUD-041: Production build emits a 647.96 KB minified / 196.04 KB gzip App chunk because routes are statically imported; route-level code splitting remains pending.
-
-
-- AUD-042: Timetable deletion leaves orphaned completion keys in the date-keyed completion collection; lifecycle cleanup/retention remains unresolved.
+- The exact verification baseline remains CI run #47894059378 on source commit e6acb1d. No later application-code change has been accepted or verified.
+- The Phase 0 source audit has continued as documentation-only work. It records 92 active findings through AUD-095; AUD-068 is withdrawn and retained for traceability.
+- The latest audit-only commits did not run tests, lint, build, emulator checks or browser tests. Do not interpret audit progress as new verification evidence.
+- Use docs/CONTINUOUS_PRODUCT_AUDIT.md for the authoritative finding list, evidence, file-review coverage and remaining Phase 0 gaps. Use CURRENT_VERIFICATION.md only for observed test/CI/deployment evidence.
