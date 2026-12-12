@@ -65,7 +65,7 @@
 
 
 ### Next priority
-Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: every E2E/test/script/workflow and non-source configuration file, requirements-to-code-to-test traceability, unresolved owner decisions D-015–D-021, and final active-document reconciliation. Do not start Phase 1 or implement application changes until the Phase 0 exit gate and owner decisions D-015 through D-021 are resolved.
+Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: every E2E/test/script/workflow and non-source configuration file, requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-021, and final active-document reconciliation. D-019 is explicitly a Phase 1/7 architecture dependency and need not be approved to close Phase 0 if its migration requirement remains documented. Do not start Phase 1 or implement application changes until the Phase 0 exit gate and owner decisions D-015 through D-021 are resolved.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
