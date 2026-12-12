@@ -3,6 +3,7 @@
 - Continued source review across authentication, Page/Node persistence, backup/restore, migrations, Dashboard, Settings, Calendar, Study and legacy specialist routes.
 - Added or expanded AUD-088–AUD-095, including migration-count read amplification, Node editor data integrity, Study N+1 reads, Calendar unbounded subscriptions, Page draft loss and TimePicker minute corruption.
 - Reconciled README, Claude instructions and testing documentation with the active Phase 0 roadmap and current audit count.
+- Reconciled durable memory, Page-creation product direction, current/legacy data-model guidance, and historical audit/blueprint labels; corrected the README's legacy prayer-data and calendar capability claims.
 - Documentation-only changes on docs/layered-roadmap-transition; no application code, dependencies, Firestore rules, production data or deployment changed.
 - No tests, lint, build, emulator or browser checks were run in this audit-only batch.
 
