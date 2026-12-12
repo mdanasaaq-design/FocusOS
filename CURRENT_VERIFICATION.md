@@ -718,6 +718,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-082: Page daily field values are stored in a growing date-keyed map on one Page document and can eventually exceed Firestore's 1 MiB document limit.
 - AUD-083: Date Format is exposed and persisted in preferences but formatConfiguredDate() does not apply it.
 - AUD-084: Monthly Reminder recurrence requires the exact anchor day, so anchors on days 29–31 skip shorter months; yearly Feb 29 behavior is undefined.
+- AUD-085: Time Format preference is applied by LiveClock but active Timetable/TimePicker surfaces continue to display 12-hour time.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -888,3 +889,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Compared Reminder monthly recurrence with planning.nextScheduledDate(). Reminder recurrence requires an exact day-of-month and skips shorter months for anchors on days 29–31, while planning clamps to the last day (AUD-084). Yearly Feb 29 behavior also lacks a defined policy.
 - Added Phase 7 acceptance for one shared recurrence policy and month-end/leap-year tests. No reminders or application code changed.
+
+
+## 2026-12-12 — Phase 0 time-format preference audit
+
+- Compared Time Format preference with active displays. LiveClock uses formatConfiguredTime(), but Timetable display uses formatTime12() and TimePicker is hard-coded to 12-hour controls (AUD-085).
+- Added Phase 4 acceptance for consistent 12h/24h formatting while retaining canonical HH:mm storage. No preferences or application code changed.

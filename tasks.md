@@ -76,6 +76,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace Page daily-value persistence and confirm date-keyed values accumulate on the Page document rather than in bounded per-date documents (AUD-082).
 - [x] Compare Date Format preference options with the shared formatter and confirm dateFormat is never applied (AUD-083).
 - [x] Compare Reminder monthly recurrence with planning recurrence and confirm short months are skipped for anchors on days 29–31 (AUD-084).
+- [x] Compare Time Format preference with active Timetable and TimePicker surfaces; confirm they remain 12-hour (AUD-085).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -131,6 +132,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
 - [ ] Keep the owning Page active for embedded Tool View routes, auto-expand matching ancestors during search and visually verify Page-link spacing at desktop/mobile widths (AUD-048).
 - [ ] Apply Date Format preference through the shared formatter and migrate active date displays; test short/medium/long/full across locales/timezones (AUD-083).
+- [ ] Apply Time Format preference consistently to all displayed times and TimePicker controls while preserving HH:mm storage (AUD-085).
 - [ ] Unify monthly/yearly recurrence rules for month-end and leap-day anchors across Reminders and scheduling; test all calendar boundaries (AUD-084).
 - [ ] Track per-UID Tool settings readiness and disable Save until a successful initial snapshot; test delayed and failed reads cannot overwrite existing defaults (AUD-069).
 - [ ] Gate stateful Tool runtime initialization on settings readiness or preserve active sessions through config hydration; test delayed Focus config snapshots (AUD-070).

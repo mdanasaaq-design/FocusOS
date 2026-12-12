@@ -1261,3 +1261,15 @@ The active Page and Node field renderers use `<input type="number">` for Number 
 `src/lib/reminders.js:37-40` implements monthly recurrence by requiring the occurrence day-of-month to equal the anchor day exactly. A Reminder anchored on the 29th, 30th or 31st therefore has no occurrence in shorter months (for example, a 31st-anchored Reminder skips February, April, June, September and November). The shared planning helper `nextScheduledDate()` already clamps monthly recurrences to the last valid day of the month, so the two recurrence systems behave inconsistently. Yearly February 29 Reminders also have no occurrence in non-leap years, but the intended fallback is not documented.
 
 **Required correction:** define one recurrence policy for month-end and leap-day anchors and use it consistently in Reminder and Task/Goal scheduling. Prefer clamping to the last valid day for monthly anchors; explicitly decide whether Feb 29 yearly events move to Feb 28 or Mar 1. Add tests for 29th/30th/31st, leap years and timezone boundaries.
+
+
+## 64. Audit batch — 2026-12-12: Time-format preference coverage
+
+### AUD-085 — Time Format preference is not applied consistently outside the LiveClock
+
+**Severity:** P2 preference correctness  
+**Status:** Confirmed inconsistent formatting — Phase 4 correction required
+
+The shared `formatConfiguredTime()` respects the user's 12h/24h preference and is used by LiveClock. However, the active Timetable display uses `formatTime12()` in `src/lib/timetable.js`, which always formats 12-hour time, and the shared `TimePicker.jsx` always presents 12-hour hour/minute/AM-PM controls. Other active time displays also use fixed formatting rather than the preference-aware formatter. A user who selects 24-hour time therefore sees mixed 24h and 12h interfaces.
+
+**Required correction:** use the configured time format consistently for displayed values and make TimePicker respect the preference while preserving the canonical stored `HH:mm` representation. Add tests for 12h/24h display and round-trip editing across midnight/noon.

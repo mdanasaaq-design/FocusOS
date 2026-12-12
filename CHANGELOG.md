@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Time Format preference behavior
+
+- Confirmed Time Format preference is respected by LiveClock but Timetable display and TimePicker remain hard-coded to 12-hour time (AUD-085).
+- Added Phase 4 acceptance for consistent 12h/24h formatting and canonical HH:mm storage. No preferences or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Reminder recurrence boundaries
 
 - Confirmed monthly Reminders anchored on days 29–31 skip shorter months, unlike the planning recurrence helper which clamps to month end; yearly Feb 29 policy is undefined (AUD-084).
