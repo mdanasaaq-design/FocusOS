@@ -43,6 +43,11 @@ The current workflow does not run that subset. It must be incorporated into the 
 
 Firebase Auth and Firestore emulator tests must use disposable accounts and synthetic records. Never run destructive automated tests against production users or the production Firestore database.
 
+
+## Local browser-test prerequisites
+
+The browser E2E scripts are CI-first and are not runnable from npm ci alone: @playwright/test is not declared in package.json. CI installs the pinned @playwright/test@1.55.0 package transiently, builds with Firebase emulator and VITE_FOCUSOS_E2E_TESTS flags, starts Auth/Firestore emulators, seeds a disposable account and installs Chromium. A clean local run requires the same pinned setup and emulator configuration. Do not point E2E scripts at production. See AUD-102; the local procedure must be made fully reproducible before treating these scripts as a supported one-command workflow.
+
 ## Evidence rules
 
 - Record exact commit, command, environment, result and limitations in CURRENT_VERIFICATION.md.
@@ -55,6 +60,6 @@ Firebase Auth and Firestore emulator tests must use disposable accounts and synt
 ## Current audit status — 2026-12-13
 
 - The exact verification baseline remains CI run #47894059378 on source commit e6acb1d. No later application-code change has been accepted or verified.
-- The Phase 0 source audit has continued as documentation-only work. It records 98 active findings through AUD-101; AUD-068 is withdrawn and retained for traceability.
+- The Phase 0 source audit has continued as documentation-only work. It records 99 active findings through AUD-102; AUD-068 is withdrawn and retained for traceability.
 - The latest audit-only commits did not run tests, lint, build, emulator checks or browser tests. Do not interpret audit progress as new verification evidence.
 - Use docs/CONTINUOUS_PRODUCT_AUDIT.md for the authoritative finding list, evidence, file-review coverage and remaining Phase 0 gaps. Use CURRENT_VERIFICATION.md only for observed test/CI/deployment evidence.
