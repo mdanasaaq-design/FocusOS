@@ -205,10 +205,10 @@ src/
 domain/ — pure logic, zero Firebase/React, node-testable (see scripts/)
 nodeTree.js, progress.js — generic node hierarchy + progress contracts
 modules/
-registry.js — closed, FocusOS-controlled list of toggleable capabilities
+registry.js — legacy specialist app-module metadata; not the active sidebar or capability catalog. NODE_MODULE_KEYS validates the core/study Node namespaces.
+capabilities.js — current built-in Page capability keys plus legacy compatibility keys.
 tools/
-registry.js — versioned Tool Registry: stable tool keys, views, config
-schemas, Page tool-view placements (8 tools, all stored in `activity`)
+registry.js — versioned Tool Registry: eight Page runtime tools with stable keys, views, config schemas and Page placements. The seven record-backed tools use generic `activity`; Analytics derives summaries and does not create operational records.
 data/ — Firestore CRUD per domain (pages.js, nodes.js, ...)
 application/ — use-case coordination (pageLifecycle.js, nodePathWrites.js)
 lib/
@@ -235,10 +235,9 @@ pages/
 Login.jsx, ProfileSetup.jsx, Settings.jsx
 Dashboard.jsx — configurable Home surface driven by saved dashboard layouts;
 new dashboard work should preserve user positioning and configuration
-Calendar.jsx — Gregorian+Hijri grid + full reminders CRUD
+Calendar.jsx — Gregorian month grid with secondary Hijri date display and event/reminder workflows; a primary Hijri month grid is not implemented.
 Timetables.jsx, Habits.jsx
-Academics.jsx — legacy Subjects -> Units -> Notes; kept, untouched,
-being superseded in UX by Study.jsx but never auto-migrated
+Academics.jsx — legacy Subjects -> Units -> Notes; no active imports or route were found in the audited source graph. Treat as a dead-code candidate; preserve its data compatibility until migration/backup review is complete.
 Study.jsx — CURRENTLY uses the generic nodes hierarchy for Study/Work. Legacy study collections remain only for compatibility/data preservation.
 Pomodoro.jsx, Exercise.jsx — feature-specific, own collections
 Tasks.jsx — currently not routed; /tasks redirects to /tools/tasks. Preserve legacy tasks data/CRUD for migration and compatibility; do not treat this file as an active runtime or re-add it as a fixed primary navigation item.
