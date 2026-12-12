@@ -285,7 +285,7 @@ Release readiness requires, at minimum:
 - The baseline contains 150 tracked files, including 77 under src/. FILE_OWNERSHIP_MATRIX.md assigns all 150 exactly once, with no missing, extra or duplicate paths.
 - All 77 tracked source files have been reviewed line by line. The complete 1,437-line PageCapabilityRuntime has been reviewed in contiguous ranges.
 - All nine unit/domain test files, 57 E2E test declarations, test/emulator scripts, both GitHub Actions workflows, Playwright configurations and primary Firebase/Vite/build configuration have been reviewed.
-- The audit currently records 100 active findings through AUD-103; AUD-068 is withdrawn and retained for traceability.
+- The audit currently records 103 active findings through AUD-106; AUD-068 is withdrawn and retained for traceability.
 - The requirements traceability table has been expanded across the major product domains, but acceptance-level mapping for every retained requirement, caller, persistence contract and regression test remains incomplete.
 - Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright reported 50 passed and one Goals timezone/date-boundary failure (AUD-011). Six @phase3 tests are excluded from the standard E2E job.
 - The audit-only continuation has not run tests, lint, build, emulator or browser checks. It has not changed application source, dependencies, Firebase configuration, Firestore rules, production data or deployment.
