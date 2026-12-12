@@ -61,6 +61,10 @@
 - Reviewed pure tests, migration/backup/rules/lifecycle/Node-tree/shared-record emulator scripts, production smoke and selected E2E journeys. Remaining review: remaining feature modules, remaining E2E and test/script/configuration lines, and full requirements-to-code-to-test traceability.
 - Documentation-only audit update. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
 
+
+### Next priority
+Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. The 1,437-line PageCapabilityRuntime still needs an uninterrupted review; remaining feature modules, every E2E/test/script/configuration file and the current active-document set must be reconciled. Do not start Phase 1 or implement application changes until the Phase 0 exit gate and owner decisions D-015 through D-021 are resolved.
+
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
 - Failure: Goals progress browser test expected 5 / 10 pages but received 0 / 10 pages. The Playwright artifact proves the progress record was saved and appeared in history, but its 2026-12-07 date was excluded by the Goal's 2026-12-08 start-date filter. The browser timezone changed to UTC after the Goal form initialized with an Asia/Kolkata fallback; see AUD-011.
