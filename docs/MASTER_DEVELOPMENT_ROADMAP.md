@@ -389,6 +389,8 @@ The following must be resolved from current product direction and owner intent b
 - Whether Study Nodes remain in moduleKey=study or migrate to the universal core namespace; record this as a Phase 1/7 architecture dependency, not a Phase 0 approval blocker if migration is explicitly planned (D-019).
 - Which first-run timezone policy applies to new accounts: device timezone, Asia/Kolkata or explicit onboarding choice (D-020/AUD-052).
 - Whether all six listed languages must be fully translated before release or remain explicitly partial (D-021/AUD-051).
+- Whether the same built-in feature may appear both as a Page capability and as one or more Tool Views on the same Page, and how duplicate surfaces are prevented or explained (D-022).
+- Whether a primary Hijri month grid is a first-release requirement or whether the product should retain Gregorian month grids with secondary Hijri dates until full support exists (D-023/AUD-109).
 
 Until decided, preserve existing records and avoid destructive cleanup.
 
