@@ -47,6 +47,8 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Reviewed Calendar and legacy specialist route implementations against D-018; legacy route disposition remains an owner decision.
 - [x] Confirmed Pages editor snapshot hydration can discard unsaved configuration drafts when selectedPage object changes (AUD-094).
 - [x] Confirmed TimePicker rounds valid non-five-minute values and can wrap 60 minutes without carrying the hour (AUD-095).
+- [x] Confirmed Focus/Time Tracking/Pomodoro active sessions are component-local until completion and can be lost on unmount/reload (AUD-096).
+- [x] Confirmed custom capability records persist but have no Page history/edit/archive management surface (AUD-097).
 - [x] Reviewed shared UI primitives and primary Vite/Firebase/Playwright/Tailwind configuration files; remaining configuration and full test traceability are still open.
 
 - [x] Recheck App route imports and correct AUD-041: route modules already use React.lazy; oversized initial/shared chunk still requires profiling.
