@@ -270,29 +270,32 @@ Release readiness requires, at minimum:
 - Production smoke test and rollback/recovery plan recorded.
 - `CURRENT_VERIFICATION.md`, `PROJECT_STATUS.md`, `CHANGELOG.md` and release notes synchronized to the exact candidate.
 
-## 10. Current checkpoint
+## 10. Current checkpoint — 2026-12-13
 
-At baseline `b5df690` (audit-ledger commit `7710d438d2ba296844c06723115315e0746a54a9`):
-- Repository is `mdanasaaq-design/FocusOS`; active branch is `work/phase-2-3-mainline-integration`; PR #91 is open, draft and unmerged.
-- Recursive Git tree contains 167 tracked paths. This is an inventory count, not a completed review count.
-- Latest exact-head GitHub Actions run (ID `47834411513`) passed verify and E2E (including lint, unit tests, build, Firestore emulator checks and Phase 2 Playwright suite). This is evidence for that CI commit only.
-- Phase 2 remains sequential: complete P2B, then P2C, then P2D; Phase 3 remains frozen until Phase 2 exit.
-- Local Windows verification and production deployment provenance remain separate release gaps.
-- No production data, Firestore rules, Firebase configuration, dependencies or deployment were changed by establishing this audit.
+**Phase 0 remains active and incomplete.** This section is the current audit handoff; later dated finding batches are evidence history.
 
-**Next audit actions:**
-1. Correct the stale Node-first / Workspace wording in the older blueprint, preserving accepted D-002.
-2. Complete remaining PRD/architecture/design/rules and decision-log reconciliation.
-3. Create the requirements-to-code-to-test matrix.
-4. Audit Firebase auth, data access, Firestore rules and indexes.
-5. Audit shared app shell/navigation and then every route/component in batches.
-6. Audit domain/data modules, all tests/scripts and CI.
-7. Continue auditing touched Phase 2 code with each package.
+- Repository: mdanasaaq-design/FocusOS.
+- Default branch baseline: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.
+- Audited implementation baseline: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
+- PR #91 remains open/draft with a 70-file mixed implementation diff; preserve it and do not merge it wholesale.
+- PR #92 is the open/draft documentation and roadmap transition on docs/layered-roadmap-transition. It does not include application source or dependency changes.
+- The baseline contains 150 tracked files, including 77 under src/. FILE_OWNERSHIP_MATRIX.md assigns all 150 exactly once, with no missing, extra or duplicate paths.
+- All 77 tracked source files have been reviewed line by line. The complete 1,437-line PageCapabilityRuntime has been reviewed in contiguous ranges.
+- All nine unit/domain test files, 57 E2E test declarations, test/emulator scripts, both GitHub Actions workflows, Playwright configurations and primary Firebase/Vite/build configuration have been reviewed.
+- The audit currently records 100 active findings through AUD-103; AUD-068 is withdrawn and retained for traceability.
+- The requirements traceability table has been expanded across the major product domains, but acceptance-level mapping for every retained requirement, caller, persistence contract and regression test remains incomplete.
+- Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright reported 50 passed and one Goals timezone/date-boundary failure (AUD-011). Six @phase3 tests are excluded from the standard E2E job.
+- The audit-only continuation has not run tests, lint, build, emulator or browser checks. It has not changed application source, dependencies, Firebase configuration, Firestore rules, production data or deployment.
+- Local working-tree state is not available through the GitHub connection and has not been assumed clean.
+
+**Remaining Phase 0 work:**
+1. Complete requirements-to-code-to-test traceability for every retained product capability, including caller coverage, data ownership, failure/retry behavior and exact regression evidence.
+2. Obtain owner decisions D-015–D-018 and D-020–D-021 before Phase 0 exit. Keep D-019 as an explicit Phase 1/7 architecture dependency.
+3. Reconcile all active documentation with the expanded traceability table and current audit ledger; retain older audit/phase reports as clearly labeled history.
+4. Reconcile the final product scope, known findings, file ownership/freeze map and Phase 0 exit criteria.
+5. Do not start Phase 1 or implement application changes until the Phase 0 exit gate is accepted.
 
 ---
-*Update this document in every meaningful audit batch. Do not replace evidence with estimates or claims of a “full audit” until the file-level register demonstrates coverage.*
-
-
 ## 11. 2026-12-08 architecture-first baseline findings
 
 ### AUD-008 — Duplicate global preference editors
