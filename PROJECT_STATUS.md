@@ -26,7 +26,8 @@
 - [x] Latest exact-head CI evidence retrieved.
 - [x] Full end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d.
 - [ ] Final line-by-line review of remaining E2E/test/script/configuration ranges; initial inventory of all nine unit-test files, 57 E2E declarations, test/emulator scripts, both workflows, Playwright configs and primary Firebase/Vite/build configuration is complete.
-- [ ] Complete requirements-to-code-to-test traceability.
+- [x] Create an initial requirements-to-code-to-test traceability map across the major product domains.
+- [ ] Complete acceptance-level mapping for every retained PRD criterion, caller, persistence contract, failure/retry path and regression test.
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
 - [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
 - [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
