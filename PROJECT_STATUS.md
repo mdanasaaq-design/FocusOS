@@ -62,8 +62,8 @@
 - Added AUD-089/AUD-090: Node snapshot hydration can discard another editor's unsaved draft, and the native/custom Node field editors can overwrite each other's stale values.
 - Pages creation feature checklist is present in source; complete create/edit/child-Page acceptance and visual sidebar verification remain pending.
 - Completed full-file review of Calendar, Study, Habits, Pomodoro, Exercise, Timetables, Pages and shared UI/build configuration. Added AUD-091 (Study N+1 reads), AUD-092 (Calendar unbounded subscriptions), AUD-094 (Pages draft loss) and AUD-095 (TimePicker minute corruption); expanded AUD-039/AUD-049 with legacy timer and account-state evidence.
-- Reviewed pure tests, migration/backup/rules/lifecycle/Node-tree/shared-record emulator scripts, production smoke and selected E2E journeys. Remaining review: remaining feature modules, remaining E2E and test/script/configuration lines, and full requirements-to-code-to-test traceability.
-- Documentation-only audit update. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
+- Reviewed the nine pure test modules, all 57 E2E test declarations, migration/backup/rules/lifecycle/Node-tree/shared-record emulator scripts, both workflows and Playwright/Firebase/Vite configuration. The final line-by-line pass over remaining E2E/test/script/configuration ranges and full requirements-to-code-to-test traceability remains open.
+- Documentation-only audit update. Confirmed AUD-104: multi-batch Page deletion can remove the root before a later descendant batch fails, preventing the normal retry path. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
 
 
 ### Next priority
@@ -154,9 +154,10 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 70. Production-smoke workflow uses Node 22 while primary CI uses Node 24, creating runtime verification drift (AUD-101).
 71. E2E scripts require a transient undeclared Playwright dependency and local emulator setup not documented from a clean checkout (AUD-102).
 72. Firebase Hosting has no explicit, verified application security-header policy or production smoke assertions (AUD-103).
+73. Permanent deletion of a Page subtree larger than 400 Pages can commit the root deletion in the first batch and strand descendants if a later Page-document batch fails; root-based retry then cannot find the deleted root (AUD-104).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-103 (AUD-068 withdrawn); reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Finish the line-by-line review of remaining E2E/test/script/configuration ranges; complete requirements-to-code-to-test traceability; reconcile active documentation and project memory; and resolve owner decisions D-015–D-018 and D-020–D-021 before the Phase 0 exit gate. Record AUD-104 for Phase 7 deletion recovery; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
