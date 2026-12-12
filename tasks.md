@@ -17,11 +17,10 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Identify the latest exact-head CI result and current Goals browser regression.
 - [x] Inspect the Playwright artifact and trace the Goals failure to a persisted progress date falling before the Goal start date after timezone preference hydration.
 - [x] Complete end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d; record findings in docs/CONTINUOUS_PRODUCT_AUDIT.md.
-- [x] Complete line-by-line review of all nine tests/*.test.* files, all 57 E2E test declarations, every test/emulator script, both GitHub Actions workflows, Playwright configs and Firebase/Vite/build configuration.
-- [ ] Complete requirements-to-code-to-test traceability for every retained product capability.
+- [ ] Complete the final line-by-line review of remaining E2E/test/script/configuration ranges. Initial inventory of all nine unit-test files, 57 E2E test declarations, test/emulator scripts, both workflows, Playwright configs and Firebase/Vite/build configuration is complete.
 - [ ] Complete requirements-to-code-to-test traceability for every retained product capability.
 - [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
-- [ ] Review Page permanent deletion for >400-descendant chunk failure/retry; add the finding to Phase 7 acceptance.
+- [x] Review Page permanent deletion for >400-descendant chunk failure/retry; record confirmed root-first partial-commit defect as AUD-104 and add its recovery test to Phase 7 acceptance.
 - [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
 - [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
@@ -58,6 +57,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Confirmed production-smoke workflow uses Node 22 while primary CI uses Node 24 (AUD-101).
 - [x] Confirmed local E2E scripts require an undeclared transient Playwright dependency and undocumented emulator setup (AUD-102).
 - [x] Confirmed Firebase Hosting has no explicit, verified application security-header policy (AUD-103).
+- [x] Confirmed Page deletion can remove the root in the first 400-document batch and strand descendants after a later batch failure (AUD-104).
 - [x] Completed full line-by-line review of PageCapabilityRuntime.jsx across Tasks, Focus, Timer, Habits, Goals, Workouts, Measurements, Analytics and Custom Capability.
 - [x] Reviewed shared UI primitives and primary Vite/Firebase/Playwright/Tailwind configuration files; remaining configuration and full test traceability are still open.
 
