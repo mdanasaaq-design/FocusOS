@@ -2,7 +2,9 @@
 
 ## 2026-12-13 — Phase 0 audit continuation
 
-**Current phase:** Phase 0 — Product definition and complete repository audit  
+**Current phase:** Phase 0 — Product definition and complete repository audit
+
+**Current handoff note:** This 2026-12-13 block through the Next priority section is authoritative. All later dated status entries and legacy Next Task notes are historical checkpoints; they do not override the active phase, backlog or audit ledger above. Use tasks.md for remaining work and docs/CONTINUOUS_PRODUCT_AUDIT.md for findings.  
 **Status:** In progress; no new implementation phase is active.
 
 ### Repository baseline
@@ -65,7 +67,7 @@
 
 
 ### Next priority
-Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: every E2E/test/script/workflow and non-source configuration file, requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-021, and final active-document reconciliation. D-019 is explicitly a Phase 1/7 architecture dependency and need not be approved to close Phase 0 if its migration requirement remains documented. Do not start Phase 1 or implement application changes until the Phase 0 exit gate and owner decisions D-015 through D-021 are resolved.
+Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: every E2E/test/script/workflow and non-source configuration file, requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-021, and final active-document reconciliation. D-019 is explicitly a Phase 1/7 architecture dependency and need not be approved to close Phase 0 if its migration requirement remains documented. Do not start Phase 1 or implement application changes until the Phase 0 exit gate passes and owner decisions D-015–D-018 and D-020–D-021 are approved or explicitly scoped out. D-019 remains a Phase 1/7 architecture dependency.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
@@ -154,7 +156,7 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 72. Firebase Hosting has no explicit, verified application security-header policy or production smoke assertions (AUD-103).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-095 (AUD-068 withdrawn); reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-103 (AUD-068 withdrawn); reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
