@@ -238,7 +238,8 @@ Logo.jsx — brand mark (SVG monogram). Keep import casing consistent across pla
 ProgressRing.jsx — circular progress SVG; currently unused/dead code
 LiveClock.jsx, TimePicker.jsx, StatCard.jsx
 pages/
-Login.jsx, ProfileSetup.jsx, Settings.jsx
+Login.jsx, ProfileSetup.jsx
+Settings.jsx — legacy settings/configuration screen; it still contains overlapping Page Builder controls and preferences. Do not add new Page editing here; Pages.jsx is canonical.
 Dashboard.jsx — configurable Home surface driven by saved dashboard layouts;
 new dashboard work should preserve user positioning and configuration
 Calendar.jsx — Gregorian month grid with secondary Hijri date display and event/reminder workflows; a primary Hijri month grid is not implemented.
@@ -250,7 +251,7 @@ Tasks.jsx — currently not routed; /tasks redirects to /tools/tasks. Preserve l
 Pages.jsx — Page Builder; UserPage.jsx — Page runtime; NodeDetail.jsx
 ToolLauncher.jsx, StandaloneTool.jsx — Tools launcher and standalone tools
 SettingsHub.jsx — Settings landing, Trash, backup export, legacy imports
-ComingSoon.jsx — placeholder for not-yet-built routes
+ComingSoon.jsx — no active route/import was found in the audited source graph; dead-code candidate, preserve until route/reference review is complete.
 App.jsx — routing + Gate component (auth check -> profile check -> render)
 
 
