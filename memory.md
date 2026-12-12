@@ -19,7 +19,7 @@
 - `main`: `1aa2fbf98318c362febf6a767aa2597ab32ab436`.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
 - PR #91 is open, draft, unmerged, 70 changed files spanning 10 owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
-- Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files), latest head `7ca0b6a`. It does not include PR #91's source changes.
+- Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files), latest head `b9ff3f3`. It does not include PR #91's source changes.
 - Phase 0 is the only active phase. Full source/behavioral audit and owner-decision reconciliation are still incomplete. No Phase 1+ implementation has started under the new roadmap.
 - The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24).
 - No application source, dependencies, Firestore rules, production data or deployment changed in the documentation transition.
@@ -47,7 +47,7 @@ CI run #47894059378 on source head e6acb1d:
 - Default preferences: language `en`, locale `en-IN`, timezone `Asia/Kolkata`, LTR, Gregorian calendar with secondary Hijri display.
 - Preserve stable IDs, Page/Node associations, history and existing collection contracts.
 
-## Highest-priority open audit findings (65 findings recorded through AUD-066)
+## Highest-priority open audit findings (66 findings recorded through AUD-067)
 
 See the continuous audit for full evidence and acceptance criteria. Key current findings:
 
@@ -96,6 +96,7 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-064 backup restore does not rehydrate JSON-serialized Firestore Timestamp values.
 - AUD-065 Timetable activation rewrites all records in one batch and fails at Firestore's 500-write ceiling.
 - AUD-066 Dashboard and Timetables subscribe to the entire date-keyed completion history although both use only today's record.
+- AUD-067 Custom Capability runtime renders all declared fields as text and does not enforce required fields.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
 ## Pending owner / architecture decisions
