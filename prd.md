@@ -61,7 +61,7 @@ FocusOS exposes four fixed system areas:
 1. **Dashboard** — displays the user's configured overview.
 2. **Pages** — creates, manages, and navigates user-configured Pages.
 3. **Calendar** — provides calendar and scheduling functionality.
-4. **Settings** — configures preferences, Pages, capabilities, and system behavior.
+4. **Settings** — configures account-wide preferences, Dashboard layouts/widgets, data backup/restore, and system-wide behavior. Page creation, hierarchy, fields, capabilities, Tool Views, and Page navigation visibility are managed only in Pages.
 
 The Pages management area is fixed; the individual Pages created by the user are not predefined system modules. The existence of a fixed Pages area must not force users into a predefined set of organizational categories.
 
