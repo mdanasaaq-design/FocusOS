@@ -3,7 +3,7 @@
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
 **Current active phase:** Phase 0 — Product definition and complete repository audit  
-**Last reconciled:** 2026-12-08
+**Last reconciled:** 2026-12-12
 
 Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate a new overall percentage until Phase 0 defines the accepted scope and phase criteria.
 
@@ -49,6 +49,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace Dashboard Activity query limits against long-lived Tasks and habit streak semantics; identify 90-day truncation (AUD-050).
 - [x] Trace Node update/archive/restore/reparent writes against activity-log writes; confirm partial-commit and retry-history gaps (AUD-055).
 - [x] Inspect backup restore chunk sizing and compare transaction limits with Firestore's per-document size limit (AUD-056).
+- [x] Audit production smoke assertions and confirm captured console/request/HTTP diagnostics are ignored on the success path (AUD-057).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -56,7 +57,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
-- [ ] Complete the requirements-to-code-to-test traceability register.
+- [ ] Complete the requirements-to-code-to-test traceability register, including the production smoke test's critical-request failure policy (AUD-057).
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
 - [ ] Resolve owner decisions D-015 through D-021 before the Phase 0 exit gate.
 - [ ] Pass the Phase 0 exit gate before starting Phase 1.

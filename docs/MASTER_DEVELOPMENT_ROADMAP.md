@@ -283,6 +283,7 @@ Work:
 - Performance profiling, bundle analysis and query-cost review.
 - Dependency and supply-chain security review.
 - Review lint warnings, error handling, logging and recovery.
+- Harden the production smoke gate: evaluate application-critical failed requests, HTTP errors and console errors with an explicit allowlist, and preserve successful-run diagnostics (AUD-057).
 - Remove dead code only after references, data and compatibility are proven safe.
 
 Exit gate:

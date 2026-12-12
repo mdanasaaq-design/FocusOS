@@ -926,3 +926,15 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 `src/data/restore.js:128-145` uses `MAX_TRANSACTION_BYTES = 6 MiB` to split restore work and rejects a record only when its serialized size exceeds that transaction threshold. It does not enforce Firestore's 1 MiB per-document size limit. A malformed or manually edited backup record between 1 MiB and 6 MiB therefore passes `chunkRecords()` and fails only when Firestore processes the transaction. `restoreFocusOSData()` commits earlier chunks sequentially before reaching that record, so the restore can be left partially applied; retry skips already-created documents but fails on the same oversized record again. The backup inspection step also does not report the offending record before writes begin.
 
 **Required correction:** preflight every serialized document against the Firestore per-document limit (with an allowance for Firestore encoding overhead) before committing any restore chunk. Report the exact collection/document path and size. Add a test with an oversized record positioned after otherwise valid records and assert that inspection/restore rejects it before any write occurs.
+
+
+## 36. Audit batch — 2026-12-12: production smoke-test signal coverage
+
+### AUD-057 — Production smoke test captures request diagnostics but does not evaluate them
+
+**Severity:** P2 verification reliability  
+**Status:** Confirmed test-coverage gap — Phase 10 hardening required
+
+`tests/production-smoke.spec.js:4-18` collects browser console errors, failed requests and HTTP responses with status 400 or higher. The test includes those arrays in failure diagnostics only when the app fails to mount or displays its startup-error screen. On the normal success path, the only browser-runtime assertion is that `pageErrors` is empty; `consoleErrors`, `failedRequests` and `badResponses` are never asserted, surfaced or attached to the test result. A production page can therefore pass the smoke test while a Firestore/API request or an application asset returns an error, provided the sign-in/navigation UI still mounts.
+
+**Required correction:** define an explicit allowlist for expected non-critical failures (for example, blocked telemetry) and fail or report on application-critical failed requests, HTTP errors and console errors. Include the captured diagnostics in successful-run artifacts as well as failure messages. Add a deterministic test proving a critical request failure makes the smoke test fail while an allowlisted telemetry failure does not. Keep the test read-only and unauthenticated; do not add production data writes.

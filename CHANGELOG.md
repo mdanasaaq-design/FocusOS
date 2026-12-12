@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit production smoke-test coverage
+
+- Confirmed the production smoke test captures console errors, failed requests and HTTP error responses but does not assert or report them when the application mounts successfully (AUD-057).
+- Added a Phase 10 requirement for an explicit critical-request/error policy, successful-run diagnostics and deterministic failure/allowlist coverage. Corrected the stale AUD-041 verification note: route modules already use React.lazy(); the oversized initial/shared chunk still needs dependency profiling.
+- Documentation-only audit update. No application code, dependencies, Firebase rules, production data or deployment changed. No tests, lint or build were run.
+
+---
+
 ## 2026-12-09 — Audit backup restore size preflight
 
 - Confirmed restore chunking enforces a 6 MiB transaction budget but does not validate Firestore's 1 MiB per-document limit. A malformed oversized record can fail after earlier chunks commit, and retries will repeatedly fail on the same record (AUD-056).

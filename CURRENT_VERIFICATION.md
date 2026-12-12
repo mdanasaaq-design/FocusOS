@@ -687,7 +687,15 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-040: Email/password authentication has no password-recovery flow; AuthProvider exposes sign-in/create/logout only and Login has no Forgot Password action. Phase 5 must add Firebase password reset and non-enumerating tests.
 
 
-- AUD-041: App.jsx statically imports every route; production build emits a 647.96 KB minified / 196.04 KB gzip App chunk with Vite's >500 KB warning. Phase 4 must split routes and measure first-load size.
+- AUD-041: Route modules already use React.lazy(); the exact audited build still emits a 647.96 KB minified / 196.04 KB gzip initial/shared App chunk. Its dependency composition has not been profiled, so do not prescribe additional route splitting without evidence.
 
 
 - AUD-042: Timetable deletion removes the timetable document but leaves date-keyed `timetableCompletions` map entries referencing its ID. No cleanup test exists.
+- AUD-057: The production smoke test captures console errors, failed requests and HTTP errors but does not evaluate them on the success path; only uncaught page errors are asserted. Harden the smoke gate with an explicit critical-request/error policy and successful-run diagnostics.
+
+
+## 2026-12-12 — Phase 0 verification-harness audit
+
+- Rechecked the production smoke workflow and test against the exact PR #91 source baseline. The test currently asserts successful navigation, app mount, a sign-in/navigation affordance and no uncaught page errors, but captured console errors, failed requests and HTTP 4xx/5xx responses are not evaluated on the success path (AUD-057).
+- Corrected the stale AUD-041 summary above: route modules already use React.lazy(); the remaining issue is the measured 647.96 KB initial/shared chunk, whose dependency composition is not yet profiled.
+- This is an audit/documentation update only. No application source, dependencies, tests, Firebase rules, production data or deployment changed. No tests, lint or build were run for this documentation-only update.
