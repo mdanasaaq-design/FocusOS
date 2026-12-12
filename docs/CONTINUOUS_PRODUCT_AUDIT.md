@@ -1062,14 +1062,11 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 
 ## 47. Audit batch — 2026-12-12: Page-to-Page state isolation
 
-### AUD-068 — UserPage retains Page-scoped values and history when the route changes Page IDs
+### AUD-068 — WITHDRAWN: suspected Page-to-Page state leakage is prevented by route remounting
 
-**Severity:** P2 experience and record-context integrity  
-**Status:** Confirmed state-reset gap — Phase 4 correction required
+**Status:** Withdrawn after checking the full render tree — false positive; no implementation required.
 
-`src/pages/UserPage.jsx:63-105` responds to a `pageId` change by clearing the current Page object and errors, then subscribing to the new Page and its Activity. It does not clear Page-scoped `values`, `activity` or `deletedItem` state before the new snapshots arrive. The component is reused across `/page/:pageId` route changes, so the new Page can render one or more times with the previous Page's field values or history while the new Activity listener is still pending. A prior Page's “History record hidden” Undo action can also remain visible after navigating to another Page.
-
-**Required correction:** reset all Page-scoped state synchronously when `pageId` changes, or key/remount the Page content by UID and Page ID. Keep global user-level state separate. Add a browser regression that switches between two Pages with distinct values/history and verifies no old Page data or Undo action appears in the new Page, including delayed subscription responses.
+The initial concern was based on `UserPage.jsx` resetting Page state in a passive effect after `pageId` changes. A subsequent inspection of `src/components/Layout.jsx` found that the entire route content is wrapped in `<div key={location.pathname}>`. React therefore unmounts and remounts the route subtree whenever `/page/:pageId` changes. The old `UserPage` instance and its Page-scoped state are discarded before the next route renders, so the suspected cross-Page values/history/Undo leakage does not occur through this navigation path. Keep this withdrawn entry for audit traceability; do not implement the proposed AUD-068 fix.
 
 
 ## 48. Audit batch — 2026-12-12: Tool Launcher initial-load save guard

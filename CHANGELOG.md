@@ -1,3 +1,10 @@
+## 2026-12-12 — Re-evaluate and withdraw AUD-068
+
+- Withdrew AUD-068 after inspecting Layout.jsx: the route-content wrapper is keyed by location.pathname, so Page-ID navigation remounts UserPage and clears Page-scoped state. The proposed leakage does not occur through that route transition.
+- Removed AUD-068 from active phase tasks and retained a withdrawn audit-trail entry. No application code changed.
+
+---
+
 ## 2026-12-12 — Audit Dashboard legacy query bounds
 
 - Confirmed Dashboard subscribes to full legacy deadlines, reminders, Timetables, Pomodoro sessions, Exercise logs and Habit logs without server-side bounds, although several widgets use only current/upcoming records (AUD-072).

@@ -702,7 +702,6 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-065: Timetable activation rewrites every Timetable in one batch; Firestore's 500-write ceiling makes activation fail once a user has 500 or more Timetables.
 - AUD-066: Dashboard and Timetables subscribe to the entire date-keyed completion collection although both only read today's document.
 - AUD-067: Custom Capability runtime renders every declared field as text and does not enforce required fields, despite typed definitions.
-- AUD-068: UserPage clears the Page object on Page-ID changes but retains old Page field values, history and hidden-record Undo state until new snapshots arrive.
 - AUD-069: Tool Launcher allows Save defaults before the first settings snapshot; it can overwrite persisted values with registry defaults during a slow/failed read.
 - AUD-070: Standalone/Page Tool runtimes mount before saved Tool settings hydrate; a later Focus config snapshot can reset an active timer.
 - AUD-071: Page/Node Dashboard capability bindings render Page/Node metadata and a link/count rather than the selected capability's live data.
@@ -778,10 +777,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - Added Phase 7 acceptance for a shared typed field renderer, normalization and required-field tests. No capability records or application code changed.
 
 
-## 2026-12-12 — Phase 0 Page-context state audit
+## 2026-12-12 — AUD-068 re-evaluation
 
-- Traced UserPage's pageId-change effect and confirmed it clears the Page object but not Page-scoped field values, Activity history or hidden-record Undo state before subscribing to the next Page (AUD-068).
-- Added Phase 4 acceptance for Page-context reset/remount behavior and a delayed-subscription browser regression. No Page data or application code changed.
+- Withdrawn the suspected Page-to-Page state leak after inspecting `Layout.jsx`: the route-content wrapper is keyed by `location.pathname`, so changing Page IDs remounts the route subtree and clears UserPage state. No fix or regression task is required for AUD-068.
 
 
 ## 2026-12-12 — Phase 0 Tool Launcher save-state audit
