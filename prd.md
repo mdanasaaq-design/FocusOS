@@ -102,8 +102,8 @@ Capabilities represent reusable behavior supported by tools or Nodes. Pages plac
 
 ### 6.1 Capability families
 
-- **Productivity:** Tasks, Checklists, Notes, Reminders, Timer, Pomodoro, Goals.
-- **Planning:** Events, Scheduling, Timetables, Recurring Schedules, Timeline.
+- **Productivity:** Tasks, Checklists, Notes, Timer, Focus Sessions, Goals, and record-linked reminders where supported (not a standalone primary tool).
+- **Planning:** Events, Scheduling, Recurring Schedules, and Timeline. Timetables remain subject to the explicit product/route decision in D-018.
 - **Tracking:** Checkbox, Counts, Duration, Percentage, Numeric Measurements, Habits, Streaks, Progress.
 - **Organization:** Tables, Lists, Tags, Categories, Files, Links.
 - **Analytics and presentation:** Progress Indicators, Counters, Statistics, Charts, Calendar Views, Timeline Views, Cards.
@@ -115,7 +115,7 @@ Users should be able to combine capabilities to suit their needs. Examples inclu
 
 - A Fitness Page combining Workout Logs, Measurements, Goals, and Analytics.
 - A Study Page combining Tasks, Focus Sessions, and Time Tracking.
-- A Personal Page combining Habits, Routines, and Notes.
+- A Personal Page combining Habits, Notes, and Goals.
 
 Specialist-app features should not become fixed top-level modules unless they provide essential system infrastructure. Existing standalone Pomodoro, Habits, Exercise, Tasks, Timetables, and Study/Work surfaces should migrate toward Page-bound capabilities only after the replacement foundation is verified.
 
