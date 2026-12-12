@@ -136,6 +136,8 @@ Proposals are recorded in `docs/DECISIONS.md`; none has been accepted on the use
 - D-019: migrate Study Nodes into universal `core` or retain a justified separate namespace. This is a Phase 1/7 architecture dependency, not a Phase 0 approval blocker if the migration requirement remains explicit.
 - D-020: choose device timezone versus Asia/Kolkata versus explicit first-run timezone selection.
 - D-021: decide full six-language translation before release versus explicitly partial language support.
+- D-022: decide whether the same built-in feature can appear as both a Page capability and Tool View on one Page, and how duplicate surfaces behave.
+- D-023: decide whether primary Hijri month-grid support is required in the first release or should be gated until implemented (AUD-086).
 
 ## Historical context retained
 
