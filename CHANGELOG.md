@@ -1,3 +1,13 @@
+## 2026-12-13 — Phase 0 source audit and documentation reconciliation
+
+- Continued source review across authentication, Page/Node persistence, backup/restore, migrations, Dashboard, Settings, Calendar, Study and legacy specialist routes.
+- Added or expanded AUD-088–AUD-095, including migration-count read amplification, Node editor data integrity, Study N+1 reads, Calendar unbounded subscriptions, Page draft loss and TimePicker minute corruption.
+- Reconciled README, Claude instructions and testing documentation with the active Phase 0 roadmap and current audit count.
+- Documentation-only changes on docs/layered-roadmap-transition; no application code, dependencies, Firestore rules, production data or deployment changed.
+- No tests, lint, build, emulator or browser checks were run in this audit-only batch.
+
+---
+
 ## 2026-12-12 — Audit RTL layout completeness
 
 - Confirmed Arabic/Urdu set document direction RTL, but Sidebar positioning, content offset and Page-tree indentation remain physically LTR (AUD-087).
