@@ -156,9 +156,10 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 72. Firebase Hosting has no explicit, verified application security-header policy or production smoke assertions (AUD-103).
 73. Permanent deletion of a Page subtree larger than 400 Pages can commit the root deletion in the first batch and strand descendants if a later Page-document batch fails; root-based retry then cannot find the deleted root (AUD-104).
 74. The PRD previously assigned Page and capability configuration to Settings, contradicting the approved Pages-only Page Builder and global Settings ownership contract; the PRD wording is corrected (AUD-105).
+75. The PRD advertised Routines, standalone Reminders and Pomodoro as primary capability examples and Timetables without its unresolved scope qualifier; examples are aligned with PRODUCT_DIRECTION and D-018 (AUD-106).
 
 ### Next action
-Finish the line-by-line review of remaining E2E/test/script/configuration ranges; complete requirements-to-code-to-test traceability; finish active-document reconciliation, including AUD-105; and reconcile project memory; and resolve owner decisions D-015–D-018 and D-020–D-021 before the Phase 0 exit gate. Record AUD-104 for Phase 7 deletion recovery; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Finish the line-by-line review of remaining E2E/test/script/configuration ranges; complete requirements-to-code-to-test traceability; finish active-document reconciliation, including AUD-105/AUD-106; and reconcile project memory; and resolve owner decisions D-015–D-018 and D-020–D-021 before the Phase 0 exit gate. Record AUD-104 for Phase 7 deletion recovery; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
