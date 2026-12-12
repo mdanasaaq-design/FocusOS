@@ -1878,3 +1878,16 @@ This is distinct from AUD-094, which covers the Pages configuration editor repla
 | Apply and verify production security headers and operational smoke assertions | `firebase.json`, Hosting configuration, production smoke spec | Production smoke workflow exists but current assertions are incomplete | **Release blocker.** No explicit verified application security-header policy is present (AUD-103). |
 
 **Dashboard/Settings/data-safety acceptance conclusion:** core layout/preferences and backup/restore paths exist with pure, browser and emulator coverage. The product is not release-accepted: live Dashboard bindings, bounded data reads, consolidated Settings ownership, timezone/language policy, Tool readiness, snapshot-consistent backups, Timestamp revival, document-size validation, Auth session isolation, deterministic CI dependencies, reproducible local E2E and Hosting security headers remain open.
+
+### AUD-109 — Hijri can be selected as the primary calendar although the month grid remains Gregorian
+
+**Severity:** P2 product correctness / user expectation  
+**Status:** Confirmed feature-contract mismatch — Phase 3 calendar implementation or honest capability gating required
+
+`SystemPreferences.jsx:43–44` and `ProfileSetup.jsx:161–164` allow the user to select Hijri as the primary calendar. `Calendar.jsx:59` reads that preference, but `Calendar.jsx:68` always builds its month cells through `getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn)`, which is Gregorian. The preference only changes the month label at `Calendar.jsx:194` to `formatHijri(cursor, ...)`; it does not change the grid's month boundaries, day count or cell dates. The user can therefore select “Hijri” as the primary calendar and still receive a Gregorian month grid with a Hijri month label, which is misleading and can associate dates with the wrong visual month.
+
+The Phase 3 regional-preferences E2E test only verifies that the primary-calendar selector persists as `hijri`; it does not assert that the grid becomes a Hijri month. It is excluded from standard CI in any case.
+
+**Required correction:** either implement a true Hijri month-grid model (month navigation, correct month length/day cells, selected-day mapping, timezone-safe date keys and clear Gregorian secondary dates) or do not expose Hijri as a primary-grid option until that behavior is supported. Keep the conversion method (Tabular/Umm al-Qura) and adjustment policy explicit. Add browser tests for both methods, month boundaries, leap-year/month lengths, selected-day event mapping, and Gregorian secondary display. Do not label a Gregorian grid as a primary Hijri calendar.
+
+**Verification required:** run the Phase 3 regional/calendar browser suite in the required CI/release workflow and record exact evidence; the current selector persistence test is insufficient acceptance.
