@@ -215,6 +215,7 @@ Purpose: complete the generic platform that all feature modules use.
 
 Work:
 - Stabilise Page Builder and Page lifecycle, including preservation of independently trashed descendants during parent restore and resumable large-subtree deletion (AUD-023/AUD-043).
+- Define one dirty-draft/hydration contract for Page configuration, Page field values and Node editors. Firestore snapshots must not silently replace unsaved local drafts; two-tab conflict/reload behavior must be explicit and tested (AUD-089/AUD-094/AUD-108).
 - Add real Firestore-emulator failure-injection coverage for a subtree containing more than 400 Page documents: fail the second Page-document deletion batch after the first chunk commits, retry through the original root, and verify all descendants and record associations are handled without orphans (AUD-104).
 - Stabilise Node hierarchy, schema, values, progress and lifecycle.
 - Make Node mutations and activity history atomic or explicitly best-effort, with stable operation IDs and retry-safe logging (AUD-055).
@@ -236,6 +237,7 @@ Exit gate:
 - Tool Registry, standalone and embedded views use stable contracts.
 - Shared records retain identity across contexts.
 - Lifecycle operations preserve associations and history.
+- Page configuration, Page field and Node editor drafts survive unrelated remote snapshots; conflicts are surfaced with an explicit reload/resolve path.
 - Page-subtree deletion remains resumable after failure at any committed chunk; the root cannot be removed while descendants remain unless a durable deletion marker preserves recovery.
 - Feature modules can be added without changing the application shell or unrelated shared files.
 
