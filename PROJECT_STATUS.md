@@ -57,7 +57,8 @@
 - Added AUD-088: Settings and each Habits runtime download all legacy collections merely to display migration counts. Dashboard binding gaps in AUD-071 now also record that custom capabilities are excluded.
 - Added AUD-089/AUD-090: Node snapshot hydration can discard another editor's unsaved draft, and the native/custom Node field editors can overwrite each other's stale values.
 - Pages creation feature checklist is present in source; complete create/edit/child-Page acceptance and visual sidebar verification remain pending.
-- Reviewed pure tests, migration/backup/rules/lifecycle/Node-tree/shared-record emulator scripts, production smoke and selected E2E journeys. Remaining review: all other feature modules, remaining E2E and test/script/configuration lines, and full requirements-to-code-to-test traceability.
+- Completed full-file review of Calendar, Study, Habits, Pomodoro, Exercise and Timetables. Added AUD-091 for Study's per-leaf value reads and AUD-092 for Calendar's unbounded Reminder/Activity subscriptions; expanded AUD-039/AUD-049 with legacy timer and account-state evidence.
+- Reviewed pure tests, migration/backup/rules/lifecycle/Node-tree/shared-record emulator scripts, production smoke and selected E2E journeys. Remaining review: remaining feature modules, remaining E2E and test/script/configuration lines, and full requirements-to-code-to-test traceability.
 - Documentation-only audit update. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
 
 ### Latest verification evidence
