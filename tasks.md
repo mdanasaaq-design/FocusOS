@@ -65,6 +65,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Compare DashboardBuilder live-binding promises with Page/Node widget renderers; confirm only metadata/links/counts are rendered (AUD-071).
 - [x] Audit Dashboard legacy collection listeners and confirm current/upcoming widgets subscribe without server-side bounds (AUD-072).
 - [x] Trace preference consumers and confirm Sidebar/PreferenceRuntime create independent config listeners that remount across routes (AUD-073).
+- [x] Inspect mobile Sidebar visibility/focus behavior and confirm hidden controls remain tabbable with no focus trap/Escape/restore behavior (AUD-074).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).

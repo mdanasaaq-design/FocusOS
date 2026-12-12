@@ -1127,3 +1127,15 @@ The Dashboard subscribes to the complete `deadlines`, `reminders`, `timetables`,
 `PreferenceRuntime.jsx` exports `usePreferences()` as a hook that creates its own `subscribeConfig()` listener for each consumer, while the default `PreferenceRuntime` component creates a second listener to apply the same preferences to the document. `Layout.jsx` mounts both the Sidebar (which calls `usePreferences()`) and PreferenceRuntime, and the authenticated `Gate` is declared separately on each route. Navigating between routes therefore tears down and recreates these config listeners, causing repeated initial reads and independent asynchronous preference hydration. Other screens such as Dashboard also maintain their own config reads/listeners. This can briefly revert language/timezone/document settings to defaults and creates avoidable Firestore listener/read overhead.
 
 **Required correction:** establish one authenticated preference store/provider with explicit readiness and error state, keep it mounted across route changes, and have Sidebar, date-dependent screens and document-level preference application consume the same snapshot. Remove duplicate `getConfig`/subscription reads where possible. Add route-navigation tests that assert one active config listener and no default-preference flash.
+
+
+## 53. Audit batch — 2026-12-12: mobile navigation accessibility
+
+### AUD-074 — Closed mobile Sidebar remains keyboard-focusable and the open drawer has no focus management
+
+**Severity:** P2 accessibility  
+**Status:** Confirmed keyboard/screen-reader gap — Phase 4 correction required
+
+`src/components/Sidebar.jsx` hides the mobile Sidebar visually with a translate transform when `mobileOpen` is false, but leaves the `aside` and its links/buttons in the accessibility tree and tab order. When opened, focus is not moved into the drawer, trapped within it, or restored to the trigger on close; Escape does not close the drawer. The backdrop is also a generic clickable `div` rather than an accessible dismiss control. Keyboard and screen-reader users can therefore focus invisible navigation when closed and lose predictable focus when the drawer opens.
+
+**Required correction:** make the closed drawer inert/hidden from assistive technology and keyboard focus; when opened, expose it as a labelled modal navigation region, move focus inside, support Escape and backdrop dismissal, trap focus while open, and restore focus to the opener. Add keyboard and screen-reader-oriented browser tests at mobile breakpoints.

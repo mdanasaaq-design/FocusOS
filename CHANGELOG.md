@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit mobile Sidebar accessibility
+
+- Confirmed the visually closed mobile Sidebar remains keyboard-focusable and the open drawer has no focus entry/trap, Escape handling or focus restoration (AUD-074).
+- Added Phase 4 acceptance for accessible modal-drawer focus management and keyboard tests. No UI code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit shared preference subscription lifecycle
 
 - Confirmed PreferenceRuntime and Sidebar independently subscribe to config, with route remounts recreating listeners and multiple screens performing additional reads (AUD-073).

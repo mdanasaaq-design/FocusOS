@@ -707,6 +707,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-071: Page/Node Dashboard capability bindings render Page/Node metadata and a link/count rather than the selected capability's live data.
 - AUD-072: Dashboard subscribes to complete legacy collections for upcoming/current-day widgets, without server-side bounds.
 - AUD-073: PreferenceRuntime and Sidebar independently subscribe to the same config; route remounts recreate listeners and independently hydrate preferences.
+- AUD-074: Closed mobile Sidebar is visually translated off-screen but remains keyboard-focusable; the open drawer lacks focus trap, Escape handling and focus restoration.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -811,3 +812,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Confirmed PreferenceRuntime and Sidebar each create a config subscription; Gate/route changes remount the layout, while Dashboard and other screens also maintain independent config reads. This causes duplicate listeners and asynchronous preference hydration (AUD-073).
 - Added Phase 4 acceptance for one shared authenticated preference store with readiness/error state and route-navigation listener-count tests. No preferences or application code changed.
+
+
+## 2026-12-12 — Phase 0 mobile navigation accessibility audit
+
+- Inspected the mobile Sidebar state. Closed navigation remains in the tab order; opening does not move/trap focus, Escape is not handled, and focus is not restored to the opener (AUD-074).
+- Added Phase 4 acceptance for inert/hidden closed state and accessible modal-drawer focus management with keyboard/browser tests. No UI code changed.

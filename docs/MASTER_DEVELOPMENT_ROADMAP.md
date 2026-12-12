@@ -133,6 +133,7 @@ Work:
 - Implement fixed navigation and the separate Tools entry point.
 - Keep the owning Page active for embedded Tool View routes, reveal nested Page search results by expanding matching ancestors, and verify consistent spacing between fixed links and Page entries (AUD-048).
 - Consolidate preference consumers into one authenticated store with readiness/error state and keep it mounted across routes (AUD-073).
+- Implement accessible mobile Sidebar drawer behavior with inert closed state, focus entry/trap, Escape dismissal and focus restoration (AUD-074).
 - Track Tool Launcher settings readiness per UID and prevent saving defaults until the initial persisted snapshot succeeds (AUD-069).
 - Expose Tool-settings readiness to Page/Standalone runtimes and prevent late config hydration from resetting active Focus sessions (AUD-070).
 - Expose preference readiness and apply configured timezone/locale before date-sensitive pages initialize (AUD-030).
