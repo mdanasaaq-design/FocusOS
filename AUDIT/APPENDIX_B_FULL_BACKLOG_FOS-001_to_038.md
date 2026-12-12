@@ -1,5 +1,8 @@
 ---
 
+> **Historical backlog snapshot — 2026-10-03.** FOS-001–FOS-038 are identifiers from the earlier Claude audit, not the current AUD-001–AUD-103 ledger. Findings may have been corrected, superseded or reclassified. Use docs/CONTINUOUS_PRODUCT_AUDIT.md for current evidence and status.
+---
+
 ## K. Prioritized update backlog
 
 Ordered by priority. Every item states its type (A–F), priority and confidence. Nothing here has been implemented.
