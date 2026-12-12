@@ -1670,7 +1670,7 @@ This inconsistency can cause later work to preserve or add duplicate specialist 
 
 **Correction:** the PRD now names Focus Sessions instead of Pomodoro, describes reminders as record-linked behavior rather than a standalone primary tool, defines checkbox/count/duration/percentage/progress as tracking primitives rather than a generic Tracking tool, removes Routines from the Personal Page example, and explicitly marks Timetables as subject to D-018. No owner decision about retaining/removing the Timetables product has been assumed.
 
-**Verification required:** complete product-scope reconciliation and requirements-to-code-to-test traceability; resolve D-018 with the owner before changing legacy specialist routes or Timetable product scope.
+**Verification required:** complete product-scope reconciliation and requirements-to-code-to-test traceability; resolve D-018 with the owner before changing legacy specialist routes or Timetable product scope. The same pass corrected the PRD's former 'future user-created capabilities' wording to acknowledge the existing partial creation/Node-attachment flow without overstating typed runtime or Page record-management completeness.
 
 
 ## 7. Requirements-to-code-to-test traceability — initial domain pass
