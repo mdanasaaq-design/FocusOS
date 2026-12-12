@@ -89,16 +89,16 @@ Coverage is recorded per file and commit in the audit log below. A workstream is
 
 | Workstream | Scope | Status |
 |---|---|---|
-| Product vision and requirements | Original vision, PRD, product direction, decisions, user workflows | Baseline review started; conflicts logged below |
-| Architecture and data contracts | Pages, Nodes, capabilities, tools, views, ownership, associations, lifecycle | Baseline review started; full source review pending |
-| Frontend | Every route, page, component, shared UI and interaction | Pending line-by-line review |
-| Backend/data layer | Every data module, application service, domain rule and Firebase integration | Pending line-by-line review |
-| Security | Auth, route guards, Firestore rules, indexes, config and privacy | Existing CI evidence; independent audit pending |
-| Tests and CI | Every test/script/workflow, assertions, omissions and flaky behavior | Existing CI evidence; test-quality audit pending |
-| Localization/accessibility | i18n, RTL, dates, keyboard, semantics, contrast and responsive behavior | Partial implementation; full audit pending |
-| Performance/maintainability | Bundle, dependency risk, dead code, duplication and complexity | Known leads recorded; full audit pending |
-| Documentation | All Markdown, consistency, links, status and decision history | Baseline conflicts found; reconciliation pending |
-| Release operations | Firebase Hosting/rules provenance, backups, recovery and smoke tests | Release sign-off pending |
+| Product vision and requirements | Original vision, PRD, product direction, decisions, user workflows | Initial source review and conflicts recorded; requirements-to-code-to-test traceability pending |
+| Architecture and data contracts | Pages, Nodes, capabilities, tools, views, ownership, associations, lifecycle | All 77 tracked source files reviewed; cross-file requirement and test traceability pending |
+| Frontend | Every route, page, component, shared UI and interaction | All 77 tracked `src/` files reviewed line by line; browser/visual acceptance and traceability pending |
+| Backend/data layer | Every data module, application service, domain rule and Firebase integration | Source review complete; real-emulator failure coverage and requirement traceability remain |
+| Security | Auth, route guards, Firestore rules, indexes, config and privacy | Owner-scoped Firestore rules reviewed; Auth session isolation and Hosting header findings remain open |
+| Tests and CI | Every test/script/workflow, assertions, omissions and flaky behavior | Inventory and 57 E2E declarations reviewed; final line-by-line review of remaining ranges and coverage traceability pending |
+| Localization/accessibility | i18n, RTL, dates, keyboard, semantics, contrast and responsive behavior | Source review complete; six Phase 3 browser checks remain excluded from standard CI and release acceptance is pending |
+| Performance/maintainability | Bundle, dependency risk, dead code, duplication and complexity | Known findings recorded; profiling and architecture decisions pending |
+| Documentation | All Markdown, consistency, links, status and decision history | Active-document reconciliation in progress; historical documents labelled |
+| Release operations | Firebase Hosting/rules provenance, backups, recovery and smoke tests | Release sign-off pending; no deployment authorized |
 
 ### File-level review log
 
@@ -114,6 +114,8 @@ Use one entry per inspected file or a clearly defined, bounded file group. Recor
 | `e6acb1d` | CI verify/emulator/Playwright jobs and scheduled Cloud Smoke run | Exact-head job logs and run metadata | AUD-011–AUD-013, AUD-019 | Complete — evidence captured; one browser failure remains |
 | `e6acb1d` | All 70 files changed by PR #91 | Changed-file allocation to the new phase model | PR #91 transition allocation | Complete — allocation only; semantic acceptance/porting remains open |
 | `e6acb1d` | `src/components/PageCapabilityRuntime.jsx` (Goals: lines 788–1011 and runtime subscription: 1280–1420); `src/data/capabilityActivity.js` (1–155); `src/components/PreferenceRuntime.jsx` (1–20); `src/lib/preferences.js` (1–80); `src/lib/dates.js` (1–120); `e2e/focusos.spec.mjs` (Goals workflow); CI run #47894059378 and its Playwright artifact | Targeted full-range review plus exact browser trace and Firestore request evidence | AUD-011 | Complete for diagnosis; implementation and regression pending |
+| `e6acb1d` | All 77 tracked `src/` files (full-file review; exact baseline tree is the 77-file source inventory in `docs/FILE_OWNERSHIP_MATRIX.md`), including `src/components/PageCapabilityRuntime.jsx` (1,437 lines) | Complete line-by-line source, caller, data-contract and product-requirement review | AUD-020, AUD-028–AUD-104 and earlier findings | Complete — source review only; implementation and verification remain assigned to owning phases |
+| `e6acb1d` | Nine `tests/*.test.*` files; `e2e/focusos.spec.mjs` (57 test declarations); `scripts/`; `.github/workflows/`; Playwright, Firebase, Vite, Tailwind and package configuration | Initial inventory, test declaration/coverage review, selected full-file review and CI/workflow inspection | AUD-011, AUD-013, AUD-019, AUD-078, AUD-100–AUD-104 | Partial — final line-by-line review of remaining E2E/test/script/configuration ranges and full requirement traceability pending |
 
 ## 6. Initial findings to investigate
 
@@ -150,11 +152,11 @@ The product documents describe a broad target system (configurable Dashboard, Pa
 ### AUD-003 — Full frontend/backend source audit
 
 **Severity:** P1 workstream  
-**Status:** In progress — 150-file inventory and source import scan complete; detailed behavior review remains open
+**Status:** In progress — all 77 tracked `src/` files have been reviewed line by line; final test/config review and requirements traceability remain open
 
-The repository inventory includes application routes, components, application services, domain logic, data access, Firebase integration, tools, tests, scripts and CI. Their existence and successful CI execution do not establish that every path, error case, caller and contract is correct.
+The 150-file inventory and source import scan are complete. Every tracked source file under `src/` has been reviewed against the product, architecture and data contracts, including the full 1,437-line PageCapabilityRuntime. Source review is not the same as complete requirements-to-code-to-test traceability or release verification.
 
-**Required work:** Inspect all tracked source/config/test files in bounded batches; trace each public data operation to its UI callers and tests. Record exact file/line findings and add regression coverage. Do not begin later implementation phases until the Phase 0 exit gate passes; audit observations may continue, but implementation remains strictly sequential.
+**Required work:** Finish the line-by-line review of remaining E2E/test/script/configuration ranges; trace every retained product requirement to its implementation, callers, persistence contract and meaningful tests; record remaining gaps and add regression coverage in the owning phase. Do not begin later implementation phases until the Phase 0 exit gate passes; audit observations may continue, but implementation remains strictly sequential.
 
 ### AUD-004 — Excess spacing separates fixed navigation from user Pages
 
@@ -1628,7 +1630,7 @@ firebase.json defines the Hosting site, public directory, ignore rules and SPA r
 **Severity:** P1 data integrity / lifecycle recovery  
 **Status:** Confirmed partial-commit failure path — Phase 7 correction and emulator regression required
 
-`collectPageSubtreeIds()` in `src/domain/pageLifecycle.js:12–28` initializes its ordered Set with the requested root Page and returns that root first. `deletePageWorkspace()` in `src/application/pageLifecycle.js:23–27` passes this ordered ID list to the persistence adapter after all record references have been detached. `deletePageDocuments()` in `src/data/pages.js:220–228` deletes the IDs in sequential batches of 400. If a subtree contains more than 400 Pages and a later delete batch fails, the first batch has already permanently deleted the root Page while one or more descendants remain. A retry through `permanentlyDeletePage(uid, rootId)` then fails because the root no longer exists and cannot be collected as a subtree. The remaining descendants are orphaned from their original root and cannot be recovered through the normal root-based retry flow.
+`collectPageSubtreeIds()` in `src/domain/pageLifecycle.js:12–28` initializes its ordered Set with the requested root Page and returns that root first. `deletePageWorkspace()` in `src/application/pageLifecycle.js:40–49` passes this ordered ID list to the persistence adapter after all record references have been detached. `deletePageDocuments()` in `src/data/pages.js:220–228` deletes the IDs in sequential batches of 400. If a subtree contains more than 400 Pages and a later delete batch fails, the first batch has already permanently deleted the root Page while one or more descendants remain. A retry through `permanentlyDeletePage(uid, rootId)` then fails because the root no longer exists and cannot be collected as a subtree. The remaining descendants are orphaned from their original root and cannot be recovered through the normal root-based retry flow.
 
 The existing tests do not cover this case. `scripts/test-pageLifecycle-data.mjs` exercises 401 associated Activity records and a failure during reference detachment, then separately exercises a single Page-document deletion failure. `scripts/test-pageLifecycle-emulator.mjs` exercises a real Firestore failure during record detachment and retry, but uses a two-Page subtree. Neither injects a failure in the second Page-document deletion batch for a subtree larger than 400 Pages.
 
