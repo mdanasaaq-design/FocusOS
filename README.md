@@ -25,7 +25,7 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - [Continuous product audit](docs/CONTINUOUS_PRODUCT_AUDIT.md) — audit coverage, findings and requirements traceability.
 - [Historical package plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [historical checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — retained for traceability, not active execution.
 - [Historical Phase 0 source-audit snapshot](docs/PHASE0_SOURCE_AUDIT.md) — 2026-12-03 baseline only; use the continuous audit for current evidence.
-- [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next task.
+- [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next priority.
 - [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.
 - [Current verification](CURRENT_VERIFICATION.md) — observed test/CI evidence and deployment status.
 - [Product direction](PRODUCT_DIRECTION.md) — user-facing product contract.
