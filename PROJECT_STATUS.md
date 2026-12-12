@@ -56,7 +56,7 @@
 
 
 ### 2026-12-13 source-review batch
-- Re-established the exact main, source-integration and documentation-transition baselines; PR #91 and PR #92 remain open and unmerged.
+- Re-established the exact main, source-integration and documentation-transition baselines; PR #91 and PR #92 remain open and unmerged. PR #92 must remain draft and must not merge until the e6acb1 source baseline is accepted/integrated or its implementation inventory is reconciled against main; the documentation snapshot was audited against PR #91's unmerged branch.
 - Completed full-file source reviews for the app/auth/onboarding shell, Page/Node persistence and lifecycle, backup/restore/migration, core domain/date helpers, Firestore owner rules, CI and Hosting preflight; exact file ranges and corroborated findings are recorded in `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
 - Reconfirmed account-switch state retention (AUD-049), onboarding partial completion (AUD-028), independently trashed descendant restore (AUD-043), Node mutation/activity partial commits (AUD-055), non-atomic backup export and Timestamp JSON restoration (AUD-061/AUD-064), unbounded Page-scoped activity reads, and unpinned Firebase CLI deploy target (AUD-079).
 - Full-file reviews completed for Dashboard, DashboardBuilder, SettingsHub, UserPage, StandaloneTool, ToolLauncher and Tool settings; the complete 1,437-line PageCapabilityRuntime has also been reviewed end to end.
