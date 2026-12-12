@@ -1,10 +1,12 @@
 # CLAUDE.md — FocusOS Implementation Instructions
 
-Before working, read `AGENTS.md`, `rules.md`, and this file. Then check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md`, and the relevant source-of-truth documents. `AGENTS.md` defines the repository-wide workflow; `rules.md` defines FocusOS-specific rules. If this file conflicts with the current `architecture.md`, `prd.md`, `design.md`, or repository identity, reconcile the stale instruction rather than following it blindly. See `PROJECT_STATUS.md` for current work and `CHANGELOG.md` for history.
+Before working, read `AGENTS.md`, `rules.md`, this file, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/FILE_OWNERSHIP_MATRIX.md`. Then check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md` and the relevant source-of-truth documents. `AGENTS.md` defines repository workflow; `rules.md` defines FocusOS-specific rules; the roadmap defines the only active phase order; the matrix defines file ownership. If this file conflicts with `architecture.md`, `prd.md`, `design.md` or current owner decisions, reconcile the stale instruction rather than following it blindly.
 
 Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focusos-7cd08` (Hosting: `https://focusos-7cd08.web.app`). Do not use historical repository or Firebase identifiers elsewhere in this file as active configuration.
 
 ## What this project is
+
+**Current execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md. Older phase instructions elsewhere in this file are superseded if they conflict with these documents.
 
 FocusOS — a single-user personal operating system. The current product is designed around one owner, while its architecture must preserve clear ownership boundaries and remain extensible around this principle:
 
@@ -12,20 +14,10 @@ FocusOS — a single-user personal operating system. The current product is desi
 > FocusOS should adapt to the user — the user should not have to adapt to
 > FocusOS.
 
-FocusOS is NOT fundamentally a student productivity app, an academics
-tracker, a timetable app, a habit tracker, a prayer tracker, or a Pomodoro
-app. Those are all *capabilities* it currently has, not what it
-architecturally is. Currently live/enabled capabilities: a generic
-Study/Work hierarchy, a Calendar with Hijri dates and recurring reminders,
-Timetables, Habits, Namaz (5 daily prayers), Pomodoro, Exercise, and Tasks
-(data intact, currently not exposed in navigation — see "Tasks" below).
-Future capabilities (Goals, Finance, Screen Time, etc.) are expected and
-the architecture must not make them hard to add.
+FocusOS is not fundamentally a student productivity app, timetable app, habit tracker or Pomodoro app. It is a configurable Personal Operating System. Its fixed system areas are Dashboard, Pages, Calendar and Settings; Tools are discovered through a separate launcher and may run standalone or as Page views. The repository still contains legacy specialist routes and storage alongside the newer Pages/Nodes/Tools architecture. Do not treat a legacy route, module-registry entry or stored collection as approval to keep it as a primary product surface. Current product scope is governed by prd.md, PRODUCT_DIRECTION.md and docs/MASTER_DEVELOPMENT_ROADMAP.md.
 
 **Architecture read order for any new session working on this repo:**
-read this file in full, then read `PROJECT_STATUS.md`'s architecture
-sections before touching any code related to Study/Work, the generic node
-system, configuration, or the module registry — those areas have gone
+read this file in full, then read `docs/MASTER_DEVELOPMENT_ROADMAP.md`, `docs/FILE_OWNERSHIP_MATRIX.md`, `architecture.md` and `PROJECT_STATUS.md` before touching any code related to the product model, data, navigation, configuration or registries — those areas have gone
 through several rounds of design correction and the *locked decisions*
 below are not optional interpretations.
 
@@ -59,7 +51,8 @@ sequentially, never simultaneously. Every session must:
 - Perplexity is used for technical research when current external evidence materially improves a decision.
 - The user is the product owner and final approver for product-direction changes, production deployments, production-data operations, and irreversible/security-sensitive decisions.
 - Antigravity is not used in this project workflow.
-- Work follows `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`; acceptance gates are in `docs/PHASE_EXECUTION_CHECKLIST.md`.
+- Work follows `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership and freeze rules are in `docs/FILE_OWNERSHIP_MATRIX.md`. The old Phase 0–4 plan/checklist are historical only.
+- Phase 0 is the only active phase until the repository audit, product scope and documentation reconciliation pass their exit gate. Execute all later phases sequentially; do not implement phases in parallel.
 - ChatGPT integrates feedback and decides what to implement. Do not have agents edit the same files concurrently.
 - Follow `AGENTS.md`. Do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
 
@@ -172,25 +165,15 @@ Verify with: `node scripts/test-nodeTree.mjs` and `node scripts/test-progress.mj
 Dashboard are now implemented; remaining architectural work should be driven
 by `PROJECT_STATUS.md` and current code, not by the old Study UI assumptions.
 
-## Module registry & configuration (locked architecture)
+## Registry and navigation contracts
 
-`src/modules/registry.js` — the closed, FocusOS-controlled list of
-toggleable capabilities (nav items). Do not add a module here casually;
-this is a deliberate app-level decision, not user data. This is a
-*different* closed set from a node's `moduleKey` — do not conflate them
-(see comments in `registry.js`).
+The fixed system areas are Dashboard, Pages, Calendar and Settings. Tools are discovered through the separate Tool Launcher. The Sidebar's current fixed navigation is not generated from the legacy MODULES list.
 
-`users/{uid}/config/main` is implemented (see `src/lib/data.js` and
-`src/lib/preferences.js`) and holds the user's FocusOS preferences;
-`users/{uid}/config/tools` holds global tool defaults
-(`src/data/toolSettings.js`). `registry.js` reads an optional
-`enabledModules` array from config; as of `beb203d` nothing in `src/`
-writes that field, so module visibility is not yet user-configurable
-through it. `homeWidgets` and `navOrder` are not implemented. Missing
-config must always fall back to "everything visible, default order" —
-absence of config must never hide something that used to work. Disabling
-a module here must only ever affect what renders; it must never touch
-that module's underlying Firestore collection.
+- src/tools/registry.js is the current Tool Registry for stable Tool keys, supported surfaces, views and configuration schemas.
+- src/modules/capabilities.js defines current built-in Page capabilities and legacy capability keys that must remain readable while compatibility is required.
+- src/modules/registry.js contains both Node namespace validation and older app-module metadata. NODE_MODULE_KEYS remains an active Node contract; the old MODULES navigation definitions are not the authoritative navigation model and must not be expanded.
+- Preserve legacy route/data compatibility until Phase 0 determines disposition and the corresponding feature/data phases verify replacement behavior.
+- Do not collapse Page, Node, capability, Tool, Tool View and operational record into one concept.
 
 ## Frontend layering (incremental direction, not a rewrite mandate)
 

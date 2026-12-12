@@ -1,156 +1,255 @@
-# FocusOS — Execution Backlog
+# FocusOS — Active Execution Backlog
 
-**Reconciled:** 2026-12-04  
-**Baseline:** main at bbcf471d0e98d3046742966a8fd6aaad6598e182  
-**Authority:** [Accelerated Completion Plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)  
-**Acceptance checklist:** [Phase Execution Checklist](docs/PHASE_EXECUTION_CHECKLIST.md)
+**Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
+**File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
+**Current active phase:** Phase 0 — Product definition and complete repository audit  
+**Last reconciled:** 2026-12-12
 
-This file is the ordered task register. Product requirements remain in `prd.md`, architecture/data contracts in `architecture.md`, UI contracts in `design.md`, and observed verification in `CURRENT_VERIFICATION.md`.
+Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate a new overall percentage until Phase 0 defines the accepted scope and phase criteria.
 
-**Status discipline:** `[x]` means implemented and verified to the stated scope; `[ ]` means open. Do not check an item based on code presence or unrelated green CI. Phase percentages are scope estimates, not checkbox ratios.
+## Phase 0 — Product definition and repository audit
+**Status: In progress**
 
-## Phase estimates
+- [x] Verify repository, default branch, integration branch, PR #91 and exact baseline commits.
+- [x] Inventory the audited branch tree: 150 tracked files, including 77 files under src/.
+- [x] Build a structural import map and identify unreferenced code candidates.
+- [x] Create the new sequential roadmap and primary file ownership matrix.
+- [x] Identify the latest exact-head CI result and current Goals browser regression.
+- [x] Inspect the Playwright artifact and trace the Goals failure to a persisted progress date falling before the Goal start date after timezone preference hydration.
+- [ ] Complete line-by-line review of all in-scope source, data, tests, scripts and configuration files.
+- [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
+- [ ] Review Page permanent deletion for >400-descendant chunk failure/retry; add the finding to Phase 7 acceptance.
+- [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
+- [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
+- [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
+- [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces, including whether overlapping old routes redirect or become read-only after migration; if Timetables remains, define completion cleanup/retention (AUD-042).
+- [ ] Obtain the owner decision for Node deletion/Trash/retention behavior; do not implement destructive Node semantics before approval.
+- [x] Trace onboarding completion and confirm the profile-first write can unmount setup before config/first-Page persistence (AUD-028).
+- [x] Compare the committed lockfile with the CI dependency-fix artifact; confirm verify and E2E use different dependency graphs and record AUD-013.
+- [x] Trace legacy Tasks/Focus/Fitness migration IDs and markers; confirm cross-Page imports can duplicate Activity records (AUD-029).
+- [x] Audit date-key call sites across all 19 page modules and confirm timezone readiness gaps (AUD-030).
+- [x] Trace Page and Page-scoped Node creation paths; confirm missing stable IDs and missing ambiguous-response tests (AUD-031).
+- [x] Verify sidebar spacing correction on source: fixed and custom links share the same spacing stack; PR #91 remains unmerged and visual verification is pending.
+- [x] Trace hidden-parent/visible-child sidebar behavior and duplicate Settings/Pages surfaces (AUD-032/AUD-033).
+- [x] Compare Task/Habit reminder behavior and Focus cycle against Product Direction; record recurrence/reminder mismatch and missing long-break cycle (AUD-034/AUD-035).
+- [x] Trace Node archive/restore UI, legacy route writes after migration, and Study/core namespace separation (AUD-036/AUD-037/AUD-038).
+- [x] Review authentication entry points and E2E coverage; confirm no password-reset flow exists (AUD-040).
+- [x] Recheck App route imports: route modules already use React.lazy; the 647.96 KB initial/shared chunk still requires dependency profiling (AUD-041).
+- [x] Compare Focus countdown with Time Tracking wall-clock calculation; confirm background interval drift risk (AUD-039).
+- [x] Trace Timetable deletion and completion storage; confirm orphaned completion keys remain (AUD-042).
+- [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
+- [x] Recheck App route imports and correct AUD-041: route modules already use React.lazy; oversized initial/shared chunk still requires profiling.
+- [x] Recheck onboarding terminology: the Page input label is correct, but the final-step subtitle and Workspace card remain inconsistent (AUD-020).
+- [x] Identify Page Trash restore behavior that can untrash independently trashed descendants (AUD-043).
+- [x] Identify Dashboard listeners that can fail without visible loading/error/retry feedback (AUD-044).
+- [x] Confirm Goal/custom-record/user-capability creation paths that can duplicate after ambiguous write acknowledgements (AUD-046).
+- [x] Compare custom-field schema types with Page/Node renderers and identify File/Duration mismatches (AUD-047).
+- [x] Trace Sidebar active route matching and nested search expansion gaps (AUD-048).
+- [x] Trace AuthProvider UID transitions and cross-surface state retention; identify the ToolLauncher cross-account settings write risk (AUD-049).
+- [x] Trace Dashboard Activity query limits against long-lived Tasks and habit streak semantics; identify 90-day truncation (AUD-050).
+- [x] Trace Node update/archive/restore/reparent writes against activity-log writes; confirm partial-commit and retry-history gaps (AUD-055).
+- [x] Inspect backup restore chunk sizing and compare transaction limits with Firestore's per-document size limit (AUD-056).
+- [x] Audit production smoke assertions and confirm captured console/request/HTTP diagnostics are ignored on the success path (AUD-057).
+- [x] Audit `.gitignore` against Vite's standard environment-file names; confirm `.env.production` is not excluded and no real env file is tracked (AUD-058).
+- [x] Compare user-created capability create/update validation and confirm update accepts empty names (AUD-059).
+- [x] Trace Hosting preflight versus Vite production environment loading; confirm `.env.production` can override the configuration the preflight validates (AUD-060).
+- [x] Trace backup export read ordering and confirm collections, singleton documents and Node subcollections are not captured as one consistent snapshot (AUD-061).
+- [x] Trace Habit streak helper limits and confirm the hard 520-period cap under-reports long-running streaks (AUD-062).
+- [x] Compare Habit creation with other Activity creation flows and confirm retry attempts allocate different IDs (AUD-063).
+- [x] Trace Firestore Timestamp serialization through JSON export and restore; confirm tagged objects are not revived before writes (AUD-064).
+- [x] Inspect Timetable activation write strategy and confirm one batch includes every document with no 500-write guard (AUD-065).
+- [x] Trace Timetable completion subscriptions and confirm current-day screens read the full unbounded date history (AUD-066).
+- [x] Compare custom capability field definitions with runtime rendering; confirm type and required metadata are ignored (AUD-067).
+- [x] Trace Tool Launcher initial settings load and confirm Save defaults remains enabled before persisted values arrive (AUD-069).
+- [x] Trace StandaloneTool/Page runtime config hydration and confirm a late Focus config snapshot triggers a timer reset (AUD-070).
+- [x] Compare DashboardBuilder live-binding promises with Page/Node widget renderers; confirm only metadata/links/counts are rendered (AUD-071).
+- [x] Audit Dashboard legacy collection listeners and confirm current/upcoming widgets subscribe without server-side bounds (AUD-072).
+- [x] Trace preference consumers and confirm Sidebar/PreferenceRuntime create independent config listeners that remount across routes (AUD-073).
+- [x] Inspect mobile Sidebar visibility/focus behavior and confirm hidden controls remain tabbable with no focus trap/Escape/restore behavior (AUD-074).
+- [x] Inspect Dashboard chart renderers and confirm visual chart values lack accessible text alternatives (AUD-075).
+- [x] Inspect Sidebar storage access and confirm collapsed-state read/write operations are not consistently guarded (AUD-076).
+- [x] Compare App routes and active imports with Academics/ComingSoon/Tasks/NodeFieldValueEditor/study.js; identify unreachable or unreferenced legacy candidates (AUD-077).
+- [x] Compare standard CI E2E script with the six @phase3 quality tests and confirm the suite is excluded (AUD-078).
+- [x] Trace deploy:hosting and confirm Firebase CLI target is not explicitly pinned despite .firebaserc's current default (AUD-079).
+- [x] Inspect required-field validation and confirm whitespace-only strings pass (AUD-080).
+- [x] Compare Page/Node/custom field input values with persistence and confirm numeric types are stored as strings (AUD-081).
+- [x] Trace Page daily-value persistence and confirm date-keyed values accumulate on the Page document rather than in bounded per-date documents (AUD-082).
+- [x] Compare Date Format preference options with the shared formatter and confirm dateFormat is never applied (AUD-083).
+- [x] Compare Reminder monthly recurrence with planning recurrence and confirm short months are skipped for anchors on days 29–31 (AUD-084).
+- [x] Compare Time Format preference with active Timetable and TimePicker surfaces; confirm they remain 12-hour (AUD-085).
+- [x] Compare Primary Calendar preference with Calendar grid behavior; confirm Hijri setting changes only the caption, not the grid (AUD-086).
+- [x] Trace Arabic/Urdu direction preference into Layout/Sidebar and confirm physical LTR positioning remains unchanged (AUD-087).
+- [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
+- [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
+- [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
+- [x] Trace SystemPreferences draft normalization and config subscription; identify keystroke reset and unsaved-draft overwrite risks (AUD-054).
+- [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
+- [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
+- [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
+- [ ] Complete the requirements-to-code-to-test traceability register, including the production smoke test's critical-request failure policy (AUD-057).
+- [ ] Reconcile all active documentation and mark old phase plans as historical.
+- [ ] Resolve owner decisions D-015 through D-021 before the Phase 0 exit gate.
+- [ ] Pass the Phase 0 exit gate before starting Phase 1.
 
-| Phase | Estimate complete | Status | Remaining effort |
-|---|---:|---|---:|
-| 0 — Audit/scope lock | 100% | Complete | 0 h |
-| 1 — Secure foundation/data integrity | 100% | Complete | 0 h |
-| 2 — Integrated workflows | 44% | Active; P2C-02 Habits passed CI #836; resume P2A-01 residual states and P2A-02 | Reforecast package by package |
-| 3 — Quality/compatibility | 18% | Active tracking; partial implementation exists | Reforecast package by package |
-| 4 — Release verification | 0% | Blocked by prior gates/approval | 4–8 h |
+## Phase 1 — Architecture and engineering contracts
+**Status: Queued**
 
-## Immediate security triage
+- [ ] Stabilise Firebase app initialization and shared preference, locale, timezone and date-key contracts before dependent phases (AUD-045).
+- [ ] Standardise date-only arithmetic, configured locale formatting, reminder recurrence, Calendar grids and Hijri conversion across UTC/non-UTC device zones (AUD-030).
+- [ ] Resolve the first-run default timezone policy and align preference defaults/docs without changing existing saved user timezones (D-020/AUD-052).
+- [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
+- [ ] Finalise repository/application/domain boundaries and dependency direction.
+- [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
+- [ ] Define source-level migration identity and shared Page associations for Tasks, Focus and Fitness; add cross-Page idempotency tests.
+- [ ] Define Firestore query, validation, authorization and backup contracts.
+- [ ] Ignore `.env*` by default while allowing `.env.example`; document that browser-exposed `VITE_*` values must never contain server secrets (AUD-058).
+- [ ] Define error/recovery and shared state contracts.
+- [ ] Pass architecture exit gate.
 
-- [ ] **SEC-01 npm dependency audit:** inspect the full `npm audit` advisory output and safely remediate the reported 11 vulnerabilities (2 moderate, 8 high, 1 critical). The Windows `npm ci` output reported counts only; affected packages, advisory IDs and compatible fixed versions are not yet known. Do not run `npm audit fix --force` or approve install scripts without reviewing the exact changes.
+## Phase 2 — UX and information architecture
+**Status: Queued**
 
-## Phase 0 — Audit and scope lock
+- [ ] Map onboarding and first successful user journey.
+- [ ] Finalise fixed navigation and Tools discovery.
+- [ ] Define Page/Node/Tool configuration workflows.
+- [ ] Consolidate Page Builder in Pages and global settings in Settings.
+- [ ] Define and enforce child Page navigation when an ancestor is hidden (AUD-032).
+- [ ] Decide Task recurrence versus reminder delivery semantics and the intended Habit reminder behavior (D-016/AUD-034).
+- [ ] Decide post-migration behavior for legacy specialist routes and Study namespace (D-018/D-019).
+- [ ] Define empty, loading, success, validation and failure journeys.
+- [ ] Approve responsive navigation and core user flows.
 
-- [x] P0-01 Confirm current source baseline, repository rules and recent merged CI evidence.
-- [x] P0-02 Inventory product surfaces, routes, principal data APIs and Firestore data families.
-- [x] P0-03 Reconcile Page/Node/capability and Page navigation decisions.
-- [x] P0-04 Map remaining work to dependency-ordered phases and acceptance gates.
-- [x] P0-05 Expand all remaining phases into task-level scenarios, source areas and acceptance criteria.
-- [ ] P0-D01 Historical PR/issue archaeology and old FOS-ID disposition — deferred unless an active task depends on it.
+## Phase 3 — UI and design system
+**Status: Queued**
 
-## Phase 1 — Secure foundation and data integrity (100%, complete)
+- [ ] Finalise design tokens and component inventory.
+- [ ] Standardise forms, buttons, dialogs, navigation, cards and feedback.
+- [ ] Define responsive, keyboard, contrast and reduced-motion behavior.
+- [ ] Implement high-contrast and density tokens across the agreed UI surfaces and verify contrast/focus behavior (AUD-053).
+- [ ] Pass shared UI system acceptance.
 
-### P1-01 Disposable-account backup/restore rehearsal
-- [x] Seed every current/compatibility export manifest family, profile/config documents and nested Node values/activity.
-- [x] Verify v3 export completeness, manifest IDs, configuration and nested Node data.
-- [x] Verify legacy v2 preview and incomplete-inventory warning.
-- [x] Restore into a clean disposable Auth account and verify every family, singleton document and Page association.
-- [x] Restore into a second account with a same-ID existing Page; prove additive no-overwrite behavior.
-- [x] Repeat restore; prove idempotency and no duplicate records.
-- [x] Exercise partial transaction failure/retry and verify convergence without duplicate writes.
-- [x] Record evidence; no production data used.
+## Phase 4 — Frontend application foundation
+**Status: Queued**
 
-**Evidence:** PR #67 / CI #644 and PR #78 / CI #667. The emulator rehearsal verifies all 21 manifest collections, three singleton documents, two nested Node records, Page associations, clean restore counts, existing-record preservation and repeat-restore skip counts. The standard fake-Firestore test injects partial failure and verifies retry. Settings UI legacy-warning visibility before restore is covered by PR #83 / CI #680 (passed).
+- [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
+- [ ] Keep the owning Page active for embedded Tool View routes, auto-expand matching ancestors during search and visually verify Page-link spacing at desktop/mobile widths (AUD-048).
+- [ ] Apply Date Format preference through the shared formatter and migrate active date displays; test short/medium/long/full across locales/timezones (AUD-083).
+- [ ] Apply Time Format preference consistently to all displayed times and TimePicker controls while preserving HH:mm storage (AUD-085).
+- [ ] Unify monthly/yearly recurrence rules for month-end and leap-day anchors across Reminders and scheduling; test all calendar boundaries (AUD-084).
+- [ ] Track per-UID Tool settings readiness and disable Save until a successful initial snapshot; test delayed and failed reads cannot overwrite existing defaults (AUD-069).
+- [ ] Gate stateful Tool runtime initialization on settings readiness or preserve active sessions through config hydration; test delayed Focus config snapshots (AUD-070).
+- [ ] Expose preference readiness so date-sensitive screens do not initialize from fallback timezone/locale values; reset on preference changes (AUD-030).
+- [ ] Use LANGUAGE_OPTIONS for language selection and clearly label partial translations in the selector and explanatory copy (AUD-051).
+- [ ] Keep raw preference drafts separate from normalized saved values; validate locale/timezone on save and preserve dirty fields across remote snapshots (AUD-054).
+- [ ] Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
+- [ ] Consolidate Settings and Page Builder responsibilities.
+- [ ] Establish shared preference and state providers.
+- [ ] Freeze frontend shell contracts.
 
-### P1-02 Authentication and owner isolation
-- [x] Authenticated sign-in/out, protected routes, profile setup, refresh/session restoration and re-login.
-- [x] Invalid-credential and network-failure UI states.
-- [x] Emulator rules: unauthenticated reads/writes denied.
-- [x] Cross-owner get/list/create/update/delete denied; owner CRUD/list remains allowed.
-- [x] Cross-owner Page/Node parent references rejected by the data layer.
+## Phase 5 — Authentication and user identity
+**Status: Queued**
 
-**Evidence:** PR #72 / CI #656 and PR #76 / CI #665; cross-owner Page/Node parent checks also run in PR #77 / CI #666.
+- [ ] Verify sign-in, account creation, logout, remembered sessions and protected routes.
+- [ ] Clear the previous authenticated subtree before a changed UID is published; test direct A-to-B account switching, delayed token validation and zero cross-account state leakage (AUD-049).
+- [ ] Fix onboarding terminology, partial-write recovery and retry idempotency; completion must be committed only after required setup writes succeed, with a stable first-Page attempt ID.
+- [ ] Verify account switching and user-scoped state isolation.
+- [ ] Implement Firebase password reset with non-enumerating success/error states and emulator/browser tests (AUD-040).
+- [ ] Decide whether email verification is required for this product.
+- [ ] Pass authentication exit gate.
 
-### P1-03 Page lifecycle
-- [x] Create/edit/nest/reorder/reparent Pages and reject invalid parents/cycles.
-- [x] Verify opt-in navigation/Dashboard defaults and preservation of existing settings.
-- [x] Archive/trash/restore/expiry/permanent deletion and 30-day retention.
-- [x] Malformed/missing timestamps fail safe.
-- [x] Page moves preserve Node hierarchy and record associations.
-- [x] Page deletion detaches only deleted IDs; preserves records/history/surviving associations.
-- [x] Partial detach failure and retry preserve unrelated data.
+## Phase 6 — Database and backend foundation
+**Status: Queued**
 
-**Evidence:** PR #49 / CI #516; Page lifecycle emulator and browser regression also passed in PR #67 / CI #644 and PR #72 / CI #656.
+- [ ] Define Firestore schema, indexes, repository boundaries and query limits.
+- [ ] Verify owner isolation and all security rules.
+- [ ] Isolate legacy data access behind a compatibility boundary.
+- [ ] Verify backup manifest, export, additive restore and retry behavior.
+- [ ] Reject oversized backup documents during preflight before any restore chunk commits; test a late oversized record (AUD-056).
+- [ ] Define and verify backup export consistency under concurrent writes; do not claim point-in-time recovery unless a consistent snapshot or change-detection protocol is implemented (AUD-061).
+- [ ] Preserve Firestore Timestamp types through backup JSON round-trip; revive tagged values and test restored lifecycle/query behavior (AUD-064).
+- [ ] Replace all-Timetable activation batch with a bounded active-ID contract; test 500+ records and concurrent activation (AUD-065).
+- [ ] Subscribe to today's Timetable completion document only; use bounded date ranges for any future history view (AUD-066).
+- [ ] Replace Dashboard full legacy collection listeners with active/current/upcoming queries and a defined Habit-history strategy; test that unrelated old records are not read (AUD-072).
+- [ ] Verify migration safety and preservation.
+- [ ] Pass database exit gate.
 
-### P1-04 Node lifecycle
-- [x] Create/edit/order/archive/restore and authenticated persistence.
-- [x] Validate names, module keys, tracking, parent ownership/existence and cycles.
-- [x] Verify parentId/path invariant and descendant updates.
-- [x] Emulator partial chunk failure/readback/retry.
-- [x] Preserve custom fields, capability configuration, values and activity/history.
+## Phase 7 — Core product architecture and reusable platform
+**Status: Queued**
 
-**Evidence:** PR #77 / CI #666. The emulator test covers a 451-record partial-chunk failure/retry, authenticated Node CRUD, invalid-name rejection, archive/restore, recursive reparenting, path reconstruction, nested-data preservation and cross-owner parent rejection.
+- [ ] Stabilise Pages, Nodes, fields, capabilities and lifecycle, including independent Trash-state preservation on parent restore (AUD-043).
+- [ ] Make Node mutations and activity-history writes atomic or explicitly best-effort; test injected log failures and retries (AUD-055).
+- [ ] Add stable attempt IDs/create-if-missing for root/child Pages and Page-scoped Nodes (AUD-031).
+- [ ] Expose archive/restore for universal core Nodes, not only legacy Study Nodes (AUD-036).
+- [ ] Complete the approved Study-to-core Node migration while preserving IDs, hierarchy and history (D-019/AUD-038).
+- [ ] Stabilise Tool Registry, standalone tools, Page Tool Views and shared records.
+- [ ] Add stable attempt IDs/create-if-missing for Goal/custom Activity and user-defined capability creation (AUD-046).
+- [ ] Use one shared typed field renderer and enforce required/type validation for custom capability records (AUD-067).
+- [ ] Unify custom-field type validation/rendering across Page and Node views; disable File until storage exists and implement Duration consistently (AUD-047).
+- [ ] Split PageCapabilityRuntime into bounded shared/runtime and feature modules.
+- [ ] Resolve Goal date initialization against the final configured timezone; verify progress-event dates and Goal start-date filtering agree at UTC/non-UTC day boundaries.
+- [ ] Verify associations, archive/trash/restore and history preservation.
+- [ ] Prove permanent subtree deletion is resumable across multiple 400-document chunks and preserves/retries safely after injected failure.
+- [ ] Clean stale Page references from Dashboard widget configuration without altering unrelated layout.
+- [ ] Pass core platform exit gate.
 
-### P1-05 Shared-record and hierarchy separation
-- [x] Page and Node hierarchies independently mutable.
-- [x] Page association defaults and general/unassociated records.
-- [x] One stable record shared by standalone and multiple Page views.
-- [x] Record edits propagate; per-view configuration remains isolated.
-- [x] Page move/delete does not orphan or duplicate records.
+## Phase 8 — Product feature modules
+**Status: Queued**
 
-**Evidence:** PR #81 adds an authenticated Firestore Emulator contract for one stable Task record across two Page views and standalone, edit propagation, unassociated records, isolated placement configuration and independent Page/Node trees; PR #81 / main CI #679 passed. Existing browser scenarios passed in PR #67 / CI #644 and PR #72 / CI #656.
+- [ ] Calendar, events, task deadlines and reminders using the shared configured-timezone/locale contracts (AUD-030).
+- [ ] Timetables, subject to Phase 0 product decision; if retained, remove/archive completion keys when a timetable is deleted (AUD-042).
+- [ ] Tasks and recurring behavior: label recurrence honestly and implement only the approved reminder-delivery scope (AUD-034).
+- [ ] Focus Sessions and Timer: configurable long-break cycle, sessions-until-long-break, absolute-deadline countdown and background-resume correctness (AUD-035/AUD-039).
+- [ ] Habits: calculate exact streaks beyond 520 periods and verify long-running daily/weekly/monthly history without silent truncation (AUD-062).
+- [ ] Make Habit creation retry-idempotent with one retained attempt ID and commit-then-client-error coverage (AUD-063).
+- [ ] Goals and progress history.
+- [ ] Workouts and Measurements.
+- [ ] Study/Work hierarchy and legacy import compatibility; retire or make overlapping legacy routes read-only/redirect after validated migration (AUD-037).
+- [ ] Any further approved capabilities.
+- [ ] Pass each feature acceptance gate sequentially.
 
-**Phase 1 exit:** all P1-01–P1-05 acceptance checks have automated evidence. No production account, production data, production rules or deployment was used for Phase 1 verification.
+## Phase 9 — Dashboard and cross-feature integration
+**Status: Queued**
 
+- [ ] Complete Dashboard configuration and persistence.
+- [ ] Clean deleted Page IDs from Dashboard widget configuration without changing unrelated widgets (AUD-024).
+- [ ] Integrate retained features without duplicate records or metrics.
+- [ ] Use one canonical deadline model across Calendar and Dashboard, including Activity task dueDate and preserved legacy deadlines.
+- [ ] Verify configured locale/time-zone behavior and actionable insights.
+- [ ] Distinguish Dashboard empty data from failed reads and provide safe retry feedback (AUD-044).
+- [ ] Separate active Task and full streak queries from the bounded recent Activity feed; test old/missing-date Tasks and streaks longer than 90 days (AUD-050).
+- [ ] Pass cross-feature integration gate.
 
-## Phase 2 — Integrated workflows (44%)
+## Phase 10 — Product-wide quality and hardening
+**Status: Queued**
 
-### 2A — Pages, Nodes, Tools and Tasks
+- [ ] Run complete unit, integration, emulator and authenticated browser suites against the committed lockfile only.
+- [ ] Verify date-key correctness across UTC/non-UTC zones, midnight boundaries and timezone changes while screens remain mounted.
+- [ ] Move dependency-fix previews out of the verify/test installation path so they cannot alter the tested lockfile.
+- [ ] Run Phase 3 accessibility/responsive/regional browser checks in CI.
+- [ ] Verify high-contrast mode across text/surfaces/controls/focus and density across navigation, cards, lists and tables (AUD-053).
+- [ ] Complete localization or narrow advertised language support.
+- [ ] Resolve dependency advisories, lint warnings and bundle/query performance issues.
+- [ ] Resolve all P0/P1 findings; disposition P2 findings.
+- [ ] Pass product-wide quality gate.
 
-- [ ] P2A-01 Page Builder/runtime (**merged in PR #87 — 4/5 acceptance bullets verified**): empty Page, configuration, fields/capabilities/placements, visibility, navigation, persistence and UI states. PR #87 CI #726 passed (verify, emulator and 24 Playwright tests). Remaining: explicit save-error and permission-state verification.
-- [ ] P2A-02 Node management: recursive hierarchy, fields, capability binding/configuration, values/history and presentation separation.
-- [ ] P2A-03 Tool Registry/launcher: stable keys, discovery, standalone runtime, Page placements, multiple views, global defaults and isolated per-view overrides.
-- [ ] P2A-04 Tasks: CRUD/status/priority/due date/archive, filters/search/sort/group/layout, associations, history, errors and persistence.
-- **PR #70 is merged:** Task completion/reopen reliability and persistence coverage passed CI #47313103294; broader P2A-04 acceptance remains open.
-- [ ] P2A-05 Integrated Page/Node/Task journey proving stable shared record IDs, independent hierarchies and no configuration leakage.
+## Phase 11 — Release and production readiness
+**Status: Queued**
 
-**Storage constraint:** current Tasks registry runtime uses generic `activity`; legacy `tasks` remains a compatibility/backup input. Do not introduce a second active store without an approved architecture decision.
+- [ ] Validate the effective Vite production Firebase configuration, including `.env.production` precedence and rejection of emulator/E2E test flags (AUD-060).
+- [ ] Verify exact release source, Firebase project, Hosting and Firestore rules provenance.
+- [ ] Verify backup/recovery and rollback.
+- [ ] Obtain explicit owner approval for deployment and production data/rules operations.
+- [ ] Deploy and run post-deployment smoke checks.
+- [ ] Record production sign-off.
 
-### 2B — Calendar, Reminders and Timetables
+## Current blockers and known findings
 
-- [ ] P2B-01 Event/reminder CRUD, selected-day details, navigation, visibility filters, associations and persistence.
-- [ ] P2B-02 Recurrence (daily/weekly/monthly/yearly), month/leap-year boundaries, timezone, DST, locale, week start and Gregorian/Hijri behavior.
-- [ ] P2B-03 Timetable CRUD, strict time validation, conflict rules, single-active behavior, completion history, malformed data and read/write errors.
+- PR #91 remains open/draft and mixed scope; do not merge as-is.
+- Latest exact-head CI on e6acb1d: verify and all emulator checks passed; Playwright 50/51. The Goal progress Activity is persisted but excluded from its aggregate due to a one-day timezone/date-boundary mismatch (AUD-011).
+- npm audit reports four high production dependency advisories through the gRPC dependency chain; the proposed automatic fix would downgrade Firebase to 9.14.0 and has not been applied.
+- Lint reports 20 warnings; production build reports an App chunk of 647.96 KB minified (196.04 KB gzip).
+- Six @phase3 browser tests are excluded from the standard CI E2E run.
+- Settings has duplicate Page Builder and preference editors; PageCapabilityRuntime and lib/data.js need bounded ownership/refactoring.
+- Production Hosting source SHA and deployed Firestore rules provenance are not established.
 
-### 2C — Focus, Habits, Goals/Analytics, Fitness and Study/Work
-
-- [ ] P2C-01 Focus/Pomodoro transitions, exactly-once session history, associations and legacy preservation. **Partial — implementation and completion/reload E2E verified on PR #89:** pure countdown updaters, guarded completion effects, stable session IDs and idempotent Firestore writes. CI #818 verify, emulator and browser regression all passed, including standalone and Page Focus completion with one persisted session after reload. Remaining: injected failure/retry, pause/resume/reset, associations and legacy preservation.
-- [x] P2C-02 Habit definitions, cadence, reminders, logs, missed days, streaks, history and shared views. **Verified CI #836:** definition add/edit/archive/restore; daily/weekly/monthly periods and targets; saved week-start and timezone-safe streak/history; deterministic per-day check-ins; optional reminder configuration; standalone/Page shared records; explicit additive legacy import with partial failure/retry and cross-Page association reuse. Original `meta/habitList` and `habitLogs` remain intact. Reminder delivery itself remains part of P2B Reminders.
-- [ ] P2C-03 Goals and source-derived Analytics with no duplicate/stale totals.
-- [ ] P2C-04 Workouts, Measurements, units, date handling, history and legacy preservation.
-- [ ] P2C-05 Arbitrary-depth Study/Work Nodes; explicit idempotent legacy import preserving IDs/history/sources.
-
-### 2D — Dashboard and cross-feature integration
-
-- [ ] P2D-01 Dashboard layouts/widgets, supported editing actions, viewer/editor separation and persistence.
-- [ ] P2D-02 Widget source mapping and derived metric integrity; no source record mutation.
-- [ ] P2D-03 Cross-feature journeys and authenticated browser regression across refresh/re-login.
-
-**Phase 2 exit:** every supported workflow passes CRUD/archive, persistence, associations, shared-record and targeted browser/emulator checks.
-
-## Phase 3 — Quality and compatibility (18%)
-
-- [ ] P3-01 Language selector accurately reflects translation coverage; verify RTL/fallback/persistence.
-- [ ] P3-02 Onboarding and regional preferences consistent across all relevant surfaces.
-- [ ] P3-03 Responsive verification at narrow mobile, large mobile, tablet and desktop.
-- [ ] P3-04 Keyboard, focus, semantic labels, screen reader, contrast, touch targets and reduced motion (WCAG 2.2 AA review target).
-- [ ] P3-05 Loading/empty/success/validation/permission/offline/read/write/retry states; actionable lint-warning review.
-- [ ] P3-06 Measure performance/query behavior; optimize only demonstrated bottlenecks; preserve legacy compatibility.
-- [ ] P3-07 Backup/restore help copy accurately explains v2/v3 and additive restore.
-
-**Phase 3 exit:** no known critical/high usability, accessibility, data-loss, reliability or performance defect remains.
-
-## Phase 4 — Release candidate and production verification (0%)
-
-- [ ] P4-01 Freeze exact release SHA; clean install, lint, tests, standalone domain scripts, build, emulator and authenticated E2E.
-- [ ] P4-02 Dependency/security/environment/rules/data-migration/rollback review.
-- [ ] P4-03 Independently verify deployed Hosting SHA and deployed Firestore rules.
-- [ ] P4-04 Obtain explicit owner approval; guarded Hosting deployment; rules deployment separately only if approved.
-- [ ] P4-05 Post-deployment Cloud Smoke, safe authenticated spot checks, rollback readiness and sign-off.
-
-## Deferred / not part of this completion
-
-- Awwab assistant layer, voice, memory and autonomous planning.
-- Multi-user collaboration and sharing.
-- Arbitrary executable plugins.
-- Speculative integrations and feature families.
-- Broad `src/lib/data.js` extraction without a concrete need/caller map.
-- Historical PR/issue archaeology unrelated to a reproduced current defect.
-
-## Implementation protocol
-
-Before each work package, inspect the current branch/head, AGENTS.md, rules.md, CLAUDE.md, source-of-truth docs, affected callers and tests. Define exact files only after inspection. Implement a vertical slice, add regression tests, review the diff, run relevant checks, update affected docs, then commit/push through a focused PR. Never perform production data operations or deployment without explicit approval.
+Do not start Phase 1 until all Phase 0 checklist items and its exit gate are satisfied.

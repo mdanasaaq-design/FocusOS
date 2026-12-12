@@ -1,6 +1,6 @@
 # FocusOS — Product Direction & Current Alignment
 
-**Updated:** 2026-10-18
+**Updated:** 2026-12-08
 
 **Purpose:** Durable user-facing behavior contract. A requirement listed here is not proof that the implementation or production deployment has been verified. Track observed implementation and test evidence in `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
 
@@ -46,6 +46,14 @@ Routines, generic Tracking, standalone Reminders, duplicate Timetables, and lega
 
 ## Calendar
 Calendar must visibly combine month navigation, today, scheduled events, open task deadlines, selected-day details, quick event creation/editing, Page context where relevant, and configured calendar/timezone preferences.
+
+## Ownership and consolidation rules
+
+- Pages is the sole Page Builder and owns Page creation, identity, hierarchy, fields, capabilities, Tool Views and navigation visibility.
+- Settings owns global preferences, Dashboard configuration, data backup/restore and system-wide configuration. It must not duplicate Page editing.
+- The Tools launcher is the canonical discovery surface for standalone Tools. Page-embedded Tool Views use the same records and Tool contracts.
+- Legacy specialist routes may remain temporarily for compatibility, but they are not primary product surfaces unless a distinct user purpose is approved.
+- Preserve legacy records and backup coverage until any replacement/migration is verified. Do not remove data as a shortcut for removing a screen.
 
 ## Design principle
 FocusOS should feel simpler and more aligned than the earlier fixed productivity app while retaining the generic Page/capability architecture underneath. Do not add abstractions that do not solve a visible user problem.

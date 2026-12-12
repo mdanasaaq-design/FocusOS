@@ -70,7 +70,7 @@ This log records durable decisions that affect product behavior, architecture, d
 
 ## D-008 — Outcome-based accelerated completion phases (2026-12-03)
 
-- **Status:** Accepted
+- **Status:** Superseded by D-013 on 2026-12-08; retained for historical traceability
 - **Decision:** Organize remaining FocusOS work into five outcome-based phases: (0) current-state audit and scope lock, (1) secure foundation and core data workflows, (2) complete product workflows, (3) product quality/settings/compatibility, and (4) release candidate and production verification.
 - **Rationale:** The previous package portfolio mixed architecture, product features, governance, cleanup, and release tasks into many separate units. Grouping work by user-visible outcomes and dependencies reduces sequencing overhead while preserving data-safety and verification gates.
 - **Consequences:** The phase plan and checklist become the authoritative execution sequence. Historical package IDs remain traceability references, not mandatory standalone work packages. Revalidate old findings against current source; close work already satisfied; defer speculative cleanup. Reforecast timing only after the Phase 0 audit. Awwab remains deferred.
@@ -102,3 +102,99 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** A recovery feature must not turn a backup into an accidental destructive import. Users need a predictable way to recover missing records while preserving current work.
 - **Consequences:** Validate the backup manifest and document IDs before writing; restore only manifest-owned paths; include Node values/activity subcollections; report added/skipped counts; keep a safe-account restore rehearsal as a separate release gate.
 - **Source:** architecture.md, src/data/restore.js
+
+## D-012 — Sequential phase execution (2026-12-06)
+
+- **Status:** Superseded by D-013 on 2026-12-08; its no-parallel-phases rule is retained and strengthened
+- **Decision:** Complete and verify Phase 2 in full before starting Phase 3 implementation. Phase 2 is executed in dependency order: 2A (Pages/Nodes/Tools/Tasks), 2B (Calendar/Reminders/Timetables), 2C (Focus/Habits/Goals/Fitness/Study-Work), then 2D (Dashboard/cross-feature integration). Phase 3 remains queued until the Phase 2 exit gate is satisfied.
+- **Rationale:** The owner explicitly requested completion of Phase 2 followed by Phase 3. Parallel phase implementation diluted focus and made phase-level closure unclear.
+- **Consequences:** Do not add Phase 3 feature work while any Phase 2 acceptance item remains open. Existing partial Phase 3 code already present on PR #91 is frozen and may be reconciled after Phase 2 closes. Each Phase 2 package must be implemented, verified, documented and accepted before proceeding to the next package.
+- **Source:** Owner direction in the 2026-12-06 FocusOS project conversation; `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`
+
+
+
+## D-013 — Layered, dependency-ordered product development (2026-12-08)
+
+- **Status:** Accepted
+- **Decision:** Replace the feature-package execution order with a sequential product-layer roadmap: (0) product definition and repository audit, (1) architecture and engineering contracts, (2) UX and information architecture, (3) UI/design system, (4) frontend foundation, (5) authentication/identity, (6) database/backend, (7) core Pages/Nodes/Tools platform, (8) feature modules, (9) Dashboard/cross-feature integration, (10) product-wide quality, and (11) release/production readiness.
+- **Rationale:** Repeatedly completing feature packages caused shared files and foundational contracts to be revisited across phases. Stabilising product scope, architecture, UX, UI and platform dependencies first reduces rework and prevents feature implementations from diverging.
+- **Consequences:** Phase 0 is the only active phase until its exit gate passes. No dependent implementation phases run in parallel. The previous Phase 0–4 percentages and execution order are historical and must not be reused. Existing code is audited and allocated to the new phases; it is not automatically rebuilt or accepted.
+- **Source:** Owner direction in the 2026-12-08 FocusOS project conversation; docs/MASTER_DEVELOPMENT_ROADMAP.md.
+
+## D-014 — One primary owner phase per file; freeze after acceptance (2026-12-08)
+
+- **Status:** Accepted
+- **Decision:** Every audited file has one primary owner phase in docs/FILE_OWNERSHIP_MATRIX.md. The owner phase is responsible for its planned structural/behavioral changes and for stabilising the file's contract. After the phase passes acceptance, the file is frozen against incidental changes.
+- **Rationale:** Repeated edits to shared files across feature phases increase regression risk, blur ownership and make it difficult to know when a foundation is stable.
+- **Consequences:** New files are assigned before or in the same change that creates them. A frozen file may be reopened only for a reproduced defect, security/data-integrity issue or approved contract change; the reason, affected dependants, regression tests and re-freeze decision must be recorded. This is a primary-owner rule, not an absolute ban on necessary fixes.
+- **Source:** Owner direction in the 2026-12-08 FocusOS project conversation; docs/FILE_OWNERSHIP_MATRIX.md.
+
+
+## D-015 — Node deletion and retention policy (2026-12-08)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** Whether Nodes remain archive/restore-only, gain a 30-day Trash lifecycle, or support another explicit deletion policy.
+- **Current implementation:** Node archive/restore exists; there is no permanent-delete operation or Node Trash flow. Node values and activity are stored in nested subcollections, and operational records may reference Nodes.
+- **Proposed interim safeguard:** Keep Nodes archive/restore-only. Do not add permanent deletion or recursive cleanup until the owner approves the retention and recovery contract.
+- **Alternatives and trade-offs:** Archive-only preserves history but can accumulate unused Nodes; Trash supports recovery but requires recursive descendant and reference handling; permanent deletion is simpler for users but risks destroying Node history and dangling linked records.
+- **Required consequences if deletion is approved:** Define descendant behavior, Node values/activity subcollections, Activity/Dashboard references, backup/restore, recovery and retention before Phase 7 implementation.
+- **Source:** AUD-027 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `prd.md` §5.2.
+
+## D-016 — Task recurrence and reminder delivery semantics (2026-12-08)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** Separate recurrence from reminders. The current Task control labeled “Reminder” actually configures completion-driven recurrence; Habit reminder time is stored/displayed but no notification is delivered.
+- **Proposed interim direction:** Rename the Task control to “Repeat” and reserve “Reminder” for a behavior that actually alerts the user. Decide whether Task/Habit reminders are display-only preferred times, in-app alerts while FocusOS is open, or device notifications.
+- **Alternatives and trade-offs:** Display-only preferences are simple but must be labeled honestly; in-app alerts need an active-session scheduler; device notifications require permission, scheduling, offline behavior and potentially additional Firebase infrastructure.
+- **Required consequences:** Update PRD/Product Direction, define permissions and delivery semantics, and add tests before advertising reminders as functional.
+- **Source:** AUD-034 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.
+
+## D-017 — Navigation visibility for child Pages with hidden ancestors (2026-12-08)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** How a child Page configured for primary navigation behaves when its parent Page is hidden from navigation.
+- **Proposed direction:** A child with `showInNavigation = true` should remain discoverable by being promoted to the nearest visible ancestor or root level while retaining its actual `parentId`. This matches the Page editor's promise that a visible Page appears alongside the fixed system areas.
+- **Alternative:** Require every ancestor to be visible and make the child visibility control inherit/reflect that constraint. This preserves strict tree navigation but must not silently accept an ineffective visible setting.
+- **Required consequences:** Implement the chosen rule in Sidebar and Page editor, including search, active state and Dashboard-pinned children; add authenticated browser tests.
+- **Source:** AUD-032 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.
+
+
+## D-018 — Legacy specialist route retirement and compatibility policy (2026-12-08)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** What happens to legacy `/habits`, `/pomodoro`, `/exercise`, `/study` and `/timetables` routes after their data is migrated or replaced by Pages/Tools.
+- **Proposed direction:** Redirect overlapping routes to their new Tool equivalents only after the corresponding migration is validated; until then, use a read-only compatibility surface or clear migration warning. Preserve legacy source collections in backup/export.
+- **Alternatives and trade-offs:** Keep routes writable with explicit bidirectional synchronization (higher complexity); keep them as separate supported products (duplicate data model and UX); retire them with redirects after verified migration (simpler but requires a careful compatibility window).
+- **Required consequences:** Define per-route destination, migration completion state, source retention and rollback. Study and Timetables require explicit separate dispositions.
+- **Source:** AUD-037/AUD-038 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.
+
+## D-019 — Study namespace migration into universal Nodes (2026-12-08)
+
+- **Status:** Proposed — architecture decision required in Phase 1/7
+- **Decision under consideration:** Whether legacy Study Nodes should be migrated from `moduleKey: "study"` into the universal `core` Node namespace.
+- **Proposed direction:** Treat the Study data as Nodes in the universal hierarchy and expose Study/Work as a capability/surface over those Nodes, not as a parallel Node namespace. Preserve existing Node IDs, parent hierarchy, fields, values, activity and external references during migration.
+- **Alternative:** Keep `study` as a permanent namespace with an explicit product reason and a unified Node browser that can manage both namespaces.
+- **Required consequences:** Add an idempotent migration with source/target reconciliation and backup verification; do not remove the legacy namespace until every existing Study record is accessible in the approved universal surface.
+- **Source:** AUD-038 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `src/modules/registry.js` and `src/data/legacyMigration.js`.
+
+
+## D-020 — First-run default timezone policy (2026-12-09)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** Whether a new FocusOS account should default to the device-detected timezone, fixed Asia/Kolkata, or require an explicit onboarding choice.
+- **Current implementation:** `DEFAULT_PREFERENCES.timeZone` uses the device-resolved timezone and falls back to Asia/Kolkata only when detection is unavailable.
+- **Conflicting product record:** The product architecture blueprint and project memory state Asia/Kolkata as the default, while the blueprint also says FocusOS must not assume a particular timezone.
+- **Recommended direction for consideration:** Use the device timezone for new accounts, persist any explicit user selection, and never change an existing saved timezone automatically. This is consistent with a multi-region product, but the owner must approve it.
+- **Alternatives and trade-offs:** Fixed Asia/Kolkata provides a consistent India-first default but is surprising for users elsewhere; explicit onboarding avoids assumptions but adds setup friction.
+- **Required consequences:** Align `prd.md`, `architecture.md`, the product blueprint, `preferences.js`, onboarding copy and timezone tests. Do not migrate or overwrite existing users' saved timezone preferences.
+- **Source:** AUD-052; `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `src/lib/preferences.js`, `memory.md`.
+
+## D-021 — Localization scope and partial-language release policy (2026-12-09)
+
+- **Status:** Proposed — owner decision required before Phase 0 exit
+- **Decision under consideration:** Whether the first production release requires full translation and RTL verification for all six listed languages, or whether English is the only fully supported language while other options remain explicitly marked partial.
+- **Current implementation:** English, Urdu, Hindi, Arabic, Telugu and Bengali are selectable. The shared translation catalogue currently contains only a small set of common labels per language; most feature copy falls back to English.
+- **Recommended direction for consideration:** Keep the six options only if the UI visibly labels partial translations and states the limitation; do not claim full language support until every user-facing string and RTL layout passes coverage.
+- **Alternatives and trade-offs:** Narrow the first release to English for stronger consistency, or delay release until all six languages are complete and verified.
+- **Required consequences:** Align the PRD, design standard, language selector, translation catalogue, RTL layout and automated string-coverage tests. The selector must never hide partial status.
+- **Source:** AUD-051; `src/lib/i18n.js`, `src/components/SystemPreferences.jsx`, `design.md`.

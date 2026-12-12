@@ -1,0 +1,1299 @@
+# FocusOS — Continuous Product, Architecture and Release Audit
+
+**Status:** Active — Phase 0 repository audit in progress  
+**Started:** 2026-12-08  
+**Audited repository:** `mdanasaaq-design/FocusOS`  
+**Audit branch:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
+**Default-branch baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
+**Inventory:** 150 tracked files, including 77 under `src/`  
+**Current audit change:** `cfb74d29e0e1e472e06f914be42d5ee15c5cdd3d` (sidebar spacing correction; verification pending)  
+**Owner:** FocusOS product owner  
+**Execution:** ChatGPT; Phase 0 audit only until the new roadmap's audit exit gate passes
+
+> This document tracks audit coverage and evidence. It is not a claim that every file has already been read or that the product is release-ready.
+
+## 1. Objective
+
+Continuously compare the real FocusOS implementation against the owner's intended product, approved decisions, technical contracts and production requirements. Find and resolve:
+
+- Incorrect or misunderstood product concepts and workflows.
+- Frontend defects, confusing UX, inconsistent language, layout and interaction behavior.
+- Backend defects, invalid contracts, data loss, duplication, race conditions and weak recovery.
+- Authentication, authorization, Firestore rules and privacy weaknesses.
+- Missing, misleading, weak or false-positive tests.
+- Accessibility, localization, responsive, browser and performance issues.
+- Documentation drift, contradictory requirements and obsolete decisions.
+- Deployment, backup, observability and release-readiness gaps.
+
+The full baseline audit is the Phase 0 gate. No new implementation phase starts until the repository, product scope, file ownership, findings and active documentation pass the Phase 0 exit gate. After that, audit the touched code within each active phase; implementation phases remain strictly sequential.
+
+## 2. Governing sources and conflict policy
+
+Read and reconcile these sources before deciding that code is correct:
+
+1. Explicit owner instructions and corrections in project conversations, where retrievable.
+2. Approved durable decisions in `docs/DECISIONS.md`.
+3. `prd.md` for intended product behavior.
+4. `architecture.md` for domain boundaries, data ownership and technical invariants.
+5. `design.md` for navigation, visual and interaction contracts.
+6. `PRODUCT_DIRECTION.md` for current user-facing direction.
+7. `rules.md`, `AGENTS.md`, and `CLAUDE.md` for project constraints and workflow.
+8. `docs/MASTER_DEVELOPMENT_ROADMAP.md` for the active delivery order and exit gates.
+9. `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze status.
+10. `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` are historical traceability only.
+11. Actual code, callers, tests, Firestore rules and observed behavior for implementation evidence.
+12. `CURRENT_VERIFICATION.md` for checks actually run; it is never proof of requirements by itself.
+
+When sources disagree:
+- Do not silently choose the easiest interpretation.
+- Record the exact conflicting statements and source locations.
+- Determine whether an owner-approved decision already resolves the conflict.
+- If unresolved and materially changes product behavior, mark **Owner decision required**; do not invent a product decision.
+- Once resolved, update all affected source-of-truth documents and add a decision record where durable.
+- Check existing user data and migration compatibility before changing implementation.
+
+## 3. Audit method
+
+For each file in scope:
+
+1. Record the exact branch and commit SHA being inspected.
+2. Read the complete file, including all line ranges for large files.
+3. Trace imports, exports, callers, routes, data access, shared components and affected contracts.
+4. Compare implementation with PRD, architecture, design, decisions and owner intent.
+5. Check validation, authorization, null/legacy/malformed input, loading/empty/success/error states, retries, concurrency and lifecycle behavior as applicable.
+6. Inspect tests for meaningful assertions and failure-path coverage; add regression tests for confirmed defects.
+7. Run the narrowest useful checks; run integrated lint, unit, emulator, browser and build verification at package gates.
+8. Review the complete diff and update this ledger plus relevant source-of-truth and verification documents.
+9. Mark a finding resolved only after code and relevant verification evidence exist.
+
+A green build, lint run or unit suite is not production sign-off. Do not infer behavior from component names, comments, mock data or documentation alone.
+
+## 4. Finding severity and disposition
+
+- **P0 — Critical:** exploitable security issue, confirmed cross-user data exposure, irreversible data loss, or production outage. Stop affected release/workflow and escalate.
+- **P1 — High:** major data-integrity failure, broken core workflow, serious authorization gap, or release blocker.
+- **P2 — Medium:** significant UX, correctness, compatibility, accessibility, performance or reliability defect.
+- **P3 — Low:** minor inconsistency, copy/terminology, maintainability or polish.
+- **Decision:** product/architecture ambiguity requiring owner direction.
+- **Recommendation:** improvement with a clear rationale; not automatically a defect.
+
+Each finding must include: ID, severity, source file and line(s), observed behavior, expected behavior and its authoritative source, reproduction/evidence, user/data impact, recommended correction, tests required, status and commit that resolves it.
+
+Statuses: **Open**, **Investigating**, **Owner decision required**, **Accepted**, **In progress**, **Fixed — verification pending**, **Verified**, **Deferred with rationale**, **Won't fix (owner-approved)**.
+
+Do not hide findings by lowering severity, weakening tests, suppressing warnings or changing requirements to match accidental behavior.
+
+## 5. Audit workstreams and coverage register
+
+Coverage is recorded per file and commit in the audit log below. A workstream is not complete merely because representative files were inspected.
+
+| Workstream | Scope | Status |
+|---|---|---|
+| Product vision and requirements | Original vision, PRD, product direction, decisions, user workflows | Baseline review started; conflicts logged below |
+| Architecture and data contracts | Pages, Nodes, capabilities, tools, views, ownership, associations, lifecycle | Baseline review started; full source review pending |
+| Frontend | Every route, page, component, shared UI and interaction | Pending line-by-line review |
+| Backend/data layer | Every data module, application service, domain rule and Firebase integration | Pending line-by-line review |
+| Security | Auth, route guards, Firestore rules, indexes, config and privacy | Existing CI evidence; independent audit pending |
+| Tests and CI | Every test/script/workflow, assertions, omissions and flaky behavior | Existing CI evidence; test-quality audit pending |
+| Localization/accessibility | i18n, RTL, dates, keyboard, semantics, contrast and responsive behavior | Partial implementation; full audit pending |
+| Performance/maintainability | Bundle, dependency risk, dead code, duplication and complexity | Known leads recorded; full audit pending |
+| Documentation | All Markdown, consistency, links, status and decision history | Baseline conflicts found; reconciliation pending |
+| Release operations | Firebase Hosting/rules provenance, backups, recovery and smoke tests | Release sign-off pending |
+
+### File-level review log
+
+Use one entry per inspected file or a clearly defined, bounded file group. Record exact line ranges and commit SHA. For a large file, record multiple line ranges or explicitly state that the full file was reviewed. Never mark an entire directory complete after sampling a few files.
+
+| Commit | File(s) and line ranges | Review type | Findings | Status |
+|---|---|---|---|---|
+| `b5df690` | Repository tree (167 tracked paths; recursive tree not truncated) | Inventory only | Establishes audit scope, not line-level review | Complete — inventory only |
+| `b5df690` | `AGENTS.md`, `CLAUDE.md`, `PRODUCT_DIRECTION.md`, `prd.md`, `architecture.md`, `design.md`, `rules.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `docs/DECISIONS.md` | Initial document review; selected full/chunked reads | AUD-001, AUD-002 | Partial — detailed reconciliation pending |
+
+| `e6acb1d` | All 150 tracked files | Complete tree inventory, file-size inventory and source import graph | AUD-003 | Complete — structural inventory only |
+| `e6acb1d` | `src/App.jsx`, Auth/Firebase, data repositories, Pages/Nodes, Tool runtime, Settings, Dashboard, Calendar, Timetables, Study and migration modules | Targeted line-level review of high-risk contracts and cross-feature flows | AUD-007–AUD-018 | Partial — remaining files and callers require detailed review |
+| `e6acb1d` | CI verify/emulator/Playwright jobs and scheduled Cloud Smoke run | Exact-head job logs and run metadata | AUD-011–AUD-013, AUD-019 | Complete — evidence captured; one browser failure remains |
+| `e6acb1d` | All 70 files changed by PR #91 | Changed-file allocation to the new phase model | PR #91 transition allocation | Complete — allocation only; semantic acceptance/porting remains open |
+| `e6acb1d` | `src/components/PageCapabilityRuntime.jsx` (Goals: lines 788–1011 and runtime subscription: 1280–1420); `src/data/capabilityActivity.js` (1–155); `src/components/PreferenceRuntime.jsx` (1–20); `src/lib/preferences.js` (1–80); `src/lib/dates.js` (1–120); `e2e/focusos.spec.mjs` (Goals workflow); CI run #47894059378 and its Playwright artifact | Targeted full-range review plus exact browser trace and Firestore request evidence | AUD-011 | Complete for diagnosis; implementation and regression pending |
+
+## 6. Initial findings to investigate
+
+These are evidence-backed documentation conflicts or leads, not yet confirmed implementation bugs.
+
+### AUD-001 — Stale Node-first / Workspace wording in the older blueprint
+
+**Severity:** P2 documentation defect  
+**Status:** Confirmed; authoritative decision exists; blueprint correction required
+
+Conflicting statements:
+- `prd.md` §2–3: Pages are user-created workspaces; Nodes are distinct general-purpose organizational entities with a separate hierarchy.
+- `architecture.md` §2–3: Pages and Nodes are distinct concepts and hierarchies.
+- `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3: “Everything the user creates starts as a Node.”
+- The same blueprint §13 describes Workspace as hierarchy organization, while `PRODUCT_DIRECTION.md` says Workspace is not a product concept and Pages is the Page Builder.
+
+**Resolution of the core decision:** `docs/DECISIONS.md` D-002 is already **Accepted**: Page hierarchy and Node hierarchy are distinct; Pages organize user-facing workspaces, while Nodes are general-purpose organizational entities. This agrees with `prd.md` §2–3 and `architecture.md` §2–3. `PRODUCT_DIRECTION.md` also states that Workspace is not a product concept and Pages is the Page Builder. Therefore, no new owner decision is needed to preserve separate Page and Node models.
+
+**Confirmed documentation defect:** the older blueprint still says “Everything the user creates starts as a Node” (§3) and uses Workspace as the hierarchy surface (§13), contradicting the accepted D-002 and current product direction. Its wording must be corrected or explicitly marked superseded. This does not justify collapsing Page and Node models or migrating user data.
+
+**Required work:** correct the blueprint's stale statements, then trace actual Page/Node creation, navigation, association and lifecycle code against D-002. Re-open for owner input only if implementation evidence reveals a genuine ambiguity not settled by D-002.
+
+### AUD-002 — Product-direction and implementation-status drift
+
+**Severity:** P2  
+**Status:** Open
+
+The product documents describe a broad target system (configurable Dashboard, Page Builder, reusable capabilities, standalone and Page-embedded tools, localization and accessibility), while implementation/status records use different dates, phase percentages and completion labels. Some documents contain historical snapshots that do not describe the current branch.
+
+**Risk:** Development may implement an obsolete direction, duplicate existing work, or report a target capability as complete without current evidence.
+
+**Required work:** Build a requirements-to-code-to-test matrix. Give every requirement a stable ID, authoritative source, implementation files, tests, status and release gate. Preserve historical notes as history, but clearly label superseded checkpoints and keep current status in one authoritative location.
+
+### AUD-003 — Full frontend/backend source audit
+
+**Severity:** P1 workstream  
+**Status:** In progress — 150-file inventory and source import scan complete; detailed behavior review remains open
+
+The repository inventory includes application routes, components, application services, domain logic, data access, Firebase integration, tools, tests, scripts and CI. Their existence and successful CI execution do not establish that every path, error case, caller and contract is correct.
+
+**Required work:** Inspect all tracked source/config/test files in bounded batches; trace each public data operation to its UI callers and tests. Record exact file/line findings and add regression coverage. Do not begin later implementation phases until the Phase 0 exit gate passes; audit observations may continue, but implementation remains strictly sequential.
+
+### AUD-004 — Excess spacing separates fixed navigation from user Pages
+
+**Severity:** P2 UX consistency defect  
+**Status:** Source correction present on PR #91's unmerged integration head; visual verification pending  
+**Source:** `src/components/Sidebar.jsx` — navigation tree wrapper  
+**Observed behavior:** The user Page tree had additional top padding (`pt-1`) on top of the parent navigation's existing `space-y-1` spacing. This made the first user-created Page appear more separated from Dashboard/Pages/Tools/Calendar than the normal spacing between navigation rows.  
+**Expected behavior:** Fixed system links and user-created Page links should read as one coherent navigation list, with consistent row rhythm and no unexplained extra gap.  
+**Correction:** The current integration-head Sidebar renders fixed system links and the PageTree inside one navigation stack using the same `space-y-1` rhythm; the redundant top padding is absent. The root Page links and user Page links use matching row padding/typography. No Page visibility, ordering, hierarchy, or persisted data behavior changed. This source correction is still only in unmerged PR #91.  
+**Verification required:** Run lint/build and the authenticated sidebar navigation browser checks at desktop/mobile widths; visually confirm row spacing and active/expanded states.
+
+### AUD-005 — Page creation does not offer capability selection before saving
+
+**Severity:** P2 product workflow gap  
+**Status:** Fixed — verification pending  
+**Sources:** `prd.md` §3.1 and §6; `design.md` §7; `src/pages/Pages.jsx`; `src/data/pages.js`  
+**Observed behavior:** The Create Page form accepted only a name and icon. It immediately created a blank Page; users had to select it and then scroll to the separate Capabilities section to configure what the Page could do. The post-create editor supported capabilities, but the creation journey did not match the intended configurable-system workflow.  
+**Expected behavior:** Before saving, users can optionally choose the capabilities they want on that Page. The checklist is progressive disclosure; selecting nothing must still create a blank Page. Choices remain editable after creation.  
+**Correction:** Added collapsed-by-default “Choose Page features” checklists to root Page creation, Page Builder child creation and the Page runtime's subpage creation form. All use existing built-in and user-defined capability definitions. Extended `addPage` with an optional normalized config argument and passed selected capability keys into the new Page document. Existing callers and default blank-Page behavior remain compatible. The creation draft is cleared on account changes. Added a data-layer regression check for persistence and opt-in navigation.  
+**Verification required:** Run the Page lifecycle data script, full unit suite, lint/build and authenticated browser tests for selected and empty creation, reload persistence, and custom capability selection.
+
+### AUD-006 — Capability access and embedded tool-view semantics need clearer separation
+
+**Severity:** P2 UX/product clarity  
+**Status:** Investigating  
+**Sources:** `src/pages/Pages.jsx` capability and Tool views sections; `src/pages/UserPage.jsx`; `src/components/PageCapabilityRuntime.jsx`  
+**Observed behavior:** A Page can expose a capability as a dedicated feature entry and can also place the same tool as an embedded view on the Page overview. Both use shared underlying activity records, but the distinction and the possibility of intentionally having both are not sufficiently explained at the point of configuration.  
+**Risk:** Users may think they are adding two separate features or duplicate data when they are choosing between a dedicated feature surface and an embedded presentation of the same tool.  
+**Required work:** Clarify the two placement types in the UI and verify that choosing both is intentional and useful. Do not remove either model or alter record associations until the product/runtime contract and tests are reviewed.
+
+### AUD-007 — Duplicate Page Builder controls in Settings
+
+**Severity:** P2 UX/navigation duplication  
+**Status:** Confirmed — consolidation is assigned to Phase 4; no code change made in the audit transition  
+**Sources:** `design.md` §7 and §9; `prd.md` §4; `src/pages/Settings.jsx` Page management section; `src/pages/Pages.jsx`  
+**Observed behavior:** The Pages area is documented as the canonical Page Builder, but Settings also contains Page creation, Page selection, Page identity editing, fields, child-content, capabilities, navigation visibility/order and save controls. This duplicates much of the Pages editor and creates two places to manage the same Page.  
+**Risk:** Users may not know which editor is authoritative, controls may drift, and a change saved in one surface may appear missing or behave differently in the other.  
+**Recommended disposition:** Keep the Pages area as the sole Page creation/editing surface. Keep global preferences, Dashboard configuration and reusable capability-definition management in Settings. Replace the duplicate Page-management panel with a clear link to Pages, after confirming all Settings-only behavior and routes are accounted for. Preserve every Firestore Page document; this is a UI consolidation, not a data migration.  
+**Required work:** Trace Settings routes, tests, DashboardBuilder Page dependencies and all callers; update PRD/design/navigation copy; add route and regression coverage before removing duplicate controls.
+
+## 7. Requirements traceability
+
+Create and maintain a traceability table as requirements are reconciled:
+
+| Requirement ID | Owner-approved expected behavior | Source of truth | Implementation files | Tests/evidence | Status | Release gate |
+|---|---|---|---|---|---|---|
+| PROD-01 | Fixed system areas are Dashboard, Pages, Calendar and Settings; Tools are separate | prd.md; PRODUCT_DIRECTION.md; design.md | src/App.jsx; src/components/Sidebar.jsx; src/pages/ToolLauncher.jsx | Playwright navigation coverage; exact-head CI | Partial — legacy routes remain |
+| PAGE-01 | Pages is the sole Page Builder; Pages can be nested and configured without forcing navigation visibility | prd.md; design.md; D-002 | src/pages/Pages.jsx; src/data/pages.js; src/domain/pageTree.js | scripts/test-pageTree.mjs; scripts/test-pageLifecycle-data.mjs; Playwright Page flows | Verified slices; duplicate Settings controls remain |
+| NODE-01 | Nodes have a separate hierarchy and parentId is authoritative; path is derived | architecture.md; D-002 | src/data/nodes.js; src/domain/nodeTree.js; src/application/nodePathWrites.js | scripts/test-nodeTree.mjs; scripts/test-nodePathRepair-emulator.mjs | Verified slices |
+| TOOL-01 | Standalone and Page-embedded Tool Views use the same record identity | architecture.md; design.md | src/tools/registry.js; src/data/capabilityActivity.js; src/pages/StandaloneTool.jsx; src/components/PageCapabilityRuntime.jsx | tests/tool-registry.test.js; shared-record emulator; Playwright | Partial; runtime decomposition and semantics remain |
+| AUTH-01 | Protected routes and Firestore records are owner-scoped | prd.md §9/11; architecture.md §7.6 | src/lib/auth.jsx; src/lib/firebase.js; firestore.rules | Authenticated Playwright; scripts/test-firestore-rules.mjs | Core CI evidence passed; onboarding recovery remains open |
+| DATA-01 | Backup/restore is versioned, additive and retry-safe; existing records are not overwritten | architecture.md §7.5 | src/data/export.js; src/data/exportManifest.js; src/data/restore.js | tests/export-manifest.test.js; scripts/test-backup-restore*.mjs; emulator | Verified in current CI |
+| CAL-01 | Calendar events, recurrence and configured date/time preferences behave consistently | prd.md §8; PRODUCT_DIRECTION.md | src/pages/Calendar.jsx; src/lib/reminders.js; src/data/planning.js; src/lib/dates.js | tests/planning.test.js; Playwright Calendar flows | Partial; Dashboard date helper inconsistency remains |
+| FEATURE-01 | Tasks, Focus, Habits, Goals and Fitness preserve records/history and support required workflows | prd.md; PRODUCT_DIRECTION.md | src/components/PageCapabilityRuntime.jsx; src/data/habitRules.js; src/application/focusTimer.js; src/domain/goalProgress.js | tests/focusTimer.test.js; tests/habitRules.test.js; Playwright | Partial; latest Goals progress E2E failed |
+| DASH-01 | Dashboard widgets persist and metrics do not double-count legacy and migrated records | prd.md; design.md | src/pages/Dashboard.jsx; src/modules/dashboard.js; src/domain/dashboardMetrics.js | tests/dashboardMetrics.test.mjs; Playwright Dashboard flows | Partial |
+| UX-01 | Settings has one preference editor; Pages owns Page management; core flows are responsive and accessible | design.md; PRODUCT_DIRECTION.md | src/pages/Settings.jsx; src/pages/SettingsHub.jsx; src/components/SystemPreferences.jsx; src/components/Sidebar.jsx | Six @phase3 tests exist but are excluded from standard CI | Open |
+| REL-01 | Exact deployed source, Firestore rules and recovery process are known | rules.md; architecture.md; roadmap Phase 11 | firebase.json; .firebaserc; .github/workflows/production-smoke.yml | Cloud Smoke #47835617456 passed on main, but deployed SHA/rules provenance unknown | Not verified |
+
+## 8. Sequential audit and implementation cadence
+
+- **Before Phase 1:** complete the repository-wide baseline audit, product-scope reconciliation, requirements traceability, file ownership matrix and active documentation reconciliation. Phase 0 is not complete until its exit gate passes.
+- **During an active phase:** review the files owned by that phase, their callers and tests; record any newly discovered dependency or defect. Do not start implementation work from a later phase.
+- **At each phase exit:** run the phase-specific acceptance checks, review the complete diff, update the file freeze status, backlog, audit findings and verification record.
+- **Before the next phase:** confirm that the prior phase's exit gate passes and that no unresolved P0/P1 issue blocks the dependent work.
+- **Before release:** run the complete release checklist against the exact candidate commit and deployed Firebase project; no unresolved P0/P1 findings, owner decisions or mandatory verification gaps.
+
+When an audit reveals a defect, fix it within the active phase when it is in scope. If it requires reopening a frozen file or changing an approved contract, record the reason, affected dependants and regression coverage. If the fix risks user data, security, production configuration or an irreversible migration, stop that operation and obtain explicit approval.
+
+## 9. Initial release-readiness gates
+
+Release readiness requires, at minimum:
+
+- Owner-approved product/architecture model with no unresolved core-concept contradictions.
+- Requirements traceability for all in-scope release features.
+- All P0/P1 findings resolved and verified; P2 findings resolved or explicitly accepted by owner with rationale.
+- Authenticated end-to-end workflows for every released capability.
+- Firestore owner-isolation and rules tests, including unauthenticated and cross-user denial.
+- CRUD, association, hierarchy, archive/restore/trash, migration and retry/failure recovery tests for applicable data.
+- No known data-loss or duplicate-write defects.
+- Responsive, keyboard and screen-reader checks on core journeys.
+- Localization/time-zone/calendar checks for supported preferences and explicit disclosure of incomplete translations.
+- Dependency/security review and documented accepted residual risk.
+- Performance/bundle review on representative production build and devices.
+- Backup/restore and recovery procedure verified.
+- Exact deployed Hosting commit and deployed Firestore rules provenance verified.
+- Production smoke test and rollback/recovery plan recorded.
+- `CURRENT_VERIFICATION.md`, `PROJECT_STATUS.md`, `CHANGELOG.md` and release notes synchronized to the exact candidate.
+
+## 10. Current checkpoint
+
+At baseline `b5df690` (audit-ledger commit `7710d438d2ba296844c06723115315e0746a54a9`):
+- Repository is `mdanasaaq-design/FocusOS`; active branch is `work/phase-2-3-mainline-integration`; PR #91 is open, draft and unmerged.
+- Recursive Git tree contains 167 tracked paths. This is an inventory count, not a completed review count.
+- Latest exact-head GitHub Actions run (ID `47834411513`) passed verify and E2E (including lint, unit tests, build, Firestore emulator checks and Phase 2 Playwright suite). This is evidence for that CI commit only.
+- Phase 2 remains sequential: complete P2B, then P2C, then P2D; Phase 3 remains frozen until Phase 2 exit.
+- Local Windows verification and production deployment provenance remain separate release gaps.
+- No production data, Firestore rules, Firebase configuration, dependencies or deployment were changed by establishing this audit.
+
+**Next audit actions:**
+1. Correct the stale Node-first / Workspace wording in the older blueprint, preserving accepted D-002.
+2. Complete remaining PRD/architecture/design/rules and decision-log reconciliation.
+3. Create the requirements-to-code-to-test matrix.
+4. Audit Firebase auth, data access, Firestore rules and indexes.
+5. Audit shared app shell/navigation and then every route/component in batches.
+6. Audit domain/data modules, all tests/scripts and CI.
+7. Continue auditing touched Phase 2 code with each package.
+
+---
+*Update this document in every meaningful audit batch. Do not replace evidence with estimates or claims of a “full audit” until the file-level register demonstrates coverage.*
+
+
+## 11. 2026-12-08 architecture-first baseline findings
+
+### AUD-008 — Duplicate global preference editors
+
+**Severity:** P2  
+**Status:** Confirmed — Phase 4 consolidation required
+
+SettingsHub renders SystemPreferences while Settings.jsx also exposes overlapping language, locale, time-zone, clock, greeting and calendar preferences. Both write overlapping values to the same user config document through separate component state. The controls expose different input options and can overwrite each other's changes. Establish one authoritative editor and shared preference state before freezing Settings.
+
+### AUD-009 — Onboarding partial-write recovery
+
+**Severity:** P1  
+**Status:** Confirmed code-path defect — detailed root cause and correction criteria are recorded in AUD-028
+
+The audited user-facing label in `src/pages/ProfileSetup.jsx` is “Create your first Page (optional)”; the earlier claim that the screen calls it a Node was incorrect and is superseded by AUD-020's source recheck. The actual defect is the multi-write completion sequence: profile is written with `onboardingCompleted: true`, then preferences, then the optional Page. The route Gate exits setup on profile existence, before later writes are acknowledged. An ambiguous Page write also uses an auto-generated ID and may duplicate on retry. See AUD-028 for the exact control-flow evidence and Phase 5 acceptance tests.
+
+### AUD-010 — Legacy specialist routes and app-module registry drift
+
+**Severity:** P2  
+**Status:** Confirmed — Phase 0 product decision and Phase 7 cleanup
+
+App.jsx still registers legacy specialist routes such as Study, Pomodoro, Exercise, Habits and Timetables. The Sidebar uses the fixed Dashboard/Pages/Tools/Calendar navigation with Settings in its footer, while src/modules/registry.js still contains older app-module definitions. src/tools/registry.js is the current Tool Registry. Decide which legacy routes remain useful, redirect them to canonical Tools where appropriate, and preserve data until migration/replacement is verified. NODE_MODULE_KEYS in the old registry remains an active Node contract and must not be removed casually.
+
+### AUD-011 — Goals progress aggregation excludes a persisted event at a timezone boundary
+
+**Severity:** P1  
+**Status:** Open — root cause narrowed by exact CI trace; Phase 7 correction and regression required
+
+CI run #47894059378 on e6acb1d passed the verify job and all Firestore emulator checks. Playwright passed 50 tests and failed one Goals progress assertion. The test expected 5 / 10 pages but the Goal remained at 0 / 10.
+
+The downloaded Playwright error context and trace establish that the progress write did succeed: the “Recent progress” history displayed a 5-page entry dated 07 Dec 2026, and the progress input cleared after the write. The aggregate remained zero because the saved Goal had `metadata.startDate = 2026-12-08`, while its progress Activity had `date = 2026-12-07`. The Goal's `current()` aggregation filters progress entries to dates on or after the Goal start date, so it correctly excludes that mismatched event under the persisted data it receives.
+
+The trace also shows the document timezone as UTC after the preference runtime loaded. `PageCapabilityRuntime.jsx` initializes Goal date state with a hard-coded Asia/Kolkata fallback before the asynchronous preference subscription applies the device's UTC setting; subsequent progress logging uses the now-configured UTC timezone. This creates a one-day mismatch around midnight for users whose resolved timezone differs from that fallback. This is a date-initialization/aggregation defect, not a failed Firestore write.
+
+**Required correction:** ensure Goal date state and progress event dates use one resolved timezone from the same preference state, and do not initialize date-sensitive form state against a temporary timezone fallback. Preserve explicitly selected dates when preferences finish loading. Add a deterministic browser/emulator regression with a UTC clock and a non-UTC initial fallback (and the reverse boundary), then rerun the full Phase 7/feature integration suite. Do not mark resolved until the aggregate and history both show the same saved progress.
+
+### AUD-012 — High dependency advisories in the gRPC dependency chain
+
+**Severity:** P1 security investigation  
+**Status:** Open — do not force the suggested downgrade
+
+The current CI dependency audit reports four high production dependency advisories through the @grpc/grpc-js dependency chain. The reported automatic fix path would downgrade Firebase to 9.14.0. Do not apply a major downgrade or force fix without verifying the advisory, dependency path and supported patched versions. Keep the release gate open until a safe resolution or documented owner-approved risk disposition exists.
+
+### AUD-013 — CI verification uses a dependency graph different from the committed lockfile
+
+**Severity:** P2  
+**Status:** Confirmed workflow design defect — Phase 10 CI correction required
+
+The CI `verify` job runs `npm ci`, then `npm audit fix --package-lock-only --ignore-scripts`, then another `npm ci` before lint, unit tests and build. The dependency-fix preview artifact for run #47894059378 confirms the lockfile changed: committed `firebase` 12.18.0 / `@firebase/firestore` 4.17.1 became 12.19.0 / 4.17.2 in the verify job; `@grpc/grpc-js` remained 1.9.16. The separate `e2e` job checks out the source and runs `npm ci` against the committed lockfile, so verify and E2E do not test the same dependency graph.
+
+The preview did not resolve the security inventory: the exact CI audit still reports four high findings across `firebase`, `@firebase/firestore`, `@firebase/firestore-compat` and `@grpc/grpc-js`. npm's suggested fix is `firebase@9.14.0`, explicitly marked as a breaking/major downgrade. Do not apply that downgrade automatically.
+
+**Required correction:** make the primary verify and E2E jobs install and test the committed lockfile unchanged. Run `npm audit` and any lockfile remediation preview in a separate job/artifact that cannot mutate the dependency graph used by tests. Evaluate a supported patched dependency path with compatibility tests before changing package versions.
+
+### AUD-014 — Dashboard date formatting is not consistently preference-aware
+
+**Severity:** P2  
+**Status:** Confirmed code-path gap — Phase 8/9
+
+The central formatDate helper hardcodes en-IN, and daysUntil uses browser-local midnight. Dashboard uses these helpers for deadline labels/countdowns while the product supports configurable locale and time zone. Align all Dashboard date calculations and formatting with the saved preferences and test timezone boundaries.
+
+### AUD-015 — Expired Trash cleanup has duplicate triggers
+
+**Severity:** P2  
+**Status:** Confirmed code-path duplication — Phase 4/6
+
+The authenticated route Gate calls purgeExpiredTrash, and SettingsHub also calls it when Settings opens. Since route Gate components may remount during navigation, cleanup can be triggered repeatedly and concurrently. Centralize the cleanup trigger in one authenticated lifecycle boundary and keep the operation idempotent.
+
+### AUD-016 — Page-scoped Activity reads do not apply query limits server-side
+
+**Severity:** P2 performance/data-cost review  
+**Status:** Confirmed code-path gap — Phase 7
+
+subscribeCapabilityActivity applies optional limit and sinceDate constraints to the unscoped query, but its Page-scoped direct pageId and pageIds array-contains queries fetch all matching records and apply filtering/limit in memory. Measure expected history size and define pagination or safe query bounds before data volume grows. Preserve the complete-result behavior when combining direct and associated records.
+
+### AUD-017 — Shared Page Capability Runtime is oversized
+
+**Severity:** P2 maintainability  
+**Status:** Confirmed — Phase 7 decomposition
+
+src/components/PageCapabilityRuntime.jsx is a large component that contains Tasks, Focus, Timer, Habits, Goals, Workouts, Measurements, Analytics and custom capability behavior. Split shared runtime contracts from feature-specific components before Phase 8 expands or revisits those modules.
+
+### AUD-018 — Legacy data gateway overlaps newer repositories
+
+**Severity:** P2 architecture/maintainability  
+**Status:** Confirmed — Phase 6 boundary required
+
+src/lib/data.js remains a broad legacy Firestore gateway used by active screens while src/data contains newer domain repositories. Define a compatibility adapter boundary, inventory callers and prevent new feature code from extending the legacy gateway. Preserve all collections and backup coverage until replacements are verified.
+
+### AUD-019 — Phase 3 browser checks are not in the standard CI E2E run
+
+**Severity:** P2 verification coverage  
+**Status:** Confirmed
+
+The E2E file contains six @phase3 tests for time format, language/RTL, keyboard focus/reduced motion, accessible names, responsive surfaces and regional preferences. package.json exposes test:e2e:phase3, but the current CI workflow runs the phase2 subset. Include the required quality suite in Phase 10 CI before release.
+
+### AUD-020 — Onboarding terminology report was only partially a false positive
+
+**Severity:** P3 user-facing terminology consistency  
+**Status:** Original label claim superseded; residual copy inconsistency confirmed
+
+The first-item input is correctly labelled “Create your first Page (optional)” and calls `addPage()`; the earlier claim that this input itself was labelled as a Node was incorrect. However, the same screen's final-step subtitle still says “create your first node”, and a card is titled “Workspace”, while `PRODUCT_DIRECTION.md` explicitly says Workspace is not a product concept. The user-facing copy therefore remains internally inconsistent even though the input label and persisted entity are correct.
+
+**Required correction:** use the approved Page terminology consistently in the subtitle and final-step explanatory copy. Do not rename the Page data model or treat the internal `firstNode` state variable as a schema contract. The separate onboarding partial-write defect remains open under AUD-009/AUD-028.
+
+### AUD-021 — Product status and historical documentation are inconsistent
+
+**Severity:** P2 documentation  
+**Status:** Confirmed — documentation transition underway
+
+PROJECT_STATUS, tasks.md, CURRENT_VERIFICATION and docs/testing contain historical snapshots and older phase percentages. The old plan/checklist and older benchmark/site-map documents describe superseded execution or product assumptions. The new roadmap is the active authority; historical records must be clearly labelled and must not compete with it.
+
+### AUD-022 — Duplicate reference to the Settings/Page Builder finding
+
+**Severity:** P2 UX/product  
+**Status:** Consolidated into AUD-007 and AUD-033
+
+This describes the same competing Page Builder surface already recorded in AUD-007. AUD-033 expands the finding to include duplicate preference editors. Track remediation through those canonical findings; do not create a separate implementation task for AUD-022.
+
+## 12. Current Phase 0 checkpoint
+
+- Repository tree inventory: complete (150 files).
+- Source import graph: complete at structural level.
+- Key architecture, auth, database, Page/Node, Settings, Dashboard, Calendar and Tool runtime files: reviewed.
+- Latest exact-head CI and production smoke evidence: retrieved.
+- Full line-by-line source/test/config review: still in progress.
+- Requirements-to-code-to-test matrix: not yet complete.
+- Phase 0 exit gate: not passed.
+
+
+## 13. PR #91 change allocation against the new roadmap
+
+PR #91 changes 70 files relative to main. The changed-file list was retrieved from GitHub and each path was assigned to its primary phase using FILE_OWNERSHIP_MATRIX.md.
+
+| New phase | Changed files | Allocation |
+|---|---:|---|
+| Phase 0 — Product definition/audit | 7 | CHANGELOG.md, PROJECT_STATUS.md, docs/CONTINUOUS_PRODUCT_AUDIT.md, docs/PHASE_EXECUTION_CHECKLIST.md, docs/PROJECT_AUDIT_AND_PHASE_PLAN.md, prd.md, tasks.md |
+| Phase 1 — Architecture/contracts | 5 | architecture.md, docs/DECISIONS.md, docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md, memory.md, package.json |
+| Phase 2 — UX/information architecture | 0 | No changed files |
+| Phase 3 — UI/design system | 0 | No changed files |
+| Phase 4 — Frontend foundation | 5 | src/App.jsx, src/components/Sidebar.jsx, src/components/SystemPreferences.jsx, src/pages/Settings.jsx, src/pages/SettingsHub.jsx |
+| Phase 5 — Authentication/identity | 1 | src/lib/preferences.js |
+| Phase 6 — Database/backend | 3 | scripts/test-legacyMigration.mjs, src/data/legacyMigration.js, src/lib/data.js |
+| Phase 7 — Core Pages/Nodes/Tools platform | 22 | scripts/test-nodePathRepair-emulator.mjs, scripts/test-nodeTree.mjs, scripts/test-nodeValidation.mjs, scripts/test-pageLifecycle-data.mjs, scripts/test-shared-records-emulator.mjs, src/components/NodeCapabilityDataEditor.jsx, src/components/PageCapabilityRuntime.jsx, src/data/capabilityActivity.js, src/data/nodeActivity.js, src/data/nodeValidation.js, src/data/nodes.js, src/data/pages.js, src/data/userCapabilities.js, src/domain/nodeTree.js, src/modules/capabilities.js, src/modules/registry.js, src/pages/NodeDetail.jsx, src/pages/Pages.jsx, src/pages/StandaloneTool.jsx, src/pages/ToolLauncher.jsx, src/pages/UserPage.jsx, src/tools/registry.js |
+| Phase 8 — Feature modules | 15 | src/data/planning.js, src/domain/activityAttempt.js, src/domain/goalProgress.js, src/domain/measurement.js, src/domain/taskSchedule.js, src/lib/reminders.js, src/lib/timetable.js, src/pages/Calendar.jsx, src/pages/Exercise.jsx, src/pages/Habits.jsx, src/pages/Pomodoro.jsx, src/pages/Study.jsx, src/pages/Timetables.jsx, tests/planning.test.js, tests/timetable.test.js |
+| Phase 9 — Dashboard/integration | 4 | src/components/DashboardBuilder.jsx, src/domain/dashboardMetrics.js, src/pages/Dashboard.jsx, tests/dashboardMetrics.test.mjs |
+| Phase 10 — Quality/hardening | 7 | .github/workflows/ci.yml, CURRENT_VERIFICATION.md, docs/testing.md, e2e/focusos.spec.mjs, src/lib/i18n.js, tests/core.test.js, tests/preferences.test.mjs |
+| Phase 11 — Release | 0 | No changed files |
+
+**Interpretation:** PR #91 spans ten different new phases and contains product, architecture, frontend, identity, database, core platform, feature, Dashboard and QA changes in one branch. It was created under the previous execution model and cannot be accepted as one phase-complete unit under D-013.
+
+**Disposition:** Preserve PR #91 and its useful changes. Do not merge it as-is. After Phase 0, review each changed behavior and test against the new acceptance criteria, then stage or port accepted changes in the new phase order. Do not discard changes solely because they were developed out of order; do not assume they are complete solely because they are present.
+
+
+## 14. Existing implementation strengths to preserve
+
+The audit has identified substantial work that should be reused rather than rebuilt. These are verified slices or strong architectural foundations on the audited branch, not claims that their entire future phase is complete.
+
+- **Clear Firestore boundary:** the source import/API scan found no direct firebase/firestore imports in React page or component files. Firestore operations are concentrated in src/data, the legacy src/lib/data.js gateway and Firebase initialization. Preserve this separation while the legacy gateway is isolated.
+- **Owner isolation:** firestore.rules scopes user data beneath the authenticated UID, and the emulator owner-isolation suite passed on the audited head.
+- **Backup and restore:** src/data/export.js, exportManifest.js and restore.js implement explicit inventory/versioning and additive restore behavior. Backup/restore emulator tests passed. Preserve IDs, nested data, timestamps and retry behavior.
+- **Page and Node separation:** Page and Node hierarchies have separate data/domain modules. src/domain/nodeTree.js, pageTree.js and pageLifecycle.js hold reusable domain logic; hierarchy and lifecycle regressions passed.
+- **Lifecycle and path repair:** src/application/pageLifecycle.js and nodePathWrites.js centralize multi-document lifecycle/path operations. Page lifecycle and Node path-repair emulator tests passed.
+- **Reusable Tool platform:** src/tools/registry.js and src/data/capabilityActivity.js establish a shared Tool/Activity model. Standalone and Page-embedded surfaces use the same underlying activity records; shared-record emulator tests passed.
+- **Migration safety:** src/data/legacyMigration.js uses deterministic source-derived IDs for supported imports and preserves legacy source rows. Migration tests passed, but every legacy data family still needs a disposition.
+- **Feature domain helpers:** src/data/habitRules.js, src/application/focusTimer.js, src/domain/taskSchedule.js, goalProgress.js, activityAttempt.js and measurement.js separate important rules from UI and have focused tests.
+- **Dashboard de-duplication:** src/domain/dashboardMetrics.js provides a helper to avoid counting legacy records already represented by migrated Activity records. Its helper tests exist; full Dashboard acceptance remains open.
+- **Scheduling workflows:** Calendar event/recurrence and Timetable persistence/completion flows have focused browser or domain test coverage. Their final product placement and end-to-end acceptance remain open.
+- **Authentication baseline:** src/lib/auth.jsx, protected routes and session restoration have authenticated browser coverage. Onboarding partial-failure recovery is not yet proven.
+
+Do not rewrite these foundations merely to conform to a new phase label. Their owner phases must review them, close their remaining acceptance gaps and freeze the stable contracts.
+
+
+### AUD-023 — Large Page subtree permanent deletion is not retry-safe after a later chunk fails
+
+**Severity:** P1 data integrity  
+**Status:** Confirmed code-path defect; regression test and correction required in Phase 7
+
+src/data/pages.js collects a Page subtree with the root first, then deletes Page documents in chunks of 400. If a subtree exceeds 400 documents and a later delete batch fails, the first batch may already have deleted the root while descendants remain. A retry by root ID then reaches collectPageSubtreeIds with a missing root and cannot reliably rediscover the orphaned descendants. The existing emulator failure-injection test uses a two-Page subtree and 403 Activity records. It injects failure during association detachment (after one Node detach and the first 400 Activity updates), before Page-document deletion begins. It therefore does not test a Page subtree spanning more than one 400-document deletion chunk or a failure during Page-document deletion. Make deletion resumable (for example, delete descendants before the root or use a durable deletion plan) and add an emulator regression with more than 400 Pages plus a failure after the first chunk. Do not change the lifecycle code before its Phase 7 owner phase, except if the defect is reproduced as an immediate blocker.
+
+### AUD-024 — Page deletion leaves stale Dashboard widget references
+
+**Severity:** P2 product/data consistency  
+**Status:** Confirmed — Phase 7/9 integration required
+
+DashboardBuilder stores Page IDs in global Dashboard widget configuration. Permanent Page deletion detaches Page references from operational collections but does not currently clean the Dashboard configuration document. Dashboard can therefore retain a widget that points to a deleted Page and display a “Page no longer available” state. Define the cleanup contract between Page lifecycle and Dashboard configuration; preserve unrelated widgets and user layout.
+
+### AUD-025 — Dashboard deadline widget and Calendar use different deadline sources
+
+**Severity:** P2 product integration  
+**Status:** Confirmed code-path mismatch — Phase 9
+
+Calendar derives task deadlines from Activity records with dueDate. Dashboard's deadlines widget currently reads the legacy deadlines collection, while its Tasks widget lists Activity tasks separately. A Task dueDate can therefore appear in Calendar but not in the Dashboard deadlines widget; legacy deadlines are also not part of the Calendar task subscription. Decide the canonical deadline model and make Dashboard and Calendar consistent without double-counting or losing legacy records.
+
+
+## 15. Audit batch — 2026-12-08: Goal progress trace and ownership validation
+
+### Exact-head Goal regression diagnosis
+
+- Source baseline: `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`.
+- CI run: [#47894059378](https://github.com/mdanasaaq-design/FocusOS/actions/runs/47894059378).
+- Verify job: passed. E2E job: failed only at the Goals progress assertion; 50 browser tests passed.
+- Firestore owner-isolation, backup/restore, Node path repair, Page lifecycle and shared-record emulator checks all passed.
+- Playwright artifact confirms the Goal progress Activity was persisted and displayed in history, but the aggregate excluded it because its date (2026-12-07) precedes the Goal's saved start date (2026-12-08).
+- The browser document timezone was UTC after PreferenceRuntime loaded. Goal form state had been initialized using the Asia/Kolkata fallback before that asynchronous preference hydration. The progress logger then used UTC. This establishes the date-boundary mismatch described in AUD-011.
+- No application code was changed in this audit batch. Correction belongs to the PageCapabilityRuntime owner phase and must include deterministic timezone-boundary regression coverage.
+
+### File ownership matrix validation
+
+The Phase 0 matrix was independently checked against the recursive Git tree at the exact audited source commit. The check parsed only the P0–P11 baseline allocation sections and excluded the separate planning-document and special-handling sections.
+
+| Check | Result |
+|---|---:|
+| Git tree files | 150 |
+| Matrix assignments | 150 |
+| Unique assignments | 150 |
+| Missing files | 0 |
+| Extra paths / duplicate assignments | 0 |
+
+This validates the inventory-to-owner mapping only. It does not mean all 150 files have received a complete line-by-line review.
+
+### Remaining Phase 0 work
+
+- Complete the file-by-file review of source, UI, domain/data, scripts, tests, configuration and documentation.
+- Finish requirements-to-code-to-test traceability and identify all unmapped requirements.
+- Complete legacy collection/caller disposition and the independent security review.
+- Confirm all file freeze decisions and cross-phase shared contracts.
+- Reconcile active documentation and pass the Phase 0 exit gate. Phase 1 remains queued.
+
+
+### AUD-027 — Node deletion and retention lifecycle is not defined by the current product contract
+
+**Severity:** Decision required — P2 product/lifecycle scope  
+**Status:** Owner decision required before Phase 7 Node lifecycle acceptance
+
+The PRD `prd.md` §5.2 says Node archive and deletion rules must be explicit, and §5.2/§5.3 require lifecycle behavior that preserves meaningful history. The audited implementation exposes Node archive/restore behavior (`src/data/nodes.js`, `src/pages/Study.jsx`) but has no `deleteNode` data operation, Node Trash state/retention flow, or permanent-delete action in `src/pages/NodeDetail.jsx`. Node values and activity are stored in nested subcollections and may be linked to operational records, so silently adding a delete action would create unresolved cascade/preservation semantics.
+
+**Owner decision required:** Should Nodes support permanent deletion, a 30-day Trash lifecycle, archive-only retention, or another explicit policy? If deletion is approved, define descendant behavior, Node value/activity preservation, Activity/Dashboard references, recovery and backup implications before implementing it. Do not invent destructive semantics or add a delete operation during Phase 0.
+
+### AUD-028 — Onboarding marks the profile complete before setup writes finish
+
+**Severity:** P1 core onboarding reliability  
+**Status:** Confirmed code-path defect; Phase 5 correction and failure-injection coverage required
+
+`src/pages/ProfileSetup.jsx` `finish()` writes the profile with `onboardingCompleted: true` first, then writes preferences to `config/main`, then optionally creates the first Page. `src/App.jsx` `Gate` subscribes to the profile and switches to the main Layout as soon as the profile document exists; it does not wait for the config or first-Page write and does not inspect the completion flag. Therefore, a config or Page write failure can unmount ProfileSetup and route the user into the app with partially completed setup. The catch handler may then update state on an unmounted component, and the profile's existence prevents onboarding from being offered again. The first-setup E2E test covers only the happy path and does not inject failures between these writes.
+
+**Required correction:** define an explicit onboarding state/completion contract; do not publish completion until all required writes are acknowledged. Make first-Page creation retry-safe with a stable attempt ID or deterministic idempotency key. Add browser/emulator failure injection after profile, config and Page writes; prove the user can resume safely without duplicate Pages or lost preferences. Phase 5 owns the correction.
+
+## 16. Audit batch — 2026-12-08: Node lifecycle and onboarding control flow
+
+### Node lifecycle review
+
+- Reviewed the complete Node data API, Node detail surface, Study Node lifecycle controls, Node hierarchy domain contract, PRD, architecture and design requirements.
+- Current code supports archive/restore and reparenting; there is no permanent-delete data operation or Node Trash lifecycle. The PRD requires deletion behavior to be explicit but does not specify the Node policy.
+- Recorded AUD-027 as an owner decision. No delete semantics or destructive implementation are assumed.
+
+### Onboarding failure-path review
+
+- Reviewed `src/App.jsx` Gate, `src/pages/ProfileSetup.jsx` finish handler, profile/config repository functions and the new-account Playwright test.
+- Confirmed the profile write sets `onboardingCompleted: true` before preferences and optional first-Page creation. Gate exits setup on profile existence, so later failures can leave setup partially complete and unresumable.
+- Recorded AUD-028 for Phase 5 with stable-ID retry and failure-injection acceptance requirements. No application code was changed.
+
+### Remaining Phase 0 review
+
+The full line-by-line audit, all route/data caller tracing, independent Firestore security review, legacy data-family disposition, product decision resolution and requirements traceability remain open. The new findings do not change the active phase: Phase 0 only.
+
+
+## 17. Audit batch — 2026-12-08: dependency verification provenance
+
+- Retrieved the exact verify job log and dependency-fix preview artifact for CI run #47894059378.
+- Committed source lock: `firebase@12.18.0`, `@firebase/firestore@4.17.1`, `@grpc/grpc-js@1.9.16`.
+- Verify-job preview lock: `firebase@12.19.0`, `@firebase/firestore@4.17.2`, `@grpc/grpc-js@1.9.16`.
+- Verify job runs lint/unit/build against the preview lock; E2E installs the committed lock. This confirms two dependency graphs are used within one CI run.
+- The audit still reports four high production findings. npm proposes a breaking downgrade to Firebase 9.14.0; no downgrade or dependency change was applied.
+- Record AUD-013 as a Phase 10 workflow correction. Keep all test gates on the committed dependency graph.
+
+
+### AUD-029 — Legacy migration can duplicate the same source records across Pages
+
+**Severity:** P2 data integrity / migration consistency  
+**Status:** Confirmed code-path mismatch — Phase 6 migration contract required
+
+`src/data/legacyMigration.js` scopes the deterministic IDs and completion markers for Tasks, Focus sessions and Fitness records to the selected target Page: `tasks-to-{pageId}`, `pomodoro-to-{pageId}` and `fitness-to-{pageId}`. Their `importActivity()` calls use the default `shareAcrossPages = false`, and the deterministic ID includes `pageId`. Importing the same legacy source rows into Page A and then Page B therefore creates separate Activity documents instead of adding Page B to the existing record's `pageIds`. The SettingsHub migration UI permits changing the destination Page and re-running these imports; `getLegacyCounts()` does not expose imported status for Tasks, Focus or Fitness. The migration tests verify same-Page retry for those families, but only Habits has a cross-Page reuse test.
+
+This conflicts with the shared-record architecture: one Task/Focus/Workout/Measurement record should be visible in standalone and multiple Page views without duplication. Duplicates can inflate counts, analytics and history.
+
+**Required correction:** define source-record identity independent of the target Page for these global legacy source collections; make re-import attach another Page association to the same Activity ID, or explicitly decide that a family is intentionally copied. Add cross-Page idempotency tests for Tasks, Focus and Fitness and show accurate migration state in Settings. Keep legacy source rows intact.
+
+### AUD-030 — Date-dependent screens can initialize before the configured time zone is available
+
+**Severity:** P2 cross-feature date/data consistency  
+**Status:** Confirmed architectural timing gap — Phase 4/8/9 integration required
+
+`PreferenceRuntime` subscribes to config in a React effect and applies the resolved timezone to `document.documentElement.dataset.timeZone` after the application and its child screens have mounted. It exposes no readiness state/context that prevents date-dependent screens from initializing before this subscription resolves. `todayKey()` reads the DOM dataset only when called; a component that initializes state or a subscription once before hydration is not automatically notified when the dataset changes.
+
+Observed call sites include:
+- `PageCapabilityRuntime.jsx`: Goal start-date state uses a separate timezone helper with an Asia/Kolkata fallback, while later progress logging uses the resolved timezone. This is the exact AUD-011 failure.
+- `Dashboard.jsx`: its Activity subscription calculates `sinceDate` without passing the loaded preference timezone, while the displayed “today” key uses `preferences.timeZone`; the subscription effect depends only on the user.
+- `UserPage.jsx`: reads today's Page values using `configuredTimeZone()`, but writes the history snapshot date with `todayKey()` and no explicit timezone.
+- `NodeDetail.jsx` and `Study.jsx`: daily Node value dates are initialized/read without subscribing to the configured timezone.
+- `NodeFieldValueEditor.jsx` contains a separate local-offset `todayKey()` implementation, but later import-graph review found this component is not used by active Node/Page flows (AUD-077); treat it as dead-code cleanup, not an active date-write path.
+- Active legacy specialist screens `Exercise.jsx`, `Habits.jsx`, `Pomodoro.jsx` and `Timetables.jsx` call `todayKey()` without an explicit preference dependency. `Tasks.jsx` has a similar helper but is not routed; `/tasks` redirects to the Tool surface (AUD-077).
+
+For users whose configured timezone differs from the device timezone, or when preferences hydrate after a screen's initial render, daily records can be written, queried or grouped under different date keys. `daysUntil()` and `formatDate()` also remain browser-local / hardcoded-locale helpers (AUD-014).
+
+Additional cross-surface findings:
+- `dates.js`: `daysUntil`, `formatDate`, `getMonthGrid`, `isSameDay` and `timeOfDayGreeting` still use device-local dates; `formatDate` also hardcodes `en-IN` rather than the configured locale.
+- `reminders.js`: `nextOccurrence` derives recurrence dates from the device-local timezone, while Calendar day matching uses configured-timezone date keys. The same reminder can therefore resolve to different days in Calendar and Dashboard.
+- `hijri.js`: conversion reads local Date fields, while Calendar/Dashboard may be displaying a different configured-timezone date.
+- `Dashboard.jsx`: analysis-series date stepping and day labels use device-local calendar/locale operations rather than the configured timezone/locale.
+
+**Required correction:** define one resolved-preferences readiness contract before date-sensitive initialization; pass configured timezone and locale through all date helpers and data operations; make date-only arithmetic independent of the host timezone; align reminder recurrence, Calendar grids, Hijri conversion and Dashboard date labels; and re-establish subscriptions when timezone changes. Test UTC/non-UTC midnight and month boundaries, preference changes while screens remain mounted, reminder recurrence, Hijri day display, Goal progress, Node values and Page history. Coordinate Phase 1 shared contracts with Phase 4 preference readiness and Phase 8 feature consumers.
+
+
+## 18. Audit batch — 2026-12-08: legacy migration identity and date readiness
+
+- Reviewed the full migration path, Settings migration UI, Tool Registry record model, legacy migration tests and architecture shared-record contract.
+- Confirmed Tasks, Focus and Fitness legacy imports use target-Page-scoped IDs/markers and can create duplicate Activity records when imported into another Page. Habits already uses shared identity and has a cross-Page test. Recorded AUD-029.
+- Reviewed PreferenceRuntime, date helpers and all 19 page files for `todayKey()` call sites. Confirmed several date-dependent screens initialize without an explicit configured-timezone dependency, and Dashboard's Activity subscription uses a different date source from its displayed “today”. Recorded AUD-030.
+- Refined AUD-023 test evidence: the existing emulator test injects failure during detachment with two Page docs and 403 Activity docs; it does not exercise failure during >400 Page-document deletion.
+- No source code, dependencies, Firestore rules or production data changed.
+
+
+### AUD-031 — Page and Page-scoped Node creation are not retry-idempotent
+
+**Severity:** P1 core data integrity  
+**Status:** Confirmed code-path gap — Phase 7 persistence correction required
+
+`src/data/pages.js:addPage()` always uses `addDoc()` and does not accept a stable Page ID or perform create-if-missing. Both `Pages.jsx:createNewPage()` and `Pages.jsx:createChildPage()` call it without an attempt identity; `UserPage.jsx:createChildPage()` also creates a child Page this way. If Firestore commits the Page but the client loses the response, retrying the still-populated form creates a second Page.
+
+The same inconsistency exists for core Nodes created from a Page: `UserPage.jsx:createChild()` calls `addNode()` without `nodeId`, which selects the auto-ID `addDoc()` path. The Study Node flow already uses `createNodeId()` and a create-if-missing transaction, and its Playwright test injects a response failure after persistence to prove retry safety. The Page-scoped Node creation path does not use that contract.
+
+Current E2E coverage includes ambiguous-response retries for Tasks and Study Nodes, but no equivalent failure-injection test for Page creation, child-Page creation or Page-scoped core Node creation.
+
+**Required correction:** add stable attempt IDs and create-if-missing semantics for Page creation; pass a retained stable Node ID through the Page-scoped Node flow; preserve the attempt ID until success or an intentional draft change. Add emulator/browser tests that commit the write, simulate a lost response, retry, and assert exactly one Page/Node exists with its expected parent and associations. Phase 7 owns the data contract and UI integration.
+
+
+## 19. Audit batch — 2026-12-08: creation retry semantics
+
+- Reviewed `addPage()`, Pages root/child creation handlers, UserPage child-Page and child-Node handlers, the Node data API and relevant Playwright tests.
+- Confirmed Page creation always uses auto-ID `addDoc()`; Page-scoped Node creation also takes the auto-ID path because it does not pass `nodeId`.
+- Confirmed the Study Node path already has stable-ID/create-if-missing behavior and a response-loss E2E test, demonstrating the desired existing pattern.
+- No corresponding ambiguous-response test exists for Page creation, child-Page creation or Page-scoped Node creation. Recorded AUD-031 for Phase 7.
+- No application source code was changed.
+
+
+### AUD-032 — A visible child Page can disappear when its parent is hidden from navigation
+
+**Severity:** P2 navigation/visibility contract  
+**Status:** Confirmed code-path gap — Phase 2 UX contract and Phase 4 implementation required
+
+`Sidebar.jsx` first filters the full Page list to `showInNavigation === true`, then renders the remaining Pages recursively starting only at `parentId === null`. If a child Page is configured as visible while its parent is not visible, the child remains in `visiblePages` but its parent is absent from the filtered tree. It is therefore never rendered at the root or under a parent. The Page editor's “Primary navigation” control says the Page should appear alongside Dashboard, Pages and Calendar, and Dashboard pinning automatically sets that visibility flag, but the sidebar silently ignores a visible child whose ancestor is hidden.
+
+**Required decision/correction:** define whether child visibility requires every ancestor to be visible or whether a visible child is promoted to the nearest visible ancestor/root. Make the editor explain/enforce the chosen rule and add browser coverage for hidden-parent/visible-child, Dashboard-pinned child and search behavior. Do not leave a saved visibility setting that has no visible effect.
+
+### AUD-033 — Settings has overlapping preference editors and a second Page Builder surface
+
+**Severity:** P2 UX duplication / configuration consistency  
+**Status:** Confirmed source duplication — Phase 2/4 consolidation required
+
+The primary `/settings` route renders `SettingsHub.jsx` with `SystemPreferences`, backup/restore, Trash and legacy migration. It links to `/settings/configuration`, which renders `Settings.jsx`. That second surface contains another preference editor for language, locale, timezone, time format, week start, clock and greeting, plus Page creation/editing/capabilities and Dashboard Builder. `SystemPreferences.jsx` already edits overlapping language/locale/timezone/time format/calendar/date/week/greeting/clock/accessibility settings. Separately, `Pages.jsx` is already the canonical Page Builder with root/child creation, identity, fields, capabilities, navigation visibility/order, archive, Trash and reparenting.
+
+This creates multiple places to change the same user preferences and Page configuration. The components write overlapping preference/config data through separate flows, and the user is sent from Settings to a second configuration route to find these controls.
+
+**Required disposition:** retain one canonical global-preferences editor; retain Dashboard layout and reusable capability-definition management in Settings; keep all Page creation/editing/lifecycle in Pages; keep backup/restore, Trash and migration in Settings. Remove the duplicate Page editor and duplicate preference controls only after mapping any Settings-only behavior and routes. Add navigation and save-conflict regression tests.
+
+
+## 20. Audit batch — 2026-12-08: navigation and settings UX
+
+- Reviewed the Sidebar tree rendering and Page visibility filters. The earlier excess spacing correction is present in the integration branch: fixed links and user Page links share one navigation spacing stack. It remains unmerged with PR #91; visual browser verification is still required.
+- Confirmed a visible child Page is dropped from the sidebar if its parent is not in the visible Page set. Recorded AUD-032; visibility semantics need an explicit UX decision and regression coverage.
+- Compared `SettingsHub.jsx`, `SystemPreferences.jsx`, `Settings.jsx` and `Pages.jsx`. Confirmed overlapping preference editors and a second Page Builder surface. Recorded AUD-033 for sequential UX consolidation.
+- No source code was changed.
+
+
+### AUD-034 — Task “Reminder” control actually configures recurrence; Habit reminder time has no delivery contract
+
+**Severity:** P2 user-facing behavior mismatch  
+**Status:** Confirmed — product semantics and reminder scope require Phase 2 decision
+
+In the Tasks capability, the control is labeled “Reminder” with daily/weekly/monthly options, but its value is passed to `createSchedule({ recurrence })` and stored as `metadata.recurrence`. Completing a recurring Task creates the next Task using `nextScheduledDate()`; no reminder is scheduled or delivered. The control is therefore a recurrence setting, not a notification reminder. The task list copy also says “deadline, priority and reminders,” which reinforces the wrong expectation.
+
+Habits stores `metadata.reminderTime` and displays the selected time, but the audited repository has no notification delivery module, service worker or messaging integration. Calendar reminders are separate documents and are not generated from Task recurrence or Habit reminder time.
+
+**Required decision:** rename the Task control to “Repeat” (or “Repeat schedule”) and describe completion-driven recurrence. Decide whether Task/Habit reminders mean display-only preferred times, in-app alerts while FocusOS is open, or actual device notifications. If delivery is required, define permissions, scheduling, offline behavior and Firebase infrastructure before implementation. Do not present a stored time/cadence as a delivered reminder.
+
+### AUD-035 — Focus Sessions lack the required long-break cycle
+
+**Severity:** P2 capability completeness  
+**Status:** Confirmed product-direction gap — Phase 8 feature completion required
+
+The active Focus runtime exposes only `focusMinutes` and `breakMinutes`, transitions from Focus to one short Break and then back to Focus, and offers 25/5, 50/10 and 90/15 presets. The Tool Registry global config schema contains no long-break duration or sessions-until-long-break counter. The accepted `PRODUCT_DIRECTION.md` Focus contract explicitly requires a configurable long break and a sessions-until-long-break setting.
+
+**Required correction:** add a configurable long-break duration and cycle count, persist them in the Tool Registry global config, define pause/reset/completion behavior across the cycle, and add timer-domain plus browser tests for the transition sequence and exactly-once session persistence.
+
+
+## 21. Audit batch — 2026-12-08: capability behavior against product direction
+
+- Compared the active Focus runtime and Tool Registry config with the accepted Product Direction. Confirmed there is no long-break duration or sessions-until-long-break cycle; recorded AUD-035.
+- Traced Task recurrence from the UI label through `createSchedule()` and `nextScheduledDate()`. Confirmed the “Reminder” control creates the next Task on completion and does not schedule a notification.
+- Habit reminder time is persisted and displayed, but no delivery mechanism is present in the audited app. Calendar reminder documents are a separate workflow. Recorded AUD-034 for product semantics and scope.
+- Measurement history includes the required delta from the previous measurement, and Workout history includes recent volume; these were checked and not recorded as gaps.
+- No source code changed.
+
+
+### AUD-036 — Universal core Nodes have no archive/restore action in their primary UI
+
+**Severity:** P2 lifecycle completeness  
+**Status:** Confirmed code-path gap — Phase 7 correction required
+
+`src/data/nodes.js` provides `archiveNode()`, but the audited UI exposes it only from `Study.jsx`, which subscribes to the legacy `study` namespace. Page-created universal Nodes use `moduleKey: "core"`; `UserPage.jsx` creates and lists these Nodes without archive/restore controls, and `NodeDetail.jsx` imports only `subscribeAllNodes`, `updateNode` and `reparentNode` (not `archiveNode`). NodeDetail displays archived status but offers no action to change it. Thus the generic Node hierarchy cannot use the archive/restore lifecycle from its primary Page/Node UI.
+
+**Required correction:** expose consistent archive/restore controls for core Nodes in the universal Node surface, respecting descendant/parent rules and preserving values/activity. Add authenticated tests for archive, restore, archived-parent constraints and Page-created Nodes. This is separate from the unresolved permanent-delete policy in AUD-027.
+
+### AUD-037 — Legacy specialist routes remain writable after one-way migration
+
+**Severity:** P1 data-source divergence  
+**Status:** Confirmed transition risk — Phase 6/8 route disposition required
+
+`App.jsx` still serves legacy `/habits`, `/pomodoro` and `/exercise` routes alongside the new `/tools/habits`, `/tools/focus`, `/tools/workout` and `/tools/measurements` surfaces. The old screens continue writing `habits`/`habitLogs`, `pomodoroSessions`, `exerciseLogs` and `weightLogs`; the new Tool Runtime reads/writes Activity records. The Settings migration imports legacy rows into Activity additively and preserves the original collections, but there is no synchronization, read-only mode, migration-complete redirect or warning on the old routes. After import, a user can continue changing the old route while the new Tool surface remains unchanged, creating two sources of truth. `/tasks` already redirects to `/tools/tasks`, demonstrating a compatibility pattern that is not applied to the other overlapping routes.
+
+**Required correction:** choose a route-retirement/compatibility policy. For overlapping features, redirect to the new Tool after a validated migration or make the legacy surface read-only with a clear migration state. Preserve source collections in backup until validation and an explicit retention decision. Decide separate dispositions for Study and Timetables, which have no direct one-to-one Tool replacement.
+
+### AUD-038 — Study Nodes remain in a separate legacy namespace instead of the universal core hierarchy
+
+**Severity:** P2 architecture/product-model mismatch  
+**Status:** Confirmed source-model gap — Phase 7 migration contract required
+
+The module registry documents `core` as the universal Node namespace and `study` as legacy until Study is migrated into the universal Node model. However, `migrateStudyWork()` creates Nodes with `moduleKey: "study"`; `Study.jsx` subscribes only to that namespace, while Page-created universal Nodes use `moduleKey: "core"`. The two hierarchies therefore remain separate after the migration function runs. In addition, `src/modules/registry.js` still exports the old `MODULES` and `isModuleEnabled()` navigation model, but the current Sidebar and App navigation are driven by fixed routes/PageTree and the Tool Registry; the old module list is not the runtime navigation source. Preserve `NODE_MODULE_KEYS` validation until migration is complete, but do not treat the old `MODULES` list as an active navigation contract.
+
+**Required correction:** define whether Study records should be migrated into `core` Nodes (preserving stable IDs, parent hierarchy, fields, values, activity and references) and Study should become a capability/surface over universal Nodes. Remove or clearly mark the unused module navigation registry only after all callers and compatibility routes are accounted for.
+
+
+## 22. Audit batch — 2026-12-08: Node lifecycle and legacy route convergence
+
+- Confirmed the archive API exists but only the legacy Study surface exposes archive/restore; Page-created core Nodes have no archive action in UserPage or NodeDetail. Recorded AUD-036.
+- Confirmed old Habits/Pomodoro/Exercise routes still write legacy collections after one-way migration to Activity; no route redirect, read-only mode or synchronization exists. Recorded AUD-037.
+- Confirmed Study migration still creates `moduleKey: "study"` Nodes and Study subscribes only to that namespace, while Page-created Nodes use `core`. The old `MODULES` registry is not the current navigation source. Recorded AUD-038.
+- No source code or legacy user data was modified.
+
+
+### AUD-039 — Focus countdown drifts when the browser throttles background timers
+
+**Severity:** P2 timer accuracy  
+**Status:** Confirmed implementation limitation — Phase 8 correction required
+
+The active Focus timer uses `setInterval(..., 1000)` to decrement a remaining-seconds state by exactly one on each callback (`PageCapabilityRuntime.jsx`, `application/focusTimer.js`). Browser background-tab throttling and device sleep can delay interval callbacks, so the timer can run substantially longer than the configured duration after the user switches tabs or locks the device. The separate Time Tracking timer correctly derives elapsed time from `Date.now() - started`; the Focus countdown does not use an absolute end timestamp.
+
+**Required correction:** represent a running phase using an absolute `endsAt` timestamp; derive remaining seconds from `endsAt - Date.now()` on each render/tick and after `visibilitychange`/resume. On pause, preserve the exact remaining duration; on resume, recompute `endsAt`. Keep the existing exactly-once completion guard and stable Activity attempt ID. Add a deterministic test that advances wall-clock time while interval callbacks are throttled and verifies completion at the intended deadline.
+
+
+## 23. Audit batch — 2026-12-08: Focus timer accuracy
+
+- Compared Focus countdown and Time Tracking elapsed-time implementations.
+- Confirmed Focus decrements one second per interval callback, so background timer throttling/device sleep causes countdown drift; Time Tracking derives elapsed time from wall-clock timestamps.
+- Recorded AUD-039 for Phase 8. No source code changed.
+
+
+### AUD-040 — Firebase email/password authentication has no password-recovery flow
+
+**Severity:** P1 account recovery / production readiness  
+**Status:** Confirmed missing capability — Phase 5 authentication acceptance required
+
+`AuthProvider` exposes login, account creation and logout only; it does not expose Firebase `sendPasswordResetEmail()`. `Login.jsx` provides sign-in/create-account modes but no “Forgot password” action or recovery state. The authenticated browser suite covers protected routes, logout/re-login and expired-session handling, but contains no password-reset test. A user who loses their password has no in-product path to regain access to the account and its Firestore data.
+
+**Required correction:** implement a password-reset flow using Firebase Auth's `sendPasswordResetEmail()`; provide accessible success/error states and a generic response that does not reveal whether an email is registered. Verify allowed domains/action URL configuration, emulator behavior and rate-limit handling. Add E2E coverage for valid, invalid and unknown email responses without account enumeration. Do not change production Auth settings as part of this audit.
+
+
+## 24. Audit batch — 2026-12-08: authentication recovery
+
+- Reviewed AuthProvider, Login UI, App route handling and authenticated Playwright coverage.
+- Confirmed there is no password-reset API exposed by AuthProvider and no Forgot Password UI; current tests cover session restoration/expiry but not account recovery.
+- Recorded AUD-040 as a Phase 5 production-readiness requirement. No Firebase Auth configuration or production account was changed.
+
+
+### AUD-041 — Initial application bundle exceeds the warning threshold despite route-level lazy loading
+
+**Severity:** P2 initial-load performance  
+**Status:** Bundle-size warning confirmed; original root-cause attribution corrected; composition investigation required
+
+The exact CI production build on e6acb1d emits an App JavaScript chunk of **647.96 KB minified (196.04 KB gzip)** and Vite reports the chunk exceeds its 500 KB warning threshold. However, reinspection of `src/App.jsx` shows that page routes are already declared with `React.lazy(() => import(...))`; the earlier claim that all route modules are statically imported was incorrect. The App entry still statically imports shared/authenticated dependencies, including Firebase-backed profile and expired-Trash functions, Layout and PreferenceRuntime. The current evidence confirms an oversized initial/shared chunk but does not yet isolate which dependencies account for its size.
+
+**Required work:** inspect the production chunk graph/manifest and identify the actual large initial dependencies. Preserve existing route-level lazy loading, verify Dashboard first-load excludes unvisited feature route modules, and set measured initial/route chunk budgets. Do not add arbitrary manual chunks or dependencies before profiling the actual output. Phase 4 owns the frontend bundle investigation.
+
+
+## 25. Audit batch — 2026-12-08: initial bundle review
+
+- Rechecked `src/App.jsx` on exact head e6acb1d: route page modules are already loaded through `React.lazy()` dynamic imports. The earlier static-route attribution was incorrect.
+- Confirmed the exact CI build warning: the App chunk is 647.96 KB minified / 196.04 KB gzip, above Vite's 500 KB warning threshold.
+- The oversized initial/shared chunk remains a valid performance finding, but its dependency composition has not yet been profiled. AUD-041 is reclassified as a bundle-composition investigation, not a missing route-lazy-loading fix.
+- No dependency or build configuration was changed.
+
+
+### AUD-042 — Deleting a Timetable leaves orphaned completion records
+
+**Severity:** P2 legacy data integrity  
+**Status:** Confirmed code-path gap — Phase 8/10 cleanup required if Timetables remains supported
+
+`src/lib/data.js:deleteTimetable()` deletes only the timetable document. Completion state is stored separately in `users/{uid}/timetableCompletions/{dateKey}` as map keys formatted `{timetableId}:{entryId}`. The delete handler in `Timetables.jsx` calls `deleteTimetable()` and does not remove the matching completion keys. Deleting a timetable therefore leaves its historical completion markers in every date document indefinitely. The backup manifest also exports these completion documents, so the orphaned keys persist through backup/restore.
+
+**Required correction:** if Timetables remains a supported route, delete or explicitly archive all completion keys for the timetable ID as part of its lifecycle, with chunking/retry safety and an emulator test. If the route is retired, define how legacy completion history remains accessible/exportable and do not silently discard it.
+
+
+## 26. Audit batch — 2026-12-08: Timetable lifecycle
+
+- Traced Timetables delete UI to `deleteTimetable()` and the separate date-keyed completion map.
+- Confirmed deletion removes only the timetable document and leaves `{timetableId}:{entryId}` completion keys in `timetableCompletions`.
+- Recorded AUD-042. No legacy timetable data was changed.
+
+
+## 27. Audit batch — 2026-12-09: Page Trash restoration and Dashboard failure states
+
+### AUD-043 — Restoring a parent Page also restores descendants that were already in Trash
+
+**Severity:** P2 Page lifecycle/data-state integrity  
+**Status:** Confirmed code-path defect — Phase 7 lifecycle correction and regression required
+
+`src/data/pages.js:141-174` has asymmetric subtree handling. `trashPage()` updates only descendants whose `trashedAt` is empty, correctly leaving a child that was independently trashed earlier untouched. `restorePage()`, however, selects every descendant with any `trashedAt` value and clears it, without distinguishing Pages trashed by the parent operation from Pages that were already in Trash. Restoring the parent can therefore unexpectedly restore an independently trashed child and restart its retention lifecycle. The existing data-layer test covers a fully active subtree being trashed and restored; it does not cover a pre-trashed descendant.
+
+**Required correction:** persist enough operation provenance to restore only Pages moved to Trash by the specific parent operation. Preserve a descendant's prior Trash state and original `trashedAt`. Add data-layer and emulator tests for an independently trashed child, parent Trash/restore, and retention expiry. Do not delete or rewrite Page records as part of the audit.
+
+### AUD-044 — Dashboard data subscriptions can fail without visible loading or error feedback
+
+**Severity:** P2 core-surface reliability and experience  
+**Status:** Confirmed code-path gap — Phase 9 Dashboard integration and quality acceptance required
+
+`src/pages/Dashboard.jsx:45-72` subscribes to deadlines, legacy Habits/logs, profile, reminders, Timetables/completions, Pomodoro, exercise logs, Pages, Nodes and config without supplying error callbacks to most listeners. The Activity listener only writes failures to `console.error`; the config read also logs and falls back silently. The Dashboard has no consolidated per-source loading/error state or user-visible retry path. A permission/network failure can therefore appear as an empty or incomplete Dashboard rather than a failed read, which is misleading for a primary system surface.
+
+**Required correction:** define source-level loading and error state for Dashboard data, distinguish genuinely empty data from failed reads, expose retry where safe, and avoid hiding partial failures behind zero-valued metrics. Add authenticated browser coverage for representative read failures and recovery. Reuse existing repository error callbacks where available; extend shared subscription contracts only if necessary.
+
+
+## 28. Audit batch — 2026-12-09: semantic file ownership review
+
+### AUD-045 — Shared Firebase, preference and date contracts are assigned to downstream owner phases
+
+**Severity:** P2 architecture sequencing / file ownership  
+**Status:** Confirmed matrix allocation defect — Phase 0 correction required
+
+The ownership matrix assigned `src/lib/firebase.js` and `src/lib/preferences.js` to Phase 5 (Authentication), and `src/lib/dates.js` to Phase 8 (Feature Modules). These files define cross-cutting contracts consumed well beyond those phases: Firebase app initialization exposes both Auth and Firestore clients; preferences define the global user-preference schema, normalization and document behavior used by onboarding, Settings, navigation, Dashboard and Calendar; date helpers define timezone-aware date keys and calendar calculations used across multiple feature and system surfaces. Treating them as Authentication or one feature's files would force later phases to reopen shared foundations and undermines the one-owner/freeze objective.
+
+**Required correction:** assign all three files to Phase 1 (Architecture and engineering contracts), audit their current contracts and dependencies there, then freeze them. Phase 4, Phase 5, Phase 6 and feature phases consume the approved interfaces. This is an ownership/documentation correction only; no application code was changed.
+
+## 29. Audit batch — 2026-12-09: create retry safety, field contracts and Page navigation
+
+### AUD-046 — Goal, custom-record and user-capability creation is not retry-idempotent
+
+**Severity:** P2 data integrity  
+**Status:** Confirmed code-path gap — Phase 7 creation contract and failure-injection tests required
+
+`src/data/capabilityActivity.js:38` implements `addCapabilityActivity()` with Firestore `addDoc()`, which always allocates a new document ID. It is used by Goal creation in `src/components/PageCapabilityRuntime.jsx:856` and custom-capability record creation at line 1330. `src/data/userCapabilities.js:23` similarly creates definitions with `addDoc()`, called by `Settings.jsx:269`. These forms preserve user input after a caught write error and allow retry; their `saving` flags prevent concurrent clicks but cannot distinguish a rejected write from a committed write whose acknowledgement was lost. Retrying after an ambiguous success can create duplicate Goals, custom records or capability definitions. The codebase already has `createCapabilityActivityIfMissing()` for other activity types, but these paths do not use a stable attempt ID.
+
+**Required correction:** generate and retain one stable attempt ID per create attempt, use create-if-missing transactional writes, and clear the attempt only after confirmed success. Add failure-injection tests where the server-side write commits but the client observes an error, then prove retry does not duplicate or overwrite user data.
+
+### AUD-047 — Node and Page custom-field types are not implemented consistently across views
+
+**Severity:** P2 product completeness and experience consistency  
+**Status:** Confirmed implementation mismatch — Phase 7 field contract and renderer consolidation required
+
+`src/data/nodeValidation.js:8-20` accepts `duration` and `file` field types, and `src/components/NodeFieldBuilder.jsx` exposes both in the field builder. The two active value-rendering paths diverge: `NodeDetail.jsx` displays a “File storage will be connected in a later step” placeholder and falls back to text for duration; `UserPage.jsx` falls back to text for both file and duration. `NodeFieldValueEditor.jsx` is an unused third renderer candidate (AUD-077) and also falls back to text without duration normalization. No actual file-storage workflow exists. A field's behavior therefore changes depending on whether it is viewed through a Node or Page, and a configured File field is not a functional capability. The unused third renderer should be removed or archived rather than treated as an active user surface.
+
+**Required correction:** define one supported field-type contract and shared renderer/normalizer for Page and Node views. Either implement and test file storage end-to-end or remove/disable File as a selectable type until storage exists. Implement duration input/normalization consistently, and add per-type tests across every supported surface. Do not silently persist a text string where the schema promises a typed duration or file value.
+
+### AUD-048 — Sidebar does not preserve active Page context for Tool Views or reveal nested search results
+
+**Severity:** P2 navigation experience  
+**Status:** Confirmed route/rendering mismatch — Phase 4 navigation correction required
+
+`src/pages/UserPage.jsx:34` builds embedded capability routes as `/page/:pageId/:viewKey`, but `src/components/Sidebar.jsx:20` marks a Page active only when `location.pathname === /page/:pageId`. Opening a Tool View therefore removes the active state from its owning Page. The same tree builds `matchedIds` with matching Pages and their ancestors, but `PageTree` still renders descendants only when the parent's saved `isExpanded` state is true (line 35); searching for a nested Page under a collapsed ancestor can report a match while hiding the actual result. Active-child highlighting also checks only direct children.
+
+**Required correction:** derive the owning Page from route parameters/path and keep it active for all embedded Tool Views; expand matching ancestors while a search is active (and ensure active descendants remain discoverable). Verify consistent vertical spacing between fixed navigation links and Page entries. PR #91 removes the extra `pt-1` gap above the Page tree, but that change is still unmerged and needs visual acceptance at desktop and mobile widths. Add browser tests for nested Tool View routes, deep descendants, search beneath collapsed parents and navigation spacing.
+
+
+## 30. Audit batch — 2026-12-09: authentication identity transitions and account isolation
+
+### AUD-049 — A direct Firebase UID change can retain the previous account's UI state and write its settings into the new account
+
+**Severity:** P1 account isolation / data integrity  
+**Status:** Confirmed cross-surface code-path risk — Phase 5 authentication acceptance required
+
+In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-null user by awaiting `u.getIdToken()` before calling `setUser(u)`, but it does not first clear the previously authenticated user when the UID changes. During that interval the app can continue rendering the previous account's protected route. After the new UID is published, several surfaces retain account-scoped state instead of resetting it: `Dashboard.jsx` retains activity/legacy data arrays; `ToolLauncher.jsx` retains `globalSettings` and its `editedTools` ref; `PreferenceRuntime.jsx` retains the previous preference object/document settings; `StandaloneTool.jsx` retains global tool config; `NodeDetail.jsx` retains Nodes/capabilities until new snapshots arrive; and `UserPage.jsx` clears the selected Page but retains related Nodes, Pages, activity, capability definitions and tool settings. The Settings and Pages surfaces explicitly reset state, while other surfaces do not. In ToolLauncher, an edited tool key is skipped when the new user's settings arrive; saving can therefore write the previous user's local defaults into the new user's account.
+
+**Required correction:** treat every authenticated UID change as a hard session boundary. Clear the published user state before validating the new user's token so `Gate` unmounts protected routes and shows its loading state; only publish the new user after token validation. Ensure the authenticated subtree (including PreferenceRuntime) remounts for the new UID. Add an authenticated browser test that switches directly from account A to B without an intermediate null user, delays B's token resolution, and proves A's data/preferences/tool defaults are never rendered or written into B's account. Also verify same-UID refresh and transient token-network failure behavior remain correct.
+
+
+## 31. Audit batch — 2026-12-09: Dashboard data-scope correctness
+
+### AUD-050 — Dashboard applies a 90-day activity window to long-lived Tasks and habit streak calculations
+
+**Severity:** P2 product/data accuracy  
+**Status:** Confirmed query-scope mismatch — Phase 9 Dashboard integration required
+
+`src/pages/Dashboard.jsx:67` subscribes to capability Activity with both `limit: 2000` and a `sinceDate` 90 days in the past. That single bounded result is then reused for fundamentally different purposes: recent activity, the full open/completed Task counts (`taskItems` at lines 138-140), and habit streak calculations (`activityHabitCheckins`/ `calculateHabitStreak`). A Task created more than 90 days ago remains valid and may still be open, but it is excluded from `openTasks` and the Dashboard's task totals. This is particularly clear for migrated legacy Tasks: `src/data/legacyMigration.js:92-103` preserves `row.date || null`, so a source Task without a date is excluded by the date-filtered Activity query; Dashboard has no corresponding legacy `tasks` subscription/fallback. The Task tool can still load the record, so Dashboard and Tool views disagree. The same 90-day window truncates a daily or weekly habit streak longer than the query window, causing the Dashboard to under-report the true streak. The 2,000-record cap can truncate results further.
+
+**Required correction:** separate bounded recent-history data from long-lived active records. Load all active/open Tasks (with pagination or an appropriate status query) independently of creation date; ensure migrated Tasks with missing legacy dates remain visible. Calculate streaks from complete required check-in history or a verified aggregate that preserves the true streak. Keep the 90-day/2,000-record window only for widgets whose semantics are explicitly recent-history. Add tests for a 91-day-old open Task, a migrated Task with no date, and a habit streak longer than 90 days.
+
+
+## 32. Audit batch — 2026-12-09: language support claims and default timezone policy
+
+### AUD-051 — Language selector hides the documented partial-translation status
+
+**Severity:** P2 product honesty and experience  
+**Status:** Confirmed UI/documentation mismatch — Phase 4 correction and Phase 10 translation gate required
+
+`src/lib/i18n.js:1-13` defines only ten shared translation keys per language and deliberately labels Urdu, Hindi, Arabic, Telugu and Bengali as partial translations in `LANGUAGE_OPTIONS`; `t()` falls back to English for untranslated keys. `design.md:151,217` explicitly requires the selector and explanatory copy to identify that most feature copy remains English. However, `src/components/SystemPreferences.jsx:37-40` hardcodes the six language options without the partial-translation qualifiers and provides no limitation note. Users can therefore reasonably interpret the listed choices as fully translated application languages.
+
+**Required correction:** render the selector from `LANGUAGE_OPTIONS` and explain that only navigation/shared labels are currently translated. Keep the partial status visible until each language passes full user-facing string coverage and RTL/accessibility verification. Add tests that verify the labels and fallback behavior; do not claim complete localization prematurely.
+
+### AUD-052 — Default timezone policy conflicts between product blueprint and implementation
+
+**Severity:** P2 product configuration contract  
+**Status:** Confirmed specification/implementation discrepancy — owner decision D-020 required
+
+`docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md:252` and project memory describe Asia/Kolkata as the default timezone, while the same blueprint later says FocusOS must not assume a particular timezone. The implementation in `src/lib/preferences.js:10,19` sets the initial default to the browser/device-resolved timezone and falls back to Asia/Kolkata only when timezone detection is unavailable. The PRD and architecture require configured-timezone correctness but do not settle this first-run default. Existing users with a saved timezone are unaffected; the discrepancy concerns new accounts and accounts with no saved preference.
+
+**Required decision:** choose whether a new account defaults to the device timezone, Asia/Kolkata, or an explicit onboarding selection. Preserve existing saved timezone values. Record the approved policy in the PRD, blueprint, preference defaults and tests before Phase 1 closes.
+
+
+## 33. Audit batch — 2026-12-09: accessibility presentation and preference editing behavior
+
+### AUD-053 — High-contrast and density preferences affect only a subset of the interface
+
+**Severity:** P2 accessibility and experience completeness  
+**Status:** Confirmed partial implementation — Phase 3 design-system and Phase 10 accessibility acceptance required
+
+`SystemPreferences.jsx:69-70` presents Density and High contrast as system-wide accessibility/presentation preferences. `preferences.js` applies the corresponding root attributes/classes, but `src/index.css:120-126` only changes card padding for density and only changes card/input border colours for high contrast. It does not define a high-contrast surface/text/link/focus palette or apply density consistently to navigation, lists, tables and other interactive surfaces. The current controls therefore promise broader system-wide behavior than the CSS implements.
+
+**Required correction:** define the intended scope for each preference in the design system. Implement density tokens across the agreed surfaces and a real high-contrast palette covering text, surfaces, controls, links, focus indicators and states. Verify contrast ratios and keyboard focus in visual/accessibility tests; do not label a border-only adjustment as a complete high-contrast mode.
+
+### AUD-054 — System Preferences normalizes every keystroke and can overwrite unsaved drafts
+
+**Severity:** P2 configuration UX and data integrity  
+**Status:** Confirmed code-path defect — Phase 4 preference form correction required
+
+`src/components/SystemPreferences.jsx:14` replaces the entire local preferences state whenever the config subscription emits, even if the user has unsaved edits. Its `update()` and `updateNested()` handlers at lines 18-19 call `normalizePreferences()` on every input change. That normalizer immediately replaces invalid/incomplete timezone and locale values with defaults and replaces empty greeting/time-message text with defaults. Consequently, manually typing a multi-character IANA timezone or locale can reset the field on an intermediate keystroke; clearing and retyping greeting text can also be interrupted. A concurrent config snapshot can discard a dirty local draft without warning.
+
+**Required correction:** maintain raw editable draft values separately from normalized persisted preferences. Validate locale/timezone and required text on blur or save, show field-specific errors, and only normalize after successful validation. Track dirty fields so remote config snapshots do not silently overwrite unsaved edits; add browser tests for manual typing, invalid values, and concurrent config updates.
+
+
+## 34. Audit batch — 2026-12-09: Node mutation and activity-history consistency
+
+### AUD-055 — Node mutations and their activity-log writes are separate, non-atomic operations
+
+**Severity:** P2 data integrity and user feedback  
+**Status:** Confirmed partial-commit behavior — Phase 7 Node lifecycle acceptance required
+
+`src/data/nodes.js` performs the primary Node mutation and then writes a separate activity document. `updateNode()` calls `updateDoc()` before `logNodeActivity()`; `archiveNode()` and `restoreNode()` follow the same pattern. `reparentNode()` commits the parent/path changes (potentially across multiple 400-write chunks) before appending its activity event. If the activity write fails after the primary mutation commits, the function rejects and the UI can report that the operation failed even though the Node has changed. A retry can append a duplicate event for ordinary updates, while a reparent retry can observe that the parent is already changed and omit the missing activity event. The stable-ID `addNode(nodeId)` path already demonstrates a transaction for creation plus its initial activity record, but update/archive/restore/reparent do not have equivalent operation semantics.
+
+**Required correction:** define whether Node activity history is mandatory or best-effort. For single-document mutations, use stable operation IDs and transactionally commit the mutation plus activity event where feasible. For multi-chunk reparenting, persist a resumable operation marker and idempotent activity ID, or report the committed mutation separately from a failed audit-log append. Add injected-failure tests proving no false failure, duplicate event or permanently missing event after retry.
+
+
+## 35. Audit batch — 2026-12-09: backup restore document-size preflight
+
+### AUD-056 — Restore checks transaction size but not Firestore's per-document size limit
+
+**Severity:** P2 backup/recovery reliability  
+**Status:** Confirmed validation gap — Phase 6 persistence acceptance required
+
+`src/data/restore.js:128-145` uses `MAX_TRANSACTION_BYTES = 6 MiB` to split restore work and rejects a record only when its serialized size exceeds that transaction threshold. It does not enforce Firestore's 1 MiB per-document size limit. A malformed or manually edited backup record between 1 MiB and 6 MiB therefore passes `chunkRecords()` and fails only when Firestore processes the transaction. `restoreFocusOSData()` commits earlier chunks sequentially before reaching that record, so the restore can be left partially applied; retry skips already-created documents but fails on the same oversized record again. The backup inspection step also does not report the offending record before writes begin.
+
+**Required correction:** preflight every serialized document against the Firestore per-document limit (with an allowance for Firestore encoding overhead) before committing any restore chunk. Report the exact collection/document path and size. Add a test with an oversized record positioned after otherwise valid records and assert that inspection/restore rejects it before any write occurs.
+
+
+## 36. Audit batch — 2026-12-12: production smoke-test signal coverage
+
+### AUD-057 — Production smoke test captures request diagnostics but does not evaluate them
+
+**Severity:** P2 verification reliability  
+**Status:** Confirmed test-coverage gap — Phase 10 hardening required
+
+`tests/production-smoke.spec.js:4-18` collects browser console errors, failed requests and HTTP responses with status 400 or higher. The test includes those arrays in failure diagnostics only when the app fails to mount or displays its startup-error screen. On the normal success path, the only browser-runtime assertion is that `pageErrors` is empty; `consoleErrors`, `failedRequests` and `badResponses` are never asserted, surfaced or attached to the test result. A production page can therefore pass the smoke test while a Firestore/API request or an application asset returns an error, provided the sign-in/navigation UI still mounts.
+
+**Required correction:** define an explicit allowlist for expected non-critical failures (for example, blocked telemetry) and fail or report on application-critical failed requests, HTTP errors and console errors. Include the captured diagnostics in successful-run artifacts as well as failure messages. Add a deterministic test proving a critical request failure makes the smoke test fail while an allowlisted telemetry failure does not. Keep the test read-only and unauthenticated; do not add production data writes.
+
+
+## 37. Audit batch — 2026-12-12: environment-file protection
+
+### AUD-058 — Git ignore rules do not cover all Vite mode-specific environment files
+
+**Severity:** P2 security hygiene  
+**Status:** Confirmed repository configuration gap — Phase 1 hardening required
+
+The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*.local` rule excludes files such as `.env.production.local`. It does not exclude Vite mode files such as `.env.production`, `.env.development` or other `.env.*` files without a `.local` suffix. These are valid Vite environment-file names and can be staged accidentally. README.md says never to commit secrets, but the ignore policy does not enforce that guidance for all standard Vite environment files. The audited tree currently contains only the intended `.env.example`; no leaked environment file was found.
+
+**Required correction:** ignore `.env*` by default and explicitly allow `.env.example` (and any other intentionally safe template). Verify the tracked-file inventory contains no real environment files. Document that all `VITE_*` values are embedded in the browser bundle and must contain public client configuration only, never server credentials.
+
+
+## 38. Audit batch — 2026-12-12: custom capability write validation
+
+### AUD-059 — Updating a user-created capability can persist an empty name
+
+**Severity:** P2 data-contract integrity  
+**Status:** Confirmed data-layer validation gap — Phase 7 correction required
+
+`src/data/userCapabilities.js:25-34` validates that a new capability has a non-empty name, but `updateUserCapability()` only applies `String(data.name).trim()` and writes the result. Passing an empty or whitespace-only name therefore persists a capability definition with no usable label. This is inconsistent with the create contract and can leave capability selectors and Page configuration displaying an unnamed option.
+
+**Required correction:** apply the same non-empty string validation to updates before any Firestore write; reject invalid input without changing `updatedAt` or any other field. Add data-layer tests for empty, whitespace-only, null and valid renamed values, including a no-write assertion on rejection.
+
+
+## 39. Audit batch — 2026-12-12: production Firebase configuration preflight
+
+### AUD-060 — Deployment preflight validates .env rather than Vite's effective production environment
+
+**Severity:** P1 release safety  
+**Status:** Confirmed configuration mismatch — Phase 11 correction required
+
+`package.json` runs `scripts/check-production-firebase-config.mjs` before `vite build` in `deploy:hosting`. The checker reads process environment variables and parses only the root `.env` file. Vite's production build also loads mode-specific `.env.production` and `.env.production.local` files, with mode-specific values taking precedence over generic `.env` values. The preflight can therefore validate a correct project ID/API key from `.env` while Vite embeds different production-mode values, or reject a valid production-only configuration because it never reads that file. This means the deployment guard does not necessarily validate the configuration that is actually built.
+
+**Required correction:** validate the effective production configuration using Vite's own environment-loading rules (or a shared parser that exactly reproduces them), then pass the same resolved values to the build. Add tests for precedence and conflicting project IDs/API keys across process environment, `.env`, `.env.production` and `.env.production.local`. Keep deployment blocked unless the effective configuration targets `focusos-7cd08`, emulators are disabled and E2E test flags are off. Pin the Firebase CLI deployment target explicitly to `focusos-7cd08` (AUD-079). No deployment was attempted.
+
+
+## 40. Audit batch — 2026-12-12: backup export consistency
+
+### AUD-061 — Backup export reads collections and Node history across independent snapshots
+
+**Severity:** P2 recoverability  
+**Status:** Confirmed consistency limitation — Phase 6 correction/contract required
+
+`src/data/export.js:createFocusOSBackup()` reads every top-level collection and singleton document through separate `getDocs()`/`getDoc()` calls, then separately reads each Node's `values` and `activity` subcollections. These reads run concurrently but are not part of one consistent Firestore snapshot. If the user creates, edits, moves or deletes records while export is running, the downloaded backup can combine states from different points in time—for example, a Node definition from one read with missing or newer history/values from another. The Settings export flow does not pause writes or disclose that the export is only best-effort.
+
+**Required correction:** define a recoverable export consistency contract. Prefer a consistent read strategy where Firestore limits permit; otherwise introduce a bounded export protocol that detects concurrent changes (for example, read version/update markers before and after collection enumeration and retry or warn when the snapshot changed). Add failure-injection/concurrency tests covering Node plus subcollections and cross-record associations. Do not claim point-in-time backup consistency until verified.
+
+
+## 41. Audit batch — 2026-12-12: long-term Habit streak calculation
+
+### AUD-062 — Habit streak calculation silently caps history at 520 periods
+
+**Severity:** P2 product correctness  
+**Status:** Confirmed calculation limit — Phase 8 correction required
+
+`src/data/habitRules.js:111-123` stops `calculateHabitStreak()` after 520 completed periods. Page and standalone Habit runtimes load the full Activity history for the selected record scope (`limit: 0`), so this cap is not imposed by Firestore pagination; it is a hard calculation limit. A daily Habit streak longer than 520 days (about 17 months) is therefore reported as 520 even when older consecutive check-ins exist. Weekly/monthly streaks have much longer effective caps, but are subject to the same unexplained truncation.
+
+**Required correction:** remove the arbitrary cap or replace it with a documented, evidence-based computation strategy that preserves exact streak counts. Add tests for daily streaks beyond 520 periods and weekly/monthly boundaries. Ensure the Dashboard and Page Habit views use the same authoritative calculation.
+
+
+## 42. Audit batch — 2026-12-12: Habit creation retry safety
+
+### AUD-063 — Habit creation allocates a new ID on every retry
+
+**Severity:** P2 data integrity  
+**Status:** Confirmed retry gap — Phase 8 correction required
+
+`src/components/PageCapabilityRuntime.jsx:564-565` creates a fresh `createCapabilityActivityId(user.uid)` inside every `Habits.add()` invocation, then calls `setCapabilityActivity()`. Unlike the Task, Workout and Measurement creation paths, it does not retain an attempt ID in a ref. If Firestore commits the Habit but the client receives an ambiguous network error, the form remains available and the next click generates a different document ID, creating a duplicate Habit.
+
+**Required correction:** retain one stable attempt ID for the pending Habit creation and use a create-if-missing transaction (or an equivalent idempotent write). Clear the ID only after confirmed success or an explicit user cancellation. Add a failure-injection test where the first write commits but the client sees an error, then verify retry leaves exactly one Habit.
+
+
+## 43. Audit batch — 2026-12-12: Firestore Timestamp backup round-trip
+
+### AUD-064 — Backup export serializes Firestore Timestamps as JSON objects but restore does not rehydrate them
+
+**Severity:** P1 data integrity and recoverability  
+**Status:** Confirmed serialization mismatch — Phase 6 correction required
+
+`src/data/export.js` places raw Firestore document data into the backup payload and downloads it with `JSON.stringify()`. Firestore `Timestamp` values serialize through their JSON representation (a tagged object containing seconds and nanoseconds). `src/data/restore.js:restoreFocusOSData()` writes the parsed record data directly with `transaction.set()`; it does not revive tagged Timestamp objects into Firestore `Timestamp` instances. A backup restore can therefore turn timestamp fields such as `createdAt`, `updatedAt`, `trashedAt` and other persisted timestamps into ordinary nested maps. Code that expects Timestamp methods or Firestore timestamp ordering/queries may then fail or behave differently after restore.
+
+**Required correction:** define a versioned, lossless serialization contract for Firestore-specific values. Rehydrate tagged Timestamp values to SDK Timestamp instances before any restore write, and explicitly handle or reject other non-JSON Firestore value types. Add export → JSON stringify/parse → inspect → restore round-trip tests that verify restored timestamp types and lifecycle/query behavior. Do not treat a backup as recoverable until this passes.
+
+
+## 44. Audit batch — 2026-12-12: Timetable activation scale limit
+
+### AUD-065 — Activating a Timetable writes every Timetable in one Firestore batch
+
+**Severity:** P2 scalability and availability  
+**Status:** Confirmed Firestore operation-limit gap — Phase 6 correction required
+
+`src/lib/data.js:setActiveTimetable()` reads the entire `timetables` collection and issues one `writeBatch` update for every document so exactly one record has `active: true`. Firestore batches are limited to 500 writes. Since the application does not cap the number of Timetables, a user with 500 or more records cannot activate any Timetable; the atomic batch fails. The full-collection read and rewrite also creates increasing read/write cost for a simple active-selection operation.
+
+**Required correction:** replace the fan-out flag update with a bounded single-source-of-truth active Timetable reference (for example, an active ID in the user config) or another design that preserves the single-active invariant without rewriting every record. Define backward compatibility for existing `active` flags and add emulator tests at and above the 500-document boundary, including concurrent activation.
+
+
+## 45. Audit batch — 2026-12-12: Timetable completion query scope
+
+### AUD-066 — Dashboard and Timetables subscribe to the entire completion history to read today's record
+
+**Severity:** P2 scalability and read-cost  
+**Status:** Confirmed unbounded read — Phase 6 correction required
+
+`src/lib/data.js:346-350` subscribes to the entire `timetableCompletions` collection with no date filter or limit. Both `Dashboard.jsx` and `Timetables.jsx` use the subscription only to read `completions[today]`; neither screen needs the full historical collection for its current UI. Since the collection stores one document per date, the listener grows by roughly one document per active day and re-reads the entire history for both screens.
+
+**Required correction:** subscribe to the current date document directly for current-day completion state. If historical completion views are introduced, use bounded date-range queries and pagination. Add tests proving the current-day UI does not read unrelated historical documents and that changing the configured date/timezone selects the correct date key.
+
+
+## 46. Audit batch — 2026-12-12: custom capability field runtime
+
+### AUD-067 — Custom Capability runtime ignores declared field types and required flags
+
+**Severity:** P2 product correctness and experience consistency  
+**Status:** Confirmed schema/runtime mismatch — Phase 7 correction required
+
+`Settings.jsx` creates user-defined capabilities with field definitions that include type, required, options and unit metadata. The shared `CustomCapability` runtime in `PageCapabilityRuntime.jsx:1317-1359` renders every declared field as a plain text input and does not validate required fields before saving. A capability configured with a Number, Date, Select, Checkbox or other supported field type is therefore not rendered according to its definition; a required field can remain empty as long as some other field has a value. This undermines the user's ability to define reusable, structured capabilities.
+
+**Required correction:** use one shared field schema and renderer for custom capability definitions and record entry. Enforce required-field validation and type-specific normalization before writes. Add browser/data tests for every supported type, select options, required/optional behavior and invalid-value rejection.
+
+
+## 47. Audit batch — 2026-12-12: Page-to-Page state isolation
+
+### AUD-068 — WITHDRAWN: suspected Page-to-Page state leakage is prevented by route remounting
+
+**Status:** Withdrawn after checking the full render tree — false positive; no implementation required.
+
+The initial concern was based on `UserPage.jsx` resetting Page state in a passive effect after `pageId` changes. A subsequent inspection of `src/components/Layout.jsx` found that the entire route content is wrapped in `<div key={location.pathname}>`. React therefore unmounts and remounts the route subtree whenever `/page/:pageId` changes. The old `UserPage` instance and its Page-scoped state are discarded before the next route renders, so the suspected cross-Page values/history/Undo leakage does not occur through this navigation path. Keep this withdrawn entry for audit traceability; do not implement the proposed AUD-068 fix.
+
+
+## 48. Audit batch — 2026-12-12: Tool Launcher initial-load save guard
+
+### AUD-069 — Tool Launcher allows saving defaults before persisted settings have loaded
+
+**Severity:** P2 data integrity and UX  
+**Status:** Confirmed UI state gap — Phase 4 correction required
+
+`src/pages/ToolLauncher.jsx` initializes `globalSettings` as an empty object and subscribes to persisted settings asynchronously. The UI displays registry defaults while the subscription is pending or has failed, but the Save defaults buttons remain enabled. `saveDefaults()` passes `globalSettings[toolKey] || {}` to `updateToolGlobalConfig()`, which normalizes and writes those defaults. If a user clicks Save before the initial snapshot arrives, existing saved values can be overwritten by defaults; the same risk exists after a settings-read error.
+
+**Required correction:** track initial settings readiness per authenticated UID. Disable Save until the first successful snapshot has loaded, and keep it disabled when the read has failed until retry succeeds. Distinguish “no saved settings” from “settings not loaded.” Add a delayed-snapshot browser test proving an early click cannot overwrite existing persisted defaults.
+
+
+## 49. Audit batch — 2026-12-12: Tool runtime preference hydration
+
+### AUD-070 — Tool runtime mounts with fallback defaults before saved Tool settings hydrate
+
+**Severity:** P2 experience and session reliability  
+**Status:** Confirmed initialization race — Phase 4 correction required
+
+`StandaloneTool.jsx` initializes `globalToolConfig` as `{}` and mounts `PageCapabilityRuntime` immediately, before `subscribeToolSettings()` emits the user's saved defaults. The Page runtime resolves fallback registry values during that interval. In particular, the Focus component's effect resets its phase, remaining time and running state whenever `focusMinutes` or `breakMinutes` changes. If a user starts a Focus timer before the settings snapshot arrives, the later snapshot can silently reset/cancel that active session to the saved configuration. The same readiness gap exists for Page runtimes that mount before the global Tool settings snapshot is available.
+
+**Required correction:** expose explicit Tool-settings readiness and either defer runtime mounting until the first successful snapshot or preserve in-progress runtime state when configuration hydrates. A read failure may use clearly identified defaults, but a later retry must not silently discard active work. Add delayed-snapshot browser tests for Focus and any other stateful Tool.
+
+
+## 50. Audit batch — 2026-12-12: Dashboard capability binding completeness
+
+### AUD-071 — Page and Node Dashboard bindings render placeholders instead of capability data
+
+**Severity:** P2 product completeness  
+**Status:** Confirmed feature-contract mismatch — Phase 7 correction required
+
+`DashboardBuilder.jsx` describes Page bindings as live capabilities and allows users to add both Page and Node capability widgets. However, `Dashboard.jsx` renders a Page-capability widget as only the Page name, capability key and an “Open Page” link. Node-capability widgets similarly show the Node name, capability key and total capability count, not the selected capability's actual data or activity. The stored `view` value is not used to select a capability-specific renderer. Users can therefore configure a widget that appears to bind live capability data but displays only a navigation/metadata placeholder.
+
+**Required correction:** define supported summary views per capability and implement real data bindings for them, or relabel these as navigation shortcuts and disable “live capability” language until supported. Add acceptance tests proving each advertised widget displays the selected Page/Node capability's current data and respects record scope.
+
+
+## 51. Audit batch — 2026-12-12: Dashboard legacy query bounds
+
+### AUD-072 — Dashboard subscribes to several unbounded legacy collections for current-day/active records
+
+**Severity:** P2 scalability and read-cost  
+**Status:** Confirmed unbounded query scope — Phase 6 correction required
+
+The Dashboard subscribes to the complete `deadlines`, `reminders`, `timetables`, `pomodoroSessions` and `exerciseLogs` collections through `subscribeCollection()`, and to all date-keyed `habitLogs` through `subscribeHabitLogs()`. Its current widgets primarily need upcoming deadlines/reminders, the active Timetable, today's Pomodoro sessions and today's Exercise logs; Habit streaks need a separately defined history/aggregation strategy. These listeners have no server-side query bounds, so read volume and listener update payloads grow with the user's entire legacy history. The same Dashboard also has a bounded 90-day Activity query, but that does not constrain these legacy collections.
+
+**Required correction:** replace full-collection subscriptions with purpose-specific query contracts: active Timetable only, date-bounded Pomodoro/Exercise/Deadline reads, recurrence-aware Reminder reads, and a documented bounded/aggregated Habit-history strategy. Preserve any historical views through pagination. Add emulator tests that seed old records and verify current Dashboard widgets do not read unrelated history.
+
+
+## 52. Audit batch — 2026-12-12: shared preference subscription lifecycle
+
+### AUD-073 — PreferenceRuntime and Sidebar create separate config listeners on every route mount
+
+**Severity:** P2 performance and experience consistency  
+**Status:** Confirmed duplicated subscription contract — Phase 4 correction required
+
+`PreferenceRuntime.jsx` exports `usePreferences()` as a hook that creates its own `subscribeConfig()` listener for each consumer, while the default `PreferenceRuntime` component creates a second listener to apply the same preferences to the document. `Layout.jsx` mounts both the Sidebar (which calls `usePreferences()`) and PreferenceRuntime, and the authenticated `Gate` is declared separately on each route. Navigating between routes therefore tears down and recreates these config listeners, causing repeated initial reads and independent asynchronous preference hydration. Other screens such as Dashboard also maintain their own config reads/listeners. This can briefly revert language/timezone/document settings to defaults and creates avoidable Firestore listener/read overhead.
+
+**Required correction:** establish one authenticated preference store/provider with explicit readiness and error state, keep it mounted across route changes, and have Sidebar, date-dependent screens and document-level preference application consume the same snapshot. Remove duplicate `getConfig`/subscription reads where possible. Add route-navigation tests that assert one active config listener and no default-preference flash.
+
+
+## 53. Audit batch — 2026-12-12: mobile navigation accessibility
+
+### AUD-074 — Closed mobile Sidebar remains keyboard-focusable and the open drawer has no focus management
+
+**Severity:** P2 accessibility  
+**Status:** Confirmed keyboard/screen-reader gap — Phase 4 correction required
+
+`src/components/Sidebar.jsx` hides the mobile Sidebar visually with a translate transform when `mobileOpen` is false, but leaves the `aside` and its links/buttons in the accessibility tree and tab order. When opened, focus is not moved into the drawer, trapped within it, or restored to the trigger on close; Escape does not close the drawer. The backdrop is also a generic clickable `div` rather than an accessible dismiss control. Keyboard and screen-reader users can therefore focus invisible navigation when closed and lose predictable focus when the drawer opens.
+
+**Required correction:** make the closed drawer inert/hidden from assistive technology and keyboard focus; when opened, expose it as a labelled modal navigation region, move focus inside, support Escape and backdrop dismissal, trap focus while open, and restore focus to the opener. Add keyboard and screen-reader-oriented browser tests at mobile breakpoints.
+
+
+## 54. Audit batch — 2026-12-12: Dashboard chart accessibility
+
+### AUD-075 — Dashboard chart widgets expose visual shapes without accessible data descriptions
+
+**Severity:** P2 accessibility  
+**Status:** Confirmed accessible-output gap — Phase 10 correction required
+
+The Dashboard's custom `lineChart` and `areaChart` widgets render SVG polylines/polygons without accessible names, titles or an equivalent data summary. The `barChart` and `heatmap` widgets communicate values primarily through bar height/opacity; the rendered text contains day labels but not the underlying numeric values or an accessible series description. Users relying on screen readers cannot retrieve the same chart information available visually.
+
+**Required correction:** provide each chart with a meaningful accessible name and a textual data summary or table containing the underlying labels and values. Ensure decorative SVG paths are hidden from assistive technology when a complete text alternative is present. Add accessibility tests for all chart widget types.
+
+
+## 55. Audit batch — 2026-12-12: Sidebar storage failure handling
+
+### AUD-076 — Sidebar localStorage access is not consistently guarded
+
+**Severity:** P3 resilience  
+**Status:** Confirmed browser-storage edge case — Phase 4 correction required
+
+`src/components/Sidebar.jsx` reads `localStorage.getItem(LS_KEY)` directly in a state initializer, while the expanded-state initializer catches read failures. Both `localStorage.setItem()` effects are also unguarded. In browsers or embedded contexts where storage access is disabled or throws a `SecurityError`/quota exception, the initial read can crash Sidebar rendering and writes can emit uncaught effect errors.
+
+**Required correction:** centralize storage access behind safe read/write helpers that catch access and serialization failures, fall back to in-memory defaults, and do not prevent navigation from rendering. Add tests with getItem/setItem throwing.
+
+
+## 56. Audit batch — 2026-12-12: unreachable legacy modules and duplicate implementations
+
+### AUD-077 — Unreachable legacy pages/helpers remain alongside the active Page/Tool architecture
+
+**Severity:** P3 maintainability and product coherence  
+**Status:** Confirmed dead-code candidates — Phase 4/6 disposition required
+
+The active route table in src/App.jsx does not import or render Academics.jsx, ComingSoon.jsx or Tasks.jsx; /tasks redirects to /tools/tasks. The old Tasks page still defines fixed categories such as Academics, UPSC, Skills/Career, Health and Finance and writes to the legacy tasks collection. Academics.jsx writes to the legacy subjects model. src/lib/study.js defines a separate fixed Study content-type enum but the active Study.jsx uses the Node tree and does not import it. NodeFieldValueEditor.jsx is a separate field renderer that is not used by the active NodeDetail/UserPage flows, which have their own renderers. ComingSoon.jsx also has no active route/import.
+
+These files preserve obsolete concepts and duplicate implementations in the source tree, making it harder to identify the authoritative product contract and increasing the risk that future work is applied to the wrong surface.
+
+**Required correction:** verify the full import/test graph, then remove or explicitly archive unreachable modules and their obsolete data helpers after preserving any required migration/backup compatibility. Update the file-ownership matrix and tests so no active import depends on removed files. Do not delete legacy Firestore collections or user data as part of code cleanup.
+
+
+## 57. Audit batch — 2026-12-12: Phase 3 browser quality suite in CI
+
+### AUD-078 — Six existing Phase 3 Playwright quality tests are excluded from standard CI
+
+**Severity:** P2 verification coverage  
+**Status:** Confirmed CI coverage gap — Phase 10 correction required
+
+The E2E suite contains six `@phase3` tests covering time-format behavior, language/RTL, keyboard focus and reduced motion, accessible names, responsive surfaces and regional preferences. `package.json` exposes a separate `test:e2e:phase3` script, but the standard CI workflow runs only the Phase 2 E2E subset and excludes these quality tests. As a result, changes can pass the normal CI gate without exercising several release-critical Experience requirements.
+
+**Required correction:** include the Phase 3 suite in the required CI/release gate after its known failures are resolved. If runtime cost requires a separate job, make it a required check for the release candidate rather than an optional/manual-only workflow. Keep test tags and exclusions documented and fail CI if a new test is silently excluded.
+
+
+## 58. Audit batch — 2026-12-12: Firebase Hosting target pinning
+
+### AUD-079 — Hosting deploy command relies on the mutable Firebase CLI default project
+
+**Severity:** P1 production deployment safety  
+**Status:** Confirmed deployment-target gap — Phase 11 correction required
+
+`package.json` defines `deploy:hosting` as a preflight, Vite build and `firebase deploy --only hosting`. The command does not pass an explicit `--project` argument. The committed `.firebaserc` currently sets `default` to `focusos-7cd08`, but the Firebase CLI target is still controlled by the active/default project selection and can be changed in a local checkout. The preflight validates the Vite Web SDK project ID; it does not validate or pin the Firebase CLI deployment target. A correct client bundle can therefore be deployed to a different Firebase project if the CLI default is changed.
+
+**Required correction:** make the deploy command explicitly use `firebase deploy --project focusos-7cd08 --only hosting` and have the preflight assert the intended deployment target. Add a test that changes the local/default CLI project and verifies the production deploy command remains pinned to `focusos-7cd08`. Do not deploy during this audit.
+
+
+## 59. Audit batch — 2026-12-12: required-field whitespace validation
+
+### AUD-080 — Required text fields accept whitespace-only values
+
+**Severity:** P2 data validation  
+**Status:** Confirmed validation gap — Phase 6 correction required
+
+`src/data/nodeValidation.js:getMissingRequiredFields()` rejects undefined, null, empty strings and empty arrays, but it does not trim string values before checking emptiness. A required Text/URL or other string-backed field containing only spaces is therefore treated as complete and can be saved on a Page or Node. The same helper is used for custom capability fields.
+
+**Required correction:** treat whitespace-only strings as empty for required string fields while preserving valid numeric zero, boolean false where permitted, and non-empty arrays. Add tests for spaces, tabs, newlines, zero, checkbox false/true, tags and valid values.
+
+
+## 60. Audit batch — 2026-12-12: typed field value normalization
+
+### AUD-081 — Numeric Page/Node field inputs persist strings instead of numbers
+
+**Severity:** P2 data-contract integrity  
+**Status:** Confirmed type mismatch — Phase 6 correction required
+
+The active Page and Node field renderers use `<input type="number">` for Number and Percentage fields but pass `event.target.value` directly into state. `NodeCapabilityDataEditor` does the same, and `setNodeFieldValues()` writes the values object without schema-aware normalization. The Page save path likewise persists the raw input value. Consequently, values declared as Number/Percentage (and Duration where supported) are stored as strings, while Checkbox and Tags values are stored as boolean/arrays. This makes the persisted value type inconsistent with the declared field schema and forces every future calculation/export/validation consumer to coerce values independently.
+
+**Required correction:** normalize typed values centrally at the data boundary using the field schema: finite numbers for Number/Percentage/Duration, booleans for Checkbox, arrays for Tags, and strings for text/date/time/select/URL. Reject invalid numeric input without overwriting the previous saved value. Add Page, Node and custom-capability round-trip tests for every field type.
+
+
+## 61. Audit batch — 2026-12-12: Page daily-value document growth
+
+### AUD-082 — Daily Page field values accumulate inside one Page document
+
+**Severity:** P2 data integrity and scalability  
+**Status:** Confirmed unbounded document growth — Phase 6 correction required
+
+`src/data/pages.js:setPageValues()` writes each day's field values into a date-keyed map on the Page document itself (`values.{dateKey}`). The map is never pruned or paginated, so every daily entry increases the size of the same Page document. Firestore limits a document to 1 MiB; a Page with multiple fields and a long daily history can eventually reach the limit, after which further Page value updates fail. This differs from the Node value model, which stores each date in a separate `nodes/{nodeId}/values/{dateKey}` document.
+
+**Required correction:** move Page daily values to a per-date subcollection or another bounded history model aligned with Node values. Define a backward-compatible migration/read fallback, include the new records in export/restore, and add emulator tests for long histories and migration retry safety. Do not delete existing embedded Page values until migration is verified.
+
+
+## 62. Audit batch — 2026-12-12: Date-format preference implementation
+
+### AUD-083 — Date Format preference is persisted but not applied by the shared formatter
+
+**Severity:** P2 preference correctness  
+**Status:** Confirmed inactive preference — Phase 4 correction required
+
+`DEFAULT_PREFERENCES` defines `dateFormat` and `SystemPreferences.jsx` lets users choose Short, Medium, Long or Full. However, `formatConfiguredDate()` in `src/lib/preferences.js` does not read `preferences.dateFormat`; it only forwards caller-supplied Intl options. The inspected date-rendering call sites either pass their own fixed options or use other hard-coded/local formatters. Changing Date Format therefore does not consistently change displayed dates, despite the setting being presented as a system-wide preference.
+
+**Required correction:** define one mapping from the four preference values to Intl `dateStyle` and use it as the default in the shared date formatter, while allowing explicit per-component overrides only where product requirements justify them. Migrate active date displays to the shared formatter and add tests for all four formats across locale/timezone settings.
+
+
+## 63. Audit batch — 2026-12-12: monthly/yearly Reminder calendar boundaries
+
+### AUD-084 — Monthly Reminders anchored on days 29–31 skip months without that day
+
+**Severity:** P2 recurrence correctness  
+**Status:** Confirmed boundary behavior — Phase 7 correction required
+
+`src/lib/reminders.js:37-40` implements monthly recurrence by requiring the occurrence day-of-month to equal the anchor day exactly. A Reminder anchored on the 29th, 30th or 31st therefore has no occurrence in shorter months (for example, a 31st-anchored Reminder skips February, April, June, September and November). The shared planning helper `nextScheduledDate()` already clamps monthly recurrences to the last valid day of the month, so the two recurrence systems behave inconsistently. Yearly February 29 Reminders also have no occurrence in non-leap years, but the intended fallback is not documented.
+
+**Required correction:** define one recurrence policy for month-end and leap-day anchors and use it consistently in Reminder and Task/Goal scheduling. Prefer clamping to the last valid day for monthly anchors; explicitly decide whether Feb 29 yearly events move to Feb 28 or Mar 1. Add tests for 29th/30th/31st, leap years and timezone boundaries.
+
+
+## 64. Audit batch — 2026-12-12: Time-format preference coverage
+
+### AUD-085 — Time Format preference is not applied consistently outside the LiveClock
+
+**Severity:** P2 preference correctness  
+**Status:** Confirmed inconsistent formatting — Phase 4 correction required
+
+The shared `formatConfiguredTime()` respects the user's 12h/24h preference and is used by LiveClock. However, the active Timetable display uses `formatTime12()` in `src/lib/timetable.js`, which always formats 12-hour time, and the shared `TimePicker.jsx` always presents 12-hour hour/minute/AM-PM controls. Other active time displays also use fixed formatting rather than the preference-aware formatter. A user who selects 24-hour time therefore sees mixed 24h and 12h interfaces.
+
+**Required correction:** use the configured time format consistently for displayed values and make TimePicker respect the preference while preserving the canonical stored `HH:mm` representation. Add tests for 12h/24h display and round-trip editing across midnight/noon.
+
+
+## 65. Audit batch — 2026-12-12: Primary calendar preference scope
+
+### AUD-086 — Calendar page remains Gregorian when Primary Calendar is set to Hijri
+
+**Severity:** P2 preference/product correctness  
+**Status:** Confirmed scope mismatch — Phase 4 correction or owner clarification required
+
+`Calendar.jsx` reads `preferences.calendar.primary`, but only uses it to change the small Hijri caption. The month heading still uses Gregorian `toLocaleDateString()`, the grid is always generated by Gregorian `getMonthGrid()`, and day numbers are Gregorian. Setting Primary Calendar to Hijri therefore does not make the Calendar page a Hijri calendar; it only changes the caption. Dashboard uses the same preference for its primary date display, so the preference behaves differently across core calendar surfaces.
+
+**Required correction:** either implement a true Hijri month grid/navigation with Gregorian secondary dates, or rename/re-scope the preference so it explicitly controls only the Dashboard date display. Document the selected behavior and add Gregorian/Hijri navigation tests.
+
+
+## 66. Audit batch — 2026-12-12: RTL layout behavior
+
+### AUD-087 — RTL document direction does not mirror the primary application layout
+
+**Severity:** P2 localization and experience correctness  
+**Status:** Confirmed physical-direction layout gap — Phase 4 correction required
+
+`applyPreferencesToDocument()` sets the document direction to RTL for Arabic and Urdu, but the active shell still uses physical-direction Tailwind classes: Sidebar is positioned with `left-0`, the main content uses `ml-64`, and Page-tree indentation uses left padding. The layout therefore keeps the navigation on the left and retains left-oriented spacing while text flows RTL. The preference changes text direction without mirroring the navigation shell and related controls, so the RTL experience is incomplete.
+
+**Required correction:** use logical CSS properties/utilities for inline start/end and provide explicit RTL behavior for the Sidebar drawer, main-content offset, Page tree indentation, icon/action ordering and modal alignment. Include RTL browser tests for Arabic and Urdu at desktop and mobile breakpoints; make the Phase 3 RTL suite a required release check (AUD-078).
