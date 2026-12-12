@@ -42,7 +42,7 @@ Record exercise, sets, reps, load and duration, then surface useful session/volu
 Keep Analytics as a useful summary of real Page activity. Do not duplicate source data.
 
 ### Remove/reconsider
-Routines, generic Tracking, standalone Reminders, duplicate Timetables, and legacy specialist surfaces should not be primary built-in capabilities unless they have a clear user-facing purpose. Compatibility data may remain in storage.
+Routines, generic Tracking, standalone Reminders, duplicate Timetables, and legacy specialist surfaces should not be primary built-in capabilities unless they have a clear user-facing purpose. Timetables' long-term role and route disposition remain an explicit owner decision under D-018; do not assume it stays standalone or becomes a Page-bound Tool. Compatibility data may remain in storage.
 
 ## Calendar
 Calendar must visibly combine month navigation, today, scheduled events, open task deadlines, selected-day details, quick event creation/editing, Page context where relevant, and configured calendar/timezone preferences.
