@@ -1508,3 +1508,25 @@ The Time Tracking Timer renders its manual-minutes input with min=1, but the Add
 - Dead-code candidates remain candidates only: Academics.jsx, ComingSoon.jsx, Tasks.jsx, ProgressRing.jsx, NodeFieldValueEditor.jsx and lib/study.js require final caller/compatibility/test review before any removal.
 - Phase 0 remains open. The remaining audit work is full review of every test/E2E/script/workflow and non-source configuration file, requirements-to-code-to-test traceability, unresolved owner decisions D-015–D-021, and active-document reconciliation.
 - No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint or build were run during this documentation-only audit milestone.
+
+
+### AUD-100 — Core Node progress-domain checks are not part of the standard test or CI suite
+
+**Severity:** P2 regression coverage gap  
+**Status:** Confirmed test orchestration gap — Phase 0 acceptance requirement
+
+scripts/test-progress.mjs exercises calculateLeafProgress(), aggregateChildrenProgress() and computeNodeProgress(), but package.json's npm test command does not invoke it and no separate CI workflow step runs it. The script is therefore a manual-only check for a core Node progress contract. A future regression in progress aggregation can pass the standard lint/unit/build and emulator jobs. The script also contains a stale assertion label: it describes [80,80,80,0,0] and “Namaz-style” while the actual input is [100,100,100,100,0] and the expected average is 80.
+
+**Required correction:** add the progress contract to the standard automated test command (or a clearly named required CI job), remove the stale assertion label, and verify the test is reported in the exact-head CI run. Do not claim the progress contract is CI-covered until that change is merged and observed.
+
+### Audit batch — 2026-12-13 continuation: test orchestration and E2E coverage review
+
+- Reviewed all 57 E2E test declarations; six are tagged @phase3 and excluded from the standard Phase 2 CI run. The current exact-head result remains 50 passed / 1 failed on the included suite.
+- Confirmed the Page creation E2E test creates a blank Page but does not exercise the creation-time feature checklist's selected-capability path or reload persistence.
+- Confirmed profile setup E2E verifies route entry and remembered authentication, but does not assert that initial config and first-Page persistence both completed before the profile subscription unmounts setup.
+- Confirmed Focus E2E explicitly tests Reset as a discard action; AUD-096 concerns unmount/reload continuity, while Reset semantics should be made explicit in the product UX rather than treated as an untested behavior.
+- Confirmed custom-capability E2E covers Node field values only, not Page custom-record creation/history/edit/archive or shared associations.
+- Confirmed Page/Node draft-conflict, direct UID-switch, active timer recovery, >450-Page subtree deletion retry, and Focus selector >500 mixed-Activity cases are not covered by the current E2E/emulator suite.
+- Added AUD-100: progress-domain checks are not part of npm test or the standard CI workflow; the manual script also has a stale assertion label.
+- Reviewed package.json: npm test does include nodeValidation, nodeTree, pageTree, pageLifecycle, pageLifecycle-data and legacyMigration scripts; it does not include test-progress. Emulator-specific real-Firestore scripts are invoked by the CI emulator job.
+- No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
