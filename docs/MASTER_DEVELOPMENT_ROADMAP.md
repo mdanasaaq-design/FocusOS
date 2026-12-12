@@ -248,6 +248,7 @@ Purpose: complete the retained user-facing capabilities as isolated, end-to-end 
 
 Proposed internal order:
 1. Calendar, events, task deadlines and reminders using the shared configured-timezone/locale contracts (AUD-030).
+   - The primary-calendar preference must either drive a true Hijri month grid or be unavailable until that grid is implemented. Verify Tabular and Umm al-Qura month boundaries, month lengths, selected-day mapping, timezone-safe date keys and secondary Gregorian display (AUD-109).
 2. Timetable behavior, only after its product role is approved.
 3. Tasks and recurring task behavior.
 4. Focus Sessions and Timer.
@@ -271,6 +272,7 @@ Exit gate:
 - No duplicate specialist implementation remains in primary navigation.
 - Legacy data is preserved and migration status is explicit.
 - Features work independently and inside Pages where supported.
+- Calendar controls never claim a primary calendar system that the displayed month grid does not implement.
 
 ### Phase 9 — Dashboard and cross-feature integration
 **Dependency: Phase 8**
