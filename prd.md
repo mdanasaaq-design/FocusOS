@@ -98,7 +98,7 @@ Requirements:
 
 **Status: Partial / Planned by capability.** Existing specialist features are present in the project, but the unified Page-bound capability model and safe migration of legacy data require verification and further work.
 
-Capabilities represent reusable behavior supported by tools or Nodes. Pages place configured tool views; they do not duplicate the underlying capability records. Built-in capabilities should be registered through a controlled mechanism. Future user-created capabilities should use validated schemas rather than uncontrolled executable code.
+Capabilities represent reusable behavior supported by tools or Nodes. Pages place configured tool views; they do not duplicate the underlying capability records. Built-in capabilities are registered through a controlled mechanism. User-created capabilities must use validated schemas rather than uncontrolled executable code; creation and Node attachment exist in the current implementation, while typed runtime behavior and Page record-management parity remain partial and require verification.
 
 ### 6.1 Capability families
 
