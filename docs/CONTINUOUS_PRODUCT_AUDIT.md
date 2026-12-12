@@ -1404,3 +1404,21 @@ Calendar.jsx lines 32–35 subscribes to the entire reminders collection with no
 - Added AUD-091 for Study's per-leaf Node-value reads and AUD-092 for Calendar's unbounded Reminder and broad Activity subscriptions.
 - D-018 remains unresolved; the legacy Habits, Pomodoro, Exercise, Study and Timetables routes must not be expanded or retired until their compatibility/redirect policy is approved. Their current implementation defects remain in the audit and are not considered accepted release behavior.
 - No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### AUD-094 — Pages editor snapshot hydration overwrites unsaved Page configuration drafts
+
+**Severity:** P2 data integrity / unsaved-work loss  
+**Status:** Confirmed state-reset path — Phase 4 correction required
+
+Pages.jsx lines 176–186 run an effect whenever the selectedPage object changes and unconditionally replace the entire draft (name, description, icon, color and normalized configuration) from the latest subscription snapshot. The effect does not check the existing isDirty state, even though the component already computes that state and warns before manual Page switches. Firestore collection snapshots can replace the selectedPage object after another Page is edited, a second tab changes the selected Page, or a Page move updates its record. Any unsaved edits in the current editor can therefore disappear without a prompt. Settings.jsx uses a pageDraftDirtyRef guard, but the canonical Pages editor does not.
+
+**Required correction:** preserve dirty drafts when subscription snapshots arrive. Track the last acknowledged server version and distinguish the editor's own successful save from external changes; show a conflict/reload/overwrite decision when the selected Page changed remotely. Add an authenticated browser test that edits a Page draft, triggers a different Page snapshot and then a same-Page remote update, and verifies the draft is not silently discarded.
+
+### Audit batch — 2026-12-13 continuation: Pages editor snapshot lifecycle
+
+- Full-file review completed for src/pages/Pages.jsx (1–595); the Page creation feature checklist is present and its selected capability keys are passed into addPage.
+- Confirmed AUD-005's creation-time feature checklist exists in source; browser acceptance for selected/empty choices and reload persistence remains pending.
+- Added AUD-094: the Pages editor's selectedPage hydration effect resets its draft on every selected Page object change without respecting the existing isDirty state.
+- Confirmed the E2E Page save failure test covers a rejected save with a retained local draft, but does not cover an incoming Firestore snapshot while the draft is dirty.
+- No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
