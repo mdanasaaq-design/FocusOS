@@ -21,7 +21,7 @@
 - PR #91 is open, draft, unmerged, 70 changed files spanning 10 owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
 - Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files), branch HEAD is tracked by PR #92 on `docs/layered-roadmap-transition`; verify the live head before resuming. It does not include PR #91's source changes.
 - Phase 0 is the only active phase. Full source/behavioral audit and owner-decision reconciliation are still incomplete. No Phase 1+ implementation has started under the new roadmap.
-- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. All 77 tracked src/ files have now been reviewed line by line on baseline e6acb1d. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24). The 2026-12-13 audit continuation has recorded 97 active findings through AUD-100; AUD-068 remains withdrawn.
+- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. All 77 tracked src/ files have now been reviewed line by line on baseline e6acb1d. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24). The 2026-12-13 audit continuation has recorded 98 active findings through AUD-101; AUD-068 remains withdrawn.
 - No application source, dependencies, Firestore rules, production data or deployment changed in the documentation transition.
 
 ## Latest exact-head verification
@@ -114,6 +114,7 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-098 Focus Task association query applies its 500-record limit before filtering, potentially hiding older Tasks.
 - AUD-099 Time Tracking accepts invalid manual durations and Focus break input is not clamped in the handler.
 - AUD-100 Node progress-domain checks are manual-only and excluded from npm test/CI.
+- AUD-101 production-smoke workflow uses Node 22 while primary CI uses Node 24.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
 ## Pending owner / architecture decisions
