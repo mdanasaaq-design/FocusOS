@@ -45,6 +45,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Confirmed Study progress loads one dated Node values document per active leaf and repeats the full set after Node snapshots (AUD-091).
 - [x] Confirmed Calendar subscribes to all Reminder records and broad 365-day Activity history before filtering client-side (AUD-092).
 - [x] Reviewed Calendar and legacy specialist route implementations against D-018; legacy route disposition remains an owner decision.
+- [x] Confirmed Pages editor snapshot hydration can discard unsaved configuration drafts when selectedPage object changes (AUD-094).
 
 - [x] Recheck App route imports and correct AUD-041: route modules already use React.lazy; oversized initial/shared chunk still requires profiling.
 - [x] Recheck onboarding terminology: the Page input label is correct, but the final-step subtitle and Workspace card remain inconsistent (AUD-020).
