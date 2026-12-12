@@ -251,31 +251,21 @@ App.jsx — routing + Gate component (auth check -> profile check -> render)
 
 ## Firestore data model
 
-All data lives under `users/{uid}/...`. Current collections:
+All user data is scoped under users/{uid}/... . The current platform model includes:
 
-users/{uid}/profile/main { name, hijriAdjustmentDays, createdAt }
-users/{uid}/meta/habitList { habits: [{id, name}] }
-users/{uid}/meta/seeded { seededAt } — guards one-time seed
-users/{uid}/habitLogs/{YYYY-MM-DD} { [habitId]: true }
-users/{uid}/subjects/{id} { name, type: 'backlog'|'sem5',
-units: [{id,name,topics,notes,done}] }
-users/{uid}/tasks/{id} { title, category, dueDate, completed,
-completedAt, createdAt }
-users/{uid}/deadlines/{id} { title, date, type }
-users/{uid}/reminders/{id} { title, description, date, time, type,
-repeat, createdAt }
+- profile/main and config/main, config/tools
+- pages/{pageId} and nodes/{nodeId}, with Node values/{date} and activity subcollections
+- activity/{id} for shared Page/Tool operational records
+- reminders/{id}, timetables/{id} and timetableCompletions/{date}
 
+Legacy/compatibility collections may also remain and must be preserved in backup and migration until their route and replacement policies are approved:
 
-Also live: `timetables/{id}`, `timetableCompletions/{date}`,
-`pomodoroSessions/{id}`, `exerciseLogs/{id}`, `weightLogs/{date}`.
+- meta/habitList, meta/seeded, habitLogs/{YYYY-MM-DD}
+- subjects/{id}, tasks/{id}, deadlines/{id}
+- pomodoroSessions/{id}, exerciseLogs/{id}, weightLogs/{date}, prayerLogs/{date}
+- studyPrograms/{id}, studySubjects/{id}, studyContents/{id}
 
-`studyPrograms/{id}`, `studySubjects/{id}`, `studyContents/{id}` also
-may remain from earlier versions and are included in explicit migration/backup review. The current Study.jsx runtime reads/writes the generic nodes hierarchy in the study namespace; it does not write these legacy collections. Do not extend the old collections or delete their records before migration and backup acceptance.
-
-Current source baseline and exact commit are recorded in PROJECT_STATUS.md. The audited model includes `pages/{pageId}`, `nodes/{nodeId}`
-(with `values/{date}` and `activity` subcollections), `activity/{id}` (shared
-Page capability activity; the Tool Registry's records for all 8 tools),
-`config/main`, `config/tools`, and `prayerLogs/{date}`. Verify the current source and backup manifest before treating any collection list as exhaustive.
+The active/legacy classification is not exhaustive; use src/lib/data.js, src/data/exportManifest.js, src/data/legacyMigration.js and the continuous audit as evidence before changing any collection. Do not add new writes to legacy collections unless the current approved product contract requires them. Do not delete legacy records until backup, migration, compatibility and rollback acceptance is complete.
 
 ## Design system
 
