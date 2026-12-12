@@ -9,7 +9,7 @@
 - Reconciled README, Claude instructions and testing documentation with the active Phase 0 roadmap and current audit count.
 - Reconciled durable memory, Page-creation product direction, current/legacy data-model guidance, and historical audit/blueprint labels; corrected README's legacy prayer-data and calendar capability claims, pinned manual Firebase commands to the intended project, and blocked unapproved deployment while AUD-060/AUD-079 remain open.
 - Clarified that the latest code verification remains the 2026-12-08 exact-head CI run, and corrected README's automated-versus-manual domain test instructions and deployment warnings.
-- Completed line-by-line review of all 77 tracked source files and the full test/E2E/script/workflow harness; remaining Phase 0 work is requirements traceability, owner decisions and active-doc reconciliation.
+- Completed line-by-line review of all 77 tracked source files and the full test/E2E/script/workflow harness; created an initial requirements-to-code-to-test map across the major product domains. Acceptance-level traceability, owner decisions and active-doc reconciliation remain.
 - Documentation-only changes on docs/layered-roadmap-transition; no application code, dependencies, Firestore rules, production data or deployment changed.
 - No tests, lint, build, emulator or browser checks were run in this audit-only batch.
 
