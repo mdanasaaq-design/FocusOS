@@ -704,6 +704,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-067: Custom Capability runtime renders every declared field as text and does not enforce required fields, despite typed definitions.
 - AUD-068: UserPage clears the Page object on Page-ID changes but retains old Page field values, history and hidden-record Undo state until new snapshots arrive.
 - AUD-069: Tool Launcher allows Save defaults before the first settings snapshot; it can overwrite persisted values with registry defaults during a slow/failed read.
+- AUD-070: Standalone/Page Tool runtimes mount before saved Tool settings hydrate; a later Focus config snapshot can reset an active timer.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -785,3 +786,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Confirmed ToolLauncher displays registry defaults before the settings snapshot but leaves Save defaults enabled; saving during a delayed/failed read writes normalized defaults over existing persisted values (AUD-069).
 - Added Phase 4 acceptance for per-UID readiness state and delayed-snapshot protection. No Tool settings were changed.
+
+
+## 2026-12-12 — Phase 0 Tool runtime readiness audit
+
+- Traced StandaloneTool's initial empty global config through resolveToolViewConfig into Focus. A delayed settings snapshot changes focus/break values and triggers Focus's reset effect, which can cancel a timer started before hydration (AUD-070).
+- Added Phase 4 acceptance for explicit Tool-settings readiness and delayed-snapshot tests. No Focus session or Tool settings were changed.

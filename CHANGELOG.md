@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit Tool runtime configuration hydration
+
+- Confirmed Tool runtimes mount before saved defaults load; a late Focus config snapshot triggers an effect that resets the active timer (AUD-070).
+- Added Phase 4 acceptance for Tool-settings readiness and delayed-snapshot tests. No Focus sessions or Tool settings changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Tool Launcher settings readiness
 
 - Confirmed Tool Launcher allows saving registry defaults before persisted settings load; a delayed/failed initial read can lead to existing values being overwritten (AUD-069).

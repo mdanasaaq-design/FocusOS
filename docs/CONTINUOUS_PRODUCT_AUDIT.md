@@ -1082,3 +1082,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `src/pages/ToolLauncher.jsx` initializes `globalSettings` as an empty object and subscribes to persisted settings asynchronously. The UI displays registry defaults while the subscription is pending or has failed, but the Save defaults buttons remain enabled. `saveDefaults()` passes `globalSettings[toolKey] || {}` to `updateToolGlobalConfig()`, which normalizes and writes those defaults. If a user clicks Save before the initial snapshot arrives, existing saved values can be overwritten by defaults; the same risk exists after a settings-read error.
 
 **Required correction:** track initial settings readiness per authenticated UID. Disable Save until the first successful snapshot has loaded, and keep it disabled when the read has failed until retry succeeds. Distinguish “no saved settings” from “settings not loaded.” Add a delayed-snapshot browser test proving an early click cannot overwrite existing persisted defaults.
+
+
+## 49. Audit batch — 2026-12-12: Tool runtime preference hydration
+
+### AUD-070 — Tool runtime mounts with fallback defaults before saved Tool settings hydrate
+
+**Severity:** P2 experience and session reliability  
+**Status:** Confirmed initialization race — Phase 4 correction required
+
+`StandaloneTool.jsx` initializes `globalToolConfig` as `{}` and mounts `PageCapabilityRuntime` immediately, before `subscribeToolSettings()` emits the user's saved defaults. The Page runtime resolves fallback registry values during that interval. In particular, the Focus component's effect resets its phase, remaining time and running state whenever `focusMinutes` or `breakMinutes` changes. If a user starts a Focus timer before the settings snapshot arrives, the later snapshot can silently reset/cancel that active session to the saved configuration. The same readiness gap exists for Page runtimes that mount before the global Tool settings snapshot is available.
+
+**Required correction:** expose explicit Tool-settings readiness and either defer runtime mounting until the first successful snapshot or preserve in-progress runtime state when configuration hydrates. A read failure may use clearly identified defaults, but a later retry must not silently discard active work. Add delayed-snapshot browser tests for Focus and any other stateful Tool.
