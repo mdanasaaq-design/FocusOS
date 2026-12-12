@@ -339,15 +339,17 @@ Exit gate:
 
 ## 4. Current transition baseline
 
-The initial repository transition audit began on 2026-12-08 and was extended through 2026-12-12.
+The repository transition audit began on 2026-12-08 and continued through 2026-12-13.
 
 - Repository: mdanasaaq-design/FocusOS.
 - Default branch baseline: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.
 - Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
 - PR #91 is open and draft; it changes 70 files relative to main and contains mixed implementation/quality scope. Preserve it; do not merge it as-is.
+- PR #92 is the documentation/roadmap transition on docs/layered-roadmap-transition; it remains open and unmerged. No application source or dependency changes are included in the audit continuation.
 - The audited tree contains 150 tracked files, including 77 files under src/.
-- The repository-wide structural inventory and import scan are complete. The full behavioral/source audit and product-scope reconciliation remain in progress.
-- Latest CI on e6acb1d: verify passed; Playwright had 50 passes and one Goals progress failure. See CURRENT_VERIFICATION.md.
+- All 77 tracked source files have now been reviewed line by line. The full test/E2E/script/workflow and non-source configuration review, requirements-to-code-to-test traceability, owner decisions and final active-document reconciliation remain in progress.
+- The continuous audit records 100 active findings through AUD-103; AUD-068 is withdrawn and retained for traceability.
+- Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright had 50 passes and one Goals progress failure. No later application-code verification was performed. See CURRENT_VERIFICATION.md.
 - A scheduled Cloud Smoke run passed on main commit 1aa2fbf; it does not establish the exact deployed source SHA.
 - No production data, Firestore rules or Hosting deployment was changed by this transition.
 - Local uncommitted working-tree state was not available through the GitHub repository connection and has not been assumed clean.
@@ -376,6 +378,11 @@ The following must be resolved from current product direction and owner intent b
 - Which legacy data families remain importable/exportable, and which receive no new UI.
 - Whether all six advertised languages must be fully translated before release, or the language selector must be narrowed until translations are complete.
 - Whether password reset and email verification are required in the first production release.
+- Whether Node archive, Trash, deletion and retention are separate lifecycle states, including what permanent deletion must detach and preserve (D-015).
+- Whether Task and Habit reminders mean due dates, recurrence, time-of-day notifications or a combination; define delivery semantics before implementing reminders (D-016).
+- Whether a child Page is hidden when an ancestor is hidden, or remains discoverable through search/direct navigation (D-017).
+- Which legacy specialist routes redirect to canonical Tools and which remain compatibility-only (D-018).
+- Whether Study Nodes remain in moduleKey=study or migrate to the universal core namespace; record this as a Phase 1/7 architecture dependency, not a Phase 0 approval blocker if migration is explicitly planned (D-019).
 - Which first-run timezone policy applies to new accounts: device timezone, Asia/Kolkata or explicit onboarding choice (D-020/AUD-052).
 - Whether all six listed languages must be fully translated before release or remain explicitly partial (D-021/AUD-051).
 
