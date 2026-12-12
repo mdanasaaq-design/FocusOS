@@ -19,7 +19,7 @@
 - `main`: `1aa2fbf98318c362febf6a767aa2597ab32ab436`.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
 - PR #91 is open, draft, unmerged, 70 changed files spanning 10 owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
-- Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files), latest head `50b3e1d8`. It does not include PR #91's source changes.
+- Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (23 Markdown files), branch HEAD is tracked by PR #92 on `docs/layered-roadmap-transition`; verify the live head before resuming. It does not include PR #91's source changes.
 - Phase 0 is the only active phase. Full source/behavioral audit and owner-decision reconciliation are still incomplete. No Phase 1+ implementation has started under the new roadmap.
 - The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24). The 2026-12-13 audit continuation has recorded 96 active findings through AUD-099; AUD-068 remains withdrawn.
 - No application source, dependencies, Firestore rules, production data or deployment changed in the documentation transition.
