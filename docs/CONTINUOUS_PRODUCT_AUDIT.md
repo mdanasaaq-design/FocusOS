@@ -339,7 +339,7 @@ The authenticated route Gate calls purgeExpiredTrash, and SettingsHub also calls
 **Severity:** P2 performance/data-cost review  
 **Status:** Confirmed code-path gap — Phase 7
 
-subscribeCapabilityActivity applies optional limit and sinceDate constraints to the unscoped query, but its Page-scoped direct pageId and pageIds array-contains queries fetch all matching records and apply filtering/limit in memory. Measure expected history size and define pagination or safe query bounds before data volume grows. The unscoped query also applies the capabilities filter only after documents are fetched; standalone tools and Page views with recordScope=all therefore download unrelated Activity records before filtering to the requested capability. Preserve the complete-result behavior when combining direct and associated records.
+subscribeCapabilityActivity applies optional limit and sinceDate constraints to the unscoped query, but its Page-scoped direct pageId and pageIds array-contains queries fetch all matching records and apply filtering/limit in memory. Measure expected history size and define pagination or safe query bounds before data volume grows. The unscoped query also applies the capabilities filter only after documents are fetched; standalone tools and Page views with recordScope=all therefore download unrelated Activity records before filtering to the requested capability. When a positive limit is supplied, Firestore applies that limit before the client-side capability filter, so the result can also omit older records of the requested capability even though matching records exist. Preserve the complete-result behavior when combining direct and associated records.
 
 ### AUD-017 — Shared Page Capability Runtime is oversized
 
@@ -1466,4 +1466,20 @@ The CustomCapability component in PageCapabilityRuntime.jsx:1325-1359 receives o
 - Expanded AUD-016 to include unscoped Activity queries that fetch unrelated capabilities before client-side filtering.
 - Expanded AUD-046 to include non-idempotent Habit definition creation.
 - Added AUD-096 for active timer state being lost on component unmount/reload and AUD-097 for custom capability records having no Page history/management surface.
+- No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
+
+
+### AUD-098 — Focus Task association selector applies a 500-record limit before filtering to Tasks
+
+**Severity:** P2 data completeness  
+**Status:** Confirmed query-order defect — Phase 7 correction required
+
+The Focus component in PageCapabilityRuntime.jsx:62 subscribes to Activity with capabilities=["tasks"] and limit=500. In capabilityActivity.js:141-149 the unscoped Firestore query orders and limits the entire Activity collection first; subscribeCapabilityActivity then filters the returned documents by capability in emit() at lines 105-112. If the user's 500 most recent Activity records contain fewer than all Tasks, older Tasks are omitted from the Focus association selector even though they still exist. The 500-record limit is therefore not a limit of 500 Tasks; it is a limit of 500 mixed Activity records.
+
+**Required correction:** apply the capability predicate in the Firestore query before the limit, or use a dedicated Task repository query. Add an emulator regression with more than 500 recent non-Task Activity records and an older Task; the older Task must remain available in the Focus association selector.
+
+### Audit batch — 2026-12-13 continuation: Activity query correctness
+
+- Expanded AUD-016 to record that unscoped capability filtering occurs after the Firestore limit and can truncate relevant records.
+- Added AUD-098 for the Focus Task association selector's 500 mixed-Activity record limit.
 - No application code, dependencies, Firestore rules, production data or deployment changed. No tests, lint or build were run during this audit-only batch.
