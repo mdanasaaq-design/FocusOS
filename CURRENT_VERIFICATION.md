@@ -710,6 +710,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-074: Closed mobile Sidebar is visually translated off-screen but remains keyboard-focusable; the open drawer lacks focus trap, Escape handling and focus restoration.
 - AUD-075: Dashboard line/area charts expose SVG shapes without accessible data summaries; bar/heatmap values are conveyed mainly through geometry/opacity.
 - AUD-076: Sidebar reads/writes localStorage without consistent exception handling; blocked storage can crash initialization or emit uncaught effect errors.
+- AUD-077: Academics/ComingSoon/Tasks pages and NodeFieldValueEditor/study.js helpers are unreachable or unreferenced candidates that retain obsolete models and duplicate renderers.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -832,3 +833,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Compared Sidebar localStorage reads/writes. Expanded-state read catches errors, but collapsed-state read and both write effects are unguarded (AUD-076).
 - Added Phase 4 acceptance for safe storage helpers and throwing-storage tests. No browser storage or user settings were changed.
+
+
+## 2026-12-12 — Phase 0 dead-code and legacy-surface audit
+
+- Compared App route imports and active Study/Node/Page flows with legacy modules. Academics, ComingSoon and Tasks are not active routes; /tasks redirects. NodeFieldValueEditor and lib/study.js are not used by the active flows inspected (AUD-077).
+- Added Phase 4/6 acceptance to verify the complete import/test graph and remove or explicitly archive dead modules without deleting legacy Firestore data. No files or user data were deleted.

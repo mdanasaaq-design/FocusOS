@@ -134,6 +134,7 @@ Work:
 - Keep the owning Page active for embedded Tool View routes, reveal nested Page search results by expanding matching ancestors, and verify consistent spacing between fixed links and Page entries (AUD-048).
 - Consolidate preference consumers into one authenticated store with readiness/error state and keep it mounted across routes (AUD-073).
 - Implement accessible mobile Sidebar drawer behavior with inert closed state, focus entry/trap, Escape dismissal and focus restoration (AUD-074).
+- Verify the full import/test graph and remove or archive unreachable legacy pages/helpers without deleting legacy Firestore data (AUD-077).
 - Guard Sidebar localStorage access and fall back to in-memory navigation state when browser storage is unavailable (AUD-076).
 - Track Tool Launcher settings readiness per UID and prevent saving defaults until the initial persisted snapshot succeeds (AUD-069).
 - Expose Tool-settings readiness to Page/Standalone runtimes and prevent late config hydration from resetting active Focus sessions (AUD-070).

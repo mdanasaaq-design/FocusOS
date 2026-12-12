@@ -1163,3 +1163,17 @@ The Dashboard's custom `lineChart` and `areaChart` widgets render SVG polylines/
 `src/components/Sidebar.jsx` reads `localStorage.getItem(LS_KEY)` directly in a state initializer, while the expanded-state initializer catches read failures. Both `localStorage.setItem()` effects are also unguarded. In browsers or embedded contexts where storage access is disabled or throws a `SecurityError`/quota exception, the initial read can crash Sidebar rendering and writes can emit uncaught effect errors.
 
 **Required correction:** centralize storage access behind safe read/write helpers that catch access and serialization failures, fall back to in-memory defaults, and do not prevent navigation from rendering. Add tests with getItem/setItem throwing.
+
+
+## 56. Audit batch — 2026-12-12: unreachable legacy modules and duplicate implementations
+
+### AUD-077 — Unreachable legacy pages/helpers remain alongside the active Page/Tool architecture
+
+**Severity:** P3 maintainability and product coherence  
+**Status:** Confirmed dead-code candidates — Phase 4/6 disposition required
+
+The active route table in src/App.jsx does not import or render Academics.jsx, ComingSoon.jsx or Tasks.jsx; /tasks redirects to /tools/tasks. The old Tasks page still defines fixed categories such as Academics, UPSC, Skills/Career, Health and Finance and writes to the legacy tasks collection. Academics.jsx writes to the legacy subjects model. src/lib/study.js defines a separate fixed Study content-type enum but the active Study.jsx uses the Node tree and does not import it. NodeFieldValueEditor.jsx is a separate field renderer that is not used by the active NodeDetail/UserPage flows, which have their own renderers. ComingSoon.jsx also has no active route/import.
+
+These files preserve obsolete concepts and duplicate implementations in the source tree, making it harder to identify the authoritative product contract and increasing the risk that future work is applied to the wrong surface.
+
+**Required correction:** verify the full import/test graph, then remove or explicitly archive unreachable modules and their obsolete data helpers after preserving any required migration/backup compatibility. Update the file-ownership matrix and tests so no active import depends on removed files. Do not delete legacy Firestore collections or user data as part of code cleanup.

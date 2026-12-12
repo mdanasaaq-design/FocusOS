@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit unreachable legacy modules
+
+- Confirmed Academics/ComingSoon/Tasks are not active App routes, /tasks redirects, and NodeFieldValueEditor/lib/study.js are not used by the active flows inspected (AUD-077).
+- Added Phase 4/6 acceptance for import-graph verification and safe removal/archive of dead modules. No files or Firestore data were deleted.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Sidebar storage resilience
 
 - Confirmed Sidebar's collapsed-state localStorage read and both storage writes are unguarded, unlike the expanded-state read (AUD-076).

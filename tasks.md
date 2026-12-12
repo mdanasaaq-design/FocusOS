@@ -68,6 +68,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Inspect mobile Sidebar visibility/focus behavior and confirm hidden controls remain tabbable with no focus trap/Escape/restore behavior (AUD-074).
 - [x] Inspect Dashboard chart renderers and confirm visual chart values lack accessible text alternatives (AUD-075).
 - [x] Inspect Sidebar storage access and confirm collapsed-state read/write operations are not consistently guarded (AUD-076).
+- [x] Compare App routes and active imports with Academics/ComingSoon/Tasks/NodeFieldValueEditor/study.js; identify unreachable or unreferenced legacy candidates (AUD-077).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
