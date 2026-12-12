@@ -1,6 +1,6 @@
 # FocusOS — Product & Architecture Blueprint
 
-**Status:** Product direction agreed; implementation blueprint for future work
+**Status:** Historical exploratory blueprint — not an active product or architecture authority. It contains earlier Node/Workspace concepts that conflict with the current Pages + Nodes model. Use prd.md for product behavior, architecture.md for technical contracts, design.md for experience rules, and docs/DECISIONS.md for approved decisions. Reconcile any retained ideas through the active Phase 0 audit before implementation.
 
 ## 1. Product definition
 

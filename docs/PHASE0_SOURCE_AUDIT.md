@@ -1,4 +1,10 @@
+> **Historical source-audit snapshot.** This inventory was captured before the 2026-12-08 repository baseline. The current tracked-file inventory and phase allocation are in docs/FILE_OWNERSHIP_MATRIX.md; current findings and coverage are in docs/CONTINUOUS_PRODUCT_AUDIT.md.
+
+---
+
 # FocusOS — Phase 0 Source Audit
+
+> **Historical snapshot — 2026-12-03.** This records the earlier Phase 0 baseline and completed first implementation slice. It is not the current audit or execution authority; use docs/CONTINUOUS_PRODUCT_AUDIT.md and docs/MASTER_DEVELOPMENT_ROADMAP.md.
 
 **Audit date:** 2026-12-03  
 **Repository:** `mdanasaaq-design/FocusOS`  
