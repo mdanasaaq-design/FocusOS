@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit custom capability field behavior
+
+- Confirmed custom capability definitions retain field type/options/required metadata, but the Page runtime renders all fields as text and does not enforce required values (AUD-067).
+- Added Phase 7 acceptance for shared typed rendering, normalization and required-field tests. No capability data or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit Timetable completion read scope
 
 - Confirmed Dashboard and Timetables subscribe to every date-keyed completion document even though both screens only read today's completion map (AUD-066).

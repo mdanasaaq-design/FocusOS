@@ -59,6 +59,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace Firestore Timestamp serialization through JSON export and restore; confirm tagged objects are not revived before writes (AUD-064).
 - [x] Inspect Timetable activation write strategy and confirm one batch includes every document with no 500-write guard (AUD-065).
 - [x] Trace Timetable completion subscriptions and confirm current-day screens read the full unbounded date history (AUD-066).
+- [x] Compare custom capability field definitions with runtime rendering; confirm type and required metadata are ignored (AUD-067).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -157,6 +158,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Complete the approved Study-to-core Node migration while preserving IDs, hierarchy and history (D-019/AUD-038).
 - [ ] Stabilise Tool Registry, standalone tools, Page Tool Views and shared records.
 - [ ] Add stable attempt IDs/create-if-missing for Goal/custom Activity and user-defined capability creation (AUD-046).
+- [ ] Use one shared typed field renderer and enforce required/type validation for custom capability records (AUD-067).
 - [ ] Unify custom-field type validation/rendering across Page and Node views; disable File until storage exists and implement Duration consistently (AUD-047).
 - [ ] Split PageCapabilityRuntime into bounded shared/runtime and feature modules.
 - [ ] Resolve Goal date initialization against the final configured timezone; verify progress-event dates and Goal start-date filtering agree at UTC/non-UTC day boundaries.

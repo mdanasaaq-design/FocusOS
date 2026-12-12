@@ -1046,3 +1046,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `src/lib/data.js:346-350` subscribes to the entire `timetableCompletions` collection with no date filter or limit. Both `Dashboard.jsx` and `Timetables.jsx` use the subscription only to read `completions[today]`; neither screen needs the full historical collection for its current UI. Since the collection stores one document per date, the listener grows by roughly one document per active day and re-reads the entire history for both screens.
 
 **Required correction:** subscribe to the current date document directly for current-day completion state. If historical completion views are introduced, use bounded date-range queries and pagination. Add tests proving the current-day UI does not read unrelated historical documents and that changing the configured date/timezone selects the correct date key.
+
+
+## 46. Audit batch — 2026-12-12: custom capability field runtime
+
+### AUD-067 — Custom Capability runtime ignores declared field types and required flags
+
+**Severity:** P2 product correctness and experience consistency  
+**Status:** Confirmed schema/runtime mismatch — Phase 7 correction required
+
+`Settings.jsx` creates user-defined capabilities with field definitions that include type, required, options and unit metadata. The shared `CustomCapability` runtime in `PageCapabilityRuntime.jsx:1317-1359` renders every declared field as a plain text input and does not validate required fields before saving. A capability configured with a Number, Date, Select, Checkbox or other supported field type is therefore not rendered according to its definition; a required field can remain empty as long as some other field has a value. This undermines the user's ability to define reusable, structured capabilities.
+
+**Required correction:** use one shared field schema and renderer for custom capability definitions and record entry. Enforce required-field validation and type-specific normalization before writes. Add browser/data tests for every supported type, select options, required/optional behavior and invalid-value rejection.

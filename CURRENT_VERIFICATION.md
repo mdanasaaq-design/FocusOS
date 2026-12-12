@@ -701,6 +701,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-064: Backup export JSON-serializes Firestore Timestamps, but restore writes parsed tagged objects without rehydrating them to Timestamp instances.
 - AUD-065: Timetable activation rewrites every Timetable in one batch; Firestore's 500-write ceiling makes activation fail once a user has 500 or more Timetables.
 - AUD-066: Dashboard and Timetables subscribe to the entire date-keyed completion collection although both only read today's document.
+- AUD-067: Custom Capability runtime renders every declared field as text and does not enforce required fields, despite typed definitions.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -764,3 +765,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Confirmed both Dashboard and Timetables consume only the current date's completion map, while subscribeTimetableCompletions() listens to every date document with no query bound (AUD-066).
 - Added Phase 6 acceptance for a current-day document subscription and bounded historical range reads. No completion records were changed.
+
+
+## 2026-12-12 — Phase 0 custom capability runtime audit
+
+- Compared custom capability definition fields with the Page runtime renderer. Definitions preserve type/options/required metadata, but CustomCapability renders all fields as text and saves without required-field validation (AUD-067).
+- Added Phase 7 acceptance for a shared typed field renderer, normalization and required-field tests. No capability records or application code changed.
