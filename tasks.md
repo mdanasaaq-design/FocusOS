@@ -54,6 +54,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Compare user-created capability create/update validation and confirm update accepts empty names (AUD-059).
 - [x] Trace Hosting preflight versus Vite production environment loading; confirm `.env.production` can override the configuration the preflight validates (AUD-060).
 - [x] Trace backup export read ordering and confirm collections, singleton documents and Node subcollections are not captured as one consistent snapshot (AUD-061).
+- [x] Trace Habit streak helper limits and confirm the hard 520-period cap under-reports long-running streaks (AUD-062).
 - [x] Verify language selector omits partial-translation labels and explanatory copy (AUD-051).
 - [x] Compare default timezone policy in product blueprint with device-timezone implementation (AUD-052).
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
@@ -164,7 +165,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Timetables, subject to Phase 0 product decision; if retained, remove/archive completion keys when a timetable is deleted (AUD-042).
 - [ ] Tasks and recurring behavior: label recurrence honestly and implement only the approved reminder-delivery scope (AUD-034).
 - [ ] Focus Sessions and Timer: configurable long-break cycle, sessions-until-long-break, absolute-deadline countdown and background-resume correctness (AUD-035/AUD-039).
-- [ ] Habits.
+- [ ] Habits: calculate exact streaks beyond 520 periods and verify long-running daily/weekly/monthly history without silent truncation (AUD-062).
 - [ ] Goals and progress history.
 - [ ] Workouts and Measurements.
 - [ ] Study/Work hierarchy and legacy import compatibility; retire or make overlapping legacy routes read-only/redirect after validated migration (AUD-037).

@@ -1,3 +1,11 @@
+## 2026-12-12 — Audit long-term Habit streak accuracy
+
+- Confirmed Habit runtimes load all scoped check-ins, but calculateHabitStreak() stops after 520 periods; daily streaks longer than 520 days are under-reported (AUD-062).
+- Added Phase 8 acceptance for exact long-term streak calculation and cadence-boundary tests. No Habit records or application code changed.
+- Documentation-only update; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit backup export consistency
 
 - Confirmed the v3 backup export fetches top-level collections, singleton documents and Node subcollections in independent Firestore reads. Concurrent edits can produce a mixed-time backup (AUD-061).

@@ -986,3 +986,15 @@ The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*
 `src/data/export.js:createFocusOSBackup()` reads every top-level collection and singleton document through separate `getDocs()`/`getDoc()` calls, then separately reads each Node's `values` and `activity` subcollections. These reads run concurrently but are not part of one consistent Firestore snapshot. If the user creates, edits, moves or deletes records while export is running, the downloaded backup can combine states from different points in time—for example, a Node definition from one read with missing or newer history/values from another. The Settings export flow does not pause writes or disclose that the export is only best-effort.
 
 **Required correction:** define a recoverable export consistency contract. Prefer a consistent read strategy where Firestore limits permit; otherwise introduce a bounded export protocol that detects concurrent changes (for example, read version/update markers before and after collection enumeration and retry or warn when the snapshot changed). Add failure-injection/concurrency tests covering Node plus subcollections and cross-record associations. Do not claim point-in-time backup consistency until verified.
+
+
+## 41. Audit batch — 2026-12-12: long-term Habit streak calculation
+
+### AUD-062 — Habit streak calculation silently caps history at 520 periods
+
+**Severity:** P2 product correctness  
+**Status:** Confirmed calculation limit — Phase 8 correction required
+
+`src/data/habitRules.js:111-123` stops `calculateHabitStreak()` after 520 completed periods. Page and standalone Habit runtimes load the full Activity history for the selected record scope (`limit: 0`), so this cap is not imposed by Firestore pagination; it is a hard calculation limit. A daily Habit streak longer than 520 days (about 17 months) is therefore reported as 520 even when older consecutive check-ins exist. Weekly/monthly streaks have much longer effective caps, but are subject to the same unexplained truncation.
+
+**Required correction:** remove the arbitrary cap or replace it with a documented, evidence-based computation strategy that preserves exact streak counts. Add tests for daily streaks beyond 520 periods and weekly/monthly boundaries. Ensure the Dashboard and Page Habit views use the same authoritative calculation.

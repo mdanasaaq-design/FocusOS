@@ -696,6 +696,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - AUD-059: `updateUserCapability()` trims but does not reject an empty/whitespace-only name, unlike capability creation; a malformed definition can be persisted. Add symmetric validation and no-write regression tests.
 - AUD-060: Hosting preflight reads process env and `.env` but not Vite's higher-precedence production-mode files; it can validate a different Firebase config than the one embedded in the production build.
 - AUD-061: Backup export reads each collection, singleton and Node subcollection through independent Firestore reads rather than one consistent snapshot; concurrent user edits can produce a mixed-time backup.
+- AUD-062: Habit streak calculation stops after 520 periods despite loading all scoped check-ins; daily streaks longer than 520 days are under-reported.
 
 
 ## 2026-12-12 — Phase 0 verification-harness audit
@@ -729,3 +730,9 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Traced the v3 export path: top-level collections and singleton documents are fetched independently, then Node values/activity are fetched separately. Concurrent writes can therefore produce a backup assembled from different Firestore read times (AUD-061).
 - Added a Phase 6 requirement to define snapshot consistency and test concurrent Node/subcollection and association changes. No backup was generated or restored during this audit.
+
+
+## 2026-12-12 — Phase 0 Habit calculation audit
+
+- Traced Page/standalone Habit runtime data loading and the shared streak helper. The runtime loads all scoped Activity records, but calculateHabitStreak() stops after 520 periods, truncating long-running streaks (AUD-062).
+- Added Phase 8 acceptance for exact long-term streak calculation and daily/weekly/monthly boundary tests. No Habit records or application code changed.

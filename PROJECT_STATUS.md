@@ -108,9 +108,10 @@
 45. `updateUserCapability()` can persist an empty custom-capability name, although creation rejects it; the update path needs equivalent validation (AUD-059).
 46. Hosting preflight validates `.env` but not Vite's higher-precedence production-mode files, so the Firebase project checked may differ from the one embedded in the build (AUD-060).
 47. Backup export reads collections and Node subcollections through independent snapshots, so concurrent changes can produce a mixed-time backup (AUD-061).
+48. Habit streak calculation caps at 520 periods even when all check-ins are loaded, under-reporting daily streaks longer than 520 days (AUD-062).
 
 ### Next action
-Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-061; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-062; reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
