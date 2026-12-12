@@ -1,3 +1,10 @@
+## 2026-12-12 — Refine active-path audit references
+
+- Corrected AUD-030 and AUD-047 to avoid treating unused NodeFieldValueEditor and unrouted Tasks.jsx as active runtime paths after the AUD-077 import/route review.
+- No application code, user data or dependencies changed; no tests, lint or build were run.
+
+---
+
 ## 2026-12-12 — Audit unreachable legacy modules
 
 - Confirmed Academics/ComingSoon/Tasks are not active App routes, /tasks redirects, and NodeFieldValueEditor/lib/study.js are not used by the active flows inspected (AUD-077).

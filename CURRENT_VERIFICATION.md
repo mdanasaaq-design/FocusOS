@@ -839,3 +839,8 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Compared App route imports and active Study/Node/Page flows with legacy modules. Academics, ComingSoon and Tasks are not active routes; /tasks redirects. NodeFieldValueEditor and lib/study.js are not used by the active flows inspected (AUD-077).
 - Added Phase 4/6 acceptance to verify the complete import/test graph and remove or explicitly archive dead modules without deleting legacy Firestore data. No files or user data were deleted.
+
+
+## 2026-12-12 — Correct active-path references after dead-code review
+
+- Updated AUD-030 and AUD-047 to distinguish active date/field-rendering paths from the unused NodeFieldValueEditor and unrouted Tasks page candidates recorded in AUD-077. No runtime behavior changed.
