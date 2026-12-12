@@ -53,7 +53,10 @@
 - Re-established the exact main, source-integration and documentation-transition baselines; PR #91 and PR #92 remain open and unmerged.
 - Completed full-file source reviews for the app/auth/onboarding shell, Page/Node persistence and lifecycle, backup/restore/migration, core domain/date helpers, Firestore owner rules, CI and Hosting preflight; exact file ranges and corroborated findings are recorded in `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
 - Reconfirmed account-switch state retention (AUD-049), onboarding partial completion (AUD-028), independently trashed descendant restore (AUD-043), Node mutation/activity partial commits (AUD-055), non-atomic backup export and Timestamp JSON restoration (AUD-061/AUD-064), unbounded Page-scoped activity reads, and unpinned Firebase CLI deploy target (AUD-079).
-- Dashboard, Settings/SettingsHub, Page runtime, remaining feature modules, all test/script files and requirements traceability remain under review.
+- Full-file reviews completed for Dashboard, DashboardBuilder, SettingsHub, UserPage, StandaloneTool, ToolLauncher and Tool settings; targeted PageCapabilityRuntime extracts reviewed, but the 1,437-line runtime still needs a clean uninterrupted line-by-line pass.
+- Added AUD-088: Settings and each Habits runtime download all legacy collections merely to display migration counts. Dashboard binding gaps in AUD-071 now also record that custom capabilities are excluded.
+- Pages creation feature checklist is present in source; complete create/edit/child-Page acceptance and visual sidebar verification remain pending.
+- Remaining review: other feature modules, every test/script/configuration file, and full requirements-to-code-to-test traceability.
 - Documentation-only audit update. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
 
 ### Latest verification evidence
