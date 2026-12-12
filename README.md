@@ -132,12 +132,10 @@ GitHub Actions runs the workflow in `.github/workflows/production-smoke.yml` on 
 
 Check `CURRENT_VERIFICATION.md` for the observed release-verification state and `tasks.md` for outstanding quality work.
 
-Pure domain checks can also be run directly:
+The standard `npm test` command already runs the Node-tree and Node-validation scripts. The progress-domain script is currently manual-only and is not part of CI (AUD-100):
 
 ```bash
 node scripts/test-progress.mjs
-node scripts/test-nodeTree.mjs
-node scripts/test-nodeValidation.mjs
 ```
 
 ## Firebase deployment
