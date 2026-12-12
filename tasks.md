@@ -149,7 +149,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Decide whether hidden child Pages remain discoverable through search/direct navigation when an ancestor is hidden (D-017).
 - [ ] Decide whether all six listed languages must be fully translated before release or remain explicitly partial (D-021/AUD-051).
 - [ ] Decide whether a Page can expose the same built-in feature as both a capability and a Tool View, and how duplicate surfaces should behave (D-022).
-- [ ] Decide whether primary Hijri month-grid support is required in the first release or should be gated until implemented (D-023/AUD-109).
+- [ ] Decide whether primary Hijri month-grid support is required in the first release or should be gated until implemented (D-023/AUD-086).
 - [ ] Decide which legacy specialist routes redirect, remain compatibility-only or are retired (D-018).
 - [ ] Record whether Study Nodes remain in moduleKey=study or migrate to core as a Phase 1/7 architecture dependency (D-019).
 - [ ] Define empty, loading, success, validation and failure journeys.
