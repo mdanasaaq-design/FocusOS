@@ -25,7 +25,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
 - [x] Correct the PRD's ambiguous Settings/Page Builder ownership statement to match PRODUCT_DIRECTION and architecture (AUD-105).
-- [x] Align PRD capability families/examples with PRODUCT_DIRECTION: Focus Sessions, record-linked reminders, no Routines example, and Timetables explicitly pending D-018 (AUD-106).
+- [x] Align PRD capability families/examples with PRODUCT_DIRECTION: Focus Sessions, record-linked reminders, tracking primitives rather than a generic Tracking tool, no Routines example, and Timetables explicitly pending D-018 (AUD-106).
 - [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
 - [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces, including whether overlapping old routes redirect or become read-only after migration; if Timetables remains, define completion cleanup/retention (AUD-042).
 - [ ] Obtain the owner decision for Node deletion/Trash/retention behavior; do not implement destructive Node semantics before approval.
