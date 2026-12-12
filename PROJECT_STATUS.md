@@ -149,6 +149,7 @@ Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceab
 67. Focus Task association query limits the mixed Activity collection to 500 before filtering to Tasks, which can omit older Tasks (AUD-098).
 68. Time Tracking accepts zero/negative manual durations and Focus break duration is not clamped at the handler boundary (AUD-099).
 69. Node progress-domain tests exist as a manual script but are excluded from npm test and CI; its assertion label is stale (AUD-100).
+70. Production-smoke workflow uses Node 22 while primary CI uses Node 24, creating runtime verification drift (AUD-101).
 
 ### Next action
 Continue the full line-by-line source, caller, test, script and configuration audit; define regression coverage for AUD-043–AUD-095 (AUD-068 withdrawn); reconcile active documentation and project memory; and resolve owner decisions D-015–D-021 before the Phase 0 exit gate. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
