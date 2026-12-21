@@ -542,3 +542,16 @@ D-019 is accepted: universal core Nodes are authoritative for Study/Work. Phase 
 - If a future job genuinely needs GitHub API writes or cloud identity federation, grant only the required permission at that job level and record the reason. For OIDC-based deployment, id-token: write is restricted to the deployment job; it is not a workflow-wide default.
 - Never expose deployment credentials to fork-originated pull requests. Do not use write-all, contents: write or broad repository permissions as a convenience.
 - Phase 10 applies the approved policy to ci.yml and Phase 11 applies it to production-smoke.yml. This architecture decision does not modify those workflow files during Phase 1.
+
+### 6.6 Dependency direction and import boundaries
+
+The intended dependency direction is inward and acyclic:
+
+1. Presentation components depend on application use cases and view models; they do not own persistence, migration or domain invariants.
+2. Application use cases coordinate domain rules and data interfaces. They own workflow orchestration, not Firebase SDK initialization.
+3. Domain modules are deterministic and framework-independent. They do not import React, Firebase SDK modules, browser globals, routing or storage APIs.
+4. Data modules implement persistence/query boundaries and may depend on domain contracts. They do not import presentation components.
+5. Infrastructure owns Firebase initialization, emulator wiring, environment handling, build/test/hosting configuration and concrete adapters.
+
+Cross-cutting utilities (date keys, preference normalization and validation) remain pure modules. A module may depend on a lower-level shared contract, but must not create a circular dependency or import a higher-level feature surface. Feature-owner phases may migrate existing violations when touching their owned files; Phase 1 does not authorize a repository-wide rewrite.
+
