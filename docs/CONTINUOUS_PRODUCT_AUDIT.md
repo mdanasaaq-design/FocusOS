@@ -325,7 +325,7 @@ The manifest is defined in src/data/exportManifest.js. Export and restore are im
 
 ### Primary owner phase for all active findings
 
-The following assigns exactly one primary implementation owner phase to each of the 95 active findings. Seven Phase 0 documentation/audit findings (AUD-001, AUD-002, AUD-003, AUD-021, AUD-105, AUD-106 and AUD-107) are verified and closed. AUD-022, AUD-068 and AUD-109 are withdrawn; AUD-026 and AUD-093 were never issued. Secondary dependencies remain documented in each finding.
+The following assigns exactly one primary implementation owner phase to each of the 95 active findings. Seven Phase 0 documentation/audit findings (AUD-001, AUD-002, AUD-003, AUD-021, AUD-105, AUD-106 and AUD-107) and three Phase 1 findings (AUD-045, AUD-052 and AUD-058) are verified and closed. AUD-022, AUD-068 and AUD-109 are withdrawn; AUD-026 and AUD-093 were never issued. Secondary dependencies remain documented in each finding.
 
 | Owner phase | Active finding IDs |
 |---|---|
@@ -592,7 +592,7 @@ Release readiness requires, at minimum:
 - The baseline contains 150 tracked files, including 77 under src/. FILE_OWNERSHIP_MATRIX.md assigns all 150 exactly once, with no missing, extra or duplicate paths.
 - All 77 tracked source files have been reviewed line by line. The complete 1,437-line PageCapabilityRuntime has been reviewed in contiguous ranges.
 - All nine unit/domain test files, all 57 E2E declarations/bodies/fixtures/helpers, all 16 test/support/config scripts, both GitHub Actions workflows, both Playwright configurations, the production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration have received full-file line-by-line review. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line by line.
-- The audit records 95 active findings through AUD-110: 14 P1, 78 P2 and 3 P3; there are no active P0 findings. Seven Phase 0 findings are verified/closed; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- The audit records 95 active findings through AUD-110: 14 P1, 78 P2 and 3 P3; there are no active P0 findings. Seven Phase 0 and three Phase 1 findings are verified/closed; AUD-030 is transferred to Phase 4; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - All 14 PRD acceptance criteria have requirement IDs, source areas, evidence and owner phases. Detailed capability/caller/persistence/test gaps are explicitly recorded and assigned to later phases; the mapping does not imply feature acceptance.
 - Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright reported 50 passed and one Goals timezone/date-boundary failure (AUD-011). Six @phase3 tests are excluded from the standard E2E job.
 - The audit-only continuation has not run tests, lint, build, emulator or browser checks. It has not changed application source, dependencies, Firebase configuration, Firestore rules, production data or deployment.
