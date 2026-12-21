@@ -383,23 +383,20 @@ Do not freeze yet: App.jsx/Sidebar, Settings surfaces, Dashboard, PageCapability
 
 ## 6. Phase 0 product decision disposition
 
-The following must be resolved from current product direction and owner intent before affected implementation begins:
+The product owner delegated the remaining Phase 0 product decisions to the project lead. The following are accepted and recorded in docs/DECISIONS.md:
 
-- Whether Timetables remains a standalone tool, becomes part of Calendar, or is retired as a primary surface.
-- Whether Study/Work remains a specialist route or becomes only an example/use case of the universal Node/Page model.
-- Which legacy specialist routes should redirect to canonical Tools and which are compatibility-only (D-018).
-- Which legacy data families remain importable/exportable, and which receive no new UI.
-- Whether password reset and email verification are required in the first production release.
-- Whether Node archive, Trash, deletion and retention are separate lifecycle states, including what permanent deletion must detach and preserve (D-015).
-- Whether Task and Habit reminders mean due dates, recurrence, time-of-day notifications or a combination; define delivery semantics before implementing reminders (D-016).
-- Whether a child Page is hidden when an ancestor is hidden, or remains discoverable through search/direct navigation (D-017).
-- Whether Study Nodes remain in moduleKey=study or migrate to the universal core namespace; record this as a Phase 1/7 architecture dependency, not a Phase 0 approval blocker if migration is explicitly planned (D-019).
-- Which first-run timezone policy applies to new accounts: device timezone, Asia/Kolkata or explicit onboarding choice (D-020/AUD-052).
-- Whether all six listed languages must be fully translated before release or remain explicitly partial (D-021/AUD-051).
-- Whether the same built-in feature may appear both as a Page capability and as one or more Tool Views on the same Page, and how duplicate surfaces are prevented or explained (D-022).
-- Whether a primary Hijri month grid is a first-release requirement or whether the product should retain Gregorian month grids with secondary Hijri dates until full support exists (D-023/AUD-086).
+- **D-015 — Node lifecycle:** archive/restore only for the first release; no Node Trash or permanent deletion.
+- **D-016 — Repeat and reminders:** recurrence is labelled Repeat; reminder time is metadata only until delivery is implemented and verified.
+- **D-017 — Hidden-parent navigation:** visible child Pages remain discoverable without changing their actual parent relationship.
+- **D-018 — Legacy routes:** preserve compatibility until replacement/migration is verified; Timetables remain non-primary and receive no separate-product expansion pending UX definition.
+- **D-020 — Timezone:** device-detected timezone for new accounts, Asia/Kolkata fallback only if detection is unavailable; never overwrite saved preferences.
+- **D-021 — Localization:** English is fully supported for the first release; other selectable languages are visibly partial and must disclose fallback.
+- **D-022 — Page surfaces:** prevent duplicate same-key capability and Tool View surfaces; Tool Views are configurable record presentations.
+- **D-023 — Calendar:** Gregorian primary month grid; optional secondary Hijri dates; primary Hijri selection remains unavailable until a true grid is implemented and verified.
 
-All decisions preserve existing records. No destructive cleanup, migration, Firestore rules deployment or production deployment is authorized. D-019 remains a Phase 1/7 dependency.
+**D-019 — Study namespace convergence** remains a Phase 1/7 architecture dependency and is not a Phase 0 approval blocker. The migration direction and preservation requirements remain documented; implementation is not authorized in Phase 0.
+
+These decisions preserve existing records. They do not authorize destructive cleanup, data migration, Firestore rules deployment or production deployment.
 
 ## 7. Progress reporting
 
