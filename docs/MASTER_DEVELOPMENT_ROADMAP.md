@@ -59,7 +59,7 @@ Exit gate:
 
 ### Phase 1 — Architecture and engineering contracts
 **Dependency: Phase 0 — satisfied**  
-**Status: In progress — implementation and verification underway**
+**Status: Complete — exit gate passed 2026-12-21**
 
 Purpose: stabilise how the product is built before designing or implementing dependent layers.
 
