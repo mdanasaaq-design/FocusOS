@@ -1,6 +1,6 @@
 # FocusOS — Master Development Roadmap
 
-**Status:** Owner-approved development strategy; Phase 0 audit is active — product decisions resolved, traceability and final reconciliation remain  
+**Status:** Owner-approved development strategy; Phase 0 exit gate passed 2026-12-21. Phase 1 is queued and has not started.  
 **Adopted:** 2026-12-08  
 **Product objective:** Deliver FocusOS as a coherent, reliable, secure and intuitive Personal Operating System.
 
@@ -33,7 +33,7 @@ A feature is not complete because its screen exists or its code compiles. It mus
 ## 3. Phase sequence
 
 ### Phase 0 — Product definition and complete repository audit
-**Status: In progress**
+**Status: Complete — exit gate passed 2026-12-21**
 
 Purpose: establish the actual product, actual code baseline and a single accurate plan before further implementation.
 
@@ -58,7 +58,8 @@ Exit gate:
 - No implementation phase begins while a P0 audit gap or material product ambiguity remains.
 
 ### Phase 1 — Architecture and engineering contracts
-**Dependency: Phase 0**
+**Dependency: Phase 0 — satisfied**  
+**Status: Queued — not started**
 
 Purpose: stabilise how the product is built before designing or implementing dependent layers.
 
@@ -360,8 +361,8 @@ The repository transition audit began on 2026-12-08 and was reconciled through 2
 - PR #91 is open and draft; it changes 70 files relative to main and contains mixed implementation/quality scope. Preserve it; do not merge it as-is.
 - PR #92 is the documentation/roadmap transition on docs/layered-roadmap-transition; it remains open and unmerged. No application source or dependency changes are included in the audit continuation. Keep it draft and do not merge until the e6acb1 source baseline is accepted/integrated or the implementation inventory is reconciled against main; this documentation snapshot was audited against PR #91's unmerged branch.
 - The audited tree contains 150 tracked files, including 77 files under src/.
-- All 77 tracked source files have been reviewed line by line. All nine unit/domain test files have also received full-file line-by-line review. The 57 E2E declarations, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. The generated package-lock was assessed through dependency-version and npm audit evidence rather than manually line-by-line. All 14 PRD acceptance criteria are mapped; all 105 active findings have a primary owner phase and impact/verification acceptance. D-015–D-024 are accepted. Final evidence/source and active-document consistency checks remain in progress.
-- The continuous audit records 105 active findings through AUD-110; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- All 77 tracked source files have been reviewed line by line. All nine unit/domain test files have also received full-file line-by-line review. The 57 E2E declarations/bodies/fixtures/helpers, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration have received full-file line-by-line review. The generated package-lock was assessed through dependency-version and npm audit evidence rather than manually line-by-line. All 14 PRD acceptance criteria are mapped; all 98 active implementation findings have one primary owner phase, impact, required correction and closure verification; seven Phase 0 findings are verified/closed. D-015–D-024 are accepted. The active-document and internal-link consistency scans passed.
+- The continuous audit records 98 active implementation findings through AUD-110; seven Phase 0 audit/documentation findings are verified and closed; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright had 50 passes and one Goals progress failure. No later application-code verification was performed. See CURRENT_VERIFICATION.md.
 - A scheduled Cloud Smoke run passed on main commit 1aa2fbf; it does not establish the exact deployed source SHA.
 - No production data, Firestore rules or Hosting deployment was changed by this transition.
