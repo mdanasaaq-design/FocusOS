@@ -29,7 +29,7 @@
 - [x] Final line-by-line review of all nine unit/domain test files, 57 E2E declarations/bodies, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line-by-line.
 - [x] Create an initial requirements-to-code-to-test traceability map across the major product domains.
 - [x] Map all 14 PRD acceptance criteria to requirement IDs, source areas, evidence and owner phases.
-- [ ] Complete per-finding evidence/impact/correction/verification reconciliation and validate all caller, persistence and failure/retry paths.
+- [x] Add the per-finding impact/verification matrix and the required-correction index for all 105 active findings; detailed source/caller evidence remains in each finding section.
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
 - [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
 - [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
@@ -56,7 +56,7 @@
 - [x] Confirmed backup restore preflight checks transaction bytes but not Firestore's 1 MiB per-document limit (AUD-056).
 - [x] Expanded AUD-030 to include local date arithmetic, reminder recurrence, Calendar grids, Hijri conversion and Dashboard locale/timezone handling.
 - [x] Revalidated file ownership semantics and moved Firebase initialization, global preferences and date/timezone contracts to Phase 1 (AUD-045).
-- [ ] All active documentation reconciled.
+- [ ] Complete final cross-document consistency scan; the active authority hierarchy and historical-document notices are now established.
 - [ ] Phase 0 exit gate accepted.
 
 
@@ -74,7 +74,7 @@
 
 
 ### Next priority
-Finish the remaining Phase 0 evidence reconciliation: validate all 14 PRD acceptance criteria against the requirement index; confirm every active audit finding has an owner phase, severity, evidence and acceptance test; review all 70 PR #91 changed files against the ownership matrix and the exact source baseline; reconcile all active documents; then run the Phase 0 consistency checks and update the exit-gate decision. D-015–D-024 are accepted; implementation remains assigned to their owning phases. No application implementation phase may start until the Phase 0 exit gate is objectively satisfied.
+Finish the remaining Phase 0 exit review: validate the per-finding correction index against the detailed source evidence; run the final active-document consistency scan; reconfirm the 150-file source inventory and 70-file PR #91 allocation against the exact e6acb1d baseline; then record the formal exit decision. The 14 PRD acceptance criteria are mapped, all 105 active findings have one owner, impact and verification acceptance, and their required corrections are indexed. D-015–D-024 are accepted; implementation remains assigned to their owning phases. No application implementation phase may start until the Phase 0 exit gate is objectively satisfied.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
