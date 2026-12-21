@@ -14,7 +14,7 @@ Implemented changes include:
 - Environment-file ignore policy and public-only VITE configuration guidance.
 - Architecture and decision documentation for domain boundaries, owner-scoped persistence, stable IDs, retries and failure semantics.
 
-**Verification:** no test, lint or build result is claimed yet. The new test script is included in npm test; exact-head CI must run before any Phase 1 acceptance. Firestore emulator and browser tests are also pending. Do not mark Phase 1 complete until the full applicable CI suite passes and the diff is reviewed.
+**Verification (latest code head a2f2e5e):** GitHub Actions run #50813965572 passed npm ci, lint, the complete npm test suite (including the new date contract suite) and production build. Its E2E job is still running through emulator and Playwright checks. The branch has received documentation-only commits after that code head; rerun exact-head CI before acceptance. Do not mark Phase 1 complete until the full applicable CI suite passes and the diff is reviewed.
 
 No Firestore rules, dependency versions, production data, Firebase project settings or deployment configuration were changed.
 
