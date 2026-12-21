@@ -2,7 +2,7 @@
 
 ## 2026-12-21 — Verification currency
 
-Since the exact-head CI run recorded below, PR #92 has received documentation-only Phase 0 decision and traceability updates. No application source, dependencies, Firebase configuration, Firestore rules, production data or deployment changed, and no new tests, lint, build, emulator or browser checks were run. D-015–D-018 and D-020–D-023 are now accepted; D-019 remains a Phase 1/7 dependency. The audit now maps all 14 PRD acceptance criteria to requirement IDs, source areas, evidence and owner phases. Therefore CI run #47894059378 on implementation commit e6acb1d remains the latest observed code-verification evidence. Do not treat the completed 77-file source audit as a test pass or as acceptance of the audited implementation.
+Since the exact-head CI run recorded below, PR #92 has received documentation-only Phase 0 decision and traceability updates. No application source, dependencies, Firebase configuration, Firestore rules, production data or deployment changed, and no new tests, lint, build, emulator or browser checks were run. D-015–D-024 are now accepted; implementation and migration remain assigned to their owning phases. The audit now maps all 14 PRD acceptance criteria to requirement IDs, source areas, evidence and owner phases. Therefore CI run #47894059378 on implementation commit e6acb1d remains the latest observed code-verification evidence. Do not treat the completed 77-file source audit as a test pass or as acceptance of the audited implementation.
 
 ## 2026-12-08 — Latest exact-head evidence
 
@@ -917,7 +917,7 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 ## 2026-12-21 — Phase 0 documentation decision update
 
-- Accepted D-015–D-018 and D-020–D-023; D-019 remains a Phase 1/7 dependency.
+- Accepted D-015–D-024. D-019 migration is owned by Phase 7; D-024 password recovery is owned by Phase 5.
 - Added an index mapping all 14 PRD acceptance criteria to requirement IDs, source areas, existing evidence and the phase that owns remaining implementation/verification.
 - Independently compared all 70 changed filenames in PR #91 with docs/FILE_OWNERSHIP_MATRIX.md: 70/70 matched, with no unmapped changed paths.
 - No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint, build, emulator or browser checks were run for this documentation-only update. The latest code evidence remains CI #47894059378 on e6acb1d: verify/emulator passed; Playwright 50 passed / 1 failed (AUD-011).
