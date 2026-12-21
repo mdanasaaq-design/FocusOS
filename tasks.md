@@ -124,7 +124,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
 - [ ] Complete per-finding traceability, including production smoke test critical-request failure policy (AUD-057).
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
-- [x] Resolve Phase 0 decisions D-015–D-018 and D-020–D-023; record D-019 as a Phase 1/7 architecture dependency.
+- [x] Resolve Phase 0 product/architecture decisions D-015–D-024; implementation remains assigned to the owning phases.
 - [ ] Pass the Phase 0 exit gate before starting Phase 1.
 
 ## Phase 1 — Architecture and engineering contracts
@@ -156,7 +156,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Decide same-key Page capability/Tool View duplicate prevention (D-022); implementation remains Phase 2/7.
 - [x] Decide Gregorian-primary first-release calendar with secondary Hijri display (D-023); true Hijri grid remains a future acceptance gate.
 - [x] Decide per-route compatibility and retirement prerequisites (D-018); route changes remain conditional on replacement verification.
-- [ ] Resolve Study namespace convergence as a Phase 1/7 architecture decision before migration (D-019).
+- [x] Approve universal core Node namespace for Study/Work; preserve IDs/history and migrate idempotently in Phase 7 (D-019).
 - [ ] Define empty, loading, success, validation and failure journeys.
 - [ ] Approve responsive navigation and core user flows.
 
