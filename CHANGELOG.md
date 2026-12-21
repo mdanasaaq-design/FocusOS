@@ -5,7 +5,7 @@
 - Made Firebase default-app initialization reusable during Vite HMR and guarded emulator connection setup against duplicate calls.
 - Declared Node.js >=22.12.0 <25 in package and lockfile metadata; hardened environment-file ignore rules.
 - Documented date/time, Firebase ownership, stable-ID/retry, error-state and least-privilege workflow permission contracts; accepted D-025–D-031.
-- CI run #50813965572 passed npm ci, lint, npm test and production build on code head a2f2e5e; emulator/browser E2E is still running, and a final exact-head run is required after documentation-only follow-up commits. No production data operation or deployment is claimed.
+- Final exact-head CI run #50821937323 passed npm ci, lint, npm test, production build, all five Firestore emulator regressions and authenticated Playwright on branch head 5d4dd258. PR #93 was squash-merged into main as `76702e2dd81e6131cbee55fe5a2f7102f616907e`. No production data operation or deployment was performed.
 
 ## 2026-12-21 — Phase 0 exit accepted
 
