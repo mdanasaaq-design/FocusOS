@@ -178,7 +178,7 @@ The fixed system areas are Dashboard, Pages, Calendar and Settings. Tools are di
 - src/tools/registry.js is the current Tool Registry for stable Tool keys, supported surfaces, views and configuration schemas.
 - src/modules/capabilities.js defines current built-in Page capabilities and legacy capability keys that must remain readable while compatibility is required.
 - src/modules/registry.js contains both Node namespace validation and older app-module metadata. NODE_MODULE_KEYS remains an active Node contract; the old MODULES navigation definitions are not the authoritative navigation model and must not be expanded.
-- Preserve legacy route/data compatibility until Phase 0 determines disposition and the corresponding feature/data phases verify replacement behavior.
+- Preserve legacy route/data compatibility under accepted D-018 until the corresponding feature/data phases verify replacement behavior; Timetables remain non-primary and must not be expanded as a separate product without a new UX decision.
 - Do not collapse Page, Node, capability, Tool, Tool View and operational record into one concept.
 
 ## Frontend layering (incremental direction, not a rewrite mandate)
