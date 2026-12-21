@@ -1,10 +1,10 @@
 # FocusOS
 
-## Current development roadmap — 2026-12-13
+## Current development roadmap — 2026-12-21
 
 FocusOS is being developed as a Personal Operating System across three quality dimensions: Engineering, Product and Experience. The active sequential roadmap is docs/MASTER_DEVELOPMENT_ROADMAP.md; primary file ownership and freeze rules are in docs/FILE_OWNERSHIP_MATRIX.md.
 
-**Current phase:** Phase 0 — complete repository audit and product-definition reconciliation. The continuous audit currently records 106 active findings through AUD-110 (AUD-068 and AUD-109 withdrawn); all 77 tracked source files have been reviewed line by line. Full-file line-by-line review is complete for all nine unit/domain test files; the 57 E2E declarations, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration have been inventoried and coverage-reviewed, with final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges still open. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line by line. An initial 16-area requirements-to-code-to-test matrix and detailed first-pass mappings for Pages, Nodes, Tools, Calendar/Timetables, Study/Work, Dashboard, Settings, backup, release and authentication/account isolation exist; acceptance-level traceability for every PRD criterion remains in progress. No new tests have been run during the audit-only continuation. No new implementation phase starts until its exit gate passes. The previous Phase 0–4 feature-package plan is historical.
+**Current phase:** Phase 0 — complete repository audit and product-definition reconciliation. The continuous audit records 106 active findings through AUD-110 (AUD-068 and AUD-109 withdrawn). All 77 tracked source files and all nine unit/domain test files have been reviewed line by line; the 57 E2E declarations, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration have completed the recorded source review. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line by line. All 14 PRD acceptance criteria are now mapped to requirement IDs, source areas, evidence and owning phases. The remaining Phase 0 work is final per-finding/PR #91 traceability reconciliation and active-document consistency; no application tests were run during the documentation-only decision update. No new implementation phase starts until its exit gate passes. The previous Phase 0–4 feature-package plan is historical.
 
 **Current baseline:** the audited integration branch is work/phase-2-3-mainline-integration at e6acb1d; PR #91 is open and draft. The documentation transition is on docs/layered-roadmap-transition in PR #92, also open and unmerged. PR #91's changes are preserved but not accepted as a complete release. See PROJECT_STATUS.md and CURRENT_VERIFICATION.md for exact evidence. PR #92 must remain draft: do not merge it until the e6acb1 source baseline is accepted/integrated or the implementation inventory is reconciled against main, because this documentation snapshot was audited against PR #91's unmerged branch.
 
@@ -54,11 +54,11 @@ The core rule is:
 These areas exist in the repository, but implementation and verification status varies; this list is not a claim that every workflow has passed release acceptance.
 
 - Profile and dynamic greeting
-- Configurable language, locale, timezone, date and calendar preferences (default timezone policy remains an owner decision)
+- Configurable language, locale, timezone, date and calendar preferences (D-020: device timezone for new accounts with Asia/Kolkata fallback; saved settings preserved)
 - 12-hour / 24-hour live clock with optional seconds
 - Gregorian month Calendar with secondary Hijri date display; a primary Hijri month grid is not implemented
-- Calendar reminders and recurrence; Task/Habit notification delivery semantics remain unresolved
-- Legacy Timetables with duration calculation and conflict validation; long-term role and route disposition remain pending D-018
+- Calendar reminders and recurrence; D-016 distinguishes Repeat from reminder-time metadata, with no notification delivery claim
+- Legacy Timetables with duration calculation and conflict validation; retained as a non-primary compatibility surface under D-018, with no separate-product expansion pending UX definition
 - Habit tracking and streaks (long-history calculation and migration-read costs remain under audit)
 - Focus Sessions and saved history; the legacy Pomodoro route remains pending compatibility review
 - Workouts and Measurements; legacy Exercise and weight-history routes remain pending consolidation
