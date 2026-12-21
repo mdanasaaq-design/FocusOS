@@ -209,3 +209,35 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** Users must be able to regain access to their own persistent data without administrator intervention. Mandatory email verification adds onboarding friction without a current collaboration or public-content use case that justifies it.
 - **Consequences:** Phase 5 implements Firebase password-reset email with generic, non-enumerating UI feedback, rate/error handling and browser coverage. Do not reveal whether an email address has an account. Email verification may be reconsidered before multi-user sharing or collaboration is introduced.
 - **Source:** AUD-040; prd.md identity requirements; roadmap Phase 5.
+
+## D-025 — Supported Node.js runtime range (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** FocusOS supports Node.js >=22.12.0 <25. Node 24 is the primary CI/runtime baseline; Node 22.12 or later remains supported for compatibility with the existing production-smoke workflow.
+- **Rationale:** Vite 8 and the current toolchain require a modern Node release. A declared range prevents silent execution on unsupported runtimes while preserving the already configured Node 22 smoke environment.
+- **Consequences:** Keep package.json and package-lock.json engine metadata aligned. CI must use a version inside this range. A future major Node runtime change requires a deliberate contract update and verification.
+- **Source:** Phase 1 runtime audit; .github/workflows/ci.yml; .github/workflows/production-smoke.yml.
+
+## D-026 — Canonical date-only key semantics (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Persist date-only values as canonical Gregorian YYYY-MM-DD keys interpreted in the user's configured IANA timezone. They are not timestamps. Date-key arithmetic uses calendar-day ordinals independent of the host timezone and DST.
+- **Rationale:** Date-only values represent user calendar days. Treating them as UTC instants or browser-local midnight causes off-by-one errors when the configured timezone differs from the device/CI timezone.
+- **Consequences:** src/lib/dates.js is the shared contract for validation, shifting, comparison, day differences, date formatting, month-grid keys and timezone-aware greetings. Consumers pass the resolved timezone and use getMonthGrid().key; feature-owner phases migrate reminder recurrence, Calendar state, Hijri display and date-sensitive screens. Do not change existing stored date keys as part of this contract.
+- **Source:** AUD-030; D-020; src/lib/dates.js.
+
+## D-027 — Translation catalogue owns supported language keys (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** The translation catalogue in src/lib/i18n.js is the single source of truth for language keys accepted by preference normalization. English remains the only language claimed as fully supported in the first release; other selectable languages retain the partial-translation disclosure required by D-021.
+- **Rationale:** A separately maintained language allow-list can reject languages that the UI actually exposes or silently accept keys without any translation catalogue.
+- **Consequences:** Preference normalization derives supported keys from the catalogue. Translation completeness/status remains a user-facing Settings/onboarding responsibility and is not inferred from the existence of a catalogue entry.
+- **Source:** D-021; src/lib/i18n.js; src/lib/preferences.js.
+
+## D-028 — Idempotent Firebase default-app initialization (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Reuse the existing Firebase default app when the module is evaluated again; connect Auth and Firestore emulators only when this module creates the default app and the explicit emulator flag is enabled.
+- **Rationale:** Vite hot-module replacement can re-evaluate modules. Reinitializing the default Firebase app or reconnecting emulators can throw and interrupt the development session.
+- **Consequences:** src/lib/firebase.js is the single app/client initialization boundary. Keep public Firebase Web configuration in VITE_FIREBASE_* variables only; server secrets never enter the client. Production deployment preflight must continue to reject emulator mode.
+- **Source:** Phase 1 Firebase initialization review; src/lib/firebase.js; scripts/check-production-firebase-config.mjs.
