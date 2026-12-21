@@ -120,10 +120,10 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Inspect accessibility preference application and identify high-contrast/density implementation gaps (AUD-053).
 - [x] Trace SystemPreferences draft normalization and config subscription; identify keystroke reset and unsaved-draft overwrite risks (AUD-054).
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
-- [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
-- [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
-- [ ] Complete per-finding traceability, including production smoke test critical-request failure policy (AUD-057).
-- [ ] Reconcile all active documentation and mark old phase plans as historical.
+- [x] Record the parent/independently-trashed-child restore defect and its owning Phase 7 regression acceptance (AUD-043); implementation is deliberately deferred.
+- [x] Record the Dashboard subscription read-failure gap and its owning Phase 9 regression acceptance (AUD-044); implementation is deliberately deferred.
+- [x] Add explicit impact/verification and required-correction indexes for all 105 active findings; detailed source evidence remains in each finding section. Runtime fixes/tests remain assigned to owner phases.
+- [x] Reconcile active documentation authority links and mark old phase plans, benchmark, site map and source-audit snapshots as historical; final cross-document scan remains the exit-gate check.
 - [x] Resolve Phase 0 product/architecture decisions D-015–D-024; implementation remains assigned to the owning phases.
 - [ ] Pass the Phase 0 exit gate before starting Phase 1.
 
@@ -237,7 +237,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 **Status: Queued**
 
 - [ ] Calendar, events, task deadlines and reminders using the shared configured-timezone/locale contracts (AUD-030).
-- [ ] Timetables, subject to Phase 0 product decision; if retained, remove/archive completion keys when a timetable is deleted (AUD-042).
+- [ ] Under accepted D-018, Timetables remain a non-primary compatibility route; Phase 8 must define and verify completion-key cleanup/retention (AUD-042).
 - [ ] Tasks and recurring behavior: label recurrence honestly and implement only the approved reminder-delivery scope (AUD-034).
 - [ ] Focus Sessions and Timer: configurable long-break cycle, sessions-until-long-break, absolute-deadline countdown and background-resume correctness (AUD-035/AUD-039).
 - [ ] Habits: calculate exact streaks beyond 520 periods and verify long-running daily/weekly/monthly history without silent truncation (AUD-062).
