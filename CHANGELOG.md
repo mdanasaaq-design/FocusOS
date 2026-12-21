@@ -1,3 +1,12 @@
+## 2026-12-21 — Phase 1 engineering contracts (verification pending)
+
+- Added canonical date-key validation, timezone-aware date arithmetic, locale-aware date formatting, stable Calendar month-grid keys and a dedicated cross-timezone regression suite.
+- Aligned preference language validation with the existing translation catalogue while preserving the English/en-IN first-run defaults and accepted device-timezone policy.
+- Made Firebase default-app initialization reusable during Vite HMR and guarded emulator connection setup against duplicate calls.
+- Declared Node.js >=22.12.0 <25 in package and lockfile metadata; hardened environment-file ignore rules.
+- Documented date/time, Firebase ownership, stable-ID/retry and error-state contracts; accepted D-025–D-028.
+- Verification is pending exact-head CI. No test/build success, production data operation or deployment is claimed.
+
 ## 2026-12-21 — Phase 0 exit accepted
 
 - Passed the Phase 0 exit gate after revalidating the 150-file audited source inventory, 70/70 PR #91 changed-path ownership mapping, 14 PRD acceptance criteria, all 105 recorded finding records and the active-document/internal-link consistency scan across the 29 PR #92 changed documents.
