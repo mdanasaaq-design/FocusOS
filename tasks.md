@@ -195,7 +195,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Fix onboarding terminology, partial-write recovery and retry idempotency; completion must be committed only after required setup writes succeed, with a stable first-Page attempt ID.
 - [ ] Verify account switching and user-scoped state isolation.
 - [ ] Implement Firebase password reset with non-enumerating success/error states and emulator/browser tests (AUD-040).
-- [ ] Decide whether email verification is required for this product.
+- [x] Accept D-024: password recovery is required; email verification is not mandatory for the initial single-owner release. Phase 5 implements and verifies the approved policy.
 - [ ] Pass authentication exit gate.
 
 ## Phase 6 — Database and backend foundation
