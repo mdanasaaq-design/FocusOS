@@ -1,39 +1,37 @@
 # FocusOS — Current Verification Baseline
 
-## 2026-12-21 — Phase 1 exit verification
+## 2026-12-21 — Phase 1 final exact-head verification
 
 **Branch:** phase/1-architecture-contracts  
-**Verified PR head:** 76b4df859fd5d660c68f6c31e03328e54fac18a2  
+**Verified PR head:** e16e8c4eab9173267cd534136309ba85a439596b  
 **Base:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436  
-**CI run:** [#50818074771](https://github.com/mdanasaaq-design/FocusOS/actions/runs/50818074771)
+**CI run:** [#50820894105](https://github.com/mdanasaaq-design/FocusOS/actions/runs/50820894105)
 
 ### Verify job — passed
-- Runtime: Node.js v24.22.3; npm 11.19.1.
-- npm ci: passed; 194 packages added, 195 audited.
-- npm audit: 12 vulnerabilities (3 moderate, 7 high, 2 critical). No automatic fix or dependency downgrade was applied. Advisory remediation is assigned to Phase 10.
-- npm run lint: passed with 23 warnings and 0 errors. The warnings are existing React state-in-effect/Fast Refresh/unused-variable warnings; no warning was introduced by the Phase 1 date contract module.
-- npm test: passed, including scripts/test-dateContracts.mjs and all existing unit/domain contract suites.
-- npm run build: passed on Vite 8.2.2. Auth chunk is 553.60 KB minified / 162.31 KB gzip and remains above Vite's 500 KB warning threshold.
+- Node.js 24 runtime.
+- `npm ci` — passed.
+- `npm run lint` — passed with existing repository warnings and zero errors.
+- `npm test` — passed, including the Phase 1 date/timezone/preference suite and all existing unit/domain suites.
+- `npm run build` — passed.
+- Date-key regression coverage includes leap years, month/year rollover, supported four-digit year boundaries, invalid inputs, timezone boundaries, locale formatting, month-grid keys, streak arithmetic and host-timezone invariance across UTC, America/Los_Angeles and Pacific/Kiritimati.
 
 ### Emulator and authenticated browser E2E — passed
-- Firestore owner rules: own CRUD/list allowed; cross-user and unauthenticated read/list/create/update/delete denied.
-- Backup/restore emulator rehearsal: all 21 collection families, singleton documents, nested Node data, additive restore and repeat restore passed.
-- Node lifecycle emulator: authenticated CRUD, validation, archive/restore, recursive reparent, path repair failure/retry, nested data preservation and cross-owner parent rejection passed.
-- Page lifecycle emulator: reparent/reorder preservation, legacy association queries, partial detach failure, persisted partial state, retry and record preservation passed.
-- Shared-record emulator: one stable Task ID across two Page views and standalone, edits propagate, unassociated records remain general, placement config remains isolated, Page/Node trees remain independent.
-- Authenticated Playwright: 27/27 passed.
+- Firestore owner-only rules test passed.
+- Backup/restore emulator rehearsal passed.
+- Node path repair failure/retry emulator test passed.
+- Page lifecycle failure/retry emulator test passed.
+- Shared-record and independent-view-configuration emulator test passed.
+- Authenticated Playwright browser regression suite passed.
 
-### Remaining quality findings
-- The 12 npm audit advisories remain unresolved; no breaking automated fix was applied.
-- Lint has 23 warnings, 0 errors.
-- The 553.60 KB auth chunk remains above the warning threshold.
-- GitHub Actions warns that checkout/setup-node/setup-java v4 actions target the deprecated Node 20 runtime; setup-java v4 is deprecated. Transitive punycode and url.parse deprecation warnings remain.
-- Six @phase3 browser tests remain excluded from the standard E2E workflow.
-- These are recorded for their owning quality/release phases; Phase 1 does not suppress or claim to fix them.
+### Known quality work retained for its owner phases
+- npm audit: 12 advisories (3 moderate, 7 high, 2 critical); no automatic dependency upgrade or breaking downgrade was applied. Remediation is assigned to Phase 10.
+- Existing lint warnings remain; cleanup is assigned to Phase 10.
+- Auth chunk remains above Vite's 500 KB warning threshold; performance work is assigned to Phase 10.
+- Workflow action Node 20 deprecation warnings and transitive deprecation notices remain assigned to the release/quality phases.
+- Six `@phase3` browser tests remain outside the standard E2E workflow and are owned by Phase 10.
+- AUD-030 preference-readiness and downstream reminder/Calendar/Hijri/Dashboard consumer integration remain assigned to Phases 4/8/9. Phase 1 establishes the shared contract; it does not claim these consumers are migrated.
 
-**Result:** Phase 1 acceptance criteria passed on the exact PR head. The verification record update is documentation-only and does not alter the tested runtime source.
-
-No Firestore rules, dependency versions, production data, Firebase project settings or deployment configuration were changed.
+**Result:** Phase 1 acceptance criteria passed on the exact PR head e16e8c4. Both required CI jobs passed. No Firestore rules, dependency versions, production data, Firebase project settings or deployment configuration were changed. No production deployment was performed.
 
 ---
 
