@@ -208,6 +208,11 @@
 - docs/MASTER_DEVELOPMENT_ROADMAP.md — Phase 0, product definition and audit authority.
 - docs/FILE_OWNERSHIP_MATRIX.md — Phase 1, architecture and engineering ownership contract.
 
+
+## 3A. New implementation/test file assignments
+
+- scripts/test-dateContracts.mjs — Phase 1; regression coverage for canonical date keys, configured-timezone arithmetic, locale formatting and preference normalization.
+
 ## 4. Files requiring special handling
 
 | File or group | Current finding | Required disposition |
