@@ -2,7 +2,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current active phase:** Phase 0 — Product definition and complete repository audit  
+**Current active phase:** Phase 0 complete — exit gate passed 2026-12-21; Phase 1 queued, not started  
 **Last reconciled:** 2026-12-21
 
 Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate a new overall percentage until Phase 0 defines the accepted scope and phase criteria.
@@ -21,7 +21,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Create an initial requirements-to-code-to-test traceability map across the major product domains in docs/CONTINUOUS_PRODUCT_AUDIT.md.
 - [x] Complete detailed first-pass requirements/source/test mapping for Pages, Nodes, Tools/capabilities, Calendar/Timetables, Study/Work, Dashboard, Settings, backup, release and authentication/account isolation.
 - [x] Map all 14 PRD §14 acceptance criteria to requirement IDs, source areas, evidence and owner phases in docs/CONTINUOUS_PRODUCT_AUDIT.md. Detailed implementation gaps remain explicitly open in their owner phases.
-- [x] Assign all 105 active audit findings to exactly one primary owner phase; withdraw duplicate AUD-022 into AUD-007/AUD-033.
+- [x] Assign all 98 active implementation findings to exactly one primary owner phase; verify/close seven Phase 0 findings and withdraw AUD-022, AUD-068 and AUD-109.
 - [x] Inventory all active routes, 21 backup collection families, three fixed documents, nested Node values/activity, migration entry points and owner-scoped Firestore boundary in docs/CONTINUOUS_PRODUCT_AUDIT.md.
 - [x] Review Page permanent deletion for >400-descendant chunk failure/retry; record confirmed root-first partial-commit defect as AUD-104, including the existing test that codifies root-first deletion order, and add its recovery test to Phase 7 acceptance.
 - [x] Record Page deletion/Dashboard widget and Task dueDate/Calendar integration findings with evidence and later owning phases in the continuous audit.
@@ -122,10 +122,10 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [x] Record the parent/independently-trashed-child restore defect and its owning Phase 7 regression acceptance (AUD-043); implementation is deliberately deferred.
 - [x] Record the Dashboard subscription read-failure gap and its owning Phase 9 regression acceptance (AUD-044); implementation is deliberately deferred.
-- [x] Add explicit impact/verification and required-correction indexes for all 105 active findings; detailed source evidence remains in each finding section. Runtime fixes/tests remain assigned to owner phases.
+- [x] Add explicit impact/verification and required-correction indexes for all 105 recorded findings; seven Phase 0 findings are verified/closed and 98 implementation findings remain active.
 - [x] Reconcile active documentation authority links and mark old phase plans, benchmark, site map and source-audit snapshots as historical; final cross-document scan remains the exit-gate check.
 - [x] Resolve Phase 0 product/architecture decisions D-015–D-024; implementation remains assigned to the owning phases.
-- [ ] Pass the Phase 0 exit gate before starting Phase 1.
+- [x] Pass the Phase 0 exit gate before starting Phase 1 — accepted 2026-12-21; Phase 1 remains queued.
 
 ## Phase 1 — Architecture and engineering contracts
 **Status: Queued**
