@@ -921,3 +921,11 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 - Added an index mapping all 14 PRD acceptance criteria to requirement IDs, source areas, existing evidence and the phase that owns remaining implementation/verification.
 - Independently compared all 70 changed filenames in PR #91 with docs/FILE_OWNERSHIP_MATRIX.md: 70/70 matched, with no unmapped changed paths.
 - No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint, build, emulator or browser checks were run for this documentation-only update. The latest code evidence remains CI #47894059378 on e6acb1d: verify/emulator passed; Playwright 50 passed / 1 failed (AUD-011).
+
+
+## Audit register reconciliation — 2026-12-21
+
+- AUD-022 was formally withdrawn as a duplicate of AUD-007/AUD-033. The audit now has 105 active findings and three withdrawn entries (AUD-022, AUD-068, AUD-109).
+- All 105 active findings are assigned exactly one primary owner phase in docs/CONTINUOUS_PRODUCT_AUDIT.md. This is a work-allocation result, not a fix or verification claim.
+- The full source-review rows for E2E, scripts and configuration were updated to reflect the completed line-by-line review. The generated package-lock remains assessed through dependency-version and npm audit evidence rather than manual line-by-line review.
+- No new application tests or runtime verification were performed.
