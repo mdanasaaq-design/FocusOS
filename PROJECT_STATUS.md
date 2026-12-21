@@ -11,7 +11,7 @@
 - Repository: mdanasaaq-design/FocusOS.
 - Default branch: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.
 - Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
-- PR #91: open, draft, 70 files changed relative to main; the ownership matrix maps them across 10 phases. Preserve it; do not merge as-is or treat it as a single implementation package.
+- PR #91: open, draft, 70 files changed relative to main; the ownership matrix maps them across nine phases. Preserve it; do not merge as-is or treat it as a single implementation package.
 - Audited tree: 150 tracked files, 77 under src/.
 - Continuous audit: 105 active findings through AUD-110; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - New active planning authorities: docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
@@ -71,6 +71,19 @@
 - Completed full-file review of Calendar, Study, Habits, Pomodoro, Exercise, Timetables, Pages and shared UI/build configuration. Added AUD-091 (Study N+1 reads), AUD-092 (Calendar unbounded subscriptions), AUD-094 (Pages draft loss) and AUD-095 (TimePicker minute corruption); expanded AUD-039/AUD-049 with legacy timer and account-state evidence.
 - Reviewed the nine pure test modules, all 57 E2E test declarations, migration/backup/rules/lifecycle/Node-tree/shared-record emulator scripts, both workflows and Playwright/Firebase/Vite configuration. The final line-by-line pass over remaining E2E/test/script/configuration ranges and full requirements-to-code-to-test traceability remains open.
 - Documentation-only audit update. Confirmed AUD-104: multi-batch Page deletion can remove the root before a later descendant batch fails, preventing the normal retry path. Corrected PRD/rules/design Page/Settings ownership wording under AUD-105, PRD capability scope under AUD-106, Claude architecture/navigation guidance under AUD-107, Page runtime draft handling findings under AUD-108, and primary Hijri calendar evidence merged into AUD-086 (duplicate AUD-109 withdrawn); added least-privilege workflow permission finding AUD-110; aligned the architecture contract with resumable Page deletion. Added an initial 16-area requirements-to-code-to-test matrix and detailed first-pass traceability for Pages, Nodes, Tools/capabilities, Calendar/Timetables, Study/Work, Dashboard, Settings, backup, release and authentication/account isolation; acceptance-level subrequirement/caller/persistence/test traceability remains open. No application code, dependencies, Firestore rules, production data or deployment changed; no new tests/lint/build were run.
+
+
+### 2026-12-21 audit continuation — final source/traceability reconciliation
+
+- Revalidated the exact e6acb1d recursive Git tree: 150 tracked files. The ownership matrix assigns 150 unique paths exactly once; no tracked path is missing or extra.
+- Re-fetched PR #91's complete changed-file list: 70 paths. All 70 map to the ownership matrix. The corrected distribution is Phase 0: 7; Phase 1: 6; Phase 2: 1; Phase 4: 5; Phase 6: 3; Phase 7: 22; Phase 8: 15; Phase 9: 4; Phase 10: 7. This spans nine phases; PR #91 remains draft and must not be merged as one package.
+- Re-fetched PR #92's changed-file list: 29 documentation/planning paths only; 27 are existing baseline files and the two new planning authorities are the master roadmap and ownership matrix. No application source, dependency manifest/lockfile, Firebase rules or deployment configuration is changed by PR #92.
+- Completed the full line-by-line source review of all 77 tracked src/ files, all nine unit/domain test files, all 57 E2E test bodies/fixtures/helpers, all 16 test/support/config scripts, both GitHub Actions workflows, both Playwright configs, the production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration. The generated package-lock was assessed via dependency-version and npm audit evidence, not manually line by line.
+- Added an explicit required-correction index for all 105 active audit findings, alongside the 105-row impact/verification matrix and the one-primary-owner phase map. The three withdrawn findings are AUD-022, AUD-068 and AUD-109; AUD-026 and AUD-093 were never issued.
+- Reconfirmed all 14 PRD acceptance criteria have requirement IDs, source areas, existing evidence and owner phases. Detailed per-capability acceptance gaps remain assigned to later phases; this mapping does not claim those features are complete or verified.
+- D-015–D-024 are all accepted. D-019 migration remains a Phase 7 implementation responsibility; D-024 password recovery remains a Phase 5 implementation responsibility.
+- No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No new tests, lint, build, emulator or browser checks were run. The latest code-verification evidence remains CI #47894059378 on e6acb1d (verify passed; 50 Playwright passed, one Goals timezone/date-boundary failure).
+
 
 
 ### Next priority
@@ -169,10 +182,10 @@ Finish the remaining Phase 0 exit review: validate the per-finding correction in
 78. AUD-109 was withdrawn as a duplicate of AUD-086; its onboarding/Settings selector and E2E coverage evidence has been merged into the existing primary-Hijri Calendar finding.
 79. The same built-in feature key can be enabled as a Page capability and placed as a Tool View on the same Page, creating potentially duplicate surfaces; accepted D-022 prohibits same-key duplicate capability/Tool View surfaces; implementation remains open.
 80. The primary-Hijri selector/grid mismatch remains tracked under AUD-086; accepted D-023 keeps the Gregorian grid primary and disables primary-Hijri selection until a true grid is verified.
-80. Neither GitHub Actions workflow declares least-privilege GITHUB_TOKEN permissions; current effective token scope depends on repository defaults (AUD-110).
+81. Neither GitHub Actions workflow declares least-privilege GITHUB_TOKEN permissions; current effective token scope depends on repository defaults (AUD-110).
 
 ### Next action
-Complete final per-finding evidence/impact/correction/verification reconciliation; reconcile active documents and project memory, including AUD-105–AUD-107 and AUD-110; confirm all accepted decisions D-015–D-024 are represented consistently before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Validate the 105-row correction index against the detailed evidence, complete the final active-document/link consistency scan, and record the formal Phase 0 exit decision. The 150-file ownership inventory and 70-file PR #91 allocation have been independently revalidated; D-015–D-024 are accepted. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
