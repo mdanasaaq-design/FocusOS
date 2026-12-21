@@ -41,13 +41,13 @@ CI run #47894059378 on source head e6acb1d:
 - FocusOS is a configurable Personal Operating System, not a student/timetable/Pomodoro app.
 - Fixed system areas: Dashboard, Pages, Calendar and Settings; Tools are discoverable through the Tool Launcher and can run standalone or as Page views.
 - Pages are user-facing workspaces; Nodes are general-purpose organizational entities. Page and Node hierarchies are distinct.
-- `core` is the universal Node namespace. `study` remains a legacy namespace pending an approved migration decision.
+- `core` is the accepted universal Node namespace for Study/Work. `study` remains a legacy namespace pending the preservation-first, idempotent Phase 7 migration under D-019.
 - Capabilities define behavior; Tools are reusable applications; operational records remain separate from both. A record displayed in multiple views should remain the same underlying record.
 - Firestore data is owner-scoped under `users/{uid}`. Backup/restore is additive and preserves source data; no destructive migration without explicit approval.
 - Product defaults and behavior are governed by accepted D-020/D-021/D-023: device-detected timezone for new accounts with Asia/Kolkata fallback, English fully supported with other languages marked partial, and Gregorian primary calendar with optional secondary Hijri display.
 - Preserve stable IDs, Page/Node associations, history and existing collection contracts.
 
-## Highest-priority open audit findings (105 active findings recorded through AUD-110; AUD-068 and AUD-109 are withdrawn)
+## Highest-priority open audit findings (105 active findings recorded through AUD-110; AUD-022, AUD-068 and AUD-109 are withdrawn)
 
 See the continuous audit for full evidence and acceptance criteria. Key current findings:
 
