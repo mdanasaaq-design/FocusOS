@@ -92,7 +92,11 @@ export function formatDate(value, locale = "en-IN", timeZone = getDefaultTimeZon
   try {
     return new Intl.DateTimeFormat(locale || "en-IN", formatOptions).format(date);
   } catch {
-    return new Intl.DateTimeFormat("en-IN", { ...formatOptions, timeZone: "UTC" }).format(date);
+    try {
+      return new Intl.DateTimeFormat("en-IN", formatOptions).format(date);
+    } catch {
+      return new Intl.DateTimeFormat("en-IN", { ...formatOptions, timeZone: "UTC" }).format(date);
+    }
   }
 }
 
