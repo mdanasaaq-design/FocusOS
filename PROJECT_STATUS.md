@@ -9,7 +9,7 @@
 - Phase 0 exit gate passed on 2026-12-21.
 - The sequential roadmap and 150-file ownership baseline are recorded in docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
 - PR #91 remains open/draft and is preserved as mixed-phase source material; no part of it was merged wholesale.
-- PR #92 remains open/draft as the earlier documentation-only transition. This Phase 1 branch carries the reconciled Phase 0 documentation forward alongside the Phase 1 work.
+- PR #92 is superseded by PR #93, which carries the reconciled Phase 0 documentation forward alongside Phase 1 implementation. PR #92 will be closed after the replacement PR's verification is confirmed.
 
 ### Phase 1 work implemented — verification pending
 - Added strict canonical date-key validation, UTC calendar-day arithmetic, timezone-aware today/day-difference/greeting helpers, locale-aware date formatting, and stable month-grid keys in src/lib/dates.js.
