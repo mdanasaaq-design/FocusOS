@@ -122,7 +122,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [x] Record the parent/independently-trashed-child restore defect and its owning Phase 7 regression acceptance (AUD-043); implementation is deliberately deferred.
 - [x] Record the Dashboard subscription read-failure gap and its owning Phase 9 regression acceptance (AUD-044); implementation is deliberately deferred.
-- [x] Add explicit impact/verification and required-correction indexes for all 105 recorded findings; seven Phase 0 findings are verified/closed and 98 implementation findings remain active.
+- [x] Add explicit impact/verification and required-correction indexes for all 98 active findings; seven Phase 0 findings are verified/closed with resolution records, and three duplicates are withdrawn.
 - [x] Reconcile active documentation authority links and mark old phase plans, benchmark, site map and source-audit snapshots as historical; final cross-document scan remains the exit-gate check.
 - [x] Resolve Phase 0 product/architecture decisions D-015–D-024; implementation remains assigned to the owning phases.
 - [x] Pass the Phase 0 exit gate before starting Phase 1 — accepted 2026-12-21; Phase 1 remains queued.
