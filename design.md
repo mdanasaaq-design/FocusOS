@@ -211,7 +211,7 @@ The authenticated browser suite checks primary work surfaces at 320px, 375px, 76
 - Tools are discovered through the Tools launcher. A Tool View placed on a Page is a configured presentation of the same underlying records, not a second feature or duplicate data store.
 - Explain the difference between enabling a Page capability and placing a Tool View. The choice must be understandable at the point of configuration.
 - Onboarding must use the same product terminology and entity type as the action it performs. Do not label a Page creation action as Node creation.
-- Legacy specialist routes are not primary navigation surfaces unless Phase 0 approves a distinct user purpose. Preserve their records and compatibility until replacement and migration behavior are verified.
+- Legacy specialist routes are not primary navigation surfaces unless a later UX decision establishes a distinct purpose. Under accepted D-018, preserve compatibility routes and records until replacement and migration behavior are verified; Timetables remain non-primary.
 - The desktop and mobile navigation must provide a discoverable path to Tools. The fixed system areas remain Dashboard, Pages, Calendar and Settings.
 - The current language catalogue is partial. The UI must not imply complete translation until all user-facing strings for a language are translated and verified.
 
