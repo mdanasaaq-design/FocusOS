@@ -555,3 +555,12 @@ The intended dependency direction is inward and acyclic:
 
 Cross-cutting utilities (date keys, preference normalization and validation) remain pure modules. A module may depend on a lower-level shared contract, but must not create a circular dependency or import a higher-level feature surface. Feature-owner phases may migrate existing violations when touching their owned files; Phase 1 does not authorize a repository-wide rewrite.
 
+### 7.19 Shared asynchronous and validation state contract
+
+- Read operations distinguish initial loading, ready-with-data, ready-empty and failed states. A failed query is never rendered as an empty collection, and a partial snapshot is never labelled complete.
+- Mutation operations distinguish idle, submitting, acknowledged-success and failure. Success feedback follows a persisted acknowledgement, not a local optimistic assumption.
+- Validation errors are associated with the relevant field or operation, preserve the user's draft and provide a clear correction path. Invalid data is rejected at the application boundary and revalidated at persistence boundaries where required.
+- A read retry re-establishes the failed read/subscription and preserves valid cached data and unrelated local drafts. A mutation retry reuses the original stable operation/document ID; it does not create a second record because the first response was ambiguous.
+- Error presentation is actionable but does not expose stack traces, credentials, private record contents or raw provider internals. Diagnostic logs must omit authentication tokens, secrets and unnecessary personal data.
+- Loading, empty, validation and error states must be keyboard/screen-reader accessible and consistent across Page, Node, Tool and system-area surfaces. Visual implementation belongs to the UX/UI/frontend owner phases; this section defines the state semantics.
+
