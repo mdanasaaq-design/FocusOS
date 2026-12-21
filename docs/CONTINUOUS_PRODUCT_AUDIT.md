@@ -246,6 +246,29 @@ Create and maintain a traceability table as requirements are reconciled:
 | SEC-01 | Owner isolation, dependencies, environment secrets, deployment target and Hosting response policy meet production security baseline | rules.md; architecture.md; roadmap Phase 6/11 | firestore.rules; .gitignore; firebase.json; .firebaserc; package.json; deployment preflight | Firestore rules emulator; npm audit; production smoke | Partial; high dependency advisories, incomplete env ignore, preflight/project pinning and security headers remain open (AUD-012/AUD-058/AUD-060/AUD-079/AUD-103) | Phase 6/10/11 |
 
 
+### PRD acceptance-criteria coverage index
+
+The 14 normative acceptance criteria in prd.md §14 are mapped to the existing requirement rows above. This index makes the full PRD acceptance surface navigable; it does not claim that every behavior is implemented or verified.
+
+| PRD §14 criterion | Requirement IDs | Primary source areas | Acceptance evidence / remaining gate |
+|---|---|---|---|
+| 1. Authenticated access and protected areas | AUTH-01, AUTH-04 | App route gate, AuthProvider, Firestore rules | Auth/rules E2E and emulator; direct UID transition remains a Phase 5 P1 gate (AUD-049). |
+| 2. Identity and persisted preferences | SET-01, CAL-03 | ProfileSetup, Settings, SystemPreferences, PreferenceRuntime, preferences/date helpers | Preference unit/E2E; hydration, editor ownership, full date/time/RTL coverage remain later-phase gates. |
+| 3. User-defined Node creation, editing and hierarchy | NODE-01, NODE-02, NODE-03 | NodeDetail, nodes repository, nodeTree, node values/activity | Node-tree/path emulator and E2E; archive UI, atomic history, typed fields and draft conflicts remain open. |
+| 4. Page renders configured fields/views without owning linked data | PAGE-01, TOOL-01, CUSTOM-01 | Pages, UserPage, PageCapabilityRuntime, Tool Registry, capability activity | Page/shared-record tests; duplicate-surface prevention and custom-record lifecycle remain open. |
+| 5. Empty Page and opt-in navigation | PAGE-02, PAGE-04 | Pages, pages repository, Sidebar, pageTree | Page creation E2E; hidden-parent navigation is a D-017 implementation gate. |
+| 6. Node capability assignment and configuration | NODE-01, NODE-02, CUSTOM-01 | NodeDetail, NodeCapabilityDataEditor, capabilities registry, userCapabilities | Node capability E2E and validation tests; typed/required field and retry gaps remain open. |
+| 7. Dashboard editing belongs to designated configuration surface | DASH-01, SET-01 | Dashboard, DashboardBuilder, Settings/SettingsHub | Dashboard configuration E2E; Settings consolidation is owned by Phase 4. |
+| 8. Dashboard layout persistence | DASH-01, DASH-02 | DashboardBuilder, DraggableDashboardGrid, dashboard module | Dashboard persistence E2E and metric unit tests; live bindings and error states remain open. |
+| 9. Calendar, events and regional date/time behavior | CAL-01, CAL-02, CAL-03, TIME-01 | Calendar, planning, reminders, dates, timetable | Planning/timetable unit and browser tests; timezone readiness, reminder semantics, query scope and Hijri grid remain open. |
+| 10. Records and history survive refresh/re-authentication | DATA-01, DATA-02, DATA-04, TASK-01, FOCUS-01, HABIT-01, GOAL-01, FIT-01, STUDY-01 | Export/restore, migration, Activity repositories and feature runtimes | Emulator and authenticated E2E; per-domain history, migration and retry gaps remain assigned to Phases 6–8. |
+| 11. Cross-user private data isolation | AUTH-01, AUTH-04, SEC-01 | AuthProvider, data repositories, Firestore rules | Owner-isolation emulator matrix; UID transition and full path audit remain release gates. |
+| 12. Legacy data and replacement compatibility | DATA-02, DATA-04, STUDY-01, TIME-01, D-018 | Legacy migration, export manifest, legacy routes, Study/Timetable | Migration failure/retry and backup tests; route retirement is conditional on replacement acceptance. |
+| 13. Mobile, keyboard and accessible interaction | UX-02, SET-01 | Shared layout, Sidebar, SystemPreferences, index.css | Responsive/focus/reduced-motion checks exist; six tagged checks are excluded from standard CI and screen-reader/contrast review remains open. |
+| 14. Automated, authenticated, rules and release evidence | TEST-01, REL-01, SEC-01 | package scripts, CI, Playwright, emulator, production smoke and Firebase config | Exact-head CI and smoke evidence; Phase 10/11 release gates remain open. |
+
+**Coverage conclusion:** All 14 PRD acceptance criteria now have explicit requirement-ID, source-area and evidence/owner mappings. The mapping identifies known gaps rather than treating documentation or code presence as proof. Remaining acceptance work is implementation/verification assigned to Phases 1–11; Phase 0 must still reconcile every finding and unmerged PR #91 file against this map and the ownership matrix.
+
 ## 8. Sequential audit and implementation cadence
 
 - **Before Phase 1:** complete the repository-wide baseline audit, product-scope reconciliation, requirements traceability, file ownership matrix and active documentation reconciliation. Phase 0 is not complete until its exit gate passes.
