@@ -213,6 +213,10 @@
 
 - scripts/test-dateContracts.mjs — Phase 1; regression coverage for canonical date keys, configured-timezone arithmetic, locale formatting and preference normalization.
 
+## 3A. New implementation/test file assignments
+
+- scripts/test-dateContracts.mjs — Phase 1; regression coverage for canonical date keys, configured-timezone arithmetic, locale formatting and preference normalization.
+
 ## 4. Files requiring special handling
 
 | File or group | Current finding | Required disposition |
