@@ -1,6 +1,6 @@
 # FocusOS — Master Development Roadmap
 
-**Status:** Owner-approved development strategy; Phase 0 audit is active  
+**Status:** Owner-approved development strategy; Phase 0 audit is active — product decisions resolved, traceability and final reconciliation remain  
 **Adopted:** 2026-12-08  
 **Product objective:** Deliver FocusOS as a coherent, reliable, secure and intuitive Personal Operating System.
 
@@ -44,7 +44,7 @@ Work:
 - Identify implemented, verified, incomplete, duplicated, misplaced, obsolete and defective functionality.
 - Trace the active routes, navigation, Page/Node/Tool model, data flows, Firestore collections, migrations, backups, tests and CI.
 - Decide which existing work should be preserved, completed, consolidated, redirected or retired.
-- Record unresolved product decisions instead of inventing answers.
+- Record unresolved product decisions; the product owner has delegated the Phase 0 decisions D-015–D-018 and D-020–D-023 to the project lead, and these are now recorded as accepted in docs/DECISIONS.md.
 - Produce the file ownership matrix, dependency map, prioritised findings and a reconciled backlog.
 - Reconcile all active project documentation and clearly mark historical plans.
 
@@ -53,7 +53,7 @@ Exit gate:
 - Relevant source files, callers, tests and data contracts reviewed; remaining review gaps explicitly listed.
 - Every known issue has severity, evidence, impact, disposition and verification requirement.
 - Unmerged PR #91 work is mapped and preserved.
-- Product scope and unresolved owner decisions are explicit.
+- Product scope and unresolved owner decisions are explicit. D-015–D-018 and D-020–D-023 are accepted; D-019 remains a Phase 1/7 architecture dependency.
 - Active documentation agrees on one roadmap and one status source.
 - No implementation phase begins while a P0 audit gap or material product ambiguity remains.
 
@@ -381,7 +381,7 @@ These are temporary protections against incidental changes, not claims that thei
 
 Do not freeze yet: App.jsx/Sidebar, Settings surfaces, Dashboard, PageCapabilityRuntime, feature screens, or the legacy routes. Their ownership and consolidation work is explicitly scheduled.
 
-## 6. Product decisions to close in Phase 0
+## 6. Phase 0 product decision disposition
 
 The following must be resolved from current product direction and owner intent before affected implementation begins:
 
@@ -399,7 +399,7 @@ The following must be resolved from current product direction and owner intent b
 - Whether the same built-in feature may appear both as a Page capability and as one or more Tool Views on the same Page, and how duplicate surfaces are prevented or explained (D-022).
 - Whether a primary Hijri month grid is a first-release requirement or whether the product should retain Gregorian month grids with secondary Hijri dates until full support exists (D-023/AUD-086).
 
-Until decided, preserve existing records and avoid destructive cleanup.
+All decisions preserve existing records. No destructive cleanup, migration, Firestore rules deployment or production deployment is authorized. D-019 remains a Phase 1/7 dependency.
 
 ## 7. Progress reporting
 
