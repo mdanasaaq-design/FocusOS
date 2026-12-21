@@ -1,6 +1,26 @@
 # FocusOS — Current Verification Baseline
 
-## 2026-12-21 — Verification currency
+## 2026-12-21 — Phase 1 implementation verification pending
+
+**Branch:** phase/1-architecture-contracts  
+**Base:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436  
+**Scope:** Phase 0 documentation transition plus Phase 1 engineering contracts. The branch does not import PR #91's mixed-phase implementation changes.
+
+Implemented changes include:
+- Shared date-key validation, timezone-aware day arithmetic, date formatting, month-grid keys and deterministic date contract tests.
+- Preference language validation sourced from the translation catalogue.
+- Firebase default-app reuse and one-time emulator initialization under Vite HMR.
+- Node.js engine range and matching lockfile metadata.
+- Environment-file ignore policy and public-only VITE configuration guidance.
+- Architecture and decision documentation for domain boundaries, owner-scoped persistence, stable IDs, retries and failure semantics.
+
+**Verification:** no test, lint or build result is claimed yet. The new test script is included in npm test; exact-head CI must run before any Phase 1 acceptance. Firestore emulator and browser tests are also pending. Do not mark Phase 1 complete until the full applicable CI suite passes and the diff is reviewed.
+
+No Firestore rules, dependency versions, production data, Firebase project settings or deployment configuration were changed.
+
+---
+
+# Historical verification evidence — 2026-12-21 Phase 0 closeout
 
 Since the exact-head CI run recorded below, PR #92 received documentation-only Phase 0 decision and traceability updates. The Phase 0 exit gate passed on 2026-12-21; seven Phase 0 findings are verified/closed and 98 implementation findings remain active with one owner phase, impact, required correction and closure verification. D-015–D-024 are accepted; implementation and migration remain assigned to their owning phases. All 14 PRD acceptance criteria are mapped to requirement IDs, source areas, evidence and owner phases. No application source, dependencies, Firebase configuration, Firestore rules, production data or deployment changed, and no new tests, lint, build, emulator or browser checks were run. CI run #47894059378 on implementation commit e6acb1d remains the latest observed code-verification evidence. The completed source audit is not a test pass or acceptance of the audited implementation. All dated verification entries below this current handoff are historical snapshots; the current audit ledger has 98 active implementation findings, seven verified/closed Phase 0 findings and three withdrawn findings.
 
