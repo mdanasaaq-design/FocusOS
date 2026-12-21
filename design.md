@@ -225,3 +225,8 @@ The authenticated browser suite checks primary work surfaces at 320px, 375px, 76
 - The language selector clearly marks non-English catalogues as partial; English is the only fully supported first-release language (D-021).
 - A Page Builder must prevent duplicate same-key capability and Tool View surfaces (D-022).
 - Gregorian is the first-release primary Calendar grid. Secondary Hijri dates may be shown; the UI must not imply that a Hijri primary grid exists before it is implemented and verified (D-023).
+
+
+## 18. Account recovery interaction
+
+Password recovery is a required first-release account workflow (D-024). The sign-in surface must provide a discoverable reset path, accept an email address, and display a generic confirmation that does not reveal whether the address is registered. Loading, invalid input, network failure, rate limiting and successful request states must be accessible and recoverable. Email verification is not mandatory for the initial single-owner release.
