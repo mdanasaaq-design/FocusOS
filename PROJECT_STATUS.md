@@ -5,7 +5,7 @@
 **Current phase:** Phase 0 — Product definition and complete repository audit
 
 **Current handoff note:** This 2026-12-21 block through the Next priority section is authoritative. All later dated status entries and legacy Next Task notes are historical checkpoints; they do not override the active phase, backlog or audit ledger above. Use tasks.md for remaining work and docs/CONTINUOUS_PRODUCT_AUDIT.md for findings.  
-**Status:** In progress; product decisions D-015–D-018 and D-020–D-023 are now accepted. No new implementation phase is active.
+**Status:** In progress; product decisions D-015–D-024 are now accepted. No new implementation phase is active.
 
 ### Repository baseline
 - Repository: mdanasaaq-design/FocusOS.
@@ -35,7 +35,7 @@
 - [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
 - [x] Resolve product decisions D-015–D-018 and D-020–D-023; D-019 remains a Phase 1/7 dependency.
 - [ ] Complete final per-finding and source-to-test reconciliation.
-- [x] Resolve and record delegated Phase 0 decisions D-015–D-018 and D-020–D-023; retain D-019 as a Phase 1/7 dependency.
+- [x] Resolve and record delegated product/architecture decisions D-015–D-024; implementation remains assigned to the owning phases.
 - [x] Inventory active routes, backup families, migration entry points and Firestore owner boundary.
 - [x] Map all 105 active audit findings to exactly one primary owner phase; withdraw duplicate AUD-022.
 - [x] Allocate all 70 PR #91 changed files to the new phase model and independently match all 70 changed paths to the ownership matrix; semantic acceptance and re-porting decisions remain open.
@@ -74,7 +74,7 @@
 
 
 ### Next priority
-Finish the remaining Phase 0 evidence reconciliation: validate all 14 PRD acceptance criteria against the requirement index; confirm every active audit finding has an owner phase, severity, evidence and acceptance test; review all 70 PR #91 changed files against the ownership matrix and the exact source baseline; reconcile all active documents; then run the Phase 0 consistency checks and update the exit-gate decision. D-015–D-018 and D-020–D-023 are accepted. D-019 remains a Phase 1/7 architecture dependency. No application implementation phase may start until the Phase 0 exit gate is objectively satisfied.
+Finish the remaining Phase 0 evidence reconciliation: validate all 14 PRD acceptance criteria against the requirement index; confirm every active audit finding has an owner phase, severity, evidence and acceptance test; review all 70 PR #91 changed files against the ownership matrix and the exact source baseline; reconcile all active documents; then run the Phase 0 consistency checks and update the exit-gate decision. D-015–D-024 are accepted; implementation remains assigned to their owning phases. No application implementation phase may start until the Phase 0 exit gate is objectively satisfied.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
