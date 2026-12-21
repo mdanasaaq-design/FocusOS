@@ -533,3 +533,12 @@ D-019 is accepted: universal core Nodes are authoritative for Study/Work. Phase 
 - Multi-step operations report partial completion explicitly. A success message is shown only after the relevant persisted operation has been acknowledged; a failed later step must not be presented as a complete workflow.
 - Migration identity is deterministic from source collection/document identity and migration scope, or equivalently protected by per-record checkpoints. A migration marker is written only after complete validation and processing. Source records remain intact until a separately approved retirement.
 - Read/subscription errors and mutation errors are separate states. Retry re-establishes the failed read/listener without silently clearing another error or discarding an unsaved local draft. Partial snapshots are not presented as complete data.
+
+### 7.18 GitHub Actions token permission contract
+
+- Every workflow declares explicit least-privilege permissions. The default for verification and read-only smoke workflows is contents: read; do not rely on GitHub's repository-wide default token permissions.
+- The current CI workflow only checks out source, installs dependencies, runs tests/builds, starts local Firebase emulators and uploads test artifacts. It does not need repository write, pull-request write, deployment, package publish or OIDC permissions.
+- The current production-smoke workflow checks out source and tests the already deployed Hosting URL. It does not deploy and does not need write or OIDC permissions.
+- If a future job genuinely needs GitHub API writes or cloud identity federation, grant only the required permission at that job level and record the reason. For OIDC-based deployment, id-token: write is restricted to the deployment job; it is not a workflow-wide default.
+- Never expose deployment credentials to fork-originated pull requests. Do not use write-all, contents: write or broad repository permissions as a convenience.
+- Phase 10 applies the approved policy to ci.yml and Phase 11 applies it to production-smoke.yml. This architecture decision does not modify those workflow files during Phase 1.
