@@ -130,44 +130,40 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Source:** Owner direction in the 2026-12-08 FocusOS project conversation; docs/FILE_OWNERSHIP_MATRIX.md.
 
 
-## D-015 — Node deletion and retention policy (2026-12-08)
+## D-015 — Node deletion and retention policy (2026-12-21)
 
-- **Status:** Proposed — owner decision required before Phase 0 exit
-- **Decision under consideration:** Whether Nodes remain archive/restore-only, gain a 30-day Trash lifecycle, or support another explicit deletion policy.
-- **Current implementation:** Node archive/restore exists; there is no permanent-delete operation or Node Trash flow. Node values and activity are stored in nested subcollections, and operational records may reference Nodes.
-- **Proposed interim safeguard:** Keep Nodes archive/restore-only. Do not add permanent deletion or recursive cleanup until the owner approves the retention and recovery contract.
-- **Alternatives and trade-offs:** Archive-only preserves history but can accumulate unused Nodes; Trash supports recovery but requires recursive descendant and reference handling; permanent deletion is simpler for users but risks destroying Node history and dangling linked records.
-- **Required consequences if deletion is approved:** Define descendant behavior, Node values/activity subcollections, Activity/Dashboard references, backup/restore, recovery and retention before Phase 7 implementation.
-- **Source:** AUD-027 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `prd.md` §5.2.
+- **Status:** Accepted
+- **Decision:** Nodes are archive/restore-only for the first release. FocusOS will not add a Node Trash or permanent-delete operation in the current product scope.
+- **Rationale:** Node values, activity history, descendant relationships and operational records can depend on Node identity. Archive/restore provides a recoverable lifecycle without introducing a high-risk recursive deletion protocol before the broader Node contract is stable.
+- **Consequences:** Archived Nodes remain persisted and included in backup/restore. UI must make archive/restore clear. Permanent deletion, recursive descendant handling and reference cleanup are deferred; no existing Node data is deleted. Revisit only with a documented retention need and complete recovery contract.
+- **Source:** AUD-027; prd.md §5.2; architecture.md Node lifecycle contract.
+## D-016 — Task recurrence and reminder delivery semantics (2026-12-21)
 
-## D-016 — Task recurrence and reminder delivery semantics (2026-12-08)
+- **Status:** Accepted
+- **Decision:** Recurrence and reminders are separate concepts. The Task control that creates the next task after completion is named **Repeat**, not Reminder. Task/Habit reminder times are optional preferred-time metadata only until a real delivery mechanism is implemented and verified; the product must not claim that they send notifications.
+- **Rationale:** A recurrence rule changes task lifecycle, while a reminder alerts a person. Conflating them creates false expectations and hides the absence of notification delivery.
+- **Consequences:** Update labels, help text and PRD terminology. Preserve existing stored values and interpret legacy recurrence fields compatibly. Notification delivery, permission prompts, scheduling, offline behavior and delivery history require a separate architecture/UX contract and tests before being advertised.
+- **Source:** AUD-034; PRODUCT_DIRECTION.md; Task and Habit runtime.
+## D-017 — Navigation visibility for child Pages with hidden ancestors (2026-12-21)
 
-- **Status:** Proposed — owner decision required before Phase 0 exit
-- **Decision under consideration:** Separate recurrence from reminders. The current Task control labeled “Reminder” actually configures completion-driven recurrence; Habit reminder time is stored/displayed but no notification is delivered.
-- **Proposed interim direction:** Rename the Task control to “Repeat” and reserve “Reminder” for a behavior that actually alerts the user. Decide whether Task/Habit reminders are display-only preferred times, in-app alerts while FocusOS is open, or device notifications.
-- **Alternatives and trade-offs:** Display-only preferences are simple but must be labeled honestly; in-app alerts need an active-session scheduler; device notifications require permission, scheduling, offline behavior and potentially additional Firebase infrastructure.
-- **Required consequences:** Update PRD/Product Direction, define permissions and delivery semantics, and add tests before advertising reminders as functional.
-- **Source:** AUD-034 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.
+- **Status:** Accepted
+- **Decision:** A child Page with showInNavigation = true remains discoverable even when its parent is hidden. It is promoted to the nearest visible navigation level (or root level) without changing its actual parentId or stored hierarchy.
+- **Rationale:** A visibility setting must have an observable effect. Navigation presentation must not silently rewrite the user's Page structure.
+- **Consequences:** Sidebar and Page search show the visible child as a first-class navigation item; breadcrumbs and Page hierarchy continue to reflect its real parent. Active state, Dashboard pinning and keyboard/search navigation must use the same rule. Add authenticated browser coverage.
+- **Source:** AUD-032; PRODUCT_DIRECTION.md; Page hierarchy contract.
+## D-018 — Legacy specialist route retirement and compatibility policy (2026-12-21)
 
-## D-017 — Navigation visibility for child Pages with hidden ancestors (2026-12-08)
-
-- **Status:** Proposed — owner decision required before Phase 0 exit
-- **Decision under consideration:** How a child Page configured for primary navigation behaves when its parent Page is hidden from navigation.
-- **Proposed direction:** A child with `showInNavigation = true` should remain discoverable by being promoted to the nearest visible ancestor or root level while retaining its actual `parentId`. This matches the Page editor's promise that a visible Page appears alongside the fixed system areas.
-- **Alternative:** Require every ancestor to be visible and make the child visibility control inherit/reflect that constraint. This preserves strict tree navigation but must not silently accept an ineffective visible setting.
-- **Required consequences:** Implement the chosen rule in Sidebar and Page editor, including search, active state and Dashboard-pinned children; add authenticated browser tests.
-- **Source:** AUD-032 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.
-
-
-## D-018 — Legacy specialist route retirement and compatibility policy (2026-12-08)
-
-- **Status:** Proposed — owner decision required before Phase 0 exit
-- **Decision under consideration:** What happens to legacy `/habits`, `/pomodoro`, `/exercise`, `/study` and `/timetables` routes after their data is migrated or replaced by Pages/Tools.
-- **Proposed direction:** Redirect overlapping routes to their new Tool equivalents only after the corresponding migration is validated; until then, use a read-only compatibility surface or clear migration warning. Preserve legacy source collections in backup/export.
-- **Alternatives and trade-offs:** Keep routes writable with explicit bidirectional synchronization (higher complexity); keep them as separate supported products (duplicate data model and UX); retire them with redirects after verified migration (simpler but requires a careful compatibility window).
-- **Required consequences:** Define per-route destination, migration completion state, source retention and rollback. Study and Timetables require explicit separate dispositions.
-- **Source:** AUD-037/AUD-038 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `PRODUCT_DIRECTION.md`.
-
+- **Status:** Accepted
+- **Decision:** Legacy routes are compatibility surfaces, not primary product navigation. Preserve each route and its data until its replacement workflow and any required migration are verified. Then redirect overlapping routes to the canonical Tool/Page destination without deleting source collections.
+- **Per-route disposition:**
+  - /habits: retain compatibility until the shared Habits Tool/View and legacy import are accepted; then redirect to the canonical Habits Tool.
+  - /pomodoro: retain compatibility until Focus Sessions fully replace the legacy timer, including pause/resume/reset, history and legacy-session preservation; then redirect to Focus.
+  - /exercise: retain compatibility until Workouts/Measurements provide equivalent verified workflows and preserve history; then redirect to the Fitness Tool.
+  - /study: retain compatibility until Study/Work is available over the approved universal Node model and existing IDs, hierarchy, fields, values and activity are preserved; then redirect to the canonical surface.
+  - /timetables: retain the current compatibility route and data, but do not promote it as a primary system area or expand it as a separate product until the UX phase defines its distinct role and Calendar integration. No destructive retirement or redirect is authorized by this decision.
+- **Rationale:** Users must not lose access to existing records or working workflows before a replacement is real. Compatibility is safer than premature route removal.
+- **Consequences:** Preserve all legacy data in backup/export. Route retirement is conditional on explicit acceptance tests and rollback readiness. No migration or deletion is implied by this decision.
+- **Source:** AUD-037/AUD-038; PRODUCT_DIRECTION.md; legacy route and data contracts.
 ## D-019 — Study namespace migration into universal Nodes (2026-12-08)
 
 - **Status:** Proposed — architecture decision required in Phase 1/7
@@ -178,45 +174,31 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Source:** AUD-038 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `src/modules/registry.js` and `src/data/legacyMigration.js`.
 
 
-## D-020 — First-run default timezone policy (2026-12-09)
+## D-020 — First-run default timezone policy (2026-12-21)
 
-- **Status:** Proposed — owner decision required before Phase 0 exit
-- **Decision under consideration:** Whether a new FocusOS account should default to the device-detected timezone, fixed Asia/Kolkata, or require an explicit onboarding choice.
-- **Current implementation:** `DEFAULT_PREFERENCES.timeZone` uses the device-resolved timezone and falls back to Asia/Kolkata only when detection is unavailable.
-- **Conflicting product record:** The product architecture blueprint and project memory state Asia/Kolkata as the default, while the blueprint also says FocusOS must not assume a particular timezone.
-- **Recommended direction for consideration:** Use the device timezone for new accounts, persist any explicit user selection, and never change an existing saved timezone automatically. This is consistent with a multi-region product, but the owner must approve it.
-- **Alternatives and trade-offs:** Fixed Asia/Kolkata provides a consistent India-first default but is surprising for users elsewhere; explicit onboarding avoids assumptions but adds setup friction.
-- **Required consequences:** Align `prd.md`, `architecture.md`, the product blueprint, `preferences.js`, onboarding copy and timezone tests. Do not migrate or overwrite existing users' saved timezone preferences.
-- **Source:** AUD-052; `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `src/lib/preferences.js`, `memory.md`.
+- **Status:** Accepted
+- **Decision:** New accounts use the device-detected IANA timezone as the initial default, falling back to Asia/Kolkata only when detection is unavailable. An explicit user selection is persisted. Existing saved timezones are never automatically changed.
+- **Rationale:** FocusOS is multi-region and should respect the user's actual local date/time without assuming a country. Device detection avoids unnecessary onboarding friction while retaining a deterministic fallback.
+- **Consequences:** Align PRD, architecture, blueprint, onboarding and tests. Date-only calculations use the persisted configured timezone. Do not migrate existing accounts or overwrite saved preferences.
+- **Source:** AUD-052; src/lib/preferences.js; architecture.md.
+## D-021 — Localization scope and partial-language release policy (2026-12-21)
 
-## D-021 — Localization scope and partial-language release policy (2026-12-09)
+- **Status:** Accepted
+- **Decision:** English is the only language claimed as fully supported for the first release. Keep Urdu, Hindi, Arabic, Telugu and Bengali selectable only while each is visibly marked **Partial translation** and the UI explains that untranslated feature copy falls back to English. Full language support is not a release prerequisite for the first release, but partial status must never be hidden. RTL support is not claimed complete until independently verified across all active surfaces.
+- **Rationale:** Honest capability disclosure is preferable to either implying complete translation or blocking the product indefinitely on five unfinished catalogues.
+- **Consequences:** Language selector, onboarding and Settings must show per-language status. Add string-coverage and RTL acceptance tests; do not claim full support until all user-facing strings and layout behavior pass.
+- **Source:** AUD-051; src/lib/i18n.js; design.md.
+## D-022 — Page capability and Tool View dual-surface semantics (2026-12-21)
 
-- **Status:** Proposed — owner decision required before Phase 0 exit
-- **Decision under consideration:** Whether the first production release requires full translation and RTL verification for all six listed languages, or whether English is the only fully supported language while other options remain explicitly marked partial.
-- **Current implementation:** English, Urdu, Hindi, Arabic, Telugu and Bengali are selectable. The shared translation catalogue currently contains only a small set of common labels per language; most feature copy falls back to English.
-- **Recommended direction for consideration:** Keep the six options only if the UI visibly labels partial translations and states the limitation; do not claim full language support until every user-facing string and RTL layout passes coverage.
-- **Alternatives and trade-offs:** Narrow the first release to English for stronger consistency, or delay release until all six languages are complete and verified.
-- **Required consequences:** Align the PRD, design standard, language selector, translation catalogue, RTL layout and automated string-coverage tests. The selector must never hide partial status.
-- **Source:** AUD-051; `src/lib/i18n.js`, `src/components/SystemPreferences.jsx`, `design.md`.
+- **Status:** Accepted
+- **Decision:** A Page must not render the same built-in feature twice through both a same-key Page capability section and a Tool View placement. For record-oriented features with a Tool definition, the Tool View is the configurable Page presentation. A capability may remain attached to a Node as a reusable behavior reference, but it is not a second duplicate Page surface for the same feature key.
+- **Rationale:** Duplicate same-key surfaces confuse users and create competing configuration while adding no data value. The shared-record contract remains unchanged.
+- **Consequences:** Page Builder validation prevents same-key capability/Tool View duplication and duplicate placements. Standalone and embedded views continue to use the same stable records; each distinct Tool View keeps isolated presentation configuration. Update PRD, architecture and design and test duplicate prevention and shared identity.
+- **Source:** D-003, D-006, D-009; Tool/capability traceability; Page Builder/runtime.
+## D-023 — Primary Hijri calendar support in the first release (2026-12-21)
 
-
-## D-022 — Page capability and Tool View dual-surface semantics (2026-12-13)
-
-- **Status:** Proposed — owner decision required before Phase 0 exit.
-- **Decision under consideration:** Whether a Page may enable a built-in capability and also place a Tool View for the same underlying feature key, producing two separate Page surfaces for the same record family.
-- **Observed implementation:** The built-in `CAPABILITIES` and `TOOL_DEFINITIONS` registries overlap. `Pages.jsx` stores Page capabilities and Tool View placements separately; `UserPage.jsx` renders capability navigation and Tool View placements separately through the shared runtime. The same key can therefore appear in both forms on one Page.
-- **Options:** (1) Allow both intentionally, with clear user-facing explanations and distinct purpose/configuration; (2) prevent duplicate same-key surfaces and make the Tool View the configurable Page presentation; or (3) define capability sections as the default Page surface and allow Tool Views only for additional, explicitly distinct views.
-- **Constraints:** Do not duplicate underlying records. Standalone Tools and Page-embedded Tool Views must retain shared record identity; view configuration must remain independent. The Page creation feature checklist must remain understandable and must not create duplicate UI unexpectedly.
-- **Required consequences:** Update PRD, architecture, design and Page Builder/runtime behavior; add acceptance tests for same-key capability plus Tool View, duplicate placement, record identity and independent view configuration.
-- **Source:** Requirements-to-code-to-test traceability in `docs/CONTINUOUS_PRODUCT_AUDIT.md` (Tool catalog and capability contracts); D-003, D-006, D-009; `src/modules/capabilities.js`, `src/tools/registry.js`, `src/pages/Pages.jsx`, `src/pages/UserPage.jsx`.
-
-
-## D-023 — Primary Hijri calendar support in the first release (2026-12-13)
-
-- **Status:** Proposed — owner decision required before Phase 0 exit.
-- **Decision under consideration:** Should FocusOS support a true Hijri primary month grid in the first release, or should the Calendar remain a Gregorian month grid with optional secondary Hijri dates?
-- **Observed implementation:** Onboarding and Settings allow `calendarSystem = "hijri"`, but `Calendar.jsx` still constructs Gregorian month cells and changes only the month label. The selected primary system is therefore not honored (AUD-086).
-- **Options:** (1) Implement a complete Hijri month grid for the supported Tabular and Umm al-Qura methods, including month lengths, month navigation, selected-day mapping and timezone-safe date keys; or (2) remove/disable the primary-Hijri selector until that behavior is implemented, retaining secondary Hijri display on Gregorian dates.
-- **Constraints:** Do not present a preference as supported when the UI does not honor it. Date keys, event associations, reminders and existing saved preferences must remain stable across any calendar-system change.
-- **Required consequences:** Align PRD, design, onboarding, Settings and Calendar; add deterministic tests for both methods, month boundaries, leap years, selected-day mapping, timezone transitions and secondary-date display.
-- **Source:** AUD-086 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `src/pages/Calendar.jsx`, `src/lib/hijri.js`, `src/components/SystemPreferences.jsx`, `src/pages/ProfileSetup.jsx`.
+- **Status:** Accepted
+- **Decision:** The first release uses the Gregorian month grid as the primary Calendar. Secondary Hijri dates may be displayed. The primary-Hijri selector is unavailable until a true Hijri month grid is implemented and verified for supported calculation methods.
+- **Rationale:** A preference must not claim behavior the Calendar does not implement. A Gregorian grid with a Hijri month label is misleading.
+- **Consequences:** Disable new selection of Hijri as the primary grid and explain the limitation. Existing saved preferences must not be silently overwritten; until the full grid exists, the effective displayed grid remains Gregorian with optional secondary Hijri dates. Preserve date keys and event associations. Add deterministic month-boundary, leap-year, timezone and selected-day tests before enabling primary Hijri.
+- **Source:** AUD-086; src/pages/Calendar.jsx; src/lib/hijri.js.
