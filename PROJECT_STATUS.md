@@ -7,12 +7,13 @@
 
 ### Phase 0 handoff
 - Phase 0 exit gate passed on 2026-12-21.
+- Audited e6acb1d baseline: 150 tracked files (77 under src/); current main: 142 tracked files (72 under src/). Five additional domain modules exist only on unmerged PR #91 and are not assumed present in this branch.
 - Current continuous audit: 95 active findings (14 P1, 78 P2, 3 P3; no P0); AUD-001/002/003/021/105/106/107 and AUD-045/052/058 are verified/closed. AUD-030 is transferred to Phase 4 for preference readiness and consumer migration.
 - The sequential roadmap and 150-file ownership baseline are recorded in docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
 - PR #91 remains open/draft and is preserved as mixed-phase source material; no part of it was merged wholesale.
 - PR #92 is superseded by PR #93, which carries the reconciled Phase 0 documentation forward alongside Phase 1 implementation. PR #92 will be closed after the replacement PR's verification is confirmed.
 
-### Phase 1 work implemented — verification pending
+### Phase 1 work implemented — final exact-head verification pending
 - Added strict canonical date-key validation, UTC calendar-day arithmetic, timezone-aware today/day-difference/greeting helpers, locale-aware date formatting, and stable month-grid keys in src/lib/dates.js.
 - Added deterministic Phase 1 date/timezone/preference regression coverage in scripts/test-dateContracts.mjs and included it in npm test.
 - Aligned preference language validation with the existing translation catalogue; retained English/en-IN defaults and the accepted device-timezone with Asia/Kolkata fallback policy.
@@ -23,7 +24,7 @@
 - Added the new test file to the ownership matrix as a Phase 1 post-baseline file.
 
 ### Verification state
-- GitHub Actions run #50813965572 on code head a2f2e5e passed npm ci, lint, npm test (including the date contract suite) and production build. Its E2E job is still running. Documentation-only commits followed that code head, so exact final-head CI remains required.
+- GitHub Actions run #50814788418 on code head 0d02f56 passed npm ci, lint, npm test (including the date contract suite), production build, Firestore emulator regressions and authenticated Playwright (27/27). D-030/D-031 and audit/documentation closeout commits followed that code head; exact final-head CI is still required.
 - No Firestore rules, dependency versions, production data or Firebase deployment were changed.
 - Phase 1 code verification run #50814788418 passed: unit/domain tests, build, Firestore emulator regressions and 27/27 authenticated Playwright tests. The run used code head 0d02f56; D-030/D-031 and final documentation updates followed. A final exact-head CI run and closure of the Phase 1 audit findings remain required.
 
