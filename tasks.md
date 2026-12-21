@@ -294,4 +294,4 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - Settings has duplicate Page Builder and preference editors; PageCapabilityRuntime and lib/data.js need bounded ownership/refactoring.
 - Production Hosting source SHA and deployed Firestore rules provenance are not established.
 
-Do not start Phase 1 until all Phase 0 checklist items and its exit gate are satisfied.
+Phase 0 exit gate passed on 2026-12-21; Phase 1 is active. Do not start Phase 2 until Phase 1's exit gate is satisfied.
