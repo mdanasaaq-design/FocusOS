@@ -68,7 +68,7 @@ Work:
 - Define domain ownership, repository boundaries, application services and dependency direction.
 - Define stable IDs, ownership, persistence, lifecycle, archive/trash, idempotency, retry and migration contracts, including universal core Node archive/restore and Study namespace convergence.
 - Stabilise Firebase app initialization and the shared preference, locale and timezone/date-key contracts before dependent authentication, database and feature phases.
-- Unify date-only arithmetic, locale formatting, reminder recurrence, Calendar grids and Hijri conversion around the configured timezone/locale (AUD-030).
+- Define and test shared date-only arithmetic and locale/timezone formatting contracts in Phase 1 (AUD-030); Phase 4/8/9 apply the stable interface to preference readiness, reminder recurrence, Calendar grids, Hijri conversion and Dashboard date windows.
 - Define authentication-to-data access boundaries, Firestore ownership/security model and backup inventory.
 - Define the least-privilege GitHub Actions token policy and per-workflow permission matrix, starting with `contents: read`; Phase 10 applies it to `ci.yml` and Phase 11 applies it to `production-smoke.yml` according to file ownership (AUD-110).
 - Define shared error, loading, empty, validation and recovery contracts.
