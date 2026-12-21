@@ -140,6 +140,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Define Firestore query, validation, authorization and backup contracts.
 - [ ] Ignore `.env*` by default while allowing `.env.example`; document that browser-exposed `VITE_*` values must never contain server secrets (AUD-058); implementation is present, tracked-file scan pending.
 - [ ] Define error/recovery and shared state contracts.
+- [x] Accept the least-privilege GitHub Actions permission policy (D-029); workflow file changes remain owned by Phases 10/11.
 - [ ] Run exact-head CI, review the full diff and pass the Phase 1 architecture exit gate.
 
 ## Phase 2 — UX and information architecture
