@@ -69,7 +69,7 @@
 2. Page hierarchy and Page navigation visibility are separate concerns.
 3. Creating a Page must not automatically require a sidebar entry.
 4. Page behavior is configured through fields, capabilities, capability configuration and presentation settings.
-5. The Pages area (`/pages`) is the Page Builder (formerly called Workspace; `/workspace` only redirects); Settings is the configuration surface; Page Detail is the runtime surface.
+5. The Pages area (`/pages`) is the sole Page Builder (formerly called Workspace; `/workspace` only redirects) and owns Page creation, hierarchy, identity, fields, capabilities, Tool Views and Page presentation/navigation settings. Settings owns account-wide preferences, Dashboard layouts/widgets, backup/restore and system-wide configuration; it must not duplicate Page editing. Page Detail is the runtime surface.
 6. Do not create product categories by treating parent Pages as predefined life areas.
 
 ## 7. Collaboration Rules
@@ -80,7 +80,7 @@
 4. The user is the product owner and final approver for product-direction changes, production deployment, production-data operations, and irreversible/security-sensitive decisions.
 5. Do not use Antigravity in the FocusOS workflow.
 6. Record approved scope and durable decisions in the task and decision documents.
-7. Follow `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and its gates in `docs/PHASE_EXECUTION_CHECKLIST.md`.
+7. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active sequential phase order; use `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze rules. The old `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` are historical only.
 8. Do not have agents edit the same files concurrently; ChatGPT owns integration and the final GitHub diff.
 
 ## 8. Deployment Rules
@@ -90,3 +90,15 @@
 3. Deploy Firestore rules separately when they change.
 4. Verify authentication, protected routes, dashboard rendering, and data persistence after deployment.
 5. Record deployment-related failures and resolutions in project memory or tracking documents.
+
+
+## 9. Sequential development and file ownership
+
+- Follow docs/MASTER_DEVELOPMENT_ROADMAP.md as the only active phase order.
+- Phase 0 audit and product-scope reconciliation must pass before new implementation phases begin.
+- Never implement dependent phases in parallel.
+- Every tracked file has one primary owner phase in docs/FILE_OWNERSHIP_MATRIX.md. Assign new files before creating them.
+- Freeze a file after its owner phase passes acceptance. Reopen only for a reproduced defect, security/data-integrity issue or approved contract change, with a documented reason and regression test.
+- Do not edit shared files merely because a feature needs a quick change. First use the stable contract or add a feature-specific module owned by the active phase.
+- Each feature must pass Engineering, Product and Experience acceptance. Code presence, a passing build or a green partial test suite is not sufficient.
+- Keep old phase documents as historical records; do not revive their percentages or execution order.
