@@ -5,10 +5,10 @@
 **Current active phase:** Phase 0 complete — exit gate passed 2026-12-21; Phase 1 queued, not started  
 **Last reconciled:** 2026-12-21
 
-Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate a new overall percentage until Phase 0 defines the accepted scope and phase criteria.
+Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate an overall completion percentage; report each phase against its own measurable exit criteria.
 
 ## Phase 0 — Product definition and repository audit
-**Status: In progress**
+**Status: Complete — exit gate passed 2026-12-21**
 
 - [x] Verify repository, default branch, integration branch, PR #91 and exact baseline commits.
 - [x] Inventory the audited branch tree: 150 tracked files, including 77 files under src/.
