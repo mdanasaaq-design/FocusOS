@@ -607,22 +607,22 @@ Release readiness requires, at minimum:
 - Repository: mdanasaaq-design/FocusOS.
 - Default branch baseline: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.
 - Audited implementation baseline: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
-- PR #91 remains open/draft with a 70-file mixed implementation diff; preserve it and do not merge it wholesale.
-- PR #92 is the open/draft documentation and roadmap transition on docs/layered-roadmap-transition. It does not include application source or dependency changes.
+- PR #91 remains open/draft with a 70-file mixed implementation diff across nine new owner phases; all 70 changed paths were re-fetched and matched to the ownership matrix. Preserve it and do not merge it wholesale.
+- PR #92 is the open/draft documentation and roadmap transition on docs/layered-roadmap-transition; its 29 changed paths are documentation/planning only (27 baseline docs plus the two new planning authorities). It contains no application source, dependency, Firebase rules or deployment changes.
 - The baseline contains 150 tracked files, including 77 under src/. FILE_OWNERSHIP_MATRIX.md assigns all 150 exactly once, with no missing, extra or duplicate paths.
 - All 77 tracked source files have been reviewed line by line. The complete 1,437-line PageCapabilityRuntime has been reviewed in contiguous ranges.
-- All nine unit/domain test files, 57 E2E test declarations, test/emulator scripts, both GitHub Actions workflows, Playwright configurations and primary Firebase/Vite/build configuration have been reviewed.
+- All nine unit/domain test files, all 57 E2E declarations/bodies/fixtures/helpers, all 16 test/support/config scripts, both GitHub Actions workflows, both Playwright configurations, the production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration have received full-file line-by-line review. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line by line.
 - The audit records 105 active findings through AUD-110; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
-- The requirements traceability table has been expanded across the major product domains, but acceptance-level mapping for every retained requirement, caller, persistence contract and regression test remains incomplete.
+- All 14 PRD acceptance criteria have requirement IDs, source areas, evidence and owner phases. Detailed capability/caller/persistence/test gaps are explicitly recorded and assigned to later phases; the mapping does not imply feature acceptance.
 - Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright reported 50 passed and one Goals timezone/date-boundary failure (AUD-011). Six @phase3 tests are excluded from the standard E2E job.
 - The audit-only continuation has not run tests, lint, build, emulator or browser checks. It has not changed application source, dependencies, Firebase configuration, Firestore rules, production data or deployment.
 - Local working-tree state is not available through the GitHub connection and has not been assumed clean.
 
 **Remaining Phase 0 work:**
-1. Complete requirements-to-code-to-test traceability for every retained product capability, including caller coverage, data ownership, failure/retry behavior and exact regression evidence.
-2. D-015–D-024 are accepted; implementation remains assigned to Phases 1–10, including D-019 migration in Phase 7 and D-024 account recovery in Phase 5.
-3. Reconcile all active documentation with the expanded traceability table and current audit ledger; retain older audit/phase reports as clearly labeled history.
-4. Reconcile the final product scope, known findings, file ownership/freeze map and Phase 0 exit criteria.
+1. Validate each of the 105 correction-index rows against its detailed source evidence, impact and closure test; ensure no row overstates current implementation or test coverage.
+2. Complete the repository-wide active-document/link consistency scan and reconcile any final stale status/decision wording.
+3. Record the formal Phase 0 exit decision only after the checklist and acceptance criteria pass.
+4. D-015–D-024 are accepted; implementation remains assigned to Phases 1–11, including D-019 migration in Phase 7 and D-024 account recovery in Phase 5.
 5. Do not start Phase 1 or implement application changes until the Phase 0 exit gate is accepted.
 
 ---
@@ -754,7 +754,7 @@ This described the same competing Page Builder surface already recorded in AUD-0
 - Full line-by-line source/test/config review: complete on e6acb1d; generated package-lock was assessed through dependency/audit evidence rather than manually line by line.
 - All 14 PRD §14 acceptance criteria are mapped to requirement IDs, source areas, evidence and owner phases; the active finding register now assigns every active finding to exactly one primary owner phase.
 - Route, 21 collection-family/3 fixed-document backup inventory and 70/70 PR #91 changed-file ownership mapping are recorded.
-- Remaining Phase 0 gate: final per-finding evidence/impact/verification completeness review and active-document consistency check.
+- Remaining Phase 0 gate: validate all 105 correction rows against their source evidence and closure tests, then pass the final active-document/link consistency scan.
 - Phase 0 exit gate: not passed.
 
 
