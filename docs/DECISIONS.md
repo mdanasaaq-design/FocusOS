@@ -249,3 +249,11 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** GitHub Actions' implicit token permissions are too broad to serve as a stable security contract. The current workflows do not need repository writes, deployments, package publishing or OIDC.
 - **Consequences:** Phase 10 applies contents: read to ci.yml; Phase 11 applies contents: read to production-smoke.yml. A future OIDC deployment job may receive id-token: write at job scope only. Do not expose deployment credentials to fork-originated pull requests.
 - **Source:** AUD-110; .github/workflows/ci.yml; .github/workflows/production-smoke.yml.
+
+## D-030 — Inward, acyclic application dependency direction (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Presentation depends on application use cases; application coordinates domain contracts and data interfaces; data implements persistence boundaries; infrastructure owns Firebase and runtime configuration. Domain modules remain framework-independent and do not import React, Firebase SDKs, browser globals or UI modules.
+- **Rationale:** Explicit dependency direction prevents domain rules from becoming coupled to UI and Firestore implementation details, making core behavior deterministic, testable and replaceable.
+- **Consequences:** Keep the dependency graph acyclic. Cross-cutting date/preference utilities remain pure. Existing violations are migrated only within their owning phases; no repository-wide rewrite is authorized by this decision.
+- **Source:** architecture.md §6; Phase 1 architecture review.
