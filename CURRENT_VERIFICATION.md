@@ -1,8 +1,8 @@
 # FocusOS — Current Verification Baseline
 
-## 2026-12-13 — Verification currency
+## 2026-12-21 — Verification currency
 
-Since the exact-head CI run recorded below, the repository transition has changed documentation only on PR #92. No application source, dependencies, Firebase configuration, Firestore rules, production data or deployment changed, and no new tests, lint, build, emulator or browser checks were run. Therefore CI run #47894059378 on implementation commit e6acb1d remains the latest observed code-verification evidence. Do not treat the completed 77-file source audit as a test pass or as acceptance of the audited implementation.
+Since the exact-head CI run recorded below, PR #92 has received documentation-only Phase 0 decision and traceability updates. No application source, dependencies, Firebase configuration, Firestore rules, production data or deployment changed, and no new tests, lint, build, emulator or browser checks were run. D-015–D-018 and D-020–D-023 are now accepted; D-019 remains a Phase 1/7 dependency. The audit now maps all 14 PRD acceptance criteria to requirement IDs, source areas, evidence and owner phases. Therefore CI run #47894059378 on implementation commit e6acb1d remains the latest observed code-verification evidence. Do not treat the completed 77-file source audit as a test pass or as acceptance of the audited implementation.
 
 ## 2026-12-08 — Latest exact-head evidence
 
@@ -654,7 +654,7 @@ Percentages are evidence-based acceptance-scope estimates, not test pass rates o
 
 - Goals CI failure: persisted progress history is dated 2026-12-07 while the Goal start date is 2026-12-08; preference hydration changes the document timezone to UTC after the Goal form's Asia/Kolkata fallback initialization. See AUD-011.
 - Onboarding: profile completion is published before config and optional Page writes complete; Gate exits on profile existence. See AUD-028. The current visible label already says Page; the earlier “first Node” terminology finding is superseded.
-- Node lifecycle: archive/restore exists, but the permanent-delete/Trash policy is not specified. Owner decision required; see AUD-027.
+- Node lifecycle: archive/restore exists. Accepted D-015 keeps Nodes archive/restore-only for the first release; no Node Trash or permanent deletion is in scope. Implementation and UI verification remain assigned to Phase 7 (AUD-027/AUD-036).
 
 
 ## Dependency graph provenance
@@ -913,3 +913,11 @@ The dependency-fix preview artifact from run #47894059378 contains a modified pa
 
 - Traced RTL document direction from preferences into Layout and Sidebar. The shell still uses physical left positioning/margins/padding, so the navigation and Page-tree hierarchy do not mirror for Arabic/Urdu (AUD-087).
 - Added Phase 4 acceptance for logical-direction layout and desktop/mobile RTL browser tests. No UI code changed.
+
+
+## 2026-12-21 — Phase 0 documentation decision update
+
+- Accepted D-015–D-018 and D-020–D-023; D-019 remains a Phase 1/7 dependency.
+- Added an index mapping all 14 PRD acceptance criteria to requirement IDs, source areas, existing evidence and the phase that owns remaining implementation/verification.
+- Independently compared all 70 changed filenames in PR #91 with docs/FILE_OWNERSHIP_MATRIX.md: 70/70 matched, with no unmapped changed paths.
+- No application code, dependencies, Firebase configuration, Firestore rules, production data or deployment changed. No tests, lint, build, emulator or browser checks were run for this documentation-only update. The latest code evidence remains CI #47894059378 on e6acb1d: verify/emulator passed; Playwright 50 passed / 1 failed (AUD-011).
