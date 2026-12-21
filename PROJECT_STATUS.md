@@ -24,7 +24,7 @@
 ### Verification state
 - GitHub Actions run #50813965572 on code head a2f2e5e passed npm ci, lint, npm test (including the date contract suite) and production build. Its E2E job is still running. Documentation-only commits followed that code head, so exact final-head CI remains required.
 - No Firestore rules, dependency versions, production data or Firebase deployment were changed.
-- Phase 1 is not complete until CI passes, the diff and docs are reconciled, and all exit-gate criteria are satisfied.
+- Phase 1 code verification run #50814788418 passed: unit/domain tests, build, Firestore emulator regressions and 27/27 authenticated Playwright tests. The run used code head 0d02f56; D-030/D-031 and final documentation updates followed. A final exact-head CI run and closure of the Phase 1 audit findings remain required.
 
 ### Next priority
 Run the exact-head CI suite, fix any reproducible regressions, verify the date/timezone tests under multiple host timezones, review all changed files and close the Phase 1 exit gate only when evidence supports it.
