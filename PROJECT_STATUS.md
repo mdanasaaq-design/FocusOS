@@ -70,7 +70,7 @@
 
 
 ### Next priority
-Complete acceptance-level PRD section-to-requirement traceability, verify every active audit finding has an owner phase and acceptance test, reconcile active documents against the accepted decisions, and review the PR #91 70-file allocation for any unassigned/contradictory changes. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-023, and final active-document reconciliation. D-019 is explicitly a Phase 1/7 architecture dependency and need not be approved to close Phase 0 if its migration requirement remains documented. Do not start Phase 1 or implement application changes until the Phase 0 exit gate passes and owner decisions D-015–D-018 and D-020–D-023 are approved or explicitly scoped out. D-019 remains a Phase 1/7 architecture dependency.
+Finish the remaining Phase 0 evidence reconciliation: validate all 14 PRD acceptance criteria against the requirement index; confirm every active audit finding has an owner phase, severity, evidence and acceptance test; review all 70 PR #91 changed files against the ownership matrix and the exact source baseline; reconcile all active documents; then run the Phase 0 consistency checks and update the exit-gate decision. D-015–D-018 and D-020–D-023 are accepted. D-019 remains a Phase 1/7 architecture dependency. No application implementation phase may start until the Phase 0 exit gate is objectively satisfied.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
