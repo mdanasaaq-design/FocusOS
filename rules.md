@@ -38,6 +38,7 @@
 - Supported Node.js runtime: `>=22.12.0 <25`; use Node 24 for primary local/CI verification.
 - Initialize one Firebase default app and reuse it during Vite HMR; emulator connections require the explicit emulator flag and must not be enabled in production.
 - GitHub Actions workflows must declare least-privilege token permissions. CI and read-only smoke jobs use contents: read; grant job-scoped write/OIDC permissions only for a documented requirement.
+- Preserve inward, acyclic dependencies: presentation → application → domain/data contracts → infrastructure; domain modules must not import React, Firebase SDKs or browser globals.
 
 1. Inspect existing code before changing it.
 2. Make the smallest safe change that satisfies the requirement.
