@@ -29,9 +29,14 @@
 5. Normalize missing values safely.
 6. Validate data before writing to Firestore.
 7. Firestore rules must enforce owner-only access.
-8. Do not expose secrets or commit `.env` files.
+8. Do not expose secrets or commit `.env` files. Ignore `.env*` by default and allow only the safe `.env.example` template.
+9. `VITE_*` values are embedded in the browser bundle and may contain only public Firebase Web configuration, never service-account credentials or server secrets.
+10. Persist date-only values as canonical Gregorian `YYYY-MM-DD` keys interpreted in the configured IANA timezone; do not use host-local midnight or UTC timestamps as date-only identity.
 
 ## 3. Development Rules
+
+- Supported Node.js runtime: `>=22.12.0 <25`; use Node 24 for primary local/CI verification.
+- Initialize one Firebase default app and reuse it during Vite HMR; emulator connections require the explicit emulator flag and must not be enabled in production.
 
 1. Inspect existing code before changing it.
 2. Make the smallest safe change that satisfies the requirement.
