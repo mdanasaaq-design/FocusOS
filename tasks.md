@@ -27,7 +27,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Record Page deletion/Dashboard widget and Task dueDate/Calendar integration findings with evidence and later owning phases in the continuous audit.
 - [x] Allocate all 70 PR #91 changed files to new owner phases; independently match 70/70 changed paths against the ownership matrix. Semantic acceptance and re-porting decisions remain open.
 - [x] Correct PRD, rules.md and design.md Settings/Page Builder ownership statements to match PRODUCT_DIRECTION and architecture (AUD-105).
-- [x] Align PRD capability families/examples with PRODUCT_DIRECTION: Focus Sessions, record-linked reminders, tracking primitives rather than a generic Tracking tool, no Routines example, and Timetables explicitly pending D-018 (AUD-106).
+- [x] Align PRD capability families/examples with PRODUCT_DIRECTION: Focus Sessions, record-linked reminders, tracking primitives rather than a generic Tracking tool, no Routines example, and Timetables retained as non-primary compatibility surface under accepted D-018 (AUD-106).
 - [x] Correct CLAUDE.md's legacy module/capability registry map, obsolete enabledModules navigation guidance, Analytics storage claim, Calendar Hijri description, Settings duplicate Page controls and Academics/ComingSoon route status against source (AUD-107).
 - [x] Record product ownership direction: Pages is the sole Page Builder; Settings owns global configuration. Same-key capability/Tool View duplication is prohibited (D-022); implementation remains assigned to owning phases.
 - [x] Resolve legacy route and Timetable first-release disposition: compatibility retained until replacement is verified; Timetables remain non-primary and no further standalone expansion is approved (D-018).
@@ -221,7 +221,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Make Node mutations and activity-history writes atomic or explicitly best-effort; test injected log failures and retries (AUD-055).
 - [ ] Add stable attempt IDs/create-if-missing for root/child Pages and Page-scoped Nodes (AUD-031).
 - [ ] Expose archive/restore for universal core Nodes, not only legacy Study Nodes (AUD-036).
-- [ ] Implement the owner-approved Study namespace decision (retain moduleKey=study or migrate to core), preserving IDs, hierarchy and history; this is a Phase 1/7 dependency (D-019/AUD-038).
+- [ ] Migrate legacy Study Nodes into the universal core namespace, preserving IDs, hierarchy/path, fields, values, activity and references with idempotent recovery (D-019/AUD-038).
 - [ ] Stabilise Tool Registry, standalone tools, Page Tool Views and shared records.
 - [ ] Add stable attempt IDs/create-if-missing for Goal/custom Activity and user-defined capability creation (AUD-046).
 - [ ] Use one shared typed field renderer and enforce required/type validation for custom capability records (AUD-067).
