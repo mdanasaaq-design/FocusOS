@@ -3,10 +3,10 @@
 **Status:** Active — Phase 0 repository audit in progress  
 **Started:** 2026-12-08  
 **Audited repository:** `mdanasaaq-design/FocusOS`  
-**Audit branch:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
-**Default-branch baseline:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
+**Audited implementation baseline:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
+**Documentation transition:** PR #92, branch `docs/layered-roadmap-transition` (documentation-only; current head is recorded by GitHub)  
+**Default-branch baseline at PR #92 creation:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
 **Inventory:** 150 tracked files, including 77 under `src/`  
-**Current audit change:** `cfb74d29e0e1e472e06f914be42d5ee15c5cdd3d` (sidebar spacing correction; verification pending)  
 **Owner:** FocusOS product owner  
 **Execution:** ChatGPT; Phase 0 audit only until the new roadmap's audit exit gate passes
 
@@ -89,7 +89,7 @@ Coverage is recorded per file and commit in the audit log below. A workstream is
 
 | Workstream | Scope | Status |
 |---|---|---|
-| Product vision and requirements | Original vision, PRD, product direction, decisions, user workflows | Initial source review and conflicts recorded; requirements-to-code-to-test traceability pending |
+| Product vision and requirements | Original vision, PRD, product direction, decisions, user workflows | All 14 PRD §14 criteria mapped; detailed subrequirement/caller/persistence/test gaps are recorded in the traceability sections and assigned to owner phases |
 | Architecture and data contracts | Pages, Nodes, capabilities, tools, views, ownership, associations, lifecycle | All 77 tracked source files reviewed; cross-file requirement and test traceability pending |
 | Frontend | Every route, page, component, shared UI and interaction | All 77 tracked `src/` files reviewed line by line; browser/visual acceptance and traceability pending |
 | Backend/data layer | Every data module, application service, domain rule and Firebase integration | Source review complete; real-emulator failure coverage and requirement traceability remain |
@@ -127,7 +127,7 @@ These are evidence-backed documentation conflicts or leads, not yet confirmed im
 ### AUD-001 — Stale Node-first / Workspace wording in the older blueprint
 
 **Severity:** P2 documentation defect  
-**Status:** Confirmed; authoritative decision exists; blueprint correction required
+**Status:** Corrected in active documentation — blueprint is explicitly historical and its Node-first/Workspace statements are marked superseded; final consistency verification remains
 
 Conflicting statements:
 - `prd.md` §2–3: Pages are user-created workspaces; Nodes are distinct general-purpose organizational entities with a separate hierarchy.
@@ -137,25 +137,29 @@ Conflicting statements:
 
 **Resolution of the core decision:** `docs/DECISIONS.md` D-002 is already **Accepted**: Page hierarchy and Node hierarchy are distinct; Pages organize user-facing workspaces, while Nodes are general-purpose organizational entities. This agrees with `prd.md` §2–3 and `architecture.md` §2–3. `PRODUCT_DIRECTION.md` also states that Workspace is not a product concept and Pages is the Page Builder. Therefore, no new owner decision is needed to preserve separate Page and Node models.
 
-**Confirmed documentation defect:** the older blueprint still says “Everything the user creates starts as a Node” (§3) and uses Workspace as the hierarchy surface (§13), contradicting the accepted D-002 and current product direction. Its wording must be corrected or explicitly marked superseded. This does not justify collapsing Page and Node models or migrating user data.
+**Correction applied:** the blueprint now has a prominent historical supersession notice at the top and repeats that notice before the old Node-first/Workspace sections. The obsolete wording is retained only as historical material, not as an active specification. The current PRD, architecture, product direction and design docs retain separate Page and Node hierarchies. The 77-file source review confirmed separate Page and Node data/domain modules and distinct route surfaces; no hierarchy collapse or data migration is implied.
 
-**Required work:** correct the blueprint's stale statements, then trace actual Page/Node creation, navigation, association and lifecycle code against D-002. Re-open for owner input only if implementation evidence reveals a genuine ambiguity not settled by D-002.
+**Impact:** without the supersession notice, future implementation could incorrectly make every user-created object a Node or revive Workspace as the primary hierarchy.
+
+**Verification required:** final active-document scan confirms no current product/architecture instructions treat the old blueprint statements as active. Re-open only if a new source or owner decision contradicts D-002.
 
 ### AUD-002 — Product-direction and implementation-status drift
 
 **Severity:** P2  
-**Status:** Open
+**Status:** In progress — the layered roadmap, current status authority, PRD acceptance index and historical-document notices are established; final consistency scan remains open
 
 The product documents describe a broad target system (configurable Dashboard, Page Builder, reusable capabilities, standalone and Page-embedded tools, localization and accessibility), while implementation/status records use different dates, phase percentages and completion labels. Some documents contain historical snapshots that do not describe the current branch.
 
 **Risk:** Development may implement an obsolete direction, duplicate existing work, or report a target capability as complete without current evidence.
 
-**Required work:** Build a requirements-to-code-to-test matrix. Give every requirement a stable ID, authoritative source, implementation files, tests, status and release gate. Preserve historical notes as history, but clearly label superseded checkpoints and keep current status in one authoritative location.
+**Correction applied:** docs/MASTER_DEVELOPMENT_ROADMAP.md is the sole phase authority; PROJECT_STATUS.md is the current handoff; tasks.md is the active backlog; CURRENT_VERIFICATION.md is the verification record; the continuous audit is the findings/traceability ledger. The 14 PRD acceptance criteria have stable requirement IDs, source areas, evidence and owner phases. Historical plans, benchmarks, site maps and source-audit snapshots carry explicit notices. CHANGELOG.md remains chronological history and is not an active status authority.
+
+**Remaining work:** complete the repository-wide active-document consistency scan, correct any remaining stale decision/phase statements in active sections, and verify all links and authority references. Do not rewrite dated historical changelog entries to make them appear current.
 
 ### AUD-003 — Full frontend/backend source audit
 
 **Severity:** P1 workstream  
-**Status:** Source review complete — all 77 tracked `src/` files and the full test/E2E/script/workflow/primary configuration source set have been reviewed line by line; 14 PRD acceptance criteria are mapped. Final per-finding verification and active-document reconciliation remain open
+**Status:** Source review complete — all 77 tracked `src/` files and the full test/E2E/script/workflow/primary configuration source set have been reviewed line by line; 14 PRD acceptance criteria are mapped. Residual requirement-level gaps and their owner-phase acceptance tests are explicitly recorded; final per-finding reconciliation and active-document verification remain open
 
 The 150-file inventory and source import scan are complete. Every tracked source file under `src/` has been reviewed against the product, architecture and data contracts, including the full 1,437-line PageCapabilityRuntime. Source review is not the same as complete requirements-to-code-to-test traceability or release verification.
 
@@ -321,7 +325,7 @@ The manifest is defined in src/data/exportManifest.js. Export and restore are im
 
 ### Primary owner phase for all active findings
 
-The following assigns exactly one primary implementation owner phase to each of the 106 active findings. AUD-068 and AUD-109 are withdrawn and excluded; AUD-026 and AUD-093 were never issued. Secondary dependencies remain documented in each finding.
+The following assigns exactly one primary implementation owner phase to each of the 105 active findings. AUD-022, AUD-068 and AUD-109 are withdrawn and excluded; AUD-026 and AUD-093 were never issued. Secondary dependencies remain documented in each finding.
 
 | Owner phase | Active finding IDs |
 |---|---|
@@ -453,6 +457,119 @@ The detailed finding sections above are the evidence/source record. This matrix 
 | AUD-110 | P2 | GitHub Actions token permissions may exceed the minimum required for test/smoke jobs. | Inspect effective permissions on PR/push/schedule/manual events; contents:read is sufficient and no write/id-token scopes are granted without need. |
 
 
+### Required correction index for all active findings
+
+The correction below is the minimum implementation or documentation outcome required before the finding can close. The detailed finding section remains the source for exact evidence, affected callers and rationale; the impact/verification matrix immediately above supplies the user/data impact and closure test. “Owner phase” is the sole primary implementation owner recorded in the table above.
+
+| ID | Required correction |
+|---|---|
+| AUD-001 | Keep the old blueprint explicitly historical; ensure active PRD, architecture, design and product direction preserve separate Page and Node hierarchies. |
+| AUD-002 | Maintain one current roadmap/status/backlog/verification authority set; label all superseded snapshots and reconcile active claims to the audited baseline. |
+| AUD-003 | Preserve the completed full-file source review and close only after every residual caller, persistence and test gap is explicitly assigned to its owner phase. |
+| AUD-004 | Remove redundant Page-tree top padding and verify identical navigation-row rhythm and active/expanded states at desktop and mobile widths. |
+| AUD-005 | Verify initial Page creation with no capabilities and with selected capabilities, including child creation and reload persistence; retain the blank-Page default. |
+| AUD-006 | Enforce one same-key capability surface per Page and keep Tool View presentation/configuration separate from underlying record identity. |
+| AUD-007 | Remove duplicate Page CRUD/Builder controls from Settings; keep Pages as the sole Page Builder and preserve Settings-only configuration. |
+| AUD-008 | Consolidate preference editing into one authoritative editor/store with dirty-draft and remote-snapshot conflict handling. |
+| AUD-009 | Make onboarding completion contingent on all required setup writes, with stable IDs and safe retry after each partial failure. |
+| AUD-010 | Define canonical routes and registry ownership; retain compatibility routes until replacement/migration acceptance, then redirect or retire safely. |
+| AUD-011 | Resolve timezone before Goal date initialization and use the same timezone for progress event keys and aggregation. |
+| AUD-012 | Identify the vulnerable transitive dependency path and adopt compatible patched versions without unsafe Firebase downgrade; verify the committed lockfile. |
+| AUD-013 | Remove lockfile mutation from the verification job; run lint, unit, build and E2E against the same committed dependency graph. |
+| AUD-014 | Replace hard-coded/local date calculations with shared preference-aware locale/timezone formatting and date arithmetic. |
+| AUD-015 | Run expired-Trash cleanup from one authenticated lifecycle boundary and make repeated invocation safe and idempotent. |
+| AUD-016 | Apply Page scope, date and limit constraints server-side with pagination; do not limit before filtering eligible records. |
+| AUD-017 | Split the oversized Page capability runtime into feature-owned components while preserving public contracts and regression coverage. |
+| AUD-018 | Define a compatibility adapter around the legacy data gateway; route new code through owned repositories without dropping legacy records or backup coverage. |
+| AUD-019 | Include the required Phase 3 accessibility/responsive browser suite in a blocking CI/release job. |
+| AUD-020 | Replace residual “Node” and “Workspace” onboarding copy with the correct Page terminology and verify visible strings. |
+| AUD-021 | Keep one active roadmap and status source; label old plans, reports and snapshots as historical and reconcile all active references. |
+| AUD-023 | Make Page subtree deletion resumable across batch failures; do not delete the root before descendants or a durable recovery marker exists. |
+| AUD-024 | Remove deleted Page IDs from Dashboard widget configuration during lifecycle cleanup while preserving unrelated layout and widgets. |
+| AUD-025 | Define one canonical Task deadline source and make Dashboard and Calendar consume the same records/date semantics. |
+| AUD-027 | Implement the approved archive/restore-only Node lifecycle; do not expose unsupported Node Trash or permanent deletion. |
+| AUD-028 | Stage onboarding writes so profile completion is published only after configuration and optional first-Page writes are acknowledged; retry idempotently. |
+| AUD-029 | Use deterministic source-derived migration IDs and preserve/reuse Page associations across repeated and cross-Page imports. |
+| AUD-030 | Establish one resolved timezone/locale readiness contract before date-sensitive screens mount; use it for all date-only keys and recurrence. |
+| AUD-031 | Give Page and Page-scoped Node creation stable attempt IDs and create-if-missing retry semantics. |
+| AUD-032 | Keep visible child Pages discoverable beneath hidden ancestors without mutating the actual Page hierarchy. |
+| AUD-033 | Consolidate Page Builder and preference ownership; remove competing Settings editors while retaining Dashboard and capability-definition settings. |
+| AUD-034 | Label Task Repeat as recurrence and Habit reminder time as metadata; do not claim notification delivery until a delivery service exists. |
+| AUD-035 | Implement configurable Focus/short-break/long-break cycle progression with persisted, tested state. |
+| AUD-036 | Expose archive/restore for universal core Nodes with the same preservation and permission guarantees as the supported Node model. |
+| AUD-037 | Stop writable legacy specialist routes from diverging from canonical Tool records only after replacement/migration is accepted; preserve source history. |
+| AUD-038 | Migrate legacy Study Nodes to the universal core namespace with stable IDs, preserved hierarchy/values/activity/references and idempotent retry. |
+| AUD-039 | Derive Focus countdown from an absolute end timestamp and reconcile background/resume behavior with wall-clock elapsed time. |
+| AUD-040 | Add Firebase password recovery with generic non-enumerating feedback and tested invalid-input, network and rate-limit states. |
+| AUD-041 | Profile actual initial/shared chunk contributors and enforce measured route/initial bundle budgets without unsafe Firebase chunk splitting. |
+| AUD-042 | Clean only completion keys for a deleted Timetable, or define an explicit retained-history archive contract; preserve unrelated completion history. |
+| AUD-043 | Restore a Page subtree without clearing Trash state from descendants that were independently trashed. |
+| AUD-044 | Add per-source Dashboard loading/error/empty/retry states and prove failed subscriptions do not masquerade as empty data. |
+| AUD-045 | Stabilize shared Firebase initialization, preference readiness, locale/timezone and date-key contracts before dependent phases. |
+| AUD-046 | Use stable attempt IDs/create-if-missing writes for Goal, custom-record and user-capability creation; preserve associations and history on retry. |
+| AUD-047 | Implement consistent typed field parsing, validation, serialization and edit round-trips across Page and Node views; define File storage explicitly. |
+| AUD-048 | Preserve owning Page context for embedded Tool Views and expand matching ancestors for nested Page search results. |
+| AUD-049 | Clear/unmount prior-UID protected state before validating/mounting a new UID; prevent stale subscriptions and writes across accounts. |
+| AUD-050 | Replace fixed-window truncation with bounded pagination/aggregation that retains all open Tasks and the complete Habit streak history. |
+| AUD-051 | Mark every partially translated language visibly and preserve English fallback without implying complete translation. |
+| AUD-052 | Detect device timezone for new accounts, fall back to Asia/Kolkata only when unavailable, and preserve all existing saved timezones. |
+| AUD-053 | Apply complete high-contrast and density tokens across agreed surfaces and verify contrast, spacing, focus and persistence. |
+| AUD-054 | Keep preference drafts stable during typing and remote snapshots; save only through explicit, conflict-safe commit semantics. |
+| AUD-055 | Make Node mutation and activity history atomic, or add durable idempotent recovery so a committed mutation cannot appear as a failed write. |
+| AUD-056 | Preflight every restored Firestore document against the 1 MiB document limit before any restore writes; retain safe chunk retry. |
+| AUD-057 | Fail production smoke on critical console, asset, API or request errors and emit actionable diagnostics on failure. |
+| AUD-058 | Ignore all standard Vite mode environment files while retaining only the safe .env.example; verify no real environment file is tracked. |
+| AUD-059 | Apply the same trimmed non-empty capability-name validation to create and update operations. |
+| AUD-060 | Make deployment preflight load the same production-mode environment and Firebase project configuration as the actual build. |
+| AUD-061 | Provide a consistent backup snapshot or explicitly detect concurrent changes and retry; never claim point-in-time recovery without evidence. |
+| AUD-062 | Remove the fixed 520-period Habit streak cap and use complete, bounded/paginated history with cadence/timezone edge tests. |
+| AUD-063 | Make Habit creation idempotent across ambiguous acknowledgements and retries using one stable attempt ID. |
+| AUD-064 | Tag and revive Firestore Timestamp values during JSON restore, including nested fields, and verify queries after round-trip. |
+| AUD-065 | Bound Timetable activation writes into safe chunks and make partial failure/retry leave exactly one active timetable. |
+| AUD-066 | Read only the selected Timetable/date completion document for current-day state; bound any historical view by explicit date range. |
+| AUD-067 | Enforce declared custom-capability field type/required rules in every Page/Node runtime and persist normalized typed values. |
+| AUD-069 | Block Tool-default saves until the current UID's persisted settings snapshot has loaded successfully. |
+| AUD-070 | Expose settings readiness to runtimes and prevent fallback defaults or late hydration from resetting active Focus state. |
+| AUD-071 | Bind Dashboard Page/Node widgets to selected live capability data, including supported custom capabilities, not metadata placeholders. |
+| AUD-072 | Replace broad Dashboard legacy subscriptions with server-bounded current/upcoming queries and a complete history strategy. |
+| AUD-073 | Maintain one authenticated preference/config subscription across route changes and clean it up on UID changes. |
+| AUD-074 | Make the mobile Sidebar drawer inert while closed and implement focus entry/trap, Escape close and focus restoration. |
+| AUD-075 | Provide semantic data summaries/table alternatives and keyboard/screen-reader access for every chart widget. |
+| AUD-076 | Guard localStorage reads/writes and fall back to safe in-memory navigation state when storage is unavailable. |
+| AUD-077 | Remove unreachable legacy modules only after import/route graph, compatibility and backup checks prove they are unused. |
+| AUD-078 | Run all six required Phase 3 browser tests in standard CI and retain exact-head evidence. |
+| AUD-079 | Pin Firebase CLI deploy commands to focusos-7cd08 and fail preflight on any target mismatch. |
+| AUD-080 | Trim and reject whitespace-only required strings at the data boundary for all affected record types. |
+| AUD-081 | Parse and persist Number/Percentage fields as numbers; reject malformed values and verify cross-view round-trips. |
+| AUD-082 | Move growing daily Page values into bounded per-date storage with backward-compatible migration and backup/restore coverage. |
+| AUD-083 | Apply the saved Date Format preference through the shared formatter on all active date surfaces. |
+| AUD-084 | Define one monthly/yearly recurrence boundary policy and align Reminders with the shared planning contract, including days 29–31 and leap years. |
+| AUD-085 | Apply the saved 12h/24h preference to all time displays and TimePicker controls while retaining canonical HH:mm storage. |
+| AUD-086 | Keep Gregorian as the first-release primary grid and disable primary Hijri selection until a true Hijri grid passes tests. |
+| AUD-087 | Use logical-direction layout primitives for RTL navigation, content offsets, Page trees, forms and modal actions. |
+| AUD-088 | Replace full legacy collection downloads used only for counts with aggregate counts or maintained metadata; fetch full rows only on explicit migration. |
+| AUD-089 | Preserve dirty Node identity/schema drafts across snapshots and surface an explicit conflict/reload choice. |
+| AUD-090 | Use one shared Node values state or field-scoped atomic patches so native and custom editors cannot overwrite stale copies. |
+| AUD-091 | Batch/paginate Study Node value reads and avoid repeating every leaf read on unrelated Node snapshots. |
+| AUD-092 | Scope Calendar Reminder and Activity queries to the selected month/date range on the server and bound read volume. |
+| AUD-094 | Preserve dirty Page Builder configuration drafts across remote snapshots and require explicit conflict resolution before replacement. |
+| AUD-095 | Preserve arbitrary valid minute values and carry hour overflow correctly; never silently round persisted timetable times. |
+| AUD-096 | Persist active Focus/Time Tracking session state or provide a tested recovery/finalization contract across reload and unmount. |
+| AUD-097 | Complete custom capability record read/edit/archive/history workflows and share stable record identity across Page and standalone views. |
+| AUD-098 | Filter eligible Tasks before applying result limits, using server-side constraints or complete pagination. |
+| AUD-099 | Validate finite positive manual durations and clamp/reject invalid Focus break values at both UI and domain boundaries. |
+| AUD-100 | Add the Node progress-domain test to npm test and required CI so failures block merges. |
+| AUD-101 | Declare one supported Node runtime range and align primary CI and production-smoke workflows to it. |
+| AUD-102 | Declare Playwright as a reproducible development dependency and document clean-machine emulator/browser setup and test-account safety. |
+| AUD-103 | Define and verify Hosting security headers without breaking Firebase Auth, SPA routing or required assets. |
+| AUD-104 | Make multi-batch Page deletion resumable from durable operation state and prove failure/retry after a committed Page-delete chunk. |
+| AUD-105 | Keep Pages as sole Page Builder and Settings as global configuration; remove contradictory ownership wording from active requirements and guidance. |
+| AUD-106 | Align PRD capability families/examples with accepted Product Direction and remove legacy primary-tool claims. |
+| AUD-107 | Keep CLAUDE.md route, registry, navigation, persistence and Calendar descriptions aligned with the exact source baseline. |
+| AUD-108 | Preserve dirty Page field-value drafts across remote snapshots and show an explicit conflict/reload path instead of silent overwrite. |
+| AUD-110 | Declare least-privilege workflow permissions (contents: read by default) and test effective scopes for all workflow events. |
+
+
 ## 8. Sequential audit and implementation cadence
 
 - **Before Phase 1:** complete the repository-wide baseline audit, product-scope reconciliation, requirements traceability, file ownership matrix and active documentation reconciliation. Phase 0 is not complete until its exit gate passes.
@@ -483,7 +600,7 @@ Release readiness requires, at minimum:
 - Production smoke test and rollback/recovery plan recorded.
 - `CURRENT_VERIFICATION.md`, `PROJECT_STATUS.md`, `CHANGELOG.md` and release notes synchronized to the exact candidate.
 
-## 10. Current checkpoint — 2026-12-13
+## 10. Current checkpoint — 2026-12-21
 
 **Phase 0 remains active and incomplete.** This section is the current audit handoff; later dated finding batches are evidence history.
 
@@ -495,7 +612,7 @@ Release readiness requires, at minimum:
 - The baseline contains 150 tracked files, including 77 under src/. FILE_OWNERSHIP_MATRIX.md assigns all 150 exactly once, with no missing, extra or duplicate paths.
 - All 77 tracked source files have been reviewed line by line. The complete 1,437-line PageCapabilityRuntime has been reviewed in contiguous ranges.
 - All nine unit/domain test files, 57 E2E test declarations, test/emulator scripts, both GitHub Actions workflows, Playwright configurations and primary Firebase/Vite/build configuration have been reviewed.
-- The audit currently records 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- The audit records 105 active findings through AUD-110; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - The requirements traceability table has been expanded across the major product domains, but acceptance-level mapping for every retained requirement, caller, persistence contract and regression test remains incomplete.
 - Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright reported 50 passed and one Goals timezone/date-boundary failure (AUD-011). Six @phase3 tests are excluded from the standard E2E job.
 - The audit-only continuation has not run tests, lint, build, emulator or browser checks. It has not changed application source, dependencies, Firebase configuration, Firestore rules, production data or deployment.
@@ -648,11 +765,11 @@ PR #91 changes 70 files relative to main. The changed-file list was retrieved fr
 | New phase | Changed files | Allocation |
 |---|---:|---|
 | Phase 0 — Product definition/audit | 7 | CHANGELOG.md, PROJECT_STATUS.md, docs/CONTINUOUS_PRODUCT_AUDIT.md, docs/PHASE_EXECUTION_CHECKLIST.md, docs/PROJECT_AUDIT_AND_PHASE_PLAN.md, prd.md, tasks.md |
-| Phase 1 — Architecture/contracts | 5 | architecture.md, docs/DECISIONS.md, docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md, memory.md, package.json |
-| Phase 2 — UX/information architecture | 0 | No changed files |
+| Phase 1 — Architecture/contracts | 6 | architecture.md, docs/DECISIONS.md, docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md, memory.md, package.json, src/lib/preferences.js |
+| Phase 2 — UX/information architecture | 1 | design.md |
 | Phase 3 — UI/design system | 0 | No changed files |
 | Phase 4 — Frontend foundation | 5 | src/App.jsx, src/components/Sidebar.jsx, src/components/SystemPreferences.jsx, src/pages/Settings.jsx, src/pages/SettingsHub.jsx |
-| Phase 5 — Authentication/identity | 1 | src/lib/preferences.js |
+| Phase 5 — Authentication/identity | 0 | No changed files |
 | Phase 6 — Database/backend | 3 | scripts/test-legacyMigration.mjs, src/data/legacyMigration.js, src/lib/data.js |
 | Phase 7 — Core Pages/Nodes/Tools platform | 22 | scripts/test-nodePathRepair-emulator.mjs, scripts/test-nodeTree.mjs, scripts/test-nodeValidation.mjs, scripts/test-pageLifecycle-data.mjs, scripts/test-shared-records-emulator.mjs, src/components/NodeCapabilityDataEditor.jsx, src/components/PageCapabilityRuntime.jsx, src/data/capabilityActivity.js, src/data/nodeActivity.js, src/data/nodeValidation.js, src/data/nodes.js, src/data/pages.js, src/data/userCapabilities.js, src/domain/nodeTree.js, src/modules/capabilities.js, src/modules/registry.js, src/pages/NodeDetail.jsx, src/pages/Pages.jsx, src/pages/StandaloneTool.jsx, src/pages/ToolLauncher.jsx, src/pages/UserPage.jsx, src/tools/registry.js |
 | Phase 8 — Feature modules | 15 | src/data/planning.js, src/domain/activityAttempt.js, src/domain/goalProgress.js, src/domain/measurement.js, src/domain/taskSchedule.js, src/lib/reminders.js, src/lib/timetable.js, src/pages/Calendar.jsx, src/pages/Exercise.jsx, src/pages/Habits.jsx, src/pages/Pomodoro.jsx, src/pages/Study.jsx, src/pages/Timetables.jsx, tests/planning.test.js, tests/timetable.test.js |
@@ -660,7 +777,7 @@ PR #91 changes 70 files relative to main. The changed-file list was retrieved fr
 | Phase 10 — Quality/hardening | 7 | .github/workflows/ci.yml, CURRENT_VERIFICATION.md, docs/testing.md, e2e/focusos.spec.mjs, src/lib/i18n.js, tests/core.test.js, tests/preferences.test.mjs |
 | Phase 11 — Release | 0 | No changed files |
 
-**Interpretation:** PR #91 spans ten different new phases and contains product, architecture, frontend, identity, database, core platform, feature, Dashboard and QA changes in one branch. It was created under the previous execution model and cannot be accepted as one phase-complete unit under D-013.
+**Interpretation:** PR #91 spans nine different new phases (0, 1, 2, 4, 6, 7, 8, 9 and 10) and contains product, architecture, UX, frontend, database, core platform, feature, Dashboard and QA changes in one branch. It was created under the previous execution model and cannot be accepted as one phase-complete unit under D-013.
 
 **Disposition:** Preserve PR #91 and its useful changes. Do not merge it as-is. After Phase 0, review each changed behavior and test against the new acceptance criteria, then stage or port accepted changes in the new phase order. Do not discard changes solely because they were developed out of order; do not assume they are complete solely because they are present.
 
