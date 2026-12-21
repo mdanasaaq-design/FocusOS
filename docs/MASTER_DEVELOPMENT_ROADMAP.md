@@ -171,7 +171,7 @@ Work:
 - Treat every authenticated UID change as a hard session boundary: clear/unmount the previous account's protected state before validating and mounting the new account (AUD-049).
 - Complete profile setup and onboarding with safe partial-failure recovery and retry.
 - Handle account switching and clear user-scoped client state.
-- Implement Firebase password recovery with non-enumerating UI states; decide whether email verification is required.
+- Implement Firebase password recovery with non-enumerating UI states; email verification is not a first-release prerequisite under D-024.
 - Provide clear authentication loading and failure states.
 
 Exit gate:
