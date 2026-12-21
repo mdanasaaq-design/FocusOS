@@ -2,10 +2,10 @@
 
 ## 2026-12-21 — Phase 0 audit continuation
 
-**Current phase:** Phase 0 — Product definition and complete repository audit
+**Current phase:** Phase 0 complete — exit gate passed 2026-12-21; Phase 1 queued, not started
 
 **Current handoff note:** This 2026-12-21 block through the Next priority section is authoritative. All later dated status entries and legacy Next Task notes are historical checkpoints; they do not override the active phase, backlog or audit ledger above. Use tasks.md for remaining work and docs/CONTINUOUS_PRODUCT_AUDIT.md for findings.  
-**Status:** In progress; product decisions D-015–D-024 are now accepted. No new implementation phase is active.
+**Status:** Phase 0 exit accepted. D-015–D-024 are accepted; Phase 1 is queued but no implementation phase has started.
 
 ### Repository baseline
 - Repository: mdanasaaq-design/FocusOS.
@@ -13,7 +13,7 @@
 - Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
 - PR #91: open, draft, 70 files changed relative to main; the ownership matrix maps them across nine phases. Preserve it; do not merge as-is or treat it as a single implementation package.
 - Audited tree: 150 tracked files, 77 under src/.
-- Continuous audit: 105 active findings through AUD-110; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- Continuous audit: 98 active implementation findings through AUD-110; seven Phase 0 audit/documentation findings are verified and closed; AUD-022, AUD-068 and AUD-109 are withdrawn.
 - New active planning authorities: docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
 - New phase percentages have not been calculated. Old Phase 0–4 percentages are not comparable and are superseded.
 
@@ -29,15 +29,15 @@
 - [x] Final line-by-line review of all nine unit/domain test files, 57 E2E declarations/bodies, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line-by-line.
 - [x] Create an initial requirements-to-code-to-test traceability map across the major product domains.
 - [x] Map all 14 PRD acceptance criteria to requirement IDs, source areas, evidence and owner phases.
-- [x] Add the per-finding impact/verification matrix and the required-correction index for all 105 active findings; detailed source/caller evidence remains in each finding section.
+- [x] Add the per-finding impact/verification matrix and required-correction index for all 105 recorded findings; seven Phase 0 findings are now verified/closed and 98 implementation findings remain active.
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
 - [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
 - [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
 - [x] Resolve product/architecture decisions D-015–D-024; implementation and migration remain assigned to their owning phases.
-- [ ] Complete final per-finding and source-to-test reconciliation.
+- [x] Complete final per-finding and source-to-test reconciliation; residual acceptance gaps are assigned to their owner phases.
 - [x] Resolve and record delegated product/architecture decisions D-015–D-024; implementation remains assigned to the owning phases.
 - [x] Inventory active routes, backup families, migration entry points and Firestore owner boundary.
-- [x] Map all 105 active audit findings to exactly one primary owner phase; withdraw duplicate AUD-022.
+- [x] Map all 98 active implementation findings to exactly one primary owner phase; verify/close seven Phase 0 findings and withdraw AUD-022/AUD-068/AUD-109.
 - [x] Allocate all 70 PR #91 changed files to the new phase model and independently match all 70 changed paths to the ownership matrix; semantic acceptance and re-porting decisions remain open.
 - [x] Rechecked App route loading: route modules already use React.lazy; corrected AUD-041's inaccurate static-import attribution.
 - [x] Confirmed parent Page restore can untrash descendants that were already in Trash (AUD-043).
@@ -56,8 +56,8 @@
 - [x] Confirmed backup restore preflight checks transaction bytes but not Firestore's 1 MiB per-document limit (AUD-056).
 - [x] Expanded AUD-030 to include local date arithmetic, reminder recurrence, Calendar grids, Hijri conversion and Dashboard locale/timezone handling.
 - [x] Revalidated file ownership semantics and moved Firebase initialization, global preferences and date/timezone contracts to Phase 1 (AUD-045).
-- [ ] Complete final cross-document consistency scan; the active authority hierarchy and historical-document notices are now established.
-- [ ] Phase 0 exit gate accepted.
+- [x] Complete final active-document and internal-link consistency scan across all 29 PR #92 changed documents; no broken relative links or unresolved active decision conflicts found.
+- [x] Phase 0 exit gate accepted — 2026-12-21.
 
 
 ### 2026-12-13 source-review batch
@@ -87,7 +87,7 @@
 
 
 ### Next priority
-Finish the remaining Phase 0 exit review: validate the per-finding correction index against the detailed source evidence; run the final active-document consistency scan; reconfirm the 150-file source inventory and 70-file PR #91 allocation against the exact e6acb1d baseline; then record the formal exit decision. The 14 PRD acceptance criteria are mapped, all 105 active findings have one owner, impact and verification acceptance, and their required corrections are indexed. D-015–D-024 are accepted; implementation remains assigned to their owning phases. No application implementation phase may start until the Phase 0 exit gate is objectively satisfied.
+Phase 0 exit gate passed on 2026-12-21. The 150-file inventory is assigned exactly once; all 70 PR #91 changed paths are mapped; all 14 PRD acceptance criteria are traceable; all 98 remaining implementation findings have one owner phase, impact, required correction and closure verification. Seven Phase 0 documentation/audit findings are verified and closed. D-015–D-024 are accepted. Phase 1 is queued, not started. PR #92 remains draft until the e6acb1d source baseline is integrated or source claims are reconciled against main.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
