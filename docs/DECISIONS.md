@@ -164,14 +164,13 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** Users must not lose access to existing records or working workflows before a replacement is real. Compatibility is safer than premature route removal.
 - **Consequences:** Preserve all legacy data in backup/export. Route retirement is conditional on explicit acceptance tests and rollback readiness. No migration or deletion is implied by this decision.
 - **Source:** AUD-037/AUD-038; PRODUCT_DIRECTION.md; legacy route and data contracts.
-## D-019 — Study namespace migration into universal Nodes (2026-12-08)
+## D-019 — Study namespace migration into universal Nodes (2026-12-21)
 
-- **Status:** Proposed — architecture decision required in Phase 1/7
-- **Decision under consideration:** Whether legacy Study Nodes should be migrated from `moduleKey: "study"` into the universal `core` Node namespace.
-- **Proposed direction:** Treat the Study data as Nodes in the universal hierarchy and expose Study/Work as a capability/surface over those Nodes, not as a parallel Node namespace. Preserve existing Node IDs, parent hierarchy, fields, values, activity and external references during migration.
-- **Alternative:** Keep `study` as a permanent namespace with an explicit product reason and a unified Node browser that can manage both namespaces.
-- **Required consequences:** Add an idempotent migration with source/target reconciliation and backup verification; do not remove the legacy namespace until every existing Study record is accessible in the approved universal surface.
-- **Source:** AUD-038 in `docs/CONTINUOUS_PRODUCT_AUDIT.md`; `src/modules/registry.js` and `src/data/legacyMigration.js`.
+- **Status:** Accepted
+- **Decision:** Study/Work uses the universal Node hierarchy and the core namespace. The separate study namespace is a legacy compatibility source, not a permanent parallel Node model.
+- **Rationale:** FocusOS must not maintain two competing general-purpose Node hierarchies for one user's organizational data. Study/Work is a capability/surface over Nodes, not a separate Node identity system.
+- **Consequences:** Phase 7 owns the migration. Preserve stable Node IDs, parent relationships, path invariants, fields, dated values, activity/history, Page associations and external references. The migration must be idempotent, validated and recoverable; retain legacy source data and backup coverage until every record is verified in the universal hierarchy. Do not run a migration during Phase 0.
+- **Source:** AUD-038; src/modules/registry.js; src/data/legacyMigration.js; architecture.md.
 
 
 ## D-020 — First-run default timezone policy (2026-12-21)
@@ -202,3 +201,11 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** A preference must not claim behavior the Calendar does not implement. A Gregorian grid with a Hijri month label is misleading.
 - **Consequences:** Disable new selection of Hijri as the primary grid and explain the limitation. Existing saved preferences must not be silently overwritten; until the full grid exists, the effective displayed grid remains Gregorian with optional secondary Hijri dates. Preserve date keys and event associations. Add deterministic month-boundary, leap-year, timezone and selected-day tests before enabling primary Hijri.
 - **Source:** AUD-086; src/pages/Calendar.jsx; src/lib/hijri.js.
+
+## D-024 — Password recovery and email verification for first release (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Password recovery is required for the first production release. Email verification is not a release prerequisite for the initial single-owner product.
+- **Rationale:** Users must be able to regain access to their own persistent data without administrator intervention. Mandatory email verification adds onboarding friction without a current collaboration or public-content use case that justifies it.
+- **Consequences:** Phase 5 implements Firebase password-reset email with generic, non-enumerating UI feedback, rate/error handling and browser coverage. Do not reveal whether an email address has an account. Email verification may be reconsidered before multi-user sharing or collaboration is introduced.
+- **Source:** AUD-040; prd.md identity requirements; roadmap Phase 5.
