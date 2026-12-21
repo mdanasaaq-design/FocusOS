@@ -214,3 +214,14 @@ The authenticated browser suite checks primary work surfaces at 320px, 375px, 76
 - Legacy specialist routes are not primary navigation surfaces unless Phase 0 approves a distinct user purpose. Preserve their records and compatibility until replacement and migration behavior are verified.
 - The desktop and mobile navigation must provide a discoverable path to Tools. The fixed system areas remain Dashboard, Pages, Calendar and Settings.
 - The current language catalogue is partial. The UI must not imply complete translation until all user-facing strings for a language are translated and verified.
+
+
+## 17. Approved first-release interaction rules
+
+- Node detail offers archive/restore; it does not offer Node Trash or permanent deletion (D-015).
+- Task recurrence is labelled **Repeat**. Reminder-time controls explain that they store a preferred time and do not currently deliver notifications (D-016).
+- A child Page explicitly enabled for navigation remains discoverable even if its parent is hidden. Its actual hierarchy and breadcrumbs remain intact (D-017).
+- Legacy specialist routes remain compatibility paths until their replacement workflows and migrations pass acceptance; they are not primary navigation (D-018).
+- The language selector clearly marks non-English catalogues as partial; English is the only fully supported first-release language (D-021).
+- A Page Builder must prevent duplicate same-key capability and Tool View surfaces (D-022).
+- Gregorian is the first-release primary Calendar grid. Secondary Hijri dates may be shown; the UI must not imply that a Hijri primary grid exists before it is implemented and verified (D-023).
