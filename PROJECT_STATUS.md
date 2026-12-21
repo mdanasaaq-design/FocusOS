@@ -18,7 +18,7 @@
 - Made Firebase default-app initialization reuse the existing app during Vite HMR and prevented duplicate emulator connection calls.
 - Declared the supported Node.js range (>=22.12.0 <25) in package.json and package-lock.json; Node 24 remains the primary CI baseline.
 - Updated .gitignore to ignore .env* while explicitly allowing .env.example.
-- Added Phase 1 date, Firebase ownership, retry/idempotency and error-state contracts to architecture.md; recorded D-025–D-029.
+- Added Phase 1 date, Firebase ownership, retry/idempotency and error-state contracts to architecture.md; recorded D-025–D-030.
 - Added the new test file to the ownership matrix as a Phase 1 post-baseline file.
 
 ### Verification state
