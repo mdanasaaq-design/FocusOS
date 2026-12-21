@@ -53,7 +53,8 @@ export function shiftDateKey(dateKey, amount) {
   if (!parsed || !Number.isSafeInteger(offset)) return "";
   const date = utcDateFromParts(parsed.year, parsed.month, parsed.day + offset);
   if (Number.isNaN(date.getTime())) return "";
-  return keyFromParts(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+  const shiftedKey = keyFromParts(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+  return isValidDateKey(shiftedKey) ? shiftedKey : "";
 }
 
 export function daysBetweenDateKeys(startDateKey, endDateKey) {
