@@ -70,7 +70,7 @@ This log records durable decisions that affect product behavior, architecture, d
 
 ## D-008 — Outcome-based accelerated completion phases (2026-12-03)
 
-- **Status:** Accepted
+- **Status:** Superseded by D-013 on 2026-12-08; retained for historical traceability
 - **Decision:** Organize remaining FocusOS work into five outcome-based phases: (0) current-state audit and scope lock, (1) secure foundation and core data workflows, (2) complete product workflows, (3) product quality/settings/compatibility, and (4) release candidate and production verification.
 - **Rationale:** The previous package portfolio mixed architecture, product features, governance, cleanup, and release tasks into many separate units. Grouping work by user-visible outcomes and dependencies reduces sequencing overhead while preserving data-safety and verification gates.
 - **Consequences:** The phase plan and checklist become the authoritative execution sequence. Historical package IDs remain traceability references, not mandatory standalone work packages. Revalidate old findings against current source; close work already satisfied; defer speculative cleanup. Reforecast timing only after the Phase 0 audit. Awwab remains deferred.
@@ -102,3 +102,110 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** A recovery feature must not turn a backup into an accidental destructive import. Users need a predictable way to recover missing records while preserving current work.
 - **Consequences:** Validate the backup manifest and document IDs before writing; restore only manifest-owned paths; include Node values/activity subcollections; report added/skipped counts; keep a safe-account restore rehearsal as a separate release gate.
 - **Source:** architecture.md, src/data/restore.js
+
+## D-012 — Sequential phase execution (2026-12-06)
+
+- **Status:** Superseded by D-013 on 2026-12-08; its no-parallel-phases rule is retained and strengthened
+- **Decision:** Complete and verify Phase 2 in full before starting Phase 3 implementation. Phase 2 is executed in dependency order: 2A (Pages/Nodes/Tools/Tasks), 2B (Calendar/Reminders/Timetables), 2C (Focus/Habits/Goals/Fitness/Study-Work), then 2D (Dashboard/cross-feature integration). Phase 3 remains queued until the Phase 2 exit gate is satisfied.
+- **Rationale:** The owner explicitly requested completion of Phase 2 followed by Phase 3. Parallel phase implementation diluted focus and made phase-level closure unclear.
+- **Consequences:** Do not add Phase 3 feature work while any Phase 2 acceptance item remains open. Existing partial Phase 3 code already present on PR #91 is frozen and may be reconciled after Phase 2 closes. Each Phase 2 package must be implemented, verified, documented and accepted before proceeding to the next package.
+- **Source:** Owner direction in the 2026-12-06 FocusOS project conversation; `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`
+
+
+
+## D-013 — Layered, dependency-ordered product development (2026-12-08)
+
+- **Status:** Accepted
+- **Decision:** Replace the feature-package execution order with a sequential product-layer roadmap: (0) product definition and repository audit, (1) architecture and engineering contracts, (2) UX and information architecture, (3) UI/design system, (4) frontend foundation, (5) authentication/identity, (6) database/backend, (7) core Pages/Nodes/Tools platform, (8) feature modules, (9) Dashboard/cross-feature integration, (10) product-wide quality, and (11) release/production readiness.
+- **Rationale:** Repeatedly completing feature packages caused shared files and foundational contracts to be revisited across phases. Stabilising product scope, architecture, UX, UI and platform dependencies first reduces rework and prevents feature implementations from diverging.
+- **Consequences:** Phase 0 is the only active phase until its exit gate passes. No dependent implementation phases run in parallel. The previous Phase 0–4 percentages and execution order are historical and must not be reused. Existing code is audited and allocated to the new phases; it is not automatically rebuilt or accepted.
+- **Source:** Owner direction in the 2026-12-08 FocusOS project conversation; docs/MASTER_DEVELOPMENT_ROADMAP.md.
+
+## D-014 — One primary owner phase per file; freeze after acceptance (2026-12-08)
+
+- **Status:** Accepted
+- **Decision:** Every audited file has one primary owner phase in docs/FILE_OWNERSHIP_MATRIX.md. The owner phase is responsible for its planned structural/behavioral changes and for stabilising the file's contract. After the phase passes acceptance, the file is frozen against incidental changes.
+- **Rationale:** Repeated edits to shared files across feature phases increase regression risk, blur ownership and make it difficult to know when a foundation is stable.
+- **Consequences:** New files are assigned before or in the same change that creates them. A frozen file may be reopened only for a reproduced defect, security/data-integrity issue or approved contract change; the reason, affected dependants, regression tests and re-freeze decision must be recorded. This is a primary-owner rule, not an absolute ban on necessary fixes.
+- **Source:** Owner direction in the 2026-12-08 FocusOS project conversation; docs/FILE_OWNERSHIP_MATRIX.md.
+
+
+## D-015 — Node deletion and retention policy (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Nodes are archive/restore-only for the first release. FocusOS will not add a Node Trash or permanent-delete operation in the current product scope.
+- **Rationale:** Node values, activity history, descendant relationships and operational records can depend on Node identity. Archive/restore provides a recoverable lifecycle without introducing a high-risk recursive deletion protocol before the broader Node contract is stable.
+- **Consequences:** Archived Nodes remain persisted and included in backup/restore. UI must make archive/restore clear. Permanent deletion, recursive descendant handling and reference cleanup are deferred; no existing Node data is deleted. Revisit only with a documented retention need and complete recovery contract.
+- **Source:** AUD-027; prd.md §5.2; architecture.md Node lifecycle contract.
+## D-016 — Task recurrence and reminder delivery semantics (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Recurrence and reminders are separate concepts. The Task control that creates the next task after completion is named **Repeat**, not Reminder. Task/Habit reminder times are optional preferred-time metadata only until a real delivery mechanism is implemented and verified; the product must not claim that they send notifications.
+- **Rationale:** A recurrence rule changes task lifecycle, while a reminder alerts a person. Conflating them creates false expectations and hides the absence of notification delivery.
+- **Consequences:** Update labels, help text and PRD terminology. Preserve existing stored values and interpret legacy recurrence fields compatibly. Notification delivery, permission prompts, scheduling, offline behavior and delivery history require a separate architecture/UX contract and tests before being advertised.
+- **Source:** AUD-034; PRODUCT_DIRECTION.md; Task and Habit runtime.
+## D-017 — Navigation visibility for child Pages with hidden ancestors (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** A child Page with showInNavigation = true remains discoverable even when its parent is hidden. It is promoted to the nearest visible navigation level (or root level) without changing its actual parentId or stored hierarchy.
+- **Rationale:** A visibility setting must have an observable effect. Navigation presentation must not silently rewrite the user's Page structure.
+- **Consequences:** Sidebar and Page search show the visible child as a first-class navigation item; breadcrumbs and Page hierarchy continue to reflect its real parent. Active state, Dashboard pinning and keyboard/search navigation must use the same rule. Add authenticated browser coverage.
+- **Source:** AUD-032; PRODUCT_DIRECTION.md; Page hierarchy contract.
+## D-018 — Legacy specialist route retirement and compatibility policy (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Legacy routes are compatibility surfaces, not primary product navigation. Preserve each route and its data until its replacement workflow and any required migration are verified. Then redirect overlapping routes to the canonical Tool/Page destination without deleting source collections.
+- **Per-route disposition:**
+  - /habits: retain compatibility until the shared Habits Tool/View and legacy import are accepted; then redirect to the canonical Habits Tool.
+  - /pomodoro: retain compatibility until Focus Sessions fully replace the legacy timer, including pause/resume/reset, history and legacy-session preservation; then redirect to Focus.
+  - /exercise: retain compatibility until Workouts/Measurements provide equivalent verified workflows and preserve history; then redirect to the Fitness Tool.
+  - /study: retain compatibility until Study/Work is available over the approved universal Node model and existing IDs, hierarchy, fields, values and activity are preserved; then redirect to the canonical surface.
+  - /timetables: retain the current compatibility route and data, but do not promote it as a primary system area or expand it as a separate product until the UX phase defines its distinct role and Calendar integration. No destructive retirement or redirect is authorized by this decision.
+- **Rationale:** Users must not lose access to existing records or working workflows before a replacement is real. Compatibility is safer than premature route removal.
+- **Consequences:** Preserve all legacy data in backup/export. Route retirement is conditional on explicit acceptance tests and rollback readiness. No migration or deletion is implied by this decision.
+- **Source:** AUD-037/AUD-038; PRODUCT_DIRECTION.md; legacy route and data contracts.
+## D-019 — Study namespace migration into universal Nodes (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Study/Work uses the universal Node hierarchy and the core namespace. The separate study namespace is a legacy compatibility source, not a permanent parallel Node model.
+- **Rationale:** FocusOS must not maintain two competing general-purpose Node hierarchies for one user's organizational data. Study/Work is a capability/surface over Nodes, not a separate Node identity system.
+- **Consequences:** Phase 7 owns the migration. Preserve stable Node IDs, parent relationships, path invariants, fields, dated values, activity/history, Page associations and external references. The migration must be idempotent, validated and recoverable; retain legacy source data and backup coverage until every record is verified in the universal hierarchy. Do not run a migration during Phase 0.
+- **Source:** AUD-038; src/modules/registry.js; src/data/legacyMigration.js; architecture.md.
+
+
+## D-020 — First-run default timezone policy (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** New accounts use the device-detected IANA timezone as the initial default, falling back to Asia/Kolkata only when detection is unavailable. An explicit user selection is persisted. Existing saved timezones are never automatically changed.
+- **Rationale:** FocusOS is multi-region and should respect the user's actual local date/time without assuming a country. Device detection avoids unnecessary onboarding friction while retaining a deterministic fallback.
+- **Consequences:** Align PRD, architecture, blueprint, onboarding and tests. Date-only calculations use the persisted configured timezone. Do not migrate existing accounts or overwrite saved preferences.
+- **Source:** AUD-052; src/lib/preferences.js; architecture.md.
+## D-021 — Localization scope and partial-language release policy (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** English is the only language claimed as fully supported for the first release. Keep Urdu, Hindi, Arabic, Telugu and Bengali selectable only while each is visibly marked **Partial translation** and the UI explains that untranslated feature copy falls back to English. Full language support is not a release prerequisite for the first release, but partial status must never be hidden. RTL support is not claimed complete until independently verified across all active surfaces.
+- **Rationale:** Honest capability disclosure is preferable to either implying complete translation or blocking the product indefinitely on five unfinished catalogues.
+- **Consequences:** Language selector, onboarding and Settings must show per-language status. Add string-coverage and RTL acceptance tests; do not claim full support until all user-facing strings and layout behavior pass.
+- **Source:** AUD-051; src/lib/i18n.js; design.md.
+## D-022 — Page capability and Tool View dual-surface semantics (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** A Page must not render the same built-in feature twice through both a same-key Page capability section and a Tool View placement. For record-oriented features with a Tool definition, the Tool View is the configurable Page presentation. A capability may remain attached to a Node as a reusable behavior reference, but it is not a second duplicate Page surface for the same feature key.
+- **Rationale:** Duplicate same-key surfaces confuse users and create competing configuration while adding no data value. The shared-record contract remains unchanged.
+- **Consequences:** Page Builder validation prevents same-key capability/Tool View duplication and duplicate placements. Standalone and embedded views continue to use the same stable records; each distinct Tool View keeps isolated presentation configuration. Update PRD, architecture and design and test duplicate prevention and shared identity.
+- **Source:** D-003, D-006, D-009; Tool/capability traceability; Page Builder/runtime.
+## D-023 — Primary Hijri calendar support in the first release (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** The first release uses the Gregorian month grid as the primary Calendar. Secondary Hijri dates may be displayed. The primary-Hijri selector is unavailable until a true Hijri month grid is implemented and verified for supported calculation methods.
+- **Rationale:** A preference must not claim behavior the Calendar does not implement. A Gregorian grid with a Hijri month label is misleading.
+- **Consequences:** Disable new selection of Hijri as the primary grid and explain the limitation. Existing saved preferences must not be silently overwritten; until the full grid exists, the effective displayed grid remains Gregorian with optional secondary Hijri dates. Preserve date keys and event associations. Add deterministic month-boundary, leap-year, timezone and selected-day tests before enabling primary Hijri.
+- **Source:** AUD-086; src/pages/Calendar.jsx; src/lib/hijri.js.
+
+## D-024 — Password recovery and email verification for first release (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Password recovery is required for the first production release. Email verification is not a release prerequisite for the initial single-owner product.
+- **Rationale:** Users must be able to regain access to their own persistent data without administrator intervention. Mandatory email verification adds onboarding friction without a current collaboration or public-content use case that justifies it.
+- **Consequences:** Phase 5 implements Firebase password-reset email with generic, non-enumerating UI feedback, rate/error handling and browser coverage. Do not reveal whether an email address has an account. Email verification may be reconsidered before multi-user sharing or collaboration is introduced.
+- **Source:** AUD-040; prd.md identity requirements; roadmap Phase 5.
