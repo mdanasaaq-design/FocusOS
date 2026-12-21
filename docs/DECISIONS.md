@@ -241,3 +241,11 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** Vite hot-module replacement can re-evaluate modules. Reinitializing the default Firebase app or reconnecting emulators can throw and interrupt the development session.
 - **Consequences:** src/lib/firebase.js is the single app/client initialization boundary. Keep public Firebase Web configuration in VITE_FIREBASE_* variables only; server secrets never enter the client. Production deployment preflight must continue to reject emulator mode.
 - **Source:** Phase 1 Firebase initialization review; src/lib/firebase.js; scripts/check-production-firebase-config.mjs.
+
+## D-029 — Least-privilege GitHub Actions permissions (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** CI verification and the current read-only production smoke workflow declare explicit workflow-level permissions of contents: read. Do not grant write permissions unless a specific job demonstrates a requirement.
+- **Rationale:** GitHub Actions' implicit token permissions are too broad to serve as a stable security contract. The current workflows do not need repository writes, deployments, package publishing or OIDC.
+- **Consequences:** Phase 10 applies contents: read to ci.yml; Phase 11 applies contents: read to production-smoke.yml. A future OIDC deployment job may receive id-token: write at job scope only. Do not expose deployment credentials to fork-originated pull requests.
+- **Source:** AUD-110; .github/workflows/ci.yml; .github/workflows/production-smoke.yml.
