@@ -33,7 +33,7 @@
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
 - [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
 - [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
-- [x] Resolve product decisions D-015–D-018 and D-020–D-023; D-019 remains a Phase 1/7 dependency.
+- [x] Resolve product/architecture decisions D-015–D-024; implementation and migration remain assigned to their owning phases.
 - [ ] Complete final per-finding and source-to-test reconciliation.
 - [x] Resolve and record delegated product/architecture decisions D-015–D-024; implementation remains assigned to the owning phases.
 - [x] Inventory active routes, backup families, migration entry points and Firestore owner boundary.
@@ -172,7 +172,7 @@ Finish the remaining Phase 0 evidence reconciliation: validate all 14 PRD accept
 80. Neither GitHub Actions workflow declares least-privilege GITHUB_TOKEN permissions; current effective token scope depends on repository defaults (AUD-110).
 
 ### Next action
-Complete acceptance-level requirements-to-code-to-test traceability; reconcile all active documents and project memory, including PRD/rules corrections AUD-105, capability-scope correction AUD-106, Claude guidance AUD-107 and least-privilege workflow permissions AUD-110; and resolve owner decisions D-015–D-018 and D-020–D-023 before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
+Complete final per-finding evidence/impact/correction/verification reconciliation; reconcile active documents and project memory, including AUD-105–AUD-107 and AUD-110; confirm all accepted decisions D-015–D-024 are represented consistently before the Phase 0 exit gate. Carry AUD-104 into Phase 7 deletion-recovery acceptance; do not change lifecycle code during Phase 0. AUD-049 is a P1 account-isolation defect; obtain explicit authorization before changing the Firebase Auth session boundary. Do not start Phase 1 or feature implementation before Phase 0 passes.
 
 ---
 
@@ -1125,4 +1125,4 @@ No implementation decision has been made on the owner's behalf.
 
 ## 2026-12-21 decision checkpoint
 
-The project owner explicitly delegated the remaining Phase 0 product decisions to the project lead. D-015–D-018 and D-020–D-023 are now accepted in docs/DECISIONS.md and reflected in PRODUCT_DIRECTION.md, prd.md, architecture.md and design.md. D-019 remains a Phase 1/7 architecture dependency. This is documentation and product-definition work only; it does not implement the associated application behavior or close the related audit findings.
+The project owner explicitly delegated the remaining Phase 0 product decisions to the project lead. D-015–D-024 are now accepted in docs/DECISIONS.md and reflected in PRODUCT_DIRECTION.md, prd.md, architecture.md and design.md. D-019 migration is owned by Phase 7; D-024 account recovery is owned by Phase 5. This is documentation and product-definition work only; it does not implement the associated application behavior or close the related audit findings.
