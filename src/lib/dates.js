@@ -25,7 +25,7 @@ export function parseDateKey(value) {
   const day = Number(match[3]);
   const date = utcDateFromParts(year, month, day);
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
-  return { year, month, day, ordinal: Math.floor(Date.UTC(year, month - 1, day) / 86400000) };
+  return { year, month, day, ordinal: Math.floor(date.getTime() / 86400000) };
 }
 
 export function isValidDateKey(value) {
@@ -80,7 +80,8 @@ export function formatDate(value, locale = "en-IN", timeZone = getDefaultTimeZon
   let effectiveTimeZone = timeZone;
   const parsed = parseDateKey(value);
   if (parsed) {
-    date = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day, 12));
+    date = utcDateFromParts(parsed.year, parsed.month, parsed.day);
+    date.setUTCHours(12, 0, 0, 0);
     effectiveTimeZone = "UTC";
   } else {
     date = value instanceof Date ? value : new Date(value);
