@@ -125,9 +125,17 @@ export function getMonthGrid(year, month, weekStartsOn = 0) {
   });
 }
 
-export function isSameDay(a, b, timeZone = getDefaultTimeZone()) {
-  const first = asDateKey(a, timeZone);
-  const second = asDateKey(b, timeZone);
+function localDateKey(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return keyFromParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
+export function isSameDay(a, b, timeZone) {
+  // Preserve legacy host-local behavior for existing callers that have not
+  // yet migrated to explicit timezone/date-key inputs.
+  const first = timeZone ? asDateKey(a, timeZone) : (isValidDateKey(a) ? a : localDateKey(a));
+  const second = timeZone ? asDateKey(b, timeZone) : (isValidDateKey(b) ? b : localDateKey(b));
   return Boolean(first && second && first === second);
 }
 
