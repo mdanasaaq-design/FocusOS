@@ -3,7 +3,7 @@
 ## 2026-12-21 — Phase 1 complete
 
 **Current phase:** Phase 1 — Architecture and engineering contracts  
-**Status:** Complete — exit gate passed on verified implementation head 76b4df8; Phase 2 is queued and has not started.  
+**Status:** Complete — exit gate passed on verified implementation head e16e8c4; Phase 2 is queued and has not started.  
 **Implementation branch:** phase/1-architecture-contracts  
 **PR:** #93 — open/draft, based on main; no production deployment.
 
@@ -12,7 +12,7 @@
 - Audited e6acb1d baseline: 150 tracked files (77 under src/); current main base: 142 tracked files (72 under src/). Five additional domain modules exist only on unmerged PR #91 and are not assumed present in this Phase 1 branch.
 - Current continuous audit: 95 active findings (14 P1, 78 P2, 3 P3; no P0). Seven Phase 0 and three Phase 1 findings are verified/closed. AUD-030 is transferred to Phase 4 for preference readiness and consumer migration.
 - PR #91 remains open/draft as mixed-phase source material; it must not be merged wholesale.
-- PR #92 is superseded and closed; PR #93 carries the Phase 0 documentation forward with Phase 1 implementation. PR #93 remains draft because the Phase 0 audit/source inventory must be reconciled with current main before merge.
+- PR #92 is superseded and closed; PR #93 carries the Phase 0 documentation forward with Phase 1 implementation. The Phase 0 audit inventory is reconciled against current main: the 150-file audited e6acb1d baseline is distinguished from the 142-file main base, and five additional domain modules remain isolated on PR #91.
 
 ### Phase 1 completed work
 - Shared date-key validation, timezone-aware arithmetic, locale formatting, month-grid keys and regression coverage.
@@ -24,7 +24,7 @@
 - Three Phase 1 audit findings closed (AUD-045, AUD-052, AUD-058); AUD-030 transferred to Phase 4.
 
 ### Verification — passed
-- GitHub Actions run #50818074771 on PR head 76b4df8: npm ci, lint, npm test, production build, Firestore emulator regressions and authenticated Playwright all passed.
+- GitHub Actions run #50820894105 on exact PR head e16e8c4: npm ci, lint, npm test, production build, all five Firestore emulator regressions and authenticated Playwright all passed.
 - Playwright: 27/27 passed. All five emulator suites passed.
 - Lint: 23 warnings, 0 errors. npm audit: 12 vulnerabilities (3 moderate, 7 high, 2 critical). Auth chunk: 553.60 KB minified / 162.31 KB gzip. These remain assigned to Phase 10.
 - No Firestore rules, dependency versions, production data or deployment were changed.
