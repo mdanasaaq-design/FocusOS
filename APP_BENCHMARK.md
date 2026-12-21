@@ -1,3 +1,7 @@
+> **Historical benchmark.** This document is retained as research context, not as the current product scope or feature roadmap. PRODUCT_DIRECTION.md and prd.md are authoritative; reconcile any older recommendations during Phase 0 before implementation.
+
+---
+
 # FocusOS — Specialist App Benchmark
 
 **Date:** 2026-10-02  

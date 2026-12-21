@@ -1,5 +1,7 @@
 # FocusOS — Product Requirements Document
 
+**Execution note:** Product requirements are defined here; implementation order and current phase status are governed by docs/MASTER_DEVELOPMENT_ROADMAP.md and PROJECT_STATUS.md. A requirement is not complete merely because a corresponding screen or code module exists.
+
 ## 1. Product Vision
 
 FocusOS is a configurable personal operating system. It provides the tools, while the user builds their own system according to their needs, structure, workflows, and preferences.
@@ -32,7 +34,7 @@ A Page may have a parent Page, child Pages, identity, display configuration, nav
 
 Any Page may contain subpages. Nesting is recursive; a Page with children acts as a parent or “Master Page” because of its relationships, not because it is a separate entity type. A Page with no children is still complete.
 
-A newly created Page should be able to start empty. It must not receive mandatory fields, capabilities, widgets, child content, or automatic sidebar visibility unless the user or an explicitly selected template configures them.
+A newly created Page should be able to start empty. It must not receive mandatory fields, capabilities, widgets, child content, or automatic sidebar visibility unless the user or an explicitly selected template configures them. The creation flow should offer an optional, progressively disclosed feature checklist so users can select the capabilities they want before saving; skipping the checklist must still create a genuinely blank Page. These choices remain editable after creation.
 
 ### 3.2 Node
 
@@ -59,7 +61,7 @@ FocusOS exposes four fixed system areas:
 1. **Dashboard** — displays the user's configured overview.
 2. **Pages** — creates, manages, and navigates user-configured Pages.
 3. **Calendar** — provides calendar and scheduling functionality.
-4. **Settings** — configures preferences, Pages, capabilities, and system behavior.
+4. **Settings** — configures account-wide preferences, Dashboard layouts/widgets, data backup/restore, and system-wide behavior. Page creation, hierarchy, fields, capabilities, Tool Views, and Page navigation visibility are managed only in Pages.
 
 The Pages management area is fixed; the individual Pages created by the user are not predefined system modules. The existence of a fixed Pages area must not force users into a predefined set of organizational categories.
 
@@ -96,13 +98,13 @@ Requirements:
 
 **Status: Partial / Planned by capability.** Existing specialist features are present in the project, but the unified Page-bound capability model and safe migration of legacy data require verification and further work.
 
-Capabilities represent reusable behavior supported by tools or Nodes. Pages place configured tool views; they do not duplicate the underlying capability records. Built-in capabilities should be registered through a controlled mechanism. Future user-created capabilities should use validated schemas rather than uncontrolled executable code.
+Capabilities represent reusable behavior supported by tools or Nodes. Pages place configured tool views; they do not duplicate the underlying capability records. Built-in capabilities are registered through a controlled mechanism. User-created capabilities must use validated schemas rather than uncontrolled executable code; creation and Node attachment exist in the current implementation, while typed runtime behavior and Page record-management parity remain partial and require verification.
 
 ### 6.1 Capability families
 
-- **Productivity:** Tasks, Checklists, Notes, Reminders, Timer, Pomodoro, Goals.
-- **Planning:** Events, Scheduling, Timetables, Recurring Schedules, Timeline.
-- **Tracking:** Checkbox, Counts, Duration, Percentage, Numeric Measurements, Habits, Streaks, Progress.
+- **Productivity:** Tasks, Checklists, Notes, Timer, Focus Sessions, Goals, and record-linked reminders where supported (not a standalone primary tool).
+- **Planning:** Events, Scheduling, Recurring Schedules, and Timeline. Timetables remain subject to the explicit product/route decision in D-018.
+- **Tracking primitives:** Checkbox, counts, duration, percentage and progress values used within a defined Tool or Node workflow. Do not expose a generic Tracking tool as a primary capability; Habits and Measurements remain distinct purpose-built tools.
 - **Organization:** Tables, Lists, Tags, Categories, Files, Links.
 - **Analytics and presentation:** Progress Indicators, Counters, Statistics, Charts, Calendar Views, Timeline Views, Cards.
 - **Future capabilities:** Forms, Automations, Workflows, Dependencies, Calculations, Integrations, AI, and a user-facing capability builder.
@@ -113,9 +115,9 @@ Users should be able to combine capabilities to suit their needs. Examples inclu
 
 - A Fitness Page combining Workout Logs, Measurements, Goals, and Analytics.
 - A Study Page combining Tasks, Focus Sessions, and Time Tracking.
-- A Personal Page combining Habits, Routines, and Notes.
+- A Personal Page combining Habits, Notes, and Goals.
 
-Specialist-app features should not become fixed top-level modules unless they provide essential system infrastructure. Existing standalone Pomodoro, Habits, Exercise, Tasks, Timetables, and Study/Work surfaces should migrate toward Page-bound capabilities only after the replacement foundation is verified.
+Specialist-app features should not become fixed top-level modules unless they provide essential system infrastructure. Existing standalone Pomodoro, Habits, Exercise, Tasks, Timetables and Study/Work surfaces are compatibility surfaces. Their final route disposition is governed by the Phase 2 UX decision and D-018 where applicable; migrate a surface toward Page-bound capabilities only after the replacement foundation is verified and the owner-approved scope is explicit.
 
 ### 6.3 Capability quality requirements
 
@@ -228,16 +230,17 @@ Requirements:
 
 These labels summarize the current assessment of major capability groups. They are not substitutes for test evidence. Detailed check results, verification dates, and release risks belong in CURRENT_VERIFICATION.md.
 
-| Capability group | Status | Qualification |
+| Capability group | Current assessment | Qualification |
 |---|---|---|
-| Application foundation, preferences, and build | Partial | Core tests and a production build have passed locally; broader release checks remain |
-| Universal Node/Page model and runtime | Partial / Unverified | Model is defined; authenticated creation, nesting, configuration, and persistence require end-to-end verification |
-| Dashboard | Partial / Unverified | Some UI contracts have been reviewed; complete customization and persistence need broader verification |
-| Calendar and scheduling | Unverified | Requirements are defined; full workflows are not yet established by the current verification record |
-| Built-in capabilities and legacy migration | Partial / Planned by capability | Legacy surfaces exist; migration to a unified Page-bound model requires further implementation and verification |
-| Authentication, data ownership, and security | Unverified pending end-to-end checks | Build and unit-test results do not establish protected-route behavior or Firestore ownership isolation |
-| Accessibility and localization | Partial / Planned | Requirements are defined; comprehensive coverage remains outstanding |
-| Awwab and advanced autonomous behavior | Planned / Out of current scope | Consider only after the FocusOS foundation and its domain interfaces are stable |
+| Product identity and architecture | Defined; audit reconciliation in progress | Pages, Nodes, capabilities, Tools and Tool Views are distinct concepts; remaining documentation and implementation drift is being reconciled |
+| Authentication and owner isolation | Partial; core owner-rule CI evidence exists | Firestore owner isolation passes in emulator CI, but onboarding can complete before all setup writes and a direct UID transition can retain prior-account state (AUD-028/AUD-049) |
+| Pages, Nodes and Tool platform | Partial; verified slices exist | Hierarchy, lifecycle, shared-record and Tool-view tests exist; Page creation checklist acceptance, field-type consistency, draft preservation and complete custom-record workflows remain open (AUD-005/AUD-047/AUD-067/AUD-089/AUD-090/AUD-097) |
+| Calendar and scheduling | Partial; verified slices exist | Event, recurrence and Timetable flows have browser/emulator coverage; timezone/date initialization, reminder semantics, broad reads and TimePicker normalization remain open (AUD-011/AUD-030/AUD-034/AUD-092/AUD-095) |
+| Tasks, Focus, Habits, Goals and Fitness | Partial; mixed verification | Core workflows have E2E slices; Goals timezone failure, Habit/Goal create idempotency, streak horizon, Focus timer drift/recovery and custom duration validation remain open (AUD-011/AUD-039/AUD-046/AUD-062/AUD-096/AUD-099) |
+| Dashboard and cross-feature integration | Partial / unverified | Configurable widgets and metric helpers exist; live Page/Node widget bindings, subscription error recovery, long-history bounds and query cost remain open (AUD-044/AUD-050/AUD-071/AUD-072) |
+| Accessibility, responsiveness and localization | Partial | Some responsive, keyboard and regional preference checks exist; six-language support is currently partial and Phase 3 browser checks are not in the standard CI run |
+| Production release | Not verified | A scheduled Cloud Smoke run passed on main, but deployed source SHA/rules provenance, project-pinned deployment, environment preflight and Hosting security headers remain open (AUD-057/AUD-060/AUD-079/AUD-103) |
+| Awwab and advanced autonomous behavior | Planned / out of current scope | Consider only after the FocusOS foundation and its domain interfaces are stable |
 
 Status definitions:
 
@@ -294,3 +297,21 @@ The foundation is not considered complete until the applicable criteria below ar
 14. Automated tests, authenticated end-to-end checks, Firestore ownership/rules checks, and production smoke checks provide evidence before release sign-off.
 
 Acceptance criteria that depend on capabilities not yet implemented remain requirements; they must not be treated as completed solely because they are documented here.
+
+
+## 15. Approved first-release product decisions
+
+The following decisions close the Phase 0 product-definition questions and govern subsequent implementation. Their technical implementation and verification belong to the phases assigned in the master roadmap.
+
+1. **Node lifecycle (D-015):** archive/restore only. No Node Trash or permanent deletion in the first release.
+2. **Task recurrence and reminders (D-016):** recurrence is labelled Repeat. Task/Habit reminder times are stored preferences only; no notification delivery is claimed until a real service is implemented and verified.
+3. **Page navigation (D-017):** visible child Pages remain discoverable when ancestors are hidden, without changing their actual hierarchy.
+4. **Legacy routes (D-018):** preserve compatibility routes and data until each replacement/migration is verified. Timetables remain non-primary and receive no separate-product expansion until UX defines their role.
+5. **Timezone (D-020):** device-detected timezone for new accounts, Asia/Kolkata fallback only if detection is unavailable; existing saved settings are never overwritten automatically.
+6. **Localization (D-021):** English is the only fully supported first-release language. Other selectable languages must be labelled partial, with clear fallback disclosure; RTL completion is not claimed until verified.
+7. **Capability and Tool View duplication (D-022):** a Page cannot show duplicate same-key surfaces. A record-oriented Tool View is the configurable Page presentation; Node capability references remain distinct.
+8. **Primary calendar (D-023):** Gregorian month grid for the first release, with optional secondary Hijri dates. Primary Hijri selection remains unavailable until a true Hijri grid passes its acceptance tests.
+9. **Study/Work model (D-019):** Study/Work uses universal core Nodes; the legacy study namespace is migrated idempotently in Phase 7 while preserving IDs, hierarchy, values, activity and references.
+10. **Account recovery (D-024):** password recovery is required for first release; email verification is not mandatory for the initial single-owner product.
+
+D-019 is accepted: Study/Work converges on universal core Nodes, with migration owned by Phase 7 and all IDs/history/relationships preserved. D-024 makes password recovery mandatory and email verification optional for the first single-owner release. No decision authorizes destructive migration, legacy-data deletion, Firestore rules deployment or production deployment.

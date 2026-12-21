@@ -1,5 +1,9 @@
 # FocusOS — Full Audit Remediation Status
 
+> **Historical remediation snapshot — 2026-10-03.** The listed FOS remediation claims were recorded against an earlier baseline and are not proof of current implementation or verification. Re-check the current AUD ledger, source and exact-head CI before relying on any item.
+
+
+
 Updated: 2026-10-03
 
 This document records the consolidated remediation pass against the 38-item Claude audit.

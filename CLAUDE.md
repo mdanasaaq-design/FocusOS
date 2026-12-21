@@ -1,10 +1,12 @@
 # CLAUDE.md — FocusOS Implementation Instructions
 
-Before working, read `AGENTS.md`, `rules.md`, and this file. Then check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md`, and the relevant source-of-truth documents. `AGENTS.md` defines the repository-wide workflow; `rules.md` defines FocusOS-specific rules. If this file conflicts with the current `architecture.md`, `prd.md`, `design.md`, or repository identity, reconcile the stale instruction rather than following it blindly. See `PROJECT_STATUS.md` for current work and `CHANGELOG.md` for history.
+Before working, read `AGENTS.md`, `rules.md`, this file, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/FILE_OWNERSHIP_MATRIX.md`. Then check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md` and the relevant source-of-truth documents. `AGENTS.md` defines repository workflow; `rules.md` defines FocusOS-specific rules; the roadmap defines the only active phase order; the matrix defines file ownership. If this file conflicts with `architecture.md`, `prd.md`, `design.md` or current owner decisions, reconcile the stale instruction rather than following it blindly.
 
 Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focusos-7cd08` (Hosting: `https://focusos-7cd08.web.app`). Do not use historical repository or Firebase identifiers elsewhere in this file as active configuration.
 
 ## What this project is
+
+**Current execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md. Older phase instructions elsewhere in this file are superseded if they conflict with these documents.
 
 FocusOS — a single-user personal operating system. The current product is designed around one owner, while its architecture must preserve clear ownership boundaries and remain extensible around this principle:
 
@@ -12,20 +14,10 @@ FocusOS — a single-user personal operating system. The current product is desi
 > FocusOS should adapt to the user — the user should not have to adapt to
 > FocusOS.
 
-FocusOS is NOT fundamentally a student productivity app, an academics
-tracker, a timetable app, a habit tracker, a prayer tracker, or a Pomodoro
-app. Those are all *capabilities* it currently has, not what it
-architecturally is. Currently live/enabled capabilities: a generic
-Study/Work hierarchy, a Calendar with Hijri dates and recurring reminders,
-Timetables, Habits, Namaz (5 daily prayers), Pomodoro, Exercise, and Tasks
-(data intact, currently not exposed in navigation — see "Tasks" below).
-Future capabilities (Goals, Finance, Screen Time, etc.) are expected and
-the architecture must not make them hard to add.
+FocusOS is not fundamentally a student productivity app, timetable app, habit tracker or Pomodoro app. It is a configurable Personal Operating System. Its fixed system areas are Dashboard, Pages, Calendar and Settings; Tools are discovered through a separate launcher and may run standalone or as Page views. The repository still contains legacy specialist routes and storage alongside the newer Pages/Nodes/Tools architecture. Do not treat a legacy route, module-registry entry or stored collection as approval to keep it as a primary product surface. Current product scope is governed by prd.md, PRODUCT_DIRECTION.md and docs/MASTER_DEVELOPMENT_ROADMAP.md.
 
 **Architecture read order for any new session working on this repo:**
-read this file in full, then read `PROJECT_STATUS.md`'s architecture
-sections before touching any code related to Study/Work, the generic node
-system, configuration, or the module registry — those areas have gone
+read this file in full, then read `docs/MASTER_DEVELOPMENT_ROADMAP.md`, `docs/FILE_OWNERSHIP_MATRIX.md`, `architecture.md` and `PROJECT_STATUS.md` before touching any code related to the product model, data, navigation, configuration or registries — those areas have gone
 through several rounds of design correction and the *locked decisions*
 below are not optional interpretations.
 
@@ -35,7 +27,7 @@ This project is developed across multiple Claude sessions/accounts,
 sequentially, never simultaneously. Every session must:
 
 1. Read this file (`CLAUDE.md`) in full.
-2. Read `PROJECT_STATUS.md` — specifically the "Next Task" section. That is
+2. Read `PROJECT_STATUS.md` — and use its current next-priority section as the handoff. That is
    your assignment unless the user says otherwise.
 3. Read `CHANGELOG.md` to understand recent history (last 3-5 entries is
    usually enough — don't need the full history for routine work).
@@ -44,7 +36,7 @@ sequentially, never simultaneously. Every session must:
    the real files, since docs can drift from code if a previous session
    forgot to update them.
 5. Do the assigned work. Test it (see Testing Discipline below).
-6. Update `PROJECT_STATUS.md` — move completed items, update "Next Task",
+6. Update `PROJECT_STATUS.md` — move completed items, update the current next-priority section,
    log any new bugs found.
 7. Add an entry to `CHANGELOG.md`.
 8. Hand the user: updated code files (only what changed, never a full
@@ -59,7 +51,8 @@ sequentially, never simultaneously. Every session must:
 - Perplexity is used for technical research when current external evidence materially improves a decision.
 - The user is the product owner and final approver for product-direction changes, production deployments, production-data operations, and irreversible/security-sensitive decisions.
 - Antigravity is not used in this project workflow.
-- Work follows `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`; acceptance gates are in `docs/PHASE_EXECUTION_CHECKLIST.md`.
+- Work follows `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership and freeze rules are in `docs/FILE_OWNERSHIP_MATRIX.md`. The old Phase 0–4 plan/checklist are historical only.
+- Use PROJECT_STATUS.md and tasks.md to identify the current phase. Execute only the next dependency-ready phase after its predecessor's exit gate is accepted; do not implement phases in parallel. Phase 0 and Phase 1 exit gates passed on 2026-12-21; Phase 2 is queued on the master roadmap and has not started. Phase 1 implementation is on phase/1-architecture-contracts; PR #93 remains draft pending source-baseline reconciliation before merge.
 - ChatGPT integrates feedback and decides what to implement. Do not have agents edit the same files concurrently.
 - Follow `AGENTS.md`. Do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
 
@@ -102,18 +95,24 @@ git history. Small, precise diffs only.
   `migrateAcademicsToStudy_DISABLED_DO_NOT_CALL` for what NOT to do and
   why it was disabled.
 - Do NOT let a user invent an arbitrary `moduleKey` value on a generic
-  node, and do NOT let a user add an arbitrary entry to the module
-  registry (`src/modules/registry.js`). Both are FocusOS-controlled closed
-  sets. Users control node `name`, `parentId`/hierarchy placement, and
-  (via configuration, once built) module visibility/order — never the
-  identifiers themselves.
-- Do NOT delete a feature's Firestore data as a way of disabling that
-  feature. Visibility is a configuration concern (`config/main`,
-  `src/modules/registry.js`); data is a persistence concern. They must
-  stay decoupled. (This is why Tasks' data and CRUD functions in
-  `data.js` were kept even while its nav/route were removed — the nav
-  removal was the wrong mechanism and should eventually be replaced with
-  a config-driven toggle, not deleted data.)
+  Node. Node namespaces are a FocusOS-controlled contract validated by
+  `NODE_MODULE_KEYS` in `src/modules/registry.js` (currently `core` and
+  legacy `study`); do not add namespaces without an approved architecture
+  and migration decision.
+- `src/modules/registry.js` also retains legacy `MODULES` metadata for
+  specialist app navigation. That list is not the current Sidebar/navigation
+  model or the Page capability catalog; do not expand it or use it to create
+  new primary navigation entries. Current built-in Page capabilities live
+  in `src/modules/capabilities.js`, and reusable Tools live in
+  `src/tools/registry.js`.
+- Current navigation uses the fixed system areas and user Page visibility
+  configuration. Tool discovery belongs to the Tool Launcher; Page Tool
+  Views are configured through Page placements. Do not introduce a
+  `config/main.enabledModules` toggle model unless the owner approves a
+  product/architecture change.
+- Disabling or removing a Page Tool View must not delete the underlying
+  operational records. Preserve legacy collections and CRUD compatibility
+  until the relevant migration and replacement behavior are verified.
 - Do NOT expose `.env` or commit real Firebase keys to git (already
   gitignored — keep it that way).
 - Do NOT use localStorage for important application data — Firestore only.
@@ -172,25 +171,15 @@ Verify with: `node scripts/test-nodeTree.mjs` and `node scripts/test-progress.mj
 Dashboard are now implemented; remaining architectural work should be driven
 by `PROJECT_STATUS.md` and current code, not by the old Study UI assumptions.
 
-## Module registry & configuration (locked architecture)
+## Registry and navigation contracts
 
-`src/modules/registry.js` — the closed, FocusOS-controlled list of
-toggleable capabilities (nav items). Do not add a module here casually;
-this is a deliberate app-level decision, not user data. This is a
-*different* closed set from a node's `moduleKey` — do not conflate them
-(see comments in `registry.js`).
+The fixed system areas are Dashboard, Pages, Calendar and Settings. Tools are discovered through the separate Tool Launcher. The Sidebar's current fixed navigation is not generated from the legacy MODULES list.
 
-`users/{uid}/config/main` is implemented (see `src/lib/data.js` and
-`src/lib/preferences.js`) and holds the user's FocusOS preferences;
-`users/{uid}/config/tools` holds global tool defaults
-(`src/data/toolSettings.js`). `registry.js` reads an optional
-`enabledModules` array from config; as of `beb203d` nothing in `src/`
-writes that field, so module visibility is not yet user-configurable
-through it. `homeWidgets` and `navOrder` are not implemented. Missing
-config must always fall back to "everything visible, default order" —
-absence of config must never hide something that used to work. Disabling
-a module here must only ever affect what renders; it must never touch
-that module's underlying Firestore collection.
+- src/tools/registry.js is the current Tool Registry for stable Tool keys, supported surfaces, views and configuration schemas.
+- src/modules/capabilities.js defines current built-in Page capabilities and legacy capability keys that must remain readable while compatibility is required.
+- src/modules/registry.js contains both Node namespace validation and older app-module metadata. NODE_MODULE_KEYS remains an active Node contract; the old MODULES navigation definitions are not the authoritative navigation model and must not be expanded.
+- Preserve legacy route/data compatibility under accepted D-018 until the corresponding feature/data phases verify replacement behavior; Timetables remain non-primary and must not be expanded as a separate product without a new UX decision.
+- Do not collapse Page, Node, capability, Tool, Tool View and operational record into one concept.
 
 ## Frontend layering (incremental direction, not a rewrite mandate)
 
@@ -222,10 +211,10 @@ src/
 domain/ — pure logic, zero Firebase/React, node-testable (see scripts/)
 nodeTree.js, progress.js — generic node hierarchy + progress contracts
 modules/
-registry.js — closed, FocusOS-controlled list of toggleable capabilities
+registry.js — legacy specialist app-module metadata; not the active sidebar or capability catalog. NODE_MODULE_KEYS validates the core/study Node namespaces.
+capabilities.js — current built-in Page capability keys plus legacy compatibility keys.
 tools/
-registry.js — versioned Tool Registry: stable tool keys, views, config
-schemas, Page tool-view placements (8 tools, all stored in `activity`)
+registry.js — versioned Tool Registry: eight Page runtime tools with stable keys, views, config schemas and Page placements. The seven record-backed tools use generic `activity`; Analytics derives summaries and does not create operational records.
 data/ — Firestore CRUD per domain (pages.js, nodes.js, ...)
 application/ — use-case coordination (pageLifecycle.js, nodePathWrites.js)
 lib/
@@ -241,8 +230,7 @@ hijri.js — Gregorian<->Hijri conversion (tabular/civil algorithm,
 ±adjustmentDays offset from profile settings)
 reminders.js — recurrence logic: occursOnDate(), nextOccurrence()
 timetable.js — duration/conflict validation for Timetables
-study.js — Study content helpers tied to the OLD fixed schema; do
-not extend, being replaced (see PROJECT_STATUS.md)
+study.js — legacy fixed-schema Study content helpers; no active imports were found in the audited source graph. Treat as a dead-code candidate and do not extend or delete until migration/backup compatibility is confirmed.
 components/
 Sidebar.jsx — collapsible nav, localStorage-persisted collapse state
 Layout.jsx — wraps authenticated pages with Sidebar
@@ -250,53 +238,40 @@ Logo.jsx — brand mark (SVG monogram). Keep import casing consistent across pla
 ProgressRing.jsx — circular progress SVG; currently unused/dead code
 LiveClock.jsx, TimePicker.jsx, StatCard.jsx
 pages/
-Login.jsx, ProfileSetup.jsx, Settings.jsx
+Login.jsx, ProfileSetup.jsx
+Settings.jsx — legacy settings/configuration screen; it still contains overlapping Page Builder controls and preferences. Do not add new Page editing here; Pages.jsx is canonical.
 Dashboard.jsx — configurable Home surface driven by saved dashboard layouts;
 new dashboard work should preserve user positioning and configuration
-Calendar.jsx — Gregorian+Hijri grid + full reminders CRUD
+Calendar.jsx — Gregorian month grid with secondary Hijri date display and event/reminder workflows; a primary Hijri month grid is not implemented.
 Timetables.jsx, Habits.jsx
-Academics.jsx — legacy Subjects -> Units -> Notes; kept, untouched,
-being superseded in UX by Study.jsx but never auto-migrated
+Academics.jsx — legacy Subjects -> Units -> Notes; no active imports or route were found in the audited source graph. Treat as a dead-code candidate; preserve its data compatibility until migration/backup review is complete.
 Study.jsx — CURRENTLY uses the generic nodes hierarchy for Study/Work. Legacy study collections remain only for compatibility/data preservation.
 Pomodoro.jsx, Exercise.jsx — feature-specific, own collections
-Tasks.jsx — legacy specialist runtime/data remains available; do not re-add it as a fixed primary navigation item.
+Tasks.jsx — currently not routed; /tasks redirects to /tools/tasks. Preserve legacy tasks data/CRUD for migration and compatibility; do not treat this file as an active runtime or re-add it as a fixed primary navigation item.
 Pages.jsx — Page Builder; UserPage.jsx — Page runtime; NodeDetail.jsx
 ToolLauncher.jsx, StandaloneTool.jsx — Tools launcher and standalone tools
 SettingsHub.jsx — Settings landing, Trash, backup export, legacy imports
-ComingSoon.jsx — placeholder for not-yet-built routes
+ComingSoon.jsx — no active route/import was found in the audited source graph; dead-code candidate, preserve until route/reference review is complete.
 App.jsx — routing + Gate component (auth check -> profile check -> render)
 
 
 ## Firestore data model
 
-All data lives under `users/{uid}/...`. Current collections:
+All user data is scoped under users/{uid}/... . The current platform model includes:
 
-users/{uid}/profile/main { name, hijriAdjustmentDays, createdAt }
-users/{uid}/meta/habitList { habits: [{id, name}] }
-users/{uid}/meta/seeded { seededAt } — guards one-time seed
-users/{uid}/habitLogs/{YYYY-MM-DD} { [habitId]: true }
-users/{uid}/subjects/{id} { name, type: 'backlog'|'sem5',
-units: [{id,name,topics,notes,done}] }
-users/{uid}/tasks/{id} { title, category, dueDate, completed,
-completedAt, createdAt }
-users/{uid}/deadlines/{id} { title, date, type }
-users/{uid}/reminders/{id} { title, description, date, time, type,
-repeat, createdAt }
+- profile/main and config/main, config/tools
+- pages/{pageId} and nodes/{nodeId}, with Node values/{date} and activity subcollections
+- activity/{id} for shared Page/Tool operational records
+- reminders/{id}, timetables/{id} and timetableCompletions/{date}
 
+Legacy/compatibility collections may also remain and must be preserved in backup and migration until their route and replacement policies are approved:
 
-Also live: `timetables/{id}`, `timetableCompletions/{date}`,
-`pomodoroSessions/{id}`, `exerciseLogs/{id}`, `weightLogs/{date}`.
+- meta/habitList, meta/seeded, habitLogs/{YYYY-MM-DD}
+- subjects/{id}, tasks/{id}, deadlines/{id}
+- pomodoroSessions/{id}, exerciseLogs/{id}, weightLogs/{date}, prayerLogs/{date}
+- studyPrograms/{id}, studySubjects/{id}, studyContents/{id}
 
-`studyPrograms/{id}`, `studySubjects/{id}`, `studyContents/{id}` also
-currently exist (written by `Study.jsx`) but are being replaced — see
-"Generic node system" above. Do not add new fields or features to these
-three collections; new Study/Work work happens on `nodes` instead.
-
-Current (checked in source at `beb203d`): `pages/{pageId}`, `nodes/{nodeId}`
-(with `values/{date}` and `activity` subcollections), `activity/{id}` (shared
-Page capability activity; the Tool Registry's records for all 8 tools),
-`config/main`, `config/tools`, and `prayerLogs/{date}`. Continue to verify
-actual code before treating this list as exhaustive.
+The active/legacy classification is not exhaustive; use src/lib/data.js, src/data/exportManifest.js, src/data/legacyMigration.js and the continuous audit as evidence before changing any collection. Do not add new writes to legacy collections unless the current approved product contract requires them. Do not delete legacy records until backup, migration, compatibility and rollback acceptance is complete.
 
 ## Design system
 
@@ -310,7 +285,7 @@ actual code before treating this list as exhaustive.
 
 ## Testing discipline (required before handing off any batch)
 
-1. Use Node 24 (the documented standard, matching the primary CI workflow). `npm run build`
+1. Use Node 24 for local and primary CI verification; the supported package range is >=22.12.0 <25. `npm run build`
    must complete with 0 errors (warnings about chunk size are fine, ignore).
 2. `npm run lint` must show 0 errors (existing warnings are tracked in
    `PROJECT_STATUS.md`) and `npm test` must pass.
@@ -323,10 +298,7 @@ actual code before treating this list as exhaustive.
 4. Never claim something is tested/working without actually running the
    build command in this session.
 
-Notes on what `npm test` covers: it does not run `scripts/test-progress.mjs`
-or `scripts/test-nodeValidation.mjs`, so run them explicitly
-(`scripts/test-nodeValidation.mjs` currently fails; see
-`CURRENT_VERIFICATION.md`). The Firestore-emulator checks
+`npm test` includes `scripts/test-nodeValidation.mjs`, `scripts/test-nodeTree.mjs`, `scripts/test-pageTree.mjs`, `scripts/test-pageLifecycle.mjs`, `scripts/test-pageLifecycle-data.mjs`, `scripts/test-legacyMigration.mjs` and the listed `tests/*.test.*` contracts. It does not run `scripts/test-progress.mjs` or the emulator-only rules, backup/restore, Node path-repair, Page lifecycle and shared-record checks; run the progress script explicitly when changing that contract and rely on the CI emulator job for the real-Firestore checks. Record exact results in CURRENT_VERIFICATION.md. The Firestore-emulator checks
 (`scripts/test-firestore-rules.mjs`, `scripts/test-nodePathRepair-emulator.mjs`)
 and the Playwright E2E suite run in CI against the Firebase emulators and are
 not part of `npm test`. Passing CI is not verification of the deployed site
@@ -338,7 +310,7 @@ or deployed Firestore rules.
 npm install
 npm run dev        # test locally first
 npm run build
-firebase deploy
+firebase deploy --only hosting --project focusos-7cd08
 git add .
 git commit -m "..."
 git push
@@ -348,6 +320,4 @@ Firebase project alias: `default` -> `focusos-7cd08`. Live Hosting site:
 `https://focusos-7cd08.web.app`. Local project folder: environment-specific
 (do not assume a fixed path). GitHub repo: `mdanasaaq-design/FocusOS`.
 
-Prefer `npm run deploy:hosting` for Hosting (it runs
-`scripts/check-production-firebase-config.mjs`, builds, and deploys Hosting
-only). Deploy Firestore rules separately (see `rules.md`, Deployment Rules).
+The Hosting script currently does not pin --project (AUD-079), and its preflight does not yet mirror Vite production-mode env precedence (AUD-060). Do not deploy until those release-gate findings are corrected and the owner explicitly approves. Any authorized deployment must specify --project focusos-7cd08. Deploy Firestore rules separately (see rules.md, Deployment Rules).

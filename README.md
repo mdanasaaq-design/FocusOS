@@ -1,5 +1,13 @@
 # FocusOS
 
+## Current development roadmap — 2026-12-21
+
+FocusOS is being developed as a Personal Operating System across three quality dimensions: Engineering, Product and Experience. The active sequential roadmap is docs/MASTER_DEVELOPMENT_ROADMAP.md; primary file ownership and freeze rules are in docs/FILE_OWNERSHIP_MATRIX.md.
+
+**Current phase:** Phase 1 complete — final exact-head exit gate passed on 2026-12-21. Phase 2 is queued and has not started. The continuous audit records 95 active implementation findings through AUD-110 (14 P1, 78 P2, 3 P3; no active P0); seven Phase 0 and three Phase 1 findings are verified/closed, AUD-030 is transferred to Phase 4, and AUD-022, AUD-068 and AUD-109 are withdrawn. The audited e6acb1d baseline includes 150 tracked files (77 under src/); current main contains 142 tracked files (72 under src/), and five additional domain modules exist only on unmerged PR #91; all 77 source files, nine unit/domain test files, 57 E2E test bodies/fixtures/helpers, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration received full-file review. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line by line. All 14 PRD acceptance criteria are mapped, and the 95 remaining findings have one owner phase, impact, required correction and closure verification. The 70-file PR #91 change set is fully mapped and preserved. No application code or runtime tests were changed/run during the Phase 0 closeout. The earlier PR #91 CI recorded a Goal timezone/date-boundary failure (AUD-011); current Phase 1 date contracts are verified, while preference readiness and feature-consumer integration remain in their owner phases. The previous Phase 0–4 feature-package plan is historical.
+
+**Current baseline:** the audited integration branch is work/phase-2-3-mainline-integration at e6acb1d; PR #91 is open and draft. Phase 1 implementation is on phase/1-architecture-contracts in PR #93 (open, ready for merge). Final exact-head CI and E2E passed on e16e8c4; the audit inventory explicitly distinguishes the 150-file e6acb1d baseline from the 142-file main base and preserves PR #91's five additional domain modules as unmerged source material. PR #91's changes are preserved but not accepted as a complete release. See PROJECT_STATUS.md and CURRENT_VERIFICATION.md for exact evidence. PR #92 is closed as superseded by PR #93.
+
 FocusOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
 
 > **FocusOS provides the tools; the user builds their own FocusOS.**
@@ -7,10 +15,17 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 
 ## Project documentation and execution plan
 
-- [Accelerated phased completion plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) — authoritative phase sequence, scope, dependencies, and exit gates.
-- [Phase execution checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — actionable acceptance and verification gates.
-- [Phase 0 source audit](docs/PHASE0_SOURCE_AUDIT.md) — current feature inventory, data ownership, CI evidence, and P0 findings.
-- [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next task.
+- Active sequential roadmap: docs/MASTER_DEVELOPMENT_ROADMAP.md
+- File ownership and freeze matrix: docs/FILE_OWNERSHIP_MATRIX.md
+- Audit findings and coverage: docs/CONTINUOUS_PRODUCT_AUDIT.md
+- Historical package plan/checklist: docs/PROJECT_AUDIT_AND_PHASE_PLAN.md and docs/PHASE_EXECUTION_CHECKLIST.md (not active)
+
+- [Master development roadmap](docs/MASTER_DEVELOPMENT_ROADMAP.md) — active sequential phases, dependencies and exit gates.
+- [File ownership matrix](docs/FILE_OWNERSHIP_MATRIX.md) — primary phase owner and freeze rules for every audited file.
+- [Continuous product audit](docs/CONTINUOUS_PRODUCT_AUDIT.md) — audit coverage, findings and requirements traceability.
+- [Historical package plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [historical checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — retained for traceability, not active execution.
+- [Historical Phase 0 source-audit snapshot](docs/PHASE0_SOURCE_AUDIT.md) — 2026-12-03 baseline only; use the continuous audit for current evidence.
+- [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next priority.
 - [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.
 - [Current verification](CURRENT_VERIFICATION.md) — observed test/CI evidence and deployment status.
 - [Product direction](PRODUCT_DIRECTION.md) — user-facing product contract.
@@ -34,25 +49,26 @@ The core rule is:
 
 > **Do not force the user's life into a fixed product category.**
 
-## Current capabilities
+## Current implementation inventory
+
+These areas exist in the repository, but implementation and verification status varies; this list is not a claim that every workflow has passed release acceptance.
 
 - Profile and dynamic greeting
-- Configurable language, locale, timezone, date and calendar preferences
+- Configurable language, locale, timezone, date and calendar preferences (D-020: device timezone for new accounts with Asia/Kolkata fallback; saved settings preserved)
 - 12-hour / 24-hour live clock with optional seconds
-- Gregorian and Hijri calendar support
-- Reminders and recurrence
-- Custom timetables with duration calculation and conflict validation
-- Habit tracking and streaks
-- Namaz/prayer tracking
-- Pomodoro focus sessions
-- Exercise and weight history
-- Pages for user-created areas
+- Gregorian month Calendar with secondary Hijri date display; a primary Hijri month grid is not implemented
+- Calendar reminders and recurrence; D-016 distinguishes Repeat from reminder-time metadata, with no notification delivery claim
+- Legacy Timetables with duration calculation and conflict validation; retained as a non-primary compatibility surface under D-018, with no separate-product expansion pending UX definition
+- Habit tracking and streaks (long-history calculation and migration-read costs remain under audit)
+- Focus Sessions and saved history; the legacy Pomodoro route remains pending compatibility review
+- Workouts and Measurements; legacy Exercise and weight-history routes remain pending consolidation
+- Pages for user-created areas, including an optional feature checklist at creation
 - Universal Nodes with arbitrary nesting
-- Capability configuration and runtime
+- Built-in and user-created capability configuration; typed custom-field behavior is not yet consistent across all views
 - Page activity/history
-- Dashboard widgets, analytics and configurable layouts
-- Settings-based dashboard configuration
-- Legacy specialist capabilities retained during architecture consolidation
+- Dashboard widgets, analytics and configurable layouts; live Page/Node capability bindings remain incomplete
+- Settings-based global and Dashboard configuration; duplicate settings surfaces remain under review
+- Legacy prayerLogs data is preserved for backup/migration compatibility; there is no current prayer-tracking UI route
 
 ## Dashboard rules
 
@@ -116,25 +132,25 @@ GitHub Actions runs the workflow in `.github/workflows/production-smoke.yml` on 
 
 Check `CURRENT_VERIFICATION.md` for the observed release-verification state and `tasks.md` for outstanding quality work.
 
-Pure domain checks can also be run directly:
+The standard `npm test` command already runs the Node-tree and Node-validation scripts. The progress-domain script is currently manual-only and is not part of CI (AUD-100):
 
 ```bash
 node scripts/test-progress.mjs
-node scripts/test-nodeTree.mjs
-node scripts/test-nodeValidation.mjs
 ```
 
 ## Firebase deployment
 
+> **Reference commands only — deployment is currently blocked.** Do not execute these commands until AUD-060 and AUD-079 are corrected and the owner explicitly approves the operation.
+
 ```bash
 npm run build
-firebase deploy
+firebase deploy --only hosting --project focusos-7cd08
 ```
 
 Rules only:
 
 ```bash
-firebase deploy --only firestore:rules
+firebase deploy --only firestore:rules --project focusos-7cd08
 ```
 
 ## Repository documentation
@@ -146,14 +162,16 @@ firebase deploy --only firestore:rules
 - `architecture.md` — technical contracts, domain boundaries, and data-integrity rules
 - `design.md` — visual, interaction, responsive, and accessibility rules
 - `docs/DECISIONS.md` — durable product and architecture decisions
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` — authoritative phased completion plan
-- `docs/PHASE_EXECUTION_CHECKLIST.md` — phase exit gates
+- `docs/MASTER_DEVELOPMENT_ROADMAP.md` — sole active sequential phase plan and exit gates
+- `docs/FILE_OWNERSHIP_MATRIX.md` — primary file ownership and freeze/reopen policy
+- `docs/CONTINUOUS_PRODUCT_AUDIT.md` — current audit findings and requirements traceability
+- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` — historical plans only
 - `tasks.md` — detailed task inventory
 - `PROJECT_STATUS.md` — current project state and next priority
 - `CURRENT_VERIFICATION.md` — observed verification and release evidence
 - `memory.md` — concise durable project context
 - `CHANGELOG.md` — chronological change history
-- `APP_BENCHMARK.md` — specialist-app pattern research
+- `APP_BENCHMARK.md` — historical specialist-app pattern research
 
 
 ## Project structure
@@ -180,10 +198,6 @@ firebase.json         Firebase configuration
 
 The Firebase Web configuration is embedded into the Vite bundle at build time. Before building for production, populate the local `.env` file with the six `VITE_FIREBASE_*` values from **Firebase Console → Project settings → General → Your apps → Web app configuration**. In particular, `VITE_FIREBASE_API_KEY` must be the valid Web API key for project `focusos-7cd08`; do not use emulator/demo values in a production build.
 
-After correcting the configuration, run the guarded Hosting deployment command. It checks the production Firebase settings, builds the bundle, and then deploys Hosting:
+**Deployment is currently blocked by open release-gate findings.** The preflight does not mirror Vite's production environment-file precedence (AUD-060), and the Hosting script does not explicitly pin the Firebase project (AUD-079). Do not run `npm run deploy:hosting` or change Firestore rules until these findings are corrected and the owner explicitly approves the operation.
 
-```bash
-npm run deploy:hosting
-```
-
-Then verify the deployed app with the production smoke workflow. A successful HTTP response is not sufficient: the smoke test must confirm that the sign-in screen or authenticated navigation actually renders.
+For any future authorized manual deployment, always specify `--project focusos-7cd08` explicitly as shown above. After the deployment workflow is corrected and approved, verify the deployed app with the production smoke workflow. A successful HTTP response is not sufficient: the smoke test must confirm that the sign-in screen or authenticated navigation actually renders.

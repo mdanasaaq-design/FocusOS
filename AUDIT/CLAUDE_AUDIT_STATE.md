@@ -1,4 +1,8 @@
 # CLAUDE_AUDIT_STATE (source of truth for resuming)
+
+> **Historical state — 2026-10-03, main @ 07cd4e3.** This is not the source of truth for resuming work. It predates the current repository baseline and roadmap; its referenced section files 01–11 are not part of the current tracked inventory. Use PROJECT_STATUS.md, tasks.md and docs/CONTINUOUS_PRODUCT_AUDIT.md instead.
+
+
 Last updated: 2026-10-03 · main @ 07cd4e3
 
 ## Completed

@@ -1,0 +1,67 @@
+# FocusOS — Testing and Verification
+
+## Current exact-head baseline — 2026-12-08
+
+- Branch: work/phase-2-3-mainline-integration
+- Commit: e6acb1df01c7a9d723b5040d23787901aede66b3
+- CI run: #47894059378
+- Verify job: passed.
+- Lint: 20 warnings, 0 errors.
+- Unit suite: passed.
+- Production build: passed; App chunk 647.96 KB minified / 196.04 KB gzip.
+- Firestore emulator regressions: owner isolation, backup/restore, Node path repair, Page lifecycle and shared-record contracts passed.
+- Playwright: 50 passed, 1 failed. The Goals progress Activity was persisted and appeared in history dated 2026-12-07, but the Goal start date was 2026-12-08. Preference hydration changed the document timezone to UTC after Goal form state initialized with the Asia/Kolkata fallback, so the aggregate excluded the entry. This is a timezone/date-boundary defect, not a failed write; see AUD-011.
+- Six @phase3 tests are excluded from the standard CI E2E run. The Phase 3 subset exists but is not currently part of CI.
+- CI verify mutates the lockfile with an audit-fix preview before lint/unit/build, while E2E installs the committed lockfile. Verify used Firebase 12.19.0 / Firestore 4.17.2; E2E used Firebase 12.18.0 / Firestore 4.17.1. Both retain @grpc/grpc-js 1.9.16 and the four high advisories. See AUD-013.
+- Phase 0 of the new sequential roadmap remains active. No Phase 1 or later acceptance is claimed.
+
+## Required local checks
+
+Run from a clean checkout on the intended branch using the repository's Node version:
+
+```bash
+npm ci
+npm run lint
+npm test
+npm run build
+```
+
+- npm ci verifies the committed package lock.
+- npm run lint must be reviewed for warnings as well as errors.
+- npm test runs domain, data-contract and regression tests.
+- npm run build verifies the production Vite build and records bundle-size warnings.
+
+## Browser and emulator checks
+
+The CI workflow runs authenticated browser and emulator regression coverage, but verify and E2E currently use different dependency graphs (AUD-013). Treat the run as separate job evidence until the lockfile mutation is removed. The Phase 3 subset is available through:
+
+```bash
+npm run test:e2e:phase3
+```
+
+The current workflow does not run that subset. It must be incorporated into the product-wide quality phase and CI before release.
+
+Firebase Auth and Firestore emulator tests must use disposable accounts and synthetic records. Never run destructive automated tests against production users or the production Firestore database.
+
+
+## Local browser-test prerequisites
+
+The browser E2E scripts are CI-first and are not runnable from npm ci alone: @playwright/test is not declared in package.json. CI installs the pinned @playwright/test@1.55.0 package transiently, builds with Firebase emulator and VITE_FOCUSOS_E2E_TESTS flags, starts Auth/Firestore emulators, seeds a disposable account and installs Chromium. A clean local run requires the same pinned setup and emulator configuration. Do not point E2E scripts at production. See AUD-102; the local procedure must be made fully reproducible before treating these scripts as a supported one-command workflow.
+
+## Evidence rules
+
+- Record exact commit, command, environment, result and limitations in CURRENT_VERIFICATION.md.
+- A unit test does not prove browser behavior; a browser test does not prove Firestore rules unless it exercises the emulator rules.
+- A green CI or Cloud Smoke run does not establish which source SHA or rules are deployed.
+- Do not close a phase until its complete acceptance criteria have relevant evidence.
+- Do not deploy Hosting, deploy Firestore rules, migrate data or perform destructive production operations without explicit owner approval.
+
+
+## Current audit status — 2026-12-13
+
+- The exact verification baseline remains CI run #47894059378 on source commit e6acb1d. No later application-code change has been accepted or verified.
+- The Phase 0 source audit has continued as documentation-only work. It records 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- The audit added AUD-104 (root-first multi-batch Page deletion recovery), AUD-105/AUD-106 (PRD ownership and capability-scope corrections), and AUD-107 (Claude architecture/navigation documentation drift), and AUD-108 (Page runtime field-draft loss on snapshot hydration). AUD-109 was withdrawn as a duplicate of AUD-086 after its onboarding/Settings selector and E2E coverage evidence was merged into AUD-086. AUD-110 records missing explicit least-privilege permissions in both GitHub Actions workflows. An initial 16-area requirements-to-code-to-test matrix and detailed first-pass domain mappings for Pages, Nodes, Tools, Calendar/Timetables, Study/Work, Dashboard, Settings, backup, release and authentication/account isolation are recorded in docs/CONTINUOUS_PRODUCT_AUDIT.md; acceptance-level traceability remains incomplete.
+- Full-file line-by-line review is complete for the nine unit/domain test files. The 57 E2E declarations, test/emulator scripts, workflows, Playwright configs and primary build/deployment configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. Six @phase3 tests remain excluded from standard CI.
+- The latest audit-only commits did not run tests, lint, build, emulator checks or browser tests. Do not interpret audit progress as new verification evidence.
+- Use docs/CONTINUOUS_PRODUCT_AUDIT.md for the authoritative finding list, evidence, file-review coverage and remaining Phase 0 gaps. Use CURRENT_VERIFICATION.md only for observed test/CI/deployment evidence.
