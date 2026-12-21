@@ -2,7 +2,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current active phase:** Phase 0 complete — exit gate passed 2026-12-21; Phase 1 queued, not started  
+**Current active phase:** Phase 1 — Architecture and engineering contracts (in progress)  
 **Last reconciled:** 2026-12-21
 
 Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate an overall completion percentage; report each phase against its own measurable exit criteria.
@@ -128,19 +128,19 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Pass the Phase 0 exit gate before starting Phase 1 — accepted 2026-12-21; Phase 1 remains queued.
 
 ## Phase 1 — Architecture and engineering contracts
-**Status: Queued**
+**Status: In progress — implementation and verification underway**
 
-- [ ] Stabilise Firebase app initialization and shared preference, locale, timezone and date-key contracts before dependent phases (AUD-045).
-- [ ] Standardise date-only arithmetic, configured locale formatting, reminder recurrence, Calendar grids and Hijri conversion across UTC/non-UTC device zones (AUD-030).
+- [ ] Stabilise Firebase app initialization and shared preference, locale, timezone and date-key contracts before dependent phases (AUD-045); implementation is on phase/1-architecture-contracts, verification pending.
+- [ ] Establish and verify the shared date-only/timezone/locale contract in Phase 1 (AUD-030); reminder recurrence, Calendar/Hijri consumers and preference-readiness integration remain in their file-owning feature phases.
 - [x] Decide device-detected timezone for new accounts, Asia/Kolkata fallback and preservation of saved preferences (D-020); implementation/verification is Phase 1/4.
 - [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
 - [ ] Finalise repository/application/domain boundaries and dependency direction.
 - [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
 - [ ] Define source-level migration identity and shared Page associations for Tasks, Focus and Fitness; add cross-Page idempotency tests.
 - [ ] Define Firestore query, validation, authorization and backup contracts.
-- [ ] Ignore `.env*` by default while allowing `.env.example`; document that browser-exposed `VITE_*` values must never contain server secrets (AUD-058).
+- [ ] Ignore `.env*` by default while allowing `.env.example`; document that browser-exposed `VITE_*` values must never contain server secrets (AUD-058); implementation is present, tracked-file scan pending.
 - [ ] Define error/recovery and shared state contracts.
-- [ ] Pass architecture exit gate.
+- [ ] Run exact-head CI, review the full diff and pass the Phase 1 architecture exit gate.
 
 ## Phase 2 — UX and information architecture
 **Status: Queued**
