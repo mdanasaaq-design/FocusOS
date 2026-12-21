@@ -155,7 +155,7 @@ The product documents describe a broad target system (configurable Dashboard, Pa
 ### AUD-003 — Full frontend/backend source audit
 
 **Severity:** P1 workstream  
-**Status:** In progress — all 77 tracked `src/` files and the full test/E2E/script/workflow/primary configuration source set have been reviewed line by line; acceptance-level requirements-to-code-to-test traceability remains open
+**Status:** Source review complete — all 77 tracked `src/` files and the full test/E2E/script/workflow/primary configuration source set have been reviewed line by line; 14 PRD acceptance criteria are mapped. Final per-finding verification and active-document reconciliation remain open
 
 The 150-file inventory and source import scan are complete. Every tracked source file under `src/` has been reviewed against the product, architecture and data contracts, including the full 1,437-line PageCapabilityRuntime. Source review is not the same as complete requirements-to-code-to-test traceability or release verification.
 
@@ -325,7 +325,7 @@ The following assigns exactly one primary implementation owner phase to each of 
 
 | Owner phase | Active finding IDs |
 |---|---|
-| Phase 0 — Product definition and audit | AUD-001, AUD-002, AUD-003, AUD-021, AUD-022, AUD-105, AUD-106, AUD-107 |
+| Phase 0 — Product definition and audit | AUD-001, AUD-002, AUD-003, AUD-021, AUD-105, AUD-106, AUD-107 |
 | Phase 1 — Architecture and engineering contracts | AUD-030, AUD-045, AUD-052, AUD-058 |
 | Phase 2 — UX and information architecture | AUD-005, AUD-006, AUD-007, AUD-020, AUD-033 |
 | Phase 3 — UI and design system | AUD-004, AUD-053, AUD-095 |
@@ -335,10 +335,10 @@ The following assigns exactly one primary implementation owner phase to each of 
 | Phase 7 — Core product architecture and reusable platform | AUD-010, AUD-015, AUD-017, AUD-023, AUD-027, AUD-031, AUD-036, AUD-038, AUD-043, AUD-046, AUD-047, AUD-055, AUD-059, AUD-067, AUD-069, AUD-070, AUD-077, AUD-081, AUD-089, AUD-090, AUD-094, AUD-097, AUD-104, AUD-108 |
 | Phase 8 — Product feature modules | AUD-011, AUD-034, AUD-035, AUD-037, AUD-039, AUD-042, AUD-062, AUD-063, AUD-065, AUD-084, AUD-086, AUD-096, AUD-098, AUD-099 |
 | Phase 9 — Dashboard and cross-feature integration | AUD-024, AUD-025, AUD-044, AUD-050, AUD-071 |
-| Phase 10 — Product-wide quality and hardening | AUD-012, AUD-013, AUD-019, AUD-075, AUD-078, AUD-100, AUD-101, AUD-102, AUD-110 |
+| Phase 10 — Product-wide quality and hardening | AUD-012, AUD-013, AUD-019, AUD-041, AUD-075, AUD-078, AUD-100, AUD-101, AUD-102, AUD-110 |
 | Phase 11 — Release and production readiness | AUD-057, AUD-060, AUD-079, AUD-103 |
 
-**Inventory validation:** 106 active IDs assigned exactly once; two withdrawn findings excluded. The per-finding evidence, correction and verification text remains in each finding section above. This ownership index is a sequencing map, not a declaration that any finding is fixed.
+**Inventory validation:** 105 active IDs assigned exactly once; three withdrawn findings (AUD-022, AUD-068 and AUD-109) excluded. The per-finding evidence, correction and verification text remains in each finding section above. This ownership index is a sequencing map, not a declaration that any finding is fixed.
 
 ## 8. Sequential audit and implementation cadence
 
@@ -508,12 +508,12 @@ The first-item input is correctly labelled “Create your first Page (optional)�
 
 PROJECT_STATUS, tasks.md, CURRENT_VERIFICATION and docs/testing contain historical snapshots and older phase percentages. The old plan/checklist and older benchmark/site-map documents describe superseded execution or product assumptions. The new roadmap is the active authority; historical records must be clearly labelled and must not compete with it.
 
-### AUD-022 — Duplicate reference to the Settings/Page Builder finding
+### AUD-022 — WITHDRAWN: duplicate reference to the Settings/Page Builder finding
 
-**Severity:** P2 UX/product  
-**Status:** Consolidated into AUD-007 and AUD-033
+**Severity:** P2 UX/product (historical)  
+**Status:** Withdrawn — duplicate of AUD-007 and AUD-033; not an active finding.
 
-This describes the same competing Page Builder surface already recorded in AUD-007. AUD-033 expands the finding to include duplicate preference editors. Track remediation through those canonical findings; do not create a separate implementation task for AUD-022.
+This described the same competing Page Builder surface already recorded in AUD-007. AUD-033 expands the canonical finding to include duplicate preference editors. Remediation remains tracked under AUD-007/AUD-033; no separate implementation task exists for AUD-022.
 
 ## 12. Current Phase 0 checkpoint
 
@@ -521,8 +521,10 @@ This describes the same competing Page Builder surface already recorded in AUD-0
 - Source import graph: complete at structural level.
 - Key architecture, auth, database, Page/Node, Settings, Dashboard, Calendar and Tool runtime files: reviewed.
 - Latest exact-head CI and production smoke evidence: retrieved.
-- Full line-by-line source/test/config review: still in progress.
-- Requirements-to-code-to-test matrix: not yet complete.
+- Full line-by-line source/test/config review: complete on e6acb1d; generated package-lock was assessed through dependency/audit evidence rather than manually line by line.
+- All 14 PRD §14 acceptance criteria are mapped to requirement IDs, source areas, evidence and owner phases; the active finding register now assigns every active finding to exactly one primary owner phase.
+- Route, 21 collection-family/3 fixed-document backup inventory and 70/70 PR #91 changed-file ownership mapping are recorded.
+- Remaining Phase 0 gate: final per-finding evidence/impact/verification completeness review and active-document consistency check.
 - Phase 0 exit gate: not passed.
 
 
