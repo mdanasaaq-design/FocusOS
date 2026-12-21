@@ -7,6 +7,7 @@
 
 ### Phase 0 handoff
 - Phase 0 exit gate passed on 2026-12-21.
+- Current continuous audit: 95 active findings (14 P1, 78 P2, 3 P3; no P0); AUD-001/002/003/021/105/106/107 and AUD-045/052/058 are verified/closed. AUD-030 is transferred to Phase 4 for preference readiness and consumer migration.
 - The sequential roadmap and 150-file ownership baseline are recorded in docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
 - PR #91 remains open/draft and is preserved as mixed-phase source material; no part of it was merged wholesale.
 - PR #92 is superseded by PR #93, which carries the reconciled Phase 0 documentation forward alongside Phase 1 implementation. PR #92 will be closed after the replacement PR's verification is confirmed.
