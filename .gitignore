@@ -13,8 +13,8 @@ dist-ssr
 *.local
 
 # Environment / secrets
-.env
-.env.local
+.env*
+!.env.example
 
 # Firebase
 .firebase/
