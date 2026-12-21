@@ -121,9 +121,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Validate semantic owner assignments and move shared Firebase/preferences/date contracts to Phase 1 (AUD-045).
 - [ ] Add regression coverage for parent restore with a pre-existing trashed descendant (AUD-043).
 - [ ] Add authenticated Dashboard read-failure and retry coverage (AUD-044).
-- [ ] Complete the requirements-to-code-to-test traceability register, including the production smoke test's critical-request failure policy (AUD-057).
+- [ ] Complete per-finding traceability, including production smoke test critical-request failure policy (AUD-057).
 - [ ] Reconcile all active documentation and mark old phase plans as historical.
-- [ ] Resolve Phase 0 owner decisions D-015–D-018 and D-020–D-023 before the Phase 0 exit gate; record D-019 as a Phase 1/7 architecture dependency.
+- [x] Resolve Phase 0 decisions D-015–D-018 and D-020–D-023; record D-019 as a Phase 1/7 architecture dependency.
 - [ ] Pass the Phase 0 exit gate before starting Phase 1.
 
 ## Phase 1 — Architecture and engineering contracts
@@ -131,7 +131,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 
 - [ ] Stabilise Firebase app initialization and shared preference, locale, timezone and date-key contracts before dependent phases (AUD-045).
 - [ ] Standardise date-only arithmetic, configured locale formatting, reminder recurrence, Calendar grids and Hijri conversion across UTC/non-UTC device zones (AUD-030).
-- [ ] Resolve the first-run default timezone policy and align preference defaults/docs without changing existing saved user timezones (D-020/AUD-052).
+- [x] Decide device-detected timezone for new accounts, Asia/Kolkata fallback and preservation of saved preferences (D-020); implementation/verification is Phase 1/4.
 - [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
 - [ ] Finalise repository/application/domain boundaries and dependency direction.
 - [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
@@ -149,13 +149,13 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Define Page/Node/Tool configuration workflows.
 - [ ] Consolidate Page Builder in Pages and global settings in Settings.
 - [ ] Define and enforce child Page navigation when an ancestor is hidden (AUD-032).
-- [ ] Decide Task recurrence versus reminder delivery semantics and the intended Habit reminder behavior (D-016/AUD-034).
-- [ ] Decide whether hidden child Pages remain discoverable through search/direct navigation when an ancestor is hidden (D-017).
-- [ ] Decide whether all six listed languages must be fully translated before release or remain explicitly partial (D-021/AUD-051).
-- [ ] Decide whether a Page can expose the same built-in feature as both a capability and a Tool View, and how duplicate surfaces should behave (D-022).
-- [ ] Decide whether primary Hijri month-grid support is required in the first release or should be gated until implemented (D-023/AUD-086).
-- [ ] Decide which legacy specialist routes redirect, remain compatibility-only or are retired (D-018).
-- [ ] Record whether Study Nodes remain in moduleKey=study or migrate to core as a Phase 1/7 architecture dependency (D-019).
+- [x] Decide Repeat versus reminder-time metadata semantics (D-016); notification delivery remains a later feature/verification gate.
+- [x] Decide visible-child navigation semantics without parentId mutation (D-017); implementation remains Phase 2/4.
+- [x] Decide English-full / other-language-partial first-release policy (D-021); UI and translation coverage remain later-phase work.
+- [x] Decide same-key Page capability/Tool View duplicate prevention (D-022); implementation remains Phase 2/7.
+- [x] Decide Gregorian-primary first-release calendar with secondary Hijri display (D-023); true Hijri grid remains a future acceptance gate.
+- [x] Decide per-route compatibility and retirement prerequisites (D-018); route changes remain conditional on replacement verification.
+- [ ] Resolve Study namespace convergence as a Phase 1/7 architecture decision before migration (D-019).
 - [ ] Define empty, loading, success, validation and failure journeys.
 - [ ] Approve responsive navigation and core user flows.
 
