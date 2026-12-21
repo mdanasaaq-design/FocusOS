@@ -1,6 +1,6 @@
 ## 2026-12-21 — Phase 0 product decisions and traceability
 
-- Accepted D-015–D-018 and D-020–D-023 after the product owner delegated the remaining Phase 0 decisions. D-019 remains a Phase 1/7 architecture dependency.
+- Accepted D-015–D-024 after the product owner delegated the remaining Phase 0 decisions. D-019 selects universal core Nodes for Study/Work with migration owned by Phase 7; D-024 requires password recovery and makes email verification optional for the initial single-owner release.
 - Reconciled PRODUCT_DIRECTION.md, prd.md, architecture.md, design.md, the master roadmap, project status, durable memory, backlog and verification notes with the accepted decisions.
 - Added a PRD acceptance-criteria index mapping all 14 criteria to requirement IDs, source areas, existing evidence and owning phases.
 - Independently matched all 70 PR #91 changed paths to the 150-file ownership matrix; no changed path is unassigned.
