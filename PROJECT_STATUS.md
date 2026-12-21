@@ -3,7 +3,7 @@
 ## 2026-12-21 — Phase 1 complete
 
 **Current phase:** Phase 1 — Architecture and engineering contracts  
-**Status:** <complete> Exit gate passed on exact PR head 76b4df8; Phase 2 is queued and has not started.  
+**Status:** Complete — exit gate passed on verified implementation head 76b4df8; Phase 2 is queued and has not started.  
 **Implementation branch:** phase/1-architecture-contracts  
 **PR:** #93 — open/draft, based on main; no production deployment.
 
@@ -30,7 +30,7 @@
 - No Firestore rules, dependency versions, production data or deployment were changed.
 
 ### Next phase
-Phase 2 — Pages, Nodes, Tools and Tasks is queued. It has not started. Phase 1-owned files are frozen under the ownership matrix.
+Phase 2 — UX and information architecture is queued. It has not started. Phase 1-owned files are frozen under the ownership matrix.
 
 ---
 
