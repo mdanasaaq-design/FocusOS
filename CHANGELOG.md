@@ -4,7 +4,7 @@
 - Aligned preference language validation with the existing translation catalogue while preserving the English/en-IN first-run defaults and accepted device-timezone policy.
 - Made Firebase default-app initialization reusable during Vite HMR and guarded emulator connection setup against duplicate calls.
 - Declared Node.js >=22.12.0 <25 in package and lockfile metadata; hardened environment-file ignore rules.
-- Documented date/time, Firebase ownership, stable-ID/retry and error-state contracts; accepted D-025–D-028.
+- Documented date/time, Firebase ownership, stable-ID/retry, error-state and least-privilege workflow permission contracts; accepted D-025–D-029.
 - Verification is pending exact-head CI. No test/build success, production data operation or deployment is claimed.
 
 ## 2026-12-21 — Phase 0 exit accepted
