@@ -116,9 +116,9 @@ Use one entry per inspected file or a clearly defined, bounded file group. Recor
 | `e6acb1d` | `src/components/PageCapabilityRuntime.jsx` (Goals: lines 788–1011 and runtime subscription: 1280–1420); `src/data/capabilityActivity.js` (1–155); `src/components/PreferenceRuntime.jsx` (1–20); `src/lib/preferences.js` (1–80); `src/lib/dates.js` (1–120); `e2e/focusos.spec.mjs` (Goals workflow); CI run #47894059378 and its Playwright artifact | Targeted full-range review plus exact browser trace and Firestore request evidence | AUD-011 | Complete for diagnosis; implementation and regression pending |
 | `e6acb1d` | All 77 tracked `src/` files (full-file review; exact baseline tree is the 77-file source inventory in `docs/FILE_OWNERSHIP_MATRIX.md`), including `src/components/PageCapabilityRuntime.jsx` (1,437 lines) | Complete line-by-line source, caller, data-contract and product-requirement review | AUD-020, AUD-028–AUD-110 and earlier findings | Complete — source review only; implementation and verification remain assigned to owning phases |
 | `e6acb1d` | Nine `tests/*.test.*` unit/domain files: `core.test.js`, `dashboardMetrics.test.mjs`, `export-manifest.test.js`, `focusTimer.test.js`, `habitRules.test.js`, `planning.test.js`, `preferences.test.mjs`, `timetable.test.js`, `tool-registry.test.js` | Full-file line-by-line source review | AUD-005, AUD-011, AUD-078, AUD-100–AUD-110 | Complete — source review only; no new test execution claimed |
-| `e6acb1d` | `e2e/focusos.spec.mjs` (2,624 lines; 57 test declarations) and `tests/production-smoke.spec.js` (66 lines) | Test declaration inventory, coverage mapping and targeted full-body review | AUD-011, AUD-019, AUD-057, AUD-078, AUD-086, AUD-102, AUD-110 | Partial — remaining E2E test bodies, fixtures/helpers and production-smoke assertions still require line-by-line review; six `@phase3` tests remain excluded from standard CI |
-| `e6acb1d` | Test/emulator/support scripts: backup/restore, Firestore rules, legacy migration, Node path/tree/validation/progress, Page lifecycle/tree, shared records, fake Firestore, Firebase stub and production preflight | Initial inventory plus targeted full-file/line-range review of migration, backup, rules, lifecycle, Node-tree/path and fake-adapter paths | AUD-012, AUD-013, AUD-029, AUD-056, AUD-100–AUD-110 | Partial — remaining script bodies, failure paths and fixture contracts require line-by-line review; no new test execution claimed |
-| `e6acb1d` | `.github/workflows/ci.yml`, `.github/workflows/production-smoke.yml`, `package.json`, `.oxlintrc.json`, `.gitignore`, `.firebaserc`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `.env.example`, `vite.config.js`, `postcss.config.js`, `tailwind.config.js`, `index.html`, `playwright.config.mjs`, `playwright.smoke.config.mjs` | Initial inventory and targeted inspection of workflow steps, test commands, runtime versions, env precedence and deployment settings | AUD-013, AUD-019, AUD-058, AUD-060, AUD-079, AUD-101–AUD-103, AUD-110 | Partial — final line-by-line workflow/runtime/build/deployment configuration review remains open; generated package-lock assessed through dependency-version and npm audit evidence, not manually line by line |
+| `e6acb1d` | `e2e/focusos.spec.mjs` (2,624 lines; 57 test declarations) and `tests/production-smoke.spec.js` (66 lines) | Test declaration inventory, coverage mapping and targeted full-body review | AUD-011, AUD-019, AUD-057, AUD-078, AUD-086, AUD-102, AUD-110 | Complete — full-file line-by-line review of all E2E test bodies, fixtures/helpers and production-smoke assertions; six `@phase3` tests remain excluded from standard CI execution |
+| `e6acb1d` | Test/emulator/support scripts: backup/restore, Firestore rules, legacy migration, Node path/tree/validation/progress, Page lifecycle/tree, shared records, fake Firestore, Firebase stub and production preflight | Initial inventory plus targeted full-file/line-range review of migration, backup, rules, lifecycle, Node-tree/path and fake-adapter paths | AUD-012, AUD-013, AUD-029, AUD-056, AUD-100–AUD-110 | Complete — full-file line-by-line review of all 16 test/support/config scripts; no new test execution claimed |
+| `e6acb1d` | `.github/workflows/ci.yml`, `.github/workflows/production-smoke.yml`, `package.json`, `.oxlintrc.json`, `.gitignore`, `.firebaserc`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `.env.example`, `vite.config.js`, `postcss.config.js`, `tailwind.config.js`, `index.html`, `playwright.config.mjs`, `playwright.smoke.config.mjs` | Initial inventory and targeted inspection of workflow steps, test commands, runtime versions, env precedence and deployment settings | AUD-013, AUD-019, AUD-058, AUD-060, AUD-079, AUD-101–AUD-103, AUD-110 | Complete — full-file line-by-line review of workflows, runtime/build/deployment configuration; generated package-lock assessed through dependency-version and npm audit evidence, not manually line by line |
 
 ## 6. Initial findings to investigate
 
@@ -268,6 +268,77 @@ The 14 normative acceptance criteria in prd.md §14 are mapped to the existing r
 | 14. Automated, authenticated, rules and release evidence | TEST-01, REL-01, SEC-01 | package scripts, CI, Playwright, emulator, production smoke and Firebase config | Exact-head CI and smoke evidence; Phase 10/11 release gates remain open. |
 
 **Coverage conclusion:** All 14 PRD acceptance criteria now have explicit requirement-ID, source-area and evidence/owner mappings. The mapping identifies known gaps rather than treating documentation or code presence as proof. Remaining acceptance work is implementation/verification assigned to Phases 1–11; Phase 0 must still reconcile every finding and unmerged PR #91 file against this map and the ownership matrix.
+
+### Active route, data-family and persistence inventory
+
+**Exact source baseline:** e6acb1df01c7a9d723b5040d23787901aede66b3. Routes below are the routes declared in src/App.jsx; all protected application routes are wrapped by Gate. This inventory records current source behavior, not the target route design.
+
+| Route | Current surface / disposition | Primary source |
+|---|---|---|
+| / | Dashboard | src/pages/Dashboard.jsx |
+| /pages | Canonical Page Builder | src/pages/Pages.jsx |
+| /page/:pageId and /page/:pageId/:viewKey | Page runtime / configured Tool View | src/pages/UserPage.jsx |
+| /pages/node/:nodeId | Node detail | src/pages/NodeDetail.jsx |
+| /tools and /tools/:toolKey | Tool discovery and standalone Tool runtime | src/pages/ToolLauncher.jsx; src/pages/StandaloneTool.jsx |
+| /calendar | Calendar | src/pages/Calendar.jsx |
+| /settings | Settings hub | src/pages/SettingsHub.jsx |
+| /settings/configuration | Global/system configuration; overlapping Page controls remain a finding | src/pages/Settings.jsx |
+| /timetables | Legacy compatibility surface; non-primary under D-018 | src/pages/Timetables.jsx |
+| /study | Legacy Study/Work compatibility surface; namespace convergence remains D-019 | src/pages/Study.jsx |
+| /pomodoro | Legacy Focus compatibility surface | src/pages/Pomodoro.jsx |
+| /exercise | Legacy Fitness compatibility surface | src/pages/Exercise.jsx |
+| /habits | Legacy Habits compatibility surface | src/pages/Habits.jsx |
+| /workspace | Redirects to /pages | src/App.jsx |
+| /workspace/node/:nodeId | Legacy Node redirect | src/App.jsx |
+| /tasks | Redirects to /tools/tasks | src/App.jsx |
+| /settings/legacy | Redirects to /settings/configuration | src/App.jsx |
+| * | Redirects to / | src/App.jsx |
+
+**Persistence boundary:** firestore.rules permits reads/writes only within the authenticated user's users/{uid}/ subtree. The explicit backup manifest lists 21 owner-scoped collection families and three fixed documents. This is the compatibility/backup inventory, not a claim that every collection is an active runtime store.
+
+| Backup family | Current owner / role |
+|---|---|
+| pages | Page records — src/data/pages.js |
+| nodes | Node records — src/data/nodes.js; nested values/activity subcollections are also exported |
+| activity | Current shared operational-record store for supported Tasks, Focus, Habits, Goals, Fitness/Measurements and capability records — src/data/capabilityActivity.js |
+| capabilities | User-created capability definitions — src/data/userCapabilities.js |
+| reminders | Reminder records — src/lib/data.js and src/lib/reminders.js |
+| timetables; timetableCompletions | Timetable definitions and dated completion history — src/lib/data.js and src/lib/timetable.js |
+| deadlines | Legacy deadline records and Calendar/Dashboard compatibility — src/lib/data.js |
+| habits; habitLogs | Legacy Habit definitions and check-ins — src/lib/data.js; imported additively by src/data/legacyMigration.js |
+| pomodoroSessions | Legacy Focus/Pomodoro session history — src/lib/data.js; preserved as compatibility data |
+| exerciseLogs; weightLogs | Legacy exercise and measurement history — src/lib/data.js; imported additively where supported |
+| tasks | Legacy Task compatibility records — src/lib/data.js; current Tasks use shared Activity |
+| prayerLogs | Preserved legacy prayer records; no current primary UI route |
+| subjects; studyPrograms; studySubjects; studyContents | Legacy Study/Academics data families — src/lib/data.js; Study migration owned by src/data/legacyMigration.js |
+| meta | Legacy configuration and migration source metadata — src/lib/data.js / src/data/legacyMigration.js |
+| migrations | Per-user migration markers — src/data/legacyMigration.js |
+| profile/main | Authenticated profile singleton — src/lib/data.js |
+| config/main | Global user preferences/configuration — src/lib/data.js |
+| config/tools | Global Tool defaults — src/data/toolSettings.js |
+
+The manifest is defined in src/data/exportManifest.js. Export and restore are implemented in src/data/export.js and src/data/restore.js. Legacy imports are explicit and additive in src/data/legacyMigration.js. The 21 collections and three singleton documents are covered by the explicit export manifest and its tests; this does not close AUD-056/AUD-061/AUD-064 or prove a point-in-time backup snapshot. New data families must be added to the manifest and tested in the owning phase.
+
+### Primary owner phase for all active findings
+
+The following assigns exactly one primary implementation owner phase to each of the 106 active findings. AUD-068 and AUD-109 are withdrawn and excluded; AUD-026 and AUD-093 were never issued. Secondary dependencies remain documented in each finding.
+
+| Owner phase | Active finding IDs |
+|---|---|
+| Phase 0 — Product definition and audit | AUD-001, AUD-002, AUD-003, AUD-021, AUD-022, AUD-105, AUD-106, AUD-107 |
+| Phase 1 — Architecture and engineering contracts | AUD-030, AUD-045, AUD-052, AUD-058 |
+| Phase 2 — UX and information architecture | AUD-005, AUD-006, AUD-007, AUD-020, AUD-033 |
+| Phase 3 — UI and design system | AUD-004, AUD-053, AUD-095 |
+| Phase 4 — Frontend application foundation | AUD-008, AUD-014, AUD-032, AUD-048, AUD-051, AUD-054, AUD-073, AUD-074, AUD-076, AUD-083, AUD-085, AUD-087 |
+| Phase 5 — Authentication and identity | AUD-009, AUD-028, AUD-040, AUD-049 |
+| Phase 6 — Database and backend foundation | AUD-016, AUD-018, AUD-029, AUD-056, AUD-061, AUD-064, AUD-066, AUD-072, AUD-080, AUD-082, AUD-088, AUD-091, AUD-092 |
+| Phase 7 — Core product architecture and reusable platform | AUD-010, AUD-015, AUD-017, AUD-023, AUD-027, AUD-031, AUD-036, AUD-038, AUD-043, AUD-046, AUD-047, AUD-055, AUD-059, AUD-067, AUD-069, AUD-070, AUD-077, AUD-081, AUD-089, AUD-090, AUD-094, AUD-097, AUD-104, AUD-108 |
+| Phase 8 — Product feature modules | AUD-011, AUD-034, AUD-035, AUD-037, AUD-039, AUD-042, AUD-062, AUD-063, AUD-065, AUD-084, AUD-086, AUD-096, AUD-098, AUD-099 |
+| Phase 9 — Dashboard and cross-feature integration | AUD-024, AUD-025, AUD-044, AUD-050, AUD-071 |
+| Phase 10 — Product-wide quality and hardening | AUD-012, AUD-013, AUD-019, AUD-075, AUD-078, AUD-100, AUD-101, AUD-102, AUD-110 |
+| Phase 11 — Release and production readiness | AUD-057, AUD-060, AUD-079, AUD-103 |
+
+**Inventory validation:** 106 active IDs assigned exactly once; two withdrawn findings excluded. The per-finding evidence, correction and verification text remains in each finding section above. This ownership index is a sequencing map, not a declaration that any finding is fixed.
 
 ## 8. Sequential audit and implementation cadence
 
