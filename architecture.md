@@ -506,3 +506,30 @@ D-019 is accepted: universal core Nodes are authoritative for Study/Work. Phase 
 
 - **Study/Work (D-019):** the universal core Node namespace is authoritative. The study namespace is legacy compatibility data. Phase 7 must migrate with stable IDs, parent/path integrity, fields, values, activity, Page associations and external references preserved; migration is idempotent and recoverable.
 - **Account recovery (D-024):** password-reset capability is required for the first production release. Email verification is not required for the initial single-owner product. Password-reset UI must not disclose account existence; rate limiting and recoverable Firebase errors must be handled.
+
+### 7.15 Date-only, timezone and locale contract
+
+- Persisted date-only values use canonical Gregorian YYYY-MM-DD keys. They are calendar dates, not UTC timestamps and not host-local midnight instants.
+- Convert an instant to a date key only with an explicit configured IANA timezone. When the preference runtime is ready, callers pass the resolved timezone; the document dataset is a compatibility fallback, not a substitute for preference readiness.
+- Date-key validation rejects impossible dates. Date-key arithmetic (shiftDateKey, daysBetweenDateKeys) uses UTC calendar ordinals so DST transitions and the browser/CI host timezone cannot skip or duplicate a day.
+- daysUntil compares date keys in the configured timezone. formatDate formats date-only keys without shifting the represented calendar date; timestamp/Date inputs are instants and are formatted in the configured timezone.
+- Calendar month-grid cells expose a canonical key. Consumers must use that key for persisted associations and comparisons; do not recompute a date-only key from a host-local Date cell. isSameDay accepts date keys or instants plus an explicit timezone.
+- Weekday labels and date presentation use the configured locale. Gregorian date keys remain the persistence identity when a secondary Hijri display is enabled. The primary calendar remains Gregorian until a true Hijri month grid is implemented and verified (D-023).
+- Reminder recurrence, Calendar screen state, Hijri conversion and date-sensitive feature views must consume these shared contracts. Their UI/domain integration remains assigned to the relevant feature-owner phases; this section does not claim those consumers are already migrated.
+
+### 7.16 Firebase initialization and owner-scoped access contract
+
+- The application uses one Firebase default app instance. Initialization reuses an existing default app during Vite hot-module replacement rather than calling initializeApp a second time.
+- Auth and Firestore clients are derived from that same app instance. Emulator connections are configured only for the newly initialized app and only when VITE_FIREBASE_EMULATORS is exactly true; production builds must not enable emulator endpoints.
+- VITE_FIREBASE_* values are browser-visible Firebase Web configuration, not server secrets. Never place service-account credentials, private keys, Admin SDK credentials or other secrets in VITE_* variables or client bundles.
+- Persistent application data is scoped below users/{uid}/.... The authenticated UID is the ownership boundary; caller-provided identifiers are not authorization. Firestore rules independently require an authenticated request whose UID matches the path UID.
+- Client data modules must construct paths under the owner-scoped root and must not create top-level user data collections. Cross-owner reads/writes are denied by rules, not merely hidden by UI.
+- Backup export/restore uses an explicit manifest of owner-scoped collections and singleton documents, including nested Node values/activity. Adding a persisted collection or singleton requires updating the manifest and its tests in the same change. Restore is additive, validates IDs and payload shape, and is retry-safe; it never overwrites existing documents.
+
+### 7.17 Stable identity, retries and failure semantics
+
+- A distinct user create action allocates its stable attempt/document ID before the first write. Retrying the same unchanged action reuses that ID; a new intentional action receives a new ID.
+- Create-if-absent transactions must not overwrite an existing record or an edit made after the first successful write. Do not infer failure from a lost response and allocate a replacement ID.
+- Multi-step operations report partial completion explicitly. A success message is shown only after the relevant persisted operation has been acknowledged; a failed later step must not be presented as a complete workflow.
+- Migration identity is deterministic from source collection/document identity and migration scope, or equivalently protected by per-record checkpoints. A migration marker is written only after complete validation and processing. Source records remain intact until a separately approved retirement.
+- Read/subscription errors and mutation errors are separate states. Retry re-establishes the failed read/listener without silently clearing another error or discarding an unsaved local draft. Partial snapshots are not presented as complete data.
