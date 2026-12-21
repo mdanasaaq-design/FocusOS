@@ -223,7 +223,7 @@ Create and maintain a traceability table as requirements are reconciled:
 | NODE-02 | Node/Page/custom fields preserve declared types, required validation and one shared dated value document | architecture.md §7.3; prd.md | src/components/NodeCapabilityDataEditor.jsx; src/components/NodeFieldBuilder.jsx; src/components/PageCapabilityRuntime.jsx; src/data/nodeValues.js | scripts/test-nodeValidation.mjs; Playwright Node field flows | Partial; stale editor writes and typed/required mismatches remain (AUD-047/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090) | Phase 6/7 |
 | NODE-03 | Core Nodes support safe archive/restore, progress and consistent activity history; first-release lifecycle is archive/restore only | architecture.md §7.3; D-015 | src/data/nodes.js; src/domain/nodeTree.js; src/domain/progress.js; src/data/nodeActivity.js | scripts/test-nodeTree.mjs; node path emulator; manual progress script | D-015 accepted; core lifecycle UI, non-atomic activity writes and progress CI coverage remain open (AUD-027/AUD-036/AUD-055/AUD-100) | Phase 7/10 |
 | AUTH-02 | Onboarding completes profile, initial config and first-Page writes with recoverable partial-failure handling | prd.md onboarding; architecture.md | src/pages/ProfileSetup.jsx; src/lib/auth.jsx; src/lib/data.js | Profile-setup Playwright flow | Partial; profile completion can precede remaining setup writes (AUD-028) | Phase 5 |
-| AUTH-03 | Password recovery and email-verification policy match the approved first-release scope | prd.md; roadmap Phase 5 | src/pages/Login.jsx; src/lib/auth.jsx | No password-reset browser flow | Password recovery not implemented; email-verification requirement is an owner decision (AUD-040) | Phase 0 decision / Phase 5 |
+| AUTH-03 | Password recovery and email-verification policy match the approved first-release scope | prd.md; roadmap Phase 5 | src/pages/Login.jsx; src/lib/auth.jsx | No password-reset browser flow | Password recovery is required by accepted D-024 but is not implemented; email verification is not required for the initial single-owner release (AUD-040) | Phase 0 decision / Phase 5 |
 | AUTH-04 | A Firebase UID change clears the previous account's protected state before the new account mounts | architecture.md §7.6; D-004 | src/lib/auth.jsx; src/components/PreferenceRuntime.jsx; src/pages/UserPage.jsx; src/components/PageCapabilityRuntime.jsx | Existing logout/re-login E2E does not exercise a direct UID transition | P1 account-isolation defect; direct account-switch regression absent (AUD-049) | Phase 5 |
 | DATA-02 | Legacy imports are additive, repeatable and preserve source identity/associations | architecture.md §7.5; D-004 | src/data/legacyMigration.js; src/lib/data.js; src/pages/Study.jsx | scripts/test-legacyMigration.mjs; Study migration Playwright flow | Partial; cross-Page legacy imports can duplicate Activity records and some old routes remain writable (AUD-029/AUD-037) | Phase 6/8 |
 | DATA-03 | Growing collections use server-side scope, pagination and documented read-cost bounds | architecture.md §7.5; roadmap Phase 6 | src/data/capabilityActivity.js; src/lib/data.js; src/pages/Dashboard.jsx; src/components/PageCapabilityRuntime.jsx | Emulator shared-record tests; Playwright | Open across multiple surfaces: broad Activity/Reminder reads, migration counts, Study N+1 and Focus limit-before-filter (AUD-016/AUD-050/AUD-072/AUD-088/AUD-091/AUD-092/AUD-098) | Phase 6 |
@@ -824,11 +824,11 @@ The active Focus runtime exposes only `focusMinutes` and `breakMinutes`, transit
 ### AUD-038 — Study Nodes remain in a separate legacy namespace instead of the universal core hierarchy
 
 **Severity:** P2 architecture/product-model mismatch  
-**Status:** Confirmed source-model gap — Phase 7 migration contract required
+**Status:** Confirmed source-model gap — target architecture accepted under D-019; Phase 7 migration and verification required
 
 The module registry documents `core` as the universal Node namespace and `study` as legacy until Study is migrated into the universal Node model. However, `migrateStudyWork()` creates Nodes with `moduleKey: "study"`; `Study.jsx` subscribes only to that namespace, while Page-created universal Nodes use `moduleKey: "core"`. The two hierarchies therefore remain separate after the migration function runs. In addition, `src/modules/registry.js` still exports the old `MODULES` and `isModuleEnabled()` navigation model, but the current Sidebar and App navigation are driven by fixed routes/PageTree and the Tool Registry; the old module list is not the runtime navigation source. Preserve `NODE_MODULE_KEYS` validation until migration is complete, but do not treat the old `MODULES` list as an active navigation contract.
 
-**Required correction:** define whether Study records should be migrated into `core` Nodes (preserving stable IDs, parent hierarchy, fields, values, activity and references) and Study should become a capability/surface over universal Nodes. Remove or clearly mark the unused module navigation registry only after all callers and compatibility routes are accounted for.
+**Accepted decision (D-019):** migrate Study Nodes into the universal core namespace and expose Study/Work as a capability/surface over those Nodes. Phase 7 must preserve stable IDs, parent hierarchy/path, fields, values, activity, Page associations and references with idempotent validation/recovery. Keep legacy source data and backup coverage until verified.
 
 
 ## 22. Audit batch — 2026-12-08: Node lifecycle and legacy route convergence
@@ -2013,7 +2013,7 @@ Neither `.github/workflows/ci.yml` nor `.github/workflows/production-smoke.yml` 
 
 ## 18. Phase 0 decision closeout — 2026-12-21
 
-The product owner delegated the outstanding Phase 0 product decisions to the project lead. The following decisions are accepted and recorded in docs/DECISIONS.md: D-015, D-016, D-017, D-018, D-020, D-021, D-022 and D-023. D-019 remains a Phase 1/7 architecture dependency and is explicitly not a Phase 0 blocker.
+The product owner delegated the outstanding Phase 0 product decisions to the project lead. The following decisions are accepted and recorded in docs/DECISIONS.md: D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-022, D-023 and D-024. D-019 is accepted, with migration owned by Phase 7; D-024 is accepted, with implementation owned by Phase 5.
 
 | Decision | Accepted direction | Implementation owner |
 |---|---|---|
@@ -2025,5 +2025,7 @@ The product owner delegated the outstanding Phase 0 product decisions to the pro
 | D-021 Localization | English fully supported; other languages visibly partial | Phase 2/4/10 |
 | D-022 Capability/Tool View | Prevent duplicate same-key Page surfaces; Tool View is configurable record presentation | Phase 2/7 |
 | D-023 Primary calendar | Gregorian primary grid; secondary Hijri; no primary Hijri selector until real grid passes tests | Phase 2/4/8 |
+| D-019 Study/Work namespace | Universal core Nodes; idempotent preservation-first migration | Phase 7 |
+| D-024 Account recovery | Password reset required; email verification not required for initial single-owner release | Phase 5 |
 
 This closes the product-decision portion of Phase 0. It does not close the implementation findings linked above. The remaining Phase 0 gate is acceptance-level PRD traceability, confirmation that every active finding has severity/evidence/impact/disposition/verification ownership, reconciliation of the active documents and an exact-baseline review of the PR #91 allocation. No application source was changed by this decision record.
