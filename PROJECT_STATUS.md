@@ -101,7 +101,7 @@ Finish the remaining Phase 0 exit review: validate the per-finding correction in
 10. Page-scoped Activity reads do not apply the optional limit/sinceDate server-side.
 11. Permanent deletion of a Page subtree larger than 400 documents may strand descendants if a later chunk fails, because the root is deleted first.
 12. Dashboard widget configuration can retain Page IDs after Page deletion; Calendar and Dashboard use different deadline sources.
-13. Node archive/restore exists, but permanent deletion/Trash policy is undefined and requires an owner decision (AUD-027).
+13. Node archive/restore is the approved first-release lifecycle under D-015; Node Trash and permanent deletion are out of scope (AUD-027).
 14. Onboarding can exit before preferences/first Page persist because profile completion is written first (AUD-028).
 15. Legacy Tasks/Focus/Fitness imports can create duplicate Activity records when repeated into a second Page (AUD-029).
 16. Date-sensitive screens can initialize before configured timezone hydration; date helpers, reminder recurrence, Calendar grids, Hijri conversion and Dashboard labels still use device-local timezone/locale in several paths (AUD-030).
@@ -126,7 +126,7 @@ Finish the remaining Phase 0 exit review: validate the per-finding correction in
 35. AuthProvider does not clear the old user before validating a changed UID; stale Dashboard/Calendar/Study/Tool/Node/Page and legacy-route state can remain visible, and ToolLauncher can write the previous account's defaults into the new account (AUD-049).
 36. Dashboard uses a single 90-day/2,000-record Activity result for active Task totals and habit streaks, omitting older open Tasks and truncating long streaks (AUD-050).
 37. System Preferences lists Urdu, Hindi, Arabic, Telugu and Bengali without the partial-translation qualifiers defined in LANGUAGE_OPTIONS/design.md, although most feature copy remains English (AUD-051).
-38. The product blueprint/memory specify Asia/Kolkata as the default timezone, but preferences.js defaults to the device timezone; the first-run policy needs owner approval (AUD-052/D-020).
+38. The product blueprint/memory specify Asia/Kolkata as the default timezone, but preferences.js defaults to the device timezone; the accepted D-020 policy is device-detected timezone for new accounts with Asia/Kolkata fallback; implementation alignment remains open (AUD-052).
 39. High-contrast mode changes only card/input borders and density changes only card padding, despite system-wide accessibility/presentation controls (AUD-053).
 40. SystemPreferences normalizes each keystroke, preventing reliable manual entry of timezone/locale/greeting text, and remote config snapshots can overwrite unsaved drafts (AUD-054).
 41. Node update/archive/restore/reparent mutations commit separately from their activity-log writes; a failed log can make a committed change appear failed and produce duplicate or missing history on retry (AUD-055).
@@ -167,8 +167,8 @@ Finish the remaining Phase 0 exit review: validate the per-finding correction in
 76. CLAUDE.md misclassified the legacy app-module registry, implied obsolete config/main module toggles, overstated Analytics storage and Calendar's Hijri grid, and misdescribed Settings, Academics and ComingSoon route status; its architecture/navigation/file map is corrected (AUD-107).
 77. UserPage replaces local Page field values on every Firestore Page snapshot without checking for dirty edits, so another tab's Page metadata/config change can silently discard unsaved field values (AUD-108).
 78. AUD-109 was withdrawn as a duplicate of AUD-086; its onboarding/Settings selector and E2E coverage evidence has been merged into the existing primary-Hijri Calendar finding.
-79. The same built-in feature key can be enabled as a Page capability and placed as a Tool View on the same Page, creating potentially duplicate surfaces; owner decision D-022 is pending.
-80. The primary-Hijri selector/grid mismatch remains tracked under AUD-086; owner decision D-023 must choose true Hijri month-grid support or explicit capability gating.
+79. The same built-in feature key can be enabled as a Page capability and placed as a Tool View on the same Page, creating potentially duplicate surfaces; accepted D-022 prohibits same-key duplicate capability/Tool View surfaces; implementation remains open.
+80. The primary-Hijri selector/grid mismatch remains tracked under AUD-086; accepted D-023 keeps the Gregorian grid primary and disables primary-Hijri selection until a true grid is verified.
 80. Neither GitHub Actions workflow declares least-privilege GITHUB_TOKEN permissions; current effective token scope depends on repository defaults (AUD-110).
 
 ### Next action
