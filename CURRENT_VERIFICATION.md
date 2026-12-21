@@ -1,20 +1,19 @@
 # FocusOS — Current Verification Baseline
 
-## 2026-12-21 — Phase 1 implementation verification
+## 2026-12-21 — Phase 1 exit verification
 
 **Branch:** phase/1-architecture-contracts  
-**Verified code head:** 0d02f56fc4d7605a41a718ed8b8906ff5f701d83  
-**Base:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436
-**Source inventory distinction:** audited e6acb1d baseline = 150 files / 77 under src; current main base = 142 files / 72 under src. Five domain modules exist only on the unmerged e6/PR #91 branch and are not included in this Phase 1 branch.  
-**CI run:** [#50814788418](https://github.com/mdanasaaq-design/FocusOS/actions/runs/50814788418)
+**Verified PR head:** 76b4df859fd5d660c68f6c31e03328e54fac18a2  
+**Base:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436  
+**CI run:** [#50818074771](https://github.com/mdanasaaq-design/FocusOS/actions/runs/50818074771)
 
 ### Verify job — passed
-- Runtime: Node.js v24.22.3.
+- Runtime: Node.js v24.22.3; npm 11.19.1.
 - npm ci: passed; 194 packages added, 195 audited.
-- npm audit summary: 12 vulnerabilities (3 moderate, 7 high, 2 critical). No automatic fix or dependency downgrade was applied. Detailed advisory remediation is assigned to Phase 10.
-- npm run lint: passed with 23 warnings and 0 errors. Warnings include existing React state-in-effect/Fast Refresh warnings and unused declarations; none are from the new date contract module.
+- npm audit: 12 vulnerabilities (3 moderate, 7 high, 2 critical). No automatic fix or dependency downgrade was applied. Advisory remediation is assigned to Phase 10.
+- npm run lint: passed with 23 warnings and 0 errors. The warnings are existing React state-in-effect/Fast Refresh/unused-variable warnings; no warning was introduced by the Phase 1 date contract module.
 - npm test: passed, including scripts/test-dateContracts.mjs and all existing unit/domain contract suites.
-- npm run build: passed on Vite 8.2.2. The auth chunk is 553.60 KB minified / 162.31 KB gzip and still exceeds Vite's 500 KB warning threshold.
+- npm run build: passed on Vite 8.2.2. Auth chunk is 553.60 KB minified / 162.31 KB gzip and remains above Vite's 500 KB warning threshold.
 
 ### Emulator and authenticated browser E2E — passed
 - Firestore owner rules: own CRUD/list allowed; cross-user and unauthenticated read/list/create/update/delete denied.
@@ -28,17 +27,18 @@
 - The 12 npm audit advisories remain unresolved; no breaking automated fix was applied.
 - Lint has 23 warnings, 0 errors.
 - The 553.60 KB auth chunk remains above the warning threshold.
-- GitHub Actions warns that checkout/setup-node/setup-java v4 actions target the deprecated Node 20 runtime; setup-java v4 is deprecated. Transitive punycode and url.parse deprecation warnings also remain.
+- GitHub Actions warns that checkout/setup-node/setup-java v4 actions target the deprecated Node 20 runtime; setup-java v4 is deprecated. Transitive punycode and url.parse deprecation warnings remain.
 - Six @phase3 browser tests remain excluded from the standard E2E workflow.
-- These are recorded for their owning quality/release phases; Phase 1 does not silently suppress or claim to fix them.
+- These are recorded for their owning quality/release phases; Phase 1 does not suppress or claim to fix them.
 
-**Latest-head qualification:** D-030/D-031 and final Phase 1 documentation/ownership updates were committed after code head 0d02f56. They do not change runtime code, but exact-head CI must run again before Phase 1 is accepted.
+**Result:** Phase 1 acceptance criteria passed on the exact PR head. The verification record update is documentation-only and does not alter the tested runtime source.
 
 No Firestore rules, dependency versions, production data, Firebase project settings or deployment configuration were changed.
 
 ---
 
 # Historical verification evidence — 2026-12-21 Phase 0 closeout
+
 
 Since the exact-head CI run recorded below, PR #92 received documentation-only Phase 0 decision and traceability updates. The Phase 0 exit gate passed on 2026-12-21; seven Phase 0 findings are verified/closed and 98 implementation findings remain active with one owner phase, impact, required correction and closure verification. D-015–D-024 are accepted; implementation and migration remain assigned to their owning phases. All 14 PRD acceptance criteria are mapped to requirement IDs, source areas, evidence and owner phases. No application source, dependencies, Firebase configuration, Firestore rules, production data or deployment changed, and no new tests, lint, build, emulator or browser checks were run. CI run #47894059378 on implementation commit e6acb1d remains the latest observed code-verification evidence. The completed source audit is not a test pass or acceptance of the audited implementation. All dated verification entries below this current handoff are historical snapshots; the current audit ledger has 98 active implementation findings, seven verified/closed Phase 0 findings and three withdrawn findings.
 
