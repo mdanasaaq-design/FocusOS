@@ -287,12 +287,11 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 
 ## Current blockers and known findings
 
-- PR #91 remains open/draft and mixed scope; do not merge as-is.
-- Latest exact-head CI on e6acb1d: verify and all emulator checks passed; Playwright 50/51. The Goal progress Activity is persisted but excluded from its aggregate due to a one-day timezone/date-boundary mismatch (AUD-011).
-- npm audit reports four high production dependency advisories through the gRPC dependency chain; the proposed automatic fix would downgrade Firebase to 9.14.0 and has not been applied.
-- Lint reports 20 warnings; production build reports an App chunk of 647.96 KB minified (196.04 KB gzip).
-- Six @phase3 browser tests are excluded from the standard CI E2E run.
-- Settings has duplicate Page Builder and preference editors; PageCapabilityRuntime and lib/data.js need bounded ownership/refactoring.
+- Latest Phase 1 code CI run #50814788418 on 0d02f56: verify passed; emulator and authenticated Playwright E2E passed (27/27).
+- npm audit reports 12 vulnerabilities on the committed dependency graph (3 moderate, 7 high, 2 critical). No automated fix or breaking Firebase downgrade was applied; Phase 10 owns advisory remediation.
+- Lint passes with 23 warnings and 0 errors; the production auth chunk is 553.60 KB minified / 162.31 KB gzip, above Vite's 500 KB warning threshold.
+- GitHub Actions reports Node 20 deprecation for checkout/setup-node/setup-java v4, and setup-java v4 is deprecated; transitive punycode/url.parse deprecation warnings remain.
+- Six @phase3 browser tests are excluded from the standard E2E workflow; Phase 10 owns full quality-suite integration.
+- PR #91 remains open/draft and mixed scope; do not merge it as-is. PR #92 is superseded by PR #93.
 - Production Hosting source SHA and deployed Firestore rules provenance are not established.
 
-Phase 0 exit gate passed on 2026-12-21; Phase 1 is active. Do not start Phase 2 until Phase 1's exit gate is satisfied.
