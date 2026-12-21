@@ -394,7 +394,7 @@ The product owner delegated the remaining Phase 0 product decisions to the proje
 - **D-022 — Page surfaces:** prevent duplicate same-key capability and Tool View surfaces; Tool Views are configurable record presentations.
 - **D-023 — Calendar:** Gregorian primary month grid; optional secondary Hijri dates; primary Hijri selection remains unavailable until a true grid is implemented and verified.
 
-**D-019 — Study namespace convergence** remains a Phase 1/7 architecture dependency and is not a Phase 0 approval blocker. The migration direction and preservation requirements remain documented; implementation is not authorized in Phase 0.
+**D-019 — Study namespace convergence** is accepted: Study/Work uses universal core Nodes; Phase 7 owns the idempotent preservation-first migration. **D-024 — Account recovery** is accepted: password reset is required for first release; email verification is not mandatory for the initial single-owner product. Phase 5 owns implementation.
 
 These decisions preserve existing records. They do not authorize destructive cleanup, data migration, Firestore rules deployment or production deployment.
 
