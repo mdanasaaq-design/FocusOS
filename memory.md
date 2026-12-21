@@ -16,7 +16,7 @@
 
 ## Current repository state — 2026-12-21
 
-- `main`: `1aa2fbf98318c362febf6a767aa2597ab32ab436`.
+- `main`: `1aa2fbf98318c362febf6a767aa2597ab32ab436` (142 tracked files, 72 under src). The audited e6acb1d baseline has 150 tracked files, 77 under src; five domain modules are only on the unmerged PR #91 branch and are not assumed present in the Phase 1 branch.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
 - PR #91 is open, draft, unmerged, 70 changed files spanning nine owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
 - PR #92 is the superseded documentation-only transition and is being replaced by PR #93, which carries its Phase 0 documentation forward with Phase 1 implementation. PR #93 is open/draft on `phase/1-architecture-contracts`, based on main at 1aa2fbf; verify its live head before resuming.
