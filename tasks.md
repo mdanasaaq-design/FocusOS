@@ -143,7 +143,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Accept the least-privilege GitHub Actions permission policy (D-029); workflow file changes remain owned by Phases 10/11.
 - [x] Declare Node.js >=22.12.0 <25 and align package/lockfile metadata (D-025); verify npm ci on Node 24.22.3.
 - [x] Review dependency/build baseline: npm audit reports 12 advisories (3 moderate, 7 high, 2 critical); no breaking automatic fix was applied. Remediation remains Phase 10.
-- [x] Run final exact-head CI after documentation closeout, review the full diff and pass the Phase 1 architecture exit gate (run #50818074771; verify and E2E passed).
+- [x] Run final exact-head CI after documentation closeout, review the full diff and pass the Phase 1 architecture exit gate (run #50820894105 on exact head e16e8c4; verify and E2E passed).
 
 ## Phase 2 — UX and information architecture
 **Status: Queued**
