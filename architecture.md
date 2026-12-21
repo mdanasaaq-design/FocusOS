@@ -564,3 +564,18 @@ Cross-cutting utilities (date keys, preference normalization and validation) rem
 - Error presentation is actionable but does not expose stack traces, credentials, private record contents or raw provider internals. Diagnostic logs must omit authentication tokens, secrets and unnecessary personal data.
 - Loading, empty, validation and error states must be keyboard/screen-reader accessible and consistent across Page, Node, Tool and system-area surfaces. Visual implementation belongs to the UX/UI/frontend owner phases; this section defines the state semantics.
 
+### 6.7 Existing dependency deviations and owning phases
+
+The audited main baseline is not yet a fully enforced application-service architecture. The following direct dependencies are known and are not silently treated as compliant:
+
+| Current deviation | Primary owner phase | Required disposition |
+|---|---:|---|
+| PreferenceRuntime, Sidebar, SystemPreferences, Settings and SettingsHub call data/config modules directly | Phase 4 | Introduce/consume application-level preference and navigation use cases without changing persisted contracts. |
+| ProfileSetup performs profile/config/Page writes directly | Phase 5 | Route account bootstrap through an identity/onboarding use case with partial-write recovery. |
+| Pages, NodeDetail, StandaloneTool, PageCapabilityRuntime, NodeCapabilityDataEditor, NodeFieldBuilder and NodeFieldValueEditor call data modules directly | Phase 7 | Put lifecycle, record and Tool operations behind application use cases; retain domain validation as pure logic. |
+| Calendar, Study and legacy Exercise/Habits/Pomodoro surfaces call data modules directly | Phase 8 | Migrate only as each canonical feature workflow is implemented; preserve legacy compatibility until replacement acceptance. |
+| Dashboard calls data modules directly | Phase 9 | Introduce bounded Dashboard query/use-case boundaries with explicit read-error states. |
+| Data-layer Page/Node modules import application helpers for multi-step lifecycle/path writes | Phase 7 | Resolve the direction explicitly: application orchestrates repository/data ports; data adapters must not depend on application services. Preserve chunk retry and deletion recovery behavior. |
+
+The current core domain modules (Page tree/lifecycle, Node tree and progress rules) are pure and have no React/Firebase imports. Application helpers depend on domain rules. The listed deviations are known owner-phase work, not permission for a broad Phase 1 refactor. A phase may only change files it owns or reopen a dependency with a recorded reason and regression coverage.
+
