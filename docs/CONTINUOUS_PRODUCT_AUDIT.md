@@ -734,7 +734,7 @@ The first-item input is correctly labelled “Create your first Page (optional)�
 ### AUD-021 — Product status and historical documentation are inconsistent
 
 **Severity:** P2 documentation  
-**Status:** Confirmed — documentation transition underway
+**Status:** In progress — current authority and historical notices are established; final active-document consistency scan remains
 
 PROJECT_STATUS, tasks.md, CURRENT_VERIFICATION and docs/testing contain historical snapshots and older phase percentages. The old plan/checklist and older benchmark/site-map documents describe superseded execution or product assumptions. The new roadmap is the active authority; historical records must be clearly labelled and must not compete with it.
 
