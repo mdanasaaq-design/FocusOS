@@ -1,4 +1,4 @@
-## 2026-12-21 — Phase 1 engineering contracts (verification pending)
+## 2026-12-21 — Phase 1 engineering contracts (complete)
 
 - Added canonical date-key validation, timezone-aware date arithmetic, locale-aware date formatting, stable Calendar month-grid keys and a dedicated cross-timezone regression suite.
 - Aligned preference language validation with the existing translation catalogue while preserving the English/en-IN first-run defaults and accepted device-timezone policy.
