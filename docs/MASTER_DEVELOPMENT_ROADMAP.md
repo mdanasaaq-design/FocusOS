@@ -59,7 +59,7 @@ Exit gate:
 
 ### Phase 1 — Architecture and engineering contracts
 **Dependency: Phase 0 — satisfied**  
-**Status: Queued — not started**
+**Status: In progress — implementation and verification underway**
 
 Purpose: stabilise how the product is built before designing or implementing dependent layers.
 
