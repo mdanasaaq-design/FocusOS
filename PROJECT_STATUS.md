@@ -12,7 +12,7 @@
 - Audited e6acb1d baseline: 150 tracked files (77 under src/); current main base: 142 tracked files (72 under src/). Five additional domain modules exist only on unmerged PR #91 and are not assumed present in this Phase 1 branch.
 - Current continuous audit: 95 active findings (14 P1, 78 P2, 3 P3; no P0). Seven Phase 0 and three Phase 1 findings are verified/closed. AUD-030 is transferred to Phase 4 for preference readiness and consumer migration.
 - PR #91 remains open/draft as mixed-phase source material; it must not be merged wholesale.
-- PR #92 is superseded and closed; PR #93 carries the Phase 0 documentation forward with Phase 1 implementation. The Phase 0 audit inventory is reconciled against current main: the 150-file audited e6acb1d baseline is distinguished from the 142-file main base, and five additional domain modules remain isolated on PR #91.
+- PR #92 is superseded and closed; PR #93 carries the Phase 0 documentation forward with Phase 1 implementation. The Phase 0 audit inventory was reconciled before merge: the 150-file audited e6acb1d baseline is distinguished from the 142-file pre-merge main base, and five additional domain modules remain isolated on PR #91.
 
 ### Phase 1 completed work
 - Shared date-key validation, timezone-aware arithmetic, locale formatting, month-grid keys and regression coverage.
