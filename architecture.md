@@ -66,7 +66,7 @@ A Node may contain identity, description, parent relationship, ordering, custom 
 
 ### 3.3 Tool
 
-A **Tool** is a reusable feature implementation that performs a kind of work, such as Tasks, Habits, Exercise, Focus Sessions, Notes, or Measurements. Timetables currently exists as a legacy specialist route; whether it remains a standalone surface or becomes a Page-bound workflow is pending D-018, so do not treat it as a settled Tool Registry capability.
+A **Tool** is a reusable feature implementation that performs a kind of work, such as Tasks, Habits, Exercise, Focus Sessions, Notes, or Measurements. Timetables remains a non-primary compatibility route under accepted D-018; its long-term Calendar integration is deferred to the UX phase, so do not treat it as a settled Tool Registry capability.
 
 Tools can:
 - Launch independently through a tool-discovery/launcher interface.
@@ -499,7 +499,7 @@ The active sequence and phase exit gates live only in docs/MASTER_DEVELOPMENT_RO
 - **Page surface identity (D-022):** prevent duplicate same-key Page capability and Tool View rendering. The Tool View is the configurable presentation for record-oriented features; underlying record identity remains shared.
 - **Calendar system (D-023):** Gregorian is the first-release primary grid. Secondary Hijri display is supported where verified; primary Hijri selection must remain unavailable until a true grid and date mapping are verified.
 
-D-019 remains a Phase 1/7 architecture decision and migration dependency. It must be resolved before Study namespace migration; no migration is authorized by this Phase 0 closeout.
+D-019 is accepted: universal core Nodes are authoritative for Study/Work. Phase 7 owns the idempotent migration; no migration is authorized during Phase 0.
 
 
 ## 18. Study/Work namespace and account recovery decisions
