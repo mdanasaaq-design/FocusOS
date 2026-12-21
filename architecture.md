@@ -486,3 +486,17 @@ The active sequence and phase exit gates live only in docs/MASTER_DEVELOPMENT_RO
 - src/components/PageCapabilityRuntime.jsx currently hosts multiple Tool implementations. Phase 7 must separate shared runtime contracts from feature-specific modules before Phase 8 expands them.
 - Pages is the canonical Page Builder. Settings owns global system preferences, data management and Dashboard configuration only; duplicate Page management and duplicate preference editors are to be consolidated.
 - Keep the accepted Page/Node hierarchy separation, shared-record identity and additive migration/backup invariants. Do not perform a schema migration merely to make the source tree look cleaner.
+
+
+## 17. Approved product constraints for subsequent architecture work
+
+- **Node lifecycle (D-015):** archive/restore only in the first release. Retain Node documents, values, activity and references; do not add permanent deletion or recursive cleanup.
+- **Reminder semantics (D-016):** recurrence and reminders are separate. Repeat controls recurrence; reminder-time fields do not imply delivery. A delivery service requires an explicit scheduler, permission, offline and retry contract.
+- **Page navigation (D-017):** navigation promotion is presentation-only. A visible child may appear at root/nearest visible level while its actual parentId remains unchanged.
+- **Legacy compatibility (D-018):** routes and source records remain until a replacement and migration are verified. No destructive migration is implied.
+- **Timezone (D-020):** new accounts resolve device timezone with Asia/Kolkata fallback; saved user preferences take precedence and are never automatically rewritten.
+- **Localization (D-021):** English is fully supported for the first release; other languages are explicitly partial. Do not infer complete RTL or translation coverage.
+- **Page surface identity (D-022):** prevent duplicate same-key Page capability and Tool View rendering. The Tool View is the configurable presentation for record-oriented features; underlying record identity remains shared.
+- **Calendar system (D-023):** Gregorian is the first-release primary grid. Secondary Hijri display is supported where verified; primary Hijri selection must remain unavailable until a true grid and date mapping are verified.
+
+D-019 remains a Phase 1/7 architecture decision and migration dependency. It must be resolved before Study namespace migration; no migration is authorized by this Phase 0 closeout.
