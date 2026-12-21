@@ -184,7 +184,7 @@ The 150-file inventory and source import scan are complete. Every tracked source
 ### AUD-006 — Capability access and embedded tool-view semantics need clearer separation
 
 **Severity:** P2 UX/product clarity  
-**Status:** Investigating  
+**Status:** Decision accepted under D-022; duplicate same-key Page surfaces must be prevented. Phase 2/7 implementation remains open  
 **Sources:** `src/pages/Pages.jsx` capability and Tool views sections; `src/pages/UserPage.jsx`; `src/components/PageCapabilityRuntime.jsx`  
 **Observed behavior:** A Page can expose a capability as a dedicated feature entry and can also place the same tool as an embedded view on the Page overview. Both use shared underlying activity records, but the distinction and the possibility of intentionally having both are not sufficiently explained at the point of configuration.  
 **Risk:** Users may think they are adding two separate features or duplicate data when they are choosing between a dedicated feature surface and an embedded presentation of the same tool.  
@@ -390,7 +390,7 @@ Release readiness requires, at minimum:
 
 **Remaining Phase 0 work:**
 1. Complete requirements-to-code-to-test traceability for every retained product capability, including caller coverage, data ownership, failure/retry behavior and exact regression evidence.
-2. Obtain owner decisions D-015–D-018 and D-020–D-021 before Phase 0 exit. Keep D-019 as an explicit Phase 1/7 architecture dependency.
+2. D-015–D-024 are accepted; implementation remains assigned to Phases 1–10, including D-019 migration in Phase 7 and D-024 account recovery in Phase 5.
 3. Reconcile all active documentation with the expanded traceability table and current audit ledger; retain older audit/phase reports as clearly labeled history.
 4. Reconcile the final product scope, known findings, file ownership/freeze map and Phase 0 exit criteria.
 5. Do not start Phase 1 or implement application changes until the Phase 0 exit gate is accepted.
@@ -1724,7 +1724,7 @@ firebase.json defines the Hosting site, public directory, ignore rules and SPA r
 - Confirmed npm test includes the Node validation/tree, Page tree/lifecycle, migration and backup domain scripts, but excludes scripts/test-progress.mjs (AUD-100).
 - Confirmed emulator-backed CI checks cover owner rules, backup/restore, Node path repair, Page lifecycle and shared records; their current fixtures do not cover every large-volume, draft-conflict, active-session or custom-record workflow listed in the audit.
 - Recorded test/workflow findings AUD-100–AUD-103. No test, lint, build, emulator or browser command was executed during this review; this is source inspection, not new verification evidence.
-- Remaining Phase 0 work is requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-021, final active-document reconciliation and the exit-gate review.
+- Remaining Phase 0 work is final per-finding evidence/impact/correction/verification reconciliation, active-document consistency and exit-gate review. D-015–D-024 are accepted.
 
 
 ### AUD-104 — Multi-batch Page deletion can remove the root before all descendants are deleted
@@ -1804,7 +1804,7 @@ This inconsistency can cause later work to preserve or add duplicate specialist 
 2. Verify every active route against the fixed-area/legacy-route product decision; reconcile route reachability, sidebar exposure and data collection ownership.
 3. Trace every exported data-layer operation to callers, Firestore rules, backup manifest coverage, migrations, unit/emulator/browser tests and deletion/retention behavior.
 4. Map each of the eight registered Page capabilities to its configuration schema, record discriminator, collection, create/read/update/archive/history behavior, standalone parity, Page-view parity and Dashboard binding.
-5. Trace each owner decision D-015–D-018 and D-020–D-021 to affected requirements and acceptance tests. D-019 remains a Phase 1/7 dependency.
+5. Trace accepted decisions D-015–D-024 to affected requirements and owner-phase acceptance tests; D-019 migration is owned by Phase 7 and D-024 recovery by Phase 5.
 6. Resolve known omissions before marking any capability Verified: Page creation checklist selection, Page deletion >400 subtree retry, Node concurrent editors, active timer recovery, custom-record management, Dashboard live bindings, large Activity/Reminder query behavior, and Phase 3 browser checks.
 7. Preserve the distinction between **Implemented**, **Tested**, **Verified on exact CI head**, and **Accepted for release**. No requirement is complete merely because a corresponding route or test exists.
 
@@ -1904,7 +1904,7 @@ This is distinct from AUD-094, which covers the Pages configuration editor repla
 | Show Task deadlines on Calendar without duplicating Task records | `Calendar.jsx` derives open Task list from `activity`; `matchesCalendarFilters()` | E2E verifies Task deadlines associated with multiple Pages appear under the relevant Page filters | **Partial.** Calendar and Dashboard use different deadline sources and require a single documented source/semantics; Calendar's Activity subscription is broad/unbounded (AUD-092). |
 | Respect configured locale, timezone, calendar system and first day of week | `src/lib/dates.js`, `src/lib/hijri.js`, `Calendar.jsx`, shared preferences | E2E weekday order, regional preferences and selected date; Phase 3 regional test is excluded from standard CI | **Partial / release gate.** Several Calendar/header/date operations still use host-local Date formatting and initialize before preferences hydrate (AUD-030). Default timezone awaits D-020; localization/release policy awaits D-021. |
 | Provide useful read failure feedback and retry | Calendar subscriptions and `retryCalendarLoad()` | E2E “Calendar read errors expose a retry path” | **Covered for injected read failure.** Subscription errors from multiple sources currently share one load-error path; verify partial-source recovery and avoid clearing unrelated errors. |
-| Deliver user-selected Task/Habit reminders at the configured time | Task recurrence and Habit `reminderTime` configuration; no verified delivery service in current source | No end-to-end notification-delivery test identified | **Not implemented / owner decision required.** Task “reminder” is completion-driven recurrence and Habit reminder time has no delivery mechanism or defined notification scope (D-016/AUD-034). |
+| Deliver user-selected Task/Habit reminders at the configured time | Task recurrence and Habit `reminderTime` configuration; no verified delivery service in current source | No end-to-end notification-delivery test identified | **Not implemented; semantics accepted under D-016.** Task “Repeat” is completion-driven recurrence and Habit reminder time is metadata only until a delivery service is implemented and verified (AUD-034). |
 
 #### Timetables
 
@@ -1914,7 +1914,7 @@ This is distinct from AUD-094, which covers the Pages configuration editor repla
 | Maintain at most one active Timetable | Timetable activation operation in `src/lib/data.js` | E2E switches between two Timetables and verifies only one is active | **Partial / scale blocker.** Activation rewrites every timetable in one Firestore batch and has no 500-write guard; concurrent large sets can exceed Firestore's limit (AUD-065). |
 | Persist daily entry completion independently from active Timetable selection | `timetableCompletions/{date}` records and completion helpers in `src/lib/data.js` | E2E checks completion after reload and after renaming/switching Timetables | **Partial.** Deleting a Timetable leaves its completion keys orphaned (AUD-042); Dashboard and Timetable screens subscribe to the full date-keyed history although they use only today's record (AUD-066). |
 | Preserve valid user-entered minute precision and normalize time values safely | `src/components/TimePicker.jsx`, `src/lib/timetable.js` | Pure timetable tests validate HH:MM parsing and duration; no explicit UI regression for every minute value/carry boundary | **Defect confirmed.** TimePicker rounds valid non-five-minute values and can wrap 60 minutes without carrying the hour (AUD-095). |
-| Define Timetable's long-term product role and legacy route behavior | `/timetables` route, legacy module metadata, Page/Tool architecture | E2E covers current specialist route and core Timetable workflow | **Owner decision required.** D-018 must decide whether Timetables remains a standalone specialist surface, becomes a Page Tool View, or is retired/redirected; do not remove records before migration and retention acceptance. |
+| Define Timetable's long-term product role and legacy route behavior | `/timetables` route, legacy module metadata, Page/Tool architecture | E2E covers current specialist route and core Timetable workflow | **Disposition accepted under D-018.** Timetables remains a non-primary compatibility route; no separate-product expansion or route retirement until UX/replacement acceptance. Preserve source records and backup coverage. |
 
 **Calendar/Timetable acceptance conclusion:** core event and timetable workflows have useful browser and pure-domain tests. Neither domain is release-accepted: configured timezone/locale behavior, reminder delivery semantics, unbounded reads, Timetable deletion cleanup, 500-write activation behavior, minute normalization and D-018 product disposition remain open.
 
