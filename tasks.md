@@ -2,7 +2,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current active phase:** Phase 1 — Architecture and engineering contracts (in progress)  
+**Current active phase:** Phase 1 complete — exit gate passed 2026-12-21; Phase 2 queued, not started  
 **Last reconciled:** 2026-12-21
 
 Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate an overall completion percentage; report each phase against its own measurable exit criteria.
@@ -128,7 +128,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Pass the Phase 0 exit gate — accepted 2026-12-21; Phase 1 is now active.
 
 ## Phase 1 — Architecture and engineering contracts
-**Status: In progress — implementation and verification underway**
+**Status: Complete — exit gate passed 2026-12-21**
 
 - [x] Stabilise Firebase default-app initialization, shared preference normalization, locale catalogue and date-key/timezone contracts (AUD-045); exact-head verify, emulator and browser CI passed.
 - [x] Establish and test the shared date-only/timezone/locale contract (D-026/AUD-030). Remaining preference-readiness and reminder/Calendar/Hijri/Dashboard consumer migration is transferred to Phases 4/8/9.
@@ -143,7 +143,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Accept the least-privilege GitHub Actions permission policy (D-029); workflow file changes remain owned by Phases 10/11.
 - [x] Declare Node.js >=22.12.0 <25 and align package/lockfile metadata (D-025); verify npm ci on Node 24.22.3.
 - [x] Review dependency/build baseline: npm audit reports 12 advisories (3 moderate, 7 high, 2 critical); no breaking automatic fix was applied. Remediation remains Phase 10.
-- [ ] Run final exact-head CI after documentation closeout, review the full diff and pass the Phase 1 architecture exit gate.
+- [x] Run final exact-head CI after documentation closeout, review the full diff and pass the Phase 1 architecture exit gate (run #50818074771; verify and E2E passed).
 
 ## Phase 2 — UX and information architecture
 **Status: Queued**
