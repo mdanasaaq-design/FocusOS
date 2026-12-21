@@ -14,14 +14,14 @@
 - The user is product owner. ChatGPT owns architecture, implementation, integration and GitHub changes; Claude reviews/documentation; Perplexity researches when needed. Do not use Antigravity.
 - Execute one phase at a time. Do not implement later phases in parallel. Preserve existing user data and contracts; ask before destructive production operations, migrations, security-sensitive Firebase changes or deployment.
 
-## Current repository state — 2026-12-13
+## Current repository state — 2026-12-21
 
 - `main`: `1aa2fbf98318c362febf6a767aa2597ab32ab436`.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
 - PR #91 is open, draft, unmerged, 70 changed files spanning 10 owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
 - Documentation transition branch: `docs/layered-roadmap-transition`; PR #92 is open, draft, based on main, documentation-only (29 documentation files), branch HEAD is tracked by PR #92 on `docs/layered-roadmap-transition`; verify the live head before resuming. It does not include PR #91's source changes. Do not merge PR #92 until the e6acb1 source baseline is accepted/integrated or the implementation inventory is reconciled against main, because the docs were audited against PR #91's unmerged source branch.
-- Phase 0 is the only active phase. Full source/behavioral audit and owner-decision reconciliation are still incomplete. No Phase 1+ implementation has started under the new roadmap.
-- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. All 77 tracked src/ files have now been reviewed line by line on baseline e6acb1d. Full-file line-by-line review is complete for all nine unit/domain test files. The 57 E2E declarations, 16 test/support/config scripts, workflows, Playwright configs, production smoke test and primary runtime/build configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. The generated package-lock was assessed through npm audit and dependency-version evidence, not manually line-by-line. Detailed requirements-to-code-to-test traceability remains open; an initial 16-area domain matrix plus detailed first-pass traceability for Pages, Nodes, Tools/capabilities, Calendar/Timetables, Study/Work, Dashboard, Settings, backup, release and authentication/account isolation has been added to the continuous audit. No new test commands were run. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24). The 2026-12-13 audit continuation has recorded 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn. AUD-104 confirms a root-first, multi-batch Page deletion failure can strand descendants after a later 400-Page batch fails. AUD-105 records and corrects the PRD/rules.md conflict over whether Settings or Pages owns Page Builder behavior. AUD-106 aligns PRD capability examples with Product Direction and leaves Timetables pending D-018. AUD-107 corrects stale Claude architecture/navigation/file-map claims about registries, obsolete enabledModules toggles, Analytics storage, Calendar Hijri support, duplicate Settings Page controls and unreferenced Academics/ComingSoon routes. AUD-108 confirms Page runtime snapshots can discard unsaved field-value drafts. AUD-109 was a duplicate of AUD-086; its onboarding/Settings selector and E2E coverage evidence was merged into AUD-086 before withdrawing the duplicate. AUD-110 records that CI and production-smoke workflows lack explicit least-privilege token permissions.
+- Phase 0 is the only active phase. The product owner delegated D-015–D-018 and D-020–D-023; all eight decisions are now accepted and reflected in active product/architecture/design docs. D-019 remains a Phase 1/7 architecture dependency. No Phase 1+ implementation has started under the new roadmap.
+- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. All 77 tracked src/ files have now been reviewed line by line on baseline e6acb1d. Full-file line-by-line review is complete for all nine unit/domain test files. The 57 E2E declarations, 16 test/support/config scripts, workflows, Playwright configs, production smoke test and primary runtime/build configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. The generated package-lock was assessed through npm audit and dependency-version evidence, not manually line-by-line. All 14 PRD §14 acceptance criteria are now mapped to requirement IDs, source areas, evidence and owner phases in the continuous audit. Final reconciliation of per-finding evidence/verification ownership and the PR #91 70-file allocation remains open. No new test commands were run. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15, P5=4, P8=24). The 2026-12-13 audit continuation has recorded 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn. AUD-104 confirms a root-first, multi-batch Page deletion failure can strand descendants after a later 400-Page batch fails. AUD-105 records and corrects the PRD/rules.md conflict over whether Settings or Pages owns Page Builder behavior. AUD-106 aligns PRD capability examples with Product Direction; D-018 now records Timetables as a non-primary compatibility surface. AUD-107 corrects stale Claude architecture/navigation/file-map claims about registries, obsolete enabledModules toggles, Analytics storage, Calendar Hijri support, duplicate Settings Page controls and unreferenced Academics/ComingSoon routes. AUD-108 confirms Page runtime snapshots can discard unsaved field-value drafts. AUD-109 was a duplicate of AUD-086; its onboarding/Settings selector and E2E coverage evidence was merged into AUD-086 before withdrawing the duplicate. AUD-110 records that CI and production-smoke workflows lack explicit least-privilege token permissions.
 - No application source, dependencies, Firestore rules, production data or deployment changed in the documentation transition.
 
 ## Latest exact-head verification
@@ -44,7 +44,7 @@ CI run #47894059378 on source head e6acb1d:
 - `core` is the universal Node namespace. `study` remains a legacy namespace pending an approved migration decision.
 - Capabilities define behavior; Tools are reusable applications; operational records remain separate from both. A record displayed in multiple views should remain the same underlying record.
 - Firestore data is owner-scoped under `users/{uid}`. Backup/restore is additive and preserves source data; no destructive migration without explicit approval.
-- Product docs specify first-run defaults of language `en`, locale `en-IN`, timezone `Asia/Kolkata`, LTR and Gregorian with secondary Hijri display. The implementation currently resolves the device timezone; D-020 remains an owner decision.
+- Product defaults and behavior are governed by accepted D-020/D-021/D-023: device-detected timezone for new accounts with Asia/Kolkata fallback, English fully supported with other languages marked partial, and Gregorian primary calendar with optional secondary Hijri display.
 - Preserve stable IDs, Page/Node associations, history and existing collection contracts.
 
 ## Highest-priority open audit findings (106 active findings recorded through AUD-110; AUD-068 and AUD-109 are withdrawn)
@@ -132,15 +132,20 @@ Proposals are recorded in `docs/DECISIONS.md`; none has been accepted on the use
 - D-015: Node archive-only versus Trash/permanent-delete lifecycle.
 - D-016: Task/Habit reminder semantics and whether notifications are required.
 - D-017: child Page visibility when an ancestor is hidden.
-- D-018: retirement/compatibility policy for legacy specialist routes.
+- D-018: accepted per-route compatibility policy; preserve data until replacement verification.
 - D-019: migrate Study Nodes into universal `core` or retain a justified separate namespace. This is a Phase 1/7 architecture dependency, not a Phase 0 approval blocker if the migration requirement remains explicit.
-- D-020: choose device timezone versus Asia/Kolkata versus explicit first-run timezone selection.
-- D-021: decide full six-language translation before release versus explicitly partial language support.
-- D-022: decide whether the same built-in feature can appear as both a Page capability and Tool View on one Page, and how duplicate surfaces behave.
-- D-023: decide whether primary Hijri month-grid support is required in the first release or should be gated until implemented (AUD-086).
+- D-020: accepted device-timezone default with Asia/Kolkata fallback.
+- D-021: accepted English-full / other-language-partial first-release policy.
+- D-022: accepted prohibition on duplicate same-key Page capability and Tool View surfaces.
+- D-023: accepted Gregorian-primary first-release calendar; primary Hijri remains gated until implemented and verified (AUD-086).
 
 ## Historical context retained
 
 - Earlier Phase 0–4 and Phase 0–9 completion percentages, package estimates and old main baselines are superseded by the 2026-12-08 roadmap. Use `CHANGELOG.md` and Git history for historical detail; do not copy old estimates into current status.
 - Prior successful work includes owner-scoped Firestore rules/emulator tests, additive backup/restore, Page/Node hierarchy helpers, retry-safe Node path repair, shared Activity record tests, and legacy migration tests. Revalidate each contract against the current source head before relying on it.
 - Production Hosting SHA and deployed Firestore rules remain independently unverified unless a later exact deployment record proves otherwise.
+
+
+## Phase 0 decision checkpoint — 2026-12-21
+
+D-015–D-018 and D-020–D-023 are accepted and reflected in the active product, PRD, architecture, design and roadmap documents. D-019 remains a Phase 1/7 architecture dependency. The continuous audit now maps all 14 PRD acceptance criteria. PR #91 remains preserved and unmerged; its 70 changed files were independently matched to the ownership matrix with no unmapped paths. The exact-head CI on e6acb1d remains 50 passed / 1 failed (Goals timezone boundary); no new application verification was run during this documentation-only update.
