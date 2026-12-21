@@ -2,7 +2,7 @@
 
 ## 2026-12-21 — Verification currency
 
-Since the exact-head CI run recorded below, PR #92 has received documentation-only Phase 0 decision and traceability updates. No application source, dependencies, Firebase configuration, Firestore rules, production data or deployment changed, and no new tests, lint, build, emulator or browser checks were run. D-015–D-024 are now accepted; implementation and migration remain assigned to their owning phases. The audit maps all 14 PRD acceptance criteria to requirement IDs, source areas, evidence and owner phases; all 105 active findings now have an impact/verification matrix and a required-correction index. Therefore CI run #47894059378 on implementation commit e6acb1d remains the latest observed code-verification evidence. Do not treat the completed 77-file source audit as a test pass or as acceptance of the audited implementation.
+Since the exact-head CI run recorded below, PR #92 received documentation-only Phase 0 decision and traceability updates. The Phase 0 exit gate passed on 2026-12-21; seven Phase 0 findings are verified/closed and 98 implementation findings remain active with one owner phase, impact, required correction and closure verification. D-015–D-024 are accepted; implementation and migration remain assigned to their owning phases. All 14 PRD acceptance criteria are mapped to requirement IDs, source areas, evidence and owner phases. No application source, dependencies, Firebase configuration, Firestore rules, production data or deployment changed, and no new tests, lint, build, emulator or browser checks were run. CI run #47894059378 on implementation commit e6acb1d remains the latest observed code-verification evidence. The completed source audit is not a test pass or acceptance of the audited implementation.
 
 ## 2026-12-08 — Latest exact-head evidence
 
@@ -44,7 +44,7 @@ This remains an open P1 defect until Goal date state and progress event dates us
 
 ### Phase-transition interpretation
 
-These results are evidence about the audited branch only. They do not close any new phase in docs/MASTER_DEVELOPMENT_ROADMAP.md. Phase 0 remains active until the repository audit and documentation reconciliation pass. The old Phase 2/3 percentages are historical and are not carried forward.
+These results are evidence about the audited branch only. Phase 0's repository-audit exit gate has since passed on 2026-12-21; Phase 1 is queued but has not started. The old Phase 2/3 percentages are historical and are not carried forward.
 
 ---
 
