@@ -4,7 +4,8 @@
 
 **Branch:** phase/1-architecture-contracts  
 **Verified code head:** 0d02f56fc4d7605a41a718ed8b8906ff5f701d83  
-**Base:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436  
+**Base:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436
+**Source inventory distinction:** audited e6acb1d baseline = 150 files / 77 under src; current main base = 142 files / 72 under src. Five domain modules exist only on the unmerged e6/PR #91 branch and are not included in this Phase 1 branch.  
 **CI run:** [#50814788418](https://github.com/mdanasaaq-design/FocusOS/actions/runs/50814788418)
 
 ### Verify job — passed
