@@ -900,7 +900,7 @@ This conflicts with the shared-record architecture: one Task/Focus/Workout/Measu
 ### AUD-030 — Date-dependent screens can initialize before the configured time zone is available
 
 **Severity:** P2 cross-feature date/data consistency  
-**Status:** Confirmed architectural timing gap — Phase 4/8/9 integration required
+**Status:** Phase 1 shared date contract implemented; exact-head verification pending. Preference readiness and consumer migration remain in Phase 4/8/9.
 
 `PreferenceRuntime` subscribes to config in a React effect and applies the resolved timezone to `document.documentElement.dataset.timeZone` after the application and its child screens have mounted. It exposes no readiness state/context that prevents date-dependent screens from initializing before this subscription resolves. `todayKey()` reads the DOM dataset only when called; a component that initializes state or a subscription once before hydration is not automatically notified when the dataset changes.
 
@@ -1145,7 +1145,7 @@ The exact CI production build on e6acb1d emits an App JavaScript chunk of **647.
 ### AUD-045 — Shared Firebase, preference and date contracts are assigned to downstream owner phases
 
 **Severity:** P2 architecture sequencing / file ownership  
-**Status:** Confirmed matrix allocation defect — Phase 0 correction required
+**Status:** Phase 0 ownership correction accepted; Phase 1 shared-contract implementation is in progress and awaiting verification.
 
 The ownership matrix assigned `src/lib/firebase.js` and `src/lib/preferences.js` to Phase 5 (Authentication), and `src/lib/dates.js` to Phase 8 (Feature Modules). These files define cross-cutting contracts consumed well beyond those phases: Firebase app initialization exposes both Auth and Firestore clients; preferences define the global user-preference schema, normalization and document behavior used by onboarding, Settings, navigation, Dashboard and Calendar; date helpers define timezone-aware date keys and calendar calculations used across multiple feature and system surfaces. Treating them as Authentication or one feature's files would force later phases to reopen shared foundations and undermines the one-owner/freeze objective.
 
@@ -1219,7 +1219,7 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 ### AUD-052 — Default timezone policy conflicts between product blueprint and implementation
 
 **Severity:** P2 product configuration contract  
-**Status:** Specification/implementation discrepancy — default policy accepted under D-020; implementation alignment remains Phase 1/4
+**Status:** D-020 policy is implemented in the existing preference default; Phase 1 normalization regression verification is pending, and downstream readiness remains Phase 4.
 
 `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md:252` and project memory describe Asia/Kolkata as the default timezone, while the same blueprint later says FocusOS must not assume a particular timezone. The implementation in `src/lib/preferences.js:10,19` sets the initial default to the browser/device-resolved timezone and falls back to Asia/Kolkata only when timezone detection is unavailable. The PRD and architecture require configured-timezone correctness but do not settle this first-run default. Existing users with a saved timezone are unaffected; the discrepancy concerns new accounts and accounts with no saved preference.
 
@@ -1288,7 +1288,7 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 ### AUD-058 — Git ignore rules do not cover all Vite mode-specific environment files
 
 **Severity:** P2 security hygiene  
-**Status:** Confirmed repository configuration gap — Phase 1 hardening required
+**Status:** Ignore-rule correction implemented on phase/1-architecture-contracts; tracked-file scan and exact-head CI verification pending.
 
 The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*.local` rule excludes files such as `.env.production.local`. It does not exclude Vite mode files such as `.env.production`, `.env.development` or other `.env.*` files without a `.local` suffix. These are valid Vite environment-file names and can be staged accidentally. README.md says never to commit secrets, but the ignore policy does not enforce that guidance for all standard Vite environment files. The audited tree currently contains only the intended `.env.example`; no leaked environment file was found.
 
