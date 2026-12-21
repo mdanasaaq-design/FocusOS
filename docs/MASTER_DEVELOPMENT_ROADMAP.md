@@ -20,7 +20,7 @@ A feature is not complete because its screen exists or its code compiles. It mus
 
 - Work through phases in the order below. Only one phase is the active implementation phase at a time.
 - Complete the phase exit gate before starting its dependent phase.
-- Phase 0 is the current gate. Do not begin a new implementation phase until the repository audit, product scope, architecture map, file ownership map and documentation reconciliation are accepted.
+- Phase 0 exit gate passed on 2026-12-21. Phase 1 is queued and has not started; continue sequentially and do not implement phases in parallel.
 - Preserve existing working code and user data. Existing code is evidence to assess, not a reason to skip acceptance.
 - Every existing file has one primary owner phase in FILE_OWNERSHIP_MATRIX.md. New files must be assigned before or in the same change that creates them.
 - A file is frozen after its owner phase passes its exit gate. Later phases should consume its public contracts rather than redesigning it.
