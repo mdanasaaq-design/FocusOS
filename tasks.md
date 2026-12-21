@@ -130,19 +130,20 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 ## Phase 1 — Architecture and engineering contracts
 **Status: In progress — implementation and verification underway**
 
-- [ ] Stabilise Firebase app initialization and shared preference, locale, timezone and date-key contracts before dependent phases (AUD-045); implementation is on phase/1-architecture-contracts, verification pending.
-- [ ] Establish and verify the shared date-only/timezone/locale contract in Phase 1 (AUD-030); reminder recurrence, Calendar/Hijri consumers and preference-readiness integration remain in their file-owning feature phases.
-- [x] Decide device-detected timezone for new accounts, Asia/Kolkata fallback and preservation of saved preferences (D-020); implementation/verification is Phase 1/4.
-- [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
-- [x] Finalise repository/application/domain boundaries and dependency direction (D-030).
-- [x] Define shared asynchronous, validation and recovery states (D-031).
-- [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
-- [ ] Define source-level migration identity and shared Page associations for Tasks, Focus and Fitness; add cross-Page idempotency tests.
-- [ ] Define Firestore query, validation, authorization and backup contracts.
-- [ ] Ignore `.env*` by default while allowing `.env.example`; document that browser-exposed `VITE_*` values must never contain server secrets (AUD-058); implementation is present, tracked-file scan pending.
-- [ ] Define error/recovery and shared state contracts.
+- [x] Stabilise Firebase default-app initialization, shared preference normalization, locale catalogue and date-key/timezone contracts (AUD-045); exact-head verify, emulator and browser CI passed.
+- [x] Establish and test the shared date-only/timezone/locale contract (D-026/AUD-030). Remaining preference-readiness and reminder/Calendar/Hijri/Dashboard consumer migration is transferred to Phases 4/8/9.
+- [x] Decide and verify device-detected timezone for new accounts, Asia/Kolkata fallback and preservation of saved preferences (D-020/AUD-052).
+- [x] Finalise Page, Node, capability, Tool, Tool View and operational-record ownership in the architecture and accepted product decisions.
+- [x] Finalise repository/application/domain boundaries and dependency direction (D-030); current direct UI/data and data/application deviations are explicitly assigned to their owning phases.
+- [x] Define stable IDs, owner scope, associations, lifecycle, retry, migration and backup contracts; implementation of cross-Page migration identity remains Phase 7.
+- [x] Define source-level migration identity and shared Page association semantics for Tasks, Focus and Fitness; Phase 7 owns implementation and cross-Page idempotency tests (AUD-029).
+- [x] Define Firestore query, validation, authorization and backup contracts; current rules/emulator evidence is retained.
+- [x] Ignore .env* by default while allowing .env.example; document that browser-exposed VITE_* values contain public Firebase Web configuration only (AUD-058). Tracked tree contains only .env.example.
+- [x] Define shared loading, empty, validation, mutation, error and recovery semantics (D-031).
 - [x] Accept the least-privilege GitHub Actions permission policy (D-029); workflow file changes remain owned by Phases 10/11.
-- [ ] Run exact-head CI, review the full diff and pass the Phase 1 architecture exit gate.
+- [x] Declare Node.js >=22.12.0 <25 and align package/lockfile metadata (D-025); verify npm ci on Node 24.22.3.
+- [x] Review dependency/build baseline: npm audit reports 12 advisories (3 moderate, 7 high, 2 critical); no breaking automatic fix was applied. Remediation remains Phase 10.
+- [ ] Run final exact-head CI after documentation closeout, review the full diff and pass the Phase 1 architecture exit gate.
 
 ## Phase 2 — UX and information architecture
 **Status: Queued**
