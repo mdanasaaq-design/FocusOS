@@ -1,11 +1,11 @@
 # FocusOS — Current Project Status
 
-## 2026-12-13 — Phase 0 audit continuation
+## 2026-12-21 — Phase 0 audit continuation
 
 **Current phase:** Phase 0 — Product definition and complete repository audit
 
 **Current handoff note:** This 2026-12-13 block through the Next priority section is authoritative. All later dated status entries and legacy Next Task notes are historical checkpoints; they do not override the active phase, backlog or audit ledger above. Use tasks.md for remaining work and docs/CONTINUOUS_PRODUCT_AUDIT.md for findings.  
-**Status:** In progress; no new implementation phase is active.
+**Status:** In progress; product decisions D-015–D-018 and D-020–D-023 are now accepted. No new implementation phase is active.
 
 ### Repository baseline
 - Repository: mdanasaaq-design/FocusOS.
@@ -33,6 +33,7 @@
 - [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
 - [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
 - [ ] Complete product-scope and requirements-to-code reconciliation.
+- [x] Resolve and record delegated Phase 0 decisions D-015–D-018 and D-020–D-023; retain D-019 as a Phase 1/7 dependency.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phase model; semantic acceptance and re-porting decisions remain open.
 - [x] Rechecked App route loading: route modules already use React.lazy; corrected AUD-041's inaccurate static-import attribution.
 - [x] Confirmed parent Page restore can untrash descendants that were already in Trash (AUD-043).
@@ -69,7 +70,7 @@
 
 
 ### Next priority
-Continue the Phase 0 file-by-file audit and requirements-to-code-to-test traceability. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-023, and final active-document reconciliation. D-019 is explicitly a Phase 1/7 architecture dependency and need not be approved to close Phase 0 if its migration requirement remains documented. Do not start Phase 1 or implement application changes until the Phase 0 exit gate passes and owner decisions D-015–D-018 and D-020–D-023 are approved or explicitly scoped out. D-019 remains a Phase 1/7 architecture dependency.
+Complete acceptance-level PRD section-to-requirement traceability, verify every active audit finding has an owner phase and acceptance test, reconcile active documents against the accepted decisions, and review the PR #91 70-file allocation for any unassigned/contradictory changes. All 77 tracked source files, including the complete 1,437-line PageCapabilityRuntime, have now been reviewed line by line. Remaining review: requirements-to-code-to-test traceability, owner decisions D-015–D-018 and D-020–D-023, and final active-document reconciliation. D-019 is explicitly a Phase 1/7 architecture dependency and need not be approved to close Phase 0 if its migration requirement remains documented. Do not start Phase 1 or implement application changes until the Phase 0 exit gate passes and owner decisions D-015–D-018 and D-020–D-023 are approved or explicitly scoped out. D-019 remains a Phase 1/7 architecture dependency.
 
 ### Latest verification evidence
 - CI run #47894059378 on e6acb1d: verify job passed; Playwright 50 passed and 1 failed.
@@ -1116,3 +1117,8 @@ No implementation decision has been made on the owner's behalf.
 ## Additional audit finding — legacy timetable cleanup
 
 - AUD-042 (P2): deleting a Timetable leaves date-keyed completion map entries referencing the deleted timetable. Resolve if Timetables remains supported; preserve/export history if retired.
+
+
+## 2026-12-21 decision checkpoint
+
+The project owner explicitly delegated the remaining Phase 0 product decisions to the project lead. D-015–D-018 and D-020–D-023 are now accepted in docs/DECISIONS.md and reflected in PRODUCT_DIRECTION.md, prd.md, architecture.md and design.md. D-019 remains a Phase 1/7 architecture dependency. This is documentation and product-definition work only; it does not implement the associated application behavior or close the related audit findings.
