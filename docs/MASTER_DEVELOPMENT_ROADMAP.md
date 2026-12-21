@@ -352,7 +352,7 @@ Exit gate:
 
 ## 4. Current transition baseline
 
-The repository transition audit began on 2026-12-08 and continued through 2026-12-13.
+The repository transition audit began on 2026-12-08 and was reconciled through 2026-12-21.
 
 - Repository: mdanasaaq-design/FocusOS.
 - Default branch baseline: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.
@@ -360,8 +360,8 @@ The repository transition audit began on 2026-12-08 and continued through 2026-1
 - PR #91 is open and draft; it changes 70 files relative to main and contains mixed implementation/quality scope. Preserve it; do not merge it as-is.
 - PR #92 is the documentation/roadmap transition on docs/layered-roadmap-transition; it remains open and unmerged. No application source or dependency changes are included in the audit continuation. Keep it draft and do not merge until the e6acb1 source baseline is accepted/integrated or the implementation inventory is reconciled against main; this documentation snapshot was audited against PR #91's unmerged branch.
 - The audited tree contains 150 tracked files, including 77 files under src/.
-- All 77 tracked source files have been reviewed line by line. All nine unit/domain test files have also received full-file line-by-line review. The 57 E2E declarations, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. The generated package-lock was assessed through dependency-version and npm audit evidence rather than manually line-by-line. Acceptance-level requirements-to-code-to-test traceability, owner decisions and final active-document reconciliation remain in progress.
-- The continuous audit records 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- All 77 tracked source files have been reviewed line by line. All nine unit/domain test files have also received full-file line-by-line review. The 57 E2E declarations, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. The generated package-lock was assessed through dependency-version and npm audit evidence rather than manually line-by-line. All 14 PRD acceptance criteria are mapped; all 105 active findings have a primary owner phase and impact/verification acceptance. D-015–D-024 are accepted. Final evidence/source and active-document consistency checks remain in progress.
+- The continuous audit records 105 active findings through AUD-110; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright had 50 passes and one Goals progress failure. No later application-code verification was performed. See CURRENT_VERIFICATION.md.
 - A scheduled Cloud Smoke run passed on main commit 1aa2fbf; it does not establish the exact deployed source SHA.
 - No production data, Firestore rules or Hosting deployment was changed by this transition.
