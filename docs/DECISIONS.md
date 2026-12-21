@@ -257,3 +257,11 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** Explicit dependency direction prevents domain rules from becoming coupled to UI and Firestore implementation details, making core behavior deterministic, testable and replaceable.
 - **Consequences:** Keep the dependency graph acyclic. Cross-cutting date/preference utilities remain pure. Existing violations are migrated only within their owning phases; no repository-wide rewrite is authorized by this decision.
 - **Source:** architecture.md §6; Phase 1 architecture review.
+
+## D-031 — Shared asynchronous, validation and recovery states (2026-12-21)
+
+- **Status:** Accepted
+- **Decision:** Reads distinguish loading, ready-with-data, ready-empty and failed. Mutations distinguish idle, submitting, acknowledged-success and failure. Read failures are not empty states; mutation success is not shown before persistence acknowledgement.
+- **Rationale:** Conflating empty and failed reads hides data loss, while optimistic success after ambiguous writes can lead users to repeat actions and create duplicates.
+- **Consequences:** Preserve valid drafts and cached data during recoverable read failures. Retry writes with the original stable operation ID. Keep validation actionable and accessible, and never expose secrets or private record contents in error messages/logs. UX/UI/frontend phases implement visual states against this contract.
+- **Source:** architecture.md §7.17–7.19; D-010; D-011.
