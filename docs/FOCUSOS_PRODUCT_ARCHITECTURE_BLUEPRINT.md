@@ -14,6 +14,18 @@ This document is retained only as an exploratory history record. Its older Node-
 
 Use prd.md, architecture.md, design.md, PRODUCT_DIRECTION.md and docs/DECISIONS.md for all current requirements.
 
+## Historical supersession notice
+
+This document is retained only as an exploratory history record. Its older Node-first/Workspace model, Node-based Sidebar assumptions, Asia/Kolkata default-timezone example and primary-Hijri calendar example are superseded. The current contracts are:
+
+- Pages and Nodes are distinct entities with independent hierarchies; Pages is the sole Page Builder.
+- The Sidebar presents fixed system areas and user Pages, not a generic Node hierarchy.
+- New accounts use device-detected timezone with Asia/Kolkata fallback; saved timezones are preserved (D-020).
+- Gregorian is the first-release primary Calendar grid; secondary Hijri dates may be shown, but primary Hijri selection remains unavailable until a real grid is verified (D-023).
+- Study/Work uses universal core Nodes; Phase 7 owns the preservation-first migration from the legacy study namespace (D-019).
+
+Use prd.md, architecture.md, design.md, PRODUCT_DIRECTION.md and docs/DECISIONS.md for all current requirements.
+
 ## 1. Product definition
 
 FocusOS is a user-configurable personal operating system. It does not prescribe how a person should organize life, work, study, health, projects, or any other area.
