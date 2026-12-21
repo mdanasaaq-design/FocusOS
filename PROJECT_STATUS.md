@@ -22,7 +22,7 @@
 - Added the new test file to the ownership matrix as a Phase 1 post-baseline file.
 
 ### Verification state
-- No local test, lint or build result is claimed yet. Exact-head GitHub Actions verification is pending.
+- GitHub Actions run #50813965572 on code head a2f2e5e passed npm ci, lint, npm test (including the date contract suite) and production build. Its E2E job is still running. Documentation-only commits followed that code head, so exact final-head CI remains required.
 - No Firestore rules, dependency versions, production data or Firebase deployment were changed.
 - Phase 1 is not complete until CI passes, the diff and docs are reconciled, and all exit-gate criteria are satisfied.
 
