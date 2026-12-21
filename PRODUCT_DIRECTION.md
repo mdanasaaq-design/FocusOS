@@ -72,3 +72,9 @@ Current work includes greeting/clock separation from the grid, leading-zero cloc
 - **Localization:** English is fully supported for the first release; other available languages must be visibly marked partial and fall back honestly (D-021).
 - **Page surfaces:** prevent duplicate same-key capability and Tool View surfaces on one Page; Tool Views are the configurable record presentation (D-022).
 - **Calendar:** Gregorian is the first-release primary month grid; secondary Hijri display remains available, and primary Hijri selection stays unavailable until a real Hijri grid is verified (D-023).
+
+
+## Identity and Study/Work decisions
+
+- Study/Work is a capability/surface over universal core Nodes. The legacy study namespace is compatibility data and must be migrated idempotently with IDs, hierarchy, fields, values, activity and references preserved (D-019).
+- Password recovery is required for the first production release. Email verification is not mandatory for the initial single-owner product; password-reset UI must not disclose whether an email is registered (D-024).
