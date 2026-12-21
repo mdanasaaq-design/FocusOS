@@ -1,3 +1,7 @@
+> **Historical product/UI inventory — reconciliation required.** This detailed site map predates the 2026-12-08 layered roadmap and contains legacy route, hierarchy and feature assumptions. Use prd.md, PRODUCT_DIRECTION.md and design.md for current product contracts. Reconcile the retained journeys during Phase 2 before using this file as an implementation specification.
+
+---
+
 # FocusOS — Exhaustive Product / UI / Function Inventory
 
 > **Purpose of this file:** This is the review contract for FocusOS.
