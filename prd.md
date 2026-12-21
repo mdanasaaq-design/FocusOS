@@ -311,5 +311,7 @@ The following decisions close the Phase 0 product-definition questions and gover
 6. **Localization (D-021):** English is the only fully supported first-release language. Other selectable languages must be labelled partial, with clear fallback disclosure; RTL completion is not claimed until verified.
 7. **Capability and Tool View duplication (D-022):** a Page cannot show duplicate same-key surfaces. A record-oriented Tool View is the configurable Page presentation; Node capability references remain distinct.
 8. **Primary calendar (D-023):** Gregorian month grid for the first release, with optional secondary Hijri dates. Primary Hijri selection remains unavailable until a true Hijri grid passes its acceptance tests.
+9. **Study/Work model (D-019):** Study/Work uses universal core Nodes; the legacy study namespace is migrated idempotently in Phase 7 while preserving IDs, hierarchy, values, activity and references.
+10. **Account recovery (D-024):** password recovery is required for first release; email verification is not mandatory for the initial single-owner product.
 
-D-019 (Study namespace convergence) remains a Phase 1/7 architecture dependency and is not a Phase 0 blocker. No decision authorizes destructive migration, legacy-data deletion, Firestore rules deployment or production deployment.
+D-019 is accepted: Study/Work converges on universal core Nodes, with migration owned by Phase 7 and all IDs/history/relationships preserved. D-024 makes password recovery mandatory and email verification optional for the first single-owner release. No decision authorizes destructive migration, legacy-data deletion, Firestore rules deployment or production deployment.
