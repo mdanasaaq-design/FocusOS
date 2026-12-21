@@ -2,6 +2,18 @@
 
 **Status:** Historical exploratory blueprint — not an active product or architecture authority. It contains earlier Node/Workspace concepts that conflict with the current Pages + Nodes model. Use prd.md for product behavior, architecture.md for technical contracts, design.md for experience rules, and docs/DECISIONS.md for approved decisions. Reconcile any retained ideas through the active Phase 0 audit before implementation.
 
+## Historical supersession notice
+
+This document is retained only as an exploratory history record. Its older Node-first/Workspace model, Node-based Sidebar assumptions, Asia/Kolkata default-timezone example and primary-Hijri calendar example are superseded. The current contracts are:
+
+- Pages and Nodes are distinct entities with independent hierarchies; Pages is the sole Page Builder.
+- The Sidebar presents fixed system areas and user Pages, not a generic Node hierarchy.
+- New accounts use device-detected timezone with Asia/Kolkata fallback; saved timezones are preserved (D-020).
+- Gregorian is the first-release primary Calendar grid; secondary Hijri dates may be shown, but primary Hijri selection remains unavailable until a real grid is verified (D-023).
+- Study/Work uses universal core Nodes; Phase 7 owns the preservation-first migration from the legacy study namespace (D-019).
+
+Use prd.md, architecture.md, design.md, PRODUCT_DIRECTION.md and docs/DECISIONS.md for all current requirements.
+
 ## 1. Product definition
 
 FocusOS is a user-configurable personal operating system. It does not prescribe how a person should organize life, work, study, health, projects, or any other area.
@@ -27,7 +39,7 @@ Everything else is configurable or user-created.
 
 ## 3. Universal node principle
 
-**Everything the user creates starts as a Node.**
+**Superseded historical statement — not the current product contract:** Everything the user creates starts as a Node.
 
 A node does not have a predefined semantic type. A user may call a node `Timetable`, `Gym`, `College`, `Business`, `Quran`, `Travel`, `Finance`, `Project`, or anything else.
 
@@ -218,17 +230,13 @@ A user may choose a custom greeting such as:
 
 Other users may choose another greeting or disable the greeting entirely.
 
-## 9. Sidebar
+## 9. Sidebar (historical; superseded)
 
-The Sidebar is a presentation/navigation surface, not a source of product assumptions.
+The following Node-first Sidebar assumptions are historical and are not the current navigation contract. Current navigation presents Dashboard, Pages, Calendar and Settings, plus user Pages according to Page navigation visibility. Node hierarchy is separate from Sidebar navigation. See design.md and D-017.
 
-Users decide what user-created nodes or system capabilities should appear there.
+## 10. Calendar (historical examples; superseded where noted)
 
-Creating a node must not automatically mean that it appears in the Sidebar.
-
-## 10. Calendar
-
-Calendar is one of the fixed system areas, but its behavior and presentation are configurable.
+Calendar is one of the fixed system areas. The example below is historical: primary Hijri grid and Asia/Kolkata as an unconditional default are not first-release contracts. See accepted D-020 and D-023.
 
 It must support:
 
@@ -325,7 +333,7 @@ Settings
 
 Workspace/hierarchy management and system configuration must remain conceptually separate:
 
-- **Workspace:** organize the node hierarchy.
+- **Workspace:** historical hierarchy concept; not a current product surface. Pages own user-facing organization and Node hierarchy remains separate.
 - **Settings:** configure the system, capabilities and node behavior.
 
 ## 14. Builder model
@@ -408,7 +416,7 @@ Principles:
 
 ## 18. Current implementation vs target direction
 
-The existing repository already contains a useful foundation: a generic node hierarchy, node capabilities, configurable modules, Settings-based node capability assignment, a Workspace route, and Firestore user-scoped persistence. The README currently describes the generic node foundation and configuration direction. fileciteturn171file0
+The earlier repository snapshot contained a generic Node hierarchy, configurable modules, Settings-based capability assignment and a Workspace route. The Workspace route now redirects to Pages; use the current source audit and architecture.md rather than this historical summary. The README currently describes the generic node foundation and configuration direction. fileciteturn171file0
 
 The current capability registry already separates node capabilities from navigation modules and includes reusable capabilities such as Tasks, Habits, Notes, Calendar, Reminders, Tracking, Timetables, Pomodoro, Exercise, Study/Work and Files. fileciteturn172file0
 
