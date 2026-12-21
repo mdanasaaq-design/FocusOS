@@ -500,3 +500,9 @@ The active sequence and phase exit gates live only in docs/MASTER_DEVELOPMENT_RO
 - **Calendar system (D-023):** Gregorian is the first-release primary grid. Secondary Hijri display is supported where verified; primary Hijri selection must remain unavailable until a true grid and date mapping are verified.
 
 D-019 remains a Phase 1/7 architecture decision and migration dependency. It must be resolved before Study namespace migration; no migration is authorized by this Phase 0 closeout.
+
+
+## 18. Study/Work namespace and account recovery decisions
+
+- **Study/Work (D-019):** the universal core Node namespace is authoritative. The study namespace is legacy compatibility data. Phase 7 must migrate with stable IDs, parent/path integrity, fields, values, activity, Page associations and external references preserved; migration is idempotent and recoverable.
+- **Account recovery (D-024):** password-reset capability is required for the first production release. Email verification is not required for the initial single-owner product. Password-reset UI must not disclose account existence; rate limiting and recoverable Firebase errors must be handled.
