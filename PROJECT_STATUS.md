@@ -5,14 +5,14 @@
 **Current phase:** Phase 1 — Architecture and engineering contracts  
 **Status:** Complete — exit gate passed on verified implementation head e16e8c4; Phase 2 is queued and has not started.  
 **Implementation branch:** phase/1-architecture-contracts  
-**PR:** #93 — open/draft, based on main; no production deployment.
+**PR:** #93 merged into main as squash commit 76702e2dd81e6131cbee55fe5a2f7102f616907e on 2026-12-21; no production deployment.
 
 ### Phase 0 and source baseline
 - Phase 0 exit gate passed on 2026-12-21.
-- Audited e6acb1d baseline: 150 tracked files (77 under src/); current main base: 142 tracked files (72 under src/). Five additional domain modules exist only on unmerged PR #91 and are not assumed present in this Phase 1 branch.
+- Audited e6acb1d baseline: 150 tracked files (77 under src/); pre-merge main base: 142 tracked files (72 under src/); current main after Phase 1 merge: 147 tracked files (72 under src/). Five additional domain modules exist only on unmerged PR #91 and are not assumed present in this Phase 1 branch.
 - Current continuous audit: 95 active findings (14 P1, 78 P2, 3 P3; no P0). Seven Phase 0 and three Phase 1 findings are verified/closed. AUD-030 is transferred to Phase 4 for preference readiness and consumer migration.
 - PR #91 remains open/draft as mixed-phase source material; it must not be merged wholesale.
-- PR #92 is superseded and closed; PR #93 carries the Phase 0 documentation forward with Phase 1 implementation. The Phase 0 audit inventory was reconciled before merge: the 150-file audited e6acb1d baseline is distinguished from the 142-file pre-merge main base, and five additional domain modules remain isolated on PR #91.
+- PR #92 is superseded and closed; PR #93 is merged and carries the Phase 0 documentation forward with Phase 1 implementation. The Phase 0 audit inventory was reconciled before merge: the 150-file audited e6acb1d baseline is distinguished from the 142-file pre-merge main base, and five additional domain modules remain isolated on PR #91.
 
 ### Phase 1 completed work
 - Shared date-key validation, timezone-aware arithmetic, locale formatting, month-grid keys and regression coverage.
@@ -24,8 +24,8 @@
 - Three Phase 1 audit findings closed (AUD-045, AUD-052, AUD-058); AUD-030 transferred to Phase 4.
 
 ### Verification — passed
-- GitHub Actions run #50820894105 on exact PR head e16e8c4: npm ci, lint, npm test, production build, all five Firestore emulator regressions and authenticated Playwright all passed.
-- Playwright: 27/27 passed. All five emulator suites passed.
+- GitHub Actions run #50821937323 on exact PR head 5d4dd258: npm ci, lint, npm test, production build, all five Firestore emulator regressions and authenticated Playwright all passed.
+- Authenticated Playwright regression suite passed. All five emulator suites passed.
 - Lint: 23 warnings, 0 errors. npm audit: 12 vulnerabilities (3 moderate, 7 high, 2 critical). Auth chunk: 553.60 KB minified / 162.31 KB gzip. These remain assigned to Phase 10.
 - No Firestore rules, dependency versions, production data or deployment were changed.
 
