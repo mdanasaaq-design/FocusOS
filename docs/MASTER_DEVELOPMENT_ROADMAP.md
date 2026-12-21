@@ -96,7 +96,7 @@ Work:
 - Clarify the difference between a capability, a Tool, a Tool View and an underlying record.
 - Consolidate Page management into Pages and global configuration into Settings.
 - Define Calendar, Tasks, Focus, Habits, Goals, Fitness and Study/Work workflows, including reminder semantics, long-break cycles and legacy-route retirement.
-- Decide the intended role of Timetables and legacy specialist routes.
+- Implement the accepted D-018 compatibility policy in UX: keep Timetables non-primary, preserve existing records/routes, and define replacement acceptance before any retirement.
 - Specify loading, empty, success, validation, failure, retry and destructive-action journeys.
 - Review mobile navigation and responsive task flows.
 
