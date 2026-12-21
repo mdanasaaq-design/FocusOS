@@ -297,3 +297,19 @@ The foundation is not considered complete until the applicable criteria below ar
 14. Automated tests, authenticated end-to-end checks, Firestore ownership/rules checks, and production smoke checks provide evidence before release sign-off.
 
 Acceptance criteria that depend on capabilities not yet implemented remain requirements; they must not be treated as completed solely because they are documented here.
+
+
+## 15. Approved first-release product decisions
+
+The following decisions close the Phase 0 product-definition questions and govern subsequent implementation. Their technical implementation and verification belong to the phases assigned in the master roadmap.
+
+1. **Node lifecycle (D-015):** archive/restore only. No Node Trash or permanent deletion in the first release.
+2. **Task recurrence and reminders (D-016):** recurrence is labelled Repeat. Task/Habit reminder times are stored preferences only; no notification delivery is claimed until a real service is implemented and verified.
+3. **Page navigation (D-017):** visible child Pages remain discoverable when ancestors are hidden, without changing their actual hierarchy.
+4. **Legacy routes (D-018):** preserve compatibility routes and data until each replacement/migration is verified. Timetables remain non-primary and receive no separate-product expansion until UX defines their role.
+5. **Timezone (D-020):** device-detected timezone for new accounts, Asia/Kolkata fallback only if detection is unavailable; existing saved settings are never overwritten automatically.
+6. **Localization (D-021):** English is the only fully supported first-release language. Other selectable languages must be labelled partial, with clear fallback disclosure; RTL completion is not claimed until verified.
+7. **Capability and Tool View duplication (D-022):** a Page cannot show duplicate same-key surfaces. A record-oriented Tool View is the configurable Page presentation; Node capability references remain distinct.
+8. **Primary calendar (D-023):** Gregorian month grid for the first release, with optional secondary Hijri dates. Primary Hijri selection remains unavailable until a true Hijri grid passes its acceptance tests.
+
+D-019 (Study namespace convergence) remains a Phase 1/7 architecture dependency and is not a Phase 0 blocker. No decision authorizes destructive migration, legacy-data deletion, Firestore rules deployment or production deployment.
