@@ -1,6 +1,6 @@
 # FocusOS — Master Development Roadmap
 
-**Status:** Owner-approved development strategy; Phase 0 exit gate passed 2026-12-21. Phase 1 is active; Phase 2 remains gated.  
+**Status:** Owner-approved development strategy; Phase 0 and Phase 1 exit gates passed 2026-12-21. Phase 2 — UX and information architecture is queued and has not started.  
 **Adopted:** 2026-12-08  
 **Product objective:** Deliver FocusOS as a coherent, reliable, secure and intuitive Personal Operating System.
 
@@ -20,7 +20,7 @@ A feature is not complete because its screen exists or its code compiles. It mus
 
 - Work through phases in the order below. Only one phase is the active implementation phase at a time.
 - Complete the phase exit gate before starting its dependent phase.
-- Phase 0 exit gate passed on 2026-12-21. Phase 1 is active; continue sequentially and do not implement phases in parallel.
+- Phase 0 and Phase 1 exit gates passed on 2026-12-21. Phase 2 is queued; continue sequentially and do not implement phases in parallel.
 - Preserve existing working code and user data. Existing code is evidence to assess, not a reason to skip acceptance.
 - Every existing file has one primary owner phase in FILE_OWNERSHIP_MATRIX.md. New files must be assigned before or in the same change that creates them.
 - A file is frozen after its owner phase passes its exit gate. Later phases should consume its public contracts rather than redesigning it.
@@ -85,7 +85,8 @@ Exit gate:
 - Shared interfaces are stable enough for UX, frontend and feature implementation.
 
 ### Phase 2 — UX and information architecture
-**Dependency: Phase 1**
+**Dependency: Phase 1 — satisfied**  
+**Status: Queued — not started**
 
 Purpose: decide how people understand and use FocusOS before polishing or building screens.
 
