@@ -4,7 +4,7 @@
 
 **Current phase:** Phase 0 — Product definition and complete repository audit
 
-**Current handoff note:** This 2026-12-13 block through the Next priority section is authoritative. All later dated status entries and legacy Next Task notes are historical checkpoints; they do not override the active phase, backlog or audit ledger above. Use tasks.md for remaining work and docs/CONTINUOUS_PRODUCT_AUDIT.md for findings.  
+**Current handoff note:** This 2026-12-21 block through the Next priority section is authoritative. All later dated status entries and legacy Next Task notes are historical checkpoints; they do not override the active phase, backlog or audit ledger above. Use tasks.md for remaining work and docs/CONTINUOUS_PRODUCT_AUDIT.md for findings.  
 **Status:** In progress; product decisions D-015–D-018 and D-020–D-023 are now accepted. No new implementation phase is active.
 
 ### Repository baseline
@@ -28,13 +28,15 @@
 - [x] Full end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d.
 - [x] Final line-by-line review of all nine unit/domain test files, 57 E2E declarations, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line-by-line.
 - [x] Create an initial requirements-to-code-to-test traceability map across the major product domains.
-- [ ] Complete acceptance-level mapping for every retained PRD criterion, caller, persistence contract, failure/retry path and regression test.
+- [x] Map all 14 PRD acceptance criteria to requirement IDs, source areas, evidence and owner phases.
+- [ ] Complete per-finding evidence/impact/correction/verification reconciliation and validate all caller, persistence and failure/retry paths.
 - [x] Inspect the exact Goals CI trace and narrow the failure to a timezone/date-boundary mismatch between persisted progress and Goal start date.
 - [x] Trace onboarding's profile-first completion race and identify the missing Node deletion/Trash product decision.
 - [x] Compare the committed lockfile with the CI dependency preview and confirm verify/E2E use different dependency graphs.
-- [ ] Complete product-scope and requirements-to-code reconciliation.
+- [x] Resolve product decisions D-015–D-018 and D-020–D-023; D-019 remains a Phase 1/7 dependency.
+- [ ] Complete final per-finding and source-to-test reconciliation.
 - [x] Resolve and record delegated Phase 0 decisions D-015–D-018 and D-020–D-023; retain D-019 as a Phase 1/7 dependency.
-- [x] Initial allocation of all 70 PR #91 changed files to the new phase model; semantic acceptance and re-porting decisions remain open.
+- [x] Allocate all 70 PR #91 changed files to the new phase model and independently match all 70 changed paths to the ownership matrix; semantic acceptance and re-porting decisions remain open.
 - [x] Rechecked App route loading: route modules already use React.lazy; corrected AUD-041's inaccurate static-import attribution.
 - [x] Confirmed parent Page restore can untrash descendants that were already in Trash (AUD-043).
 - [x] Confirmed Dashboard subscriptions can fail without visible read-error/retry feedback (AUD-044).
