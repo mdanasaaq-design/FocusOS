@@ -1,20 +1,37 @@
 # FocusOS — Current Verification Baseline
 
-## 2026-12-21 — Phase 1 implementation verification pending
+## 2026-12-21 — Phase 1 implementation verification
 
 **Branch:** phase/1-architecture-contracts  
+**Verified code head:** 0d02f56fc4d7605a41a718ed8b8906ff5f701d83  
 **Base:** main at 1aa2fbf98318c362febf6a767aa2597ab32ab436  
-**Scope:** Phase 0 documentation transition plus Phase 1 engineering contracts. The branch does not import PR #91's mixed-phase implementation changes.
+**CI run:** [#50814788418](https://github.com/mdanasaaq-design/FocusOS/actions/runs/50814788418)
 
-Implemented changes include:
-- Shared date-key validation, timezone-aware day arithmetic, date formatting, month-grid keys and deterministic date contract tests.
-- Preference language validation sourced from the translation catalogue.
-- Firebase default-app reuse and one-time emulator initialization under Vite HMR.
-- Node.js engine range and matching lockfile metadata.
-- Environment-file ignore policy and public-only VITE configuration guidance.
-- Architecture and decision documentation for domain boundaries, owner-scoped persistence, stable IDs, retries and failure semantics.
+### Verify job — passed
+- Runtime: Node.js v24.22.3.
+- npm ci: passed; 194 packages added, 195 audited.
+- npm audit summary: 12 vulnerabilities (3 moderate, 7 high, 2 critical). No automatic fix or dependency downgrade was applied. Detailed advisory remediation is assigned to Phase 10.
+- npm run lint: passed with 23 warnings and 0 errors. Warnings include existing React state-in-effect/Fast Refresh warnings and unused declarations; none are from the new date contract module.
+- npm test: passed, including scripts/test-dateContracts.mjs and all existing unit/domain contract suites.
+- npm run build: passed on Vite 8.2.2. The auth chunk is 553.60 KB minified / 162.31 KB gzip and still exceeds Vite's 500 KB warning threshold.
 
-**Verification (latest code head a2f2e5e):** GitHub Actions run #50813965572 passed npm ci, lint, the complete npm test suite (including the new date contract suite) and production build. Its E2E job is still running through emulator and Playwright checks. The branch has received documentation-only commits after that code head; rerun exact-head CI before acceptance. Do not mark Phase 1 complete until the full applicable CI suite passes and the diff is reviewed.
+### Emulator and authenticated browser E2E — passed
+- Firestore owner rules: own CRUD/list allowed; cross-user and unauthenticated read/list/create/update/delete denied.
+- Backup/restore emulator rehearsal: all 21 collection families, singleton documents, nested Node data, additive restore and repeat restore passed.
+- Node lifecycle emulator: authenticated CRUD, validation, archive/restore, recursive reparent, path repair failure/retry, nested data preservation and cross-owner parent rejection passed.
+- Page lifecycle emulator: reparent/reorder preservation, legacy association queries, partial detach failure, persisted partial state, retry and record preservation passed.
+- Shared-record emulator: one stable Task ID across two Page views and standalone, edits propagate, unassociated records remain general, placement config remains isolated, Page/Node trees remain independent.
+- Authenticated Playwright: 27/27 passed.
+
+### Remaining quality findings
+- The 12 npm audit advisories remain unresolved; no breaking automated fix was applied.
+- Lint has 23 warnings, 0 errors.
+- The 553.60 KB auth chunk remains above the warning threshold.
+- GitHub Actions warns that checkout/setup-node/setup-java v4 actions target the deprecated Node 20 runtime; setup-java v4 is deprecated. Transitive punycode and url.parse deprecation warnings also remain.
+- Six @phase3 browser tests remain excluded from the standard E2E workflow.
+- These are recorded for their owning quality/release phases; Phase 1 does not silently suppress or claim to fix them.
+
+**Latest-head qualification:** D-030/D-031 and final Phase 1 documentation/ownership updates were committed after code head 0d02f56. They do not change runtime code, but exact-head CI must run again before Phase 1 is accepted.
 
 No Firestore rules, dependency versions, production data, Firebase project settings or deployment configuration were changed.
 
