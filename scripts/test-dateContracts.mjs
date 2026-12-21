@@ -24,6 +24,8 @@ assert.equal(parseDateKey("2026-01-02").ordinal, parseDateKey("2026-01-01").ordi
 assert.equal(shiftDateKey("2024-02-28", 1), "2024-02-29");
 assert.equal(shiftDateKey("2024-02-29", 1), "2024-03-01");
 assert.equal(shiftDateKey("2026-12-31", 1), "2027-01-01");
+assert.equal(shiftDateKey("0000-01-01", -1), "");
+assert.equal(shiftDateKey("9999-12-31", 1), "");
 assert.equal(shiftDateKey("invalid", 1), "");
 assert.equal(daysBetweenDateKeys("2026-01-01", "2026-01-02"), 1);
 assert.equal(daysBetweenDateKeys("2026-01-02", "2026-01-01"), -1);
