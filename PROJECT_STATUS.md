@@ -1,6 +1,37 @@
 # FocusOS — Current Project Status
 
-## 2026-12-21 — Phase 0 audit continuation
+## 2026-12-21 — Phase 1 implementation (current)
+
+**Current phase:** Phase 1 — Architecture and engineering contracts  
+**Status:** In progress. The implementation branch is phase/1-architecture-contracts, based on main at 1aa2fbf98318c362febf6a767aa2597ab32ab436. No production changes or deployment were made.
+
+### Phase 0 handoff
+- Phase 0 exit gate passed on 2026-12-21.
+- The sequential roadmap and 150-file ownership baseline are recorded in docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
+- PR #91 remains open/draft and is preserved as mixed-phase source material; no part of it was merged wholesale.
+- PR #92 remains open/draft as the earlier documentation-only transition. This Phase 1 branch carries the reconciled Phase 0 documentation forward alongside the Phase 1 work.
+
+### Phase 1 work implemented — verification pending
+- Added strict canonical date-key validation, UTC calendar-day arithmetic, timezone-aware today/day-difference/greeting helpers, locale-aware date formatting, and stable month-grid keys in src/lib/dates.js.
+- Added deterministic Phase 1 date/timezone/preference regression coverage in scripts/test-dateContracts.mjs and included it in npm test.
+- Aligned preference language validation with the existing translation catalogue; retained English/en-IN defaults and the accepted device-timezone with Asia/Kolkata fallback policy.
+- Made Firebase default-app initialization reuse the existing app during Vite HMR and prevented duplicate emulator connection calls.
+- Declared the supported Node.js range (>=22.12.0 <25) in package.json and package-lock.json; Node 24 remains the primary CI baseline.
+- Updated .gitignore to ignore .env* while explicitly allowing .env.example.
+- Added Phase 1 date, Firebase ownership, retry/idempotency and error-state contracts to architecture.md; recorded D-025–D-028.
+- Added the new test file to the ownership matrix as a Phase 1 post-baseline file.
+
+### Verification state
+- No local test, lint or build result is claimed yet. Exact-head GitHub Actions verification is pending.
+- No Firestore rules, dependency versions, production data or Firebase deployment were changed.
+- Phase 1 is not complete until CI passes, the diff and docs are reconciled, and all exit-gate criteria are satisfied.
+
+### Next priority
+Run the exact-head CI suite, fix any reproducible regressions, verify the date/timezone tests under multiple host timezones, review all changed files and close the Phase 1 exit gate only when evidence supports it.
+
+---
+
+## Historical — Phase 0 audit closeout (2026-12-21)
 
 **Current phase:** Phase 0 complete — exit gate passed 2026-12-21; Phase 1 queued, not started
 
