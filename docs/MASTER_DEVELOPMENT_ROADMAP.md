@@ -44,7 +44,7 @@ Work:
 - Identify implemented, verified, incomplete, duplicated, misplaced, obsolete and defective functionality.
 - Trace the active routes, navigation, Page/Node/Tool model, data flows, Firestore collections, migrations, backups, tests and CI.
 - Decide which existing work should be preserved, completed, consolidated, redirected or retired.
-- Record unresolved product decisions; the product owner has delegated the Phase 0 decisions D-015–D-018 and D-020–D-023 to the project lead, and these are now recorded as accepted in docs/DECISIONS.md.
+- Record unresolved product decisions; the product owner has delegated the Phase 0 decisions D-015–D-024 to the project lead, and these are now recorded as accepted in docs/DECISIONS.md.
 - Produce the file ownership matrix, dependency map, prioritised findings and a reconciled backlog.
 - Reconcile all active project documentation and clearly mark historical plans.
 
@@ -53,7 +53,7 @@ Exit gate:
 - Relevant source files, callers, tests and data contracts reviewed; remaining review gaps explicitly listed.
 - Every known issue has severity, evidence, impact, disposition and verification requirement.
 - Unmerged PR #91 work is mapped and preserved.
-- Product scope and unresolved owner decisions are explicit. D-015–D-018 and D-020–D-023 are accepted; D-019 remains a Phase 1/7 architecture dependency.
+- Product scope and unresolved owner decisions are explicit. D-015–D-024 are accepted; D-019's universal Node migration is owned by Phase 7 and D-024 account recovery by Phase 5.
 - Active documentation agrees on one roadmap and one status source.
 - No implementation phase begins while a P0 audit gap or material product ambiguity remains.
 
