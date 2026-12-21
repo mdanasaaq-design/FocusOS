@@ -13,7 +13,7 @@
 - Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
 - PR #91: open, draft, 70 files changed relative to main; the ownership matrix maps them across 10 phases. Preserve it; do not merge as-is or treat it as a single implementation package.
 - Audited tree: 150 tracked files, 77 under src/.
-- Continuous audit: 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- Continuous audit: 105 active findings through AUD-110; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - New active planning authorities: docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md.
 - New phase percentages have not been calculated. Old Phase 0–4 percentages are not comparable and are superseded.
 
@@ -26,7 +26,7 @@
 - [x] Independently validate the matrix against the audited tree: 150/150 files assigned exactly once, no missing or duplicate paths.
 - [x] Latest exact-head CI evidence retrieved.
 - [x] Full end-to-end line-by-line review of all 77 tracked src/ files on baseline e6acb1d.
-- [x] Final line-by-line review of all nine unit/domain test files, 57 E2E declarations, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line-by-line.
+- [x] Final line-by-line review of all nine unit/domain test files, 57 E2E declarations/bodies, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line-by-line.
 - [x] Create an initial requirements-to-code-to-test traceability map across the major product domains.
 - [x] Map all 14 PRD acceptance criteria to requirement IDs, source areas, evidence and owner phases.
 - [ ] Complete per-finding evidence/impact/correction/verification reconciliation and validate all caller, persistence and failure/retry paths.
@@ -36,6 +36,8 @@
 - [x] Resolve product decisions D-015–D-018 and D-020–D-023; D-019 remains a Phase 1/7 dependency.
 - [ ] Complete final per-finding and source-to-test reconciliation.
 - [x] Resolve and record delegated Phase 0 decisions D-015–D-018 and D-020–D-023; retain D-019 as a Phase 1/7 dependency.
+- [x] Inventory active routes, backup families, migration entry points and Firestore owner boundary.
+- [x] Map all 105 active audit findings to exactly one primary owner phase; withdraw duplicate AUD-022.
 - [x] Allocate all 70 PR #91 changed files to the new phase model and independently match all 70 changed paths to the ownership matrix; semantic acceptance and re-porting decisions remain open.
 - [x] Rechecked App route loading: route modules already use React.lazy; corrected AUD-041's inaccurate static-import attribution.
 - [x] Confirmed parent Page restore can untrash descendants that were already in Trash (AUD-043).
