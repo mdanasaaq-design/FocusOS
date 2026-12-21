@@ -3,7 +3,7 @@
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
 **Current active phase:** Phase 0 — Product definition and complete repository audit  
-**Last reconciled:** 2026-12-13
+**Last reconciled:** 2026-12-21
 
 Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate a new overall percentage until Phase 0 defines the accepted scope and phase criteria.
 
@@ -20,17 +20,17 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Complete the final line-by-line review of all nine unit/domain test files, all 57 E2E declarations, all 16 test/support/config scripts, both workflows, both Playwright configs, production smoke test, and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration. The generated package-lock was reviewed through dependency-version and npm audit evidence rather than manually line-by-line; no test command was run during this source-review pass.
 - [x] Create an initial requirements-to-code-to-test traceability map across the major product domains in docs/CONTINUOUS_PRODUCT_AUDIT.md.
 - [x] Complete first-pass detailed requirements/source/test mapping for Pages, Nodes, Tools/capabilities, Calendar/Timetables, Study/Work, Dashboard, Settings, backup, release and authentication/account isolation; acceptance-level traceability for every PRD criterion remains open.
-- [ ] Complete acceptance-level traceability for every retained PRD criterion, caller, persistence contract, failure/retry path and regression test.
+- [x] Map all 14 PRD §14 acceptance criteria to the requirement IDs, source areas, evidence and owning phase in docs/CONTINUOUS_PRODUCT_AUDIT.md. Detailed implementation gaps remain explicitly open in their owner phases.
 - [ ] Trace all active routes, data repositories, Firestore collections, migrations and backup families.
 - [x] Review Page permanent deletion for >400-descendant chunk failure/retry; record confirmed root-first partial-commit defect as AUD-104, including the existing test that codifies root-first deletion order, and add its recovery test to Phase 7 acceptance.
-- [ ] Define how Page deletion cleans global Dashboard widget references and how task dueDate appears consistently in Calendar and Dashboard.
+- [x] Record Page deletion/Dashboard widget and Task dueDate/Calendar integration findings with evidence and later owning phases in the continuous audit.
 - [x] Initial allocation of all 70 PR #91 changed files to the new phases completed; semantic acceptance and re-porting decisions remain open.
 - [x] Correct PRD, rules.md and design.md Settings/Page Builder ownership statements to match PRODUCT_DIRECTION and architecture (AUD-105).
 - [x] Align PRD capability families/examples with PRODUCT_DIRECTION: Focus Sessions, record-linked reminders, tracking primitives rather than a generic Tracking tool, no Routines example, and Timetables explicitly pending D-018 (AUD-106).
 - [x] Correct CLAUDE.md's legacy module/capability registry map, obsolete enabledModules navigation guidance, Analytics storage claim, Calendar Hijri description, Settings duplicate Page controls and Academics/ComingSoon route status against source (AUD-107).
-- [ ] Resolve duplicate Settings preference/Page Builder surfaces and clarify capability versus Tool View semantics in the product contract.
-- [ ] Decide the product role of Timetables, Study/Work specialist route and other legacy primary surfaces, including whether overlapping old routes redirect or become read-only after migration; if Timetables remains, define completion cleanup/retention (AUD-042).
-- [ ] Obtain the owner decision for Node deletion/Trash/retention behavior; do not implement destructive Node semantics before approval.
+- [x] Record product ownership direction: Pages is the sole Page Builder; Settings owns global configuration. Same-key capability/Tool View duplication is prohibited (D-022); implementation remains assigned to owning phases.
+- [x] Resolve legacy route and Timetable first-release disposition: compatibility retained until replacement is verified; Timetables remain non-primary and no further standalone expansion is approved (D-018).
+- [x] Resolve Node deletion/Trash/retention: archive/restore only for the first release; no Node Trash or permanent deletion (D-015).
 - [x] Trace onboarding completion and confirm the profile-first write can unmount setup before config/first-Page persistence (AUD-028).
 - [x] Compare the committed lockfile with the CI dependency-fix artifact; confirm verify and E2E use different dependency graphs and record AUD-013.
 - [x] Trace legacy Tasks/Focus/Fitness migration IDs and markers; confirm cross-Page imports can duplicate Activity records (AUD-029).
@@ -38,23 +38,26 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Trace Page and Page-scoped Node creation paths; confirm missing stable IDs and missing ambiguous-response tests (AUD-031).
 - [x] Verify sidebar spacing correction on source: fixed and custom links share the same spacing stack; PR #91 remains unmerged and visual verification is pending.
 - [x] Trace hidden-parent/visible-child sidebar behavior and duplicate Settings/Pages surfaces (AUD-032/AUD-033).
+- [x] Resolve visible-child navigation semantics without changing parentId (D-017); implementation and browser verification remain assigned to Phase 2/4.
 - [x] Compare Task/Habit reminder behavior and Focus cycle against Product Direction; record recurrence/reminder mismatch and missing long-break cycle (AUD-034/AUD-035).
+- [x] Resolve recurrence versus reminder semantics: Repeat is recurrence; reminder time is metadata only until real delivery is implemented (D-016).
 - [x] Trace Node archive/restore UI, legacy route writes after migration, and Study/core namespace separation (AUD-036/AUD-037/AUD-038).
 - [x] Review authentication entry points and E2E coverage; confirm no password-reset flow exists (AUD-040).
 - [x] Recheck App route imports: route modules already use React.lazy; the 647.96 KB initial/shared chunk still requires dependency profiling (AUD-041).
 - [x] Compare Focus countdown with Time Tracking wall-clock calculation; confirm background interval drift risk (AUD-039).
 - [x] Trace Timetable deletion and completion storage; confirm orphaned completion keys remain (AUD-042).
-- [ ] Verify which legacy collections/routes are compatibility-only and which require a retained user-facing workflow.
+- [x] Record per-route compatibility dispositions under D-018; verify replacement and migration before any route retirement.
 - [x] Confirmed Settings and each Habits runtime can download every legacy collection solely to display migration counts (AUD-088).
 - [x] Confirmed Dashboard Page binding excludes user-created `custom:` capabilities and built-in Page/Node widgets render metadata placeholders rather than selected capability data (AUD-071).
 - [x] Confirmed Node detail snapshot hydration can discard another open editor's dirty draft (AUD-089).
 - [x] Confirmed native Node fields and custom-capability fields maintain independent copies of one dated values document and can overwrite one another (AUD-090).
 - [x] Confirmed Study progress loads one dated Node values document per active leaf and repeats the full set after Node snapshots (AUD-091).
 - [x] Confirmed Calendar subscribes to all Reminder records and broad 365-day Activity history before filtering client-side (AUD-092).
-- [x] Reviewed Calendar and legacy specialist route implementations against D-018; legacy route disposition remains an owner decision.
+- [x] Reviewed Calendar and legacy specialist route implementations against D-018; accepted route dispositions are recorded; replacement verification remains in owning phases.
 - [x] Confirmed Pages editor snapshot hydration can discard unsaved configuration drafts when selectedPage object changes (AUD-094).
 - [x] Confirmed Page runtime field values are reset on every Page document snapshot without a dirty-state guard, allowing cross-tab metadata/config changes to discard unsaved field edits (AUD-108).
 - [x] Merged the additional primary-Hijri selector and E2E evidence into existing AUD-086; withdrew duplicate AUD-109. Phase 4 acceptance remains tracked under AUD-086.
+- [x] Resolve first-release calendar policy: Gregorian primary grid with secondary Hijri; disable primary Hijri selection until a true grid is verified (D-023).
 - [x] Confirmed both GitHub Actions workflows omit explicit least-privilege token permissions; Phase 1 defines the security policy, Phase 10 owns ci.yml implementation and Phase 11 owns production-smoke.yml implementation (AUD-110).
 - [x] Confirmed TimePicker rounds valid non-five-minute values and can wrap 60 minutes without carrying the hour (AUD-095).
 - [x] Confirmed Focus/Time Tracking/Pomodoro active sessions are component-local until completion and can be lost on unmount/reload (AUD-096).
