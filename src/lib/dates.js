@@ -9,6 +9,13 @@ function keyFromParts(year, month, day) {
   return String(year).padStart(4, "0") + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
 }
 
+function utcDateFromParts(year, month, day) {
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+  return date;
+}
+
 export function parseDateKey(value) {
   if (typeof value !== "string") return null;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -16,7 +23,7 @@ export function parseDateKey(value) {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
+  const date = utcDateFromParts(year, month, day);
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
   return { year, month, day, ordinal: Math.floor(Date.UTC(year, month - 1, day) / 86400000) };
 }
@@ -44,7 +51,8 @@ export function shiftDateKey(dateKey, amount) {
   const parsed = parseDateKey(dateKey);
   const offset = Number(amount);
   if (!parsed || !Number.isSafeInteger(offset)) return "";
-  const date = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day + offset));
+  const date = utcDateFromParts(parsed.year, parsed.month, parsed.day + offset);
+  if (Number.isNaN(date.getTime())) return "";
   return keyFromParts(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
 }
 
@@ -62,7 +70,7 @@ function asDateKey(value, timeZone) {
 
 export function daysUntil(dateValue, referenceDate = new Date(), timeZone = getDefaultTimeZone()) {
   const targetKey = asDateKey(dateValue, timeZone);
-  const referenceKey = todayKey(referenceDate, timeZone);
+  const referenceKey = isValidDateKey(referenceDate) ? referenceDate : todayKey(referenceDate, timeZone);
   if (!targetKey || !referenceKey) return Number.NaN;
   return daysBetweenDateKeys(referenceKey, targetKey);
 }
@@ -98,7 +106,10 @@ export function last30Days(timeZone = getDefaultTimeZone(), referenceDate = new 
 export function getMonthGrid(year, month, weekStartsOn = 0) {
   const requestedStart = Number(weekStartsOn);
   const startDay = Number.isInteger(requestedStart) && requestedStart >= 0 && requestedStart <= 6 ? requestedStart : 0;
-  const firstOfMonth = new Date(Number(year), Number(month), 1, 12, 0, 0, 0);
+  if (!Number.isInteger(Number(year)) || !Number.isInteger(Number(month)) || Number(month) < 0 || Number(month) > 11) return [];
+  const firstOfMonth = new Date(0);
+  firstOfMonth.setHours(12, 0, 0, 0);
+  firstOfMonth.setFullYear(Number(year), Number(month), 1);
   const resolvedYear = firstOfMonth.getFullYear();
   const resolvedMonth = firstOfMonth.getMonth();
   const startOffset = (firstOfMonth.getDay() - startDay + 7) % 7;
@@ -151,7 +162,12 @@ export function currentStreak(logs = {}, habitId, timeZone = getDefaultTimeZone(
 export function getWeekdayLabels(locale = "en-IN", weekStartsOn = 0) {
   const requestedStart = Number(weekStartsOn);
   const startDay = Number.isInteger(requestedStart) && requestedStart >= 0 && requestedStart <= 6 ? requestedStart : 0;
-  const formatter = new Intl.DateTimeFormat(locale || "en-IN", { weekday: "short", timeZone: "UTC" });
-  const sunday = Date.UTC(2026, 0, 4);
+  let formatter;
+  try {
+    formatter = new Intl.DateTimeFormat(locale || "en-IN", { weekday: "short", timeZone: "UTC" });
+  } catch {
+    formatter = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
+  }
+  const sunday = utcDateFromParts(2026, 1, 4).getTime();
   return Array.from({ length: 7 }, (_, index) => formatter.format(new Date(sunday + ((startDay + index) % 7) * 86400000)));
 }
