@@ -52,7 +52,7 @@ sequentially, never simultaneously. Every session must:
 - The user is the product owner and final approver for product-direction changes, production deployments, production-data operations, and irreversible/security-sensitive decisions.
 - Antigravity is not used in this project workflow.
 - Work follows `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership and freeze rules are in `docs/FILE_OWNERSHIP_MATRIX.md`. The old Phase 0–4 plan/checklist are historical only.
-- Phase 0 is the only active phase until the repository audit, product scope and documentation reconciliation pass their exit gate. Execute all later phases sequentially; do not implement phases in parallel.
+- Use PROJECT_STATUS.md and tasks.md to identify the current phase. Execute only the next dependency-ready phase after its predecessor's exit gate is accepted; do not implement phases in parallel. Phase 0's exit gate passed on 2026-12-21; Phase 1 is queued and has not started.
 - ChatGPT integrates feedback and decides what to implement. Do not have agents edit the same files concurrently.
 - Follow `AGENTS.md`. Do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
 
