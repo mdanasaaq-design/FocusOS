@@ -325,15 +325,15 @@ The manifest is defined in src/data/exportManifest.js. Export and restore are im
 
 ### Primary owner phase for all active findings
 
-The following assigns exactly one primary implementation owner phase to each of the 98 active findings. Seven Phase 0 documentation/audit findings (AUD-001, AUD-002, AUD-003, AUD-021, AUD-105, AUD-106 and AUD-107) are verified and closed. AUD-022, AUD-068 and AUD-109 are withdrawn; AUD-026 and AUD-093 were never issued. Secondary dependencies remain documented in each finding.
+The following assigns exactly one primary implementation owner phase to each of the 95 active findings. Seven Phase 0 documentation/audit findings (AUD-001, AUD-002, AUD-003, AUD-021, AUD-105, AUD-106 and AUD-107) are verified and closed. AUD-022, AUD-068 and AUD-109 are withdrawn; AUD-026 and AUD-093 were never issued. Secondary dependencies remain documented in each finding.
 
 | Owner phase | Active finding IDs |
 |---|---|
 | Phase 0 — Product definition and audit | None — all Phase 0 findings are verified and closed |
-| Phase 1 — Architecture and engineering contracts | AUD-030, AUD-045, AUD-052, AUD-058 |
+| Phase 1 — Architecture and engineering contracts | None — all Phase 1-owned audit findings are verified or transferred |
 | Phase 2 — UX and information architecture | AUD-005, AUD-006, AUD-007, AUD-020, AUD-033 |
 | Phase 3 — UI and design system | AUD-004, AUD-053, AUD-095 |
-| Phase 4 — Frontend application foundation | AUD-008, AUD-014, AUD-032, AUD-048, AUD-051, AUD-054, AUD-073, AUD-074, AUD-076, AUD-083, AUD-085, AUD-087 |
+| Phase 4 — Frontend application foundation | AUD-008, AUD-014, AUD-030, AUD-032, AUD-048, AUD-051, AUD-054, AUD-073, AUD-074, AUD-076, AUD-083, AUD-085, AUD-087 |
 | Phase 5 — Authentication and identity | AUD-009, AUD-028, AUD-040, AUD-049 |
 | Phase 6 — Database and backend foundation | AUD-016, AUD-018, AUD-029, AUD-056, AUD-061, AUD-064, AUD-066, AUD-072, AUD-080, AUD-082, AUD-088, AUD-091, AUD-092 |
 | Phase 7 — Core product architecture and reusable platform | AUD-010, AUD-015, AUD-017, AUD-023, AUD-027, AUD-031, AUD-036, AUD-038, AUD-043, AUD-046, AUD-047, AUD-055, AUD-059, AUD-067, AUD-069, AUD-070, AUD-077, AUD-081, AUD-089, AUD-090, AUD-094, AUD-097, AUD-104, AUD-108 |
@@ -342,7 +342,7 @@ The following assigns exactly one primary implementation owner phase to each of 
 | Phase 10 — Product-wide quality and hardening | AUD-012, AUD-013, AUD-019, AUD-041, AUD-075, AUD-078, AUD-100, AUD-101, AUD-102, AUD-110 |
 | Phase 11 — Release and production readiness | AUD-057, AUD-060, AUD-079, AUD-103 |
 
-**Inventory validation:** 98 active IDs assigned exactly once; seven Phase 0 findings verified/closed; three withdrawn findings (AUD-022, AUD-068 and AUD-109) excluded. The per-finding evidence, correction and verification text remains in each finding section above. This ownership index is a sequencing map, not a declaration that any finding is fixed.
+**Inventory validation:** 95 active IDs assigned exactly once; seven Phase 0 findings and three Phase 1 findings are verified/closed; AUD-030 is transferred to Phase 4; three withdrawn findings (AUD-022, AUD-068 and AUD-109) excluded. The per-finding evidence, correction and verification text remains in each finding section above. This ownership index is a sequencing map, not a declaration that any finding is fixed.
 
 ### Per-finding impact and verification acceptance matrix
 
@@ -373,7 +373,7 @@ The detailed finding sections above are the evidence/source record. This matrix 
 | AUD-027 | P2 | Unclear Node deletion policy could cause irreversible loss of values, history or linked records. | Verify Node UI offers archive/restore only; emulator proves values, activity, descendants and associations survive archive/restore. |
 | AUD-028 | P1 | Onboarding can complete before configuration and first-Page writes are acknowledged. | Inject partial write failures and ambiguous responses; verify setup remains recoverable and retry is idempotent. |
 | AUD-029 | P1 | Repeated or cross-Page legacy imports can duplicate operational records and split history. | Import the same source into multiple Pages and after injected failure/retry; stable IDs, associations and source preservation must be proven. |
-| AUD-030 | P1 | Date-sensitive screens can initialize against a temporary timezone and persist off-by-one dates. | Delay preference hydration across UTC/non-UTC boundaries; verify all date-only screens use resolved configured timezone before mount. |
+| AUD-030 | P4 | Date-sensitive screens can initialize against a temporary timezone and persist off-by-one dates. | Delay preference hydration across UTC/non-UTC boundaries; verify all date-only screens use resolved configured timezone before mount. |
 | AUD-031 | P1 | Ambiguous create responses can create duplicate Pages or Nodes on retry. | Fake adapter and emulator tests retry after committed-but-unacknowledged writes; assert one stable ID and correct parent/path. |
 | AUD-032 | P2 | A visible child Page can become undiscoverable when its parent is hidden. | Browser test visible child/hidden parent, search, direct navigation, Dashboard pinning and parentId preservation. |
 | AUD-033 | P2 | Duplicate Settings editors can overwrite preferences and Page configuration. | Verify one preference editor and one Page Builder; test route ownership and all Settings-only behavior remains available. |
@@ -388,20 +388,17 @@ The detailed finding sections above are the evidence/source record. This matrix 
 | AUD-042 | P2 | Deleted Timetables can leave orphaned completion records and inconsistent history. | Emulator test deletes a Timetable and verifies only its completion keys are removed; retry and unrelated timetable history remain intact. |
 | AUD-043 | P2 | Restoring a parent can unintentionally restore descendants independently placed in Trash. | Lifecycle emulator/browser test trashes parent and child independently, restores parent, and proves child's prior Trash state is preserved. |
 | AUD-044 | P2 | Dashboard can silently show incomplete data when subscriptions fail. | Inject read failures; verify visible loading/error/empty distinction, retry success and no stale cross-account data. |
-| AUD-045 | P1 | Shared Firebase, preference and date contracts can be implemented inconsistently across dependent layers. | Architecture contract tests and integration review prove one initialized Firebase app, preference source and timezone/date-key contract. |
 | AUD-046 | P1 | Goal/custom-record/capability creation retries can duplicate records after ambiguous writes. | Inject ambiguous create failure for each record type; retry must converge on one stable ID and preserve associations/history. |
 | AUD-047 | P2 | Different Page/Node views can interpret custom fields inconsistently or lose typed data. | Cross-view tests cover every declared type, required validation, serialization and edit round-trip for Page and Node fields. |
 | AUD-048 | P2 | Tool Views can lose active Page context and nested search results can remain hidden. | Browser tests cover nested Page search expansion, active Page state for Tool Views, keyboard navigation and direct-route refresh. |
 | AUD-049 | P1 | Switching accounts can expose prior-user state or write prior-user settings into the next account. | Delayed direct UID-switch E2E proves previous data is cleared before new account mounts; same-UID refresh and token errors remain correct. |
 | AUD-050 | P1 | Fixed history windows can omit old open Tasks and break Habit streaks/derived totals. | Seed records older than 90 days and more than 2,000 entries; verify open Tasks and streaks are complete with bounded queries/pagination. |
 | AUD-051 | P2 | Users can believe partial translations are complete. | Selector and onboarding visibly mark all partial languages; verify fallback strings and no false RTL/full-translation claim. |
-| AUD-052 | P2 | New accounts can receive inconsistent timezone defaults and date behavior. | Test device timezone detection, unavailable/invalid fallback to Asia/Kolkata, explicit preference persistence and unchanged existing accounts. |
 | AUD-053 | P2 | High-contrast and density settings can leave large parts of the UI unchanged or inaccessible. | Visual/accessibility tests verify tokens across all agreed surfaces, contrast ratios, spacing, focus and persistence. |
 | AUD-054 | P2 | Preference edits can reset on each keystroke or be overwritten by remote snapshots. | Browser tests edit slowly while snapshots update; unsaved drafts remain stable and explicit save/cancel semantics work. |
 | AUD-055 | P1 | Node data can commit while activity history fails, producing misleading errors and inconsistent retries. | Inject failure between mutation and history write; emulator proves atomicity or durable idempotent recovery with truthful UI state. |
 | AUD-056 | P1 | Restore may attempt an oversized Firestore document and fail partway through a user's backup. | Preflight test rejects documents over Firestore's 1 MiB limit before writes; valid backups still restore and partial failure is retry-safe. |
 | AUD-057 | P2 | Production smoke can report success despite critical request failures. | Mock critical asset/API failures and verify smoke fails with actionable diagnostics; healthy production target passes. |
-| AUD-058 | P2 | Mode-specific environment files may be committed and expose configuration/secrets. | Git ignore tests cover .env, .env.local, mode-specific files and exceptions for .env.example; secret scan remains clean. |
 | AUD-059 | P2 | User-created capability definitions can persist empty or whitespace-only names. | Unit/emulator/browser tests reject blank names and preserve existing valid definitions after failed updates. |
 | AUD-060 | P1 | Deployment preflight can validate a different environment from the one used by the production build. | Build with production mode and verify preflight reads the exact effective Vite environment and fails on missing/mismatched Firebase config. |
 | AUD-061 | P1 | Backup may combine collections and Node history from different snapshots, producing inconsistent recovery data. | Concurrent-write export rehearsal verifies consistency or clearly defined snapshot limitations; restore validates relationships and source preservation. |
@@ -494,20 +491,17 @@ The correction below is the minimum implementation or documentation outcome requ
 | AUD-042 | Clean only completion keys for a deleted Timetable, or define an explicit retained-history archive contract; preserve unrelated completion history. |
 | AUD-043 | Restore a Page subtree without clearing Trash state from descendants that were independently trashed. |
 | AUD-044 | Add per-source Dashboard loading/error/empty/retry states and prove failed subscriptions do not masquerade as empty data. |
-| AUD-045 | Stabilize shared Firebase initialization, preference readiness, locale/timezone and date-key contracts before dependent phases. |
 | AUD-046 | Use stable attempt IDs/create-if-missing writes for Goal, custom-record and user-capability creation; preserve associations and history on retry. |
 | AUD-047 | Implement consistent typed field parsing, validation, serialization and edit round-trips across Page and Node views; define File storage explicitly. |
 | AUD-048 | Preserve owning Page context for embedded Tool Views and expand matching ancestors for nested Page search results. |
 | AUD-049 | Clear/unmount prior-UID protected state before validating/mounting a new UID; prevent stale subscriptions and writes across accounts. |
 | AUD-050 | Replace fixed-window truncation with bounded pagination/aggregation that retains all open Tasks and the complete Habit streak history. |
 | AUD-051 | Mark every partially translated language visibly and preserve English fallback without implying complete translation. |
-| AUD-052 | Detect device timezone for new accounts, fall back to Asia/Kolkata only when unavailable, and preserve all existing saved timezones. |
 | AUD-053 | Apply complete high-contrast and density tokens across agreed surfaces and verify contrast, spacing, focus and persistence. |
 | AUD-054 | Keep preference drafts stable during typing and remote snapshots; save only through explicit, conflict-safe commit semantics. |
 | AUD-055 | Make Node mutation and activity history atomic, or add durable idempotent recovery so a committed mutation cannot appear as a failed write. |
 | AUD-056 | Preflight every restored Firestore document against the 1 MiB document limit before any restore writes; retain safe chunk retry. |
 | AUD-057 | Fail production smoke on critical console, asset, API or request errors and emit actionable diagnostics on failure. |
-| AUD-058 | Ignore all standard Vite mode environment files while retaining only the safe .env.example; verify no real environment file is tracked. |
 | AUD-059 | Apply the same trimmed non-empty capability-name validation to create and update operations. |
 | AUD-060 | Make deployment preflight load the same production-mode environment and Firebase project configuration as the actual build. |
 | AUD-061 | Provide a consistent backup snapshot or explicitly detect concurrent changes and retry; never claim point-in-time recovery without evidence. |
@@ -598,7 +592,7 @@ Release readiness requires, at minimum:
 - The baseline contains 150 tracked files, including 77 under src/. FILE_OWNERSHIP_MATRIX.md assigns all 150 exactly once, with no missing, extra or duplicate paths.
 - All 77 tracked source files have been reviewed line by line. The complete 1,437-line PageCapabilityRuntime has been reviewed in contiguous ranges.
 - All nine unit/domain test files, all 57 E2E declarations/bodies/fixtures/helpers, all 16 test/support/config scripts, both GitHub Actions workflows, both Playwright configurations, the production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration have received full-file line-by-line review. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line by line.
-- The audit records 98 active findings through AUD-110: 14 P1, 81 P2 and 3 P3; there are no active P0 findings. Seven Phase 0 findings are verified/closed; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- The audit records 95 active findings through AUD-110: 14 P1, 78 P2 and 3 P3; there are no active P0 findings. Seven Phase 0 findings are verified/closed; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - All 14 PRD acceptance criteria have requirement IDs, source areas, evidence and owner phases. Detailed capability/caller/persistence/test gaps are explicitly recorded and assigned to later phases; the mapping does not imply feature acceptance.
 - Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright reported 50 passed and one Goals timezone/date-boundary failure (AUD-011). Six @phase3 tests are excluded from the standard E2E job.
 - The audit-only continuation has not run tests, lint, build, emulator or browser checks. It has not changed application source, dependencies, Firebase configuration, Firestore rules, production data or deployment.
@@ -900,7 +894,7 @@ This conflicts with the shared-record architecture: one Task/Focus/Workout/Measu
 ### AUD-030 — Date-dependent screens can initialize before the configured time zone is available
 
 **Severity:** P2 cross-feature date/data consistency  
-**Status:** Phase 1 shared date contract implemented; exact-head verification pending. Preference readiness and consumer migration remain in Phase 4/8/9.
+**Status:** Transferred to Phase 4 after the Phase 1 shared date contract was verified. Preference readiness and consumer migration remain open in Phases 4/8/9.
 
 `PreferenceRuntime` subscribes to config in a React effect and applies the resolved timezone to `document.documentElement.dataset.timeZone` after the application and its child screens have mounted. It exposes no readiness state/context that prevents date-dependent screens from initializing before this subscription resolves. `todayKey()` reads the DOM dataset only when called; a component that initializes state or a subscription once before hydration is not automatically notified when the dataset changes.
 
@@ -920,7 +914,7 @@ Additional cross-surface findings:
 - `hijri.js`: conversion reads local Date fields, while Calendar/Dashboard may be displaying a different configured-timezone date.
 - `Dashboard.jsx`: analysis-series date stepping and day labels use device-local calendar/locale operations rather than the configured timezone/locale.
 
-**Required correction:** define one resolved-preferences readiness contract before date-sensitive initialization; pass configured timezone and locale through all date helpers and data operations; make date-only arithmetic independent of the host timezone; align reminder recurrence, Calendar grids, Hijri conversion and Dashboard date labels; and re-establish subscriptions when timezone changes. Test UTC/non-UTC midnight and month boundaries, preference changes while screens remain mounted, reminder recurrence, Hijri day display, Goal progress, Node values and Page history. Coordinate Phase 1 shared contracts with Phase 4 preference readiness and Phase 8 feature consumers.
+**Required correction:** Phase 1 defines and verifies the shared date-key/timezone/locale helper contract. Phase 4 owns preference readiness before date-sensitive screen initialization; Phase 8 owns reminder recurrence, Calendar and Hijri consumer migration; Phase 9 owns Dashboard date windows. Existing consumer-specific failures remain tracked under AUD-011, AUD-014, AUD-083, AUD-084 and AUD-086. This finding is transferred to Phase 4 for the unresolved readiness/consumer work.
 
 
 ## 18. Audit batch — 2026-12-08: legacy migration identity and date readiness
@@ -1145,7 +1139,7 @@ The exact CI production build on e6acb1d emits an App JavaScript chunk of **647.
 ### AUD-045 — Shared Firebase, preference and date contracts are assigned to downstream owner phases
 
 **Severity:** P2 architecture sequencing / file ownership  
-**Status:** Phase 0 ownership correction accepted; Phase 1 shared-contract implementation is in progress and awaiting verification.
+**Status:** Verified — Phase 1 ownership and shared-contract correction accepted.
 
 The ownership matrix assigned `src/lib/firebase.js` and `src/lib/preferences.js` to Phase 5 (Authentication), and `src/lib/dates.js` to Phase 8 (Feature Modules). These files define cross-cutting contracts consumed well beyond those phases: Firebase app initialization exposes both Auth and Firestore clients; preferences define the global user-preference schema, normalization and document behavior used by onboarding, Settings, navigation, Dashboard and Calendar; date helpers define timezone-aware date keys and calendar calculations used across multiple feature and system surfaces. Treating them as Authentication or one feature's files would force later phases to reopen shared foundations and undermines the one-owner/freeze objective.
 
@@ -1219,7 +1213,7 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 ### AUD-052 — Default timezone policy conflicts between product blueprint and implementation
 
 **Severity:** P2 product configuration contract  
-**Status:** D-020 policy is implemented in the existing preference default; Phase 1 normalization regression verification is pending, and downstream readiness remains Phase 4.
+**Status:** Verified — D-020 policy and Phase 1 preference normalization contract are accepted; downstream preference readiness remains Phase 4.
 
 `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md:252` and project memory describe Asia/Kolkata as the default timezone, while the same blueprint later says FocusOS must not assume a particular timezone. The implementation in `src/lib/preferences.js:10,19` sets the initial default to the browser/device-resolved timezone and falls back to Asia/Kolkata only when timezone detection is unavailable. The PRD and architecture require configured-timezone correctness but do not settle this first-run default. Existing users with a saved timezone are unaffected; the discrepancy concerns new accounts and accounts with no saved preference.
 
@@ -1288,7 +1282,7 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 ### AUD-058 — Git ignore rules do not cover all Vite mode-specific environment files
 
 **Severity:** P2 security hygiene  
-**Status:** Ignore-rule correction implemented on phase/1-architecture-contracts; tracked-file scan and exact-head CI verification pending.
+**Status:** Verified — .env* ignore policy is active and the tracked-file inventory contains only the allowed .env.example template.
 
 The repository `.gitignore` excludes `.env` and `.env.local`, and the generic `*.local` rule excludes files such as `.env.production.local`. It does not exclude Vite mode files such as `.env.production`, `.env.development` or other `.env.*` files without a `.local` suffix. These are valid Vite environment-file names and can be staged accidentally. README.md says never to commit secrets, but the ignore policy does not enforce that guidance for all standard Vite environment files. The audited tree currently contains only the intended `.env.example`; no leaked environment file was found.
 
