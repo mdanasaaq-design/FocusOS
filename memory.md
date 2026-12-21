@@ -16,7 +16,7 @@
 
 ## Current repository state — 2026-12-21
 
-- `main`: `45e728bd5e54bd5422ab7f4442e9cccf28d8f29e` (147 tracked files, 72 under src). The audited e6acb1d baseline has 150 tracked files, 77 under src; five domain modules are only on the unmerged PR #91 branch and are not assumed present in the Phase 1 branch.
+- `main`: 147 tracked files, 72 under src; includes Phase 1 PR #93 squash merge `76702e2dd81e6131cbee55fe5a2f7102f616907e`. The audited e6acb1d baseline has 150 tracked files, 77 under src; five domain modules are only on the unmerged PR #91 branch and are not assumed present in the Phase 1 branch.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
 - PR #91 is open, draft, unmerged, 70 changed files spanning nine owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
 - PR #92 is closed as superseded by PR #93, which carries its Phase 0 documentation forward with Phase 1 implementation. PR #93 is merged into `main` as squash commit `76702e2dd81e6131cbee55fe5a2f7102f616907e`; final exact-head verify and E2E passed on branch head `5d4dd258e557bdb3950c9f42c64c789e39aab2ac` (run #50821937323); main now contains squash merge `76702e2dd81e6131cbee55fe5a2f7102f616907e`.
