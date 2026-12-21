@@ -134,7 +134,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Establish and verify the shared date-only/timezone/locale contract in Phase 1 (AUD-030); reminder recurrence, Calendar/Hijri consumers and preference-readiness integration remain in their file-owning feature phases.
 - [x] Decide device-detected timezone for new accounts, Asia/Kolkata fallback and preservation of saved preferences (D-020); implementation/verification is Phase 1/4.
 - [ ] Finalise Page, Node, capability, Tool, Tool View and record ownership.
-- [ ] Finalise repository/application/domain boundaries and dependency direction.
+- [x] Finalise repository/application/domain boundaries and dependency direction (D-030).
 - [ ] Define persistence, stable-ID, association, lifecycle, retry and migration contracts.
 - [ ] Define source-level migration identity and shared Page associations for Tasks, Focus and Fitness; add cross-Page idempotency tests.
 - [ ] Define Firestore query, validation, authorization and backup contracts.
