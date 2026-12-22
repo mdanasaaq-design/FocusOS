@@ -13,7 +13,7 @@
 - New files must be assigned to one phase before or in the same change that creates them.
 - Cross-cutting contracts for Firebase initialization, user preferences and date/timezone semantics are owned by Phase 1; dependent phases consume these stable interfaces.
 - Tests are assigned to the phase that owns the behavior they primarily verify. Broad integration harnesses are assigned to Phase 10.
-- The two new planning documents are listed separately below because they were created as part of this transition and are not in the 150-file source baseline.
+- The two new planning documents are listed separately below because they were created as part of this transition and are not in the 150-file source baseline. The Phase 3 design-system specification is a new Phase 3-owned implementation document and is assigned below.
 
 ## 2. Baseline file allocation
 
@@ -59,7 +59,7 @@
 - design.md
 - docs/FOCUSOS_SITE_MAP.md
 
-### P3 — UI and design system (10 files)
+### P3 — UI and design system (15 files)
 
 - postcss.config.js
 - public/favicon.svg
@@ -69,8 +69,13 @@
 - src/components/ProgressRing.jsx
 - src/components/StatCard.jsx
 - src/components/TimePicker.jsx
+- src/components/ui.jsx
 - src/index.css
+- src/lib/timePicker.js
 - tailwind.config.js
+- tests/timePicker.test.js
+- tests/uiTokens.test.js
+- docs/UI_DESIGN_SYSTEM.md
 
 ### P4 — Frontend application foundation (9 files)
 
@@ -209,6 +214,14 @@
 - docs/FILE_OWNERSHIP_MATRIX.md — Phase 1, architecture and engineering ownership contract.
 
 
+## 3B. Phase 3 design-system assignments
+
+- src/components/ui.jsx — Phase 3; shared accessible UI primitives.
+- src/lib/timePicker.js — Phase 3; lossless HH:mm parsing/formatting and minute options.
+- tests/timePicker.test.js — Phase 3; exhaustive 1,440-value TimePicker regression coverage.
+- tests/uiTokens.test.js — Phase 3; semantic token, WCAG AA contrast and presentation-preference contract regression coverage.
+- docs/UI_DESIGN_SYSTEM.md — Phase 3; visual tokens, primitive contracts and accessibility baseline.
+
 ## 3A. New implementation/test file assignments
 
 - scripts/test-dateContracts.mjs — Phase 1; regression coverage for canonical date keys, configured-timezone arithmetic, locale formatting and preference normalization.
@@ -231,6 +244,7 @@
 | src/domain/nodeTree.js, src/domain/pageTree.js, src/domain/pageLifecycle.js, src/domain/progress.js | Pure domain contracts with existing test/CI evidence | Interim freeze; reuse and do not rewrite without a reproduced defect |
 | src/data/export.js, src/data/exportManifest.js, src/data/restore.js | Explicit backup inventory and additive restore contract with emulator/unit coverage | Interim freeze; preserve current recovery semantics |
 | firestore.rules | Owner-scoped user subtree rules with emulator owner-isolation evidence | Interim freeze; no weakening; Phase 6 owns any security review/change |
+| package.json | Phase 3 regression-suite registration for AUD-095 and AUD-053 | Reopened only to add `tests/timePicker.test.js` and `tests/uiTokens.test.js` to `npm test`; no dependency or lockfile changes. Exact-head CI #51077698433 passed; re-frozen after Phase 3 acceptance. |
 | src/pages/ProfileSetup.jsx | The visible first-setup label correctly says Page; the internal state variable is still named firstNode. Profile completion is written before config/first-Page writes finish | Phase 5 fixes the completion contract and verifies partial-failure/retry/idempotency behavior; do not change user-facing terminology without new evidence |
 | src/data/nodes.js, src/pages/NodeDetail.jsx, src/pages/Study.jsx | Node archive/restore exists, but no permanent-delete or Trash operation; the PRD requires explicit deletion rules without defining the Node policy | Phase 0 records the owner decision; Phase 7 must implement only the approved lifecycle and preserve Node values/activity and linked records |
 | src/data/legacyMigration.js and src/pages/SettingsHub.jsx | Tasks/Focus/Fitness migration IDs and completion markers are scoped to target Page; cross-Page import can duplicate Activity records | Phase 6 defines source-level identity and shared Page association semantics; add cross-Page idempotency tests before freeze |

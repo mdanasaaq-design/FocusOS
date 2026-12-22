@@ -1225,11 +1225,11 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 ### AUD-053 — High-contrast and density preferences affect only a subset of the interface
 
 **Severity:** P2 accessibility and experience completeness  
-**Status:** Confirmed partial implementation — Phase 3 design-system and Phase 10 accessibility acceptance required
+**Status:** Phase 3 shared design-system correction and automated token contrast regression verified in CI #51077698433. Phase 10 retains route-level visual/accessibility verification.
 
 `SystemPreferences.jsx:69-70` presents Density and High contrast as system-wide accessibility/presentation preferences. `preferences.js` applies the corresponding root attributes/classes, but `src/index.css:120-126` only changes card padding for density and only changes card/input border colours for high contrast. It does not define a high-contrast surface/text/link/focus palette or apply density consistently to navigation, lists, tables and other interactive surfaces. The current controls therefore promise broader system-wide behavior than the CSS implements.
 
-**Required correction:** define the intended scope for each preference in the design system. Implement density tokens across the agreed surfaces and a real high-contrast palette covering text, surfaces, controls, links, focus indicators and states. Verify contrast ratios and keyboard focus in visual/accessibility tests; do not label a border-only adjustment as a complete high-contrast mode.
+**Phase 3 correction:** documented the preference scope in `docs/UI_DESIGN_SYSTEM.md`; replaced the border-only override with a semantic high-contrast palette; mapped Tailwind semantic colours through CSS variables; applied density tokens to shared cards, navigation rows, form controls, tables and primitives; preserved text scaling, large-target and reduced-motion preferences. `tests/uiTokens.test.js` checks default and high-contrast semantic text/status token ratios against all four semantic dark surfaces and verifies density, scaling, focus, reduced-motion and forced-colours contracts. Phase 10 still owns route-by-route visual contrast, keyboard and screen-reader verification.
 
 ### AUD-054 — System Preferences normalizes every keystroke and can overwrite unsaved drafts
 
@@ -1766,11 +1766,11 @@ Pages.jsx lines 176–186 run an effect whenever the selectedPage object changes
 ### AUD-095 — TimePicker silently rounds valid timetable minutes and can wrap 60 minutes without carrying the hour
 
 **Severity:** P2 user-data integrity  
-**Status:** Confirmed value transformation mismatch — Phase 8 correction required
+**Status:** Phase 3 UI correction and exhaustive regression coverage verified in CI #51077698433. Phase 8 retains consumer-level Timetable persistence/reload integration verification.
 
 TimePicker.jsx lines 14–18 rounds any minute that is not a multiple of five to the nearest five-minute option. When the rounded result is 60, it applies modulo 60 and returns 00 without incrementing the hour. Timetable validation in lib/timetable.js accepts every valid HH:mm minute value (00–59), so values such as 09:58 are valid and can exist in persisted data. Opening such an entry displays 09:00; changing only the hour or AM/PM then writes the snapped 00 minutes, silently changing the stored time. Other non-five-minute values are also silently changed when the user interacts with the hour/period controls.
 
-**Required correction:** preserve arbitrary valid minutes when editing, or make five-minute snapping an explicit user-confirmed normalization that carries overflow into the hour and is reflected in the draft. Add unit/browser tests for 09:58, 09:59, 09:02, 12:58 and 23:59; changing hour or AM/PM must not silently change minutes or wrap the day.
+**Phase 3 correction:** the control now preserves the exact minute value when the hour or AM/PM changes and includes a non-five-minute persisted value as a selectable option. `src/lib/timePicker.js` owns validated HH:mm conversion and minute-option generation. `tests/timePicker.test.js` round-trips every valid minute of the day (1,440 values) and includes the named edge cases. The regression is included in `npm test`. Phase 8 must still verify the control in the live Timetable workflow and confirm persistence/reload behavior.
 
 ### Audit batch — 2026-12-13 continuation: shared UI primitives and build/runtime configuration
 

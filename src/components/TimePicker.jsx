@@ -1,63 +1,57 @@
-const HOURS_12 = Array.from({ length: 12 }, (_, i) => i + 1); // 1-12
-const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5); // 0,5,...,55
+import { useId } from "react";
+import { getMinuteOptions, parseTimeValue, updateTimeValue } from "../lib/timePicker";
 
-function to24h(hour12, minute, period) {
-  let h = hour12 % 12;
-  if (period === "PM") h += 12;
-  return `${String(h).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-}
+const HOURS_12 = Array.from({ length: 12 }, (_, index) => index + 1);
 
-function from24h(hhmm) {
-  if (typeof hhmm !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hhmm)) {
-    return { hour12: 9, minute: 0, period: "AM" };
-  }
-  const [h, m] = hhmm.split(":").map(Number);
-  const period = h >= 12 ? "PM" : "AM";
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return { hour12, minute: m, period };
-}
+const selectClass = "focusos-input focusos-time-select text-center text-xs appearance-none";
 
-const selectClass =
-  "bg-ink-700 border border-ink-600 rounded-md px-1.5 py-1.5 text-xs outline-none focus:border-brass-500 appearance-none text-center";
-
-export default function TimePicker({ value, onChange }) {
-  const { hour12, minute, period } = from24h(value);
-  const snappedMinute = MINUTES.includes(minute) ? minute : Math.round(minute / 5) * 5 % 60;
+export default function TimePicker({ value, onChange, disabled = false, id }) {
+  const generatedId = useId();
+  const pickerId = id || generatedId;
+  const { hour12, minute, period } = parseTimeValue(value);
+  const minuteOptions = getMinuteOptions(minute);
+  const update = (changes) => {
+    if (typeof onChange === "function") onChange(updateTimeValue(value, changes));
+  };
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="inline-flex items-center gap-1" role="group" aria-label="Time">
       <select
+        id={`${pickerId}-hour`}
         value={hour12}
-        onChange={(e) => onChange(to24h(Number(e.target.value), snappedMinute, period))}
-        className={`${selectClass} w-11`}
+        onChange={(event) => update({ hour12: Number(event.target.value) })}
+        className={`${selectClass} w-14`}
         aria-label="Hour"
+        disabled={disabled}
       >
-        {HOURS_12.map((h) => (
-          <option key={h} value={h}>{h}</option>
+        {HOURS_12.map((hour) => (
+          <option key={hour} value={hour}>{hour}</option>
         ))}
       </select>
-      <span className="text-parchment-300 text-xs">:</span>
+      <span className="px-0.5 text-sm text-parchment-300" aria-hidden="true">:</span>
       <select
-        value={snappedMinute}
-        onChange={(e) => onChange(to24h(hour12, Number(e.target.value), period))}
-        className={`${selectClass} w-12`}
+        id={`${pickerId}-minute`}
+        value={minute}
+        onChange={(event) => update({ minute: Number(event.target.value) })}
+        className={`${selectClass} w-16`}
         aria-label="Minute"
+        disabled={disabled}
       >
-        {MINUTES.map((m) => (
-          <option key={m} value={m}>{String(m).padStart(2, "0")}</option>
+        {minuteOptions.map((option) => (
+          <option key={option} value={option}>{String(option).padStart(2, "0")}</option>
         ))}
       </select>
-      <div className="flex rounded-md overflow-hidden border border-ink-600 ml-0.5">
-        {["AM", "PM"].map((p) => (
+      <div className="ml-1 inline-flex overflow-hidden rounded-control border border-ink-500" role="group" aria-label="AM or PM">
+        {["AM", "PM"].map((option) => (
           <button
-            key={p}
+            key={option}
             type="button"
-            onClick={() => onChange(to24h(hour12, snappedMinute, p))}
-            className={`px-1.5 py-1.5 text-[10px] font-medium transition-colors ${
-              period === p ? "bg-brass-500 text-ink-950" : "bg-ink-700 text-parchment-300 hover:bg-ink-600"
-            }`}
+            onClick={() => update({ period: option })}
+            className={`min-h-10 px-2 text-xs font-semibold focus-visible:outline-offset-[-2px] ${period === option ? "bg-brass-500 text-ink-950" : "bg-ink-700 text-parchment-200 hover:bg-ink-600"}`}
+            aria-pressed={period === option}
+            disabled={disabled}
           >
-            {p}
+            {option}
           </button>
         ))}
       </div>
