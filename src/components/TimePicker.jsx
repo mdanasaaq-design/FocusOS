@@ -1,10 +1,13 @@
+import { useId } from "react";
 import { formatTimeValue, getMinuteOptions, parseTimeValue } from "../lib/timePicker";
 
 const HOURS_12 = Array.from({ length: 12 }, (_, index) => index + 1);
 
 const selectClass = "focusos-input w-auto text-center text-xs appearance-none";
 
-export default function TimePicker({ value, onChange, disabled = false, id = "time-picker" }) {
+export default function TimePicker({ value, onChange, disabled = false, id }) {
+  const generatedId = useId();
+  const pickerId = id || generatedId;
   const { hour12, minute, period } = parseTimeValue(value);
   const minuteOptions = getMinuteOptions(minute);
   const update = (nextHour = hour12, nextMinute = minute, nextPeriod = period) => {
@@ -16,7 +19,7 @@ export default function TimePicker({ value, onChange, disabled = false, id = "ti
   return (
     <div className="inline-flex items-center gap-1" role="group" aria-label="Time">
       <select
-        id={`${id}-hour`}
+        id={`${pickerId}-hour`}
         value={hour12}
         onChange={(event) => update(Number(event.target.value))}
         className={`${selectClass} w-14`}
@@ -29,7 +32,7 @@ export default function TimePicker({ value, onChange, disabled = false, id = "ti
       </select>
       <span className="px-0.5 text-sm text-parchment-300" aria-hidden="true">:</span>
       <select
-        id={`${id}-minute`}
+        id={`${pickerId}-minute`}
         value={minute}
         onChange={(event) => update(hour12, Number(event.target.value))}
         className={`${selectClass} w-16`}
