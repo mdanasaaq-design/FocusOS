@@ -1,6 +1,6 @@
 # FocusOS — Master Development Roadmap
 
-**Status:** Owner-approved development strategy; Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 2 merged into main through PR #94 as 2b3b918 on 2026-12-22. Phase 3 — UI and design system is active on branch phase/3-ui-design-system.  
+**Status:** Owner-approved development strategy; Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 2 merged into main through PR #94 as 2b3b918 on 2026-12-22. Phase 3 — UI and design system exit gate passed; PR #95 CI verified, merge pending.  
 **Adopted:** 2026-12-08  
 **Product objective:** Deliver FocusOS as a coherent, reliable, secure and intuitive Personal Operating System.
 
@@ -110,7 +110,7 @@ Exit gate:
 
 ### Phase 3 — UI and design system
 **Dependency: Phase 2 — satisfied**  
-**Status: In progress — implementation branch phase/3-ui-design-system**
+**Status: Complete — exit gate passed 2026-12-22; PR #95 CI passed, merge pending**
 
 Purpose: establish one visual and interaction language before building the application shell.
 

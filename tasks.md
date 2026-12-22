@@ -2,7 +2,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current active phase:** Phase 3 — UI and design system (implementation in progress on phase/3-ui-design-system)  
+**Current active phase:** Phase 3 exit gate passed; PR #95 merge pending. Phase 4 is queued.  
 **Last reconciled:** 2026-12-22
 
 Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate an overall completion percentage; report each phase against its own measurable exit criteria.
@@ -166,7 +166,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Freeze Phase 2-owned specification files after merge; reopen only for a confirmed defect or approved contract change.
 
 ## Phase 3 — UI and design system
-**Status: In progress — implementation and regression coverage added; exact-head CI pending**
+**Status: Complete — exit gate passed; exact-head CI #51077698433 passed; PR #95 merge pending**
 
 - [x] Finalise semantic colour, typography, spacing, radius, elevation and motion tokens; document the complete token contract in `docs/UI_DESIGN_SYSTEM.md`.
 - [x] Add shared buttons, icon buttons, fields, inputs, forms, dialogs, disclosure menus, navigation rows, cards, tables, badges, empty states, loading and feedback primitives.
@@ -174,7 +174,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Implement high-contrast palette switching and density tokens across shared cards, navigation, forms, tables and primitives (AUD-053).
 - [x] Add automated semantic token contrast tests for default/high-contrast palettes and verify density, text scaling, focus, reduced-motion and forced-colours contracts.
 - [x] Fix TimePicker's silent minute rounding and add exhaustive valid HH:mm regression coverage for AUD-095.
-- [ ] Pass exact-head lint, unit/regression, production build and browser/CI acceptance; freeze Phase 3-owned files after verification.
+- [x] Exact-head lint, unit/regression tests, production build, five Firestore emulator suites and authenticated browser acceptance passed in CI #51077698433; freeze Phase 3-owned files.
 
 ## Phase 4 — Frontend application foundation
 **Status: Queued**

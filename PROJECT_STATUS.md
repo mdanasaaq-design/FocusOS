@@ -1,28 +1,44 @@
 # FocusOS — Current Project Status
 
-## 2026-12-22 — Phase 3 UI and design system in progress
+## 2026-12-22 — Phase 3 UI and design system exit gate passed
 
-**Current phase:** Phase 3 — UI and design system  
+**Current phase:** Phase 3 — UI and design system (complete; PR #95 merge pending)  
 **Previous phase:** Phase 2 — UX and information architecture (complete and merged)  
-**Status:** Phase 3 implementation is in progress on `phase/3-ui-design-system`, based on `main` at `5fb3f4f79ad4c7a78b7750cfd5432766be42212e`. Phase 2's UX specification remains frozen and authoritative.
+**Next phase:** Phase 4 — Frontend application foundation (queued; not started)  
+**Status:** Phase 3 implementation is complete and verified on `phase/3-ui-design-system`. PR #95 passed both CI jobs; no production deployment was performed.
 
-### Phase 3 implementation completed so far
-- Added semantic CSS colour variables and mapped Tailwind semantic colours to them, preserving the existing FocusOS palette while enabling a real high-contrast palette.
-- Added shared spacing, radius, elevation, motion, responsive breakpoint, density and target-size tokens.
-- Implemented shared accessible primitives in `src/components/ui.jsx`: buttons, icon buttons, form controls, field association, cards, badges, alerts, empty/loading states, navigation rows, disclosure menus, native dialogs and semantic tables.
-- Added `docs/UI_DESIGN_SYSTEM.md` as the Phase 3 visual and component contract.
-- Improved existing Logo, LiveClock, ProgressRing and StatCard primitives.
-- Corrected TimePicker's minute-rounding/data-loss defect and added exhaustive 1,440-value HH:mm round-trip plus edit-preservation regression coverage (AUD-095).
-- Added automated WCAG AA semantic-token contrast checks for default/high-contrast palettes and density, scaling, focus and motion contracts; included both new UI regression suites in `npm test` (AUD-053).
-- Phase 3-owned files and new test/documentation files are recorded in `docs/FILE_OWNERSHIP_MATRIX.md`.
+### Phase 3 delivered
+- Added semantic CSS colour variables and mapped Tailwind semantic colours to them, preserving the FocusOS identity while enabling a complete high-contrast palette.
+- Added shared spacing, radius, elevation, motion, responsive breakpoint, density, text-scale and target-size tokens.
+- Added `docs/UI_DESIGN_SYSTEM.md` as the implementation contract for visual tokens, primitives, responsive behavior and accessibility.
+- Added shared accessible primitives in `src/components/ui.jsx`: buttons, icon buttons, form controls, labelled fields, cards, badges, alerts, empty/loading states, navigation rows, disclosure menus, native dialogs and semantic responsive tables.
+- Improved Logo, LiveClock, ProgressRing and StatCard primitives.
+- Corrected TimePicker minute rounding/data loss; all 1,440 valid HH:mm values round-trip and hour/period edits preserve untouched minutes.
+- Added automated contrast/presentation contract tests and integrated both new regression suites into `npm test`.
+- Reconciled the ownership matrix, roadmap, backlog, README, audit records and verification baseline.
 
-### Verification status
-- Implementation is committed to the Phase 3 branch; exact-head GitHub Actions verification is pending.
-- No Firebase deployment, production-data operation, dependency upgrade or Firestore rule change was performed.
-- Existing repository-wide npm advisories, lint warnings and route-level accessibility gaps remain with their assigned phases; this phase does not claim product-wide release readiness.
+### Exact-head verification — passed
+**PR:** [#95 — Phase 3 UI and design system](https://github.com/mdanasaaq-design/FocusOS/pull/95)  
+**Verified source/test head:** `18fcd080158fac1189f031665ab02c2e13bb4641`  
+**GitHub Actions:** [#51077698433](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51077698433)
+
+- `npm ci` — passed.
+- `npm run lint` — passed, 23 existing warnings and zero errors; no new lint warnings from Phase 3.
+- `npm test` — passed, including 1,440 TimePicker round-trips and default/high-contrast WCAG AA token checks.
+- `npm run build` — passed; 1,897 modules transformed.
+- Five Firestore emulator regression suites — passed.
+- Authenticated Playwright — 27 passed, zero failed.
+
+The build continues to report the existing Auth bundle size warning (553.60 kB minified); bundle splitting remains assigned to the later performance-hardening phase. Existing lint warnings and npm advisories are not introduced by Phase 3 and remain tracked by their owner phases.
+
+### Ownership and safety
+- No app-shell routes, feature workflows, Firebase configuration, Firestore rules, production data or deployment configuration changed.
+- `package.json` was reopened only to register the two Phase 3 regression suites; no dependency or lockfile changes were made. It is re-frozen after the passing CI gate.
+- No Firebase deployment or production-data operation was performed.
+- Existing UX specification from Phase 2 remains frozen and authoritative.
 
 ### Next priority
-Complete exact-head lint, unit/regression tests, production build and authenticated browser/emulator CI. Fix any Phase 3 regressions, reconcile the verification record, then merge the Phase 3 change set and hand off to Phase 4 — Frontend application foundation.
+Merge PR #95, then begin Phase 4 — Frontend application foundation. Phase 4 owns shell/navigation implementation and adoption of the Phase 3 primitives. Phase 10 retains route-wide visual/accessibility acceptance; Phase 8 retains Timetable persistence/reload integration verification for AUD-095.
 
 ### Previous phase
 Phase 2 PR #94: https://github.com/mdanasaaq-design/FocusOS/pull/94  

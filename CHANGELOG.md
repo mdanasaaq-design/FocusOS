@@ -1,3 +1,14 @@
+## 2026-12-22 — Phase 3 UI and design system (verified; PR #95 merge pending)
+
+- Established semantic CSS colour tokens and Tailwind mappings for the FocusOS palette, including a complete high-contrast palette.
+- Added shared spacing, typography, radius, elevation, motion, responsive, density, text-scale and target-size tokens.
+- Added the documented UI design system and reusable accessible primitives for actions, fields, cards, feedback, navigation rows, disclosure menus, dialogs and semantic tables.
+- Improved Logo, LiveClock, ProgressRing and StatCard accessibility and state handling.
+- Fixed TimePicker's minute-rounding/data-loss defect. Added 1,440 valid HH:mm round-trip cases and edit-preservation regressions.
+- Added semantic-token WCAG AA contrast tests and presentation-preference contract checks.
+- Exact-head CI #51077698433 passed: npm ci, lint (23 existing warnings, zero errors), npm test, production build (1,897 modules), five Firestore emulator regression suites and authenticated Playwright (27 passed, zero failed).
+- No dependencies, lockfile, Firebase rules, production data or deployment configuration changed. No production deployment was performed.
+- Phase 4 remains queued until PR #95 is merged.
 ## 2026-12-22 — Phase 2 UX and information architecture (complete and merged)
 
 - Reconciled `design.md` into the authoritative UX and interaction contract for the four system areas, separate Tools launcher, Page/Node model, Tool Views, onboarding, feature workflows, Calendar, Dashboard, Settings, recovery states, responsive behavior and accessibility.
