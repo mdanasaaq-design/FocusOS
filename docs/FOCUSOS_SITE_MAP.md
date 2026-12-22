@@ -315,6 +315,8 @@ D-022 is accepted. The Page Builder must make this distinction understandable wi
 
 ### 6.6 Page lifecycle
 
+Page lifecycle management (archive, Trash, restore and permanent deletion) belongs in Pages, alongside the Page hierarchy and editor. Settings must not provide a second Trash manager.
+
 **Archive**
 - Hides the Page from active use/navigation.
 - Preserves its Page data and associated history.
@@ -340,9 +342,11 @@ D-022 is accepted. The Page Builder must make this distinction understandable wi
 
 ### 6.7 Page Builder / Settings boundary
 
-Page creation, hierarchy, identity, fields, capabilities, Tool Views and navigation visibility are managed only in Pages.
+Page creation, hierarchy, identity, fields, capability selection, Tool Views, navigation visibility and Page lifecycle are managed only in Pages.
 
-Settings may link to Pages but must not expose a second Page Builder. Current `SettingsHub` links into a configuration screen that also contains Page creation/editing controls. Phase 4 owns consolidation; Phase 2 defines the single-owner target (AUD-033/AUD-105).
+Settings owns the account-wide user-created capability catalogue and its validated definitions. Pages selects which definitions a Page uses; Node detail manages Node attachment. This is not a second Page Builder.
+
+Settings may link to Pages but must not expose a second Page editor. Current `SettingsHub` links into a configuration screen that also contains Page creation/editing controls. Phase 4 owns consolidation; Phase 2 defines the single-owner target (AUD-033/AUD-105).
 
 ## 7. Page runtime
 
@@ -417,7 +421,7 @@ Rules:
 
 **Route:** `/tools`
 
-Purpose: discover and launch reusable Tools independently of Pages.
+Purpose: discover and launch reusable Tools independently of Pages. The launcher also owns global defaults for each Tool, keeping Tool-specific configuration next to the Tool it affects.
 
 Each Tool card/list item:
 - Name.
@@ -427,10 +431,12 @@ Each Tool card/list item:
 - No claim of support for unimplemented features.
 
 Global Tool defaults:
+- Live in the Tools launcher beside the Tool they configure.
 - Display only settings that the Tool actually supports.
 - Explain that global values are defaults, not a Page-specific view configuration.
 - Save state and errors are visible.
 - Page-level overrides remain isolated from global defaults.
+- The Tools launcher is the single editor for global Tool defaults; Settings must not duplicate them.
 
 Current Tools catalog:
 - Tasks.
@@ -718,7 +724,7 @@ Target groups:
 6. Dashboard layouts and widgets.
 7. Tool defaults.
 8. Data and privacy.
-9. Page retention entry points only where the lifecycle contract assigns them.
+9. Data migration and compatibility tools only where explicitly supported; Page archive/Trash management remains in Pages.
 
 ### 13.1 General and account
 
@@ -766,11 +772,12 @@ Target groups:
 - Layout persistence.
 - Do not expose Page schema or Page hierarchy editing here.
 
-### 13.7 Tool defaults
+### 13.7 Global capability definitions
 
-- Global Tool defaults only for registered supported settings.
-- Page-specific Tool View settings remain in Pages.
-- Global defaults do not overwrite Page overrides.
+- Create and maintain account-wide user-created capability definitions and validated field schemas.
+- Pages selects definitions for a Page; Node detail manages Node capability attachment.
+- Do not create Page-specific fields or Tool View placements here.
+- Do not present the global catalogue as a second Page Builder.
 
 ### 13.8 Data and privacy
 
@@ -784,7 +791,7 @@ Target groups:
 
 ### 13.9 Settings consolidation
 
-Current source has a Settings hub at `/settings` and an older configuration route at `/settings/configuration` containing overlapping Page editing and global preference controls. The target is one Settings surface with one authoritative editor per global preference and no Page Builder controls. Phase 4 owns route and component consolidation. Keep compatibility routes until the replacement is verified.
+Current source has a Settings hub at `/settings` and an older configuration route at `/settings/configuration` containing overlapping Page editing and global preference controls. The target is one Settings surface with one authoritative editor per global preference, a global capability catalogue, and no Page Builder or Page Trash controls. Global Tool defaults remain in the Tools launcher. Phase 4 owns route and component consolidation. Keep compatibility routes until the replacement is verified.
 
 ## 14. Legacy and compatibility surface inventory
 
