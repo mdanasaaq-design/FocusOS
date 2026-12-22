@@ -2,7 +2,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current active phase:** Phase 3 exit gate passed; PR #95 merge pending. Phase 4 is queued.  
+**Current active phase:** Phase 4 — Frontend application foundation (queued; not started). Phase 3 complete and merged through PR #95 as `24c8b1f0`.    
 **Last reconciled:** 2026-12-22
 
 Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate an overall completion percentage; report each phase against its own measurable exit criteria.
@@ -166,7 +166,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Freeze Phase 2-owned specification files after merge; reopen only for a confirmed defect or approved contract change.
 
 ## Phase 3 — UI and design system
-**Status: Complete — exit gate passed; exact-head CI #51077698433 passed; PR #95 merge pending**
+**Status: Complete and merged — PR #95 squash commit `24c8b1f0a15dfd80d059338811bfe74b323168bd`; exact-head CI #51079631267 passed**
 
 - [x] Finalise semantic colour, typography, spacing, radius, elevation and motion tokens; document the complete token contract in `docs/UI_DESIGN_SYSTEM.md`.
 - [x] Add shared buttons, icon buttons, fields, inputs, forms, dialogs, disclosure menus, navigation rows, cards, tables, badges, empty states, loading and feedback primitives.
