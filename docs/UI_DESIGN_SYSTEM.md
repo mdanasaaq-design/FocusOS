@@ -35,10 +35,10 @@ The default palette is the existing FocusOS identity, now expressed as CSS custo
 | Parchment 200 | Secondary text | `#D9D4C7` |
 | Parchment 300 | Supporting text | `#B7B0A0` |
 | Brass 400–600 | Primary action and focus accent | `#D9B968` to `#A8823A` |
-| Teal 400–600 | Positive / success state | `#4F9A86` to `#2E5F52` |
-| Clay 400–600 | Destructive / warning state | `#CB7360` to `#96473A` |
+| Teal 400–600 | Positive / success state | `#69BEA6` to `#2E5F52` |
+| Clay 400–600 | Destructive / warning state | `#E1917D` to `#96473A` |
 
-Use colour by meaning, not decoration. Brass is the primary action/focus accent; teal is positive feedback; clay is warning/destructive feedback. Never use colour as the only indicator of status.
+Use colour by meaning, not decoration. Brass is the primary action/focus accent; teal is positive feedback; clay is warning/destructive feedback. The default Teal 400 and Clay 400 text accents are brightened slightly from the legacy palette so they retain at least 4.5:1 contrast on the Ink 700 surface; all semantic text tokens are intended to meet WCAG AA on the surfaces they are paired with. Never use colour as the only indicator of status.
 
 The semantic Tailwind utilities (`bg-ink-*`, `text-parchment-*`, `border-ink-*`, and the brass/teal/clay families) resolve through CSS variables. Do not add new literal colour values to ordinary component styles. Inline colour is permitted only when it represents data supplied by a feature (for example a user-configured chart series) and has an accessible text equivalent.
 
