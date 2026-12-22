@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { formatTimeValue, getMinuteOptions, parseTimeValue } from "../lib/timePicker";
+import { getMinuteOptions, parseTimeValue, updateTimeValue } from "../lib/timePicker";
 
 const HOURS_12 = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -10,10 +10,8 @@ export default function TimePicker({ value, onChange, disabled = false, id }) {
   const pickerId = id || generatedId;
   const { hour12, minute, period } = parseTimeValue(value);
   const minuteOptions = getMinuteOptions(minute);
-  const update = (nextHour = hour12, nextMinute = minute, nextPeriod = period) => {
-    if (typeof onChange === "function") {
-      onChange(formatTimeValue(nextHour, nextMinute, nextPeriod));
-    }
+  const update = (changes) => {
+    if (typeof onChange === "function") onChange(updateTimeValue(value, changes));
   };
 
   return (
@@ -21,7 +19,7 @@ export default function TimePicker({ value, onChange, disabled = false, id }) {
       <select
         id={`${pickerId}-hour`}
         value={hour12}
-        onChange={(event) => update(Number(event.target.value))}
+        onChange={(event) => update({ hour12: Number(event.target.value) })}
         className={`${selectClass} w-14`}
         aria-label="Hour"
         disabled={disabled}
@@ -34,7 +32,7 @@ export default function TimePicker({ value, onChange, disabled = false, id }) {
       <select
         id={`${pickerId}-minute`}
         value={minute}
-        onChange={(event) => update(hour12, Number(event.target.value))}
+        onChange={(event) => update({ minute: Number(event.target.value) })}
         className={`${selectClass} w-16`}
         aria-label="Minute"
         disabled={disabled}
@@ -48,7 +46,7 @@ export default function TimePicker({ value, onChange, disabled = false, id }) {
           <button
             key={option}
             type="button"
-            onClick={() => update(hour12, minute, option)}
+            onClick={() => update({ period: option })}
             className={`min-h-10 px-2 text-xs font-semibold focus-visible:outline-offset-[-2px] ${period === option ? "bg-brass-500 text-ink-950" : "bg-ink-700 text-parchment-200 hover:bg-ink-600"}`}
             aria-pressed={period === option}
             disabled={disabled}
