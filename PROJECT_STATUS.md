@@ -12,7 +12,8 @@
 - Implemented shared accessible primitives in `src/components/ui.jsx`: buttons, icon buttons, form controls, field association, cards, badges, alerts, empty/loading states, navigation rows, disclosure menus, native dialogs and semantic tables.
 - Added `docs/UI_DESIGN_SYSTEM.md` as the Phase 3 visual and component contract.
 - Improved existing Logo, LiveClock, ProgressRing and StatCard primitives.
-- Corrected TimePicker's minute-rounding/data-loss defect and added exhaustive 1,440-value HH:mm round-trip regression coverage. Reopened `package.json` only to include this test in `npm test` under AUD-095.
+- Corrected TimePicker's minute-rounding/data-loss defect and added exhaustive 1,440-value HH:mm round-trip plus edit-preservation regression coverage (AUD-095).
+- Added automated WCAG AA semantic-token contrast checks for default/high-contrast palettes and density, scaling, focus and motion contracts; included both new UI regression suites in `npm test` (AUD-053).
 - Phase 3-owned files and new test/documentation files are recorded in `docs/FILE_OWNERSHIP_MATRIX.md`.
 
 ### Verification status
