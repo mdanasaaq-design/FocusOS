@@ -273,6 +273,11 @@ button:disabled,
   color: rgb(var(--focusos-parchment-300) / 0.85);
 }
 
+.focusos-input.focusos-time-select {
+  width: auto;
+  flex: none;
+}
+
 .focusos-input.focusos-textarea {
   min-height: max(6rem, var(--focusos-control-height));
 }
