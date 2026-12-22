@@ -1,232 +1,648 @@
-# FocusOS — UI/UX Design
+# FocusOS — UX and Interaction Specification
 
-## 1. Design Philosophy
+**Status:** Phase 2 specification — authoritative target UX for implementation phases  
+**Phase owner:** Phase 2 — UX and information architecture  
+**Scope:** Information architecture, navigation, terminology, user journeys, interaction contracts and responsive behavior. Visual tokens and shared component implementation belong to Phase 3; application-shell and feature implementation belong to their matrix owner phases.
 
-FocusOS should feel like an adaptable operating environment rather than a collection of fixed productivity apps.
+## 1. Product experience principles
 
-The interface must be:
+FocusOS is a configurable Personal Operating System. It must help a person organise their own life and work without assuming a student, profession, household structure, productivity method or predefined category.
 
-- Clear
-- Calm
-- Configurable
-- Accessible
-- Consistent
-- Responsive
-- Respectful of user-defined structure
+The experience must be:
 
-## 2. System Navigation
+- **Understandable:** users can tell where they are, what an item represents and what an action will do.
+- **Progressive:** common actions are simple; advanced configuration appears when relevant.
+- **Composable:** users build Pages and choose functionality rather than being forced into fixed specialist applications.
+- **Consistent:** the same record, terminology, action and feedback mean the same thing in every context.
+- **Recoverable:** drafts survive validation and save failures; destructive actions explain consequences and offer recovery where supported.
+- **Honest:** unavailable, partial, legacy and unverified functionality is not presented as complete.
+- **Accessible and responsive:** navigation and workflows work with keyboard, assistive technology, touch and narrow viewports.
+- **Data-respectful:** a presentation or navigation change never silently changes record ownership or deletes underlying data.
 
-The fixed system areas are:
+The product should feel like one coherent operating environment, not a collection of unrelated dashboards or a generic productivity template.
+
+## 2. Information architecture
+
+### 2.1 Primary system areas
+
+FocusOS has four fixed system areas:
+
+1. **Dashboard** — a personalised overview of information the user chooses to see.
+2. **Pages** — the canonical place to create, organise, configure and manage user Pages.
+3. **Calendar** — a time-oriented view of events and supported deadlines.
+4. **Settings** — account-wide preferences, Dashboard configuration, tool defaults, data and system configuration.
+
+**Tools** are a separate discovery and launch surface, not a fifth system area. They are accessible from the desktop sidebar and the mobile navigation drawer. They may open independently or be placed as configured views inside Pages.
+
+User-created Pages are first-class navigation destinations when the user enables their visibility. They are not fixed system modules.
+
+### 2.2 Surface ownership
+
+| Surface | Owns | Must not own |
+|---|---|---|
+| Dashboard | Read/use the configured overview; open linked content | Page editing, global preferences or a second configuration model |
+| Pages | Page creation, identity, hierarchy, fields, capabilities, Tool Views, visibility and Page lifecycle | Global preferences or a duplicate Settings editor |
+| Page runtime | Use configured Page content, Tool Views, child Pages, linked Nodes and Page history | Global tool defaults or Page schema editing |
+| Node detail | Node identity, Node hierarchy, fields, supported capability references, values, activity and archive/restore | Page hierarchy or Page navigation ownership |
+| Tools launcher | Discover and open standalone Tools; manage global Tool defaults | Page creation or a separate copy of records |
+| Standalone Tool | Use the Tool and its shared records outside a Page | A separate data store from Page Tool Views |
+| Calendar | Browse dates, events, supported deadlines and selected-day details | A separate task or reminder database |
+| Settings | Global preferences, Dashboard layouts/widgets, accessibility, language/region, data/backup, account and system configuration | Page Builder controls |
+
+A surface may link to another surface, but must not create a competing editor for the same entity or preference.
+
+### 2.3 Core concepts and visible language
+
+- **Page:** a user-defined workspace. A Page can contain child Pages, configured Tool Views, fields, Nodes or linked records. A parent Page is not a different entity type.
+- **Node:** a general-purpose user-owned organisational entity. Node hierarchy is separate from Page hierarchy. A Node may represent anything the user chooses.
+- **Capability:** a defined behavior supported by a Tool or Node. It is a product/domain concept, not automatically a separate screen.
+- **Tool:** a reusable application that performs a defined job, such as Tasks or Focus Sessions.
+- **Tool View:** a configured presentation of a Tool's records in a Page. It is not a new copy of the Tool or its records.
+- **Record:** the persisted item managed by a Tool or domain workflow.
+- **Activity/history:** durable events and records that explain what happened. Disabling a view must not silently erase history.
+- **Dashboard widget:** a presentation of existing information; it is not the source of that information.
+
+Do not use “Workspace” as a user-facing product concept. Use “Page” consistently. Do not label a Page creation action as Node creation.
+
+## 3. Navigation model
+
+### 3.1 Desktop
+
+The desktop sidebar presents:
 
 - Dashboard
 - Pages
+- Tools (separate launcher entry)
 - Calendar
-- Settings
+- User Pages whose navigation visibility is enabled
+- Settings in the persistent lower section
+- Sign out in the persistent lower section
 
-**Tools** are discovered and launched through a separate tool-launching surface; they are not a fifth fixed system area. A tool may run independently or be added to a Page as a configured view. Both contexts must use the same underlying records.
+The four system areas remain Dashboard, Pages, Calendar and Settings. The Tools link is visually and semantically a launcher entry, not a fifth fixed system area.
 
-The sidebar is configurable. It may contain fixed system entries, selected user-created Pages or Nodes where supported, capability views, and shortcuts. Creating a Page or Node does not automatically require displaying it in the sidebar; visibility must follow the relevant user configuration and product contract.
+The active destination must be clear. When a Page Tool View is open, the owning Page remains the active Page context. When a nested Page is open, the current Page and its parent context remain understandable.
 
-Navigation must make the current location and hierarchy clear, provide predictable back/parent navigation, and remain usable on narrow screens and with keyboard navigation. Fixed system links and user-created Page links must share a consistent row height and vertical rhythm; do not add unexplained separator padding or visual grouping that makes user Pages feel like a secondary application.
+### 3.2 Mobile
 
-## 3. Dashboard Design
+The mobile bottom navigation contains the four fixed system areas: Dashboard, Pages, Calendar and Settings.
 
-The Dashboard is a customizable canvas or grid.
+The mobile menu/drawer contains the full navigation tree, Tools launcher, user Pages, account actions and any navigation controls not suitable for the bottom bar. Tools must remain discoverable without relying on a desktop-only affordance.
 
-Supported widget behavior should eventually include:
+The drawer must have a clear open/close action and a predictable focus and dismissal model. Exact animation, breakpoints and component implementation belong to Phase 3/4.
 
-- Add
-- Remove
-- Enable or disable
-- Move
-- Resize
-- Reorder
-- Configure
-- Duplicate
-- Collapse
-- Hide and show
+### 3.3 Page navigation visibility
 
-The main Dashboard should prioritize reading and using information. Editing layout should be available through Settings or a clearly enabled edit mode.
+Page hierarchy and navigation visibility are independent.
 
-## 4. Greeting Design
+- A Page appears in navigation only when the user enables its navigation visibility.
+- A visible child of a hidden parent remains discoverable at the nearest visible navigation level (D-017).
+- Promoting a visible child in the navigation tree must not change its stored `parentId`.
+- Breadcrumbs, Page Builder hierarchy and parent/child relationships continue to show the real hierarchy.
+- A hidden parent is not made visible solely because a descendant is visible.
+- Search results include matching visible Pages and enough visible ancestors to preserve navigation context. Hidden ancestors do not become navigation links merely to satisfy search.
+- Dashboard pinning and explicit navigation visibility must have clear, non-contradictory semantics. A Page's Dashboard visibility and sidebar visibility are separately understandable settings; any automatic promotion behavior must be explained and reversible.
+- Archived and trashed Pages do not appear as active navigation destinations.
 
-The greeting is configurable and supports:
+### 3.4 Navigation behavior
 
-- Enable or disable greeting
-- Fixed greeting prefix
-- Time-based greeting
-- Custom greeting mode
-- Display name toggle
-- Morning, afternoon, evening, and night messages
+| User action | Expected result |
+|---|---|
+| Select Dashboard | Open the configured overview |
+| Select Pages | Open the Page Builder |
+| Select Tools | Open Tool discovery |
+| Select Calendar | Open Calendar |
+| Select Settings | Open Settings |
+| Select a visible user Page | Open that Page |
+| Select a Page Tool View | Open the view while retaining the owning Page as active context |
+| Select a Node link | Open Node detail without changing Page hierarchy |
+| Search Pages | Show matching visible Pages and relevant visible ancestors |
+| Expand/collapse a Page | Change navigation presentation only |
+| Hide a Page from navigation | Remove its navigation link without deleting or moving it |
+| Pin a Page to Dashboard | Change Dashboard presentation; any navigation promotion follows the explicit saved rule |
+| Open Tools on mobile | Use the mobile drawer, not an extra bottom-bar system slot |
 
-Default example:
+### 3.5 Route and compatibility policy
 
-`Assalamualaikum, Good morning, Anas`
+Canonical destinations:
 
-The design must allow the user to replace the Islamic prefix with another greeting or disable it.
+| Route | Product destination |
+|---|---|
+| `/` | Dashboard |
+| `/pages` | Pages Builder |
+| `/page/:pageId` | Page overview/runtime |
+| `/page/:pageId/:viewKey` | A configured Page Tool View or Page history view |
+| `/pages/node/:nodeId` | Node detail |
+| `/tools` | Tool launcher |
+| `/tools/:toolKey` | Standalone Tool |
+| `/calendar` | Calendar |
+| `/settings` | Settings hub |
+| `/settings/...` | Settings sections |
 
-## 5. Node Builder Design
+Compatibility routes are not primary navigation:
 
-The Node builder should guide the user through:
+- `/workspace` redirects to `/pages`.
+- `/workspace/node/:nodeId` must resolve to the matching Node detail route while preserving the actual Node ID.
+- `/habits`, `/pomodoro`, `/exercise` and `/study` remain available until the corresponding replacement and any required migration pass their acceptance gates. Only then may each route redirect to its canonical Tool/Page destination (D-018).
+- `/timetables` remains a non-primary compatibility surface. Do not expand it as a separate product or remove/redirect it until a distinct role and Calendar integration are explicitly accepted (D-018).
+- Legacy routes and collections must remain covered by backup/export and must not be deleted as a navigation cleanup shortcut.
 
-1. Identity
-2. Structure
-3. Fields
-4. Capabilities
-5. Capability configuration
-6. Visibility
-7. Dashboard/presentation
-8. Save and review
+A route being present in code does not make it a primary product surface. A route being absent from navigation does not authorise data deletion.
 
-The builder must support returning to earlier steps and editing an existing Node. It should not be a one-time irreversible wizard. The Node Identity editor must list both built-in and active user-created capability definitions; selected custom capabilities retain their stable `custom:<id>` references and expose their configured fields in Node detail.
+## 4. First-run and onboarding journey
 
-## 6. Node Detail Design
+### 4.1 Entry and completion
 
-A Node detail screen should present:
+1. An unauthenticated user sees Sign in and Create account.
+2. Successful account creation or sign-in enters the protected application gate.
+3. A user without a completed profile enters Profile Setup.
+4. Profile Setup collects the required display name and offers a small set of optional personalisation choices.
+5. First-run preferences use device locale/timezone defaults where supported. New accounts use the device-detected IANA timezone, with Asia/Kolkata only as the fallback when detection is unavailable (D-020). Existing saved settings are not silently overwritten.
+6. The user may optionally name a first Page. This is a Page, not a Node. Leaving it blank is valid and must not create a placeholder Page or Node.
+7. Setup completes only after all required profile/configuration writes have succeeded. A partial failure must leave the user able to retry without creating duplicate Pages or falsely marking onboarding complete.
+8. The user enters Dashboard.
 
-- Node identity
-- Parent and child navigation
-- Custom fields
-- Attached capabilities
-- Activity/history
-- Relationships
-- Daily progress input and calculated progress (derived parent progress averages active children)
-- Visibility and configuration controls
-- Archived Node recovery and restore
+### 4.2 Onboarding principles
 
-The design must avoid assuming that all Nodes have the same fields or capabilities. Schema editing must preserve existing dated values and activity when fields or tracking rules change; field definitions require stable IDs and unambiguous names.
+- Do not ask the user to choose a profession, student status, life category or predefined productivity method.
+- Do not require the user to create a Page, Node, Tool View, Dashboard widget or Calendar event to finish onboarding.
+- Do not seed sample records or a default Page without explicit user action.
+- Explain the four system areas and the separate Tools launcher briefly; avoid teaching the entire product before the user can enter it.
+- Keep identity required only where needed for the account profile; other preferences remain editable later.
+- Provide Back and clear progress for multi-step setup.
+- Preserve entered values when validation or persistence fails.
+- Do not offer a primary Hijri Calendar choice while the first-release primary grid is Gregorian (D-023). Secondary Hijri display may be configured.
+- Show non-English languages as **Partial translation** with a clear explanation that untranslated feature copy falls back to English (D-021).
+- Password recovery is a required first-release authentication workflow, owned by Phase 5 (D-024); do not imply it is already implemented in Phase 2.
 
-## 7. Page Builder UX
+### 4.3 First successful user journey
 
-The **Pages** area (`/pages`) is the Page Builder (formerly called Workspace), not a generic folder manager. The primary action is **Create page**. Users can create root Pages or child Pages to form any hierarchy they want.
+The target first-success journey is:
 
-A new Page is intentionally empty. The user chooses its data fields, capabilities, child-content support, sidebar visibility and future presentation. The runtime must not render sections that were not configured. The Create Page form should offer an optional, collapsed-by-default feature checklist before saving. Each option must briefly explain what it enables; selecting none creates a blank Page. Users can revise these choices later in the Page Builder.
+1. Sign in/create account.
+2. Complete the short profile and optional personalisation setup.
+3. Arrive at Dashboard with clear, non-blocking next actions.
+4. Choose **Create a Page** (or enter Pages directly).
+5. Give the Page a name; choose optional identity details.
+6. Optionally expand the feature checklist and select the functionality needed. Selecting nothing creates a genuinely blank Page.
+7. Save and open the Page.
+8. Add/configure a Tool View or create a Node only when useful.
+9. Create one real record or enter Page data.
+10. See the saved result in the Page and, where applicable, in the same standalone Tool or Calendar/Dashboard view.
+11. Refresh and confirm the record remains available.
 
-For each Page, the builder must make these controls understandable:
+The user can stop after onboarding and use Dashboard, Calendar, Tools or Settings without creating a Page. This is a valid empty starting state, not an onboarding failure.
 
-- Name, icon, color, description
-- Parent Page
-- Data fields
-- Capabilities
-- Capability configuration
-- Show in left sidebar
-- Sidebar order
-- Allow dashboard presentation
-- Dashboard order
-- Collapsed-by-default behavior
+### 4.4 Dashboard first-run state
 
-A Page is only shown in the left sidebar when the user enables its navigation visibility. This keeps the sidebar user-defined instead of mirroring the entire hierarchy automatically.
+When no Pages or Dashboard widgets are configured, show a calm explanation and useful actions such as **Create a Page**, **Explore Tools** and **Configure Dashboard**. Do not fabricate metrics, demo records or activity.
 
-**Current implementation notes reconciled 2026-12-13 against source baseline e6acb1d. No UI/browser checks were run during this documentation-only update; see CURRENT_VERIFICATION.md for the exact verification baseline.**
+## 5. Pages Builder journey
 
-- Pages are created and configured in the Pages area (`src/pages/Pages.jsx`), the canonical Page Builder: root/child Page creation, identity, Page custom fields, capabilities and their configuration, tool-view placements, child-content support, primary navigation, Dashboard pinning, independent sidebar/Dashboard ordering, and collapsed-by-default sidebar branches.
-- The Page runtime (`src/pages/UserPage.jsx`) renders only configured fields, capabilities and tool views. Page field values persist on the Page document; Nodes created from a Page carry a Page association but remain separate Node records.
-- `/settings/configuration` (`src/pages/Settings.jsx`) still contains overlapping Page configuration controls. Treat Pages as the canonical Page Builder; avoid adding further duplicate Page-builder behavior to Settings while parity and consolidation are assessed. Node identity, hierarchy and schema editing belong in Node Detail/Node surfaces, not a Settings-level Node Builder.
-- **Resolved 2026-12-03:** new Pages default to `showInNavigation: false` and `showOnDashboard: false`. Users explicitly opt into sidebar or Dashboard visibility. Existing saved Page configuration is unchanged; regression coverage is in `scripts/test-pageLifecycle-data.mjs`.
-- The sidebar lists Dashboard, Pages, Tools and Calendar as fixed entries, then user Pages whose navigation visibility is on and that are not archived or trashed. Page links follow saved navigation order. Settings and Sign out are in the sidebar footer. The mobile bottom bar shows Dashboard, Pages, Calendar and Settings.
-- The legacy `/workspace` route only redirects to `/pages`.
+### 5.1 Purpose and layout
 
-## 8. Page Runtime UX
+Pages is the only Page Builder. Its job is to create and manage user workspaces and their configuration.
 
-Opening a Page displays its identity, data fields, attached capabilities, child Pages, and activity/history. A **Configure** action opens the Pages area with that Page selected for editing (`/pages?edit=<pageId>`).
+The primary Page Builder view should make these tasks easy to discover:
 
-## 9. Settings Design
+- Create a root Page.
+- Create a child Page within a selected parent.
+- Search and browse the recursive Page hierarchy.
+- Select a Page and edit its configuration.
+- Open the real Page runtime.
+- Configure fields, capabilities and Tool Views.
+- Set navigation and Dashboard visibility.
+- Archive, restore, move to Trash, restore from Trash and permanently delete a Page according to the lifecycle contract.
 
-Settings should be grouped into understandable sections:
+A split tree/editor layout is acceptable on wide screens. On narrow screens, the tree and editor must become sequential views with an obvious way to return to the Page list. Do not force a wide desktop editor onto mobile.
 
-- General
-- Appearance
-- Language and Region
-- Calendar and Time
-- Accessibility
-- Dashboard
-- Sidebar
-- Global capability definitions and Tool defaults
-- Notifications (delivery scope and behavior remain subject to D-016)
-- Data and Privacy
-  - JSON backup export and restore preview with explicit confirmation; restore only adds missing records, skips existing documents, and reports outcomes
-- Account
+### 5.2 Create Page
 
-Settings should explain consequences before destructive actions and should preserve unsaved changes safely. Non-English language choices are currently partial: navigation/shared labels are translated, while most feature copy remains English; the selector and explanatory copy must continue to identify that limitation.
+The basic creation flow is intentionally small:
 
-## 10. Calendar Design
+- Required: non-empty Page name.
+- Optional: icon, colour and description.
+- Parent: root Page by default; child creation is initiated from the intended parent context.
+- Optional feature checklist: collapsed by default and progressively disclosed.
+- No mandatory template or category.
+- No automatic sidebar or Dashboard visibility.
+- No default Node or sample content.
 
-Calendar views should support configurable:
+Skipping the optional checklist must create a genuinely blank Page. The user can change all choices later in Pages.
 
-- Primary and secondary calendar systems
-- Date format
-- Time format
-- Time zone
-- First day of week, using the saved user preference to order both weekday headings and the month-grid columns
-- Event visibility
-- Node-linked event filtering
+### 5.3 Page configuration
 
-The interface should clearly distinguish standalone events from Page- and Node-associated events. Page and Node associations are independent selectors; an event may have either, both, or neither.
+The Page editor owns:
 
-## 11. Accessibility Design
+- Name, icon, colour and description.
+- Parent Page and hierarchy.
+- Custom data fields.
+- Child-Page support and child Page management.
+- Supported capabilities and Tool View placements.
+- Per-Page Tool View configuration.
+- Sidebar visibility and ordering.
+- Dashboard visibility and ordering.
+- Collapsed-by-default navigation behavior where supported.
 
-Accessibility controls should include:
+Changes are drafts until saved. Switching Pages or leaving the editor with unsaved changes must prompt the user before discarding. Validation and save failures retain the complete draft and identify the fields or action that need attention.
 
-- Font and UI scale
-- Contrast
-- Theme
-- Density
-- Reduced motion
-- Keyboard navigation
-- Visible focus indicators
-- Large interaction targets
-- Screen-reader-friendly labels and structure
-- Notification and sound controls
+### 5.4 Capability and Tool View semantics
 
-## 12. Interaction Standards
+A capability describes behavior a Page or Node can support. A Tool is the reusable implementation of an activity. A Tool View is the configured interface for using that Tool's records inside a Page.
 
-- Buttons must clearly communicate their action.
-- Loading, success, empty, and error states must be visible.
-- Destructive actions require confirmation.
-- Forms must preserve input after validation errors.
-- Avoid unexplained icons without accessible labels.
-- Use consistent spacing, typography, and feedback patterns.
-- Do not hide important functionality only behind hover interactions.
+For record-oriented features that have a registered Tool, the Tool View is the Page's user-facing presentation. Do not render the same built-in feature twice through both a same-key capability section and a Tool View placement (D-022).
 
-## 13. Responsive Design
+The Page Builder should use one understandable path to add a record-oriented feature. It must not require the user to understand internal registry relationships. Node capability references remain a separate Node-level concept.
 
-The application must work on desktop and smaller screens.
+Multiple views may present the same underlying records when their scopes allow it. View filters, layout, grouping and visible fields are independent presentation settings. They must not create duplicate records or overwrite another view's configuration.
 
-Grid layouts should degrade gracefully. Controls must remain usable without precise pointer interaction. Keyboard navigation must be considered for all builder and configuration interfaces.
+### 5.5 Page hierarchy
 
-## 14. Node Presentation
+- Any Page may contain child Pages recursively.
+- A Page with children is a parent Page; “Master Page” is descriptive terminology, not a different entity type.
+- A child Page is a complete Page with its own identity, fields, Tool Views and history.
+- Page hierarchy and Node hierarchy are distinct.
+- Moving a Page changes its Page parent relationship only; it does not silently reparent Nodes or rewrite record ownership.
+- Hiding a Page from navigation does not delete, archive or move it.
+- A visible child under a hidden parent remains discoverable according to D-017.
 
-Node hierarchy and presentation are separate. A Node may be configured to appear in navigation, appear on the Dashboard, start collapsed, and have independent navigation/dashboard ordering. Dashboard bindings may reference a specific Node and capability without changing the underlying hierarchy.
+### 5.6 Page runtime
 
+A Page runtime presents only configured content. It may contain:
 
-## 15. Verified responsive and accessibility slices
+- Page identity and description.
+- Configured Page fields.
+- Configured Tool Views.
+- Child Pages.
+- Linked Nodes or records where explicitly configured.
+- Page activity/history.
 
-The authenticated browser suite checks primary work surfaces at 320px, 375px, 768px and 1280px widths for horizontal overflow. Keyboard-focus visibility and reduced-motion preference behavior are covered. Node custom-capability fields have associated input labels, and Node progress feedback is exposed as a status. These checks are useful regression gates, not a substitute for a full screen-reader, contrast and WCAG 2.2 AA review.
+A Page runtime is not the Page schema editor. A **Configure Page** action opens Pages with the relevant Page selected. Empty Pages explain how to configure them without implying that data is missing or broken.
 
+### 5.7 Page lifecycle and destructive actions
 
-## 16. Product-surface ownership and UX consolidation
+- Archive hides a Page while preserving its data and history.
+- Trash uses the accepted Page lifecycle and retention rules. The UI states what happens to child Pages and when permanent deletion occurs.
+- Restore explains the scope of the restored subtree and must not silently restore descendants that were independently trashed before the parent operation.
+- Permanent deletion requires an explicit confirmation that names the affected Page subtree and explains that Page references are detached while underlying operational records/history are preserved where the architecture contract requires it.
+- Failure must be visible and retryable. Never claim deletion/restoration succeeded until persistence confirms it.
+- Node lifecycle is separate: first-release Nodes support archive/restore only, not Node Trash or permanent deletion (D-015).
 
-- Pages is the only Page creation and Page editing surface. Settings must not provide a second Page Builder.
-- Settings is the global system configuration surface. Each persisted preference must have one authoritative editor and one shared preference state contract; multiple forms must not independently overwrite the same configuration document.
-- Tools are discovered through the Tools launcher. A Tool View placed on a Page is a configured presentation of the same underlying records, not a second feature or duplicate data store.
-- Explain the difference between enabling a Page capability and placing a Tool View. The choice must be understandable at the point of configuration.
-- Onboarding must use the same product terminology and entity type as the action it performs. Do not label a Page creation action as Node creation.
-- Legacy specialist routes are not primary navigation surfaces unless a later UX decision establishes a distinct purpose. Under accepted D-018, preserve compatibility routes and records until replacement and migration behavior are verified; Timetables remain non-primary.
-- The desktop and mobile navigation must provide a discoverable path to Tools. The fixed system areas remain Dashboard, Pages, Calendar and Settings.
-- The current language catalogue is partial. The UI must not imply complete translation until all user-facing strings for a language are translated and verified.
+## 6. Node experience
 
+Node detail is the place to inspect and edit one general-purpose organisational entity.
 
-## 17. Approved first-release interaction rules
+The user should be able to understand:
 
-- Node detail offers archive/restore; it does not offer Node Trash or permanent deletion (D-015).
-- Task recurrence is labelled **Repeat**. Reminder-time controls explain that they store a preferred time and do not currently deliver notifications (D-016).
-- A child Page explicitly enabled for navigation remains discoverable even if its parent is hidden. Its actual hierarchy and breadcrumbs remain intact (D-017).
-- Legacy specialist routes remain compatibility paths until their replacement workflows and migrations pass acceptance; they are not primary navigation (D-018).
-- The language selector clearly marks non-English catalogues as partial; English is the only fully supported first-release language (D-021).
-- A Page Builder must prevent duplicate same-key capability and Tool View surfaces (D-022).
-- Gregorian is the first-release primary Calendar grid. Secondary Hijri dates may be shown; the UI must not imply that a Hijri primary grid exists before it is implemented and verified (D-023).
+- Node name and description.
+- Actual Node parent and child relationships.
+- Custom fields and saved values.
+- Attached supported capabilities.
+- Activity/history and progress where applicable.
+- Page association or links where present.
+- Archive/restore state.
 
+Do not imply that a Node belongs to a Page merely because a Page displays it. Do not change Node hierarchy when Page hierarchy changes.
 
-## 18. Account recovery interaction
+Node creation and editing should be contextual and lightweight. Avoid forcing a fixed schema or fixed-depth hierarchy. Node names and structure are user-defined. A Node may be used for a project, responsibility, subject, goal or any other user concept.
 
-Password recovery is a required first-release account workflow (D-024). The sign-in surface must provide a discoverable reset path, accept an email address, and display a generic confirmation that does not reveal whether the address is registered. Loading, invalid input, network failure, rate limiting and successful request states must be accessible and recoverable. Email verification is not mandatory for the initial single-owner release.
+First-release lifecycle: archive and restore only. Do not expose a Node Trash or permanent-delete action (D-015).
+
+## 7. Tools and Tool Views
+
+### 7.1 Tool launcher
+
+The Tools launcher is the canonical place to discover available standalone Tools. Each entry should state:
+
+- Tool name.
+- Plain-language purpose.
+- Whether standalone use is available.
+- A clear **Open tool** action.
+- Where useful, the option or guidance to add it to a Page.
+
+Only registered, available Tools should be presented as launchable. Do not show unimplemented future capabilities as if they work.
+
+Global Tool defaults belong to the Tools/settings contract. Page-specific view configuration belongs to the Page Builder and must override defaults without mutating other Page views.
+
+### 7.2 Standalone and embedded behavior
+
+- Standalone Tool and Page Tool View use the same Tool contract and underlying records.
+- Opening a Tool standalone does not create a Page.
+- Adding a Tool View to a Page does not create a second copy of its records.
+- Record scope and associations must be explained where a user can otherwise mistake “all records” for “records associated with this Page”.
+- Removing a Tool View removes that presentation, not the underlying records or history.
+- A Tool View has one stable placement identity and independent view configuration.
+- Same-key duplicate surfaces and duplicate placements are prevented (D-022).
+
+## 8. Feature workflow contracts
+
+The following are target user-facing workflows. They define product behavior and terminology, not a claim that every workflow is currently implemented or verified.
+
+### 8.1 Tasks
+
+Purpose: capture and complete actionable work.
+
+Create flow:
+1. Enter a clear task name.
+2. Set a deadline (defaults to today where the current product contract specifies).
+3. Choose priority.
+4. Optionally set a Repeat rule.
+5. Optionally set a preferred reminder time.
+6. Optionally set an estimate in minutes.
+7. Save.
+
+Use **Repeat** for recurrence. A reminder time is stored preference metadata only; do not imply a notification will be delivered until a delivery service is implemented and verified (D-016).
+
+Task views should make open/completed state, due date and priority understandable. Completion, editing and reopening preserve the record's identity and history. Calendar displays supported task deadlines from the canonical Task records; it does not create duplicate deadline records.
+
+### 8.2 Focus Sessions
+
+Purpose: structured focus and rest cycles.
+
+The workflow supports configurable focus duration, short break, long break and sessions-until-long-break; optional Task/Node/Page context; start, pause, resume, reset and completion; and saved completed-session history.
+
+Long-break behavior must be explicit in settings and session feedback. A paused or active session must not be presented as completed. The legacy Pomodoro route remains a compatibility path until Focus Sessions replacement and history preservation pass acceptance (D-018).
+
+### 8.3 Timer
+
+Purpose: measure elapsed time for an activity and record it.
+
+Timer is distinct from Focus Sessions: it measures duration and does not impose focus/break cycles. Users can start/stop and use supported manual entry. Saved entries appear in the relevant history. Do not label Timer as Pomodoro.
+
+### 8.4 Habits
+
+Purpose: track recurring behaviors.
+
+A Habit has a name, repeat pattern (daily, weekly or monthly as supported), optional preferred reminder time, check-ins and history. Streaks are derived from the defined cadence and saved check-ins.
+
+Reminder time is metadata only; no notification delivery is promised (D-016). Preserve history when a Habit is edited or archived.
+
+### 8.5 Goals
+
+Purpose: track a measurable outcome.
+
+A Goal defines a name, target, unit, period/date range and progress entries. The interface explains the target as the destination and the unit as what is being measured. Progress history is inspectable. Editing, status changes and archive must not erase earlier progress.
+
+### 8.6 Workouts
+
+Purpose: record training sessions.
+
+A workout may record exercises, sets, repetitions, load, duration and date. Units must be clear. Session and volume summaries derive from saved records rather than a disconnected duplicate total.
+
+### 8.7 Measurements
+
+Purpose: record dated values.
+
+A measurement has a name, value, unit and date. The user can inspect history and compare with previous values. Measurement records are not the same as workout records.
+
+### 8.8 Analytics
+
+Purpose: summarise real source records.
+
+Analytics is a derived presentation, not a separate duplicate data store. Every chart or metric must have an understandable label, period and source meaning. Empty states explain when there is insufficient source data. Charts need accessible text summaries.
+
+### 8.9 Study and Work
+
+Study/Work is a use case built over the universal core Node hierarchy and supported capabilities, not a separate fixed-depth schema or parallel permanent Node model (D-019).
+
+The legacy `/study` route and legacy study namespace remain compatibility sources until Phase 7 migration and replacement acceptance preserve IDs, hierarchy, fields, values, activity and references.
+
+### 8.10 Timetables
+
+Timetables remain a non-primary compatibility surface. Phase 2 does not approve expansion into a separate standalone scheduling product. Existing route and records are preserved. Any future role must be defined around a clear Calendar integration and accepted before new product investment or route retirement (D-018).
+
+## 9. Calendar experience
+
+Calendar is the time-oriented system surface.
+
+The first-release primary month grid is Gregorian. Secondary Hijri dates may be displayed. Do not offer a primary Hijri grid until a real Hijri grid has been implemented and verified (D-023).
+
+Calendar should provide:
+
+- Previous/next month and Today navigation.
+- A clear selected date.
+- Weekday headings ordered by the saved first-day-of-week preference.
+- Events and supported open Task deadlines.
+- A selected-day detail area with event/deadline context.
+- Event create, edit and delete flows.
+- Supported recurrence controls.
+- Optional Page association for events.
+- Configured locale, date/time format and timezone behavior.
+- Clear empty states for days without scheduled items.
+
+Calendar must distinguish an event from a Task deadline. A reminder-time metadata field is not a scheduled Calendar event and does not mean a notification will be sent. Recurrence uses the label **Repeat** where applicable.
+
+## 10. Dashboard experience
+
+Dashboard is a personalised overview, not a Page Builder or a settings editor.
+
+- The optional greeting and live clock area sit outside the widget grid where configured.
+- The grid displays saved widgets and their source data.
+- Users configure widgets/layouts through Settings or an explicitly defined edit mode; the Dashboard itself prioritises reading and using information.
+- A widget links to the underlying Page, Tool, Node or record when a meaningful destination exists.
+- Removing or hiding a widget changes presentation only; it does not delete its source records.
+- No fabricated metrics, demo activity or placeholder statistics.
+- Empty state gives a clear route to Create a Page, Explore Tools or Configure Dashboard.
+- Multiple Dashboard layouts are a configuration capability; switching layouts must not alter underlying records.
+
+## 11. Settings experience
+
+Settings is the single home for global configuration. It should be organised into clear sections and avoid duplicating Page management.
+
+Target sections:
+
+1. **General and account:** display name and account-related settings.
+2. **Appearance:** theme and presentation preferences.
+3. **Language and region:** language, locale and honest partial-translation labels.
+4. **Calendar and time:** timezone, date/time format, first day of week, primary/secondary calendar behavior.
+5. **Accessibility:** scale, density, contrast, reduced motion, keyboard and control-size preferences.
+6. **Dashboard:** layouts and widget configuration.
+7. **Tools:** global defaults where supported.
+8. **Data and privacy:** export, backup preview, additive restore, and data-related controls.
+9. **Page retention entry points:** links or status for Page archive/Trash only where the lifecycle design assigns them; Page editing remains in Pages.
+
+Each persisted preference has one authoritative editor and one shared state contract. Do not create independent forms that write the same configuration fields.
+
+Page identity, hierarchy, fields, capabilities, Tool Views and navigation visibility are not Settings responsibilities. They belong in Pages. Settings may link to Pages but must not offer a second Page Builder.
+
+Existing route `/settings/configuration` is retained during transition until Phase 4 consolidates Settings. It must not remain a competing Page editor in the target UX. The exact redirect/alias behavior is implemented and verified by Phase 4.
+
+## 12. System feedback and recovery journeys
+
+### 12.1 Loading
+
+- Show loading feedback when the requested data is genuinely unresolved.
+- Keep the user's current context visible where practical.
+- Avoid indefinite silent loading. A failed subscription/read transitions to an error state with a retry path.
+- Do not show empty-state copy while data is still loading.
+
+### 12.2 Empty states
+
+An empty state explains:
+1. What this area is for.
+2. Why it is empty (when known).
+3. One useful next action.
+4. An optional secondary action only when it is relevant.
+
+Examples:
+- No Pages: **Create a Page to organise something your way.**
+- Empty Page: **This Page is empty. Add a field or a Tool View when you are ready.**
+- No Tool records: explain how to create the first record.
+- Empty Calendar day: explain that no supported events or deadlines are scheduled for that date.
+- Empty Dashboard: offer Create a Page, Explore Tools and Configure Dashboard.
+
+Do not treat an intentionally blank Page as an error.
+
+### 12.3 Validation
+
+- Validate at the point of entry and again at the persistence/domain boundary.
+- Associate errors with the relevant field where possible.
+- Explain what is wrong and how to correct it.
+- Preserve all valid user input when validation fails.
+- Do not silently coerce or discard meaningful values.
+
+### 12.4 Save and mutation feedback
+
+- Disable duplicate submission while a mutation is in progress.
+- Show an explicit saving state.
+- Show success only after persistence confirms success.
+- Show actionable failure feedback.
+- Keep the user's draft after a failed save and allow retry.
+- For ambiguous network acknowledgements, use stable identity/idempotent retry behavior rather than creating duplicates.
+
+### 12.5 Destructive actions
+
+Before archive, Trash, permanent deletion or destructive restore:
+- Name the affected item.
+- Explain the scope (including child Pages or linked records where relevant).
+- Explain whether the action is reversible and the retention period where applicable.
+- Use a clear cancel action.
+- Do not use vague labels such as “Continue” for irreversible actions.
+- Report the confirmed result and any partial failure accurately.
+
+### 12.6 Network and subscription failures
+
+- Distinguish no data from data that could not be loaded.
+- Provide Retry without requiring a full browser reload when the owning feature supports it.
+- Keep existing drafts visible.
+- Do not silently replace a previous successful snapshot with an empty list on error.
+- Show a non-blocking connectivity state only when it helps explain a failed action.
+
+## 13. Responsive workflow requirements
+
+### Wide desktop
+
+- Persistent sidebar and main content region.
+- Page Builder may use a tree/editor split.
+- Dense tables and multi-column forms may be used where they remain readable.
+- Main actions remain in predictable locations.
+
+### Tablet
+
+- Navigation and editor panes adapt without forcing horizontal scrolling.
+- Secondary panels may move below primary content.
+- Touch targets remain comfortable.
+
+### Mobile
+
+- Four-item fixed bottom navigation for Dashboard, Pages, Calendar and Settings.
+- Full navigation and Tools remain available in the drawer.
+- Page Builder becomes a list-to-editor flow or another clear single-column pattern.
+- Forms stack vertically.
+- Dialogs and menus fit within the viewport and remain scrollable.
+- Calendar remains usable at seven columns without horizontal overflow.
+- Tool Views retain their primary action and essential information.
+- No essential function is hover-only.
+
+Exact breakpoints, spacing tokens, typography scale and component dimensions are Phase 3 decisions. App shell, drawer implementation and responsive route behavior are Phase 4 implementation.
+
+## 14. Accessibility and interaction requirements
+
+- Use semantic landmarks and heading order.
+- Every input has a programmatic label.
+- Icon-only controls have an accessible name and a visible focus indicator.
+- Keyboard users can reach every action in a logical order.
+- Menus/dialogs manage focus, Escape dismissal and focus restoration.
+- Status messages use appropriate live/status semantics; validation failures are associated with inputs.
+- Colour is never the only carrier of state.
+- Respect reduced-motion preferences.
+- Maintain readable contrast and scalable text.
+- Avoid hover-only information or actions.
+- Charts and visual metrics have text alternatives.
+- The visible wording explains consequential behavior in plain language.
+
+WCAG 2.2 AA remains the accessibility target. Phase 3 defines and implements the shared visual/component baseline; Phase 4 and feature owners verify their workflows.
+
+## 15. Product terminology and copy rules
+
+Use these terms consistently:
+
+| Use | Avoid |
+|---|---|
+| Page | Workspace (as a product entity) |
+| Child Page | Folder (unless describing a folder-like relationship informally) |
+| Node | Item when referring to the domain entity |
+| Tool | App/module when referring to a reusable feature |
+| Tool View | Duplicate capability screen |
+| Repeat | Recurrence where shown to ordinary users |
+| Preferred reminder time | Notification time when no delivery exists |
+| Focus Sessions | Pomodoro as the primary product name |
+| Timer | Pomodoro when describing elapsed-time measurement |
+| Archive / Restore | Delete when the data remains |
+| Trash / Permanently delete | Archive when describing Page lifecycle |
+
+Do not expose internal collection names, registry keys, implementation terms or migration markers in ordinary UI copy.
+
+## 16. Phase 2 acceptance criteria
+
+Phase 2 is complete only when all criteria below are satisfied in the authoritative documents and reconciled site map:
+
+1. Four system areas and the separate Tools launcher have unambiguous ownership and navigation.
+2. Desktop and mobile navigation, Page visibility, hidden-parent/visible-child behavior and search semantics are specified.
+3. Canonical routes and compatibility routes are mapped without authorising premature retirement or data deletion.
+4. Onboarding and the first successful user journey are documented without forcing a Page/Node/category.
+5. Page creation, editing, hierarchy, runtime, capability and Tool View semantics are clear and non-duplicative.
+6. Node and Page hierarchies and lifecycles are distinct.
+7. Tools launcher, standalone Tool and embedded Tool View behavior preserve shared record identity.
+8. Tasks, Focus Sessions, Timer, Habits, Goals, Workouts, Measurements, Analytics, Study/Work and Timetables have a defined purpose and entry point.
+9. Calendar and Dashboard responsibilities are clear and consistent with accepted decisions.
+10. Settings has one global configuration responsibility and does not duplicate Page Builder behavior.
+11. Loading, empty, validation, save, network, retry and destructive-action journeys are specified.
+12. Responsive and accessibility requirements are explicit and assigned to their implementation phases.
+13. The historical site map is reconciled: obsolete assumptions removed or explicitly retained as compatibility/historical notes; no contradiction with PRD, Product Direction or accepted decisions.
+14. Every implementation gap found during UX reconciliation has a named owner phase and is not falsely marked fixed.
+15. Cross-document terminology, internal links and route references are consistent.
+
+## 17. Implementation boundary and known source observations
+
+Phase 2 defines target behavior. It does not implement the following later-phase work:
+
+- Phase 4: Sidebar navigation for visible children under hidden parents (D-017/AUD-032), active Page context for embedded Tool Views and search ancestor expansion (AUD-048), Settings route consolidation and mobile drawer behavior.
+- Phase 5: onboarding write-order/retry safety (AUD-028), first-run copy/control corrections and password recovery (D-024).
+- Phase 7: Page Builder duplicate same-key surface prevention (D-022), Page creation feature checklist and Page/Node platform behavior.
+- Phase 8/9: Calendar, Dashboard and feature-consumer integration.
+- Phase 10/11: broad accessibility, security, quality and release gates.
+
+Source review against current main found UX-relevant gaps that must remain visible until their owning phases verify them:
+
+- Profile Setup currently labels its optional first Page field as a “first node” in supporting copy/state naming and uses “Workspace” in a card; it creates a Page. The target copy and data concept are Page (AUD-020).
+- Profile Setup currently exposes a primary Hijri choice even though D-023 requires a Gregorian primary grid until a real Hijri grid is verified.
+- Sidebar currently filters navigation by visible parent relationships and does not implement D-017's visible-child promotion. It also needs embedded Tool View active-state and search-ancestor behavior (AUD-032/AUD-048).
+- SettingsHub and the legacy configuration route expose Page configuration overlapping the canonical Pages Builder (AUD-033/AUD-105).
+- Page Builder currently has separate capability and Tool View controls; D-022 requires preventing duplicate same-key Page surfaces.
+- The legacy Node compatibility redirect must preserve the requested Node ID; the current route declaration requires implementation review before it is considered correct.
+
+These are observations from source review, not Phase 2 fixes or verified browser failures. Their implementation remains with the owner phases above.
+
+## 18. Document authority
+
+- `prd.md` owns product requirements and acceptance criteria.
+- `architecture.md` owns technical/data contracts.
+- `PRODUCT_DIRECTION.md` owns concise product direction.
+- `docs/DECISIONS.md` owns durable accepted decisions.
+- This file owns UX and interaction contracts.
+- `docs/FOCUSOS_SITE_MAP.md` owns the route/surface/flow inventory.
+- `docs/MASTER_DEVELOPMENT_ROADMAP.md` owns phase order and exit gates.
+- `docs/FILE_OWNERSHIP_MATRIX.md` owns primary file ownership and freeze policy.
+- `CURRENT_VERIFICATION.md` owns observed verification evidence only.
+
+Do not duplicate these documents' responsibilities. When a later phase implements a contract, update implementation status and verification evidence in its owner documents without silently rewriting the target UX.
