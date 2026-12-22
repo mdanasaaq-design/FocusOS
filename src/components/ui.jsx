@@ -89,12 +89,14 @@ export function TextArea({ className = "", invalid = false, ...props }) {
 }
 
 export function Field({ id, label, hint, error, required = false, children, className = "" }) {
-  const hintId = hint ? `${id}-hint` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
+  const generatedId = useId();
+  const controlId = id || generatedId;
+  const hintId = hint ? `${controlId}-hint` : undefined;
+  const errorId = error ? `${controlId}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   const control = isValidElement(children)
     ? cloneElement(children, {
-        id: children.props.id || id,
+        id: children.props.id || controlId,
         "aria-describedby": [children.props["aria-describedby"], describedBy].filter(Boolean).join(" ") || undefined,
         "aria-invalid": error ? true : children.props["aria-invalid"],
         required: required || children.props.required,
@@ -104,7 +106,7 @@ export function Field({ id, label, hint, error, required = false, children, clas
   return (
     <div className={cx("focusos-field", className)}>
       {label && (
-        <label className="focusos-field-label" htmlFor={id}>
+        <label className="focusos-field-label" htmlFor={controlId}>
           {label}{required ? <span aria-hidden="true"> *</span> : null}
         </label>
       )}
