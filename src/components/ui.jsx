@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, useEffect, useRef } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useRef } from "react";
 
 const cx = (...values) => values.filter(Boolean).join(" ");
 
@@ -148,7 +148,7 @@ export function Alert({ tone = "info", title, children, className = "" }) {
 
 export function EmptyState({ title, description, action, icon, className = "" }) {
   return (
-    <section className={cx("focusos-empty-state", className)} aria-labelledby={title ? undefined : undefined}>
+    <section className={cx("focusos-empty-state", className)}>
       {icon && <div className="text-parchment-300" aria-hidden="true">{icon}</div>}
       <div className="max-w-md">
         {title && <h2 className="text-lg font-semibold">{title}</h2>}
@@ -212,6 +212,8 @@ export function MenuDisclosure({ label, children, className = "", align = "start
 
 export function Dialog({ open, onClose, title, description, children, footer, closeLabel = "Close", className = "" }) {
   const dialogRef = useRef(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -230,15 +232,15 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
     <dialog
       ref={dialogRef}
       className={cx("focusos-dialog", className)}
-      aria-labelledby={title ? "focusos-dialog-title" : undefined}
-      aria-describedby={description ? "focusos-dialog-description" : undefined}
+      aria-labelledby={title ? titleId : undefined}
+      aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}
     >
       {(title || onClose) && (
         <header className="focusos-dialog-header">
           <div className="min-w-0">
-            {title && <h2 id="focusos-dialog-title" className="text-lg font-semibold">{title}</h2>}
-            {description && <p id="focusos-dialog-description" className="mt-1 text-sm leading-6 text-parchment-300">{description}</p>}
+            {title && <h2 id={titleId} className="text-lg font-semibold">{title}</h2>}
+            {description && <p id={descriptionId} className="mt-1 text-sm leading-6 text-parchment-300">{description}</p>}
           </div>
           {onClose && <IconButton label={closeLabel} icon={<span aria-hidden="true">×</span>} onClick={() => dialogRef.current?.close()} />}
         </header>
