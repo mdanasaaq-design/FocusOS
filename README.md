@@ -1,6 +1,6 @@
 # FocusOS
 
-## Current development roadmap — 2026-12-21
+## Current development roadmap — 2026-12-22
 
 FocusOS is being developed as a Personal Operating System across three quality dimensions: Engineering, Product and Experience. The active sequential roadmap is docs/MASTER_DEVELOPMENT_ROADMAP.md; primary file ownership and freeze rules are in docs/FILE_OWNERSHIP_MATRIX.md.
 
@@ -20,6 +20,8 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - Audit findings and coverage: docs/CONTINUOUS_PRODUCT_AUDIT.md
 - Historical package plan/checklist: docs/PROJECT_AUDIT_AND_PHASE_PLAN.md and docs/PHASE_EXECUTION_CHECKLIST.md (not active)
 
+- [UX and interaction specification](design.md) — authoritative user journeys, navigation and interaction contracts.
+- [Canonical site map](docs/FOCUSOS_SITE_MAP.md) — routes, product surfaces and user-flow inventory.
 - [Master development roadmap](docs/MASTER_DEVELOPMENT_ROADMAP.md) — active sequential phases, dependencies and exit gates.
 - [File ownership matrix](docs/FILE_OWNERSHIP_MATRIX.md) — primary phase owner and freeze rules for every audited file.
 - [Continuous product audit](docs/CONTINUOUS_PRODUCT_AUDIT.md) — audit coverage, findings and requirements traceability.
