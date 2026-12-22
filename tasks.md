@@ -146,7 +146,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Run final exact-head CI after documentation closeout, review the full diff and pass the Phase 1 architecture exit gate (run #50821937323 on exact head 5d4dd258; verify and E2E passed; PR #93 squash-merged as 76702e2).
 
 ## Phase 2 — UX and information architecture
-**Status: Complete — exit gate passed on 2026-12-22; PR #94 final exact-head verification pending**
+**Status: Complete — exit gate passed, final exact-head CI passed, and PR #94 merged as 2b3b918 on 2026-12-22**
 
 - [x] Audit current routes, navigation, onboarding, Pages, Nodes, Tools, Calendar, Dashboard and Settings source behavior against PRD, Product Direction and accepted decisions.
 - [x] Map onboarding and the first successful user journey without forcing a Page, Node or predefined life category.
