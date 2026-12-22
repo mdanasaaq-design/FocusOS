@@ -421,7 +421,7 @@ Rules:
 
 **Route:** `/tools`
 
-Purpose: discover and launch reusable Tools independently of Pages. The launcher also owns global defaults for each Tool, keeping Tool-specific configuration next to the Tool it affects.
+Purpose: discover and launch reusable Tools independently of Pages. The launcher also owns global defaults for each Tool, keeping Tool-specific configuration next to the Tool it affects. The launcher also owns global defaults for each Tool, keeping Tool-specific configuration next to the Tool it affects.
 
 Each Tool card/list item:
 - Name.
@@ -429,6 +429,12 @@ Each Tool card/list item:
 - Clear Open tool action.
 - Availability based on the registered Tool definition.
 - No claim of support for unimplemented features.
+
+Global Tool defaults:
+- Show only registered settings supported by the selected Tool.
+- Explain that these are global defaults, not Page-specific view settings.
+- Show saving, success and failure states.
+- Page-level overrides remain isolated from global defaults.
 
 Global Tool defaults:
 - Live in the Tools launcher beside the Tool they configure.
@@ -722,9 +728,10 @@ Target groups:
 4. Calendar and time.
 5. Accessibility.
 6. Dashboard layouts and widgets.
-7. Tool defaults.
-8. Data and privacy.
-9. Data migration and compatibility tools only where explicitly supported; Page archive/Trash management remains in Pages.
+7. Global user-created capability definitions.
+8. Data and privacy, including supported compatibility imports.
+
+Global Tool defaults remain in the Tools launcher. Page archive/Trash management remains in Pages.
 
 ### 13.1 General and account
 
