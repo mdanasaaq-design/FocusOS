@@ -162,7 +162,7 @@ export function EmptyState({ title, description, action, icon, className = "" })
 export function Spinner({ label = "Loading", size = "md", className = "" }) {
   return (
     <span className={cx("inline-flex items-center gap-2", className)} role="status" aria-label={label}>
-      <span className={cx("focusos-spinner", size === "sm" && "h-3.5 w-3.5")} aria-hidden="true" />
+      <span className={cx("focusos-spinner", size === "sm" && "focusos-spinner-sm")} aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </span>
   );
