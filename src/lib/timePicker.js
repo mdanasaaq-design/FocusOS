@@ -29,6 +29,15 @@ export function formatTimeValue(hour12, minute, period) {
   return `${String(hour24).padStart(2, "0")}:${String(normalizedMinute).padStart(2, "0")}`;
 }
 
+export function updateTimeValue(value, changes = {}) {
+  const current = parseTimeValue(value);
+  return formatTimeValue(
+    changes.hour12 ?? current.hour12,
+    changes.minute ?? current.minute,
+    changes.period ?? current.period,
+  );
+}
+
 export function getMinuteOptions(currentMinute) {
   const standardMinutes = Array.from({ length: 12 }, (_, index) => index * 5);
   if (!Number.isInteger(currentMinute) || currentMinute < 0 || currentMinute > 59) {
