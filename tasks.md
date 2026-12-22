@@ -172,6 +172,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Add shared buttons, icon buttons, fields, inputs, forms, dialogs, disclosure menus, navigation rows, cards, tables, badges, empty states, loading and feedback primitives.
 - [x] Define responsive breakpoints, keyboard focus, semantic labels, target sizing, reduced-motion and forced-colours behavior.
 - [x] Implement high-contrast palette switching and density tokens across shared cards, navigation, forms, tables and primitives (AUD-053).
+- [x] Add automated semantic token contrast tests for default/high-contrast palettes and verify density, text scaling, focus, reduced-motion and forced-colours contracts.
 - [x] Fix TimePicker's silent minute rounding and add exhaustive valid HH:mm regression coverage for AUD-095.
 - [ ] Pass exact-head lint, unit/regression, production build and browser/CI acceptance; freeze Phase 3-owned files after verification.
 
