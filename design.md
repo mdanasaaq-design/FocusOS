@@ -100,7 +100,7 @@ Page hierarchy and navigation visibility are independent.
 - Breadcrumbs, Page Builder hierarchy and parent/child relationships continue to show the real hierarchy.
 - A hidden parent is not made visible solely because a descendant is visible.
 - Search results include matching visible Pages and enough visible ancestors to preserve navigation context. Hidden ancestors do not become navigation links merely to satisfy search.
-- Dashboard pinning and explicit navigation visibility must have clear, non-contradictory semantics. A Page's Dashboard visibility and sidebar visibility are separately understandable settings; any automatic promotion behavior must be explained and reversible.
+- Dashboard pinning promotes a Page to sidebar navigation through the defined automatic-promotion behavior. Track automatic promotion separately: unpinning removes only that automatic promotion and must not remove a separately enabled navigation setting.
 - Archived and trashed Pages do not appear as active navigation destinations.
 
 ### 3.4 Navigation behavior
@@ -458,9 +458,8 @@ Target sections:
 4. **Calendar and time:** timezone, date/time format, first day of week, primary/secondary calendar behavior.
 5. **Accessibility:** scale, density, contrast, reduced motion, keyboard and control-size preferences.
 6. **Dashboard:** layouts and widget configuration.
-7. **Tools:** global defaults where supported.
+7. **Capabilities:** account-wide user-created capability definitions and validated schemas. Pages selects definitions for Page use; Node detail manages Node attachment.
 8. **Data and privacy:** export, backup preview, additive restore, and data-related controls.
-9. **Page retention entry points:** links or status for Page archive/Trash only where the lifecycle design assigns them; Page editing remains in Pages.
 
 Each persisted preference has one authoritative editor and one shared state contract. Do not create independent forms that write the same configuration fields.
 
