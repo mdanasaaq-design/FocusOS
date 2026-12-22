@@ -166,13 +166,14 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Freeze Phase 2-owned specification files after merge; reopen only for a confirmed defect or approved contract change.
 
 ## Phase 3 — UI and design system
-**Status: Queued**
+**Status: In progress — implementation and regression coverage added; exact-head CI pending**
 
-- [ ] Finalise design tokens and component inventory.
-- [ ] Standardise forms, buttons, dialogs, navigation, cards and feedback.
-- [ ] Define responsive, keyboard, contrast and reduced-motion behavior.
-- [ ] Implement high-contrast and density tokens across the agreed UI surfaces and verify contrast/focus behavior (AUD-053).
-- [ ] Pass shared UI system acceptance.
+- [x] Finalise semantic colour, typography, spacing, radius, elevation and motion tokens; document the complete token contract in `docs/UI_DESIGN_SYSTEM.md`.
+- [x] Add shared buttons, icon buttons, fields, inputs, forms, dialogs, disclosure menus, navigation rows, cards, tables, badges, empty states, loading and feedback primitives.
+- [x] Define responsive breakpoints, keyboard focus, semantic labels, target sizing, reduced-motion and forced-colours behavior.
+- [x] Implement high-contrast palette switching and density tokens across shared cards, navigation, forms, tables and primitives (AUD-053).
+- [x] Fix TimePicker's silent minute rounding and add exhaustive valid HH:mm regression coverage for AUD-095.
+- [ ] Pass exact-head lint, unit/regression, production build and browser/CI acceptance; freeze Phase 3-owned files after verification.
 
 ## Phase 4 — Frontend application foundation
 **Status: Queued**
