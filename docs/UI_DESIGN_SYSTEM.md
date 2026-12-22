@@ -235,6 +235,8 @@ Phase 3 is complete only when:
 7. Reduced motion, forced-colours and visible focus behavior are implemented.
 8. TimePicker preserves all valid HH:mm minute values and does not silently round or wrap minutes.
 9. The brand mark, favicon and interface icon conventions are consistent.
-10. The implementation passes lint, unit/regression tests, production build and the applicable browser/CI verification.
+10. Automated token tests verify WCAG AA contrast for the semantic text/status palette in default and high-contrast modes, plus density, scale, focus and motion contracts.
+11. The implementation passes lint, unit/regression tests, production build and the applicable browser/CI verification.
+12. Documentation and the ownership matrix identify the new Phase 3 files and the remaining later-phase adoption work.
 11. Documentation and the ownership matrix identify the new Phase 3 files and the remaining later-phase adoption work accurately.
 
