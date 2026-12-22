@@ -435,6 +435,11 @@ button:disabled,
   to { transform: rotate(360deg); }
 }
 
+.focusos-spinner-sm {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
 .focusos-page-enter {
   animation: focusos-page-enter var(--focusos-motion-slow) var(--focusos-ease-standard) both;
 }
