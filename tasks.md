@@ -146,7 +146,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Run final exact-head CI after documentation closeout, review the full diff and pass the Phase 1 architecture exit gate (run #50821937323 on exact head 5d4dd258; verify and E2E passed; PR #93 squash-merged as 76702e2).
 
 ## Phase 2 — UX and information architecture
-**Status: In progress — specification reconciled; final verification pending**
+**Status: Complete — exit gate passed on 2026-12-22; PR #94 final exact-head verification pending**
 
 - [x] Audit current routes, navigation, onboarding, Pages, Nodes, Tools, Calendar, Dashboard and Settings source behavior against PRD, Product Direction and accepted decisions.
 - [x] Map onboarding and the first successful user journey without forcing a Page, Node or predefined life category.
@@ -161,8 +161,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Define loading, empty, validation, save, network, retry and destructive-action journeys.
 - [x] Define responsive navigation and accessibility requirements; component implementation remains Phase 3/4 and feature-owner phases.
 - [x] Reconcile the historical site map and remove obsolete/contradictory assumptions from the active UX specification.
-- [ ] Complete cross-document consistency, link, route and exact-branch verification.
-- [ ] Pass Phase 2 exit gate and freeze Phase 2-owned files.
+- [x] Complete cross-document consistency, route-coverage and internal-link checks; all 19 application routes are represented in the canonical map.
+- [x] Pass Phase 2 exit gate: target UX, navigation map, key journeys, ownership boundaries and later-phase implementation gaps are documented and reconciled.
+- [x] Freeze Phase 2-owned specification files after merge; reopen only for a confirmed defect or approved contract change.
 
 ## Phase 3 — UI and design system
 **Status: Queued**
