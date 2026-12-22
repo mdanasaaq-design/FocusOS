@@ -1,47 +1,70 @@
 /** @type {import('tailwindcss').Config} */
+const color = (token) => `rgb(var(--focusos-${token}) / <alpha-value>)`;
+
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
         ink: {
-          950: "#0E1013",
-          900: "#14171C",
-          800: "#1B1F26",
-          700: "#242932",
-          600: "#31373F",
-          500: "#454C56",
+          950: color("ink-950"),
+          900: color("ink-900"),
+          800: color("ink-800"),
+          700: color("ink-700"),
+          600: color("ink-600"),
+          500: color("ink-500"),
         },
         parchment: {
-          100: "#EDEAE2",
-          200: "#D9D4C7",
-          300: "#B7B0A0",
+          100: color("parchment-100"),
+          200: color("parchment-200"),
+          300: color("parchment-300"),
         },
         brass: {
-          400: "#D9B968",
-          500: "#C9A24B",
-          600: "#A8823A",
+          400: color("brass-400"),
+          500: color("brass-500"),
+          600: color("brass-600"),
         },
         teal: {
-          400: "#4F9A86",
-          500: "#3E7C6B",
-          600: "#2E5F52",
+          400: color("teal-400"),
+          500: color("teal-500"),
+          600: color("teal-600"),
         },
         clay: {
-          400: "#CB7360",
-          500: "#B85C4A",
-          600: "#96473A",
+          400: color("clay-400"),
+          500: color("clay-500"),
+          600: color("clay-600"),
         },
       },
       fontFamily: {
         display: ["'Source Serif 4'", "Georgia", "serif"],
         body: ["'Inter'", "system-ui", "sans-serif"],
       },
+      spacing: {
+        "focusos-1": "var(--focusos-space-1)",
+        "focusos-2": "var(--focusos-space-2)",
+        "focusos-3": "var(--focusos-space-3)",
+        "focusos-4": "var(--focusos-space-4)",
+        "focusos-5": "var(--focusos-space-5)",
+        "focusos-6": "var(--focusos-space-6)",
+        "focusos-8": "var(--focusos-space-8)",
+        "focusos-10": "var(--focusos-space-10)",
+        "focusos-12": "var(--focusos-space-12)",
+      },
       borderRadius: {
-        card: "14px",
+        control: "var(--focusos-radius-control)",
+        card: "var(--focusos-radius-card)",
+        panel: "var(--focusos-radius-panel)",
+        pill: "var(--focusos-radius-pill)",
       },
       boxShadow: {
-        card: "0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px rgba(0,0,0,0.35)",
+        card: "var(--focusos-shadow-card)",
+        overlay: "var(--focusos-shadow-overlay)",
+      },
+      screens: {
+        sm: "640px",
+        md: "768px",
+        lg: "1024px",
+        xl: "1280px",
       },
     },
   },
