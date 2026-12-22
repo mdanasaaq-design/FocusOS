@@ -1,3 +1,11 @@
+## 2026-12-22 — Phase 2 UX and information architecture (in progress)
+
+- Reconciled `design.md` into the authoritative UX and interaction contract for the four system areas, separate Tools launcher, Page/Node model, Tool Views, onboarding, feature workflows, Calendar, Dashboard, Settings, recovery states, responsive behavior and accessibility.
+- Replaced the historical pre-roadmap `docs/FOCUSOS_SITE_MAP.md` inventory with a canonical route, surface and user-flow map aligned to the PRD and accepted decisions D-015–D-031.
+- Audited current application routes and the actual Sidebar, Pages, Page runtime, Node detail, Tool launcher, Settings, onboarding, Calendar and Tool/capability registry sources. Documented observed implementation gaps under their owner phases; no application code or data contracts changed.
+- Clarified configuration ownership: Pages owns Page composition/lifecycle; Settings owns global preferences and the user-created capability catalogue; Tools launcher owns global Tool defaults; Page Tool Views own per-Page presentation settings.
+- Documentation and exact-branch verification are pending; no application tests or production deployment are claimed.
+
 ## 2026-12-21 — Phase 1 engineering contracts (complete)
 
 - Added canonical date-key validation, timezone-aware date arithmetic, locale-aware date formatting, stable Calendar month-grid keys and a dedicated cross-timezone regression suite.
