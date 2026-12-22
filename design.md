@@ -41,13 +41,13 @@ User-created Pages are first-class navigation destinations when the user enables
 | Surface | Owns | Must not own |
 |---|---|---|
 | Dashboard | Read/use the configured overview; open linked content | Page editing, global preferences or a second configuration model |
-| Pages | Page creation, identity, hierarchy, fields, capabilities, Tool Views, visibility and Page lifecycle | Global preferences or a duplicate Settings editor |
+| Pages | Page creation, identity, hierarchy, fields, capability selection, Tool Views, visibility and Page lifecycle | Global preferences or a duplicate Settings editor |
 | Page runtime | Use configured Page content, Tool Views, child Pages, linked Nodes and Page history | Global tool defaults or Page schema editing |
 | Node detail | Node identity, Node hierarchy, fields, supported capability references, values, activity and archive/restore | Page hierarchy or Page navigation ownership |
-| Tools launcher | Discover and open standalone Tools; manage global Tool defaults | Page creation or a separate copy of records |
+| Tools launcher | Discover/open standalone Tools; manage global Tool defaults in the context of each Tool | Page creation or a separate copy of records |
 | Standalone Tool | Use the Tool and its shared records outside a Page | A separate data store from Page Tool Views |
 | Calendar | Browse dates, events, supported deadlines and selected-day details | A separate task or reminder database |
-| Settings | Global preferences, Dashboard layouts/widgets, accessibility, language/region, data/backup, account and system configuration | Page Builder controls |
+| Settings | Global preferences, Dashboard layouts/widgets, accessibility, language/region, global capability definitions, data/backup, account and system configuration | Page Builder controls or Page lifecycle management |
 
 A surface may link to another surface, but must not create a competing editor for the same entity or preference.
 
@@ -237,11 +237,13 @@ The Page editor owns:
 - Parent Page and hierarchy.
 - Custom data fields.
 - Child-Page support and child Page management.
-- Supported capabilities and Tool View placements.
+- Selection/attachment of supported capabilities and Tool View placements.
 - Per-Page Tool View configuration.
 - Sidebar visibility and ordering.
 - Dashboard visibility and ordering.
 - Collapsed-by-default navigation behavior where supported.
+
+Global user-created capability definitions are managed in Settings; Pages selects which definitions a Page uses. Node capability attachment remains in Node detail. This separates the account-wide catalogue from Page-specific composition.
 
 Changes are drafts until saved. Switching Pages or leaving the editor with unsaved changes must prompt the user before discarding. Validation and save failures retain the complete draft and identify the fields or action that need attention.
 
@@ -321,7 +323,7 @@ The Tools launcher is the canonical place to discover available standalone Tools
 
 Only registered, available Tools should be presented as launchable. Do not show unimplemented future capabilities as if they work.
 
-Global Tool defaults belong to the Tools/settings contract. Page-specific view configuration belongs to the Page Builder and must override defaults without mutating other Page views.
+Global Tool defaults belong in the Tools launcher alongside the Tool they configure. Page-specific view configuration belongs to the Page Builder and must override defaults without mutating other Page views. The launcher is the single editor for global Tool defaults; Settings must not duplicate them.
 
 ### 7.2 Standalone and embedded behavior
 
@@ -462,7 +464,7 @@ Target sections:
 
 Each persisted preference has one authoritative editor and one shared state contract. Do not create independent forms that write the same configuration fields.
 
-Page identity, hierarchy, fields, capabilities, Tool Views and navigation visibility are not Settings responsibilities. They belong in Pages. Settings may link to Pages but must not offer a second Page Builder.
+Page identity, hierarchy, fields, capability selection, Tool Views, navigation visibility and Page archive/Trash lifecycle are not Settings responsibilities. They belong in Pages. Settings may manage the global capability catalogue, but must not edit a Page's composition or offer a second Page Builder. Global Tool defaults remain in the Tools launcher.
 
 Existing route `/settings/configuration` is retained during transition until Phase 4 consolidates Settings. It must not remain a competing Page editor in the target UX. The exact redirect/alias behavior is implemented and verified by Phase 4.
 
