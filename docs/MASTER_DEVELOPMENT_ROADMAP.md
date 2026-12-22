@@ -1,6 +1,6 @@
 # FocusOS — Master Development Roadmap
 
-**Status:** Owner-approved development strategy; Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 2 merged into main through PR #94 as 2b3b918 on 2026-12-22. Phase 3 — UI and design system is queued.  
+**Status:** Owner-approved development strategy; Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 2 merged into main through PR #94 as 2b3b918 on 2026-12-22. Phase 3 — UI and design system is active on branch phase/3-ui-design-system.  
 **Adopted:** 2026-12-08  
 **Product objective:** Deliver FocusOS as a coherent, reliable, secure and intuitive Personal Operating System.
 
@@ -20,7 +20,7 @@ A feature is not complete because its screen exists or its code compiles. It mus
 
 - Work through phases in the order below. Only one phase is the active implementation phase at a time.
 - Complete the phase exit gate before starting its dependent phase.
-- Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 3 is now queued; continue sequentially and do not implement phases in parallel.
+- Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 3 is the active implementation phase; continue sequentially and do not implement phases in parallel.
 - Preserve existing working code and user data. Existing code is evidence to assess, not a reason to skip acceptance.
 - Every existing file has one primary owner phase in FILE_OWNERSHIP_MATRIX.md. New files must be assigned before or in the same change that creates them.
 - A file is frozen after its owner phase passes its exit gate. Later phases should consume its public contracts rather than redesigning it.
@@ -109,7 +109,8 @@ Exit gate:
 - Open product decisions are explicitly approved or excluded from scope.
 
 ### Phase 3 — UI and design system
-**Dependency: Phase 2**
+**Dependency: Phase 2 — satisfied**  
+**Status: In progress — implementation branch phase/3-ui-design-system**
 
 Purpose: establish one visual and interaction language before building the application shell.
 
@@ -121,12 +122,16 @@ Work:
 - Implement complete high-contrast and density tokens across the agreed surfaces, not only card/input borders and card padding (AUD-053).
 - Define icon and illustration usage.
 - Remove one-off component styling where a shared primitive is appropriate.
+- Correct the TimePicker minute-normalization defect (AUD-095); preserve all valid HH:mm values and cover minute/hour/period changes with regression tests.
 
 Exit gate:
-- Documented and implemented design tokens.
-- Reusable components cover the agreed common patterns.
-- Component states and responsive behavior are specified.
-- Accessibility baseline is built into the shared system.
+- Documented and implemented semantic colour, typography, spacing, radius, elevation and motion tokens.
+- Reusable primitives cover actions, fields, forms, cards, navigation rows, dialogs/disclosures, tables, loading, empty and feedback patterns.
+- Density and high-contrast modes affect all agreed shared surfaces and controls.
+- Component states, keyboard behavior and narrow-viewport behavior are specified and implemented.
+- Reduced-motion and forced-colours behavior is implemented.
+- TimePicker preserves arbitrary valid minutes; the regression suite covers all 1,440 valid HH:mm values.
+- Lint, unit/regression tests, production build and applicable browser/CI checks pass; documentation and ownership are reconciled.
 
 ### Phase 4 — Frontend application foundation
 **Dependency: Phase 3**
