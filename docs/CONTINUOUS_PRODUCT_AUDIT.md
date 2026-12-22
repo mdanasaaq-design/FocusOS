@@ -1766,11 +1766,11 @@ Pages.jsx lines 176–186 run an effect whenever the selectedPage object changes
 ### AUD-095 — TimePicker silently rounds valid timetable minutes and can wrap 60 minutes without carrying the hour
 
 **Severity:** P2 user-data integrity  
-**Status:** Confirmed value transformation mismatch — Phase 8 correction required
+**Status:** Phase 3 UI correction implemented on `phase/3-ui-design-system`; regression coverage added. Exact-head CI verification pending. Phase 8 retains consumer-level timetable integration verification.
 
 TimePicker.jsx lines 14–18 rounds any minute that is not a multiple of five to the nearest five-minute option. When the rounded result is 60, it applies modulo 60 and returns 00 without incrementing the hour. Timetable validation in lib/timetable.js accepts every valid HH:mm minute value (00–59), so values such as 09:58 are valid and can exist in persisted data. Opening such an entry displays 09:00; changing only the hour or AM/PM then writes the snapped 00 minutes, silently changing the stored time. Other non-five-minute values are also silently changed when the user interacts with the hour/period controls.
 
-**Required correction:** preserve arbitrary valid minutes when editing, or make five-minute snapping an explicit user-confirmed normalization that carries overflow into the hour and is reflected in the draft. Add unit/browser tests for 09:58, 09:59, 09:02, 12:58 and 23:59; changing hour or AM/PM must not silently change minutes or wrap the day.
+**Phase 3 correction:** the control now preserves the exact minute value when the hour or AM/PM changes and includes a non-five-minute persisted value as a selectable option. `src/lib/timePicker.js` owns validated HH:mm conversion and minute-option generation. `tests/timePicker.test.js` round-trips every valid minute of the day (1,440 values) and includes the named edge cases. The regression is included in `npm test`. Phase 8 must still verify the control in the live Timetable workflow and confirm persistence/reload behavior.
 
 ### Audit batch — 2026-12-13 continuation: shared UI primitives and build/runtime configuration
 
