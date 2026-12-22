@@ -1,31 +1,34 @@
 # FocusOS — Current Project Status
 
-## 2026-12-22 — Phase 2 UX and information architecture in progress
+## 2026-12-22 — Phase 2 UX and information architecture complete
 
 **Current phase:** Phase 2 — UX and information architecture  
-**Status:** Canonical UX and site-map specifications have been reconciled on `phase/2-ux-information-architecture`; final verification and PR acceptance are pending. Phase 3 has not started.
+**Status:** Phase 2 exit criteria passed on 2026-12-22. PR #94 is awaiting final exact-head CI after status-document reconciliation and merge into `main`. Phase 3 remains queued and must not start before the Phase 2 merge.
 
 ### Phase 1 baseline
 - Phase 0 and Phase 1 exit gates passed on 2026-12-21.
-- Phase 1 PR #93 is merged into `main` as `76702e2`; its exact-head CI run #50821937323 passed install, lint, unit tests, production build, five Firestore emulator suites and authenticated Playwright.
+- Phase 1 PR #93 is merged into `main` as `76702e2`; exact-head CI run #50821937323 passed install, lint, unit tests, production build, five Firestore emulator suites and authenticated Playwright.
 - Phase 1-owned implementation files remain frozen unless a reproduced defect, security/data-integrity issue or approved contract change requires reopening.
 - Known repository-wide quality work remains assigned to its owner phases: npm audit reported 12 advisories (3 moderate, 7 high, 2 critical); lint reported 23 warnings; the Auth chunk exceeded 500 KB. These are not Phase 2 findings.
 
-### Phase 2 work completed so far
+### Phase 2 completed work
 - Audited current routes and the actual App, Sidebar, Pages, Page runtime, Node detail, Tool launcher, Settings, onboarding, Calendar and capability/Tool registry sources against PRD, Product Direction and accepted decisions.
+- Rewrote `design.md` as the authoritative UX and interaction contract, including navigation, onboarding, Page/Node/Tool semantics, feature workflows, system feedback, responsive behavior and accessibility.
 - Replaced the stale pre-roadmap site-map inventory with a canonical route, surface and user-flow specification.
-- Rewrote `design.md` as the authoritative UX/interaction contract, including navigation, onboarding, Page/Node/Tool semantics, feature workflows, system feedback, responsive behavior and accessibility.
 - Clarified configuration ownership: Pages owns Page composition and lifecycle; Settings owns global preferences and the account-wide custom-capability catalogue; Tools launcher owns global Tool defaults; Page Tool Views own per-Page presentation overrides.
-- Recorded implementation gaps against their owner phases without claiming fixes. No application source, data model, dependencies, Firestore rules or deployment configuration changed.
+- Mapped all 19 current application routes to canonical or compatibility destinations.
+- Recorded implementation gaps against their owner phases without claiming fixes. No application source, data model, dependencies, Firestore rules, production data or deployment configuration changed.
 
-### Verification and remaining work
-- Final cross-document and branch-diff review is pending.
-- Documentation-only changes do not claim application tests, emulator tests or browser tests. Exact PR CI evidence will be recorded after it runs.
-- Phase 2 exit gate is not yet accepted. Phase 3 remains queued.
-- No production deployment or production-data operation was performed.
+### Verification
+- Initial exact-head CI run #51028400459 passed both jobs: npm ci, lint, unit tests, production build, Firestore emulator regressions and all 27 authenticated Playwright tests. The final status-document commit is undergoing the same CI gate before merge.
+- Lint completed with 23 existing warnings and zero errors. npm audit reported 12 existing advisories (3 moderate, 7 high, 2 critical). Neither was introduced or changed by this documentation phase; remediation remains assigned to Phase 10.
+- No application code changed and no production deployment or production-data operation was performed.
+
+### Next phase
+Phase 3 — UI and design system is queued. Begin only after PR #94 is merged and Phase 2-owned files are frozen.
 
 ### Active branch
-`phase/2-ux-information-architecture` — changes are limited to Phase 2 UX specifications plus required project-status/backlog tracking. PR and exact CI status will be recorded after creation.
+`phase/2-ux-information-architecture` — PR #94.
 
 
 ---
