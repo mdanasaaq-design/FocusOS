@@ -3,7 +3,7 @@ import { formatTimeValue, getMinuteOptions, parseTimeValue } from "../lib/timePi
 
 const HOURS_12 = Array.from({ length: 12 }, (_, index) => index + 1);
 
-const selectClass = "focusos-input w-auto text-center text-xs appearance-none";
+const selectClass = "focusos-input focusos-time-select text-center text-xs appearance-none";
 
 export default function TimePicker({ value, onChange, disabled = false, id }) {
   const generatedId = useId();
