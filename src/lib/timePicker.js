@@ -1,5 +1,3 @@
-export const DEFAULT_TIME_VALUE = "09:00";
-
 export function parseTimeValue(value) {
   if (typeof value !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) {
     return { hour12: 9, minute: 0, period: "AM" };
