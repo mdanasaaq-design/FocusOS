@@ -191,7 +191,7 @@ export function NavigationRow({ href, label, icon, active = false, badge, onClic
   }
 
   return (
-    <button type="button" className={classes} data-active={active ? "true" : undefined} onClick={onClick}>
+    <button type="button" className={classes} data-active={active ? "true" : undefined} aria-current={active ? "page" : undefined} onClick={onClick}>
       {content}
     </button>
   );
