@@ -589,6 +589,25 @@ html.high-contrast .focusos-alert[data-tone="warning"] {
   border-width: 2px;
 }
 
+/* Existing application controls consume the same density contract as new primitives. */
+html[data-density] nav a,
+html[data-density] nav button {
+  min-height: var(--focusos-row-height);
+  padding-block: 0.5rem;
+}
+
+html[data-density] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+html[data-density] select,
+html[data-density] textarea {
+  min-height: var(--focusos-control-height);
+  padding-block: 0.5rem;
+}
+
+html[data-density] table th,
+html[data-density] table td {
+  padding-block: calc(var(--focusos-control-padding) * 1.1);
+}
+
 /* A minimum target size is applied only when the saved preference requests it. */
 html.large-targets .focusos-button,
 html.large-targets .focusos-icon-button,
