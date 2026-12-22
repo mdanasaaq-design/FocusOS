@@ -613,7 +613,20 @@ html[data-density] table td {
   padding-block: calc(var(--focusos-control-padding) * 1.1);
 }
 
+html[data-ui-scale="large"] {
+  font-size: 110%;
+}
+
+html[data-ui-scale="extra-large"] {
+  font-size: 120%;
+}
+
 /* A minimum target size is applied only when the saved preference requests it. */
+html.large-targets button,
+html.large-targets a,
+html.large-targets input,
+html.large-targets select,
+html.large-targets textarea,
 html.large-targets .focusos-button,
 html.large-targets .focusos-icon-button,
 html.large-targets .focusos-input,
