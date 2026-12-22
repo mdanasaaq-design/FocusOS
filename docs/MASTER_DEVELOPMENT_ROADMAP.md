@@ -86,7 +86,7 @@ Exit gate:
 
 ### Phase 2 — UX and information architecture
 **Dependency: Phase 1 — satisfied**  
-**Status: Queued — not started**
+**Status: In progress — canonical UX and site-map specifications reconciled on 2026-12-22; final verification pending**
 
 Purpose: decide how people understand and use FocusOS before polishing or building screens.
 
