@@ -94,7 +94,7 @@ The drawer must have a clear open/close action and a predictable focus and dismi
 
 Page hierarchy and navigation visibility are independent.
 
-- A Page appears in navigation only when the user enables its navigation visibility.
+- A Page appears in navigation when the user explicitly enables navigation visibility or when a Dashboard pin creates a separately tracked automatic navigation promotion.
 - A visible child of a hidden parent remains discoverable at the nearest visible navigation level (D-017).
 - Promoting a visible child in the navigation tree must not change its stored `parentId`.
 - Breadcrumbs, Page Builder hierarchy and parent/child relationships continue to show the real hierarchy.
@@ -448,7 +448,7 @@ Dashboard is a personalised overview, not a Page Builder or a settings editor.
 
 ## 11. Settings experience
 
-Settings is the single home for global configuration. It should be organised into clear sections and avoid duplicating Page management.
+Settings is the home for account-wide preferences and system configuration. Tool-specific global defaults remain in the Tools launcher, and Page-specific configuration remains in Pages. Settings should be organised into clear sections and avoid duplicating Page management.
 
 Target sections:
 
