@@ -1,6 +1,6 @@
 # FocusOS — UI Design System
 
-**Status:** Phase 3 implementation contract  
+**Status:** Phase 3 implementation contract — exit gate verified in CI #51077698433 (PR #95; merge pending)  
 **Owner:** Phase 3 — UI and design system  
 **Depends on:** Phase 2 UX and information architecture  
 **Scope:** Visual tokens, shared UI primitives, responsive behavior and the accessibility baseline. This document supplements the frozen Phase 2 UX specification; it does not change product flows or surface ownership.

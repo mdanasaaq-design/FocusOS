@@ -1225,7 +1225,7 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 ### AUD-053 — High-contrast and density preferences affect only a subset of the interface
 
 **Severity:** P2 accessibility and experience completeness  
-**Status:** Phase 3 shared design-system correction implemented; automated token contrast regression added. Exact-head CI pending. Phase 10 retains route-level visual/accessibility verification.
+**Status:** Phase 3 shared design-system correction and automated token contrast regression verified in CI #51077698433. Phase 10 retains route-level visual/accessibility verification.
 
 `SystemPreferences.jsx:69-70` presents Density and High contrast as system-wide accessibility/presentation preferences. `preferences.js` applies the corresponding root attributes/classes, but `src/index.css:120-126` only changes card padding for density and only changes card/input border colours for high contrast. It does not define a high-contrast surface/text/link/focus palette or apply density consistently to navigation, lists, tables and other interactive surfaces. The current controls therefore promise broader system-wide behavior than the CSS implements.
 
@@ -1766,7 +1766,7 @@ Pages.jsx lines 176–186 run an effect whenever the selectedPage object changes
 ### AUD-095 — TimePicker silently rounds valid timetable minutes and can wrap 60 minutes without carrying the hour
 
 **Severity:** P2 user-data integrity  
-**Status:** Phase 3 UI correction implemented on `phase/3-ui-design-system`; regression coverage added. Exact-head CI verification pending. Phase 8 retains consumer-level timetable integration verification.
+**Status:** Phase 3 UI correction and exhaustive regression coverage verified in CI #51077698433. Phase 8 retains consumer-level Timetable persistence/reload integration verification.
 
 TimePicker.jsx lines 14–18 rounds any minute that is not a multiple of five to the nearest five-minute option. When the rounded result is 60, it applies modulo 60 and returns 00 without incrementing the hour. Timetable validation in lib/timetable.js accepts every valid HH:mm minute value (00–59), so values such as 09:58 are valid and can exist in persisted data. Opening such an entry displays 09:00; changing only the hour or AM/PM then writes the snapped 00 minutes, silently changing the stored time. Other non-five-minute values are also silently changed when the user interacts with the hour/period controls.
 
