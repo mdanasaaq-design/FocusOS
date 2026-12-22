@@ -59,7 +59,7 @@
 - design.md
 - docs/FOCUSOS_SITE_MAP.md
 
-### P3 — UI and design system (14 files)
+### P3 — UI and design system (15 files)
 
 - postcss.config.js
 - public/favicon.svg
@@ -74,6 +74,7 @@
 - src/lib/timePicker.js
 - tailwind.config.js
 - tests/timePicker.test.js
+- tests/uiTokens.test.js
 - docs/UI_DESIGN_SYSTEM.md
 
 ### P4 — Frontend application foundation (9 files)
@@ -218,6 +219,7 @@
 - src/components/ui.jsx — Phase 3; shared accessible UI primitives.
 - src/lib/timePicker.js — Phase 3; lossless HH:mm parsing/formatting and minute options.
 - tests/timePicker.test.js — Phase 3; exhaustive 1,440-value TimePicker regression coverage.
+- tests/uiTokens.test.js — Phase 3; semantic token, WCAG AA contrast and presentation-preference contract regression coverage.
 - docs/UI_DESIGN_SYSTEM.md — Phase 3; visual tokens, primitive contracts and accessibility baseline.
 
 ## 3A. New implementation/test file assignments
