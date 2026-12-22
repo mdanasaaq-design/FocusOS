@@ -31,7 +31,6 @@
 - The existing npm advisories and 23 lint warnings remain assigned to their owner phases.
 
 ---
-# FocusOS — Current Verification Baseline
 
 ## 2026-12-22 — Phase 2 final exact-head CI verification
 
