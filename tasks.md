@@ -146,22 +146,24 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Run final exact-head CI after documentation closeout, review the full diff and pass the Phase 1 architecture exit gate (run #50821937323 on exact head 5d4dd258; verify and E2E passed; PR #93 squash-merged as 76702e2).
 
 ## Phase 2 — UX and information architecture
-**Status: Queued**
+**Status: Complete — exit gate passed on 2026-12-22; PR #94 final exact-head verification pending**
 
-- [ ] Map onboarding and first successful user journey.
-- [ ] Finalise fixed navigation and Tools discovery.
-- [ ] Define Page/Node/Tool configuration workflows.
-- [ ] Consolidate Page Builder in Pages and global settings in Settings.
-- [ ] Define and enforce child Page navigation when an ancestor is hidden (AUD-032).
-- [x] Decide Repeat versus reminder-time metadata semantics (D-016); notification delivery remains a later feature/verification gate.
-- [x] Decide visible-child navigation semantics without parentId mutation (D-017); implementation remains Phase 2/4.
-- [x] Decide English-full / other-language-partial first-release policy (D-021); UI and translation coverage remain later-phase work.
-- [x] Decide same-key Page capability/Tool View duplicate prevention (D-022); implementation remains Phase 2/7.
-- [x] Decide Gregorian-primary first-release calendar with secondary Hijri display (D-023); true Hijri grid remains a future acceptance gate.
-- [x] Decide per-route compatibility and retirement prerequisites (D-018); route changes remain conditional on replacement verification.
-- [x] Approve universal core Node namespace for Study/Work; preserve IDs/history and migrate idempotently in Phase 7 (D-019).
-- [ ] Define empty, loading, success, validation and failure journeys.
-- [ ] Approve responsive navigation and core user flows.
+- [x] Audit current routes, navigation, onboarding, Pages, Nodes, Tools, Calendar, Dashboard and Settings source behavior against PRD, Product Direction and accepted decisions.
+- [x] Map onboarding and the first successful user journey without forcing a Page, Node or predefined life category.
+- [x] Finalise fixed system areas and separate Tools discovery, including desktop and mobile entry points.
+- [x] Define Page/Node/Capability/Tool/Tool View/Record distinctions and ownership boundaries.
+- [x] Define Page creation, hierarchy, editing, runtime, visibility, lifecycle and draft/error behavior.
+- [x] Define Settings as the global configuration surface; Pages remains the sole Page Builder. Define global capability catalogue ownership in Settings and Tool defaults in the Tools launcher.
+- [x] Define visible-child navigation semantics under hidden ancestors (D-017); implementation and authenticated browser verification remain Phase 4 (AUD-032).
+- [x] Define embedded Tool View active context and Page search behavior; implementation remains Phase 4 (AUD-048).
+- [x] Reconcile Tasks, Focus Sessions, Timer, Habits, Goals, Workouts, Measurements, Analytics, Study/Work and Timetables workflows and compatibility boundaries.
+- [x] Define Calendar and Dashboard responsibilities consistent with D-016, D-018, D-020, D-021 and D-023.
+- [x] Define loading, empty, validation, save, network, retry and destructive-action journeys.
+- [x] Define responsive navigation and accessibility requirements; component implementation remains Phase 3/4 and feature-owner phases.
+- [x] Reconcile the historical site map and remove obsolete/contradictory assumptions from the active UX specification.
+- [x] Complete cross-document consistency, route-coverage and internal-link checks; all 19 application routes are represented in the canonical map.
+- [x] Pass Phase 2 exit gate: target UX, navigation map, key journeys, ownership boundaries and later-phase implementation gaps are documented and reconciled.
+- [x] Freeze Phase 2-owned specification files after merge; reopen only for a confirmed defect or approved contract change.
 
 ## Phase 3 — UI and design system
 **Status: Queued**

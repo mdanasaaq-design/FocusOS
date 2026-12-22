@@ -1,36 +1,35 @@
 # FocusOS — Current Project Status
 
-## 2026-12-21 — Phase 1 complete
+## 2026-12-22 — Phase 2 UX and information architecture complete
 
-**Current phase:** Phase 1 — Architecture and engineering contracts  
-**Status:** Complete — exit gate passed on verified implementation head e16e8c4; Phase 2 is queued and has not started.  
-**Implementation branch:** phase/1-architecture-contracts  
-**PR:** #93 merged into main as squash commit 76702e2dd81e6131cbee55fe5a2f7102f616907e on 2026-12-21; no production deployment.
+**Current phase:** Phase 2 — UX and information architecture  
+**Status:** Phase 2 exit criteria passed on 2026-12-22. PR #94 is awaiting final exact-head CI after status-document reconciliation and merge into `main`. Phase 3 remains queued and must not start before the Phase 2 merge.
 
-### Phase 0 and source baseline
-- Phase 0 exit gate passed on 2026-12-21.
-- Audited e6acb1d baseline: 150 tracked files (77 under src/); pre-merge main base: 142 tracked files (72 under src/); current main after Phase 1 merge: 147 tracked files (72 under src/). Five additional domain modules exist only on unmerged PR #91 and are not assumed present in this Phase 1 branch.
-- Current continuous audit: 95 active findings (14 P1, 78 P2, 3 P3; no P0). Seven Phase 0 and three Phase 1 findings are verified/closed. AUD-030 is transferred to Phase 4 for preference readiness and consumer migration.
-- PR #91 remains open/draft as mixed-phase source material; it must not be merged wholesale.
-- PR #92 is superseded and closed; PR #93 is merged and carries the Phase 0 documentation forward with Phase 1 implementation. The Phase 0 audit inventory was reconciled before merge: the 150-file audited e6acb1d baseline is distinguished from the 142-file pre-merge main base, and five additional domain modules remain isolated on PR #91.
+### Phase 1 baseline
+- Phase 0 and Phase 1 exit gates passed on 2026-12-21.
+- Phase 1 PR #93 is merged into `main` as `76702e2`; exact-head CI run #50821937323 passed install, lint, unit tests, production build, five Firestore emulator suites and authenticated Playwright.
+- Phase 1-owned implementation files remain frozen unless a reproduced defect, security/data-integrity issue or approved contract change requires reopening.
+- Known repository-wide quality work remains assigned to its owner phases: npm audit reported 12 advisories (3 moderate, 7 high, 2 critical); lint reported 23 warnings; the Auth chunk exceeded 500 KB. These are not Phase 2 findings.
 
-### Phase 1 completed work
-- Shared date-key validation, timezone-aware arithmetic, locale formatting, month-grid keys and regression coverage.
-- Preference language validation aligned with the translation catalogue; device timezone policy and Asia/Kolkata fallback retained.
-- Firebase default-app reuse and duplicate emulator initialization protection under Vite HMR.
-- Node.js runtime contract declared and package/lockfile metadata aligned.
-- Environment-file ignore policy hardened; only .env.example is tracked.
-- Architecture, dependency direction, owner scope, stable identity, lifecycle, retry, backup, error-state and least-privilege workflow permission contracts documented and accepted (D-025–D-031).
-- Three Phase 1 audit findings closed (AUD-045, AUD-052, AUD-058); AUD-030 transferred to Phase 4.
+### Phase 2 completed work
+- Audited current routes and the actual App, Sidebar, Pages, Page runtime, Node detail, Tool launcher, Settings, onboarding, Calendar and capability/Tool registry sources against PRD, Product Direction and accepted decisions.
+- Rewrote `design.md` as the authoritative UX and interaction contract, including navigation, onboarding, Page/Node/Tool semantics, feature workflows, system feedback, responsive behavior and accessibility.
+- Replaced the stale pre-roadmap site-map inventory with a canonical route, surface and user-flow specification.
+- Clarified configuration ownership: Pages owns Page composition and lifecycle; Settings owns global preferences and the account-wide custom-capability catalogue; Tools launcher owns global Tool defaults; Page Tool Views own per-Page presentation overrides.
+- Mapped all 19 current application routes to canonical or compatibility destinations.
+- Recorded implementation gaps against their owner phases without claiming fixes. No application source, data model, dependencies, Firestore rules, production data or deployment configuration changed.
 
-### Verification — passed
-- GitHub Actions run #50821937323 on exact PR head 5d4dd258: npm ci, lint, npm test, production build, all five Firestore emulator regressions and authenticated Playwright all passed.
-- Authenticated Playwright regression suite passed. All five emulator suites passed.
-- Lint: 23 warnings, 0 errors. npm audit: 12 vulnerabilities (3 moderate, 7 high, 2 critical). Auth chunk: 553.60 KB minified / 162.31 KB gzip. These remain assigned to Phase 10.
-- No Firestore rules, dependency versions, production data or deployment were changed.
+### Verification
+- Initial exact-head CI run #51028400459 passed both jobs: npm ci, lint, unit tests, production build, Firestore emulator regressions and all 27 authenticated Playwright tests. The final status-document commit is undergoing the same CI gate before merge.
+- Lint completed with 23 existing warnings and zero errors. npm audit reported 12 existing advisories (3 moderate, 7 high, 2 critical). Neither was introduced or changed by this documentation phase; remediation remains assigned to Phase 10.
+- No application code changed and no production deployment or production-data operation was performed.
 
 ### Next phase
-Phase 2 — UX and information architecture is queued. It has not started. Phase 1-owned files are frozen under the ownership matrix.
+Phase 3 — UI and design system is queued. Begin only after PR #94 is merged and Phase 2-owned files are frozen.
+
+### Active branch
+`phase/2-ux-information-architecture` — PR #94.
+
 
 ---
 
