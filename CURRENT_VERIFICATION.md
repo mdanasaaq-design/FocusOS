@@ -1,5 +1,36 @@
 # FocusOS — Current Verification Baseline
 
+## 2026-12-22 — Phase 2 documentation exact-head CI (initial specification head)
+
+**Branch:** `phase/2-ux-information-architecture`  
+**Verified initial specification head:** `a3a1b77c11a0263e48623c09a3022695d782eeca`  
+**Base:** `main` at `591409d749c0692c0a4cbfa5a74a7790ef36d239`  
+**CI run:** [#51028400459](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51028400459)
+
+### Verify job — passed
+- Node.js 24.
+- `npm ci` — passed.
+- `npm run lint` — passed with 23 existing warnings and zero errors.
+- `npm test` — passed.
+- `npm run build` — passed; 1,896 modules transformed.
+- npm audit reported 12 advisories (3 moderate, 7 high, 2 critical); no dependency changes were made.
+
+### Emulator and authenticated browser E2E — passed
+- Firestore owner-only rules regression passed.
+- Backup/restore emulator regression passed.
+- Node lifecycle/path-repair failure and retry regression passed.
+- Page lifecycle failure/retry and record-preservation regression passed.
+- Shared-record and independent-view-configuration regression passed.
+- Authenticated Playwright suite: 27 passed, zero failed.
+
+**Scope:** This PR changes UX/product documentation and status records only. It does not change application source, dependencies, Firestore rules, production data or deployment configuration. No production deployment was performed.
+
+**Final-head note:** The project-status/backlog reconciliation and this verification entry are included in the final PR head and are subject to a second exact-head CI run before merge. The initial run above is not represented as verification of that later head.
+
+---
+
+# FocusOS — Current Verification Baseline
+
 ## 2026-12-21 — Phase 1 final exact-head verification
 
 **Branch:** phase/1-architecture-contracts  
