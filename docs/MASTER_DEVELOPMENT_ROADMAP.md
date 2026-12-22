@@ -20,7 +20,7 @@ A feature is not complete because its screen exists or its code compiles. It mus
 
 - Work through phases in the order below. Only one phase is the active implementation phase at a time.
 - Complete the phase exit gate before starting its dependent phase.
-- Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 3 is the active implementation phase; continue sequentially and do not implement phases in parallel.
+- Phase 0, Phase 1, Phase 2 and Phase 3 exit gates passed. Phase 3 is merged and frozen; Phase 4 — Frontend application foundation is the next phase and may begin. Continue sequentially and do not implement phases in parallel.
 - Preserve existing working code and user data. Existing code is evidence to assess, not a reason to skip acceptance.
 - Every existing file has one primary owner phase in FILE_OWNERSHIP_MATRIX.md. New files must be assigned before or in the same change that creates them.
 - A file is frozen after its owner phase passes its exit gate. Later phases should consume its public contracts rather than redesigning it.
