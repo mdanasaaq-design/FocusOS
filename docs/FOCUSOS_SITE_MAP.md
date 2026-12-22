@@ -213,7 +213,7 @@ Do not squeeze Tools or arbitrary user Pages into the fixed bottom bar. The draw
 
 ### 5.3 Page tree visibility
 
-- Only active Pages with navigation visibility enabled appear as navigation links.
+- Active Pages appear as navigation links when explicit navigation visibility is enabled or a Dashboard pin has created a separately tracked automatic navigation promotion.
 - A visible child under a hidden parent is promoted to the nearest visible navigation level, without changing its actual parent relationship (D-017).
 - Hidden ancestors remain represented in Page Builder and breadcrumbs, not as forced navigation links.
 - Nested visible Pages preserve their hierarchy where visible parents exist.
