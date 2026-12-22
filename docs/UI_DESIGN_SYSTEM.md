@@ -238,5 +238,4 @@ Phase 3 is complete only when:
 10. Automated token tests verify WCAG AA contrast for the semantic text/status palette in default and high-contrast modes, plus density, scale, focus and motion contracts.
 11. The implementation passes lint, unit/regression tests, production build and the applicable browser/CI verification.
 12. Documentation and the ownership matrix identify the new Phase 3 files and the remaining later-phase adoption work.
-11. Documentation and the ownership matrix identify the new Phase 3 files and the remaining later-phase adoption work accurately.
 
