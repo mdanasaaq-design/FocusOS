@@ -3,7 +3,7 @@ import { formatTimeValue, getMinuteOptions, parseTimeValue } from "../src/lib/ti
 
 const regressionCases = ["09:58", "09:59", "09:02", "12:58", "23:59"];
 for (const value of regressionCases) {
-  assert.equal(formatTimeValue(...Object.values(parseTimeValue(value))), value, `round-trip failed for ${value}`);
+  const parsed = parseTimeValue(value);\n  assert.equal(formatTimeValue(parsed.hour12, parsed.minute, parsed.period), value, `round-trip failed for ${value}`);
 }
 
 for (let hour = 0; hour < 24; hour += 1) {
