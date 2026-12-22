@@ -1,9 +1,10 @@
 # FocusOS — Current Project Status
 
-## 2026-12-22 — Phase 2 UX and information architecture complete
+## 2026-12-22 — Phase 2 complete and merged
 
-**Current phase:** Phase 2 — UX and information architecture  
-**Status:** Phase 2 exit criteria passed on 2026-12-22. PR #94 is awaiting final exact-head CI after status-document reconciliation and merge into `main`. Phase 3 remains queued and must not start before the Phase 2 merge.
+**Current phase:** Phase 3 — UI and design system (queued; not started)  
+**Previous phase:** Phase 2 — UX and information architecture  
+**Status:** Phase 2 exit gate passed. PR #94 was squash-merged into `main` as `2b3b918f4cbc859d9eaf5bfb7b83e349b8ec27ab` on 2026-12-22. Phase 3 may now begin from this baseline.
 
 ### Phase 1 baseline
 - Phase 0 and Phase 1 exit gates passed on 2026-12-21.
@@ -18,17 +19,19 @@
 - Clarified configuration ownership: Pages owns Page composition and lifecycle; Settings owns global preferences and the account-wide custom-capability catalogue; Tools launcher owns global Tool defaults; Page Tool Views own per-Page presentation overrides.
 - Mapped all 19 current application routes to canonical or compatibility destinations.
 - Recorded implementation gaps against their owner phases without claiming fixes. No application source, data model, dependencies, Firestore rules, production data or deployment configuration changed.
+- Phase 2-owned specification files are frozen after the merge; reopen only for a confirmed defect or approved contract change.
 
 ### Verification
-- Initial exact-head CI run #51028400459 passed both jobs: npm ci, lint, unit tests, production build, Firestore emulator regressions and all 27 authenticated Playwright tests. The final status-document commit is undergoing the same CI gate before merge.
-- Lint completed with 23 existing warnings and zero errors. npm audit reported 12 existing advisories (3 moderate, 7 high, 2 critical). Neither was introduced or changed by this documentation phase; remediation remains assigned to Phase 10.
+- Final exact-head CI run #51029517489 passed both jobs: npm ci, lint, unit tests, production build, five Firestore emulator regressions and all 27 authenticated Playwright tests.
+- Lint completed with 23 existing warnings and zero errors. npm audit reported 12 existing advisories (3 moderate, 7 high, 2 critical). Remediation remains assigned to Phase 10.
 - No application code changed and no production deployment or production-data operation was performed.
 
 ### Next phase
-Phase 3 — UI and design system is queued. Begin only after PR #94 is merged and Phase 2-owned files are frozen.
+Phase 3 — UI and design system is queued. Its dependency, Phase 2, is satisfied. Begin Phase 3 using the accepted UX contract and frozen file ownership matrix.
 
-### Active branch
-`phase/2-ux-information-architecture` — PR #94.
+### Merge
+PR #94: https://github.com/mdanasaaq-design/FocusOS/pull/94  
+Squash commit: `2b3b918f4cbc859d9eaf5bfb7b83e349b8ec27ab`.
 
 
 ---
