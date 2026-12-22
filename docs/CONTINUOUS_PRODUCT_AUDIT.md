@@ -1225,11 +1225,11 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 ### AUD-053 — High-contrast and density preferences affect only a subset of the interface
 
 **Severity:** P2 accessibility and experience completeness  
-**Status:** Confirmed partial implementation — Phase 3 design-system and Phase 10 accessibility acceptance required
+**Status:** Phase 3 shared design-system correction implemented; automated token contrast regression added. Exact-head CI pending. Phase 10 retains route-level visual/accessibility verification.
 
 `SystemPreferences.jsx:69-70` presents Density and High contrast as system-wide accessibility/presentation preferences. `preferences.js` applies the corresponding root attributes/classes, but `src/index.css:120-126` only changes card padding for density and only changes card/input border colours for high contrast. It does not define a high-contrast surface/text/link/focus palette or apply density consistently to navigation, lists, tables and other interactive surfaces. The current controls therefore promise broader system-wide behavior than the CSS implements.
 
-**Required correction:** define the intended scope for each preference in the design system. Implement density tokens across the agreed surfaces and a real high-contrast palette covering text, surfaces, controls, links, focus indicators and states. Verify contrast ratios and keyboard focus in visual/accessibility tests; do not label a border-only adjustment as a complete high-contrast mode.
+**Phase 3 correction:** documented the preference scope in `docs/UI_DESIGN_SYSTEM.md`; replaced the border-only override with a semantic high-contrast palette; mapped Tailwind semantic colours through CSS variables; applied density tokens to shared cards, navigation rows, form controls, tables and primitives; preserved text scaling, large-target and reduced-motion preferences. `tests/uiTokens.test.js` checks default and high-contrast semantic text/status token ratios against all four semantic dark surfaces and verifies density, scaling, focus, reduced-motion and forced-colours contracts. Phase 10 still owns route-by-route visual contrast, keyboard and screen-reader verification.
 
 ### AUD-054 — System Preferences normalizes every keystroke and can overwrite unsaved drafts
 
