@@ -83,7 +83,7 @@ export function TextArea({ className = "", invalid = false, ...props }) {
     <textarea
       {...props}
       aria-invalid={invalid || props["aria-invalid"] || undefined}
-      className={cx("focusos-input min-h-24 py-2", className)}
+      className={cx("focusos-input focusos-textarea py-2", className)}
     />
   );
 }
