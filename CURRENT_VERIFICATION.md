@@ -1,5 +1,33 @@
 # FocusOS — Current Verification Baseline
 
+## 2026-12-23 — Phase 4 branch verification pending
+
+**Branch:** `phase/4-frontend-application-foundation`  
+**Base:** `main` at `c1dc9be53ef98b76617a773668d806d283899ca8`  
+**Current status:** implementation staged; exact-head CI not yet run. Do not treat Phase 4 as verified or complete.
+
+### Latest verified main baseline
+The owner’s Windows PowerShell run on `main` at `c1dc9be` completed:
+- `npm test` — passed.
+- `npm run lint` — passed with 23 warnings and zero errors.
+- `npm run build` — passed; 1,897 modules transformed.
+- Auth chunk warning — 553.74 kB minified.
+
+Post-merge GitHub Actions run [#51349643319](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51349643319) passed on merge commit `c1dc9be53ef98b76617a773668d806d283899ca8`, including verify, emulator and authenticated browser jobs.
+
+### Phase 4 branch changes
+The branch includes app-shell/authenticated route consolidation, shared preference state, Settings consolidation, navigation/accessibility changes, preference-aware date/time formatting and regression tests. No test result for these changes is claimed until exact-head CI completes.
+
+### Known baseline warnings
+- 23 lint warnings, zero errors.
+- Auth bundle above Vite's 500 kB warning threshold.
+- npm audit: 12 advisories (3 moderate, 7 high, 2 critical) from the owner’s local install.
+- No Firebase deployment performed.
+
+---
+
+# Historical verification records
+
 ## 2026-12-22 — Phase 3 exact source/test head CI verification
 
 **Branch:** `phase/3-ui-design-system`  
