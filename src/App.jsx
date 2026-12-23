@@ -23,28 +23,29 @@ const UserPage = lazy(() => import("./pages/UserPage"));
 const ToolLauncher = lazy(() => import("./pages/ToolLauncher"));
 const StandaloneTool = lazy(() => import("./pages/StandaloneTool"));
 
-const PageLoading = () => <div className="min-h-screen flex items-center justify-center bg-ink-950 text-parchment-300 text-sm">Loading…</div>;
+const PageLoading = () => <div className="min-h-screen flex items-center justify-center bg-ink-950 text-parchment-300 text-sm" role="status" aria-live="polite">Loading…</div>;
 
 class AppErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
   render() {
     if (!this.state.error) return this.props.children;
-    return <div className="min-h-screen flex items-center justify-center bg-ink-950 px-4"><div className="max-w-lg w-full card p-6"><p className="text-xs uppercase tracking-wider text-clay-400">FocusOS recovered from an error</p><h1 className="text-xl font-semibold mt-2">This screen could not be loaded.</h1><p className="text-sm text-parchment-300/60 mt-2">Your data was not intentionally changed. Check your settings or reload the page.</p><button type="button" onClick={() => window.location.reload()} className="mt-5 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">Reload FocusOS</button></div></div>;
+    return <div className="min-h-screen flex items-center justify-center bg-ink-950 px-4"><div className="max-w-lg w-full card p-6"><p className="text-xs uppercase tracking-wider text-clay-400">FocusOS encountered an error</p><h1 className="text-xl font-semibold mt-2">This screen could not be loaded.</h1><p className="text-sm text-parchment-300/60 mt-2">Your data was not intentionally changed. Check your settings or reload the page.</p><button type="button" onClick={() => window.location.reload()} className="mt-5 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">Reload FocusOS</button></div></div>;
   }
 }
 
 function Gate({ children }) {
   const { user } = useAuth();
-  const [profile, setProfile] = useState(undefined);
+  const uid = user?.uid;
+  const [profileState, setProfileState] = useState(null);
 
   useEffect(() => {
-    if (!user) return undefined;
-    setProfile(undefined);
-    purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
-    return subscribeProfile(user.uid, setProfile);
-  }, [user]);
+    if (!uid) return undefined;
+    purgeExpiredTrash(uid).catch((error) => console.error("Trash cleanup failed", error));
+    return subscribeProfile(uid, (profile) => setProfileState({ uid, profile }));
+  }, [uid]);
 
+  const profile = profileState?.uid === uid ? profileState.profile : undefined;
   if (user === undefined) return <PageLoading />;
   if (user === null) return <Suspense fallback={<PageLoading />}><Login /></Suspense>;
   if (profile === undefined) return <PageLoading />;
