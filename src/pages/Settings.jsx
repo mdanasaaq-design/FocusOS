@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { subscribeProfile, setProfile } from "../lib/data";
-import { subscribeUserCapabilities, addUserCapability } from "../data/userCapabilities";
+import { addUserCapability } from "../data/userCapabilities";
 import { subscribePages } from "../data/pages";
 import { subscribeNodes } from "../data/nodes";
 import { getDefaultDashboard, normalizeDashboard, normalizeDashboardLayouts } from "../modules/dashboard";
@@ -20,7 +20,6 @@ export default function Settings() {
   const [activeDashboardId, setActiveDashboardId] = useState("dashboard");
   const [pages, setPages] = useState([]);
   const [nodes, setNodes] = useState([]);
-  const [userCapabilities, setUserCapabilities] = useState([]);
   const [capabilityName, setCapabilityName] = useState("");
   const [capabilityDescription, setCapabilityDescription] = useState("");
   const [capabilityFields, setCapabilityFields] = useState([]);
@@ -39,9 +38,8 @@ export default function Settings() {
       }
     });
     const unsubPages = subscribePages(user.uid, setPages);
-    const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities);
     const unsubNodes = subscribeNodes(user.uid, "core", setNodes);
-    return () => { unsubProfile(); unsubPages(); unsubCapabilities(); unsubNodes(); };
+    return () => { unsubProfile(); unsubPages(); unsubNodes(); };
   }, [user]);
 
   const dashboardConfig = useMemo(() => ({ dashboard: config?.dashboard, dashboardLayouts: config?.dashboardLayouts, activeDashboardId: config?.activeDashboardId }), [config?.dashboard, config?.dashboardLayouts, config?.activeDashboardId]);
