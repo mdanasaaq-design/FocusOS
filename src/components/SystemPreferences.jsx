@@ -24,8 +24,8 @@ function mergeDirtyDraft(saved, draft, dirtyPaths) {
 export default function SystemPreferences() {
   const { preferences: savedPreferences, saveConfig } = usePreferences();
   const [draft, setDraft] = useState(savedPreferences);
-  const preferences = dirtyPaths.size ? mergeDirtyDraft(savedPreferences, draft, dirtyPaths) : savedPreferences;
   const [dirtyPaths, setDirtyPaths] = useState(() => new Set());
+  const preferences = dirtyPaths.size ? mergeDirtyDraft(savedPreferences, draft, dirtyPaths) : savedPreferences;
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState({});
