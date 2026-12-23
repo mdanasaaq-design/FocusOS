@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribeConfig, subscribeCollection, addReminder, updateReminder, deleteReminder } from "../lib/data";
+import { subscribeCollection, addReminder, updateReminder, deleteReminder } from "../lib/data";
 import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { getMonthGrid, getWeekdayLabels, isSameDay, todayKey } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
 import { occursOnDateKey } from "../lib/reminders";
+import { formatConfiguredDate } from "../lib/preferences";
+import { formatTime12 } from "../lib/timetable";
+import { usePreferences } from "../components/PreferenceRuntime";
 
 const emptyEvent = { title: "", description: "", date: todayKey(), time: "", repeat: "never", pageId: "" };
 
@@ -14,7 +17,7 @@ function dayKey(date, timeZone) { return todayKey(date, timeZone); }
 
 export default function CalendarPage() {
   const { user } = useAuth();
-  const [preferences, setPreferences] = useState({});
+  const { preferences } = usePreferences();
   const [pages, setPages] = useState([]);
   const [events, setEvents] = useState([]);
   const [activity, setActivity] = useState([]);
@@ -27,15 +30,13 @@ export default function CalendarPage() {
 
   useEffect(() => {
     if (!user) return;
-    const u1 = subscribeConfig(user.uid, (config) => setPreferences(config?.preferences || {}));
     const u2 = subscribePages(user.uid, setPages);
     const u3 = subscribeCollection(user.uid, "reminders", setEvents);
     const u4 = subscribeCapabilityActivity(user.uid, { sinceDate: todayKey(new Date(Date.now() - 365 * 86400000), preferences?.timeZone || "Asia/Kolkata"), limit: 0 }, setActivity);
-    return () => { u1(); u2(); u3(); u4(); };
-  }, [user, preferences?.timeZone]);
+    return () => { u2(); u3(); u4(); };
+  }, [user, preferences.timeZone]);
 
   const timeZone = preferences?.timeZone || "Asia/Kolkata";
-  const calendarSystem = preferences?.calendar?.primary || "gregorian";
   const adjustment = Number(preferences?.hijriAdjustmentDays || 0);
   const activePages = useMemo(() => pages.filter((page) => !page.archived && !page.trashedAt), [pages]);
   const visibleEvents = useMemo(() => pageFilter === "all" ? events : events.filter((event) => (event.pageId || "") === pageFilter), [events, pageFilter]);
@@ -82,8 +83,8 @@ export default function CalendarPage() {
               <button type="button" onClick={() => moveMonth(1)} className="p-2 rounded-lg border border-ink-600 hover:bg-ink-700" aria-label="Next month"><ChevronRight size={16}/></button>
             </div>
             <div>
-              <h2 className="font-display font-semibold">{cursor.toLocaleDateString(preferences?.locale || "en-IN", { month: "long", year: "numeric" })}</h2>
-              <p className="text-[11px] text-brass-400 mt-0.5">{calendarSystem === "hijri" ? formatHijri(cursor, adjustment, preferences?.calendar?.hijriMethod || "tabular") : `Hijri: ${formatHijri(cursor, adjustment, preferences?.calendar?.hijriMethod || "tabular")}`}</p>
+              <h2 className="font-display font-semibold">{formatConfiguredDate(new Date(Date.UTC(cursor.getFullYear(), cursor.getMonth(), 1)), preferences, { month: "long", year: "numeric", timeZone: "UTC" })}</h2>
+              <p className="text-[11px] text-brass-400 mt-0.5">{`Hijri: ${formatHijri(cursor, adjustment, preferences.calendar.hijriMethod || "tabular")}`}</p>
             </div>
             <div className="flex items-center justify-center sm:justify-end gap-2 sm:gap-3 text-[10px] sm:text-[11px] text-parchment-300/50"><span>{tasks.length} deadlines</span><span>{visibleEvents.length} events</span></div>
           </div>
@@ -99,7 +100,7 @@ export default function CalendarPage() {
                 <div className="flex justify-between"><span data-testid="calendar-day-number" className={`text-[10px] sm:text-xs font-semibold ${isToday ? "text-brass-400" : "text-parchment-100"}`}>{cell.date.getDate()}</span>{dayTasks.length + dayEvents.length > 0 && <span className="text-[8px] sm:text-[9px] text-parchment-300/50">{dayTasks.length + dayEvents.length}</span>}</div>
                 <div className="space-y-0.5 sm:space-y-1 mt-1 sm:mt-2">
                   {dayTasks.slice(0, 2).map((task) => <div key={task.id} className="rounded bg-clay-500/15 border border-clay-500/20 px-1 py-0.5 sm:px-1.5 sm:py-1 text-[8px] sm:text-[9px] truncate text-clay-300">Deadline · {task.title}</div>)}
-                  {dayEvents.slice(0, 2).map((event) => <div key={event.id} onClick={(e) => { e.stopPropagation(); openEdit(event); }} className="rounded bg-brass-500/15 border border-brass-500/20 px-1 py-0.5 sm:px-1.5 sm:py-1 text-[8px] sm:text-[9px] truncate text-brass-300">{event.time ? `${event.time} · ` : ""}{event.title}</div>)}
+                  {dayEvents.slice(0, 2).map((event) => <div key={event.id} onClick={(e) => { e.stopPropagation(); openEdit(event); }} className="rounded bg-brass-500/15 border border-brass-500/20 px-1 py-0.5 sm:px-1.5 sm:py-1 text-[8px] sm:text-[9px] truncate text-brass-300">{event.time ? `${preferences.timeFormat === "12h" ? formatTime12(event.time) : event.time} · ` : ""}{event.title}</div>)}
                   {dayTasks.length + dayEvents.length > 4 && <p className="text-[8px] sm:text-[9px] text-parchment-300/40">+{dayTasks.length + dayEvents.length - 4} more</p>}
                 </div>
               </button>;
@@ -109,12 +110,12 @@ export default function CalendarPage() {
 
         <aside className="card p-5 xl:sticky xl:top-5">
           <div className="flex items-start justify-between gap-3 mb-4">
-            <div><p className="text-xs text-brass-400 uppercase tracking-wider">Selected day</p><h2 className="text-lg font-display font-semibold mt-1">{selected.toLocaleDateString(preferences?.locale || "en-IN", { weekday: "long", day: "numeric", month: "long" })}</h2></div>
+            <div><p className="text-xs text-brass-400 uppercase tracking-wider">Selected day</p><h2 className="text-lg font-display font-semibold mt-1">{formatConfiguredDate(new Date(Date.UTC(selected.getFullYear(), selected.getMonth(), selected.getDate())), preferences, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}</h2></div>
             <button type="button" onClick={() => openAdd(selected)} className="p-2 rounded-lg border border-ink-600 hover:bg-ink-800" aria-label="Add event"><Plus size={15}/></button>
           </div>
           <div className="space-y-4">
             <div><p className="text-[10px] uppercase tracking-wider text-parchment-300/40 mb-2">Deadlines</p>{selectedTasks.length ? selectedTasks.map((task) => <div key={task.id} className="rounded-lg bg-clay-500/10 border border-clay-500/20 p-3 mb-2"><p className="text-sm">{task.title}</p><p className="text-[10px] text-parchment-300/50 mt-1">{task.priority || "No priority"}</p></div>) : <p className="text-xs text-parchment-300/40">No open deadlines.</p>}</div>
-            <div><p className="text-[10px] uppercase tracking-wider text-parchment-300/40 mb-2">Events</p>{selectedEvents.length ? selectedEvents.map((event) => <button key={event.id} type="button" onClick={() => openEdit(event)} className="w-full text-left rounded-lg bg-ink-800 p-3 mb-2 hover:bg-ink-700"><p className="text-sm">{event.title}</p><p className="text-[10px] text-parchment-300/50 mt-1">{event.time || "All day"}{event.repeat && event.repeat !== "never" ? ` · ${event.repeat}` : ""}</p></button>) : <p className="text-xs text-parchment-300/40">No events.</p>}</div>
+            <div><p className="text-[10px] uppercase tracking-wider text-parchment-300/40 mb-2">Events</p>{selectedEvents.length ? selectedEvents.map((event) => <button key={event.id} type="button" onClick={() => openEdit(event)} className="w-full text-left rounded-lg bg-ink-800 p-3 mb-2 hover:bg-ink-700"><p className="text-sm">{event.title}</p><p className="text-[10px] text-parchment-300/50 mt-1">{event.time ? (preferences.timeFormat === "12h" ? formatTime12(event.time) : event.time) : "All day"}{event.repeat && event.repeat !== "never" ? ` · ${event.repeat}` : ""}</p></button>) : <p className="text-xs text-parchment-300/40">No events.</p>}</div>
           </div>
         </aside>
       </div>
