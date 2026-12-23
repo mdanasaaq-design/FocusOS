@@ -62,27 +62,29 @@ function AppRoutes() {
   return (
     <PreferenceRuntime>
       <Suspense fallback={<PageLoading />}>
+      <Gate>
       <Routes>
-        <Route path="/" element={<Gate><Dashboard /></Gate>} />
-        <Route path="/pages" element={<Gate><Pages /></Gate>} />
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/pages" element={<Pages />} />
         <Route path="/workspace" element={<Navigate to="/pages" replace />} />
-        <Route path="/page/:pageId/:viewKey" element={<Gate><UserPage /></Gate>} />
-        <Route path="/page/:pageId" element={<Gate><UserPage /></Gate>} />
-        <Route path="/tools" element={<Gate><ToolLauncher /></Gate>} />
-        <Route path="/tools/:toolKey" element={<Gate><StandaloneTool /></Gate>} />
-        <Route path="/pages/node/:nodeId" element={<Gate><NodeDetail /></Gate>} />
+        <Route path="/page/:pageId/:viewKey" element={<UserPage />} />
+        <Route path="/page/:pageId" element={<UserPage />} />
+        <Route path="/tools" element={<ToolLauncher />} />
+        <Route path="/tools/:toolKey" element={<StandaloneTool />} />
+        <Route path="/pages/node/:nodeId" element={<NodeDetail />} />
         <Route path="/workspace/node/:nodeId" element={<WorkspaceNodeRedirect />} />
-        <Route path="/calendar" element={<Gate><Calendar /></Gate>} />
-        <Route path="/timetables" element={<Gate><Timetables /></Gate>} />
-        <Route path="/study" element={<Gate><Study /></Gate>} />
-        <Route path="/pomodoro" element={<Gate><Pomodoro /></Gate>} />
-        <Route path="/exercise" element={<Gate><Exercise /></Gate>} />
-        <Route path="/habits" element={<Gate><Habits /></Gate>} />
-        <Route path="/settings" element={<Gate><SettingsHub /></Gate>} />
-        <Route path="/settings/configuration" element={<Gate><Settings /></Gate>} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/timetables" element={<Timetables />} />
+        <Route path="/study" element={<Study />} />
+        <Route path="/pomodoro" element={<Pomodoro />} />
+        <Route path="/exercise" element={<Exercise />} />
+        <Route path="/habits" element={<Habits />} />
+        <Route path="/settings" element={<SettingsHub />} />
+        <Route path="/settings/configuration" element={<Settings />} />
         <Route path="/settings/legacy" element={<Navigate to="/settings/configuration" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Gate>
       </Suspense>
     </PreferenceRuntime>
   );
