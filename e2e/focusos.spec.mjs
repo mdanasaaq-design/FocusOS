@@ -33,7 +33,7 @@ test.describe("FocusOS core regression", () => {
     await signIn.click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page).toHaveURL(/settings\/configuration$/);
-    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Dashboard & personal settings", exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
@@ -1118,16 +1118,63 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button", { name: `Complete task: ${editedName}` })).toBeVisible();
   });
 
+  test("mobile navigation drawer is inert when closed and manages focus when open", async ({ page }) => {
+    await login(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    const drawer = page.locator("#focusos-navigation-drawer");
+
+    await expect(drawer).toHaveAttribute("aria-hidden", "true");
+    expect(await drawer.evaluate((element) => element.inert)).toBe(true);
+    await trigger.click();
+    await expect(drawer).toHaveAttribute("role", "dialog");
+    await expect(drawer).toHaveAttribute("aria-modal", "true");
+    await expect.poll(() => drawer.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+
+    await drawer.getByRole("button", { name: "Sign out" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(drawer.getByRole("button", { name: "Go to Dashboard" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveAttribute("aria-hidden", "true");
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await page.getByRole("button", { name: "Close navigation overlay" }).click();
+    await expect(drawer).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("visible child Pages remain discoverable when their parent is hidden", async ({ page }) => {
+    await login(page);
+    const parentName = "E2E Hidden Parent " + Date.now();
+    const childName = "E2E Visible Child " + Date.now();
+
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.getByPlaceholder("New Page name...").fill(parentName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${parentName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByPlaceholder(/New Page inside/).fill(childName);
+    await page.getByRole("button", { name: "Add child" }).click();
+    await expect(page.getByRole("heading", { name: `Child Page: ${childName}` })).toBeVisible({ timeout: 15000 });
+    await page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("link", { name: childName, exact: true }).click();
+    await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible();
+    await expect(page.locator("#focusos-navigation-drawer").getByRole("link", { name: childName, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("#focusos-navigation-drawer").getByRole("link", { name: parentName, exact: true })).toHaveCount(0);
+  });
+
   test("personal time format persists after reload", async ({ page }) => {
     await login(page);
-    await page.goto("/settings/configuration");
-    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+    await page.goto("/settings");
+    await expect(page.getByRole("heading", { name: "System Settings", exact: true })).toBeVisible();
 
     const timeFormat = page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox");
     await timeFormat.selectOption("12h");
     await page.getByLabel("First day of week").selectOption("1");
-    await page.getByRole("button", { name: "Save personal settings" }).click();
-    await expect(page.getByText("Saved ✓")).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
 
     await page.reload();
     await expect(page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox")).toHaveValue("12h");
