@@ -27,6 +27,9 @@ Phase 4 required narrow consumer/contract fixes in files whose primary owners ar
 | `src/pages/Calendar.jsx` | P8 | Consume the shared P4 preference snapshot; remove duplicate config subscription; apply date/time formats. | Authenticated browser checks for saved preference application and route navigation. |
 | `src/pages/Timetables.jsx` | P8 | Apply 12h/24h display consistently to Timetable entries and TimePicker controls. | Authenticated browser test verifies both display formats and HH:mm persistence. |
 | `src/pages/Dashboard.jsx` | P9 | Consume shared preferences/config rather than independent config reads; apply Date Format and configured activity window. | Authenticated route tests and Dashboard date/time preference checks. |
+| `src/pages/NodeDetail.jsx` | P7 | Derive daily Node data keys from the shared configured timezone; retain explicit user-selected date keys. | Authenticated browser checks for initial date and timezone changes. |
+| `src/pages/UserPage.jsx` | P7 | Refresh Page field snapshots and activity dates when the configured timezone changes. | Authenticated browser checks for daily Page values and timezone changes. |
+| `src/components/PageCapabilityRuntime.jsx` | P7 | Adapt the existing Analytics consumer to the new shared preference-context shape; runtime timezone reads are updated before provider snapshots are published. | Exact-head CI plus Page Tool View regression coverage. |
 | `tests/preferences.test.mjs` | P10 | Add regression assertions for Date Format, 12h boundaries and Gregorian-only primary calendar. | `npm test` on exact branch head. |
 | `e2e/focusos.spec.mjs` | P10 | Add browser regression coverage for preference drafts, mobile drawer, storage failures, nested Page visibility and 24h Timetable controls. | Authenticated Playwright suite on exact branch head. |
 
