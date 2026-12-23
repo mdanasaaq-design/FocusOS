@@ -10,6 +10,7 @@
 
 ### Phase 4 implementation currently staged
 - Central authenticated PreferenceRuntime provider, kept mounted above the route boundary; shared config snapshot, readiness/error state and acknowledged config writes.
+- Expired Trash cleanup is triggered from the persistent authenticated Gate only; the SettingsHub duplicate trigger is removed.
 - Dashboard and Calendar migrated from independent config listeners; Settings and Sidebar consume the shared snapshot.
 - One global preference editor; duplicate Page editing removed from Dashboard configuration.
 - Raw preference draft handling, locale/timezone validation and dirty-path merge against remote snapshots.
