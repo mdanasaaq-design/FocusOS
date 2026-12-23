@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { subscribeProfile } from "./lib/data";
 import { purgeExpiredTrash } from "./data/pages";
@@ -53,6 +53,11 @@ function Gate({ children }) {
   return <Layout>{children}</Layout>;
 }
 
+function WorkspaceNodeRedirect() {
+  const { nodeId } = useParams();
+  return <Navigate to={`/pages/node/${nodeId}`} replace />;
+}
+
 function AppRoutes() {
   return (
     <PreferenceRuntime>
@@ -66,7 +71,7 @@ function AppRoutes() {
         <Route path="/tools" element={<Gate><ToolLauncher /></Gate>} />
         <Route path="/tools/:toolKey" element={<Gate><StandaloneTool /></Gate>} />
         <Route path="/pages/node/:nodeId" element={<Gate><NodeDetail /></Gate>} />
-        <Route path="/workspace/node/:nodeId" element={<Navigate to="/pages/node/:nodeId" replace />} />
+        <Route path="/workspace/node/:nodeId" element={<WorkspaceNodeRedirect />} />
         <Route path="/calendar" element={<Gate><Calendar /></Gate>} />
         <Route path="/timetables" element={<Gate><Timetables /></Gate>} />
         <Route path="/study" element={<Gate><Study /></Gate>} />
