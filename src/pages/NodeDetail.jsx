@@ -9,11 +9,8 @@ import { CAPABILITIES } from "../modules/capabilities";
 import { subscribeUserCapabilities, userCapabilityKey } from "../data/userCapabilities";
 import NodeCapabilityDataEditor from "../components/NodeCapabilityDataEditor";
 import { subscribeNodeActivity } from "../data/nodeActivity";
-
-function todayKey() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
+import { todayKey } from "../lib/dates";
+import { usePreferences } from "../components/PreferenceRuntime";
 
 function FieldInput({ field, value, onChange }) {
   const common = "w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500";
@@ -33,9 +30,11 @@ export default function NodeDetail() {
   const { nodeId } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { preferences } = usePreferences();
   const [nodes, setNodes] = useState([]);
   const [customCapabilities, setCustomCapabilities] = useState([]);
-  const [dateKey, setDateKey] = useState(todayKey);
+  const [selectedDateKey, setSelectedDateKey] = useState("");
+  const dateKey = selectedDateKey || todayKey(new Date(), preferences.timeZone);
   const [values, setValues] = useState({});
   const [loadingValues, setLoadingValues] = useState(true);
   const [savingValues, setSavingValues] = useState(false);
@@ -154,7 +153,7 @@ export default function NodeDetail() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <section className="lg:col-span-2 card p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold flex items-center gap-2"><Database size={16} className="text-brass-400" /> Page data</h2><p className="text-xs text-parchment-300/55 mt-1">Persistent values stored by this page and date.</p></div><input type="date" value={dateKey} onChange={(event) => setDateKey(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs outline-none" /></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold flex items-center gap-2"><Database size={16} className="text-brass-400" /> Page data</h2><p className="text-xs text-parchment-300/55 mt-1">Persistent values stored by this page and date.</p></div><input type="date" value={dateKey} onChange={(event) => setSelectedDateKey(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs outline-none" /></div>
 
           {loadingValues ? <p className="text-sm text-parchment-300/60">Loading saved data…</p> : (node.fields || []).length === 0 ? <div className="rounded-xl border border-dashed border-ink-600 p-6 text-center"><p className="text-sm">This node has no custom fields yet.</p><p className="text-xs text-parchment-300/55 mt-1">Open Configure to define the data and behavior this page should use.</p></div> : (
             <div className="space-y-4">{(node.fields || []).map((field) => <label key={field.id} className="block text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => setValues((current) => ({ ...current, [field.id]: value }))} />{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">Unit: {field.unit}</span>}</label>)}<div className="flex items-center justify-between gap-3 pt-2"><p className={message.includes("✓") ? "text-sm text-emerald-400" : "text-sm text-clay-400"}>{message}</p><button type="button" onClick={saveValues} disabled={savingValues} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingValues ? "Saving…" : "Save node data"}</button></div></div>
