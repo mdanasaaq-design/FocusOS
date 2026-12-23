@@ -8,8 +8,6 @@ import {
   subscribeProfile,
   subscribeTimetableCompletions,
   subscribePomodoroSessions,
-  subscribeConfig,
-  getConfig,
 } from "../lib/data";
 import { subscribeNodes } from "../data/nodes";
 import { daysUntil, formatDate, todayKey, currentStreak } from "../lib/dates";
@@ -22,9 +20,11 @@ import { getConfiguredTimeGreeting, formatConfiguredDate, normalizePreferences }
 import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { getDefaultDashboard, normalizeDashboardLayouts } from "../modules/dashboard";
+import { usePreferences } from "../components/PreferenceRuntime";
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const { config, preferences } = usePreferences();
   const [deadlines, setDeadlines] = useState([]);
   const [habits, setHabits] = useState([]);
   const [logs, setLogs] = useState({});
@@ -36,21 +36,11 @@ export default function Dashboard() {
   const [exerciseLogs, setExerciseLogs] = useState([]);
   const [nodes, setNodes] = useState([]);
   const [dashboard, setDashboard] = useState(getDefaultDashboard);
-  const [preferences, setPreferences] = useState(normalizePreferences());
   const [pages, setPages] = useState([]);
   const [activity, setActivity] = useState([]);
 
   useEffect(() => {
     if (!user) return;
-    let active = true;
-    getConfig(user.uid)
-      .then((config) => {
-        if (!active) return;
-        const layoutState = normalizeDashboardLayouts(config || {});
-        setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
-        setPreferences(normalizePreferences(config?.preferences));
-      })
-      .catch((error) => console.error("Failed to load dashboard configuration", error));
     const subscriptions = [
       subscribeCollection(user.uid, "deadlines", setDeadlines),
       subscribeHabitList(user.uid, setHabits),
@@ -64,17 +54,14 @@ export default function Dashboard() {
       subscribePages(user.uid, setPages),
       subscribeCapabilityActivity(user.uid, { limit: 2000, sinceDate: todayKey(new Date(Date.now() - 90 * 86400000)), onError: (err) => console.error("Dashboard activity listener failed", err) }, setActivity),
       subscribeNodes(user.uid, "core", setNodes),
-      subscribeConfig(user.uid, (config) => {
-        const layoutState = normalizeDashboardLayouts(config || {});
-        setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
-        setPreferences(normalizePreferences(config?.preferences));
-      }),
     ];
-    return () => {
-      active = false;
-      subscriptions.forEach((unsubscribe) => unsubscribe());
-    };
-  }, [user]);
+    return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+  }, [user, preferences.timeZone]);
+
+  useEffect(() => {
+    const layoutState = normalizeDashboardLayouts(config || {});
+    setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
+  }, [config?.dashboard, config?.dashboardLayouts, config?.activeDashboardId]);
 
   const today = todayKey(new Date(), preferences.timeZone);
   const todayLog = logs[today] || {};
