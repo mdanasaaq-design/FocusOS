@@ -140,7 +140,7 @@ Exit gate:
 Purpose: build the stable client shell on top of the approved UX and UI system.
 
 Work:
-- Finalise app entry, route composition, authenticated layout boundary and error boundary; keep the authenticated boundary mounted across route changes.
+- Finalise app entry, route composition, authenticated layout boundary and error boundary; keep the authenticated boundary mounted across route changes and trigger expired Trash cleanup only once per authenticated lifecycle (AUD-015).
 - Implement fixed navigation and the separate Tools entry point.
 - Keep the owning Page active for embedded Tool Views, reveal nested Page search results by expanding matching ancestors, and promote visible children past hidden ancestors (AUD-032/AUD-048).
 - Consolidate preference consumers into one authenticated store with readiness/error state and keep it mounted across routes; migrate Dashboard, Calendar, Settings and Sidebar to the shared snapshot (AUD-030/AUD-073).
