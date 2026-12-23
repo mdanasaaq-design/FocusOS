@@ -1224,6 +1224,7 @@ test.describe("FocusOS core regression", () => {
     await timeZone.fill("Pacific/Auckland");
     await expect(locale).toHaveValue("en-AU");
     await expect(timeZone).toHaveValue("Pacific/Auckland");
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe("Pacific/Auckland");
 
     await locale.fill("not_a_locale");
     await page.getByRole("button", { name: "Save preferences" }).click();
