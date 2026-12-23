@@ -50,7 +50,7 @@ function Gate({ children }) {
   if (profile === undefined) return <PageLoading />;
   if (profile === null) return <Suspense fallback={<PageLoading />}><ProfileSetup /></Suspense>;
 
-  return <Layout><PreferenceRuntime />{children}</Layout>;
+  return <PreferenceRuntime><Layout>{children}</Layout></PreferenceRuntime>;
 }
 
 function AppRoutes() {
