@@ -53,7 +53,7 @@ function PageTree({ pages, parentId = null, level = 0, collapsed, query, expande
               {isExpanded ? <ChevronDown size={13}/> : <ChevronRight size={13}/>}
             </button>
           ) : (level > 0 && !collapsed ? <span className="w-6" aria-hidden="true" /> : null)}
-          <NavLink to={route} onClick={closeMobile} title={collapsed ? page.name : undefined} className={`flex-1 flex items-center gap-3 px-3 py-2 rounded-lg text-sm min-w-0 transition-colors ${collapsed ? "justify-center" : ""} ${isActive ? "bg-brass-500/15 text-brass-400" : hasActiveChild ? "text-brass-300" : "text-parchment-300 hover:bg-ink-800 hover:text-parchment-100"}`} style={{ marginLeft: collapsed ? 0 : level * 12 }} aria-current={isActive ? "page" : undefined}>
+          <NavLink to={route} onClick={closeMobile} title={collapsed ? page.name : undefined} className={`flex-1 flex items-center gap-3 px-3 py-2 rounded-lg text-sm min-w-0 transition-colors ${collapsed ? "justify-center" : ""} ${isActive ? "bg-brass-500/15 text-brass-400" : hasActiveChild ? "text-brass-300" : "text-parchment-300 hover:bg-ink-800 hover:text-parchment-100"}`} style={{ marginInlineStart: collapsed ? 0 : level * 12 }} aria-current={isActive ? "page" : undefined}>
             {(() => { const iconMap = { home: Home, check: CheckSquare, clock: Clock3, star: Star, heart: Heart, sun: Sun, sparkles: Sparkles, folder: Folder, note: FileText }; const PageIcon = iconMap[page.icon] || FileText; return <PageIcon size={17} className="shrink-0" style={{ color: page.color || "#428475" }} aria-hidden="true" />; })()}
             {!collapsed && <span className="truncate">{page.name}</span>}
           </NavLink>
@@ -195,7 +195,7 @@ export default function Sidebar() {
 
   return (
     <>
-      <button ref={menuButtonRef} type="button" onClick={() => setMobileOpen(true)} className="md:hidden fixed top-4 left-4 z-30 p-2 rounded-lg bg-ink-800 border border-ink-600 text-parchment-100" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="focusos-navigation-drawer"><Menu size={18}/></button>
+      <button ref={menuButtonRef} type="button" onClick={() => setMobileOpen(true)} className="md:hidden fixed top-4 start-4 z-30 p-2 rounded-lg bg-ink-800 border border-ink-600 text-parchment-100" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="focusos-navigation-drawer"><Menu size={18}/></button>
       {mobileOpen && isMobileViewport && <button type="button" className="md:hidden fixed inset-0 bg-black/60 z-40 cursor-default" onClick={closeMobile} aria-label="Close navigation overlay" />}
       <aside
         id="focusos-navigation-drawer"
@@ -206,7 +206,7 @@ export default function Sidebar() {
         aria-modal={isMobileViewport && mobileOpen ? "true" : undefined}
         role={isMobileViewport && mobileOpen ? "dialog" : "navigation"}
         inert={isMobileViewport && !mobileOpen}
-        className={`${mobileOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:static z-50 md:z-auto ${collapsed ? "w-16" : "w-64"} shrink-0 bg-ink-900 border-r border-ink-700/60 flex flex-col h-full transition-transform duration-200 ${isMobileViewport && !mobileOpen ? "pointer-events-none" : ""}`}
+        className={`${mobileOpen ? "translate-x-0" : preferences.direction === "rtl" ? "translate-x-full" : "-translate-x-full"} md:translate-x-0 fixed md:static z-50 md:z-auto ${collapsed ? "w-16" : "w-64"} shrink-0 bg-ink-900 border-e border-ink-700/60 flex flex-col h-full transition-transform duration-200 ${isMobileViewport && !mobileOpen ? "pointer-events-none" : ""}`}
       >
         <div className={`h-14 shrink-0 border-b border-ink-700/60 flex items-center ${collapsed ? "justify-center" : "justify-between px-3"}`}>
           <button type="button" onClick={() => { navigate("/"); closeMobile(); }} className="flex items-center min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70" aria-label="Go to Dashboard" title="Go to Dashboard"><Logo size={25}/></button>
