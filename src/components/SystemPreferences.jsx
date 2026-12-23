@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePreferences } from "./PreferenceRuntime";
 import { normalizePreferences } from "../lib/preferences";
 
@@ -23,21 +23,16 @@ function mergeDirtyDraft(saved, draft, dirtyPaths) {
 
 export default function SystemPreferences() {
   const { preferences: savedPreferences, saveConfig } = usePreferences();
-  const [preferences, setPreferences] = useState(savedPreferences);
+  const [draft, setDraft] = useState(savedPreferences);
+  const preferences = dirtyPaths.size ? mergeDirtyDraft(savedPreferences, draft, dirtyPaths) : savedPreferences;
   const [dirtyPaths, setDirtyPaths] = useState(() => new Set());
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    setPreferences((current) => dirtyPaths.size
-      ? mergeDirtyDraft(savedPreferences, current, dirtyPaths)
-      : savedPreferences);
-  }, [savedPreferences, dirtyPaths]);
-
   const update = (patch) => {
-    setPreferences((current) => ({ ...current, ...patch }));
+    setDraft((current) => ({ ...current, ...patch }));
     setDirtyPaths((current) => new Set([...current, ...Object.keys(patch)]));
     setSaved(false);
     setErrors({});
@@ -45,7 +40,7 @@ export default function SystemPreferences() {
   };
 
   const updateNested = (key, patch) => {
-    setPreferences((current) => ({ ...current, [key]: { ...current[key], ...patch } }));
+    setDraft((current) => ({ ...current, [key]: { ...current[key], ...patch } }));
     setDirtyPaths((current) => new Set([...current, ...Object.keys(patch).map((field) => `${key}.${field}`)]));
     setSaved(false);
     setErrors({});
@@ -69,9 +64,11 @@ export default function SystemPreferences() {
     if (preferences.greeting.mode === "custom" && !preferences.greeting.text.trim()) {
       nextErrors.greetingText = "Enter a custom greeting or choose a time-based greeting.";
     }
-    for (const key of ["morning", "afternoon", "evening", "night"]) {
-      if (!preferences.greeting.timeMessages[key]?.trim()) {
-        nextErrors[`greeting.${key}`] = "Enter a greeting or choose a different greeting mode.";
+    if (preferences.greeting.mode === "time") {
+      for (const key of ["morning", "afternoon", "evening", "night"]) {
+        if (!preferences.greeting.timeMessages[key]?.trim()) {
+          nextErrors[`greeting.${key}`] = "Enter a greeting or choose a different greeting mode.";
+        }
       }
     }
     setErrors(nextErrors);
