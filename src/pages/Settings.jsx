@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { subscribeProfile, setProfile } from "../lib/data";
@@ -44,12 +44,14 @@ export default function Settings() {
     return () => { unsubProfile(); unsubPages(); unsubCapabilities(); unsubNodes(); };
   }, [user]);
 
+  const dashboardConfig = useMemo(() => ({ dashboard: config?.dashboard, dashboardLayouts: config?.dashboardLayouts, activeDashboardId: config?.activeDashboardId }), [config?.dashboard, config?.dashboardLayouts, config?.activeDashboardId]);
+  const layoutState = useMemo(() => normalizeDashboardLayouts(dashboardConfig), [dashboardConfig]);
+
   useEffect(() => {
-    const layoutState = normalizeDashboardLayouts(config || {});
     setDashboardLayouts(layoutState.layouts);
     setActiveDashboardId(layoutState.activeDashboardId);
     setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
-  }, [config?.dashboard, config?.dashboardLayouts, config?.activeDashboardId]);
+  }, [layoutState]);
 
   async function handleSave(event) {
     event.preventDefault();
