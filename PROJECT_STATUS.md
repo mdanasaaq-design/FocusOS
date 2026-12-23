@@ -1,5 +1,41 @@
 # FocusOS — Current Project Status
 
+## 2026-12-23 — Phase 4 implementation in progress
+
+**Current phase:** Phase 4 — Frontend application foundation (implementation in progress; exact-head CI pending)  
+**Previous phase:** Phase 3 — UI and design system (complete, merged and frozen)  
+**Phase 3 correction:** PR #96 merged as `c1dc9be53ef98b76617a773668d806d283899ca8`.  
+**Phase 4 branch:** `phase/4-frontend-application-foundation`  
+**Verification:** The owner’s local Windows run on main commit `c1dc9be` passed `npm test`, `npm run lint` (23 warnings, zero errors) and `npm run build` (1,897 modules; Auth chunk 553.74 kB). Phase 4 branch changes have not yet passed CI or local verification.
+
+### Phase 4 implementation currently staged
+- Central authenticated PreferenceRuntime provider, kept mounted above the route boundary; shared config snapshot, readiness/error state and acknowledged config writes.
+- Dashboard and Calendar migrated from independent config listeners; Settings and Sidebar consume the shared snapshot.
+- One global preference editor; duplicate Page editing removed from Dashboard configuration.
+- Raw preference draft handling, locale/timezone validation and dirty-path merge against remote snapshots.
+- Date format applied by the shared formatter; time format applied to Calendar, Timetable and TimePicker while preserving HH:mm storage.
+- Mobile Sidebar focus/inert/backdrop/Escape behavior and guarded storage access.
+- Visible child Page promotion past hidden ancestors and active owning Page for Tool View routes.
+- Gregorian-only primary calendar contract and partial-language labels.
+- Regression tests added for preference formatting, draft validation, navigation accessibility and storage failure.
+
+### Phase 4 verification still required
+- Exact-head GitHub Actions CI, including lint, unit/domain tests, build, Firestore emulator suites and authenticated Playwright.
+- Review every warning/error and fix Phase 4 regressions.
+- Verify RTL desktop/mobile layout and route navigation in browser.
+- Verify one preference listener across route transitions and preference hydration/error recovery.
+- Reconcile the remaining Phase 4 audit findings and update this record with the verified commit.
+
+### Known technical debt (not Phase 4 test failures)
+- 23 lint warnings remain.
+- Auth production chunk remains above the 500 kB warning threshold (553.74 kB in the owner’s local build).
+- npm audit reported 12 advisories (3 moderate, 7 high, 2 critical) during the owner’s local install; dependency remediation remains assigned to Phase 10.
+- No Firebase deployment or production data operation was performed.
+
+---
+
+# Historical phase records
+
 ## 2026-12-22 — Phase 3 complete and merged
 
 **Current phase:** Phase 4 — Frontend application foundation (queued; not started)  
