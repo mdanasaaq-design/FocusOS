@@ -4,7 +4,7 @@ import { useAuth } from "../lib/auth";
 import { subscribeCollection, addReminder, updateReminder, deleteReminder } from "../lib/data";
 import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
-import { getMonthGrid, getWeekdayLabels, isSameDay, todayKey } from "../lib/dates";
+import { getMonthGrid, getWeekdayLabels, todayKey } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
 import { occursOnDateKey } from "../lib/reminders";
 import { formatConfiguredDate } from "../lib/preferences";
@@ -13,7 +13,10 @@ import { usePreferences } from "../components/PreferenceRuntime";
 
 const emptyEvent = { title: "", description: "", date: todayKey(), time: "", repeat: "never", pageId: "" };
 
-function dayKey(date, timeZone) { return todayKey(date, timeZone); }
+function dateFromKey(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day, 12));
+}
 
 export default function CalendarPage() {
   const { user } = useAuth();
@@ -22,7 +25,7 @@ export default function CalendarPage() {
   const [events, setEvents] = useState([]);
   const [activity, setActivity] = useState([]);
   const [cursor, setCursor] = useState(() => new Date());
-  const [selected, setSelected] = useState(new Date());
+  const [selectedDateKey, setSelectedDateKey] = useState(() => todayKey(new Date(), preferences.timeZone));
   const [pageFilter, setPageFilter] = useState("all");
   const [form, setForm] = useState(emptyEvent);
   const [editingId, setEditingId] = useState(null);
@@ -44,14 +47,16 @@ export default function CalendarPage() {
   const weekStartsOn = preferences?.weekStartsOn ?? 0;
   const weekdays = useMemo(() => getWeekdayLabels(preferences?.locale || "en-IN", weekStartsOn), [preferences?.locale, weekStartsOn]);
   const cells = useMemo(() => getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn), [cursor, weekStartsOn]);
-  const selectedKey = dayKey(selected, timeZone);
+  const selectedKey = selectedDateKey;
+  const selected = dateFromKey(selectedDateKey);
+  const today = todayKey(new Date(), timeZone);
   const selectedEvents = visibleEvents.filter((event) => occursOnDateKey(event, selectedKey));
   const selectedTasks = tasks.filter((task) => task.dueDate === selectedKey);
 
-  function goToday() { const now = new Date(); setCursor(now); setSelected(now); }
+  function goToday() { const now = new Date(); setCursor(now); setSelectedDateKey(todayKey(now, timeZone)); }
   function moveMonth(delta) { setCursor((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1)); }
 
-  function openAdd(date = selected) { setEditingId(null); setForm({ ...emptyEvent, date: dayKey(date, timeZone) }); setFormOpen(true); }
+  function openAdd(dateKey = selectedDateKey) { setEditingId(null); setForm({ ...emptyEvent, date: dateKey }); setFormOpen(true); }
   function openEdit(event) { setEditingId(event.id); setForm({ title: event.title || "", description: event.description || "", date: event.date || selectedKey, time: event.time || "", repeat: event.repeat || "never", pageId: event.pageId || "" }); setFormOpen(true); }
 
   async function save(event) {
@@ -91,12 +96,12 @@ export default function CalendarPage() {
           <div data-testid="calendar-weekday-header" className="grid grid-cols-7 gap-0.5 sm:gap-1 mb-1.5 sm:mb-2">{weekdays.map((day, index) => <div key={`${index}-${day}`} className="text-center text-[10px] text-parchment-300/50 py-1">{day}</div>)}</div>
           <div className="grid grid-cols-7 gap-0.5 sm:gap-1 md:gap-2 w-full">
             {cells.map((cell) => {
-              const key = dayKey(cell.date, timeZone);
+              const key = cell.key;
               const dayTasks = tasks.filter((task) => task.dueDate === key);
               const dayEvents = visibleEvents.filter((event) => occursOnDateKey(event, key));
-              const isToday = isSameDay(cell.date, new Date());
-              const isSelected = isSameDay(cell.date, selected);
-              return <button key={cell.key} data-date-key={key} type="button" onClick={() => setSelected(cell.date)} className={`min-h-[4.5rem] sm:min-h-24 lg:min-h-28 rounded-md sm:rounded-lg p-1 sm:p-2 text-left border transition-colors ${isSelected ? "border-brass-500 bg-brass-500/10" : isToday ? "border-brass-500/50 bg-brass-500/5" : "border-ink-700 bg-ink-800/30 hover:bg-ink-800"} ${cell.inMonth ? "" : "opacity-35"}`}>
+              const isToday = key === today;
+              const isSelected = key === selectedDateKey;
+              return <button key={cell.key} data-date-key={key} type="button" onClick={() => setSelectedDateKey(cell.key)} className={`min-h-[4.5rem] sm:min-h-24 lg:min-h-28 rounded-md sm:rounded-lg p-1 sm:p-2 text-left border transition-colors ${isSelected ? "border-brass-500 bg-brass-500/10" : isToday ? "border-brass-500/50 bg-brass-500/5" : "border-ink-700 bg-ink-800/30 hover:bg-ink-800"} ${cell.inMonth ? "" : "opacity-35"}`}>
                 <div className="flex justify-between"><span data-testid="calendar-day-number" className={`text-[10px] sm:text-xs font-semibold ${isToday ? "text-brass-400" : "text-parchment-100"}`}>{cell.date.getDate()}</span>{dayTasks.length + dayEvents.length > 0 && <span className="text-[8px] sm:text-[9px] text-parchment-300/50">{dayTasks.length + dayEvents.length}</span>}</div>
                 <div className="space-y-0.5 sm:space-y-1 mt-1 sm:mt-2">
                   {dayTasks.slice(0, 2).map((task) => <div key={task.id} className="rounded bg-clay-500/15 border border-clay-500/20 px-1 py-0.5 sm:px-1.5 sm:py-1 text-[8px] sm:text-[9px] truncate text-clay-300">Deadline · {task.title}</div>)}
@@ -110,8 +115,8 @@ export default function CalendarPage() {
 
         <aside className="card p-5 xl:sticky xl:top-5">
           <div className="flex items-start justify-between gap-3 mb-4">
-            <div><p className="text-xs text-brass-400 uppercase tracking-wider">Selected day</p><h2 className="text-lg font-display font-semibold mt-1">{formatConfiguredDate(new Date(Date.UTC(selected.getFullYear(), selected.getMonth(), selected.getDate())), preferences, { timeZone: "UTC" })}</h2></div>
-            <button type="button" onClick={() => openAdd(selected)} className="p-2 rounded-lg border border-ink-600 hover:bg-ink-800" aria-label="Add event"><Plus size={15}/></button>
+            <div><p className="text-xs text-brass-400 uppercase tracking-wider">Selected day</p><h2 className="text-lg font-display font-semibold mt-1">{formatConfiguredDate(selected, preferences, { timeZone: "UTC" })}</h2></div>
+            <button type="button" onClick={() => openAdd()} className="p-2 rounded-lg border border-ink-600 hover:bg-ink-800" aria-label="Add event"><Plus size={15}/></button>
           </div>
           <div className="space-y-4">
             <div><p className="text-[10px] uppercase tracking-wider text-parchment-300/40 mb-2">Deadlines</p>{selectedTasks.length ? selectedTasks.map((task) => <div key={task.id} className="rounded-lg bg-clay-500/10 border border-clay-500/20 p-3 mb-2"><p className="text-sm">{task.title}</p><p className="text-[10px] text-parchment-300/50 mt-1">{task.priority || "No priority"}</p></div>) : <p className="text-xs text-parchment-300/40">No open deadlines.</p>}</div>
