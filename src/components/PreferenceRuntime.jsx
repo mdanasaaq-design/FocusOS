@@ -92,13 +92,14 @@ export default function PreferenceRuntime({ children }) {
   async function saveConfig(patch) {
     if (!uid) throw new Error("An authenticated account is required to save settings.");
     await setConfig(uid, patch);
-    const nextPreferences = normalizePreferences(patch.preferences ?? current.preferences);
-    applyPreferencesToDocument(nextPreferences);
+    const hasPreferencePatch = Object.hasOwn(patch, "preferences");
+    const nextPreferences = hasPreferencePatch ? normalizePreferences(patch.preferences) : current.preferences;
+    if (hasPreferencePatch) applyPreferencesToDocument(nextPreferences);
     setSnapshot((previous) => previous?.uid === uid
       ? {
           ...previous,
           config: { ...(previous.config || {}), ...patch },
-          preferences: nextPreferences,
+          ...(hasPreferencePatch ? { preferences: nextPreferences } : {}),
         }
       : previous);
   }
