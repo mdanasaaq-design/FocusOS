@@ -1165,6 +1165,55 @@ test.describe("FocusOS core regression", () => {
     await expect(page.locator("#focusos-navigation-drawer").getByRole("link", { name: parentName, exact: true })).toHaveCount(0);
   });
 
+  test("24-hour preference controls TimePicker and timetable display", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    await page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox").selectOption("24h");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+
+    await page.goto("/timetables");
+    await page.getByRole("button", { name: "New Timetable" }).click();
+    await page.getByPlaceholder("Timetable name (e.g. College Day)").fill("E2E 24-hour timetable " + Date.now());
+    const hours = page.getByLabel("Hour");
+    const minutes = page.getByLabel("Minute");
+    await expect(hours.first().locator("option")).toHaveCount(24);
+    await expect(page.getByRole("group", { name: "AM or PM" })).toHaveCount(0);
+    await hours.nth(0).selectOption("00");
+    await minutes.nth(0).selectOption("15");
+    await hours.nth(1).selectOption("01");
+    await minutes.nth(1).selectOption("45");
+    await page.getByRole("button", { name: "Save timetable", exact: true }).click();
+    const timetable = page.getByTestId("timetable-card").filter({ hasText: "E2E 24-hour timetable" });
+    await expect(timetable).toBeVisible({ timeout: 15000 });
+    await timetable.getByRole("button", { name: "Set Active" }).click();
+    await expect(page.getByTestId("active-timetable-panel")).toContainText("00:15 – 01:45");
+    await page.goto("/settings");
+    await page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox").selectOption("12h");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+  });
+
+  test("Sidebar remains usable when browser storage access throws", async ({ page }) => {
+    await page.addInitScript(() => {
+      const originalGet = Storage.prototype.getItem;
+      const originalSet = Storage.prototype.setItem;
+      const guardedKeys = new Set(["aos_sidebar_collapsed", "focusos_sidebar_expanded"]);
+      Storage.prototype.getItem = function (key) {
+        if (guardedKeys.has(key)) throw new DOMException("Storage disabled", "SecurityError");
+        return originalGet.call(this, key);
+      };
+      Storage.prototype.setItem = function (key, value) {
+        if (guardedKeys.has(key)) throw new DOMException("Storage disabled", "SecurityError");
+        return originalSet.call(this, key, value);
+      };
+    });
+    await login(page);
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    await expect(page.getByRole("dialog", { name: "Main navigation" })).toBeVisible();
+  });
+
   test("personal time format persists after reload", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
@@ -1172,13 +1221,13 @@ test.describe("FocusOS core regression", () => {
 
     const timeFormat = page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox");
     await timeFormat.selectOption("12h");
-    await page.getByLabel("First day of week").selectOption("1");
+    await page.getByLabel("Week starts on").selectOption("1");
     await page.getByRole("button", { name: "Save preferences" }).click();
     await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
 
     await page.reload();
     await expect(page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox")).toHaveValue("12h");
-    await expect(page.getByLabel("First day of week")).toHaveValue("1");
+    await expect(page.getByLabel("Week starts on")).toHaveValue("1");
 
     await page.goto("/calendar");
     await expect(page.getByTestId("calendar-weekday-header").locator("div")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
