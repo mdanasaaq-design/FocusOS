@@ -50,12 +50,13 @@ function Gate({ children }) {
   if (profile === undefined) return <PageLoading />;
   if (profile === null) return <Suspense fallback={<PageLoading />}><ProfileSetup /></Suspense>;
 
-  return <PreferenceRuntime><Layout>{children}</Layout></PreferenceRuntime>;
+  return <Layout>{children}</Layout>;
 }
 
 function AppRoutes() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <PreferenceRuntime>
+      <Suspense fallback={<PageLoading />}>
       <Routes>
         <Route path="/" element={<Gate><Dashboard /></Gate>} />
         <Route path="/pages" element={<Gate><Pages /></Gate>} />
@@ -77,7 +78,8 @@ function AppRoutes() {
         <Route path="/settings/legacy" element={<Navigate to="/settings/configuration" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </Suspense>
+      </Suspense>
+    </PreferenceRuntime>
   );
 }
 
