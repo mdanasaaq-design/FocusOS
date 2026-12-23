@@ -32,7 +32,7 @@ export default function SystemPreferences() {
   const [error, setError] = useState("");
 
   const update = (patch) => {
-    setDraft((current) => ({ ...current, ...patch }));
+    setDraft({ ...preferences, ...patch });
     setDirtyPaths((current) => new Set([...current, ...Object.keys(patch)]));
     setSaved(false);
     setErrors({});
@@ -40,7 +40,7 @@ export default function SystemPreferences() {
   };
 
   const updateNested = (key, patch) => {
-    setDraft((current) => ({ ...current, [key]: { ...current[key], ...patch } }));
+    setDraft({ ...preferences, [key]: { ...preferences[key], ...patch } });
     setDirtyPaths((current) => new Set([...current, ...Object.keys(patch).map((field) => `${key}.${field}`)]));
     setSaved(false);
     setErrors({});
