@@ -15,6 +15,23 @@
 - Tests are assigned to the phase that owns the behavior they primarily verify. Broad integration harnesses are assigned to Phase 10.
 - The two new planning documents are listed separately below because they were created as part of this transition and are not in the 150-file source baseline. The Phase 3 design-system specification is a new Phase 3-owned implementation document and is assigned below.
 
+## 1.1 Controlled cross-phase reopens — 2026-12-23
+
+Phase 4 required narrow consumer/contract fixes in files whose primary owners are other phases. Primary ownership is unchanged. These files remain reopened only for the listed correction and must be re-frozen after exact-head verification:
+
+| File | Primary owner | Phase 4 reason | Verification required |
+|---|---|---|---|
+| `src/lib/preferences.js` | P1 | Apply persisted Date Format in the shared formatter (AUD-083) and enforce accepted Gregorian-only primary-calendar behavior (D-023/AUD-086). | Preference contract tests for all four date styles and legacy primary-Hijri normalization. |
+| `src/components/TimePicker.jsx` | P3 | Respect the configured 12h/24h preference without changing canonical HH:mm storage (AUD-085). | Browser tests for 12h/24h controls and HH:mm round-trip; existing exhaustive 1,440-value contract remains. |
+| `src/lib/data.js` | P6 | Add an optional error callback to `subscribeConfig` so the P4 provider can expose recoverable preference-read failures. | Exact-head CI and provider read-error/retry coverage. |
+| `src/pages/Calendar.jsx` | P8 | Consume the shared P4 preference snapshot; remove duplicate config subscription; apply date/time formats. | Authenticated browser checks for saved preference application and route navigation. |
+| `src/pages/Timetables.jsx` | P8 | Apply 12h/24h display consistently to Timetable entries and TimePicker controls. | Authenticated browser test verifies both display formats and HH:mm persistence. |
+| `src/pages/Dashboard.jsx` | P9 | Consume shared preferences/config rather than independent config reads; apply Date Format and configured activity window. | Authenticated route tests and Dashboard date/time preference checks. |
+| `tests/preferences.test.mjs` | P10 | Add regression assertions for Date Format, 12h boundaries and Gregorian-only primary calendar. | `npm test` on exact branch head. |
+| `e2e/focusos.spec.mjs` | P10 | Add browser regression coverage for preference drafts, mobile drawer, storage failures, nested Page visibility and 24h Timetable controls. | Authenticated Playwright suite on exact branch head. |
+
+Do not expand these reopens into unrelated refactoring. Re-freeze only after the relevant tests pass and the Phase 4 exit gate is accepted.
+
 ## 2. Baseline file allocation
 
 ### P0 — Product definition and repository audit (16 files)
