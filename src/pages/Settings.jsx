@@ -103,11 +103,11 @@ export default function Settings() {
           </div>
           <label className="focusos-field">
             <span className="focusos-field-label">Display name</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Enter your display name" className="focusos-input" />
+            <input value={name} onChange={(event) => { setSaved(false); setName(event.target.value); }} placeholder="Enter your display name" className="focusos-input" />
           </label>
           <label className="focusos-field">
             <span className="focusos-field-label">Hijri date adjustment</span>
-            <select value={adjustment} onChange={(event) => setAdjustment(Number(event.target.value))} className="focusos-input">
+            <select value={adjustment} onChange={(event) => { setSaved(false); setAdjustment(Number(event.target.value)); }} className="focusos-input">
               <option value={-2}>-2 days</option><option value={-1}>-1 day</option><option value={0}>No adjustment</option><option value={1}>+1 day</option><option value={2}>+2 days</option>
             </select>
           </label>
@@ -122,6 +122,7 @@ export default function Settings() {
             <label className="focusos-field flex-1 min-w-[220px]">
               <span className="focusos-field-label">Layout</span>
               <select value={activeDashboardId} onChange={(event) => {
+                setSaved(false);
                 const nextId = event.target.value;
                 const next = dashboardLayouts.find((layout) => layout.id === nextId);
                 if (next) { setActiveDashboardId(nextId); setDashboard(next); }
@@ -137,7 +138,7 @@ export default function Settings() {
               setDashboard(copy);
             }} className="focusos-button focusos-button-secondary">Duplicate layout</button>
           </div>
-          <DashboardBuilder dashboard={dashboard} onChange={setDashboard} nodes={nodes} pages={pages} trackers={pages.flatMap((page) => (page.config?.trackers || []).map((tracker) => ({ ...tracker, pageId: page.id, pageName: page.name })))} />
+          <DashboardBuilder dashboard={dashboard} onChange={(nextDashboard) => { setSaved(false); setDashboard(nextDashboard); }} nodes={nodes} pages={pages} trackers={pages.flatMap((page) => (page.config?.trackers || []).map((tracker) => ({ ...tracker, pageId: page.id, pageName: page.name })))} />
         </section>
 
         <section className="card p-6 space-y-4">
@@ -147,13 +148,13 @@ export default function Settings() {
           </div>
           <label className="focusos-field">
             <span className="focusos-field-label">Capability name</span>
-            <input value={capabilityName} onChange={(event) => setCapabilityName(event.target.value)} placeholder="Capability name" className="focusos-input" />
+            <input value={capabilityName} onChange={(event) => { setCapabilitySaved(false); setCapabilityName(event.target.value); }} placeholder="Capability name" className="focusos-input" />
           </label>
           <label className="focusos-field">
             <span className="focusos-field-label">Description</span>
-            <textarea value={capabilityDescription} onChange={(event) => setCapabilityDescription(event.target.value)} placeholder="What should this capability do?" rows={2} className="focusos-input focusos-textarea" />
+            <textarea value={capabilityDescription} onChange={(event) => { setCapabilitySaved(false); setCapabilityDescription(event.target.value); }} placeholder="What should this capability do?" rows={2} className="focusos-input focusos-textarea" />
           </label>
-          <NodeFieldBuilder fields={capabilityFields} onChange={setCapabilityFields} />
+          <NodeFieldBuilder fields={capabilityFields} onChange={(fields) => { setCapabilitySaved(false); setCapabilityFields(fields); }} />
           <button type="button" onClick={createCapability} disabled={capabilitySaving || !capabilityName.trim()} className="focusos-button focusos-button-primary">
             <Plus size={15}/>{capabilitySaved ? "Created" : capabilitySaving ? "Creating…" : "Create capability"}
           </button>
