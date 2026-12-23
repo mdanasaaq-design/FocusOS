@@ -36,15 +36,25 @@ function readExpandedState() {
   }
 }
 
-function PageTree({ pages, parentId = null, level = 0, collapsed, query, expanded, setExpanded, closeMobile, matchedIds, location }) {
+function hasActiveDescendant(pages, parentId, pathname, visited = new Set()) {
+  if (visited.has(parentId)) return false;
+  const nextVisited = new Set(visited).add(parentId);
+  return pages.some((page) => page.navigationParentId === parentId && (
+    pathname === `/page/${page.id}` || pathname.startsWith(`/page/${page.id}/`) ||
+    hasActiveDescendant(pages, page.id, pathname, nextVisited)
+  ));
+}
+
+function PageTree({ pages, parentId = null, level = 0, collapsed, query, expanded, setExpanded, closeMobile, matchedIds, location, ancestorIds = [] }) {
   const items = pages.filter((page) => page.navigationParentId === parentId)
     .filter((page) => !query || matchedIds.has(page.id));
   return items.map((page) => {
+    if (ancestorIds.includes(page.id)) return null;
     const children = pages.some((item) => item.navigationParentId === page.id);
-    const isExpanded = query ? true : (expanded[page.id] === undefined ? page.config?.collapsedByDefault !== true : expanded[page.id] !== false);
     const route = `/page/${page.id}`;
     const isActive = location.pathname === route || location.pathname.startsWith(`${route}/`);
-    const hasActiveChild = pages.some((item) => item.navigationParentId === page.id && (location.pathname === `/page/${item.id}` || location.pathname.startsWith(`/page/${item.id}/`)));
+    const hasActiveChild = hasActiveDescendant(pages, page.id, location.pathname);
+    const isExpanded = query ? true : hasActiveChild || (expanded[page.id] === undefined ? page.config?.collapsedByDefault !== true : expanded[page.id] !== false);
     return (
       <div key={page.id}>
         <div className="flex items-center gap-1">
@@ -58,7 +68,7 @@ function PageTree({ pages, parentId = null, level = 0, collapsed, query, expande
             {!collapsed && <span className="truncate">{page.name}</span>}
           </NavLink>
         </div>
-        {children && isExpanded && !collapsed && <PageTree pages={pages} parentId={page.id} level={level + 1} collapsed={collapsed} query={query} expanded={expanded} setExpanded={setExpanded} closeMobile={closeMobile} matchedIds={matchedIds} location={location}/>}
+        {children && isExpanded && !collapsed && <PageTree pages={pages} parentId={page.id} level={level + 1} collapsed={collapsed} query={query} expanded={expanded} setExpanded={setExpanded} closeMobile={closeMobile} matchedIds={matchedIds} location={location} ancestorIds={[...ancestorIds, page.id]}/>}
       </div>
     );
   });
@@ -160,16 +170,23 @@ export default function Sidebar() {
     const byId = new Map(active.map((page) => [page.id, page]));
     return visible.map((page) => {
       let parentId = page.parentId || null;
+      let nearestVisibleParent = null;
       const visited = new Set([page.id]);
-      while (parentId && !visibleIds.has(parentId)) {
+      while (parentId) {
         if (visited.has(parentId)) {
-          parentId = null;
+          nearestVisibleParent = null;
           break;
         }
         visited.add(parentId);
-        parentId = byId.get(parentId)?.parentId || null;
+        const parent = byId.get(parentId);
+        if (!parent) {
+          nearestVisibleParent = null;
+          break;
+        }
+        if (nearestVisibleParent === null && visibleIds.has(parentId)) nearestVisibleParent = parentId;
+        parentId = parent.parentId || null;
       }
-      return { ...page, navigationParentId: parentId };
+      return { ...page, navigationParentId: nearestVisibleParent };
     }).sort((a, b) => (Number(a.config?.navigationOrder) || 0) - (Number(b.config?.navigationOrder) || 0) || a.name.localeCompare(b.name));
   }, [pages]);
 
