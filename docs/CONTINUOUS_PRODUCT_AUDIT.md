@@ -8,9 +8,32 @@
 **Default-branch baseline at PR #92 creation:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
 **Inventory:** 150 tracked files, including 77 under `src/`  
 **Owner:** FocusOS product owner  
-**Execution:** ChatGPT; Phase 0 exit accepted on 2026-12-21. Continue sequentially under the master roadmap; no later phase has started in this closeout.
+**Execution:** ChatGPT; Phase 0 exit accepted on 2026-12-21. Phase 4 frontend foundation implementation is active on `phase/4-frontend-application-foundation`; findings remain open until exact-head CI and acceptance verification.
 
 > This document tracks audit coverage and evidence. It is not a claim that every file has already been read or that the product is release-ready.
+
+## 0.1 Phase 4 implementation checkpoint — 2026-12-23
+
+**Branch:** `phase/4-frontend-application-foundation`  
+**Base:** `main` at `c1dc9be53ef98b76617a773668d806d283899ca8`  
+**Status:** source and regression-test changes are staged; exact-head CI has not yet run. No finding below is closed solely because code was written.
+
+### Phase 4 findings under implementation
+- **AUD-008/AUD-033:** global preference editor consolidated; duplicate Page Builder removed from Dashboard configuration.
+- **AUD-030/AUD-073:** one route-persistent authenticated preference/config provider; Dashboard, Calendar, Settings and Sidebar consume its snapshot; preference readiness precedes protected route mounting.
+- **AUD-032/AUD-048:** visible child promotion, active owning Page for Tool Views and expanded search ancestors.
+- **AUD-051:** partial translation qualifiers and English fallback explanation.
+- **AUD-054:** raw locale/timezone drafts, validation and dirty-path merge against remote snapshots.
+- **AUD-074/AUD-076:** mobile drawer focus/inert behavior and guarded storage.
+- **AUD-083/AUD-085:** shared Date Format and 12h/24h handling in active surfaces and TimePicker.
+- **AUD-086:** accepted D-023 is enforced as Gregorian-only primary calendar with secondary Hijri display; the unsupported primary Hijri selector is not offered.
+- **AUD-087:** logical-direction RTL shell and drawer behavior. Browser verification remains pending.
+
+### Phase ownership reconciliation
+AUD-069 and AUD-070 remain Phase 7 Tool runtime/settings-readiness work; AUD-077 remains Phase 7 legacy-module/import-graph work; AUD-084 remains Phase 8 recurrence-boundary work; AUD-041 bundle profiling and chunk budgets remain Phase 10. The Phase 4 backlog and master roadmap were corrected to match primary file ownership. Controlled cross-phase file reopens and their required tests are recorded in `docs/FILE_OWNERSHIP_MATRIX.md`.
+
+### Verification boundary
+The owner’s local main-branch tests/lint/build passed on `c1dc9be`; this is baseline evidence only and does not verify the Phase 4 branch. Phase 4 findings will be closed only after exact-head CI, browser verification and review of all affected diffs.
 
 ## 1. Objective
 
