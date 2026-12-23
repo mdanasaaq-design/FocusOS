@@ -1,3 +1,13 @@
+## Unreleased — Phase 4 frontend foundation (2026-12-23)
+
+- Centralized authenticated preferences/configuration behind one route-persistent provider with readiness, error and save state.
+- Consolidated global preferences into Settings and removed the duplicate Page Builder from Dashboard configuration.
+- Improved mobile Sidebar focus management, storage resilience, nested Page visibility and Tool View active state.
+- Applied Date Format and Time Format preferences to shared formatting, Calendar, Timetable and TimePicker surfaces.
+- Enforced the Gregorian-only primary calendar contract while retaining secondary Hijri display.
+- Added regression coverage for preference drafts, 12h/24h time, hidden-parent Pages, mobile navigation and blocked storage.
+- Verification is pending on the exact Phase 4 branch head; no production deployment was performed.
+
 ## 2026-12-22 — Phase 3 UI and design system (complete and merged)
 
 - Established semantic CSS colour tokens and Tailwind mappings for the FocusOS palette, including a complete high-contrast palette.
