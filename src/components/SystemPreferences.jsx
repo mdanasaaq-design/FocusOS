@@ -103,7 +103,7 @@ export default function SystemPreferences() {
       <label className="text-xs text-parchment-300">Primary calendar<select value="gregorian" disabled className={`${inputClass} mt-1`}><option value="gregorian">Gregorian</option></select><span className="block text-[11px] text-parchment-300/60 mt-1">The first-release Calendar uses a Gregorian month grid. A primary Hijri option will return when a full Hijri grid is supported.</span></label>
       <label className="text-xs text-parchment-300">Hijri method<select value={preferences.calendar.hijriMethod} onChange={(event) => updateNested("calendar", { hijriMethod: event.target.value })} className={`${inputClass} mt-1`}><option value="tabular">Tabular (civil)</option><option value="ummalqura">Umm al-Qura</option></select></label>
       <label className="text-xs text-parchment-300">Secondary calendar<select value={preferences.calendar.secondary} onChange={(event) => updateNested("calendar", { secondary: event.target.value, showSecondary: event.target.value !== "none" })} className={`${inputClass} mt-1`}><option value="hijri">Hijri</option><option value="gregorian">Gregorian</option><option value="none">None</option></select></label>
-      <label className="text-xs text-parchment-300">Week starts on<select value={preferences.weekStartsOn} onChange={(event) => update({ weekStartsOn: Number(event.target.value) })} className={`${inputClass} mt-1`}><option value={0}>Sunday</option><option value={1}>Monday</option></select></label>
+      <label className="text-xs text-parchment-300">Week starts on<select value={preferences.weekStartsOn} onChange={(event) => update({ weekStartsOn: Number(event.target.value) })} className={`${inputClass} mt-1`}>{["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map((day, index) => <option key={day} value={index}>{day}</option>)}</select></label>
     </div>
     <div className="border-t border-ink-600 pt-5 space-y-4">
       <div><h3 className="font-medium">Greeting</h3><p className="text-xs text-parchment-300/60 mt-1">Choose a time-based greeting and optionally add a fixed greeting before it.</p></div>
@@ -121,6 +121,7 @@ export default function SystemPreferences() {
     </div>
     <div className="border-t border-ink-600 pt-5 space-y-4">
       <div><h3 className="font-medium">Clock</h3><p className="text-xs text-parchment-300/60 mt-1">Control the Dashboard clock without changing the rest of your time settings.</p></div>
+      <label className="text-xs text-parchment-300">Clock style<select value={preferences.clock.style} onChange={(event) => updateNested("clock", { style: event.target.value })} className={`${inputClass} mt-1`}><option value="digital">Digital</option><option value="analog">Analog</option><option value="minimal">Minimal</option><option value="flip">Flip-style</option><option value="binary">Binary-style</option></select></label>
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={preferences.clock.enabled} onChange={(event) => updateNested("clock", { enabled: event.target.checked })} /> Show clock</label>
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={preferences.clock.showSeconds} onChange={(event) => updateNested("clock", { showSeconds: event.target.checked })} /> Show seconds</label>
     </div>
