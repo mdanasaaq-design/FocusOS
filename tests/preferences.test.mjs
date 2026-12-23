@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { DEFAULT_PREFERENCES, normalizePreferences, formatConfiguredTime, getConfiguredTimeGreeting } from "../src/lib/preferences.js";
+import { DEFAULT_PREFERENCES, normalizePreferences, formatConfiguredDate, formatConfiguredTime, getConfiguredTimeGreeting } from "../src/lib/preferences.js";
 
 const defaults = normalizePreferences();
 assert.equal(defaults.timeFormat, "24h");
@@ -20,6 +20,17 @@ const custom = normalizePreferences({
 });
 assert.equal(custom.direction, "rtl");
 assert.equal(getConfiguredTimeGreeting(new Date(), custom), "Khush aamdeed");
+
+const date = new Date("2026-01-01T12:00:00.000Z");
+for (const style of ["short", "medium", "long", "full"]) {
+  const configured = formatConfiguredDate(date, { locale: "en-US", timeZone: "UTC", dateFormat: style });
+  const expected = new Intl.DateTimeFormat("en-US", { dateStyle: style, timeZone: "UTC" }).format(date);
+  assert.equal(configured, expected, `dateFormat=${style} is applied by the shared formatter`);
+}
+assert.notEqual(
+  formatConfiguredDate(date, { locale: "en-US", timeZone: "UTC", dateFormat: "short" }),
+  formatConfiguredDate(date, { locale: "en-US", timeZone: "UTC", dateFormat: "full" })
+);
 
 const invalid = normalizePreferences({ locale: "%%", timeZone: "Not/AZone", language: "xx", direction: "rtl" });
 assert.equal(invalid.locale, DEFAULT_PREFERENCES.locale);
