@@ -488,6 +488,20 @@ The active sequence and phase exit gates live only in docs/MASTER_DEVELOPMENT_RO
 - Keep the accepted Page/Node hierarchy separation, shared-record identity and additive migration/backup invariants. Do not perform a schema migration merely to make the source tree look cleaner.
 
 
+### Authenticated application shell and preference lifecycle — Phase 4 implementation contract
+
+The Phase 4 implementation introduces one authenticated preference/configuration boundary above the route tree:
+
+- `AppRoutes` mounts `PreferenceRuntime` once above the persistent `Gate` and route switch. Route changes must not remount the preference subscription or authenticated Gate.
+- `PreferenceRuntime` owns one `subscribeConfig(uid)` listener per authenticated UID and exposes `loading`, `ready` and recoverable `error` states. Protected screens do not mount until the first config snapshot is available.
+- On initial snapshots and acknowledged preference writes, apply locale, direction, time zone, date and accessibility attributes to the document before publishing the updated ready snapshot. Date-sensitive screens must not initialize from host/default timezone values.
+- The shared context exposes the latest config snapshot, normalized preferences and an acknowledged `saveConfig(patch)` boundary. Dashboard, Calendar, Settings, Sidebar and Page runtime consumers must not create duplicate preference subscriptions.
+- Preference editors keep raw drafts separate from normalized persisted values. Locale and IANA time zone are validated before save. Dirty field paths are merged over remote snapshots so unrelated remote changes do not replace unsaved edits.
+- The persistent authenticated Gate is the sole trigger for expired Trash cleanup. SettingsHub must not trigger a second cleanup on navigation.
+- Page/Standalone Tool settings-readiness and active-session hydration remain Phase 7 runtime responsibilities (AUD-069/AUD-070).
+
+This is an implementation contract under Phase 4 verification, not a completion claim. The branch's exact-head CI and authenticated browser tests must pass before the contract is accepted.
+
 ## 17. Approved product constraints for subsequent architecture work
 
 - **Node lifecycle (D-015):** archive/restore only in the first release. Retain Node documents, values, activity and references; do not add permanent deletion or recursive cleanup.
