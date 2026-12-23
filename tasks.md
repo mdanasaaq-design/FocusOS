@@ -179,7 +179,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 ## Phase 4 — Frontend application foundation
 **Status: In progress — implementation branch active; CI and exit-gate verification pending**
 
-- [ ] Stabilise the app shell, authenticated route boundary, route composition, layout and error recovery.
+- [ ] Stabilise the app shell, authenticated route boundary, route composition, layout and error recovery; centralize expired Trash cleanup at the persistent authenticated boundary (AUD-015).
 - [ ] Keep the owning Page active for embedded Tool Views; expand matching ancestors during search; promote visible children to the nearest visible navigation level when parents are hidden (AUD-032/AUD-048).
 - [ ] Make the mobile Sidebar inert while closed; implement focus entry/trap/restoration, Escape and backdrop dismissal; verify keyboard behavior (AUD-074).
 - [ ] Guard Sidebar storage reads/writes and retain usable in-memory defaults when browser storage throws (AUD-076).
