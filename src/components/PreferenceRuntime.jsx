@@ -77,6 +77,10 @@ export default function PreferenceRuntime({ children }) {
     ? snapshot
     : { uid, status: "loading", preferences: DEFAULT_PREFERENCES, error: null };
 
+  if (!uid) {
+    return <PreferenceContext.Provider value={{ status: "idle", preferences: DEFAULT_PREFERENCES, error: null }}>{children}</PreferenceContext.Provider>;
+  }
+
   useEffect(() => {
     if (current.status === "ready") applyPreferencesToDocument(current.preferences);
   }, [current.status, current.preferences]);
