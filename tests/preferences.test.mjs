@@ -25,6 +25,7 @@ const custom = normalizePreferences({
 });
 assert.equal(custom.direction, "rtl");
 assert.equal(getConfiguredTimeGreeting(new Date(), custom), "Khush aamdeed");
+assert.equal(normalizePreferences({ calendar: { primary: "hijri" } }).calendar.primary, "gregorian");
 
 const date = new Date("2026-01-01T12:00:00.000Z");
 for (const style of ["short", "medium", "long", "full"]) {
