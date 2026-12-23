@@ -22,6 +22,14 @@ import { subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { getDefaultDashboard, normalizeDashboardLayouts } from "../modules/dashboard";
 import { usePreferences } from "../components/PreferenceRuntime";
 
+function formatConfiguredDateValue(value, preferences) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-").map(Number);
+    return formatConfiguredDate(new Date(Date.UTC(year, month - 1, day, 12)), preferences, { timeZone: "UTC" });
+  }
+  return formatConfiguredDate(value instanceof Date ? value : new Date(value), preferences);
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const { config, preferences } = usePreferences();
@@ -156,7 +164,7 @@ export default function Dashboard() {
         <div className="card h-full p-5 flex flex-col justify-center"><p className="text-[10px] uppercase tracking-[0.16em] text-parchment-300/60 mb-1">Today</p><p className="text-sm sm:text-base font-medium leading-relaxed"><span>{primaryDate}</span></p>{preferences.calendar.showSecondary && secondaryDate && <p className="text-xs text-parchment-300/60 mt-1">{secondaryDate}</p>}</div>
       ),
       deadlines: (
-        <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Deadlines</h3>{upcoming.length === 0 ? <p className="text-xs text-parchment-300">No deadlines set.</p> : <div className="space-y-2">{upcoming.map((deadline) => { const days = daysUntil(deadline.date); return <div key={deadline.id} className="flex items-center justify-between py-2 border-b border-ink-700/60 last:border-0 gap-3"><div className="min-w-0"><p className="text-sm truncate">{deadline.title}</p><p className="text-xs text-parchment-300">{formatDate(deadline.date)}</p></div><span className={`text-sm font-semibold shrink-0 ${days <= 7 ? "text-clay-400" : "text-parchment-200"}`}>{days === 0 ? "Today" : `${days} days`}</span></div>; })}</div>}</div>
+        <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Deadlines</h3>{upcoming.length === 0 ? <p className="text-xs text-parchment-300">No deadlines set.</p> : <div className="space-y-2">{upcoming.map((deadline) => { const days = daysUntil(deadline.date); return <div key={deadline.id} className="flex items-center justify-between py-2 border-b border-ink-700/60 last:border-0 gap-3"><div className="min-w-0"><p className="text-sm truncate">{deadline.title}</p><p className="text-xs text-parchment-300">{formatConfiguredDateValue(deadline.date, preferences)}</p></div><span className={`text-sm font-semibold shrink-0 ${days <= 7 ? "text-clay-400" : "text-parchment-200"}`}>{days === 0 ? "Today" : `${days} days`}</span></div>; })}</div>}</div>
       ),
       reminders: (
         <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Reminders</h3>{upcomingReminders.length === 0 ? <p className="text-xs text-parchment-300">No reminders set.</p> : <div className="space-y-2">{upcomingReminders.map(({ reminder, next }) => <div key={reminder.id} className="flex items-center justify-between py-1.5 gap-3"><span className="text-sm truncate">{reminder.title}</span><span className="text-xs text-parchment-300 shrink-0">{Math.round((next - new Date().setHours(0, 0, 0, 0)) / 86400000) === 0 ? "Today" : formatDate(next)}</span></div>)}</div>}</div>
