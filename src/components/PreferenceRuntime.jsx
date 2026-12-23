@@ -81,6 +81,10 @@ export default function PreferenceRuntime({ children }) {
     ? snapshot
     : { uid, status: "loading", config: null, preferences: DEFAULT_PREFERENCES, error: null };
 
+  useEffect(() => {
+    if (current.status === "ready") applyPreferencesToDocument(current.preferences);
+  }, [current.status, current.preferences]);
+
   if (!uid) {
     return <PreferenceContext.Provider value={{ status: "idle", config: null, preferences: DEFAULT_PREFERENCES, error: null, saveConfig: async () => { throw new Error("An authenticated account is required to save settings."); } }}>{children}</PreferenceContext.Provider>;
   }
@@ -96,10 +100,6 @@ export default function PreferenceRuntime({ children }) {
         }
       : previous);
   }
-
-  useEffect(() => {
-    if (current.status === "ready") applyPreferencesToDocument(current.preferences);
-  }, [current.status, current.preferences]);
 
   if (current.status !== "ready") {
     return <PreferenceStatus status={current.status} error={current.error} onRetry={() => {
