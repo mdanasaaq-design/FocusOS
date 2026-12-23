@@ -183,7 +183,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Keep the owning Page active for embedded Tool Views; expand matching ancestors during search; promote visible children to the nearest visible navigation level when parents are hidden (AUD-032/AUD-048).
 - [ ] Make the mobile Sidebar inert while closed; implement focus entry/trap/restoration, Escape and backdrop dismissal; verify keyboard behavior (AUD-074).
 - [ ] Guard Sidebar storage reads/writes and retain usable in-memory defaults when browser storage throws (AUD-076).
-- [ ] Establish one authenticated preference/config provider with readiness/error state, persistent across routes; remove duplicate reads from Dashboard, Calendar and Settings (AUD-030/AUD-073).
+- [ ] Establish one authenticated preference/config provider with readiness/error state, persistent across routes; remove duplicate reads from Dashboard, Calendar and Settings; refresh date-sensitive Page/Node consumers when timezone changes (AUD-030/AUD-073).
 - [ ] Preserve raw locale/timezone drafts, validate before save, and merge remote snapshots without overwriting dirty fields (AUD-054).
 - [ ] Apply the saved Date Format through the shared formatter and active Dashboard/Calendar displays (AUD-083).
 - [ ] Apply the saved Time Format to LiveClock, Calendar and Timetable displays and TimePicker controls while preserving canonical HH:mm values (AUD-085).
