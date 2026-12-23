@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribeProfile, setProfile, subscribeConfig, setConfig } from "../lib/data";
+import { subscribeProfile, setProfile } from "../lib/data";
 import { subscribeUserCapabilities, addUserCapability } from "../data/userCapabilities";
 import { subscribePages } from "../data/pages";
 import { subscribeNodes } from "../data/nodes";
-import { CAPABILITIES, USER_CAPABILITY_PREFIX } from "../modules/capabilities";
 import { getDefaultDashboard, normalizeDashboard, normalizeDashboardLayouts } from "../modules/dashboard";
 import NodeFieldBuilder from "../components/NodeFieldBuilder";
 import DashboardBuilder from "../components/DashboardBuilder";
+import { usePreferences } from "../components/PreferenceRuntime";
 
 export default function Settings() {
   const { user } = useAuth();
+  const { config, saveConfig } = usePreferences();
   const [name, setName] = useState("");
   const [adjustment, setAdjustment] = useState(0);
   const [dashboard, setDashboard] = useState(getDefaultDashboard);
@@ -37,17 +38,18 @@ export default function Settings() {
         setAdjustment(profile.hijriAdjustmentDays || 0);
       }
     });
-    const unsubConfig = subscribeConfig(user.uid, (config) => {
-      const layoutState = normalizeDashboardLayouts(config || {});
-      setDashboardLayouts(layoutState.layouts);
-      setActiveDashboardId(layoutState.activeDashboardId);
-      setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
-    });
     const unsubPages = subscribePages(user.uid, setPages);
     const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities);
     const unsubNodes = subscribeNodes(user.uid, "core", setNodes);
-    return () => { unsubProfile(); unsubConfig(); unsubPages(); unsubCapabilities(); unsubNodes(); };
+    return () => { unsubProfile(); unsubPages(); unsubCapabilities(); unsubNodes(); };
   }, [user]);
+
+  useEffect(() => {
+    const layoutState = normalizeDashboardLayouts(config || {});
+    setDashboardLayouts(layoutState.layouts);
+    setActiveDashboardId(layoutState.activeDashboardId);
+    setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
+  }, [config?.dashboard, config?.dashboardLayouts, config?.activeDashboardId]);
 
   async function handleSave(event) {
     event.preventDefault();
@@ -57,7 +59,7 @@ export default function Settings() {
       await setProfile(user.uid, { name: name.trim(), hijriAdjustmentDays: Number(adjustment) });
       const normalizedDashboard = normalizeDashboard(dashboard);
       const nextLayouts = dashboardLayouts.map((layout) => layout.id === normalizedDashboard.id ? normalizedDashboard : layout);
-      await setConfig(user.uid, {
+      await saveConfig({
         dashboard: normalizedDashboard,
         dashboardLayouts: nextLayouts,
         activeDashboardId,
@@ -84,10 +86,7 @@ export default function Settings() {
     }
   }
 
-  const allCapabilities = [
-    ...CAPABILITIES.map((item) => ({ key: item.key, label: item.label, description: item.description })),
-    ...userCapabilities.map((item) => ({ key: `${USER_CAPABILITY_PREFIX}${item.id}`, label: item.name, description: item.description || "User-created capability." })),
-  ];
+
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-5xl">
@@ -166,9 +165,6 @@ export default function Settings() {
           {saveError && <p role="alert" className="text-sm text-clay-400">{saveError}</p>}
         </div>
       </form>
-      <section className="sr-only" aria-label="Available capabilities">
-        {allCapabilities.map((capability) => <span key={capability.key}>{capability.label}</span>)}
-      </section>
     </div>
   );
 }
