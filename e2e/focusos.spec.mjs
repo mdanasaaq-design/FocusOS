@@ -1214,6 +1214,34 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("dialog", { name: "Main navigation" })).toBeVisible();
   });
 
+  test("locale and timezone drafts preserve typing and validate before persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    const locale = page.getByPlaceholder("en-IN");
+    const timeZone = page.getByPlaceholder("Asia/Kolkata");
+
+    await locale.fill("en-AU");
+    await timeZone.fill("Pacific/Auckland");
+    await expect(locale).toHaveValue("en-AU");
+    await expect(timeZone).toHaveValue("Pacific/Auckland");
+
+    await locale.fill("not_a_locale");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Enter a valid locale, such as en-IN or en-US.")).toBeVisible();
+    await expect(locale).toHaveValue("not_a_locale");
+
+    await locale.fill("en-AU");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+    await expect(locale).toHaveValue("en-AU");
+    await expect(timeZone).toHaveValue("Pacific/Auckland");
+
+    await locale.fill("en-IN");
+    await timeZone.fill("Asia/Kolkata");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+  });
+
   test("personal time format persists after reload", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
