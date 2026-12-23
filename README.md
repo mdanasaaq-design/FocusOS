@@ -70,7 +70,7 @@ These areas exist in the repository, but implementation and verification status 
 - Built-in and user-created capability configuration; typed custom-field behavior is not yet consistent across all views
 - Page activity/history
 - Dashboard widgets, analytics and configurable layouts; live Page/Node capability bindings remain incomplete
-- Settings-based global and Dashboard configuration; duplicate settings surfaces remain under review
+- Settings contains one global preference editor and separate Dashboard configuration; Pages is the sole Page Builder
 - Legacy prayerLogs data is preserved for backup/migration compatibility; there is no current prayer-tracking UI route
 
 ## Dashboard rules
