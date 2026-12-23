@@ -2,8 +2,8 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current active phase:** Phase 4 — Frontend application foundation (queued; not started). Phase 3 complete and merged through PR #95 as `24c8b1f0`.    
-**Last reconciled:** 2026-12-22
+**Current active phase:** Phase 4 — Frontend application foundation (implementation in progress on `phase/4-frontend-application-foundation`; exact-head CI pending). Phase 3 is complete and merged; Phase 3 correction PR #96 is merged as `c1dc9be`.    
+**Last reconciled:** 2026-12-23
 
 Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate an overall completion percentage; report each phase against its own measurable exit criteria.
 
@@ -177,23 +177,23 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Exact-head lint, unit/regression tests, production build, five Firestore emulator suites and authenticated browser acceptance (27/27) passed in CI #51079631267; freeze Phase 3-owned files.
 
 ## Phase 4 — Frontend application foundation
-**Status: Queued**
+**Status: In progress — implementation branch active; CI and exit-gate verification pending**
 
-- [ ] Stabilise app shell, routes, layout, navigation and error boundaries.
-- [ ] Keep the owning Page active for embedded Tool View routes, auto-expand matching ancestors during search and visually verify Page-link spacing at desktop/mobile widths (AUD-048).
-- [ ] Apply Date Format preference through the shared formatter and migrate active date displays; test short/medium/long/full across locales/timezones (AUD-083).
-- [ ] Apply Time Format preference consistently to all displayed times and TimePicker controls while preserving HH:mm storage (AUD-085).
-- [ ] Unify monthly/yearly recurrence rules for month-end and leap-day anchors across Reminders and scheduling; test all calendar boundaries (AUD-084).
-- [ ] Track per-UID Tool settings readiness and disable Save until a successful initial snapshot; test delayed and failed reads cannot overwrite existing defaults (AUD-069).
-- [ ] Gate stateful Tool runtime initialization on settings readiness or preserve active sessions through config hydration; test delayed Focus config snapshots (AUD-070).
-- [ ] Expose preference readiness so date-sensitive screens do not initialize from fallback timezone/locale values; reset on preference changes (AUD-030).
-- [ ] Use LANGUAGE_OPTIONS for language selection and clearly label partial translations in the selector and explanatory copy (AUD-051).
-- [ ] Keep raw preference drafts separate from normalized saved values; validate locale/timezone on save and preserve dirty fields across remote snapshots (AUD-054).
-- [ ] Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
-- [ ] Consolidate Settings and Page Builder responsibilities.
-- [ ] Establish shared preference and state providers.
-- [ ] Freeze frontend shell contracts.
-
+- [ ] Stabilise the app shell, authenticated route boundary, route composition, layout and error recovery.
+- [ ] Keep the owning Page active for embedded Tool Views; expand matching ancestors during search; promote visible children to the nearest visible navigation level when parents are hidden (AUD-032/AUD-048).
+- [ ] Make the mobile Sidebar inert while closed; implement focus entry/trap/restoration, Escape and backdrop dismissal; verify keyboard behavior (AUD-074).
+- [ ] Guard Sidebar storage reads/writes and retain usable in-memory defaults when browser storage throws (AUD-076).
+- [ ] Establish one authenticated preference/config provider with readiness/error state, persistent across routes; remove duplicate reads from Dashboard, Calendar and Settings (AUD-030/AUD-073).
+- [ ] Preserve raw locale/timezone drafts, validate before save, and merge remote snapshots without overwriting dirty fields (AUD-054).
+- [ ] Apply the saved Date Format through the shared formatter and active Dashboard/Calendar displays (AUD-083).
+- [ ] Apply the saved Time Format to LiveClock, Calendar and Timetable displays and TimePicker controls while preserving canonical HH:mm values (AUD-085).
+- [ ] Mark partial language translations honestly and explain English fallback (AUD-051).
+- [ ] Enforce the approved Gregorian-only primary-calendar contract; retain optional secondary Hijri display (D-023/AUD-086).
+- [ ] Mirror the application shell and navigation using logical inline-start/end behavior for RTL (AUD-087).
+- [ ] Consolidate global preferences into one editor and keep Page Builder responsibilities exclusively in Pages (AUD-008/AUD-033).
+- [ ] Add browser and contract regression coverage for the above behavior; verify responsive layout and route navigation.
+- [ ] Reconcile architecture, ownership, audit, backlog and verification documentation.
+- [ ] Pass the Phase 4 exit gate.
 ## Phase 5 — Authentication and user identity
 **Status: Queued**
 
