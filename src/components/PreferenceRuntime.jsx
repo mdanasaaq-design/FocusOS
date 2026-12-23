@@ -77,9 +77,9 @@ export default function PreferenceRuntime({ children }) {
     };
   }, [uid, retryKey]);
 
-  const current = snapshot?.uid === uid
+  const current = uid && snapshot?.uid === uid
     ? snapshot
-    : { uid, status: "loading", config: null, preferences: DEFAULT_PREFERENCES, error: null };
+    : { uid, status: uid ? "loading" : "idle", config: null, preferences: DEFAULT_PREFERENCES, error: null };
 
   useEffect(() => {
     if (current.status === "ready") applyPreferencesToDocument(current.preferences);
