@@ -62,7 +62,7 @@ export default function Timetables() {
   }, [user]);
 
   const activeTimetable = timetables.find((t) => t.active);
-  const today = todayKey();
+  const today = todayKey(new Date(), preferences.timeZone);
   const todayCompletions = completions[today] || {};
 
   function openNew() {
