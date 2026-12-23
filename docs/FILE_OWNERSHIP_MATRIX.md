@@ -21,6 +21,7 @@ Phase 4 required narrow consumer/contract fixes in files whose primary owners ar
 
 | File | Primary owner | Phase 4 reason | Verification required |
 |---|---|---|---|
+| `architecture.md` | P1 | Record the Phase 4 authenticated route boundary, one shared preference/config provider, readiness/error lifecycle and pre-render timezone application contract. | Documentation/code reconciliation after exact-head CI and Phase 4 acceptance. |
 | `src/lib/preferences.js` | P1 | Apply persisted Date Format in the shared formatter (AUD-083) and enforce accepted Gregorian-only primary-calendar behavior (D-023/AUD-086). | Preference contract tests for all four date styles and legacy primary-Hijri normalization. |
 | `src/components/TimePicker.jsx` | P3 | Respect the configured 12h/24h preference without changing canonical HH:mm storage (AUD-085). | Browser tests for 12h/24h controls and HH:mm round-trip; existing exhaustive 1,440-value contract remains. |
 | `src/lib/data.js` | P6 | Add an optional error callback to `subscribeConfig` so the P4 provider can expose recoverable preference-read failures. | Exact-head CI and provider read-error/retry coverage. |
