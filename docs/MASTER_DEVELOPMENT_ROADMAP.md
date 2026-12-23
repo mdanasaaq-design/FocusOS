@@ -143,7 +143,7 @@ Work:
 - Finalise app entry, route composition, authenticated layout boundary and error boundary; keep the authenticated boundary mounted across route changes and trigger expired Trash cleanup only once per authenticated lifecycle (AUD-015).
 - Implement fixed navigation and the separate Tools entry point.
 - Keep the owning Page active for embedded Tool Views, reveal nested Page search results by expanding matching ancestors, and promote visible children past hidden ancestors (AUD-032/AUD-048).
-- Consolidate preference consumers into one authenticated store with readiness/error state and keep it mounted across routes; migrate Dashboard, Calendar, Settings and Sidebar to the shared snapshot (AUD-030/AUD-073).
+- Consolidate preference consumers into one authenticated store with readiness/error state and keep it mounted across routes; migrate Dashboard, Calendar, Settings, Sidebar, NodeDetail and UserPage to the shared snapshot (AUD-030/AUD-073).
 - Implement accessible mobile Sidebar behavior with inert closed state, focus entry/trap, Escape/backdrop dismissal and focus restoration (AUD-074).
 - Guard Sidebar localStorage access and fall back to in-memory navigation state when browser storage is unavailable (AUD-076).
 - Apply Date Format through the shared formatter and active Dashboard/Calendar displays (AUD-083).
