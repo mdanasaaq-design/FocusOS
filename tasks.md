@@ -234,6 +234,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Use one shared typed field renderer and enforce required/type validation for custom capability records (AUD-067).
 - [ ] Unify custom-field type validation/rendering across Page and Node views; disable File until storage exists and implement Duration consistently (AUD-047).
 - [ ] Split PageCapabilityRuntime into bounded shared/runtime and feature modules.
+- [ ] Track Tool Launcher settings readiness per UID and prevent saving defaults until the initial persisted snapshot succeeds (AUD-069).
+- [ ] Gate Page/Standalone Tool runtime initialization on settings readiness and prevent late hydration from resetting active sessions (AUD-070).
+- [ ] Review unreachable legacy pages/helpers; remove only after callers, data compatibility and replacement behavior are verified (AUD-077).
 - [ ] Resolve Goal date initialization against the final configured timezone; verify progress-event dates and Goal start-date filtering agree at UTC/non-UTC day boundaries.
 - [ ] Verify associations, archive/trash/restore and history preservation.
 - [ ] Prove permanent subtree deletion is resumable across multiple 400-document chunks and preserves/retries safely after injected failure.
@@ -246,6 +249,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Calendar, events, task deadlines and reminders using the shared configured-timezone/locale contracts (AUD-030).
 - [ ] Under accepted D-018, Timetables remain a non-primary compatibility route; Phase 8 must define and verify completion-key cleanup/retention (AUD-042).
 - [ ] Tasks and recurring behavior: label recurrence honestly and implement only the approved reminder-delivery scope (AUD-034).
+- [ ] Unify monthly/yearly recurrence rules for month-end and leap-day anchors across Reminders and scheduling; test all calendar boundaries (AUD-084).
 - [ ] Focus Sessions and Timer: configurable long-break cycle, sessions-until-long-break, absolute-deadline countdown and background-resume correctness (AUD-035/AUD-039).
 - [ ] Habits: calculate exact streaks beyond 520 periods and verify long-running daily/weekly/monthly history without silent truncation (AUD-062).
 - [ ] Make Habit creation retry-idempotent with one retained attempt ID and commit-then-client-error coverage (AUD-063).
@@ -277,6 +281,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Verify high-contrast mode across text/surfaces/controls/focus and density across navigation, cards, lists and tables (AUD-053).
 - [ ] Complete localization or narrow advertised language support.
 - [ ] Resolve dependency advisories, lint warnings and bundle/query performance issues.
+- [ ] Profile the oversized shared/initial bundle, identify actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - [ ] Resolve all P0/P1 findings; disposition P2 findings.
 - [ ] Pass product-wide quality gate.
 
