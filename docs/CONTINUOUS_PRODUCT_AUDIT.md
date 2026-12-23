@@ -19,6 +19,7 @@
 **Status:** source and regression-test changes are staged; exact-head CI has not yet run. No finding below is closed solely because code was written.
 
 ### Phase 4 findings under implementation
+- **AUD-015:** expired Trash cleanup is centralized in the persistent authenticated Gate; SettingsHub no longer triggers a duplicate cleanup. CI/re-entry verification is pending.
 - **AUD-008/AUD-033:** global preference editor consolidated; duplicate Page Builder removed from Dashboard configuration.
 - **AUD-030/AUD-073:** one route-persistent authenticated preference/config provider; Dashboard, Calendar, Settings and Sidebar consume its snapshot; preference readiness precedes protected route mounting.
 - **AUD-032/AUD-048:** visible child promotion, active owning Page for Tool Views and expanded search ancestors.
