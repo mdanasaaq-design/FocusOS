@@ -95,7 +95,7 @@ export default function SettingsHub() {
   return (
     <div className="p-8 space-y-6 max-w-5xl">
       <header>
-        <h2 className="text-2xl font-display font-semibold">System Settings</h2>
+        <h1 className="text-2xl font-display font-semibold">Settings</h1>
         <p className="text-sm text-parchment-300/70 mt-1">Configure your preferences, manage account data, and safely bring forward existing data.</p>
       </header>
       <SystemPreferences />
