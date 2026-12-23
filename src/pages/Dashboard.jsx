@@ -16,7 +16,7 @@ import { nextOccurrence } from "../lib/reminders";
 import LiveClock from "../components/LiveClock";
 import StatCard from "../components/StatCard";
 import DraggableDashboardGrid from "../components/DraggableDashboardGrid";
-import { getConfiguredTimeGreeting, formatConfiguredDate, normalizePreferences } from "../lib/preferences";
+import { getConfiguredTimeGreeting, formatConfiguredDate } from "../lib/preferences";
 import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { getDefaultDashboard, normalizeDashboardLayouts } from "../modules/dashboard";
@@ -52,7 +52,7 @@ export default function Dashboard() {
       subscribePomodoroSessions(user.uid, setPomodoroSessions),
       subscribeCollection(user.uid, "exerciseLogs", setExerciseLogs),
       subscribePages(user.uid, setPages),
-      subscribeCapabilityActivity(user.uid, { limit: 2000, sinceDate: todayKey(new Date(Date.now() - 90 * 86400000)), onError: (err) => console.error("Dashboard activity listener failed", err) }, setActivity),
+      subscribeCapabilityActivity(user.uid, { limit: 2000, sinceDate: todayKey(new Date(Date.now() - 90 * 86400000), preferences.timeZone), onError: (err) => console.error("Dashboard activity listener failed", err) }, setActivity),
       subscribeNodes(user.uid, "core", setNodes),
     ];
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
