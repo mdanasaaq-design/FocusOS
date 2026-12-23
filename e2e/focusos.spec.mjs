@@ -1217,7 +1217,7 @@ test.describe("FocusOS core regression", () => {
   test("personal time format persists after reload", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
-    await expect(page.getByRole("heading", { name: "System Settings", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
 
     const timeFormat = page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox");
     await timeFormat.selectOption("12h");
