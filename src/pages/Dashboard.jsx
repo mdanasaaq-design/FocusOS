@@ -128,9 +128,7 @@ export default function Dashboard() {
 
   function renderWidget(widget) {
     const key = widget.key;
-    const primaryDate = preferences.calendar.primary === "hijri"
-      ? formatHijri(new Date(), profile?.hijriAdjustmentDays || 0)
-      : formatConfiguredDate(new Date(), preferences, { weekday: "long", day: "2-digit", month: preferences.dateFormat === "short" ? "2-digit" : "long", year: "numeric" });
+    const primaryDate = formatConfiguredDate(new Date(), preferences);
     const secondaryDate = preferences.calendar.secondary === "hijri"
       ? formatHijri(new Date(), profile?.hijriAdjustmentDays || 0)
       : preferences.calendar.secondary === "gregorian" ? formatConfiguredDate(new Date(), preferences) : null;
