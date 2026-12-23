@@ -110,7 +110,7 @@ export default function CalendarPage() {
 
         <aside className="card p-5 xl:sticky xl:top-5">
           <div className="flex items-start justify-between gap-3 mb-4">
-            <div><p className="text-xs text-brass-400 uppercase tracking-wider">Selected day</p><h2 className="text-lg font-display font-semibold mt-1">{formatConfiguredDate(new Date(Date.UTC(selected.getFullYear(), selected.getMonth(), selected.getDate())), preferences, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}</h2></div>
+            <div><p className="text-xs text-brass-400 uppercase tracking-wider">Selected day</p><h2 className="text-lg font-display font-semibold mt-1">{formatConfiguredDate(new Date(Date.UTC(selected.getFullYear(), selected.getMonth(), selected.getDate())), preferences, { timeZone: "UTC" })}</h2></div>
             <button type="button" onClick={() => openAdd(selected)} className="p-2 rounded-lg border border-ink-600 hover:bg-ink-800" aria-label="Add event"><Plus size={15}/></button>
           </div>
           <div className="space-y-4">
