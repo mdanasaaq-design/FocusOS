@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useAuth } from "../lib/auth";
-import { subscribeConfig } from "../lib/data";
+import { setConfig, subscribeConfig } from "../lib/data";
 import { applyPreferencesToDocument, DEFAULT_PREFERENCES, normalizePreferences } from "../lib/preferences";
 
 const PreferenceContext = createContext(null);
@@ -53,6 +53,7 @@ export default function PreferenceRuntime({ children }) {
         setSnapshot({
           uid,
           status: "ready",
+          config: config || null,
           preferences: normalizePreferences(config?.preferences),
           error: null,
         });
@@ -62,6 +63,7 @@ export default function PreferenceRuntime({ children }) {
         setSnapshot({
           uid,
           status: "error",
+          config: null,
           preferences: DEFAULT_PREFERENCES,
           error: error?.message || "Unable to read saved preferences.",
         });
@@ -75,10 +77,22 @@ export default function PreferenceRuntime({ children }) {
 
   const current = snapshot?.uid === uid
     ? snapshot
-    : { uid, status: "loading", preferences: DEFAULT_PREFERENCES, error: null };
+    : { uid, status: "loading", config: null, preferences: DEFAULT_PREFERENCES, error: null };
 
   if (!uid) {
-    return <PreferenceContext.Provider value={{ status: "idle", preferences: DEFAULT_PREFERENCES, error: null }}>{children}</PreferenceContext.Provider>;
+    return <PreferenceContext.Provider value={{ status: "idle", config: null, preferences: DEFAULT_PREFERENCES, error: null, saveConfig: async () => { throw new Error("An authenticated account is required to save settings."); } }}>{children}</PreferenceContext.Provider>;
+  }
+
+  async function saveConfig(patch) {
+    if (!uid) throw new Error("An authenticated account is required to save settings.");
+    await setConfig(uid, patch);
+    setSnapshot((previous) => previous?.uid === uid
+      ? {
+          ...previous,
+          config: { ...(previous.config || {}), ...patch },
+          preferences: normalizePreferences(patch.preferences ?? previous.preferences),
+        }
+      : previous);
   }
 
   useEffect(() => {
@@ -93,7 +107,7 @@ export default function PreferenceRuntime({ children }) {
   }
 
   return (
-    <PreferenceContext.Provider value={current}>
+    <PreferenceContext.Provider value={{ ...current, saveConfig }}>
       {children}
     </PreferenceContext.Provider>
   );
