@@ -125,8 +125,11 @@ export function getDateTimeLocale(preferences) {
 
 export function formatConfiguredDate(date, preferences, options = {}) {
   const normalized = normalizePreferences(preferences);
+  const hasExplicitDateParts = ["weekday", "era", "year", "month", "day", "dayPeriod", "hour", "minute", "second", "timeZoneName"].some((key) => Object.hasOwn(options, key));
+  const dateStyle = { short: "short", medium: "medium", long: "long", full: "full" }[normalized.dateFormat] || "long";
+  const formatOptions = options.dateStyle || hasExplicitDateParts ? options : { dateStyle, ...options };
   return new Intl.DateTimeFormat(normalized.locale || "en-IN", {
-    ...options,
+    ...formatOptions,
     timeZone: options.timeZone || normalized.timeZone,
   }).format(date);
 }
