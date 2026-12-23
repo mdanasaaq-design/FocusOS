@@ -58,10 +58,12 @@ export default function Dashboard() {
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
   }, [user, preferences.timeZone]);
 
+  const dashboardConfig = useMemo(() => ({ dashboard: config?.dashboard, dashboardLayouts: config?.dashboardLayouts, activeDashboardId: config?.activeDashboardId }), [config?.dashboard, config?.dashboardLayouts, config?.activeDashboardId]);
+  const layoutState = useMemo(() => normalizeDashboardLayouts(dashboardConfig), [dashboardConfig]);
+
   useEffect(() => {
-    const layoutState = normalizeDashboardLayouts(config || {});
     setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
-  }, [config?.dashboard, config?.dashboardLayouts, config?.activeDashboardId]);
+  }, [layoutState]);
 
   const today = todayKey(new Date(), preferences.timeZone);
   const todayLog = logs[today] || {};
