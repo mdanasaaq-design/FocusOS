@@ -91,7 +91,7 @@ export function normalizePreferences(preferences = {}) {
 
   if (!["normal", "large", "extra-large"].includes(next.accessibility.scale)) next.accessibility.scale = "normal";
   if (!["comfortable", "compact", "spacious"].includes(next.accessibility.density)) next.accessibility.density = "comfortable";
-  if (!["gregorian", "hijri"].includes(next.calendar.primary)) next.calendar.primary = "gregorian";
+  next.calendar.primary = "gregorian";
   if (!["tabular", "ummalqura"].includes(next.calendar.hijriMethod)) next.calendar.hijriMethod = "tabular";
   if (!["gregorian", "hijri", "none"].includes(next.calendar.secondary)) next.calendar.secondary = "hijri";
   next.calendar.showSecondary = next.calendar.secondary !== "none" && next.calendar.showSecondary !== false;
