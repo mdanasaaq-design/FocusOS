@@ -46,7 +46,7 @@ assert.equal(isSameDay(new Date(2026, 0, 2, 1), new Date(2026, 0, 2, 23)), true)
 assert.equal(timeOfDayGreeting(boundaryInstant, "Asia/Kolkata"), "Good morning");
 assert.equal(timeOfDayGreeting(boundaryInstant, "UTC"), "Good night");
 assert.match(formatDate("2026-01-02", "en-GB"), /^02 Jan 2026$/);
-assert.match(formatDate(new Date("2026-01-01T23:30:00.000Z"), "not-a-locale", "Asia/Kolkata"), /Jan 02, 2026/);
+assert.equal(formatDate(new Date("2026-01-01T23:30:00.000Z"), "not-a-locale", "Asia/Kolkata"), "02 Jan 2026");
 assert.equal(formatDate("invalid", "en-IN"), "");
 
 const month = getMonthGrid(2026, 5, 1);
