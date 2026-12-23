@@ -315,7 +315,7 @@ function Habits({ user, pageId, items, config }) {
   const [legacyImporting, setLegacyImporting] = useState(false);
   const busyRef = useRef(false);
   const today = todayKey(new Date(), getConfiguredTimeZone());
-  const preferences = usePreferences();
+  const { preferences } = usePreferences();
   const weekStartsOn = Number.isInteger(preferences.weekStartsOn) ? preferences.weekStartsOn : 0;
 
   useEffect(() => {
