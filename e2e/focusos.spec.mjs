@@ -1242,6 +1242,32 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
   });
 
+  test("RTL preference mirrors the mobile navigation drawer", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    await page.getByLabel("Application language").selectOption("ar");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    await expect(trigger).toBeVisible();
+    const triggerBox = await trigger.boundingBox();
+    expect(triggerBox.x).toBeGreaterThan(300);
+    await trigger.click();
+    const drawer = page.locator("#focusos-navigation-drawer");
+    const drawerBox = await drawer.boundingBox();
+    expect(drawerBox.x + drawerBox.width).toBeCloseTo(390, 0);
+    await page.keyboard.press("Escape");
+
+    await page.goto("/settings");
+    await page.getByLabel("Application language").selectOption("en");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
+  });
+
   test("personal time format persists after reload", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
