@@ -1,6 +1,6 @@
 # FocusOS — Master Development Roadmap
 
-**Status:** Owner-approved development strategy; Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 2 merged into main through PR #94 as 2b3b918 on 2026-12-22. Phase 3 — UI and design system is complete and merged through PR #95 as `24c8b1f0a15dfd80d059338811bfe74b323168bd` on 2026-12-22.  
+**Status:** Owner-approved development strategy; Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 2 merged into main through PR #94 as 2b3b918 on 2026-12-22. Phase 3 — UI and design system is complete and merged through PR #95 as `24c8b1f0a15dfd80d059338811bfe74b323168bd` on 2026-12-22. Phase 3's Windows locale-contract test correction was merged through PR #96 as `c1dc9be53ef98b76617a773668d806d283899ca8` on 2026-12-23. Phase 4 implementation is in progress on `phase/4-frontend-application-foundation`; exact-head CI is pending.  
 **Adopted:** 2026-12-08  
 **Product objective:** Deliver FocusOS as a coherent, reliable, secure and intuitive Personal Operating System.
 
@@ -20,7 +20,7 @@ A feature is not complete because its screen exists or its code compiles. It mus
 
 - Work through phases in the order below. Only one phase is the active implementation phase at a time.
 - Complete the phase exit gate before starting its dependent phase.
-- Phase 0, Phase 1, Phase 2 and Phase 3 exit gates passed. Phase 3 is merged and frozen; Phase 4 — Frontend application foundation is the next phase and may begin. Continue sequentially and do not implement phases in parallel.
+- Phase 0, Phase 1, Phase 2 and Phase 3 exit gates passed. Phase 3 is merged and frozen; Phase 4 — Frontend application foundation is the active implementation phase. Continue sequentially and do not implement phases in parallel.
 - Preserve existing working code and user data. Existing code is evidence to assess, not a reason to skip acceptance.
 - Every existing file has one primary owner phase in FILE_OWNERSHIP_MATRIX.md. New files must be assigned before or in the same change that creates them.
 - A file is frozen after its owner phase passes its exit gate. Later phases should consume its public contracts rather than redesigning it.
@@ -134,39 +134,37 @@ Exit gate:
 - Lint, unit/regression tests, production build and applicable browser/CI checks pass; documentation and ownership are reconciled.
 
 ### Phase 4 — Frontend application foundation
-**Dependency: Phase 3**
+**Dependency: Phase 3 — satisfied**  
+**Status: In progress — implementation branch active; exact-head CI and exit gate pending**
 
 Purpose: build the stable client shell on top of the approved UX and UI system.
 
 Work:
-- Finalise app entry, route composition, authenticated layout boundary and error boundary.
+- Finalise app entry, route composition, authenticated layout boundary and error boundary; keep the authenticated boundary mounted across route changes.
 - Implement fixed navigation and the separate Tools entry point.
-- Keep the owning Page active for embedded Tool View routes, reveal nested Page search results by expanding matching ancestors, and verify consistent spacing between fixed links and Page entries (AUD-048).
-- Consolidate preference consumers into one authenticated store with readiness/error state and keep it mounted across routes (AUD-073).
-- Implement accessible mobile Sidebar drawer behavior with inert closed state, focus entry/trap, Escape dismissal and focus restoration (AUD-074).
-- Verify the full import/test graph and remove or archive unreachable legacy pages/helpers without deleting legacy Firestore data (AUD-077).
+- Keep the owning Page active for embedded Tool Views, reveal nested Page search results by expanding matching ancestors, and promote visible children past hidden ancestors (AUD-032/AUD-048).
+- Consolidate preference consumers into one authenticated store with readiness/error state and keep it mounted across routes; migrate Dashboard, Calendar, Settings and Sidebar to the shared snapshot (AUD-030/AUD-073).
+- Implement accessible mobile Sidebar behavior with inert closed state, focus entry/trap, Escape/backdrop dismissal and focus restoration (AUD-074).
 - Guard Sidebar localStorage access and fall back to in-memory navigation state when browser storage is unavailable (AUD-076).
-- Apply Date Format preference consistently through the shared formatter and active date displays (AUD-083).
-- Apply Time Format preference consistently to all active time displays and TimePicker controls while retaining HH:mm storage (AUD-085).
-- Implement logical-direction RTL layout for Sidebar, content offset, Page tree and modal/action alignment (AUD-087).
-- Implement a true Hijri Calendar grid or narrow the Primary Calendar preference contract explicitly (AUD-086).
-- Track Tool Launcher settings readiness per UID and prevent saving defaults until the initial persisted snapshot succeeds (AUD-069).
-- Expose Tool-settings readiness to Page/Standalone runtimes and prevent late config hydration from resetting active Focus sessions (AUD-070).
-- Expose preference readiness and apply configured timezone/locale before date-sensitive pages initialize (AUD-030).
-- Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
-- Stabilise desktop, tablet and mobile navigation.
-- Establish shared layout, modal, form, feedback and page-loading patterns.
-- Consolidate Settings and remove duplicate Page Builder controls from Settings.
-- Establish the shared preference/runtime context contract.
-- Ensure feature routes can be registered without repeatedly redesigning App.jsx.
+- Apply Date Format through the shared formatter and active Dashboard/Calendar displays (AUD-083).
+- Apply Time Format to active Calendar/Timetable displays and TimePicker controls while retaining canonical HH:mm storage (AUD-085).
+- Mark partial translations in the language selector and explain English fallback (AUD-051).
+- Enforce the accepted Gregorian-only primary-calendar contract and retain secondary Hijri display; do not expose an unimplemented primary Hijri grid (D-023/AUD-086).
+- Implement logical-direction RTL behavior for Sidebar, content flow, Page-tree indentation and drawer transitions (AUD-087).
+- Preserve raw preference drafts, validate locale/timezone on save, and merge remote snapshots without overwriting dirty fields (AUD-054).
+- Consolidate Settings and remove duplicate Page Builder controls from Settings; Pages remains the sole Page Builder (AUD-008/AUD-033).
+- Verify existing route-level lazy loading; bundle profiling and chunk budgets remain Phase 10 work (AUD-041).
+- Stabilise desktop, tablet and mobile navigation and shared layout/feedback patterns.
 
 Exit gate:
 - Stable shell, route contracts and shared layout.
-- Navigation matches the approved information architecture.
+- Navigation matches the approved information architecture, including nested Page and Tool View context.
+- Mobile drawer behavior passes keyboard/accessibility browser tests.
+- Preferences hydrate once per authenticated session before protected date-sensitive screens mount; errors are recoverable.
 - Settings and Pages have one clear responsibility each.
+- Locale, timezone, date and time preferences behave consistently in active Phase 4 surfaces.
 - Shared frontend components are reusable and documented.
 - No feature-specific business logic or persistence is embedded in the shell.
-
 ### Phase 5 — Authentication and user identity
 **Dependency: Phase 4**
 
@@ -241,6 +239,9 @@ Work:
 - Stabilise associations between Pages, Nodes and records.
 - Separate application/domain/data/UI responsibilities.
 - Split the oversized shared Page Capability Runtime into bounded tool/runtime modules before expanding features.
+- Track Tool Launcher settings readiness per UID and prevent saving defaults until the initial persisted snapshot succeeds (AUD-069).
+- Gate Page/Standalone Tool runtime initialization on settings readiness and prevent late hydration from resetting active sessions (AUD-070).
+- Review unreachable legacy pages/helpers; remove only after callers, data compatibility and replacement behavior are verified (AUD-077).
 
 Exit gate:
 - Page and Node hierarchies remain distinct and verified.
@@ -317,6 +318,7 @@ Work:
 - Complete localization or reduce advertised language support to what is genuinely translated.
 - Regional date/time/time-zone consistency.
 - Performance profiling, bundle analysis and query-cost review.
+- Profile the oversized shared/initial bundle, identify actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
 - Dependency and supply-chain security review.
 - Review lint warnings, error handling, logging and recovery.
 - Harden the CI workflow token permissions to explicit read-only scope unless a job proves it needs more (AUD-110; Phase 1 defines the policy, Phase 10 owns ci.yml).
