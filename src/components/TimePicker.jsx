@@ -30,14 +30,14 @@ export default function TimePicker({ value, onChange, disabled = false, id }) {
     <div className="inline-flex items-center gap-1" role="group" aria-label={is24Hour ? "Time, 24-hour format" : "Time, 12-hour format"}>
       <select
         id={`${pickerId}-hour`}
-        value={is24Hour ? hour24 : parsed.hour12}
+        value={is24Hour ? String(hour24).padStart(2, "0") : parsed.hour12}
         onChange={(event) => update(is24Hour ? { hour24: Number(event.target.value) } : { hour12: Number(event.target.value) })}
         className={`${selectClass} w-14`}
         aria-label="Hour"
         disabled={disabled}
       >
         {(is24Hour ? HOURS_24 : HOURS_12).map((hour) => (
-          <option key={hour} value={hour}>{is24Hour ? String(hour).padStart(2, "0") : hour}</option>
+          <option key={hour} value={is24Hour ? String(hour).padStart(2, "0") : hour}>{is24Hour ? String(hour).padStart(2, "0") : hour}</option>
         ))}
       </select>
       <span className="px-0.5 text-sm text-parchment-300" aria-hidden="true">:</span>
