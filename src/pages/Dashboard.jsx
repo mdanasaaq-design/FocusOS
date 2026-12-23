@@ -10,7 +10,7 @@ import {
   subscribePomodoroSessions,
 } from "../lib/data";
 import { subscribeNodes } from "../data/nodes";
-import { daysUntil, formatDate, todayKey, currentStreak } from "../lib/dates";
+import { daysUntil, todayKey, currentStreak } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
 import { nextOccurrence } from "../lib/reminders";
 import LiveClock from "../components/LiveClock";
@@ -167,7 +167,7 @@ export default function Dashboard() {
         <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Deadlines</h3>{upcoming.length === 0 ? <p className="text-xs text-parchment-300">No deadlines set.</p> : <div className="space-y-2">{upcoming.map((deadline) => { const days = daysUntil(deadline.date); return <div key={deadline.id} className="flex items-center justify-between py-2 border-b border-ink-700/60 last:border-0 gap-3"><div className="min-w-0"><p className="text-sm truncate">{deadline.title}</p><p className="text-xs text-parchment-300">{formatConfiguredDateValue(deadline.date, preferences)}</p></div><span className={`text-sm font-semibold shrink-0 ${days <= 7 ? "text-clay-400" : "text-parchment-200"}`}>{days === 0 ? "Today" : `${days} days`}</span></div>; })}</div>}</div>
       ),
       reminders: (
-        <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Reminders</h3>{upcomingReminders.length === 0 ? <p className="text-xs text-parchment-300">No reminders set.</p> : <div className="space-y-2">{upcomingReminders.map(({ reminder, next }) => <div key={reminder.id} className="flex items-center justify-between py-1.5 gap-3"><span className="text-sm truncate">{reminder.title}</span><span className="text-xs text-parchment-300 shrink-0">{Math.round((next - new Date().setHours(0, 0, 0, 0)) / 86400000) === 0 ? "Today" : formatDate(next)}</span></div>)}</div>}</div>
+        <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Reminders</h3>{upcomingReminders.length === 0 ? <p className="text-xs text-parchment-300">No reminders set.</p> : <div className="space-y-2">{upcomingReminders.map(({ reminder, next }) => <div key={reminder.id} className="flex items-center justify-between py-1.5 gap-3"><span className="text-sm truncate">{reminder.title}</span><span className="text-xs text-parchment-300 shrink-0">{daysUntil(next, new Date(), preferences.timeZone) === 0 ? "Today" : formatConfiguredDateValue(next, preferences)}</span></div>)}</div>}</div>
       ),
       habits: <StatCard title="Habits" value={`${habitsDoneToday}/${habits.length || 0}`} percent={habitPercent} color="#4F9A86" sublabel={`Best streak: ${bestStreak}d`} />,
       pomodoro: <StatCard title="Pomodoro" value={`${todayFocusMin}m`} color="#CB7360" sublabel="Focused today" />,
