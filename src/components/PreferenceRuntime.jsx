@@ -50,11 +50,13 @@ export default function PreferenceRuntime({ children }) {
       uid,
       (config) => {
         if (!active) return;
+        const preferences = normalizePreferences(config?.preferences);
+        applyPreferencesToDocument(preferences);
         setSnapshot({
           uid,
           status: "ready",
           config: config || null,
-          preferences: normalizePreferences(config?.preferences),
+          preferences,
           error: null,
         });
       },
