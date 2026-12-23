@@ -11,6 +11,7 @@ import { CAPABILITIES, normalizeCapabilities } from "../modules/capabilities";
 import PageCapabilityRuntime from "../components/PageCapabilityRuntime";
 import { getToolDefinition } from "../tools/registry.js";
 import { subscribeToolSettings } from "../data/toolSettings.js";
+import { usePreferences } from "../components/PreferenceRuntime";
 
 const ICONS = {
   tasks: ListTodo, focus: Timer, timeTracking: Clock3, habits: Repeat2, routines: Repeat2,
@@ -20,7 +21,6 @@ const ICONS = {
 };
 
 const LABELS = Object.fromEntries(CAPABILITIES.map((item) => [item.key, item.label]));
-const configuredTimeZone = () => document.documentElement.dataset.timeZone || "Asia/Kolkata";
 
 function FieldInput({ field, value, onChange }) {
   const common = "mt-1 w-full bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm text-parchment-100 outline-none focus:border-brass-500";
@@ -38,6 +38,7 @@ function capabilityPath(pageId, key) {
 export default function UserPage() {
   const { pageId, viewKey } = useParams();
   const { user } = useAuth();
+  const { preferences } = usePreferences();
   const [page, setPage] = useState(undefined);
   const [pageLoadError, setPageLoadError] = useState("");
   const [nodes, setNodes] = useState([]);
@@ -79,8 +80,8 @@ export default function UserPage() {
   const config = page?.config || {};
   useEffect(() => {
     if (!page) return;
-    setValues(page.fieldValues || page.values?.[todayKey(new Date(), configuredTimeZone())] || {});
-  }, [page]);
+    setValues(page.fieldValues || page.values?.[todayKey(new Date(), preferences.timeZone)] || {});
+  }, [page, preferences.timeZone]);
   const fields = Array.isArray(config.fields) ? config.fields : [];
   const capabilities = normalizeCapabilities(config.capabilities);
   const children = useMemo(() => nodes.filter((node) => node.pageId === pageId && !node.archived && !node.trashedAt), [nodes, pageId]);
@@ -124,7 +125,7 @@ export default function UserPage() {
       setError("");
       setFieldSaved(true);
       try {
-        await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values } });
+        await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(new Date(), preferences.timeZone), status: "completed", metadata: { values } });
       } catch (historyError) {
         setError(historyError.message || "Page information was saved, but its history entry could not be recorded.");
       }
