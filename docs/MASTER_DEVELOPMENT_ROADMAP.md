@@ -361,7 +361,7 @@ Exit gate:
 
 ## 4. Current transition baseline
 
-**Current baseline date:** 2026-12-24. Current PR head: 9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5.
+**Current baseline date:** 2026-12-24. Current PR head: 9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5. Current PR head: 9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5.
 
 - Repository: mdanasaaq-design/FocusOS; default branch: `main`.
 - Main commit: `c1dc9be53ef98b76617a773668d806d283899ca8`.
