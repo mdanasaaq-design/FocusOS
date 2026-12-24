@@ -1,418 +1,129 @@
 # FocusOS — Master Development Roadmap
 
-**Status:** Owner-approved development strategy; Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 2 merged into main through PR #94 as 2b3b918 on 2026-12-22. Phase 3 — UI and design system is complete and merged through PR #95 as `24c8b1f0a15dfd80d059338811bfe74b323168bd` on 2026-12-22.  
-**Adopted:** 2026-12-08  
-**Product objective:** Deliver FocusOS as a coherent, reliable, secure and intuitive Personal Operating System.
-
-This roadmap replaces the previous feature-package execution order for all new work. The older PROJECT_AUDIT_AND_PHASE_PLAN.md and PHASE_EXECUTION_CHECKLIST.md remain in the repository as historical records, not active execution authorities.
-
-## 1. Product quality standard
-
-Every phase and feature is judged against all three dimensions:
-
-1. **Engineering:** correctness, architecture, persistence, security, data integrity, recovery, maintainability and performance.
-2. **Product:** a real user problem, a clear purpose, coherent workflows and meaningful integration with the rest of FocusOS.
-3. **Experience:** understandable navigation, consistent interaction, visual hierarchy, accessibility, responsiveness and useful feedback.
-
-A feature is not complete because its screen exists or its code compiles. It must satisfy all applicable dimensions and its phase acceptance criteria.
-
-## 2. Execution rules
-
-- Work through phases in the order below. Only one phase is the active implementation phase at a time.
-- Complete the phase exit gate before starting its dependent phase.
-- Phase 0, Phase 1, Phase 2 and Phase 3 exit gates passed. Phase 3 is merged and frozen; Phase 4 — Frontend application foundation is the next phase and may begin. Continue sequentially and do not implement phases in parallel.
-- Preserve existing working code and user data. Existing code is evidence to assess, not a reason to skip acceptance.
-- Every existing file has one primary owner phase in FILE_OWNERSHIP_MATRIX.md. New files must be assigned before or in the same change that creates them.
-- A file is frozen after its owner phase passes its exit gate. Later phases should consume its public contracts rather than redesigning it.
-- “One file, one phase” means one primary implementation owner, not a ban on necessary fixes. Reopen a frozen file only for a reproduced defect, security/data-integrity issue, or an approved contract change. Record the reason, impact, tests and re-freeze decision.
-- Prefer new feature-specific modules over repeatedly expanding shared files. Shared components and contracts should be stabilised before feature implementation.
-- Do not split work across phases in parallel. Independent audit observations may be recorded, but implementation still follows the active phase order.
-- Do not delete legacy code or records until callers, data ownership, backup coverage, migration and replacement behavior are verified.
-- No production data operation, Firestore rules deployment, destructive migration or Hosting deployment without the required explicit owner approval.
-
-## 3. Phase sequence
-
-### Phase 0 — Product definition and complete repository audit
-**Status: Complete — exit gate passed 2026-12-21**
-
-Purpose: establish the actual product, actual code baseline and a single accurate plan before further implementation.
-
-Work:
-- Read the repository instructions, PRD, architecture, design, decisions, product direction and historical audit records.
-- Inventory every tracked file and classify its purpose, active callers, dependencies, data contracts, tests and current disposition.
-- Compare the default branch with the current integration branch and account for every unmerged change.
-- Identify implemented, verified, incomplete, duplicated, misplaced, obsolete and defective functionality.
-- Trace the active routes, navigation, Page/Node/Tool model, data flows, Firestore collections, migrations, backups, tests and CI.
-- Decide which existing work should be preserved, completed, consolidated, redirected or retired.
-- Record unresolved product decisions; the product owner has delegated the Phase 0 decisions D-015–D-024 to the project lead, and these are now recorded as accepted in docs/DECISIONS.md.
-- Produce the file ownership matrix, dependency map, prioritised findings and a reconciled backlog.
-- Reconcile all active project documentation and clearly mark historical plans.
-
-Exit gate:
-- Complete tracked-file inventory with one primary owner phase per file.
-- Relevant source files, callers, tests and data contracts reviewed; remaining review gaps explicitly listed.
-- Every known issue has severity, evidence, impact, disposition and verification requirement.
-- Unmerged PR #91 work is mapped and preserved.
-- Product scope and unresolved owner decisions are explicit. D-015–D-024 are accepted; D-019's universal Node migration is owned by Phase 7 and D-024 account recovery by Phase 5.
-- Active documentation agrees on one roadmap and one status source.
-- No implementation phase begins while a P0 audit gap or material product ambiguity remains.
-
-### Phase 1 — Architecture and engineering contracts
-**Dependency: Phase 0 — satisfied**  
-**Status: Complete — exit gate passed 2026-12-21**
-
-Purpose: stabilise how the product is built before designing or implementing dependent layers.
-
-Work:
-- Finalise Pages, Nodes, capabilities, Tools, Tool Views, operational records and associations.
-- Define domain ownership, repository boundaries, application services and dependency direction.
-- Define stable IDs, ownership, persistence, lifecycle, archive/trash, idempotency, retry and migration contracts, including universal core Node archive/restore and Study namespace convergence.
-- Stabilise Firebase app initialization and the shared preference, locale and timezone/date-key contracts before dependent authentication, database and feature phases.
-- Define and test shared date-only arithmetic and locale/timezone formatting contracts in Phase 1 (AUD-030); Phase 4/8/9 apply the stable interface to preference readiness, reminder recurrence, Calendar grids, Hijri conversion and Dashboard date windows.
-- Define authentication-to-data access boundaries, Firestore ownership/security model and backup inventory.
-- Define the least-privilege GitHub Actions token policy and per-workflow permission matrix, starting with `contents: read`; Phase 10 applies it to `ci.yml` and Phase 11 applies it to `production-smoke.yml` according to file ownership (AUD-110).
-- Define shared error, loading, empty, validation and recovery contracts.
-- Declare the supported Node.js runtime range in `package.json` and align the local/primary CI baseline; Phase 11 aligns the production-smoke workflow with that contract (AUD-101).
-- Review dependency and build-tool strategy.
-- Map legacy adapters and compatibility boundaries.
-- Document public interfaces and file ownership.
-
-Exit gate:
-- No unresolved core Page/Node/Tool or data-ownership contradiction.
-- Every domain has a clear owner and dependency direction.
-- Data contracts and migration invariants are documented and testable.
-- The least-privilege workflow permission policy and per-file acceptance criteria are approved; implementation remains assigned to Phase 10/11 owners.
-- Shared interfaces are stable enough for UX, frontend and feature implementation.
-
-### Phase 2 — UX and information architecture
-**Dependency: Phase 1 — satisfied**  
-**Status: Complete — Phase 2 exit gate passed and PR #94 merged into main as 2b3b918 on 2026-12-22**
-
-Purpose: decide how people understand and use FocusOS before polishing or building screens.
-
-Work:
-- Define first-run onboarding and first successful user journey.
-- Define the fixed system areas: Dashboard, Pages, Calendar and Settings.
-- Define the separate Tools discovery/launcher experience.
-- Define Page creation, hierarchy, editing, child Pages, Nodes, capability assignment and Tool View placement.
-- Clarify the difference between a capability, a Tool, a Tool View and an underlying record.
-- Consolidate Page management into Pages and global configuration into Settings.
-- Define Calendar, Tasks, Focus, Habits, Goals, Fitness and Study/Work workflows, including reminder semantics, long-break cycles and legacy-route retirement.
-- Implement the accepted D-018 compatibility policy in UX: keep Timetables non-primary, preserve existing records/routes, and define replacement acceptance before any retirement.
-- Specify loading, empty, success, validation, failure, retry and destructive-action journeys.
-- Review mobile navigation and responsive task flows.
-
-Exit gate:
-- Approved information architecture, navigation map and key user journeys.
-- No duplicate or competing management surfaces in the target UX.
-- Every retained feature has a clear purpose, entry point and workflow.
-- Open product decisions are explicitly approved or excluded from scope.
-
-### Phase 3 — UI and design system
-**Dependency: Phase 2 — satisfied**  
-**Status: Complete and merged — PR #95 squash commit `24c8b1f0a15dfd80d059338811bfe74b323168bd`**
-
-Purpose: establish one visual and interaction language before building the application shell.
-
-Work:
-- Define design tokens for colour, typography, spacing, radius, elevation and motion.
-- Define shared buttons, inputs, forms, dialogs, menus, navigation rows, cards, tables, empty states and feedback patterns.
-- Define responsive breakpoints and interaction targets.
-- Define keyboard focus, semantic structure, contrast and reduced-motion behavior.
-- Implement complete high-contrast and density tokens across the agreed surfaces, not only card/input borders and card padding (AUD-053).
-- Define icon and illustration usage.
-- Remove one-off component styling where a shared primitive is appropriate.
-- Correct the TimePicker minute-normalization defect (AUD-095); preserve all valid HH:mm values and cover minute/hour/period changes with regression tests.
-
-Exit gate:
-- Documented and implemented semantic colour, typography, spacing, radius, elevation and motion tokens.
-- Reusable primitives cover actions, fields, forms, cards, navigation rows, dialogs/disclosures, tables, loading, empty and feedback patterns.
-- Density and high-contrast modes affect all agreed shared surfaces and controls.
-- Component states, keyboard behavior and narrow-viewport behavior are specified and implemented.
-- Reduced-motion and forced-colours behavior is implemented.
-- TimePicker preserves arbitrary valid minutes; the regression suite covers all 1,440 valid HH:mm values.
-- Lint, unit/regression tests, production build and applicable browser/CI checks pass; documentation and ownership are reconciled.
-
-### Phase 4 — Frontend application foundation
-**Dependency: Phase 3**
-
-Purpose: build the stable client shell on top of the approved UX and UI system.
-
-Work:
-- Finalise app entry, route composition, authenticated layout boundary and error boundary.
-- Implement fixed navigation and the separate Tools entry point.
-- Keep the owning Page active for embedded Tool View routes, reveal nested Page search results by expanding matching ancestors, and verify consistent spacing between fixed links and Page entries (AUD-048).
-- Consolidate preference consumers into one authenticated store with readiness/error state and keep it mounted across routes (AUD-073).
-- Implement accessible mobile Sidebar drawer behavior with inert closed state, focus entry/trap, Escape dismissal and focus restoration (AUD-074).
-- Verify the full import/test graph and remove or archive unreachable legacy pages/helpers without deleting legacy Firestore data (AUD-077).
-- Guard Sidebar localStorage access and fall back to in-memory navigation state when browser storage is unavailable (AUD-076).
-- Apply Date Format preference consistently through the shared formatter and active date displays (AUD-083).
-- Apply Time Format preference consistently to all active time displays and TimePicker controls while retaining HH:mm storage (AUD-085).
-- Implement logical-direction RTL layout for Sidebar, content offset, Page tree and modal/action alignment (AUD-087).
-- Implement a true Hijri Calendar grid or narrow the Primary Calendar preference contract explicitly (AUD-086).
-- Track Tool Launcher settings readiness per UID and prevent saving defaults until the initial persisted snapshot succeeds (AUD-069).
-- Expose Tool-settings readiness to Page/Standalone runtimes and prevent late config hydration from resetting active Focus sessions (AUD-070).
-- Expose preference readiness and apply configured timezone/locale before date-sensitive pages initialize (AUD-030).
-- Verify existing route-level lazy loading and profile the oversized initial/shared chunk; identify the actual dependency contributors and enforce measured initial/route chunk budgets (AUD-041).
-- Stabilise desktop, tablet and mobile navigation.
-- Establish shared layout, modal, form, feedback and page-loading patterns.
-- Consolidate Settings and remove duplicate Page Builder controls from Settings.
-- Establish the shared preference/runtime context contract.
-- Ensure feature routes can be registered without repeatedly redesigning App.jsx.
-
-Exit gate:
-- Stable shell, route contracts and shared layout.
-- Navigation matches the approved information architecture.
-- Settings and Pages have one clear responsibility each.
-- Shared frontend components are reusable and documented.
-- No feature-specific business logic or persistence is embedded in the shell.
-
-### Phase 5 — Authentication and user identity
-**Dependency: Phase 4**
-
-Purpose: make identity, onboarding and account state reliable.
-
-Work:
-- Stabilise Firebase app initialization and Auth provider behind the agreed interface.
-- Implement sign-in, account creation, sign-out, remembered sessions and protected routes.
-- Treat every authenticated UID change as a hard session boundary: clear/unmount the previous account's protected state before validating and mounting the new account (AUD-049).
-- Complete profile setup and onboarding with safe partial-failure recovery and retry.
-- Handle account switching and clear user-scoped client state.
-- Implement Firebase password recovery with non-enumerating UI states; email verification is not a first-release prerequisite under D-024.
-- Provide clear authentication loading and failure states.
-
-Exit gate:
-- Authenticated and unauthenticated route behavior is verified.
-- Session restoration and account switching are verified.
-- Onboarding can recover from partial writes without trapping users or duplicating Pages.
-- No cross-user client state leakage.
-- Auth flows pass emulator and browser regression tests.
-
-### Phase 6 — Database and backend foundation
-**Dependency: Phase 5**
-
-Purpose: establish dependable persistence and data safety before completing feature modules.
-
-Work:
-- Finalise Firestore collection/document contracts, indexes and owner-scoped access.
-- Review Firestore rules and prove unauthenticated and cross-user access is denied.
-- Stabilise data repositories, validation, subscriptions, error propagation and query patterns.
-- Isolate legacy data access behind compatibility adapters; prevent new features from expanding the legacy monolith.
-- Define pagination/limits and read-cost expectations for growing collections.
-- Replace the unbounded all-Timetable activation batch with a bounded active-ID contract; test 500+ records and concurrent activation (AUD-065).
-- Subscribe to today's Timetable completion document only; use bounded date ranges for any future history view (AUD-066).
-- Replace Dashboard full legacy collection listeners with active/current/upcoming queries and a documented Habit-history strategy (AUD-072).
-- Enforce required-field whitespace validation and schema-aware Page/Node/custom value normalization at the data boundary (AUD-080/AUD-081).
-- Move Page daily values out of the unbounded Page document map into per-date storage with backward-compatible migration and backup coverage (AUD-082).
-- Verify backup manifests, export, additive restore and recovery.
-- Define and test export consistency under concurrent writes; use a verified snapshot or change-detection/retry contract before claiming point-in-time backup recovery (AUD-061).
-- Preserve Firestore Timestamp and other supported Firestore value types through JSON export/restore; rehydrate tagged values and verify lifecycle/query behavior (AUD-064).
-- Preflight every restored document against Firestore's per-document size limit before committing any chunk (AUD-056).
-- Verify retry-safe, additive and non-destructive migrations.
-- Define retention and deletion behavior.
-
-Exit gate:
-- Security rules and owner isolation tests pass.
-- Every persisted domain has a documented owner and repository boundary.
-- Reads/writes validate inputs and surface recoverable errors.
-- Backup/restore covers every retained data family and is retry-safe.
-- No unresolved data-loss, duplicate-write or cross-user access defect.
-
-### Phase 7 — Core product architecture and reusable platform
-**Dependency: Phase 6**
-
-Purpose: complete the generic platform that all feature modules use.
-
-Work:
-- Stabilise Page Builder and Page lifecycle, including preservation of independently trashed descendants during parent restore and resumable large-subtree deletion (AUD-023/AUD-043).
-- Define one dirty-draft/hydration contract for Page configuration, Page field values and Node editors. Firestore snapshots must not silently replace unsaved local drafts; two-tab conflict/reload behavior must be explicit and tested (AUD-089/AUD-094/AUD-108).
-- Add real Firestore-emulator failure-injection coverage for a subtree containing more than 400 Page documents: fail the second Page-document deletion batch after the first chunk commits, retry through the original root, and verify all descendants and record associations are handled without orphans (AUD-104).
-- Stabilise Node hierarchy, schema, values, progress and lifecycle.
-- Make Node mutations and activity history atomic or explicitly best-effort, with stable operation IDs and retry-safe logging (AUD-055).
-- Stabilise capabilities and custom capability definitions.
-- Make Goal/custom Activity and user-defined capability creation retry-idempotent with stable attempt IDs (AUD-046).
-- Standardise custom-field types and renderers across Page and Node views; do not expose File fields without working storage and implement duration values consistently (AUD-047).
-- Enforce non-empty names for user-created capabilities on both create and update, with no-write validation tests (AUD-059).
-- Use a shared typed field renderer and enforce required/type validation for custom capability records (AUD-067).
-- Implement actual capability data summaries for Page/Node Dashboard bindings, or relabel them as navigation shortcuts until live data views exist (AUD-071).
-- Stabilise the versioned Tool Registry and supported view contracts.
-- Stabilise standalone Tools and Page-embedded Tool Views.
-- Enforce shared record identity and independent view configuration.
-- Stabilise associations between Pages, Nodes and records.
-- Separate application/domain/data/UI responsibilities.
-- Split the oversized shared Page Capability Runtime into bounded tool/runtime modules before expanding features.
-
-Exit gate:
-- Page and Node hierarchies remain distinct and verified.
-- Tool Registry, standalone and embedded views use stable contracts.
-- Shared records retain identity across contexts.
-- Lifecycle operations preserve associations and history.
-- Page configuration, Page field and Node editor drafts survive unrelated remote snapshots; conflicts are surfaced with an explicit reload/resolve path.
-- Page-subtree deletion remains resumable after failure at any committed chunk; the root cannot be removed while descendants remain unless a durable deletion marker preserves recovery.
-- Feature modules can be added without changing the application shell or unrelated shared files.
-
-### Phase 8 — Product feature modules
-**Dependency: Phase 7**
-
-Purpose: complete the retained user-facing capabilities as isolated, end-to-end vertical slices.
-
-Proposed internal order:
-1. Calendar, events, task deadlines and reminders using the shared configured-timezone/locale contracts (AUD-030).
-   - The primary-calendar preference must either drive a true Hijri month grid or be unavailable until that grid is implemented. Verify Tabular and Umm al-Qura month boundaries, month lengths, selected-day mapping, timezone-safe date keys and secondary Gregorian display (AUD-086).
-2. Timetable behavior, only after its product role is approved.
-3. Tasks and recurring task behavior.
-4. Focus Sessions and Timer.
-5. Habits and check-in history, including exact long-term streak calculation and retry-safe Habit creation (AUD-062/AUD-063).
-6. Goals and progress history.
-7. Workouts and Measurements.
-8. Study/Work hierarchy and legacy import compatibility.
-9. Any additional capability explicitly approved in Phase 0.
-
-For each retained module:
-- Define the user problem and complete workflow.
-- Use the shared platform and repository contracts.
-- Implement create/read/update/archive/restore behavior as applicable.
-- Preserve record identity and associations.
-- Add domain, persistence, failure/retry and browser tests.
-- Provide consistent loading, empty, success and error states.
-- Do not create a second implementation of an existing Tool.
-
-Exit gate:
-- Every in-scope feature passes its own acceptance checklist.
-- No duplicate specialist implementation remains in primary navigation.
-- Legacy data is preserved and migration status is explicit.
-- Features work independently and inside Pages where supported.
-- Calendar controls never claim a primary calendar system that the displayed month grid does not implement.
-
-### Phase 9 — Dashboard and cross-feature integration
-**Dependency: Phase 8**
-
-Purpose: make FocusOS feel like one system rather than separate tools.
-
-Work:
-- Finalise Dashboard configuration and widget behavior.
-- Connect Pages, Tasks, Calendar, reminders, Focus, Habits, Goals and other retained modules.
-- Prevent duplicate counting across legacy and migrated records.
-- Ensure Dashboard metrics reflect source records and user preferences.
-- Verify deep links and cross-feature navigation.
-- Ensure Dashboard reads distinguish empty data from permission/network failures and provide safe retry feedback (AUD-044).
-- Separate bounded recent Activity from long-lived active Tasks and full streak history so Dashboard totals agree with Tool views (AUD-050).
-- Remove redundant metrics and widgets that do not help users act.
-
-Exit gate:
-- Dashboard configuration persists.
-- Metrics are accurate and deduplicated.
-- Cross-feature workflows preserve record identity.
-- Dashboard is useful, understandable and not overloaded.
-
-### Phase 10 — Product-wide quality and hardening
-**Dependency: Phase 9**
-
-Purpose: verify the entire product against engineering, product and experience standards.
-
-Work:
-- Full unit, integration, Firestore emulator and authenticated browser suites.
-- Full responsive review across supported viewports.
-- Keyboard, screen-reader, focus, contrast and reduced-motion review.
-- Complete localization or reduce advertised language support to what is genuinely translated.
-- Regional date/time/time-zone consistency.
-- Performance profiling, bundle analysis and query-cost review.
-- Dependency and supply-chain security review.
-- Review lint warnings, error handling, logging and recovery.
-- Harden the CI workflow token permissions to explicit read-only scope unless a job proves it needs more (AUD-110; Phase 1 defines the policy, Phase 10 owns ci.yml).
-- Remove dead code only after references, data and compatibility are proven safe.
-
-Exit gate:
-- All P0/P1 defects resolved and verified.
-- P2 defects fixed or explicitly accepted by the owner with rationale.
-- Full automated suites pass on the exact candidate commit.
-- No misleading language-support or completion claims.
-- No known critical performance, accessibility, security or data-integrity blocker.
-
-### Phase 11 — Release and production readiness
-**Dependency: Phase 10**
-
-Purpose: safely publish and operate the verified product.
-
-Work:
-- Freeze the exact release candidate and verify source provenance.
-- Verify Firebase project, Hosting configuration, Firestore rules and indexes.
-- Validate the effective Vite production environment—not only root `.env`—and reject emulator/E2E test flags before release build/deploy (AUD-060).
-- Pin Hosting deployment explicitly to Firebase project focusos-7cd08 rather than relying on the mutable CLI default (AUD-079).
-- Harden production smoke diagnostics and assert application-critical failed requests, HTTP errors and console errors with an explicit allowlist (AUD-057).
-- Align production-smoke Node runtime with the supported project version (AUD-101).
-- Define and assert Firebase Hosting security headers, including CSP/report-only rollout (AUD-103).
-- Apply explicit read-only token permissions to the production-smoke workflow (AUD-110; Phase 11 owns production-smoke.yml).
-- Verify backup and recovery procedures.
-- Review production security and dependency posture.
-- Obtain explicit owner approval for deployment and any production rules/data operation.
-- Deploy only the approved artifacts.
-- Run post-deployment smoke and authenticated checks.
-- Record deployed commit, rules provenance, rollback path and release notes.
-
-Exit gate:
-- Exact deployed source and Firebase configuration are known.
-- Production smoke checks pass.
-- Backup/recovery and rollback are documented.
-- No unresolved release blocker.
-- Owner approves final production sign-off.
-
-## 4. Current transition baseline
-
-The repository transition audit began on 2026-12-08 and was reconciled through 2026-12-21.
-
-- Repository: mdanasaaq-design/FocusOS.
-- Default branch baseline: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.
-- Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
-- PR #91 is open and draft; it changes 70 files relative to main and contains mixed implementation/quality scope. Preserve it; do not merge it as-is.
-- PR #92 is the documentation/roadmap transition on docs/layered-roadmap-transition; it remains open and unmerged. No application source or dependency changes are included in the audit continuation. Keep it draft and do not merge until the e6acb1 source baseline is accepted/integrated or the implementation inventory is reconciled against main; this documentation snapshot was audited against PR #91's unmerged branch.
-- The audited tree contains 150 tracked files, including 77 files under src/.
-- All 77 tracked source files have been reviewed line by line. All nine unit/domain test files have also received full-file line-by-line review. The 57 E2E declarations/bodies/fixtures/helpers, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration have received full-file line-by-line review. The generated package-lock was assessed through dependency-version and npm audit evidence rather than manually line-by-line. All 14 PRD acceptance criteria are mapped; all 98 active implementation findings have one primary owner phase, impact, required correction and closure verification; seven Phase 0 findings are verified/closed. D-015–D-024 are accepted. The active-document and internal-link consistency scans passed.
-- The continuous audit records 98 active implementation findings through AUD-110; seven Phase 0 audit/documentation findings are verified and closed; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
-- Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright had 50 passes and one Goals progress failure. No later application-code verification was performed. See CURRENT_VERIFICATION.md.
-- A scheduled Cloud Smoke run passed on main commit 1aa2fbf; it does not establish the exact deployed source SHA.
-- No production data, Firestore rules or Hosting deployment was changed by this transition.
-- Local uncommitted working-tree state was not available through the GitHub repository connection and has not been assumed clean.
-
-Old Phase 0–4 percentages are not carried into this roadmap. They measured a different phase model and are not comparable. New phase progress begins only after Phase 0 establishes acceptance scope.
-
-## 5. Immediate interim file freezes
-
-These are temporary protections against incidental changes, not claims that their future owner phases are complete:
-
-- Pure hierarchy/lifecycle contracts: src/domain/nodeTree.js, src/domain/pageTree.js, src/domain/pageLifecycle.js and src/domain/progress.js. Reuse them; do not rewrite them without a reproduced defect or Phase 7 contract review.
-- Backup contracts: src/data/export.js, src/data/exportManifest.js and src/data/restore.js. Preserve their additive and retry-safe behavior; change only for a verified defect or Phase 6 review.
-- Firestore owner rules: firestore.rules. Do not weaken or casually edit before Phase 6 security review.
-- Firebase/Auth baseline: src/lib/firebase.js and src/lib/auth.jsx. No incidental changes before Phase 5; security or account-access defects are exceptions.
-- Legacy data compatibility: do not add new feature APIs to src/lib/data.js while Phase 6 defines the adapter boundary.
-
-Do not freeze yet: App.jsx/Sidebar, Settings surfaces, Dashboard, PageCapabilityRuntime, feature screens, or the legacy routes. Their ownership and consolidation work is explicitly scheduled.
-
-## 6. Phase 0 product decision disposition
-
-The product owner delegated the remaining Phase 0 product decisions to the project lead. The following are accepted and recorded in docs/DECISIONS.md:
-
-- **D-015 — Node lifecycle:** archive/restore only for the first release; no Node Trash or permanent deletion.
-- **D-016 — Repeat and reminders:** recurrence is labelled Repeat; reminder time is metadata only until delivery is implemented and verified.
-- **D-017 — Hidden-parent navigation:** visible child Pages remain discoverable without changing their actual parent relationship.
-- **D-018 — Legacy routes:** preserve compatibility until replacement/migration is verified; Timetables remain non-primary and receive no separate-product expansion pending UX definition.
-- **D-020 — Timezone:** device-detected timezone for new accounts, Asia/Kolkata fallback only if detection is unavailable; never overwrite saved preferences.
-- **D-021 — Localization:** English is fully supported for the first release; other selectable languages are visibly partial and must disclose fallback.
-- **D-022 — Page surfaces:** prevent duplicate same-key capability and Tool View surfaces; Tool Views are configurable record presentations.
-- **D-023 — Calendar:** Gregorian primary month grid; optional secondary Hijri dates; primary Hijri selection remains unavailable until a true grid is implemented and verified.
-
-**D-019 — Study namespace convergence** is accepted: Study/Work uses universal core Nodes; Phase 7 owns the idempotent preservation-first migration. **D-024 — Account recovery** is accepted: password reset is required for first release; email verification is not mandatory for the initial single-owner product. Phase 5 owns implementation.
-
-These decisions preserve existing records. They do not authorize destructive cleanup, data migration, Firestore rules deployment or production deployment.
-
-## 7. Progress reporting
-
-For every phase report:
-- Scope and files owned.
-- Implemented behavior.
-- Verified behavior and exact evidence.
-- Open findings and accepted risks.
-- Files frozen at exit.
-- Commit, branch and pull/deployment requirements.
-
-Never report code presence as verification, or a passing build as product completion.
+**Owner-approved strategy:** finish the existing product; do not rebuild it.  
+**Last reconciled:** 2026-12-24  
+**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
+**Phase 4:** Parked by explicit product-owner instruction; not complete and not a prerequisite.
+
+## Quality standard
+Every phase is assessed against:
+- **Engineering:** reliability, security, persistence, data integrity, recovery, performance and maintainability.
+- **Product:** real user problems, coherent workflows, meaningful integration and no duplicate features/records.
+- **Experience:** intuitive navigation, consistent interaction, responsive design, accessibility and useful feedback.
+
+## Execution rules
+1. Inspect live repository, branch, commit, callers, tests and diff before editing.
+2. Reuse and repair existing code; preserve user data and compatibility.
+3. One active phase at a time. Phases 0–3 are complete; do not restart them.
+4. Phase 4 is parked. Do not continue its former shell/navigation/preferences work or make its exit gate a dependency. Reassign unfinished work below.
+5. Every file has one primary owner in docs/FILE_OWNERSHIP_MATRIX.md. Reopen frozen files only for reproduced defects or required contract changes.
+6. Update affected current Markdown documents with each implementation batch. Current documents contain current status; historical evidence stays in docs/archive/ and CHANGELOG.md.
+7. Preserve Page/Node hierarchy, associations, lifecycle, owner scope, backup compatibility, locale/timezone and Auth boundaries.
+8. No production deployment, rules deployment or destructive data operation without explicit approval.
+9. Report verified, implemented-unverified, partial, defective and blocked accurately.
+
+## Completed phases
+- **Phase 0 — Product definition and repository audit:** exit gate accepted 2026-12-21.
+- **Phase 1 — Architecture and engineering contracts:** complete and merged.
+- **Phase 2 — UX and information architecture:** complete; PR #94 merged.
+- **Phase 3 — UI and design system:** complete; PR #95 merged, PR #96 correction merged.
+
+## Phase 4 — Frontend application foundation
+**Status: PARKED.** PR #97 remains open/unmerged. Previous authenticated Playwright CI #51566042114 had 13 passes and 20 failures; common symptom was Pages navigation not found after sign-in, root cause not established. Preserve the evidence; do not merge or continue this branch as part of the active sequence.
+
+Redistribution:
+- Auth/session/UID isolation/onboarding → Phase 5.
+- Persistence/security/backup/query contracts → Phase 6.
+- Page/Node/Tool lifecycle, dirty drafts and shared runtime → Phase 7.
+- Feature-specific workflows → Phase 8.
+- Dashboard integration → Phase 9.
+- Remaining shell/navigation/preferences presentation, responsive behavior and accessibility → Phase 10.
+Only fix a parked issue earlier if it directly blocks a scoped task or creates a proven security/data-loss defect.
+
+## Phase 5 — Authentication and user identity (COMPLETE)
+**Dependency:** accepted Phase 1 contracts and existing Firebase/Auth baseline; Phase 4 is not a prerequisite.
+
+**Acceptance — 2026-12-24:** PR #98 exact head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30). Sign-in/out, session restore, protected routes, direct UID A-to-B isolation, expired-session handling, profile permission-error retry, onboarding failure/retry/idempotency and non-enumerating password reset are verified. No unresolved P0 authentication/security issue was found. Phase 5 is accepted; Phase 6 is next and remains queued.
+- [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes, callers and tests.
+- [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
+- [x] Clear old protected state before changed UID is published; prove A-to-B switching cannot leak data (AUD-049).
+- [x] Make onboarding partial-write recovery and retries safe; stable attempt identity prevents duplicate first Pages (AUD-028/AUD-031).
+- Implement password reset with non-enumerating behavior (AUD-040/D-024).
+- [x] Verify loading, permission/network errors and retry.
+**Exit:** auth emulator/browser flows pass; UID switching is isolated; onboarding is idempotent; password recovery is verified; no unresolved P0 auth/security issue.
+
+## Phase 6 — Database and backend foundation (QUEUED)
+**Dependency:** Phase 5 accepted.
+- Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
+- Verify unauthenticated/cross-owner denial and migration compatibility.
+- Isolate legacy data access behind adapters.
+- Verify backup manifest/export/additive restore/retry.
+- Preflight oversized restore documents (AUD-056); define concurrent-write export consistency (AUD-061); preserve Firestore Timestamp types (AUD-064).
+- Bound Timetable activation/completion reads (AUD-065/AUD-066), Dashboard collection reads (AUD-072), and Page daily values storage (AUD-082).
+**Exit:** owner isolation, validated data boundaries, retry-safe backup/restore/migration and no known data-loss defect.
+
+## Phase 7 — Core platform and data integrity (QUEUED)
+**Dependency:** Phase 6 accepted.
+- Page restore preserves independently trashed descendants (AUD-043).
+- Node mutations/history are atomic or explicitly best-effort with stable operation IDs (AUD-055).
+- Page/Node/Goal/custom Activity/capability creation is retry-idempotent (AUD-031/AUD-046).
+- Universal Node archive/restore and preservation-first Study migration (D-019/AUD-036/AUD-038).
+- Typed custom fields, validation, dirty draft preservation and explicit conflict handling (AUD-047/AUD-059/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090/AUD-094/AUD-108).
+- Stable Tool Registry, Tool Views, shared record identity and settings readiness (AUD-069/AUD-070).
+- Resumable Page subtree deletion across 400-document chunks (AUD-104).
+**Exit:** hierarchy/associations preserved; mutations retry safely; drafts never silently lost; no orphaned records.
+
+## Phase 8 — Product feature completion (QUEUED)
+**Dependency:** Phase 7 accepted. Deliver vertical slices:
+1. Calendar/events/deadlines/reminders, timezone/locale, recurrence boundaries, Gregorian primary and optional secondary Hijri (AUD-030/AUD-084/AUD-086).
+2. Tasks recurrence/reminder semantics (AUD-034).
+3. Focus/Timer persistence, deadline countdown, background resume, long-break cycles and duration validation (AUD-035/AUD-039/AUD-096/AUD-099).
+4. Habits exact long-term streaks and retry-safe creation (AUD-062/AUD-063).
+5. Goals/progress history.
+6. Workouts/Measurements.
+7. Study/Work universal Node compatibility and legacy migration (AUD-037/AUD-038).
+Timetables remain non-primary compatibility under D-018.
+**Exit:** each retained module passes domain, persistence, failure/retry and browser acceptance with consistent UX.
+
+## Phase 9 — Dashboard and integration (QUEUED)
+**Dependency:** Phase 8 accepted.
+- Complete Dashboard configuration/persistence and safely clean stale Page references (AUD-024).
+- Canonical Task deadline model across Dashboard/Calendar.
+- Integrate features without duplicate records/metrics.
+- Distinguish empty data from failed reads and provide retry (AUD-044).
+- Separate active Tasks/full streaks from bounded recent Activity (AUD-050).
+**Exit:** accurate deduplicated metrics, persisted configuration, reliable deep links and useful action-oriented Dashboard.
+
+## Phase 10 — Frontend completion, accessibility and quality hardening (QUEUED)
+**Dependency:** stable auth/data/feature workflows from Phases 5–9. This phase owns the remaining former Phase 4 presentation scope.
+- Reassess shell/routes against actual workflows; fix evidenced issues only.
+- Mobile Sidebar focus/inert/Escape/backdrop and storage fallback (AUD-074/AUD-076).
+- Page/Tool View context, search ancestor expansion and visible-child behavior (AUD-032/AUD-048).
+- Shared preference readiness, dirty draft merge, date/time/locale/RTL (AUD-030/AUD-051/AUD-054/AUD-073/AUD-083/AUD-085/AUD-087).
+- Consolidate global preferences; Pages remains sole Page Builder (AUD-008/AUD-033).
+- Accessible chart alternatives, responsive and keyboard/screen-reader review (AUD-075).
+- Full unit/integration/emulator/authenticated E2E, dependency/security, lint, performance and least-privilege CI review (AUD-013/AUD-041/AUD-078/AUD-110).
+- Resolve P0/P1; disposition P2.
+**Exit:** exact-candidate suites pass; no release-blocking accessibility, responsiveness, security, performance or data-integrity issue.
+
+## Phase 11 — Release and production readiness (QUEUED)
+**Dependency:** Phase 10 accepted.
+- Validate effective production Firebase config and reject emulator/E2E flags (AUD-060).
+- Pin Hosting target to focusos-7cd08 (AUD-079).
+- Harden production smoke, align Node runtime and verify Hosting security headers/CSP (AUD-057/AUD-101/AUD-103).
+- Verify provenance, rules/indexes, backup/recovery and rollback.
+- Obtain explicit approval before production operations; deploy only approved artifacts and record sign-off.
+**Exit:** exact deployed source/config known, smoke passes, recovery/rollback documented and owner signs off.
+
+## Current transition facts
+- Main baseline: c1dc9be53ef98b76617a773668d806d283899ca8.
+- Phases 0–3 complete and merged.
+- PR #97 open/unmerged and parked; Phase 4 is not marked complete.
+- No new local verification or production deployment was performed for this transition.
+- Local working-tree state is not visible through GitHub; do not assume it is clean.
+
+## Accepted product decisions
+D-015 Node archive/restore only for first release. D-016 Repeat is recurrence; reminder time is metadata until delivery is verified. D-017 visible children remain discoverable under hidden parents without changing parentId. D-018 preserve legacy routes/data; Timetables non-primary. D-019 Study/Work converges on universal Nodes via preservation-first migration. D-020 device timezone for new accounts; Asia/Kolkata fallback only if unavailable; preserve saved preference. D-021 English fully supported first; partial translations disclosed. D-022 no duplicate same-key capability/Tool View. D-023 Gregorian primary Calendar; optional secondary Hijri. D-024 password recovery required; email verification not mandatory for initial single-owner release.
+
+## Reporting
+Report phase, scope, files, behavior, exact test evidence, open findings, commit/branch and pull/deploy requirements. Never report code presence as acceptance or use overall completion percentages.

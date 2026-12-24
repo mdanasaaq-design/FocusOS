@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { subscribeProfile } from "./lib/data";
+import { getProfileAccessMessage } from "./application/profileAccess";
 import { purgeExpiredTrash } from "./data/pages";
 import Layout from "./components/Layout";
 import PreferenceRuntime from "./components/PreferenceRuntime";
@@ -35,20 +36,60 @@ class AppErrorBoundary extends React.Component {
 }
 
 function Gate({ children }) {
-  const { user } = useAuth();
-  const [profile, setProfile] = useState(undefined);
+  const { user, logout } = useAuth();
+  const [profileState, setProfileState] = useState({ uid: null, profile: undefined, error: null });
+  const [profileRetry, setProfileRetry] = useState(0);
 
   useEffect(() => {
     if (!user) return undefined;
-    setProfile(undefined);
+    setProfileState({ uid: user.uid, profile: undefined, error: null });
     purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
-    return subscribeProfile(user.uid, setProfile);
-  }, [user]);
+    const unsubscribe = subscribeProfile(
+      user.uid,
+      (profile) => setProfileState({ uid: user.uid, profile, error: null }),
+      (error) => setProfileState({ uid: user.uid, profile: undefined, error }),
+    );
+    if (import.meta.env.VITE_FOCUSOS_E2E_TESTS) {
+      window.__FOCUSOS_E2E_PROFILE__ = {
+        uid: user.uid,
+        fail: (code = "permission-denied") =>
+          setProfileState({ uid: user.uid, profile: undefined, error: { code } }),
+      };
+    }
+    return () => {
+      unsubscribe();
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS && window.__FOCUSOS_E2E_PROFILE__?.uid === user.uid) {
+        delete window.__FOCUSOS_E2E_PROFILE__;
+      }
+    };
+  }, [user, profileRetry]);
 
   if (user === undefined) return <PageLoading />;
   if (user === null) return <Suspense fallback={<PageLoading />}><Login /></Suspense>;
+  // A profile snapshot is valid only for the UID that requested it.
+  const activeProfileState = profileState.uid === user.uid ? profileState : null;
+  if (!activeProfileState) return <PageLoading />;
+  if (activeProfileState.error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-ink-950 px-4 py-8">
+        <section className="w-full max-w-md rounded-xl border border-ink-600 bg-ink-900 p-6 space-y-4">
+          <h1 className="text-lg font-semibold text-parchment-100">Profile unavailable</h1>
+          <p role="alert" className="text-sm leading-relaxed text-parchment-300">
+            {getProfileAccessMessage(activeProfileState.error)}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="rounded-lg bg-brass-500 px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-brass-400" onClick={() => setProfileRetry((value) => value + 1)}>Try again</button>
+            <button type="button" className="rounded-lg border border-ink-600 px-4 py-2 text-sm text-parchment-200 hover:bg-ink-800" onClick={() => logout()}>Sign out</button>
+          </div>
+        </section>
+      </div>
+    );
+  }
+  const profile = activeProfileState.profile;
   if (profile === undefined) return <PageLoading />;
-  if (profile === null) return <Suspense fallback={<PageLoading />}><ProfileSetup /></Suspense>;
+  if (profile === null || profile.onboardingCompleted === false) {
+    return <Suspense fallback={<PageLoading />}><ProfileSetup profile={profile} /></Suspense>;
+  }
 
   return <Layout><PreferenceRuntime />{children}</Layout>;
 }

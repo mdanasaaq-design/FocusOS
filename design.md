@@ -647,3 +647,8 @@ These are observations from source review, not Phase 2 fixes or verified browser
 - `CURRENT_VERIFICATION.md` owns observed verification evidence only.
 
 Do not duplicate these documents' responsibilities. When a later phase implements a contract, update implementation status and verification evidence in its owner documents without silently rewriting the target UX.
+
+
+## Current execution direction — 2026-12-24
+
+Phases 0–3 are complete and merged. Phase 4 is parked by explicit product-owner direction; it is not marked complete and is not a dependency gate. Phase 5 — Authentication and user identity is active. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed phases, repeat planning or rebuild existing functionality. Update affected active Markdown documents with each implementation batch; retain historical evidence in docs/archive/ and CHANGELOG.md.

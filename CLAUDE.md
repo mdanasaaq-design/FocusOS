@@ -4,6 +4,10 @@ Before working, read `AGENTS.md`, `rules.md`, this file, `docs/MASTER_DEVELOPMEN
 
 Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focusos-7cd08` (Hosting: `https://focusos-7cd08.web.app`). Do not use historical repository or Firebase identifiers elsewhere in this file as active configuration.
 
+## Current execution direction — 2026-12-24
+
+Phases 0–3 are complete. Phase 4 is parked; Phase 5 authentication is active. PR #97 remains open/unmerged and is not a prerequisite. Follow the current roadmap and backlog; do not restart planning or rebuild existing modules. Update relevant active Markdown alongside implementation.
+
 ## What this project is
 
 **Current execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md. Older phase instructions elsewhere in this file are superseded if they conflict with these documents.

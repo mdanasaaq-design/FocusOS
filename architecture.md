@@ -579,3 +579,6 @@ The audited main baseline is not yet a fully enforced application-service archit
 
 The current core domain modules (Page tree/lifecycle, Node tree and progress rules) are pure and have no React/Firebase imports. Application helpers depend on domain rules. The listed deviations are known owner-phase work, not permission for a broad Phase 1 refactor. A phase may only change files it owns or reopen a dependency with a recorded reason and regression coverage.
 
+
+
+**Current execution checkpoint (2026-12-24):** Phases 0–3 are complete and merged. Phase 4 is parked by product-owner direction; Phase 5 authentication/identity is active. The existing React/Vite/Firebase architecture, Page/Node/Tool contracts and backup systems remain the baseline. Extend and repair existing systems; do not rebuild. PR #97 remains open/unmerged and is not the active delivery gate.

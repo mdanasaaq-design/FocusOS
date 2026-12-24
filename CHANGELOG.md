@@ -1,3 +1,20 @@
+## 2026-12-24 — Phase 5 authentication and identity (complete)
+
+- Hardened AuthProvider against stale token-validation callbacks and account A-to-B switching; profile snapshots are bound to their owning UID.
+- Added a UID-scoped recovery state for Firestore profile permission, unauthenticated and availability errors, with retry and sign-out actions.
+- Made onboarding resumable: persist a stable attempt ID and draft first, complete only after preferences and optional first-Page writes succeed, and create the first Page transactionally with create-if-missing semantics.
+- Added non-enumerating Firebase password reset.
+- Added unit/browser regressions for profile access errors, onboarding partial failures and ambiguous acknowledgements, direct account switching, session restoration, password reset and first-Page persistence.
+- Exact-head CI #51607950411 passed on `6c81a6d5ea135334f05d665eeac769925dab7028`: npm ci, lint (23 warnings, zero errors), npm test, production build (1,899 modules), five Firestore emulator suites and authenticated Playwright (30/30).
+- Existing npm audit findings (12: 3 moderate, 7 high, 2 critical), lint warnings, Vite chunk-size warning and GitHub Actions deprecation notices remain assigned to Phase 10/CI maintenance. No dependencies, Firestore rules, production configuration/data or deployment changed.
+
+## 2026-12-24 — Approved execution sequence
+
+- Phases 0–3 complete and merged.
+- Phase 4 parked by product-owner direction; not marked complete or used as a dependency gate.
+- Phase 5 authentication and user identity complete on PR #98; Phase 6 database/backend is queued.
+- PR #97 remains open/unmerged. No merge, deployment or production operation performed.
+
 ## 2026-12-22 — Phase 3 UI and design system (complete and merged)
 
 - Established semantic CSS colour tokens and Tailwind mappings for the FocusOS palette, including a complete high-contrast palette.

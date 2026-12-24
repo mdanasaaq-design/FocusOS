@@ -151,3 +151,11 @@ Proposals are recorded in `docs/DECISIONS.md`; none has been accepted on the use
 D-015–D-024 are accepted and reflected in the active product, PRD, architecture, design and roadmap documents. The continuous audit now maps all 14 PRD acceptance criteria. PR #91 remains preserved and unmerged; its 70 changed files were independently matched to the ownership matrix with no unmapped paths. The exact-head CI on e6acb1d remains 50 passed / 1 failed (Goals timezone boundary); no new application verification was run during this documentation-only update.
 
 - D-024: password recovery is required for first release; email verification is not mandatory for the initial single-owner product.
+
+
+## Current execution state — 2026-12-24
+
+- Phases 0–3 are complete and merged.
+- Phase 4 is parked by explicit product-owner direction; PR #97 remains open/unmerged and is not a prerequisite.
+- Phase 5 — Authentication and user identity is active.
+- Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed work or repeat planning.

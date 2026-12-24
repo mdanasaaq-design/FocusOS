@@ -292,3 +292,8 @@ If the repository tree changes, update this matrix in the same commit that adds,
 - Phase 0 documentation and audit ownership was accepted on 2026-12-21.
 - Phase 1 architecture/engineering-contract ownership was accepted on 2026-12-21 after CI run #50818074771 passed. All P1 baseline files listed above and the post-baseline Phase 1 file scripts/test-dateContracts.mjs are frozen.
 - Reopen a frozen file only for a documented cross-phase dependency, a new audit finding or a verified regression, with a focused diff and regression coverage. Do not reopen files for unrelated refactoring.
+
+
+## Current execution ownership — 2026-12-24
+
+Phase 4 is parked. For current execution, former Phase 4 tasks are redistributed: Phase 5 owns Auth/session/onboarding recovery; Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns remaining shell, preference presentation, accessibility and hardening. This current allocation supersedes former Phase 4 task assignments while preserving the original audit baseline and historical ownership rationale. The roadmap is authoritative for task-level allocation.

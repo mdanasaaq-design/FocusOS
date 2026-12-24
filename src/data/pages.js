@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, runTransaction, updateDoc, where, writeBatch } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { collectPageSubtreeIds, getExpiredTrashPlan } from "../domain/pageLifecycle";
 import { deletePageWorkspace } from "../application/pageLifecycle";
@@ -40,7 +40,7 @@ export function normalizePageConfig(config = {}) {
   };
 }
 
-export async function addPage(uid, { name, description = "", icon = "◆", color = "#428475", parentId = null } = {}) {
+export async function addPage(uid, { name, description = "", icon = "◆", color = "#428475", parentId = null, pageId = null } = {}) {
   const trimmed = String(name || "").trim();
   if (!uid) throw new Error("uid is required.");
   if (!trimmed) throw new Error("Page name is required.");
@@ -50,7 +50,7 @@ export async function addPage(uid, { name, description = "", icon = "◆", color
     const parent = parentSnapshot.data();
     if (parent.archived || parent.trashedAt) throw new Error("addPage: cannot create a child under an archived or trashed Page.");
   }
-  return addDoc(collection(db, ...pagesPath(uid)), {
+  const pageData = {
     name: trimmed,
     description: String(description || "").trim(),
     icon: String(icon || "◆").slice(0, 4),
@@ -61,7 +61,19 @@ export async function addPage(uid, { name, description = "", icon = "◆", color
     config: { ...EMPTY_PAGE_CONFIG, capabilityConfig: {} },
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
-  });
+  };
+  if (pageId) {
+    if (typeof pageId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(pageId)) {
+      throw new Error("addPage: pageId must be a valid Firestore document ID.");
+    }
+    const pageRef = doc(db, ...pagesPath(uid, pageId));
+    await runTransaction(db, async (transaction) => {
+      const existing = await transaction.get(pageRef);
+      if (!existing.exists()) transaction.set(pageRef, pageData);
+    });
+    return pageRef;
+  }
+  return addDoc(collection(db, ...pagesPath(uid)), pageData);
 }
 
 /** Move a Page by changing only its parentId. Descendants and records are untouched. */

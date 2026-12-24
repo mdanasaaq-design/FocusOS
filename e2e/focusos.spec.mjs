@@ -47,6 +47,60 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
   });
 
+  test("profile permission errors offer a retry instead of indefinite loading", async ({ page }) => {
+    await login(page);
+    await page.evaluate(() => {
+      const profileTest = window.__FOCUSOS_E2E_PROFILE__;
+      if (!profileTest?.fail) throw new Error("Profile error test helper was not available.");
+      profileTest.fail("permission-denied");
+    });
+    await expect(page.getByRole("heading", { name: "Profile unavailable" })).toBeVisible();
+    await expect(page.getByText(/could not access this profile/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
+  test("direct account switching never exposes the previous account profile or Pages", async ({ page }) => {
+    await login(page);
+    const accountAPage = "Account A private Page " + Date.now();
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.getByPlaceholder("New Page name...").fill(accountAPage);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: "Page: " + accountAPage })).toBeVisible({ timeout: 15000 });
+
+    const accountB = {
+      email: "account-switch-" + Date.now() + "@focusos.test",
+      password: "FocusOS-switch-test-2026!",
+    };
+    await page.evaluate(async (credentials) => {
+      const helper = window.__FOCUSOS_E2E_AUTH__;
+      if (!helper?.createAccount) throw new Error("Account-switch test helper was not available.");
+      await helper.createAccount(credentials.email, credentials.password);
+    }, accountB);
+
+    await expect(page.getByRole("heading", { name: "Let's make FocusOS yours" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByPlaceholder("What should FocusOS call you?").fill("Account B");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
+
+    await page.evaluate(async (credentials) => {
+      await window.__FOCUSOS_E2E_AUTH__.signInAs(credentials.email, credentials.password);
+    }, { email: EMAIL, password: PASSWORD });
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(accountAPage, { exact: true })).toBeVisible();
+  });
+
   test("network failures show a recoverable sign-in error", async ({ page }) => {
     await page.route("**/identitytoolkit.googleapis.com/**", (route) => route.abort("failed"));
     await page.goto("/");
@@ -54,6 +108,21 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="password"]').fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText("Unable to connect. Check your internet connection and try again.");
+  });
+
+  test("password reset gives the same response for existing and unknown email addresses", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Forgot password?", exact: true }).click();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+
+    await page.locator('input[type="email"]').fill(EMAIL);
+    await page.getByRole("button", { name: "Send reset instructions", exact: true }).click();
+    const genericResponse = "If an account exists for this email, password reset instructions have been sent.";
+    await expect(page.getByRole("alert")).toHaveText(genericResponse);
+
+    await page.locator('input[type="email"]').fill("not-registered-" + Date.now() + "@focusos.test");
+    await page.getByRole("button", { name: "Send reset instructions", exact: true }).click();
+    await expect(page.getByRole("alert")).toHaveText(genericResponse);
   });
 
   test("invalid credentials show a recoverable sign-in error", async ({ page }) => {
@@ -80,12 +149,16 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByPlaceholder(/Personal, Work, Project/).fill("Onboarding First Page");
     await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await expect(page.getByText("Onboarding First Page", { exact: true })).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
+    await expect(page.getByText("Onboarding First Page", { exact: true })).toBeVisible();
 
     // Persist a deliberately invalid refresh token using the public Auth API.
     await page.evaluate(async () => {
@@ -258,7 +331,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Restore missing records" }).click();
     await expect(page.getByText("Backup restore complete: 1 added, 0 existing records skipped.")).toBeVisible();
     await page.getByRole("link", { name: "Pages", exact: true }).click();
-    await expect(page.getByText("Restored from JSON backup", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Restored from JSON backup", exact: true })).toBeVisible();
 
     await page.goto("/settings");
     await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);

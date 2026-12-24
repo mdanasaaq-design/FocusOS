@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
   browserLocalPersistence,
   browserSessionPersistence,
@@ -6,6 +6,7 @@ import {
   onAuthStateChanged,
   setPersistence,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   updateCurrentUser,
 } from "firebase/auth";
@@ -23,10 +24,13 @@ const INVALID_SESSION_CODES = new Set([
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out
+  const authEventVersion = useRef(0);
 
   useEffect(() => {
     if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true") {
       window.__FOCUSOS_E2E_AUTH__ = {
+        createAccount: async (email, password) => createUserWithEmailAndPassword(auth, email, password),
+        signInAs: async (email, password) => signInWithEmailAndPassword(auth, email, password),
         expireRefreshToken: async () => {
           const currentUser = auth.currentUser;
           if (!currentUser) throw new Error("Firebase auth user is not available for the expired-session test.");
@@ -37,22 +41,34 @@ export function AuthProvider({ children }) {
       };
     }
     const unsub = onAuthStateChanged(auth, async (u) => {
+      const eventVersion = ++authEventVersion.current;
+      const isCurrentEvent = () =>
+        authEventVersion.current === eventVersion &&
+        (auth.currentUser?.uid || null) === (u?.uid || null);
+
+      // Hide the previous account's protected tree before validating a new UID.
+      // Same-UID token refreshes retain the current authenticated screen.
+      setUser((current) => current?.uid && current.uid !== (u?.uid || null)
+        ? (u ? undefined : null)
+        : current);
+
       if (!u) {
         setUser(null);
         return;
       }
-      const isCurrentUser = () => auth.currentUser?.uid === u.uid;
+
       try {
         await u.getIdToken();
-        if (isCurrentUser()) setUser(u);
+        if (isCurrentEvent()) setUser(u);
       } catch (error) {
-        if (INVALID_SESSION_CODES.has(error?.code) && isCurrentUser()) {
+        if (!isCurrentEvent()) return;
+        if (INVALID_SESSION_CODES.has(error?.code)) {
           await signOut(auth);
-          setUser(null);
+          if (isCurrentEvent()) setUser(null);
           return;
         }
         // Preserve a potentially valid session on transient network failures.
-        if (isCurrentUser()) setUser(u);
+        if (isCurrentEvent()) setUser(u);
       }
     });
     return unsub;
@@ -72,10 +88,12 @@ export function AuthProvider({ children }) {
     return createUserWithEmailAndPassword(auth, email, password);
   }
 
+  const resetPassword = (email) => sendPasswordResetEmail(auth, email.trim());
+
   const logout = () => signOut(auth);
 
   return (
-    <AuthContext.Provider value={{ user, login, createAccount, logout }}>
+    <AuthContext.Provider value={{ user, login, createAccount, resetPassword, logout }}>
       {children}
     </AuthContext.Provider>
   );

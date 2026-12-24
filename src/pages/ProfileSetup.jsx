@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useAuth } from "../lib/auth";
 import { setConfig, setProfile } from "../lib/data";
+import { completeOnboarding } from "../application/onboarding";
 import { addPage } from "../data/pages";
 import { DEFAULT_PREFERENCES, normalizePreferences } from "../lib/preferences";
 import Logo from "../components/Logo";
@@ -30,12 +31,15 @@ function getInitialPreferences() {
   return normalizePreferences({ ...DEFAULT_PREFERENCES, locale, timeZone });
 }
 
-export default function ProfileSetup({ onComplete }) {
+export default function ProfileSetup({ onComplete, profile = null }) {
   const { user } = useAuth();
   const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
-  const [firstNode, setFirstNode] = useState("");
-  const [preferences, setPreferences] = useState(getInitialPreferences);
+  const [name, setName] = useState(() => profile?.name || "");
+  const [firstNode, setFirstNode] = useState(() => profile?.onboardingFirstPageName || "");
+  const [attemptId] = useState(() => profile?.onboardingAttemptId || crypto.randomUUID());
+  const [preferences, setPreferences] = useState(() =>
+    normalizePreferences(profile?.onboardingPreferences || getInitialPreferences())
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -68,16 +72,17 @@ export default function ProfileSetup({ onComplete }) {
     setSaving(true);
     setError("");
     try {
-      await setProfile(user.uid, {
-        name: name.trim(),
-        hijriAdjustmentDays: 0,
-        onboardingCompleted: true,
-        createdAt: new Date().toISOString(),
+      await completeOnboarding({
+        uid: user.uid,
+        name,
+        profile,
+        attemptId,
+        preferences: normalizePreferences(preferences),
+        firstPageName: firstNode,
+        writeProfile: setProfile,
+        writeConfig: setConfig,
+        createPage: addPage,
       });
-      await setConfig(user.uid, { preferences: normalizePreferences(preferences) });
-      if (firstNode.trim()) {
-        await addPage(user.uid, { name: firstNode.trim() });
-      }
       onComplete?.();
     } catch (e) {
       setError(e.message || "Unable to finish setup. Please try again.");
