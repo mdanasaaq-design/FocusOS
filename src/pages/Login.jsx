@@ -36,7 +36,15 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      if (isCreate) {
+      if (isReset) {
+        try {
+          await resetPassword(email);
+        } catch (resetError) {
+          // Account existence must not be disclosed by the reset screen.
+          if (resetError?.code !== "auth/user-not-found") throw resetError;
+        }
+        setError("If an account exists for this email, password reset instructions have been sent.");
+      } else if (isCreate) {
         await createAccount(email.trim(), password, remember);
       } else {
         await login(email.trim(), password, remember);
@@ -44,7 +52,9 @@ export default function Login() {
     } catch (e) {
       setError(AUTH_ERRORS[e?.code] || (isCreate
         ? "Account creation failed. Please try again."
-        : "Sign-in failed. Check your email and password."));
+        : isReset
+          ? "Unable to send reset instructions. Check your connection and try again."
+          : "Sign-in failed. Check your email and password."));
     } finally {
       setLoading(false);
     }
