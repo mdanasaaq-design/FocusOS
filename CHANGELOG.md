@@ -1,3 +1,10 @@
+## 2026-12-24 — Approved execution sequence
+
+- Phases 0–3 complete and merged.
+- Phase 4 parked by product-owner direction; not marked complete or used as a dependency gate.
+- Phase 5 authentication and user identity active.
+- PR #97 remains open/unmerged. No merge, deployment or production operation performed.
+
 ## 2026-12-22 — Phase 3 UI and design system (complete and merged)
 
 - Established semantic CSS colour tokens and Tailwind mappings for the FocusOS palette, including a complete high-contrast palette.
