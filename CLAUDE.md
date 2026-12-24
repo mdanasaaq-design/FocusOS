@@ -4,6 +4,10 @@ Before working, read `AGENTS.md`, `rules.md`, this file, `docs/MASTER_DEVELOPMEN
 
 Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focusos-7cd08` (Hosting: `https://focusos-7cd08.web.app`). Do not use historical repository or Firebase identifiers elsewhere in this file as active configuration.
 
+## Current execution direction — 2026-12-24
+
+Phases 0–3 are complete and merged. Phase 4 is parked by explicit product-owner instruction and must not be resumed as a prerequisite. Phase 5 — Authentication and user identity is the active phase. Use the current roadmap/backlog; reassign unresolved work to its listed later owner phase. Do not repeat planning or rebuild existing modules. Update relevant active Markdown documents alongside each implementation batch.
+
 ## What this project is
 
 **Current execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md. Older phase instructions elsewhere in this file are superseded if they conflict with these documents.
