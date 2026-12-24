@@ -48,7 +48,9 @@ function Gate({ children }) {
   if (user === undefined) return <PageLoading />;
   if (user === null) return <Suspense fallback={<PageLoading />}><Login /></Suspense>;
   if (profile === undefined) return <PageLoading />;
-  if (profile === null) return <Suspense fallback={<PageLoading />}><ProfileSetup /></Suspense>;
+  if (profile === null || profile.onboardingCompleted === false) {
+    return <Suspense fallback={<PageLoading />}><ProfileSetup profile={profile} /></Suspense>;
+  }
 
   return <Layout><PreferenceRuntime />{children}</Layout>;
 }
