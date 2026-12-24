@@ -48,20 +48,16 @@ test.describe("FocusOS core regression", () => {
   });
 
   test("profile permission errors offer a retry instead of indefinite loading", async ({ page }) => {
-    await page.goto("/");
-    await page.route("**/google.firestore.v1.Firestore/Listen/channel**", (route) => route.fulfill({
-      status: 403,
-      contentType: "application/json",
-      body: JSON.stringify({ error: { code: 7, status: "PERMISSION_DENIED", message: "Permission denied." } }),
-    }));
-
-    await page.locator('input[type="email"]').fill(EMAIL);
-    await page.locator('input[type="password"]').fill(PASSWORD);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Profile unavailable" })).toBeVisible({ timeout: 15000 });
+    await login(page);
+    await page.evaluate(() => {
+      const profileTest = window.__FOCUSOS_E2E_PROFILE__;
+      if (!profileTest?.fail) throw new Error("Profile error test helper was not available.");
+      profileTest.fail("permission-denied");
+    });
+    await expect(page.getByRole("heading", { name: "Profile unavailable" })).toBeVisible();
+    await expect(page.getByText(/could not access this profile/i)).toBeVisible();
     await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
 
-    await page.unroute("**/google.firestore.v1.Firestore/Listen/channel**");
     await page.getByRole("button", { name: "Try again", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
   });
