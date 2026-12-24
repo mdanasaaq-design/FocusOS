@@ -27,6 +27,10 @@ npx --yes playwright@1.55.0 test --config=playwright.config.mjs
 
 The emulator workflow must use a dedicated demo project and disposable test account/data. Never run destructive E2E scenarios against production user data.
 
+## Current execution boundary — 2026-12-24
+
+Phase 4 is parked; its previous failing browser run is not the active Phase 5 gate. Phase 5 requires focused tests for sign-in, sign-up, sign-out, session restoration, protected routes, UID switching, onboarding retry and password reset. Record exact commit/run evidence in CURRENT_VERIFICATION.md. Unrelated shell/navigation failures remain parked for Phase 10.
+
 ## Current verification boundary
 
 - Main baseline: `c1dc9be53ef98b76617a773668d806d283899ca8`; CI run #51349643319 passed.
