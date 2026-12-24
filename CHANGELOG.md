@@ -1,28 +1,18 @@
 ## 2026-12-24 — Phase 5 authentication and identity (complete)
 
-- Added an explicit profile subscription error callback and a UID-scoped recovery screen for Firestore permission, unauthenticated and availability failures.
-- Added retry and sign-out actions so a terminal profile-listener error does not leave an authenticated user on an indefinite loading screen.
-- Added unit coverage for permission/network error guidance and included it in `npm test`.
-- The prior Phase 5 exact-head CI #51605645512 passed all 29 authenticated browser tests; this final profile-read recovery addition requires a fresh exact-head run before Phase 5 can be closed.
-
-## 2026-12-24 — Phase 5 authentication and identity (complete)
-
-- Invalidate the previously published user immediately on UID changes and ignore stale token-validation callbacks.
-- Bind profile snapshots to their requesting UID to prevent stale profile reuse during direct account switching.
-- Keep incomplete onboarding behind the auth gate; persist the onboarding attempt, preferences and first-Page draft before dependent writes.
-- Move onboarding completion into a tested application service; mark complete only after config and optional first-Page writes succeed.
-- Create the onboarding first Page with a stable document ID and transaction-based create-if-missing semantics, preserving existing Page data after an ambiguous acknowledgement.
-- Add Firebase password reset with a generic response for existing and unknown addresses.
-- Add unit coverage for failure ordering, retry after a lost Page-write acknowledgement, no duplicate Page, blank optional Page and invalid attempt IDs; add browser coverage for reset, onboarding persistence and direct A-to-B account switching.
-- Exact-head CI #51605645512 passed on `1f45ad0a2ac5e48331b6c7d593756f124598f1e8`: npm ci, lint (23 existing warnings, zero errors), full npm test including onboarding recovery/idempotency, production build (1,898 modules), five Firestore emulator suites and authenticated Playwright (29/29).
-- Existing npm audit findings (12: 3 moderate, 7 high, 2 critical), 23 lint warnings, Vite chunk-size warning and GitHub Actions Node 20/deprecation notices remain assigned to Phase 10/CI maintenance; no new lint errors were introduced.
-- No Firestore rules, dependencies, production configuration/data or deployment changed. Phase 5 accepted; Phase 6 remains queued.
+- Hardened AuthProvider against stale token-validation callbacks and account A-to-B switching; profile snapshots are bound to their owning UID.
+- Added a UID-scoped recovery state for Firestore profile permission, unauthenticated and availability errors, with retry and sign-out actions.
+- Made onboarding resumable: persist a stable attempt ID and draft first, complete only after preferences and optional first-Page writes succeed, and create the first Page transactionally with create-if-missing semantics.
+- Added non-enumerating Firebase password reset.
+- Added unit/browser regressions for profile access errors, onboarding partial failures and ambiguous acknowledgements, direct account switching, session restoration, password reset and first-Page persistence.
+- Exact-head CI #51607950411 passed on `6c81a6d5ea135334f05d665eeac769925dab7028`: npm ci, lint (23 warnings, zero errors), npm test, production build (1,899 modules), five Firestore emulator suites and authenticated Playwright (30/30).
+- Existing npm audit findings (12: 3 moderate, 7 high, 2 critical), lint warnings, Vite chunk-size warning and GitHub Actions deprecation notices remain assigned to Phase 10/CI maintenance. No dependencies, Firestore rules, production configuration/data or deployment changed.
 
 ## 2026-12-24 — Approved execution sequence
 
 - Phases 0–3 complete and merged.
 - Phase 4 parked by product-owner direction; not marked complete or used as a dependency gate.
-- Phase 5 authentication and user identity active.
+- Phase 5 authentication and user identity complete on PR #98; Phase 6 database/backend is queued.
 - PR #97 remains open/unmerged. No merge, deployment or production operation performed.
 
 ## 2026-12-22 — Phase 3 UI and design system (complete and merged)

@@ -8,7 +8,7 @@
 
 # FocusOS — Testing and Verification
 
-## Current exact-head baseline — 2026-12-08
+## Historical exact-head baseline — 2026-12-08 (superseded by the Phase 5 verification above)
 
 - Branch: work/phase-2-3-mainline-integration
 - Commit: e6acb1df01c7a9d723b5040d23787901aede66b3
@@ -21,7 +21,7 @@
 - Playwright: 50 passed, 1 failed. The Goals progress Activity was persisted and appeared in history dated 2026-12-07, but the Goal start date was 2026-12-08. Preference hydration changed the document timezone to UTC after Goal form state initialized with the Asia/Kolkata fallback, so the aggregate excluded the entry. This is a timezone/date-boundary defect, not a failed write; see AUD-011.
 - Six @phase3 tests are excluded from the standard CI E2E run. The Phase 3 subset exists but is not currently part of CI.
 - CI verify mutates the lockfile with an audit-fix preview before lint/unit/build, while E2E installs the committed lockfile. Verify used Firebase 12.19.0 / Firestore 4.17.2; E2E used Firebase 12.18.0 / Firestore 4.17.1. Both retain @grpc/grpc-js 1.9.16 and the four high advisories. See AUD-013.
-- Phase 0 of the new sequential roadmap remains active. No Phase 1 or later acceptance is claimed.
+- This was the historical Phase 0 transition baseline. It is superseded by the completed Phase 0–3 records and Phase 5 exact-head verification above.
 
 ## Required local checks
 
@@ -65,9 +65,9 @@ The browser E2E scripts are CI-first and are not runnable from npm ci alone: @pl
 - Do not deploy Hosting, deploy Firestore rules, migrate data or perform destructive production operations without explicit owner approval.
 
 
-## Current audit status — 2026-12-13
+## Historical audit status — 2026-12-13 (superseded by the 2026-12-24 roadmap reset)
 
-- The exact verification baseline remains CI run #47894059378 on source commit e6acb1d. No later application-code change has been accepted or verified.
+- At that time, the exact verification baseline was CI run #47894059378 on source commit e6acb1d. This is historical evidence and is superseded by the Phase 5 verification above.
 - The Phase 0 source audit has continued as documentation-only work. It records 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - The audit added AUD-104 (root-first multi-batch Page deletion recovery), AUD-105/AUD-106 (PRD ownership and capability-scope corrections), and AUD-107 (Claude architecture/navigation documentation drift), and AUD-108 (Page runtime field-draft loss on snapshot hydration). AUD-109 was withdrawn as a duplicate of AUD-086 after its onboarding/Settings selector and E2E coverage evidence was merged into AUD-086. AUD-110 records missing explicit least-privilege permissions in both GitHub Actions workflows. An initial 16-area requirements-to-code-to-test matrix and detailed first-pass domain mappings for Pages, Nodes, Tools, Calendar/Timetables, Study/Work, Dashboard, Settings, backup, release and authentication/account isolation are recorded in docs/CONTINUOUS_PRODUCT_AUDIT.md; acceptance-level traceability remains incomplete.
 - Full-file line-by-line review is complete for the nine unit/domain test files. The 57 E2E declarations, test/emulator scripts, workflows, Playwright configs and primary build/deployment configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. Six @phase3 tests remain excluded from standard CI.

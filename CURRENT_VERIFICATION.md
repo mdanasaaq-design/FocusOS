@@ -1,7 +1,7 @@
 # FocusOS — Current Verification
 
 **Last reconciled:** 2026-12-24  
-**Active phase:** Phase 5 — Authentication and user identity  
+**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
 **Phase 4:** Parked; PR #97 remains open/unmerged.
 
 ## Completed phase evidence
