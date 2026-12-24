@@ -647,3 +647,8 @@ These are observations from source review, not Phase 2 fixes or verified browser
 - `CURRENT_VERIFICATION.md` owns observed verification evidence only.
 
 Do not duplicate these documents' responsibilities. When a later phase implements a contract, update implementation status and verification evidence in its owner documents without silently rewriting the target UX.
+
+
+## Current execution direction — 2026-12-24
+
+Phases 0–3 are complete and merged. Phase 4 is parked by product-owner direction and is not a dependency gate. Phase 5 authentication is active. Follow the master roadmap; do not restart completed work. This specification remains the UX contract, not a current implementation status report.
