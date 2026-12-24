@@ -988,7 +988,7 @@ Current E2E coverage includes ambiguous-response retries for Tasks and Study Nod
 
 `Sidebar.jsx` first filters the full Page list to `showInNavigation === true`, then renders the remaining Pages recursively starting only at `parentId === null`. If a child Page is configured as visible while its parent is not visible, the child remains in `visiblePages` but its parent is absent from the filtered tree. It is therefore never rendered at the root or under a parent. The Page editor's “Primary navigation” control says the Page should appear alongside Dashboard, Pages and Calendar, and Dashboard pinning automatically sets that visibility flag, but the sidebar silently ignores a visible child whose ancestor is hidden.
 
-**Accepted decision (D-017):** a visible child is promoted to the nearest visible navigation level/root while retaining its actual parentId. Phase 4 must implement consistent Sidebar, search, active-state and Dashboard-pinned behavior with authenticated browser coverage. Do not leave a saved visibility setting that has no visible effect.
+**Accepted decision (D-017):** a visible child is promoted to the nearest visible navigation level/root while retaining its actual parentId. This finding is parked with former Phase 4 scope; Phase 10 owns the Sidebar/search/active-state/Dashboard-pinned correction and authenticated browser coverage. Do not leave a saved visibility setting that has no visible effect.
 
 ### AUD-033 — Settings has overlapping preference editors and a second Page Builder surface
 
