@@ -1,6 +1,6 @@
 # FocusOS Documentation
 
-This directory contains the active engineering roadmap, decisions, design-system references, site map, audit ledger and historical material.
+This directory contains the active engineering roadmap, ownership matrix, decisions, design-system references, site map, audit ledger, testing guidance and clearly separated historical/research material.
 
 ## Current project entry points
 
@@ -29,6 +29,12 @@ The canonical current-state documents remain at the repository root because they
 - `FOCUSOS_SITE_MAP.md` — route, surface and user-flow inventory.
 - `UI_DESIGN_SYSTEM.md` — shared visual tokens and UI component standards.
 - `testing.md` — test strategy and local verification guidance.
+
+## Repository structure policy
+
+- Keep canonical developer/agent entry points at the repository root: README.md, AGENTS.md, CLAUDE.md, rules.md, prd.md, PRODUCT_DIRECTION.md, architecture.md, design.md, tasks.md, PROJECT_STATUS.md, CURRENT_VERIFICATION.md, memory.md and CHANGELOG.md. These root paths are referenced by project instructions and agent tooling; do not move them for cosmetic folder symmetry.
+- Keep active engineering references under docs/, grouped by purpose. Historical plans/audits/status/verification belong only under docs/archive/; benchmark material belongs under docs/research/.
+- Do not create parallel copies of current documents. Update the canonical file in place and repair inbound links if a deliberate move is approved.
 
 ## Supporting folders
 
