@@ -30,12 +30,15 @@ function getInitialPreferences() {
   return normalizePreferences({ ...DEFAULT_PREFERENCES, locale, timeZone });
 }
 
-export default function ProfileSetup({ onComplete }) {
+export default function ProfileSetup({ onComplete, profile = null }) {
   const { user } = useAuth();
   const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
-  const [firstNode, setFirstNode] = useState("");
-  const [preferences, setPreferences] = useState(getInitialPreferences);
+  const [name, setName] = useState(() => profile?.name || "");
+  const [firstNode, setFirstNode] = useState(() => profile?.onboardingFirstPageName || "");
+  const [attemptId] = useState(() => profile?.onboardingAttemptId || crypto.randomUUID());
+  const [preferences, setPreferences] = useState(() =>
+    normalizePreferences(profile?.onboardingPreferences || getInitialPreferences())
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -68,16 +71,22 @@ export default function ProfileSetup({ onComplete }) {
     setSaving(true);
     setError("");
     try {
+      // Persist the attempt and draft first so interrupted setup can resume after reload.
       await setProfile(user.uid, {
         name: name.trim(),
-        hijriAdjustmentDays: 0,
-        onboardingCompleted: true,
-        createdAt: new Date().toISOString(),
+        hijriAdjustmentDays: profile?.hijriAdjustmentDays ?? 0,
+        onboardingCompleted: false,
+        onboardingAttemptId: attemptId,
+        onboardingPreferences: normalizePreferences(preferences),
+        onboardingFirstPageName: firstNode.trim(),
+        ...(profile?.createdAt ? {} : { createdAt: new Date().toISOString() }),
       });
       await setConfig(user.uid, { preferences: normalizePreferences(preferences) });
       if (firstNode.trim()) {
-        await addPage(user.uid, { name: firstNode.trim() });
+        await addPage(user.uid, { name: firstNode.trim(), pageId: "onboarding-" + attemptId });
       }
+      // Completion is the final write; Gate retains incomplete attempts in setup.
+      await setProfile(user.uid, { onboardingCompleted: true });
       onComplete?.();
     } catch (e) {
       setError(e.message || "Unable to finish setup. Please try again.");
