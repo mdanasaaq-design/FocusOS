@@ -52,7 +52,7 @@ sequentially, never simultaneously. Every session must:
 - The user is product owner and final approver for product-direction changes, production deployment, production-data operations and irreversible/security-sensitive decisions.
 - Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active phase order and `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership. Phases 0–3 are complete and merged. Phase 4 is active on PR #97; do not begin Phase 5 until Phase 4's exit gate passes.
 - Current repository state and next action are in `PROJECT_STATUS.md`; current evidence is in `CURRENT_VERIFICATION.md`; active tasks are in `tasks.md`.
-- The latest Phase 4 exact-head CI run #51356414890 passed verify but failed authenticated E2E (33 tests) because the sign-in UI was not found at the app entry route. Root cause remains under investigation. Do not report Phase 4 complete or weaken the failing coverage.
+- The previous Phase 4 E2E failure was traced to a signed-out Gate null-profile dereference and fixed in `src/App.jsx` (commit `81da9c3`). CI #51565217554 passed verify; emulator/authenticated E2E is in progress. Do not report Phase 4 complete until the full job and exit gate pass; do not weaken the existing coverage.
 - Do not revive historical phase orders, package percentages or old PR handoffs. Historical records under `docs/archive/` are for traceability only.
 - ChatGPT integrates feedback and owns the final repository diff. Do not have agents edit the same files concurrently.
 - Follow `AGENTS.md`. Use a focused branch/PR for reviewable work; do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.

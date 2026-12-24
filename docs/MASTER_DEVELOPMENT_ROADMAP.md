@@ -366,8 +366,9 @@ Exit gate:
 - Repository: mdanasaaq-design/FocusOS; default branch: `main`.
 - Main commit: `c1dc9be53ef98b76617a773668d806d283899ca8`.
 - Phases 0–3 are complete and merged. Phase 3 is frozen; PR #96 corrected its locale-fallback test and is included in the main baseline.
-- Phase 4 is active on `phase/4-frontend-application-foundation`, PR #97, based on the current main commit above. Current head: `c557168529bf95668a827773b94aa1cb44efab76`.
-- Exact-head CI run [#51356414890](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51356414890): verify passed; authenticated E2E failed with 33 tests unable to locate the expected sign-in UI. The application-level root cause is not yet established. See `CURRENT_VERIFICATION.md`.
+- Phase 4 is active on `phase/4-frontend-application-foundation`, PR #97, based on the current main commit above. Latest application-code commit: `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
+- A signed-out Gate null-profile dereference was reproduced in Playwright trace and corrected in `src/App.jsx` by requiring a truthy authenticated UID before matching the profile snapshot.
+- CI run [#51565217554](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51565217554): verify passed; Firestore emulator and authenticated E2E job is still in progress. See `CURRENT_VERIFICATION.md`.
 - PR #91 remains a separate, open draft with mixed multi-phase scope. Preserve it; do not merge it as-is or treat it as the active implementation branch.
 - The original 150-file / 77-source-file inventory and e6acb1d review remain historical audit baselines, not current repository counts. The ownership matrix records primary phase responsibility for that baseline and controlled additions/reopens.
 - No production deployment, Firestore rules change or production-data operation is part of this transition.

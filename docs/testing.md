@@ -30,9 +30,10 @@ The emulator workflow must use a dedicated demo project and disposable test acco
 ## Current verification boundary
 
 - Main baseline: `c1dc9be53ef98b76617a773668d806d283899ca8`; CI run #51349643319 passed.
-- Active Phase 4 branch: `phase/4-frontend-application-foundation`, PR #97, head `c557168529bf95668a827773b94aa1cb44efab76`.
-- Phase 4 CI run #51356414890 passed the verify job but failed the authenticated E2E job (33 tests). The common symptom is that the sign-in UI was not found at the app entry route.
-- Do not treat the main baseline result as verification of the Phase 4 branch. Phase 4 remains unverified until exact-head E2E passes.
+- Active Phase 4 branch: `phase/4-frontend-application-foundation`, PR #97.
+- A signed-out Gate null-profile dereference was identified from the Playwright trace and fixed in `src/App.jsx` (application-code commit `81da9c3`).
+- CI run #51565217554 passed the verify job; Firestore emulator and authenticated browser checks are in progress.
+- Phase 4 remains unverified until the full emulator/E2E job passes. Do not treat main baseline results or the passing verify job as proof of authenticated workflow correctness.
 
 See `CURRENT_VERIFICATION.md` for current run links, exact commits, job outcomes and limitations. See `PROJECT_STATUS.md` for the current blocker and next action.
 

@@ -8,7 +8,7 @@ This document defines FocusOS's technical architecture: the domain concepts, the
 
 The current application is an existing React/Vite client backed by Firebase Authentication and Cloud Firestore. It already contains distinct Page and Node models, a central Tool Registry, standalone and Page-embedded Tool Views, data/domain modules, backup/restore support and authenticated application routes. Preserve and extend these systems rather than rebuilding them.
 
-**Current implementation checkpoint (2026-12-24):** Phases 0–3 are complete and merged. Phase 4 is in progress on PR #97. The branch introduces one route-persistent authenticated preference/configuration provider and migrates its consumers. Exact-head CI run #51356414890 passed verify but failed the authenticated E2E job because the Sign in UI was not found at the application entry route. The root cause is not yet established; Phase 4 is not verified or complete. See `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
+**Current implementation checkpoint (2026-12-24):** Phases 0–3 are complete and merged. Phase 4 is in progress on PR #97. The branch introduces one route-persistent authenticated preference/configuration provider and migrates its consumers. Exact-head CI run #51356414890 passed verify but failed the authenticated E2E job because the Sign in UI was not found at the application entry route. The initial root cause was a null profile-state dereference in the signed-out Gate; the UID guard fix is committed as `81da9c3`. CI #51565217554 passed verify and its emulator/authenticated E2E job is in progress. Phase 4 is not verified or complete. See `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
 
 Use each document for its distinct purpose:
 

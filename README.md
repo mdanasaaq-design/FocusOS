@@ -4,7 +4,7 @@
 
 FocusOS is an existing React + Vite + Firebase personal operating system. The goal is to complete and harden the existing product, preserving working features and user data.
 
-**Current phase:** Phase 4 — Frontend application foundation is in progress on [PR #97](https://github.com/mdanasaaq-design/FocusOS/pull/97), branch `phase/4-frontend-application-foundation`. Phases 0–3 are complete and merged. Phase 4 is not complete: its latest exact-head CI run passed unit/lint/build verification but failed all 33 authenticated Playwright tests because the sign-in UI was not found at the app entry route. The root cause remains under investigation. See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [CURRENT_VERIFICATION.md](CURRENT_VERIFICATION.md).
+**Current phase:** Phase 4 — Frontend application foundation is in progress on [PR #97](https://github.com/mdanasaaq-design/FocusOS/pull/97). Phases 0–3 are complete and merged. A signed-out Gate null-profile dereference was identified from the failing Playwright trace and fixed in `src/App.jsx` in commit `81da9c3`. CI run #51565217554 has passed verify; emulator and authenticated E2E checks are still running. Phase 4 remains unverified until the full run passes and the exit criteria are reviewed. See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [CURRENT_VERIFICATION.md](CURRENT_VERIFICATION.md).
 
 The approved sequence is defined only in [docs/MASTER_DEVELOPMENT_ROADMAP.md](docs/MASTER_DEVELOPMENT_ROADMAP.md). Do not restart completed phases or begin dependent phases before their exit gates pass.
 

@@ -1,9 +1,9 @@
 # FocusOS — File Ownership and Phase Allocation Matrix
 
 **Current phase:** Phase 4 — Frontend application foundation, in progress on PR #97.  
-**Current PR head:** `c557168529bf95668a827773b94aa1cb44efab76`.  
+**Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`.  
 **Matrix baseline:** Original 2026-12-08 source inventory at `e6acb1df01c7a9d723b5040d23787901aede66b3`; counts below describe that audited baseline, not the current tree.  
-**Current verification:** PR #97 verify job passed; authenticated E2E failed in run #51356414890. Phase 4-owned and reopened files remain unfrozen until the exit gate passes.
+**Current verification:** CI #51565217554 verify job passed; emulator/authenticated E2E is in progress. AUD-111 records the signed-out Gate crash and its correction. Phase 4-owned and reopened files remain unfrozen until the exit gate passes.
 
 
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
@@ -46,7 +46,7 @@ Do not expand these reopens into unrelated refactoring. Re-freeze only after the
 
 ### P0 — Product definition and repository audit (16 files)
 
-- docs/research/APP_BENCHMARK.md
+- docs/research/docs/research/APP_BENCHMARK.md
 - docs/archive/audit/APPENDIX_A_NARRATIVE_AND_SECTIONS.md
 - docs/archive/audit/APPENDIX_B_FULL_BACKLOG_FOS-001_to_038.md
 - docs/archive/audit/CLAUDE_AUDIT_STATE.md

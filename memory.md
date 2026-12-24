@@ -23,12 +23,13 @@
 
 ## Current repository checkpoint
 
-- Default branch: `main`.
-- Current main commit: `c1dc9be53ef98b76617a773668d806d283899ca8`.
+- Default branch: `main`, commit `c1dc9be53ef98b76617a773668d806d283899ca8`.
 - Phases 0–3 are complete and merged.
-- Phase 4 is active on `phase/4-frontend-application-foundation`, PR #97, head `c557168529bf95668a827773b94aa1cb44efab76`.
-- Phase 4 centralizes authenticated preferences/configuration, route lifecycle, Settings ownership and navigation behavior.
-- Latest Phase 4 CI run #51356414890 passed the verify job but failed the authenticated E2E job (33 failures). The common symptom is that the Sign in UI is not found at the app entry route. Root cause remains under investigation.
+- Phase 4 is active on `phase/4-frontend-application-foundation`, PR #97.
+- Latest application-code commit: `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
+- Phase 4 consolidates authenticated preferences/configuration, route lifecycle, Settings ownership and navigation behavior.
+- A signed-out Gate null-profile dereference was reproduced from the Playwright trace and fixed in `src/App.jsx` by requiring a truthy UID before matching the profile snapshot.
+- CI run #51565217554: verify job passed; emulator/authenticated E2E job is in progress. Do not mark Phase 4 complete until it passes and the full diff is accepted.
 - Do not start Phase 5 until Phase 4 exact-head verification and acceptance pass.
 
 ## Locked product and architecture contracts
@@ -37,7 +38,7 @@
 - Pages are the sole Page Builder; Settings owns global preferences and configuration.
 - Dashboard is a viewer by default; editing belongs in explicit configuration flows.
 - Tools are registered reusable behavior; Tool Views present shared records in Page context.
-- A record shown in multiple places remains one record. View configuration must not duplicate the underlying data.
+- A record shown in multiple places remains one record. View configuration must not duplicate underlying data.
 - Preserve owner-scoped Firestore access, authenticated UID boundaries, canonical date keys, configured timezone semantics, backup/restore compatibility and linked-record lifecycle behavior.
 - Gregorian is the primary calendar in the first release; secondary Hijri display remains supported.
 - Keep the app usable when preference reads, storage, network or sync operations fail; expose recoverable states.
@@ -50,7 +51,7 @@
 - `docs/FILE_OWNERSHIP_MATRIX.md`: primary file ownership and freeze/reopen rules.
 - `architecture.md`, `prd.md`, `design.md`: technical, product and UX contracts.
 - `tasks.md`: active backlog.
-- `PROJECT_STATUS.md`: current work state and next execution.
+- `PROJECT_STATUS.md`: current work state and next action.
 - `CURRENT_VERIFICATION.md`: current verification evidence.
 - `docs/CONTINUOUS_PRODUCT_AUDIT.md`: audit findings and traceability.
 - `docs/DECISIONS.md`: accepted decisions.

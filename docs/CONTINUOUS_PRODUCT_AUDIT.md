@@ -17,18 +17,26 @@
 **Branch:** `phase/4-frontend-application-foundation`  
 **Base:** `main` at `c1dc9be53ef98b76617a773668d806d283899ca8`  
 **PR:** [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97)  
-**Head:** `c557168529bf95668a827773b94aa1cb44efab76`
+**Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`
 
 Implementation covers the shared authenticated preference/configuration provider, route-persistent lifecycle, navigation and Settings consolidation, date/time formatting, locale/timezone draft behavior and RTL/mobile navigation.
 
+### AUD-111 — Signed-out Gate dereferences an uninitialized profile snapshot
+
+- **Severity:** P1 — the signed-out application entry route crashes, preventing authentication.
+- **Owner:** Phase 4 — Frontend application foundation.
+- **Evidence:** CI #51356414890 Playwright trace showed `TypeError: Cannot read properties of null (reading 'profile')`; the React error boundary replaced the sign-in screen.
+- **Root cause:** `profileState?.uid === uid` evaluates true when both values are undefined, after which `profileState.profile` dereferences null.
+- **Correction:** `src/App.jsx` now requires a truthy authenticated UID before matching the profile snapshot; committed as `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
+- **Status:** Implemented; verification pending.
+- **Closure evidence required:** successful protected-route E2E, complete Firestore emulator/E2E job and exact-code-head CI.
+
 ### Exact-head verification
 
-CI run [#51356414890](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51356414890):
+CI run [#51565217554](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51565217554):
 - Verify job passed: `npm ci`, lint, unit tests and production build.
-- Authenticated E2E job failed: 33 Playwright tests failed.
-- The common symptom is that the Sign in button and email field are not found at the app entry route. The suite cannot exercise authenticated workflows.
-- The root cause is not established. Inspect the failure artifact, browser console, route/auth startup and rendered application before changing code or tests.
-- No finding is closed merely because implementation is present. Phase 4 remains in progress and unverified.
+- Emulator/authenticated E2E job is in progress.
+- Do not close AUD-111 or other Phase 4 findings until the complete run passes and the relevant flows are reviewed.
 
 ### Phase ownership reconciliation
 

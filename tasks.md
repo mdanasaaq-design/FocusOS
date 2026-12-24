@@ -297,9 +297,10 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 
 ## Current blockers and known findings
 
-- **Phase 4 exact-head CI:** run [#51356414890](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51356414890) on PR #97 head `c557168529bf95668a827773b94aa1cb44efab76`.
+- **Phase 4 exact-head verification:** CI run [#51565217554](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51565217554) targets application-code commit `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
 - **Passed:** verify job — `npm ci`, lint, unit tests and production build.
-- **Failed:** authenticated E2E job — 33 Playwright tests failed because the expected sign-in UI was not found at the application entry route; two sign-in error tests also timed out while locating form inputs. The underlying application/test setup cause has not yet been isolated.
-- **Next action:** inspect the Playwright trace, screenshot, browser console and application startup/auth route. Fix the root cause and rerun the complete exact-head CI suite. Do not weaken authentication assertions or skip the failing tests.
+- **In progress:** Firestore emulator regressions and authenticated Playwright browser tests.
+- The previous 33-test failure was traced to a signed-out Gate dereferencing `profileState.profile` when the profile state was null. The UID guard fix is committed in `src/App.jsx`; existing protected-route E2E coverage exercises the scenario.
+- **Next action:** inspect the final CI result and any new trace. Do not assume the fix passes until the complete emulator/E2E job succeeds.
 - Phase 4 remains in progress and unverified. Phase 5 is blocked by the Phase 4 exit gate.
 - Production deployment and Firestore rules changes remain outside this phase and require explicit owner approval.

@@ -1,3 +1,10 @@
+## 2026-12-24 — Phase 4 signed-out Gate crash corrected
+
+- Playwright trace from run #51356414890 identified a null profile-state dereference in the signed-out Gate. The optional-chained UID comparison could match two undefined values and then access `profileState.profile`.
+- Added an authenticated-UID guard in `src/App.jsx`; committed as `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
+- Existing protected-route E2E coverage exercises direct access to a protected route while signed out.
+- CI #51565217554: verify passed; Firestore emulator/authenticated E2E is in progress. Fix remains unverified until the complete job passes.
+
 ## 2026-12-24 — Phase 4 verification failure recorded
 
 - PR #97 remains open on `phase/4-frontend-application-foundation`, head `c557168529bf95668a827773b94aa1cb44efab76`.
@@ -1025,7 +1032,7 @@ No production account was restored and no deployment was performed. The safe-acc
 
 **Audited:** `main` at `7e78ccc441fdb396e6306a86cca796805c9f82d4`.
 
-- Recorded feature inventory, active routes, Firestore ownership, data API families, and CI/test coverage in `docs/PHASE0_SOURCE_AUDIT.md`.
+- Recorded feature inventory, active routes, Firestore ownership, data API families, and CI/test coverage in `docs/archive/audit/PHASE0_SOURCE_AUDIT.md`.
 - Confirmed CI #574 and Cloud Smoke #65 succeeded on the audited SHA; smoke does not prove deployed-source provenance.
 - Identified P0 data-protection defects: backup export omits persisted data families; partial legacy migration retries can duplicate activity because writes use auto IDs and completion marker is written only at the end.
 - Identified Page navigation default discrepancy (new Pages default to visible, contrary to PRD opt-in behavior).
@@ -1038,8 +1045,8 @@ No production account was restored and no deployment was performed. The safe-acc
 ## 2026-12-03 — Accelerated phased completion plan
 
 **Changed (documentation only):**
-- Added `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` with five outcome-based phases, dependencies, exit gates, and backlog mapping.
-- Added `docs/PHASE_EXECUTION_CHECKLIST.md` with actionable acceptance and verification gates.
+- Added `docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md` with five outcome-based phases, dependencies, exit gates, and backlog mapping.
+- Added `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md` with actionable acceptance and verification gates.
 - Reconciled project status, task ordering, verification snapshot, repository entry points, and agent responsibilities.
 - Recorded that PR #49 is merged in main and its Page lifecycle emulator verification is complete on the tested PR head.
 - Retired the former 23-package / 128-point portfolio as an execution schedule; historical findings remain for revalidation.
@@ -1070,7 +1077,7 @@ No production account was restored and no deployment was performed. The safe-acc
 - `scripts/test-pageLifecycle-data.mjs` and `scripts/support/`: the real Page and Node data-layer functions run against an in-memory Firestore fixture (shape-tolerant legacy association cases, chunked detach, failed batch commits and retry, Page reparent and reorder with a full-configuration comparison apart from `navigationOrder`, Node reparent, Trash and restore). Checks are tagged `[REQ]` or `[IMPL]`.
 - `package.json`: `npm test` also runs `scripts/test-pageLifecycle-data.mjs`.
 
-**Docs:** `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`.
+**Docs:** `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md`, `docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`.
 
 **Not changed:** application source, Firestore rules and indexes, workflows, dependencies, retention policy, Page lifecycle behavior, data schemas; no migration. F-04 is not marked complete: no emulator-backed F-04 test exists.
 
@@ -1088,7 +1095,7 @@ No production account was restored and no deployment was performed. The safe-acc
 - `PROJECT_STATUS.md`: added a verified-status section that records CI run 42239431949 (success), Cloud Smoke run 43860969078 (Chromium installation failure, production website test skipped), PR #21 state, and the F-03 to F-14 backlog with its evidence classes; annotated stale items without deleting history.
 - `CURRENT_VERIFICATION.md`: recorded both GitHub runs, the local inspection results, and what remains unverified (deployed Hosting SHA and Firestore rules).
 
-**Not changed:** application code, workflows, dependencies, Firestore rules and indexes, PR #21, `tasks.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/DECISIONS.md`. Historical audit findings were not marked resolved, and the F-05 to F-14 backlog is not implemented.
+**Not changed:** application code, workflows, dependencies, Firestore rules and indexes, PR #21, `tasks.md`, `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md`, `docs/DECISIONS.md`. Historical audit findings were not marked resolved, and the F-05 to F-14 backlog is not implemented.
 
 **Verification:** documentation-only; see `CURRENT_VERIFICATION.md`. No deployment.
 
@@ -1175,8 +1182,8 @@ No production account was restored and no deployment was performed. The safe-acc
 # 2026-10-18 — Comprehensive audit and phased plan (documentation only)
 
 **Added:**
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` — consolidated findings register, status/evidence distinctions, priorities, dependencies, and Phase 0–9 execution plan.
-- `docs/PHASE_EXECUTION_CHECKLIST.md` — actionable phase gates covering release provenance, data integrity, tool/record architecture, functional workflows, dates/preferences, accessibility, migration, and release sign-off.
+- `docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md` — consolidated findings register, status/evidence distinctions, priorities, dependencies, and Phase 0–9 execution plan.
+- `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md` — actionable phase gates covering release provenance, data integrity, tool/record architecture, functional workflows, dates/preferences, accessibility, migration, and release sign-off.
 
 **Updated:**
 - `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md`, `memory.md`, and `docs/DECISIONS.md` to point to the consolidated plan and accurately state the audited baseline.
@@ -1364,7 +1371,7 @@ Implemented the first real capability runtime layer so user-created Pages can fu
 Reviewed current Pomodoro, habit, time-tracking, productivity, and fitness app patterns and translated the useful primitives into the existing Page + Capability architecture.
 
 **Added:**
-- APP_BENCHMARK.md documenting the benchmark, source patterns, FocusOS interpretation, current gaps, and migration priority.
+- docs/research/APP_BENCHMARK.md documenting the benchmark, source patterns, FocusOS interpretation, current gaps, and migration priority.
 
 **Updated:**
 - prd.md — added benchmark-derived capability design and capability quality requirements.
