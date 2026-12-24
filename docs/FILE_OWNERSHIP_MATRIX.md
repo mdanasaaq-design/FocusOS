@@ -1,11 +1,9 @@
 # FocusOS — File Ownership and Phase Allocation Matrix
 
-**Current phase:** Phase 4 — Frontend application foundation, in progress on PR #97.  
+**Current phase:** Phase 5 — Authentication and user identity (active).  
+**Phase 4:** Parked by product-owner direction; PR #97 remains open/unmerged.  
 **Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`.  
-**Current PR head:** `9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5`.  
-**Matrix baseline:** Original 2026-12-08 source inventory at `e6acb1df01c7a9d723b5040d23787901aede66b3`; counts below describe that audited baseline, not the current tree.  
-**Current verification:** CI #51566042114 verify and all Firestore emulator checks passed; authenticated Playwright failed (13 passed, 20 failed) because the shared login helper could not find the Pages navigation link after sign-in. AUD-111's code correction is present, but complete browser acceptance remains unverified. Phase 4-owned and reopened files remain unfrozen until the exit gate passes.
-
+**Ownership policy:** Phase 5 owns Auth/session/onboarding recovery; Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns remaining shell, preference presentation, accessibility and hardening. See the master roadmap.
 
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
 **Baseline inventory:** 150 tracked files; 77 files under src/  
