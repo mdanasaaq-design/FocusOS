@@ -10,6 +10,13 @@
 - Production Hosting URL: `https://focusos-7cd08.web.app`.
 - Product: a configurable personal operating system. The user defines their own Pages, hierarchy and workflows.
 
+## Current phase and execution
+
+- Phases 0–3 are complete and merged.
+- Phase 4 is parked by explicit product-owner direction; PR #97 remains open/unmerged and is not a prerequisite.
+- Phase 5 — Authentication and user identity is active.
+- Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md; reassign former Phase 4 work to later owner phases. Do not restart completed work or repeat planning.
+
 ## Roles and workflow
 
 - The user is product owner and final decision-maker.
