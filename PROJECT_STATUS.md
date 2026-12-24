@@ -8,6 +8,7 @@
 **Active pull request:** [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97)  
 **Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`  
 **Current PR head:** `9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5`  
+**Current PR head:** `9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5`  
 **Base:** `main` at `c1dc9be53ef98b76617a773668d806d283899ca8`
 
 ## Current state
@@ -52,7 +53,7 @@ Exact-head CI run [#51566042114](https://github.com/mdanasaaq-design/FocusOS/act
 1. Inspect the failed Playwright artifact/trace and the authenticated app state immediately after sign-in.
 2. Trace why the authenticated shell does not expose the expected Pages navigation; fix the application or test setup only after identifying the cause. Do not weaken the regression suite or merely change the assertion to hide the failure.
 3. Rerun exact-head CI and review the complete Phase 4 diff against its exit criteria.
-4. Update this file, PROJECT_STATUS.md, tasks.md and the audit ledger from the resulting evidence.
+4. Update current status, verification, backlog and audit documents from the resulting evidence.
 5. Start Phase 5 only after Phase 4 is accepted.
 
 ## Operational safety
