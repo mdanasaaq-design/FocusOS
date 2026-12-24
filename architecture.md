@@ -4,21 +4,24 @@
 
 ## 1. Purpose and Status
 
-This document defines the technical architecture FocusOS is moving toward: the main concepts, their boundaries, their relationships, the responsibilities of each system layer, and the rules that protect data integrity.
+This document defines FocusOS's technical architecture: the domain concepts, their boundaries and relationships, system-layer responsibilities, persistence contracts and data-integrity invariants. It is the technical source of truth; it is not proof that every described behavior has passed verification.
 
-It is an architectural target and implementation record, not a claim that every described capability is complete. The current application contains separate Page and Node data models, a central Tool Registry, a standalone launcher/runtime, Page-embedded tool views, and Firebase/Firestore persistence. Coverage varies by tool; remaining gaps are tracked in the phase plan and verification record.
+The current application is an existing React/Vite client backed by Firebase Authentication and Cloud Firestore. It already contains distinct Page and Node models, a central Tool Registry, standalone and Page-embedded Tool Views, data/domain modules, backup/restore support and authenticated application routes. Preserve and extend these systems rather than rebuilding them.
 
-Use these documents for their distinct purposes:
+**Current implementation checkpoint (2026-12-24):** Phases 0–3 are complete and merged. Phase 4 is in progress on PR #97. The branch introduces one route-persistent authenticated preference/configuration provider and migrates its consumers. Exact-head CI run #51356414890 passed verify but failed the authenticated E2E job because the Sign in UI was not found at the application entry route. The root cause is not yet established; Phase 4 is not verified or complete. See `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
 
-- `AGENTS.md` and `rules.md` — repository workflow and FocusOS-specific rules.
-- `prd.md` — product requirements and intended user experience.
-- `architecture.md` — technical concepts, boundaries, contracts, and rules.
-- `design.md` — visual and interaction contracts.
-- `docs/DECISIONS.md` — durable decisions and their rationale.
-- `tasks.md` — work to do and its status.
-- `PROJECT_STATUS.md` — current handoff state and next priorities.
-- `CURRENT_VERIFICATION.md` — checks actually run and evidence currently available.
-- `memory.md` and `CLAUDE.md` — concise project context and Claude-specific instructions; reconcile both with the current source-of-truth documents.
+Use each document for its distinct purpose:
+
+- `AGENTS.md` and `rules.md` — repository workflow and FocusOS rules.
+- `prd.md` — product requirements and intended behavior.
+- `architecture.md` — technical concepts, boundaries, contracts and invariants.
+- `design.md` — UX and interaction contracts.
+- `docs/DECISIONS.md` — accepted durable decisions.
+- `tasks.md` — active implementation backlog.
+- `PROJECT_STATUS.md` — current work state and next action.
+- `CURRENT_VERIFICATION.md` — current observed evidence only.
+- `docs/MASTER_DEVELOPMENT_ROADMAP.md` — sole active phase order.
+- `docs/FILE_OWNERSHIP_MATRIX.md` — primary file ownership and freeze policy.
 
 When implementation differs from the target, record the difference as implementation status or verification work; do not treat the target design as proof of completion.
 

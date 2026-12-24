@@ -361,22 +361,19 @@ Exit gate:
 
 ## 4. Current transition baseline
 
-The repository transition audit began on 2026-12-08 and was reconciled through 2026-12-21.
+**Current baseline date:** 2026-12-24.
 
-- Repository: mdanasaaq-design/FocusOS.
-- Default branch baseline: main at 1aa2fbf98318c362febf6a767aa2597ab32ab436.
-- Audited implementation branch: work/phase-2-3-mainline-integration at e6acb1df01c7a9d723b5040d23787901aede66b3.
-- PR #91 is open and draft; it changes 70 files relative to main and contains mixed implementation/quality scope. Preserve it; do not merge it as-is.
-- PR #92 is the documentation/roadmap transition on docs/layered-roadmap-transition; it remains open and unmerged. No application source or dependency changes are included in the audit continuation. Keep it draft and do not merge until the e6acb1 source baseline is accepted/integrated or the implementation inventory is reconciled against main; this documentation snapshot was audited against PR #91's unmerged branch.
-- The audited tree contains 150 tracked files, including 77 files under src/.
-- All 77 tracked source files have been reviewed line by line. All nine unit/domain test files have also received full-file line-by-line review. The 57 E2E declarations/bodies/fixtures/helpers, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration have received full-file line-by-line review. The generated package-lock was assessed through dependency-version and npm audit evidence rather than manually line-by-line. All 14 PRD acceptance criteria are mapped; all 98 active implementation findings have one primary owner phase, impact, required correction and closure verification; seven Phase 0 findings are verified/closed. D-015–D-024 are accepted. The active-document and internal-link consistency scans passed.
-- The continuous audit records 98 active implementation findings through AUD-110; seven Phase 0 audit/documentation findings are verified and closed; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
-- Latest exact-head CI evidence remains run #47894059378 on e6acb1d: verify passed; Playwright had 50 passes and one Goals progress failure. No later application-code verification was performed. See CURRENT_VERIFICATION.md.
-- A scheduled Cloud Smoke run passed on main commit 1aa2fbf; it does not establish the exact deployed source SHA.
-- No production data, Firestore rules or Hosting deployment was changed by this transition.
-- Local uncommitted working-tree state was not available through the GitHub repository connection and has not been assumed clean.
+- Repository: mdanasaaq-design/FocusOS; default branch: `main`.
+- Main commit: `c1dc9be53ef98b76617a773668d806d283899ca8`.
+- Phases 0–3 are complete and merged. Phase 3 is frozen; PR #96 corrected its locale-fallback test and is included in the main baseline.
+- Phase 4 is active on `phase/4-frontend-application-foundation`, PR #97, based on the current main commit above. Current head: `c557168529bf95668a827773b94aa1cb44efab76`.
+- Exact-head CI run [#51356414890](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51356414890): verify passed; authenticated E2E failed with 33 tests unable to locate the expected sign-in UI. The application-level root cause is not yet established. See `CURRENT_VERIFICATION.md`.
+- PR #91 remains a separate, open draft with mixed multi-phase scope. Preserve it; do not merge it as-is or treat it as the active implementation branch.
+- The original 150-file / 77-source-file inventory and e6acb1d review remain historical audit baselines, not current repository counts. The ownership matrix records primary phase responsibility for that baseline and controlled additions/reopens.
+- No production deployment, Firestore rules change or production-data operation is part of this transition.
+- GitHub does not expose the user's local working-tree state; do not assume it is clean.
 
-Old Phase 0–4 percentages are not carried into this roadmap. They measured a different phase model and are not comparable. New phase progress begins only after Phase 0 establishes acceptance scope.
+Historical audit and planning snapshots are retained under `docs/archive/`. They are not current execution authorities. The only active phase sequence is this roadmap; do not revive superseded package plans, percentages or old handoff checkpoints.
 
 ## 5. Immediate interim file freezes
 

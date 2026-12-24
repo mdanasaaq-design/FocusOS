@@ -46,15 +46,16 @@ sequentially, never simultaneously. Every session must:
 
 ## Current delivery workflow (owner-approved)
 
-- ChatGPT is the primary FocusOS owner and direct implementation engineer. It inspects the repository and branch, implements and integrates code, runs verification, updates documentation, reviews diffs, and performs authorized GitHub commits/pushes.
-- Claude's role is documentation, suggestions, and independent review. When asked to review, provide concrete findings, risks, and recommendations; do not modify the repository or assume implementation ownership.
-- Perplexity is used for technical research when current external evidence materially improves a decision.
-- The user is the product owner and final approver for product-direction changes, production deployments, production-data operations, and irreversible/security-sensitive decisions.
-- Antigravity is not used in this project workflow.
-- Work follows `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership and freeze rules are in `docs/FILE_OWNERSHIP_MATRIX.md`. The old Phase 0–4 plan/checklist are historical only.
-- Use PROJECT_STATUS.md and tasks.md to identify the current phase. Execute only the next dependency-ready phase after its predecessor's exit gate is accepted; do not implement phases in parallel. Phase 0 and Phase 1 exit gates passed on 2026-12-21; Phase 2 is queued on the master roadmap and has not started. Phase 1 implementation is on phase/1-architecture-contracts; PR #93 remains draft pending source-baseline reconciliation before merge.
-- ChatGPT integrates feedback and decides what to implement. Do not have agents edit the same files concurrently.
-- Follow `AGENTS.md`. Do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
+- ChatGPT is the primary FocusOS architect, technical lead and implementation owner. It inspects the live repository, implements and integrates changes, verifies the actual code, maintains documentation and performs authorized GitHub actions.
+- Claude provides implementation suggestions or independent reviews when requested. ChatGPT checks every suggestion against the live repository before adoption.
+- Perplexity provides technical research when current external evidence materially improves a decision.
+- The user is product owner and final approver for product-direction changes, production deployment, production-data operations and irreversible/security-sensitive decisions.
+- Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active phase order and `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership. Phases 0–3 are complete and merged. Phase 4 is active on PR #97; do not begin Phase 5 until Phase 4's exit gate passes.
+- Current repository state and next action are in `PROJECT_STATUS.md`; current evidence is in `CURRENT_VERIFICATION.md`; active tasks are in `tasks.md`.
+- The latest Phase 4 exact-head CI run #51356414890 passed verify but failed authenticated E2E (33 tests) because the sign-in UI was not found at the app entry route. Root cause remains under investigation. Do not report Phase 4 complete or weaken the failing coverage.
+- Do not revive historical phase orders, package percentages or old PR handoffs. Historical records under `docs/archive/` are for traceability only.
+- ChatGPT integrates feedback and owns the final repository diff. Do not have agents edit the same files concurrently.
+- Follow `AGENTS.md`. Use a focused branch/PR for reviewable work; do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
 
 ## File Handoff Rule (hard requirement)
 

@@ -297,11 +297,9 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 
 ## Current blockers and known findings
 
-- Latest Phase 1 code CI run #50814788418 on 0d02f56: verify passed; emulator and authenticated Playwright E2E passed (27/27).
-- npm audit reports 12 vulnerabilities on the committed dependency graph (3 moderate, 7 high, 2 critical). No automated fix or breaking Firebase downgrade was applied; Phase 10 owns advisory remediation.
-- Lint passes with 23 warnings and 0 errors; the production auth chunk is 553.60 KB minified / 162.31 KB gzip, above Vite's 500 KB warning threshold.
-- GitHub Actions reports Node 20 deprecation for checkout/setup-node/setup-java v4, and setup-java v4 is deprecated; transitive punycode/url.parse deprecation warnings remain.
-- Six @phase3 browser tests are excluded from the standard E2E workflow; Phase 10 owns full quality-suite integration.
-- PR #91 remains open/draft and mixed scope; do not merge it as-is. PR #92 is superseded by PR #93.
-- Production Hosting source SHA and deployed Firestore rules provenance are not established.
-
+- **Phase 4 exact-head CI:** run [#51356414890](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51356414890) on PR #97 head `c557168529bf95668a827773b94aa1cb44efab76`.
+- **Passed:** verify job — `npm ci`, lint, unit tests and production build.
+- **Failed:** authenticated E2E job — 33 Playwright tests failed because the expected sign-in UI was not found at the application entry route; two sign-in error tests also timed out while locating form inputs. The underlying application/test setup cause has not yet been isolated.
+- **Next action:** inspect the Playwright trace, screenshot, browser console and application startup/auth route. Fix the root cause and rerun the complete exact-head CI suite. Do not weaken authentication assertions or skip the failing tests.
+- Phase 4 remains in progress and unverified. Phase 5 is blocked by the Phase 4 exit gate.
+- Production deployment and Firestore rules changes remain outside this phase and require explicit owner approval.

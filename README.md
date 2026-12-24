@@ -1,37 +1,27 @@
 # FocusOS
 
-## Current development roadmap — 2026-12-22
+## Current repository status — 2026-12-24
 
-FocusOS is being developed as a Personal Operating System across three quality dimensions: Engineering, Product and Experience. The active sequential roadmap is docs/MASTER_DEVELOPMENT_ROADMAP.md; primary file ownership and freeze rules are in docs/FILE_OWNERSHIP_MATRIX.md.
+FocusOS is an existing React + Vite + Firebase personal operating system. The goal is to complete and harden the existing product, preserving working features and user data.
 
-**Current phase:** Phase 4 — Frontend application foundation is queued and not started. Phase 3 — UI and design system is complete and merged through PR #95 as `24c8b1f`. The continuous audit records 95 active implementation findings through AUD-110 (14 P1, 78 P2, 3 P3; no active P0); seven Phase 0 and three Phase 1 findings are verified/closed, AUD-030 is transferred to Phase 4, and AUD-022, AUD-068 and AUD-109 are withdrawn. The audited e6acb1d baseline includes 150 tracked files (77 under src/); pre-merge main contained 142 tracked files (72 under src/), and current main after the Phase 1 merge contains 147 tracked files (72 under src/); five additional domain modules exist only on unmerged PR #91; all 77 source files, nine unit/domain test files, 57 E2E test bodies/fixtures/helpers, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration received full-file review. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line by line. All 14 PRD acceptance criteria are mapped, and the 95 remaining findings have one owner phase, impact, required correction and closure verification. The 70-file PR #91 change set is fully mapped and preserved. No application code or runtime tests were changed/run during the Phase 0 closeout. The earlier PR #91 CI recorded a Goal timezone/date-boundary failure (AUD-011); current Phase 1 date contracts are verified, while preference readiness and feature-consumer integration remain in their owner phases. The previous Phase 0–4 feature-package plan is historical.
+**Current phase:** Phase 4 — Frontend application foundation is in progress on [PR #97](https://github.com/mdanasaaq-design/FocusOS/pull/97), branch `phase/4-frontend-application-foundation`. Phases 0–3 are complete and merged. Phase 4 is not complete: its latest exact-head CI run passed unit/lint/build verification but failed all 33 authenticated Playwright tests because the sign-in UI was not found at the app entry route. The root cause remains under investigation. See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [CURRENT_VERIFICATION.md](CURRENT_VERIFICATION.md).
 
-**Current baseline:** the audited integration branch is work/phase-2-3-mainline-integration at e6acb1d; PR #91 is open and draft. Phase 1 implementation from phase/1-architecture-contracts was merged through PR #93 as squash commit 76702e2. Final exact-head CI run #50821937323 and E2E passed; the audit inventory distinguishes the 150-file e6acb1d baseline from the pre-merge main base and preserves PR #91's five additional domain modules as unmerged source material. PR #91's changes are preserved but not accepted as a complete release. See PROJECT_STATUS.md and CURRENT_VERIFICATION.md for exact evidence. PR #92 is closed as superseded by PR #93.
-
-FocusOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
-
-> **FocusOS provides the tools; the user builds their own FocusOS.**
-
+The approved sequence is defined only in [docs/MASTER_DEVELOPMENT_ROADMAP.md](docs/MASTER_DEVELOPMENT_ROADMAP.md). Do not restart completed phases or begin dependent phases before their exit gates pass.
 
 ## Project documentation and execution plan
 
-- Active sequential roadmap: docs/MASTER_DEVELOPMENT_ROADMAP.md
-- File ownership and freeze matrix: docs/FILE_OWNERSHIP_MATRIX.md
-- Audit findings and coverage: docs/CONTINUOUS_PRODUCT_AUDIT.md
-- Historical package plan/checklist: docs/PROJECT_AUDIT_AND_PHASE_PLAN.md and docs/PHASE_EXECUTION_CHECKLIST.md (not active)
-
-- [UX and interaction specification](design.md) — authoritative user journeys, navigation and interaction contracts.
-- [UI design system](docs/UI_DESIGN_SYSTEM.md) — semantic tokens, shared primitives, responsive rules and accessibility baseline.
-- [Canonical site map](docs/FOCUSOS_SITE_MAP.md) — routes, product surfaces and user-flow inventory.
-- [Master development roadmap](docs/MASTER_DEVELOPMENT_ROADMAP.md) — active sequential phases, dependencies and exit gates.
-- [File ownership matrix](docs/FILE_OWNERSHIP_MATRIX.md) — primary phase owner and freeze rules for every audited file.
-- [Continuous product audit](docs/CONTINUOUS_PRODUCT_AUDIT.md) — audit coverage, findings and requirements traceability.
-- [Historical package plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [historical checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — retained for traceability, not active execution.
-- [Historical Phase 0 source-audit snapshot](docs/PHASE0_SOURCE_AUDIT.md) — 2026-12-03 baseline only; use the continuous audit for current evidence.
-- [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next priority.
-- [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.
-- [Current verification](CURRENT_VERIFICATION.md) — observed test/CI evidence and deployment status.
-- [Product direction](PRODUCT_DIRECTION.md) — user-facing product contract.
+- [Repository documentation index](docs/README.md) — current documents, ownership and archive structure.
+- [Repository rules](AGENTS.md) and [FocusOS rules](rules.md).
+- [Product requirements](prd.md), [product direction](PRODUCT_DIRECTION.md), [architecture](architecture.md), and [UX specification](design.md).
+- [Master development roadmap](docs/MASTER_DEVELOPMENT_ROADMAP.md) — sole active phase order and exit gates.
+- [File ownership matrix](docs/FILE_OWNERSHIP_MATRIX.md) — file ownership and controlled reopen policy.
+- [Active backlog](tasks.md) — implementation tasks by phase.
+- [Project status](PROJECT_STATUS.md) — current state and next execution.
+- [Current verification](CURRENT_VERIFICATION.md) — evidence for the current baseline and active branch.
+- [Continuous product audit](docs/CONTINUOUS_PRODUCT_AUDIT.md) — findings and traceability.
+- [Decisions](docs/DECISIONS.md) — accepted durable decisions.
+- [UI design system](docs/UI_DESIGN_SYSTEM.md) and [site map](docs/FOCUSOS_SITE_MAP.md).
+- Historical plans, audit snapshots and superseded status records are under [docs/archive/](docs/archive/README.md).
 
 ## Project identity
 
@@ -168,13 +158,13 @@ firebase deploy --only firestore:rules --project focusos-7cd08
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md` — sole active sequential phase plan and exit gates
 - `docs/FILE_OWNERSHIP_MATRIX.md` — primary file ownership and freeze/reopen policy
 - `docs/CONTINUOUS_PRODUCT_AUDIT.md` — current audit findings and requirements traceability
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` — historical plans only
+- `docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md` — historical plans only
 - `tasks.md` — detailed task inventory
 - `PROJECT_STATUS.md` — current project state and next priority
 - `CURRENT_VERIFICATION.md` — observed verification and release evidence
 - `memory.md` — concise durable project context
 - `CHANGELOG.md` — chronological change history
-- `APP_BENCHMARK.md` — historical specialist-app pattern research
+- `docs/research/APP_BENCHMARK.md` — historical specialist-app pattern research
 
 
 ## Project structure

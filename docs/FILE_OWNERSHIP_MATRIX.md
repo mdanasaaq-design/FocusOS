@@ -1,5 +1,11 @@
 # FocusOS — File Ownership and Phase Allocation Matrix
 
+**Current phase:** Phase 4 — Frontend application foundation, in progress on PR #97.  
+**Current PR head:** `c557168529bf95668a827773b94aa1cb44efab76`.  
+**Matrix baseline:** Original 2026-12-08 source inventory at `e6acb1df01c7a9d723b5040d23787901aede66b3`; counts below describe that audited baseline, not the current tree.  
+**Current verification:** PR #97 verify job passed; authenticated E2E failed in run #51356414890. Phase 4-owned and reopened files remain unfrozen until the exit gate passes.
+
+
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
 **Baseline inventory:** 150 tracked files; 77 files under src/  
 **Rule:** Every baseline file appears exactly once and has one primary owner phase. This is a primary responsibility assignment, not a claim that the file is complete or verified.
@@ -40,20 +46,20 @@ Do not expand these reopens into unrelated refactoring. Re-freeze only after the
 
 ### P0 — Product definition and repository audit (16 files)
 
-- APP_BENCHMARK.md
-- AUDIT/APPENDIX_A_NARRATIVE_AND_SECTIONS.md
-- AUDIT/APPENDIX_B_FULL_BACKLOG_FOS-001_to_038.md
-- AUDIT/CLAUDE_AUDIT_STATE.md
-- AUDIT/FINAL_CLAUDE_AUDIT.md
-- AUDIT/FINAL_REMEDIATION_STATUS.md
+- docs/research/APP_BENCHMARK.md
+- docs/archive/audit/APPENDIX_A_NARRATIVE_AND_SECTIONS.md
+- docs/archive/audit/APPENDIX_B_FULL_BACKLOG_FOS-001_to_038.md
+- docs/archive/audit/CLAUDE_AUDIT_STATE.md
+- docs/archive/audit/FINAL_CLAUDE_AUDIT.md
+- docs/archive/audit/FINAL_REMEDIATION_STATUS.md
 - CHANGELOG.md
 - PRODUCT_DIRECTION.md
 - PROJECT_STATUS.md
 - README.md
 - docs/CONTINUOUS_PRODUCT_AUDIT.md
-- docs/PHASE0_SOURCE_AUDIT.md
-- docs/PHASE_EXECUTION_CHECKLIST.md
-- docs/PROJECT_AUDIT_AND_PHASE_PLAN.md
+- docs/archive/audit/PHASE0_SOURCE_AUDIT.md
+- docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md
+- docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md
 - prd.md
 - tasks.md
 
@@ -65,7 +71,7 @@ Do not expand these reopens into unrelated refactoring. Re-freeze only after the
 - CLAUDE.md
 - architecture.md
 - docs/DECISIONS.md
-- docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md
+- docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md
 - memory.md
 - package-lock.json
 - package.json

@@ -12,29 +12,27 @@
 
 > This document tracks audit coverage and evidence. It is not a claim that every file has already been read or that the product is release-ready.
 
-## 0.1 Phase 4 implementation checkpoint — 2026-12-23
+## 0.1 Phase 4 implementation and verification checkpoint — 2026-12-24
 
 **Branch:** `phase/4-frontend-application-foundation`  
 **Base:** `main` at `c1dc9be53ef98b76617a773668d806d283899ca8`  
-**Status:** source and regression-test changes are staged; exact-head CI has not yet run. No finding below is closed solely because code was written.
+**PR:** [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97)  
+**Head:** `c557168529bf95668a827773b94aa1cb44efab76`
 
-### Phase 4 findings under implementation
-- **AUD-015:** expired Trash cleanup is centralized in the persistent authenticated Gate; SettingsHub no longer triggers a duplicate cleanup. CI/re-entry verification is pending.
-- **AUD-008/AUD-033:** global preference editor consolidated; duplicate Page Builder removed from Dashboard configuration.
-- **AUD-030/AUD-073:** one route-persistent authenticated preference/config provider; Dashboard, Calendar, Settings, Sidebar, NodeDetail and UserPage consume its snapshot; preference readiness precedes protected route mounting and configured-timezone changes update date-sensitive consumers.
-- **AUD-032/AUD-048:** visible child promotion, active owning Page for Tool Views and expanded search ancestors.
-- **AUD-051:** partial translation qualifiers and English fallback explanation.
-- **AUD-054:** raw locale/timezone drafts, validation and dirty-path merge against remote snapshots.
-- **AUD-074/AUD-076:** mobile drawer focus/inert behavior and guarded storage.
-- **AUD-083/AUD-085:** shared Date Format and 12h/24h handling in active surfaces and TimePicker.
-- **AUD-086:** accepted D-023 is enforced as Gregorian-only primary calendar with secondary Hijri display; the unsupported primary Hijri selector is not offered.
-- **AUD-087:** logical-direction RTL shell and drawer behavior. Browser verification remains pending.
+Implementation covers the shared authenticated preference/configuration provider, route-persistent lifecycle, navigation and Settings consolidation, date/time formatting, locale/timezone draft behavior and RTL/mobile navigation.
+
+### Exact-head verification
+
+CI run [#51356414890](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51356414890):
+- Verify job passed: `npm ci`, lint, unit tests and production build.
+- Authenticated E2E job failed: 33 Playwright tests failed.
+- The common symptom is that the Sign in button and email field are not found at the app entry route. The suite cannot exercise authenticated workflows.
+- The root cause is not established. Inspect the failure artifact, browser console, route/auth startup and rendered application before changing code or tests.
+- No finding is closed merely because implementation is present. Phase 4 remains in progress and unverified.
 
 ### Phase ownership reconciliation
-AUD-069 and AUD-070 remain Phase 7 Tool runtime/settings-readiness work; AUD-077 remains Phase 7 legacy-module/import-graph work; AUD-084 remains Phase 8 recurrence-boundary work; AUD-041 bundle profiling and chunk budgets remain Phase 10. The Phase 4 backlog and master roadmap were corrected to match primary file ownership. Controlled cross-phase file reopens and their required tests are recorded in `docs/FILE_OWNERSHIP_MATRIX.md`.
 
-### Verification boundary
-The owner’s local main-branch tests/lint/build passed on `c1dc9be`; this is baseline evidence only and does not verify the Phase 4 branch. Phase 4 findings will be closed only after exact-head CI, browser verification and review of all affected diffs.
+AUD-069 and AUD-070 remain Phase 7 Tool runtime/settings-readiness work; AUD-077 remains Phase 7 legacy-module/import-graph work; AUD-084 remains Phase 8 recurrence-boundary work; AUD-041 bundle profiling and chunk budgets remain Phase 10. Controlled cross-phase reopens and their tests remain recorded in `docs/FILE_OWNERSHIP_MATRIX.md`.
 
 ## 1. Objective
 
@@ -64,7 +62,7 @@ Read and reconcile these sources before deciding that code is correct:
 7. `rules.md`, `AGENTS.md`, and `CLAUDE.md` for project constraints and workflow.
 8. `docs/MASTER_DEVELOPMENT_ROADMAP.md` for the active delivery order and exit gates.
 9. `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze status.
-10. `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` are historical traceability only.
+10. `docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md` are historical traceability only.
 11. Actual code, callers, tests, Firestore rules and observed behavior for implementation evidence.
 12. `CURRENT_VERIFICATION.md` for checks actually run; it is never proof of requirements by itself.
 
@@ -131,7 +129,7 @@ Use one entry per inspected file or a clearly defined, bounded file group. Recor
 | Commit | File(s) and line ranges | Review type | Findings | Status |
 |---|---|---|---|---|
 | `b5df690` | Repository tree (167 tracked paths; recursive tree not truncated) | Inventory only | Establishes audit scope, not line-level review | Complete — inventory only |
-| `b5df690` | `AGENTS.md`, `CLAUDE.md`, `PRODUCT_DIRECTION.md`, `prd.md`, `architecture.md`, `design.md`, `rules.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `docs/DECISIONS.md` | Initial document review; selected full/chunked reads | AUD-001, AUD-002 | Partial — detailed reconciliation pending |
+| `b5df690` | `AGENTS.md`, `CLAUDE.md`, `PRODUCT_DIRECTION.md`, `prd.md`, `architecture.md`, `design.md`, `rules.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`, `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md`, `docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `docs/DECISIONS.md` | Initial document review; selected full/chunked reads | AUD-001, AUD-002 | Partial — detailed reconciliation pending |
 
 | `e6acb1d` | All 150 tracked files | Complete tree inventory, file-size inventory and source import graph | AUD-003 | Complete — structural inventory only |
 | `e6acb1d` | `src/App.jsx`, Auth/Firebase, data repositories, Pages/Nodes, Tool runtime, Settings, Dashboard, Calendar, Timetables, Study and migration modules | Targeted line-level review of high-risk contracts and cross-feature flows | AUD-007–AUD-018 | Partial — remaining files and callers require detailed review |
@@ -156,7 +154,7 @@ These are evidence-backed documentation conflicts or leads, not yet confirmed im
 Conflicting statements:
 - `prd.md` §2–3: Pages are user-created workspaces; Nodes are distinct general-purpose organizational entities with a separate hierarchy.
 - `architecture.md` §2–3: Pages and Nodes are distinct concepts and hierarchies.
-- `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3: “Everything the user creates starts as a Node.”
+- `docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3: “Everything the user creates starts as a Node.”
 - The same blueprint §13 describes Workspace as hierarchy organization, while `PRODUCT_DIRECTION.md` says Workspace is not a product concept and Pages is the Page Builder.
 
 **Resolution of the core decision:** `docs/DECISIONS.md` D-002 is already **Accepted**: Page hierarchy and Node hierarchy are distinct; Pages organize user-facing workspaces, while Nodes are general-purpose organizational entities. This agrees with `prd.md` §2–3 and `architecture.md` §2–3. `PRODUCT_DIRECTION.md` also states that Workspace is not a product concept and Pages is the Page Builder. Therefore, no new owner decision is needed to preserve separate Page and Node models.
@@ -763,8 +761,8 @@ PR #91 changes 70 files relative to main. The changed-file list was retrieved fr
 
 | New phase | Changed files | Allocation |
 |---|---:|---|
-| Phase 0 — Product definition/audit | 7 | CHANGELOG.md, PROJECT_STATUS.md, docs/CONTINUOUS_PRODUCT_AUDIT.md, docs/PHASE_EXECUTION_CHECKLIST.md, docs/PROJECT_AUDIT_AND_PHASE_PLAN.md, prd.md, tasks.md |
-| Phase 1 — Architecture/contracts | 6 | architecture.md, docs/DECISIONS.md, docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md, memory.md, package.json, src/lib/preferences.js |
+| Phase 0 — Product definition/audit | 7 | CHANGELOG.md, PROJECT_STATUS.md, docs/CONTINUOUS_PRODUCT_AUDIT.md, docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md, docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md, prd.md, tasks.md |
+| Phase 1 — Architecture/contracts | 6 | architecture.md, docs/DECISIONS.md, docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md, memory.md, package.json, src/lib/preferences.js |
 | Phase 2 — UX/information architecture | 1 | design.md |
 | Phase 3 — UI/design system | 0 | No changed files |
 | Phase 4 — Frontend foundation | 5 | src/App.jsx, src/components/Sidebar.jsx, src/components/SystemPreferences.jsx, src/pages/Settings.jsx, src/pages/SettingsHub.jsx |
@@ -1239,7 +1237,7 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 **Severity:** P2 product configuration contract  
 **Status:** Verified — D-020 policy and Phase 1 preference normalization contract are accepted; downstream preference readiness remains Phase 4.
 
-`docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md:252` and project memory describe Asia/Kolkata as the default timezone, while the same blueprint later says FocusOS must not assume a particular timezone. The implementation in `src/lib/preferences.js:10,19` sets the initial default to the browser/device-resolved timezone and falls back to Asia/Kolkata only when timezone detection is unavailable. The PRD and architecture require configured-timezone correctness but do not settle this first-run default. Existing users with a saved timezone are unaffected; the discrepancy concerns new accounts and accounts with no saved preference.
+`docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md:252` and project memory describe Asia/Kolkata as the default timezone, while the same blueprint later says FocusOS must not assume a particular timezone. The implementation in `src/lib/preferences.js:10,19` sets the initial default to the browser/device-resolved timezone and falls back to Asia/Kolkata only when timezone detection is unavailable. The PRD and architecture require configured-timezone correctness but do not settle this first-run default. Existing users with a saved timezone are unaffected; the discrepancy concerns new accounts and accounts with no saved preference.
 
 **Accepted decision (D-020):** use the device-detected IANA timezone for new accounts, falling back to Asia/Kolkata only if detection is unavailable. Never overwrite existing saved timezone values. Phase 1/4 must align preference initialization and date-sensitive consumers.
 

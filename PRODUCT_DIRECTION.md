@@ -1,8 +1,8 @@
 # FocusOS — Product Direction & Current Alignment
 
-**Updated:** 2026-12-13
+**Updated:** 2026-12-24
 
-**Purpose:** Durable user-facing behavior contract. A requirement listed here is not proof that the implementation or production deployment has been verified. Track observed implementation and test evidence in `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
+**Purpose:** Durable user-facing behavior contract. This document defines product direction, not implementation status or phase order. Track current work in `PROJECT_STATUS.md` and observed evidence in `CURRENT_VERIFICATION.md`; follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` for execution order.
 
 ## Core product model
 FocusOS is a configurable personal operating system. Dashboard, Pages, Calendar and Settings are the primary system surfaces. User-created Pages are first-class navigation items; Workspace is not a product concept. Dashboard customization belongs in Settings.

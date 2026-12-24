@@ -1,3 +1,10 @@
+## 2026-12-24 — Phase 4 verification failure recorded
+
+- PR #97 remains open on `phase/4-frontend-application-foundation`, head `c557168529bf95668a827773b94aa1cb44efab76`.
+- Exact-head CI #51356414890: verify job passed; authenticated Playwright job failed (33 tests). The common symptom is that the Sign in button/email field cannot be found at the app entry route. Root cause is not yet established.
+- Phase 4 is implemented but unverified. Do not merge or start Phase 5 until the application startup/authentication UI issue is fixed and exact-head CI passes.
+- No production deployment or production data operation was performed.
+
 ## Unreleased — Phase 4 frontend foundation (2026-12-23)
 
 - Centralized authenticated preferences/configuration behind one route-persistent provider with readiness, error and save state.
@@ -6,7 +13,7 @@
 - Applied Date Format and Time Format preferences to shared formatting, Calendar, Timetable and TimePicker surfaces.
 - Enforced the Gregorian-only primary calendar contract while retaining secondary Hijri display.
 - Added regression coverage for preference drafts, 12h/24h time, hidden-parent Pages, mobile navigation and blocked storage.
-- Verification is pending on the exact Phase 4 branch head; no production deployment was performed.
+- Exact-head CI #51356414890 passed verify but failed authenticated E2E (33 tests); the sign-in UI was not found at the app entry route. Root cause remains under investigation. No production deployment was performed.
 
 ## 2026-12-22 — Phase 3 UI and design system (complete and merged)
 
