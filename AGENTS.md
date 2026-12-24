@@ -2,6 +2,10 @@
 
 These rules apply to every person or agent making changes in this repository. Follow them before planning, editing, testing, committing, or reporting work.
 
+## Current execution directive — 2026-12-24
+
+Phases 0–3 are complete. Phase 4 is parked by product-owner direction; Phase 5 authentication is active. Do not resume Phase 4 or use it as a dependency. Reassign remaining work according to the master roadmap. Never repeat completed planning; update affected active Markdown documents in the same work batch. Historical evidence is not current status.
+
 ## 1. Product and technical sources of truth
 
 Use each document for one purpose:
