@@ -29,6 +29,8 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (import.meta.env.VITE_FOCUSOS_E2E_TESTS === "true") {
       window.__FOCUSOS_E2E_AUTH__ = {
+        createAccount: async (email, password) => createUserWithEmailAndPassword(auth, email, password),
+        signInAs: async (email, password) => signInWithEmailAndPassword(auth, email, password),
         expireRefreshToken: async () => {
           const currentUser = auth.currentUser;
           if (!currentUser) throw new Error("Firebase auth user is not available for the expired-session test.");
