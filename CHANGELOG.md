@@ -1,3 +1,10 @@
+## 2026-12-24 — Phase 4 exact-head authenticated browser failure recorded
+
+- Current PR #97 head: 9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5.
+- CI [#51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114): verify passed; all five Firestore emulator regression steps passed; authenticated Playwright failed (13 passed, 20 failed).
+- The common browser failure is the shared login() helper not finding the expected Pages navigation link after clicking Sign in. The root cause is not yet established; inspect the uploaded Playwright trace/report before modifying application code or test assertions.
+- Phase 4 remains open and unverified. No merge, Phase 5 work or production deployment is authorized by this result.
+
 ## 2026-12-24 — Phase 4 signed-out Gate crash corrected
 
 - Playwright trace from run #51356414890 identified a null profile-state dereference in the signed-out Gate. The optional-chained UID comparison could match two undefined values and then access `profileState.profile`.
