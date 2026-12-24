@@ -2,8 +2,8 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **File ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current active phase:** Phase 4 — Frontend application foundation (implementation in progress on `phase/4-frontend-application-foundation`; exact-head CI pending). Phase 3 is complete and merged; Phase 3 correction PR #96 is merged as `c1dc9be`.    
-**Last reconciled:** 2026-12-23
+**Current active phase:** Phase 4 — Frontend application foundation (implementation on phase/4-frontend-application-foundation, PR #97; current PR head 9fb1aab; exact-head browser acceptance failed). Phase 3 is complete and merged; Phase 3 correction PR #96 is merged as c1dc9be.
+**Last reconciled:** 2026-12-24
 
 Old Phase 0–4 package percentages and task ordering are superseded. Historical package IDs remain traceability references only. Do not calculate an overall completion percentage; report each phase against its own measurable exit criteria.
 
@@ -177,7 +177,7 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [x] Exact-head lint, unit/regression tests, production build, five Firestore emulator suites and authenticated browser acceptance (27/27) passed in CI #51079631267; freeze Phase 3-owned files.
 
 ## Phase 4 — Frontend application foundation
-**Status: In progress — implementation branch active; CI and exit-gate verification pending**
+**Status: Implemented; exact-head authenticated browser verification failed — correction required**
 
 - [ ] Stabilise the app shell, authenticated route boundary, route composition, layout and error recovery; centralize expired Trash cleanup at the persistent authenticated boundary (AUD-015).
 - [ ] Keep the owning Page active for embedded Tool Views; expand matching ancestors during search; promote visible children to the nearest visible navigation level when parents are hidden (AUD-032/AUD-048).
@@ -295,12 +295,13 @@ Old Phase 0–4 package percentages and task ordering are superseded. Historical
 - [ ] Deploy and run post-deployment smoke checks.
 - [ ] Record production sign-off.
 
-## Current blockers and known findings
+## Current blockers and next action
 
-- **Phase 4 exact-head verification:** CI run [#51565217554](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51565217554) targets application-code commit `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
-- **Passed:** verify job — `npm ci`, lint, unit tests and production build.
-- **In progress:** Firestore emulator regressions and authenticated Playwright browser tests.
-- The previous 33-test failure was traced to a signed-out Gate dereferencing `profileState.profile` when the profile state was null. The UID guard fix is committed in `src/App.jsx`; existing protected-route E2E coverage exercises the scenario.
-- **Next action:** inspect the final CI result and any new trace. Do not assume the fix passes until the complete emulator/E2E job succeeds.
-- Phase 4 remains in progress and unverified. Phase 5 is blocked by the Phase 4 exit gate.
-- Production deployment and Firestore rules changes remain outside this phase and require explicit owner approval.
+- **Exact-head CI:** [run #51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114) on current PR #97 head 9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5.
+- **Passed:** verify job — npm ci, lint, unit/regression tests and production build.
+- **Passed:** all five Firestore emulator regression steps — owner-only rules, backup/restore, Node path-repair retry, Page lifecycle retry, and shared-record/view-configuration behavior.
+- **Failed:** authenticated Playwright — 13 passed, 20 failed. The common failure is the shared login helper not finding the exact Pages navigation link after clicking Sign in.
+- The signed-out Gate null-profile dereference has a code correction in src/App.jsx (81da9c3), but the complete authenticated application flow remains unverified. The latest failure's underlying cause is not yet established.
+- **Next action:** inspect the uploaded Playwright trace/report and authenticated UI state after sign-in; identify and correct the root cause without weakening tests.
+- Phase 4 remains open. Phase 5 is blocked by the Phase 4 exit gate.
+- No production deployment, Firestore rules deployment or production-data operation was performed.
