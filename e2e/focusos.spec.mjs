@@ -76,6 +76,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
     await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
 
     await page.evaluate(async (credentials) => {
@@ -136,6 +137,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder(/Personal, Work, Project/).fill("Onboarding First Page");
     await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
     await expect(page.getByText("Onboarding First Page", { exact: true })).toBeVisible();
 
     await page.reload();
