@@ -17,7 +17,9 @@ Prior PR #97 CI #51566042114: verify and Firestore emulator checks passed; authe
 The product owner has parked Phase 4. Do not continue shell/navigation/preference work or use this failed suite as a Phase 5 prerequisite. If focused Phase 5 tests reveal a reproducible Auth/security defect, fix that defect narrowly; leave unrelated shell failures parked for Phase 10.
 
 ## Phase 5 verification
-**Status: Not yet run under the approved sequence.**
+**Status: Implementation complete; acceptance verification in progress.**
+
+Implementation is on `phase/5-authentication-identity` / PR #98. The first verify job passed `npm ci`, `npm run lint`, `npm test` and `npm run build` on commit `4b3d98fba25bb4f0e40ead33b7390652b68f7567` (CI #51604171039 verify job). Emulator checks also passed on that run. Its browser suite exposed a test assertion looking for the first Page on the Dashboard rather than in the Pages workspace; that assertion was corrected. A later browser run also exposed an existing ambiguous locator in the backup restore test; the locator was narrowed to the Pages navigation button. Direct A-to-B switching and password reset passed in the browser run. Subsequent exact-head runs include the onboarding application-service unit tests and transaction-based Page creation; final full browser acceptance is still pending. Do not mark Phase 5 accepted from an earlier SHA.
 
 Required evidence:
 - Sign-in, sign-up, sign-out, session restoration and protected-route behavior.

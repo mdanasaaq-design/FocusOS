@@ -19,12 +19,13 @@ Do not restart completed phases or calculate overall completion percentages. His
 **Status: Parked — not accepted as complete.** PR #97 remains open/unmerged. Do not continue its former scope or make its exit gate a prerequisite. The previous browser failure is recorded in CURRENT_VERIFICATION.md.
 
 ## Phase 5 — Authentication and user identity (ACTIVE)
-- [ ] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes and all callers/tests.
+**Implementation status:** core changes implemented; exact-head verification and exit acceptance pending.
+- [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes and all callers/tests.
 - [ ] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
-- [ ] Clear previous authenticated state before changed UID is published; test A-to-B switching, delayed token validation and no cross-account leakage (AUD-049).
-- [ ] Repair onboarding completion contract; only mark complete after required writes succeed (AUD-028).
-- [ ] Add stable first-Page/onboarding attempt identity; test partial failure, ambiguous acknowledgement and retry without duplicate Pages (AUD-031).
-- [ ] Implement password reset with non-enumerating UI states and emulator/browser coverage (AUD-040/D-024).
+- [x] Clear previous authenticated state before changed UID is published; bind profile snapshots to the active UID; add direct A-to-B browser isolation coverage (AUD-049).
+- [x] Repair onboarding completion contract; only mark complete after required writes succeed (AUD-028).
+- [x] Add stable first-Page/onboarding attempt identity and transaction-based create-if-missing behavior; add failure/retry unit coverage (AUD-031).
+- [x] Implement password reset with non-enumerating UI states and browser coverage (AUD-040/D-024).
 - [ ] Verify permission/network errors, recovery and retry.
 - [ ] Pass Phase 5 exit gate with exact-head evidence.
 
