@@ -65,8 +65,8 @@ function Gate({ children }) {
             {getProfileAccessMessage(activeProfileState.error)}
           </p>
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn-primary" onClick={() => setProfileRetry((value) => value + 1)}>Try again</button>
-            <button type="button" className="btn-secondary" onClick={() => logout()}>Sign out</button>
+            <button type="button" className="rounded-lg bg-brass-500 px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-brass-400" onClick={() => setProfileRetry((value) => value + 1)}>Try again</button>
+            <button type="button" className="rounded-lg border border-ink-600 px-4 py-2 text-sm text-parchment-200 hover:bg-ink-800" onClick={() => logout()}>Sign out</button>
           </div>
         </section>
       </div>
