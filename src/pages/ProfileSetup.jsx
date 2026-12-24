@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useAuth } from "../lib/auth";
 import { setConfig, setProfile } from "../lib/data";
+import { completeOnboarding } from "../application/onboarding";
 import { addPage } from "../data/pages";
 import { DEFAULT_PREFERENCES, normalizePreferences } from "../lib/preferences";
 import Logo from "../components/Logo";
@@ -71,22 +72,17 @@ export default function ProfileSetup({ onComplete, profile = null }) {
     setSaving(true);
     setError("");
     try {
-      // Persist the attempt and draft first so interrupted setup can resume after reload.
-      await setProfile(user.uid, {
-        name: name.trim(),
-        hijriAdjustmentDays: profile?.hijriAdjustmentDays ?? 0,
-        onboardingCompleted: false,
-        onboardingAttemptId: attemptId,
-        onboardingPreferences: normalizePreferences(preferences),
-        onboardingFirstPageName: firstNode.trim(),
-        ...(profile?.createdAt ? {} : { createdAt: new Date().toISOString() }),
+      await completeOnboarding({
+        uid: user.uid,
+        name,
+        profile,
+        attemptId,
+        preferences: normalizePreferences(preferences),
+        firstPageName: firstNode,
+        writeProfile: setProfile,
+        writeConfig: setConfig,
+        createPage: addPage,
       });
-      await setConfig(user.uid, { preferences: normalizePreferences(preferences) });
-      if (firstNode.trim()) {
-        await addPage(user.uid, { name: firstNode.trim(), pageId: "onboarding-" + attemptId });
-      }
-      // Completion is the final write; Gate retains incomplete attempts in setup.
-      await setProfile(user.uid, { onboardingCompleted: true });
       onComplete?.();
     } catch (e) {
       setError(e.message || "Unable to finish setup. Please try again.");
