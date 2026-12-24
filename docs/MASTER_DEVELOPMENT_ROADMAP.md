@@ -2,7 +2,7 @@
 
 **Owner-approved strategy:** finish the existing product; do not rebuild it.  
 **Last reconciled:** 2026-12-24  
-**Active phase:** Phase 5 — Authentication and user identity  
+**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
 **Phase 4:** Parked by explicit product-owner instruction; not complete and not a prerequisite.
 
 ## Quality standard
@@ -40,10 +40,10 @@ Redistribution:
 - Remaining shell/navigation/preferences presentation, responsive behavior and accessibility → Phase 10.
 Only fix a parked issue earlier if it directly blocks a scoped task or creates a proven security/data-loss defect.
 
-## Phase 5 — Authentication and user identity (ACTIVE — final verification)
+## Phase 5 — Authentication and user identity (COMPLETE)
 **Dependency:** accepted Phase 1 contracts and existing Firebase/Auth baseline; Phase 4 is not a prerequisite.
 
-**Final hardening checkpoint — 2026-12-24:** profile snapshot permission/network errors now surface a retry/sign-out recovery state instead of leaving the protected route loading indefinitely. Unit tests cover the error guidance. Earlier exact-head CI #51605645512 passed the full suite (29/29 browser tests); the final profile-read recovery change must pass a fresh exact-head run before acceptance. Phase 6 remains queued.
+**Acceptance — 2026-12-24:** PR #98 exact head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30). Sign-in/out, session restore, protected routes, direct UID A-to-B isolation, expired-session handling, profile permission-error retry, onboarding failure/retry/idempotency and non-enumerating password reset are verified. No unresolved P0 authentication/security issue was found. Phase 5 is accepted; Phase 6 is next and remains queued.
 - [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes, callers and tests.
 - [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
 - [x] Clear old protected state before changed UID is published; prove A-to-B switching cannot leak data (AUD-049).

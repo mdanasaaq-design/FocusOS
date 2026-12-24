@@ -1,4 +1,4 @@
-## 2026-12-24 — Phase 5 final hardening (verification pending)
+## 2026-12-24 — Phase 5 authentication and identity (complete)
 
 - Added an explicit profile subscription error callback and a UID-scoped recovery screen for Firestore permission, unauthenticated and availability failures.
 - Added retry and sign-out actions so a terminal profile-listener error does not leave an authenticated user on an indefinite loading screen.

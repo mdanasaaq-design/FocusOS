@@ -2,7 +2,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current phase:** Phase 5 — Authentication and user identity (final verification)  
+**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
 **Phase 4:** Parked by product-owner direction; not complete and not a dependency gate.  
 **Last reconciled:** 2026-12-24
 
@@ -19,15 +19,15 @@ Do not restart completed phases or calculate overall completion percentages. His
 **Status: Parked — not accepted as complete.** PR #97 remains open/unmerged. Do not continue its former scope or make its exit gate a prerequisite. The previous browser failure is recorded in CURRENT_VERIFICATION.md.
 
 ## Phase 5 — Authentication and user identity (ACTIVE)
-**Status: Implementation complete; final profile-read recovery verification pending.** Earlier exact-head CI #51605645512 passed; the latest permission/network recovery change is awaiting CI.
+**Status: Complete and verified.** Exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed all required checks including 30 authenticated browser tests.
 - [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes and all callers/tests.
 - [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
 - [x] Clear previous authenticated state before changed UID is published; bind profile snapshots to the active UID; direct A-to-B browser isolation passed (AUD-049).
 - [x] Repair onboarding completion contract; only mark complete after required writes succeed (AUD-028).
 - [x] Add stable first-Page/onboarding attempt identity and transaction-based create-if-missing behavior; failure/retry/idempotency unit coverage passed (AUD-031).
 - [x] Implement password reset with non-enumerating UI states and browser coverage (AUD-040/D-024).
-- [x] Verify Auth network errors; implement Firestore profile permission/network error callbacks, retry and sign-out recovery; unit-test error guidance.
-- [ ] Pass Phase 5 exit gate with exact-head evidence in CURRENT_VERIFICATION.md.
+- [x] Verify Auth network errors; implement Firestore profile permission/network error callbacks, retry and sign-out recovery; unit and browser tests passed.
+- [x] Pass Phase 5 exit gate with exact-head evidence in CURRENT_VERIFICATION.md.
 
 ## Phase 6 — Database and backend (QUEUED)
 - [ ] Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.

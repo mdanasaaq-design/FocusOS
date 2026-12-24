@@ -17,19 +17,19 @@ Prior PR #97 CI #51566042114: verify and Firestore emulator checks passed; authe
 The product owner has parked Phase 4. Do not continue shell/navigation/preference work or use this failed suite as a Phase 5 prerequisite. If focused Phase 5 tests reveal a reproducible Auth/security defect, fix that defect narrowly; leave unrelated shell failures parked for Phase 10.
 
 ## Phase 5 verification
-**Status: Final verification pending after profile-read recovery hardening.**
+**Status: COMPLETE — exact-head acceptance passed.**
 
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Branch:** `phase/5-authentication-identity`  
 **PR:** [#98](https://github.com/mdanasaaq-design/FocusOS/pull/98)  
-**Exact verified head:** `1f45ad0a2ac5e48331b6c7d593756f124598f1e8`  
-**CI run:** [#51605645512](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51605645512) — verify and e2e passed.
+**Exact verified head:** `6c81a6d5ea135334f05d665eeac769925dab7028`  
+**CI run:** [#51607950411](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51607950411) — verify and e2e passed.
 
 ### Verify job — passed
 - `npm ci` — passed; npm audit reported 12 advisories (3 moderate, 7 high, 2 critical).
 - `npm run lint` — passed with 23 warnings and zero errors.
-- `npm test` — passed, including `tests/onboarding.test.js` recovery/idempotency cases.
-- `npm run build` — passed; 1,898 modules transformed. Existing Vite chunk-size warning remains.
+- `npm test` — passed, including `tests/onboarding.test.js` recovery/idempotency and `tests/profileAccess.test.js` permission/network guidance cases.
+- `npm run build` — passed; 1,899 modules transformed. Existing Vite chunk-size warning remains.
 
 ### Emulator and authenticated browser job — passed
 - Firestore owner-only rules regression passed.
@@ -37,13 +37,10 @@ The product owner has parked Phase 4. Do not continue shell/navigation/preferenc
 - Node path-repair failure/retry regression passed.
 - Page lifecycle failure/retry regression passed.
 - Shared-record and independent view-configuration regression passed.
-- Authenticated Playwright: **29 passed, zero failed**. Coverage includes sign-in/out, remembered-session restoration, expired-session handling, protected routes, direct account A-to-B switching without data leakage, onboarding first-Page persistence, and non-enumerating password reset for existing and unknown addresses.
-
-### Final profile-read recovery change — awaiting verification
-`subscribeProfile` now forwards terminal Firestore listener errors to the UID-scoped Gate. The Gate displays safe guidance and offers retry/sign-out for permission, unauthenticated, unavailable and other terminal errors. `tests/profileAccess.test.js` verifies the error guidance and is part of `npm test`. Exact-head CI for this final addition is pending; do not close Phase 5 until it passes.
+- Authenticated Playwright: **30 passed, zero failed**. Coverage includes sign-in/out, remembered-session restoration, expired-session handling, protected routes, direct account A-to-B switching without data leakage, profile permission-error retry, onboarding first-Page persistence, and non-enumerating password reset for existing and unknown addresses.
 
 ### Phase 5 exit decision
-The previous exact-head run #51605645512 passed all Phase 5 checks (29/29 browser tests). The additional profile-read recovery hardening is implemented but not yet verified on the current head. Phase 6 remains queued.
+All Phase 5 acceptance criteria passed on the exact PR head. Auth identity is UID-scoped, profile listener failures expose retry/sign-out recovery, onboarding completion is the final persistence write, deterministic first-Page creation is transaction-based and retry-safe, and password recovery is non-enumerating. No unresolved P0 authentication/security issue was found. Phase 5 is complete; Phase 6 is queued.
 
 ### Deferred repository quality items
 The 12 npm advisories, 23 lint warnings, existing Vite chunk-size warning, and GitHub Actions Node 20/setup-java deprecation notices remain tracked for Phase 10/CI maintenance. No dependency upgrade or breaking downgrade was applied. No Firestore rules, production Firebase configuration/data or deployment changed.
