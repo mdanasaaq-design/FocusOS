@@ -503,7 +503,7 @@ The Phase 4 implementation introduces one authenticated preference/configuration
 - The persistent authenticated Gate is the sole trigger for expired Trash cleanup. SettingsHub must not trigger a second cleanup on navigation.
 - Page/Standalone Tool settings-readiness and active-session hydration remain Phase 7 runtime responsibilities (AUD-069/AUD-070).
 
-This is an implementation contract under Phase 4 verification, not a completion claim. The branch's exact-head CI and authenticated browser tests must pass before the contract is accepted.
+This is an implementation contract, not a completion claim. Phase 4 is parked by product-owner direction; remaining presentation/navigation work is assigned to Phase 10 in the active roadmap.
 
 ## 17. Approved product constraints for subsequent architecture work
 
