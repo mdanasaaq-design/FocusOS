@@ -5,6 +5,8 @@
 **Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`.  
 **Ownership policy:** Phase 5 owns Auth/session/onboarding recovery; Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns remaining shell, preference presentation, accessibility and hardening. See the master roadmap.
 
+**Phase 4 reassignment rule:** Any former Phase 4 ownership row is superseded for current execution by the owner map above and the task allocation in the master roadmap. Former Phase 4 reopen records below are historical context only; they do not authorize Phase 4 work while it is parked. Update individual ownership rows when each file is next touched, preserving one primary owner.
+
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
 **Baseline inventory:** 150 tracked files; 77 files under src/  
 **Rule:** Every baseline file appears exactly once and has one primary owner phase. This is a primary responsibility assignment, not a claim that the file is complete or verified.
