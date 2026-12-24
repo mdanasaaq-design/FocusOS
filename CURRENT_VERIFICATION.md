@@ -1,43 +1,54 @@
 # FocusOS — Current Verification
 
 **Last reconciled:** 2026-12-24  
-**Repository:** `mdanasaaq-design/FocusOS`  
+**Repository:** mdanasaaq-design/FocusOS  
 **Active phase:** Phase 4 — Frontend application foundation  
+**Active branch:** phase/4-frontend-application-foundation  
 **Active PR:** [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97)  
-**Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`
+**Current PR head:** 9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5  
+**Latest application-code commit:** 81da9c36424aa3ed085a0af175e2638f371ac5f4
 
-## Verified baseline — main
+## Verified main baseline
 
-Commit `c1dc9be53ef98b76617a773668d806d283899ca8` is the current main baseline.
+Main is based at c1dc9be53ef98b76617a773668d806d283899ca8.
 
-- [CI run #51349643319](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51349643319): **passed** on the exact main commit.
-- [Cloud Smoke run #51349643289](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51349643289): **passed** on the same main commit.
-- These results verify the merged Phase 0–3 baseline only.
+- [CI run #51349643319](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51349643319): passed on the exact main commit.
+- [Cloud Smoke run #51349643289](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51349643289): passed on the same main commit.
+- These results verify the merged Phase 0–3 baseline only. They do not verify PR #97.
 
-## Phase 4 regression and correction
+## Current Phase 4 exact-head CI
 
-- Failed run [#51356414890](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51356414890) on code commit `c557168529bf95668a827773b94aa1cb44efab76`: verify passed; all 33 Playwright tests failed.
-- The Playwright trace showed `TypeError: Cannot read properties of null (reading 'profile')` in the React error boundary. The signed-out Gate compared an optional-chained profile UID with an undefined UID, then dereferenced a null profile state.
-- Correction committed in `src/App.jsx` as `81da9c36424aa3ed085a0af175e2638f371ac5f4`: profile snapshot matching now requires a truthy authenticated UID.
-- The existing protected-route E2E test covers the failing scenario.
+[CI run #51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114) ran against the current PR #97 head.
 
-## Verification of the correction — running
-
-[CI run #51565217554](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51565217554) targets application-code commit `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
-
-| Job | Current result |
+| Check | Result |
 |---|---|
-| `verify` | **Passed** — dependency installation, lint, unit tests and production build. |
-| `e2e` | **In progress** — Firebase emulator regressions and authenticated Playwright suite have not yet completed. |
+| Dependency installation | Passed |
+| Lint | Passed |
+| Unit/regression tests | Passed |
+| Production build | Passed |
+| Firestore owner-only rules | Passed |
+| Backup/restore emulator regression | Passed |
+| Node path-repair failure/retry | Passed |
+| Page lifecycle failure/retry | Passed |
+| Shared records / independent view configuration | Passed |
+| Authenticated Playwright | **Failed — 13 passed, 20 failed** |
 
-Do not report the fix as verified until the E2E job completes successfully. If it fails, inspect the new trace and address the remaining defect.
+### Browser failure requiring diagnosis
 
-## Verification not performed
+The 20 failed tests share a failure in e2e/focusos.spec.mjs's login helper. After clicking the Sign in control, the helper waits for the exact Pages navigation link; the link is not found within 15 seconds. The failure prevents downstream authenticated scenarios from reaching their intended assertions.
 
-- No local Windows/PowerShell run was performed during this work.
-- No production deployment or production-data operation was performed.
-- No Firebase rules deployment was performed.
+This is the observed common symptom. The underlying application/authentication/navigation cause is not yet established. Inspect the uploaded Playwright report, screenshots and traces before changing application code or test setup. Do not weaken coverage or replace the failing assertion with a superficial workaround.
 
-Phase 4 remains **implemented, verification pending**. Phase 5 must not begin until the complete Phase 4 exit gate passes.
+### Related correction
 
-Historical verification records are preserved in `docs/archive/VERIFICATION_HISTORY.md`. This file contains current evidence only.
+The earlier signed-out Gate crash was traced to a null profile-state dereference in src/App.jsx. The authenticated-UID guard was committed as 81da9c36424aa3ed085a0af175e2638f371ac5f4. The current browser run does not establish the complete authenticated workflow as passing.
+
+## Current disposition
+
+- **Phase 0–3:** complete and merged.
+- **Phase 4:** implemented; exact-head verification failed at authenticated browser acceptance. Correction and rerun required.
+- **Phase 5 onward:** queued; do not start before the Phase 4 exit gate passes.
+- **Local verification:** no new local Windows/PowerShell run was performed for this documentation update.
+- **Production:** no deployment, Firestore rules deployment or production-data operation was performed.
+
+Historical CI records are retained in docs/archive/VERIFICATION_HISTORY.md. This file records only the current baseline and active verification state.
