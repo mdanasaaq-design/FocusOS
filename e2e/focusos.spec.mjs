@@ -316,7 +316,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Restore missing records" }).click();
     await expect(page.getByText("Backup restore complete: 1 added, 0 existing records skipped.")).toBeVisible();
     await page.getByRole("link", { name: "Pages", exact: true }).click();
-    await expect(page.getByText("Restored from JSON backup", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Restored from JSON backup", exact: true })).toBeVisible();
 
     await page.goto("/settings");
     await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);
