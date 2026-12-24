@@ -2,7 +2,7 @@
 
 **Status:** Phase 2 UX and information architecture baseline  
 **Authority:** This document is the canonical route, product-surface and user-flow inventory. `design.md` defines detailed interaction contracts; `prd.md` defines product requirements; `architecture.md` defines data and technical contracts.  
-**Last reconciled:** 2026-12-22 against the current `main` source baseline and accepted decisions D-015–D-031.
+**Last reconciled:** 2026-12-24 against main commit `c1dc9be` and the active Phase 4 contract changes on PR #97. This remains the approved UX route/surface target; the Phase 4 browser suite has not passed yet.
 
 ## 1. Purpose and maintenance
 
