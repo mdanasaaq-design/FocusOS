@@ -36,17 +36,19 @@ class AppErrorBoundary extends React.Component {
 
 function Gate({ children }) {
   const { user } = useAuth();
-  const [profile, setProfile] = useState(undefined);
+  const [profileState, setProfileState] = useState({ uid: null, profile: undefined });
 
   useEffect(() => {
     if (!user) return undefined;
-    setProfile(undefined);
+    setProfileState({ uid: user.uid, profile: undefined });
     purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
-    return subscribeProfile(user.uid, setProfile);
+    return subscribeProfile(user.uid, (profile) => setProfileState({ uid: user.uid, profile }));
   }, [user]);
 
   if (user === undefined) return <PageLoading />;
   if (user === null) return <Suspense fallback={<PageLoading />}><Login /></Suspense>;
+  // A profile snapshot is valid only for the UID that requested it.
+  const profile = profileState.uid === user.uid ? profileState.profile : undefined;
   if (profile === undefined) return <PageLoading />;
   if (profile === null || profile.onboardingCompleted === false) {
     return <Suspense fallback={<PageLoading />}><ProfileSetup profile={profile} /></Suspense>;
