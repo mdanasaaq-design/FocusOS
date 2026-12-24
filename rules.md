@@ -9,6 +9,10 @@
 - If documents disagree, stop and reconcile them in the same change rather than choosing the easiest interpretation. Preserve user-approved decisions and data safety.
 
 
+## Current phase rule — 2026-12-24
+
+Phase 4 is parked; Phase 5 authentication is active. Follow the master roadmap; do not revive superseded plans or restart completed phases.
+
 ## 1. Product Rules
 
 1. FocusOS is a universal configurable operating system.
@@ -82,12 +86,12 @@
 ## 7. Collaboration Rules
 
 1. ChatGPT is the primary FocusOS product, architecture, engineering, and GitHub owner. It inspects, implements, tests, reviews, documents, and publishes changes through authorized repository tools.
-2. Claude provides documentation, suggestions, and independent reviews; Claude is not the implementation owner in the current workflow.
+2. Claude may provide implementation suggestions or independent reviews when requested; ChatGPT checks all suggestions against the live repository and owns integration and the final repository changes.
 3. Perplexity provides technical research when external evidence materially improves a decision.
 4. The user is the product owner and final approver for product-direction changes, production deployment, production-data operations, and irreversible/security-sensitive decisions.
 5. Do not use Antigravity in the FocusOS workflow.
 6. Record approved scope and durable decisions in the task and decision documents.
-7. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active sequential phase order; use `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze rules. The old `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` are historical only.
+7. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active sequential phase order; use `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze rules. The old `docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md` are historical only.
 8. Do not have agents edit the same files concurrently; ChatGPT owns integration and the final GitHub diff.
 
 ## 8. Deployment Rules

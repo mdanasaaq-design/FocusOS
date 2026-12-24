@@ -1,16 +1,48 @@
 # FocusOS — Continuous Product, Architecture and Release Audit
 
-**Status:** Phase 0 baseline audit complete — continuous product audit remains active for the owning implementation phases  
+**Status:** Phase 0 baseline audit exit passed. Active findings remain assigned to owner phases. Phase 4 is parked by product-owner direction; Phase 5 authentication/identity is active.
 **Started:** 2026-12-08  
-**Audited repository:** `mdanasaaq-design/FocusOS`  
-**Audited implementation baseline:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
-**Documentation transition:** PR #92, branch `docs/layered-roadmap-transition` (documentation-only; current head is recorded by GitHub)  
-**Default-branch baseline at PR #92 creation:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Inventory:** 150 tracked files, including 77 under `src/`  
-**Owner:** FocusOS product owner  
-**Execution:** ChatGPT; Phase 0 exit accepted on 2026-12-21. Continue sequentially under the master roadmap; no later phase has started in this closeout.
+**Last reconciled:** 2026-12-24  
+**Repository:** `mdanasaaq-design/FocusOS`  
+**Default branch:** `main` at `c1dc9be53ef98b76617a773668d806d283899ca8`  
+**Parked implementation branch:** `phase/4-frontend-application-foundation`, PR #97 (open/unmerged; not active execution)  
+**Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`  
+**Historical Phase 0 inventory baseline:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3` (150 tracked files, 77 under `src/`; not a current file count).  
+**Execution:** ChatGPT owns implementation, integration, verification and documentation. The active phase order is defined only by `docs/MASTER_DEVELOPMENT_ROADMAP.md`; Phase 4 is parked and Phase 5 is active.
 
 > This document tracks audit coverage and evidence. It is not a claim that every file has already been read or that the product is release-ready.
+
+## 0.1 Phase 4 implementation and verification checkpoint — 2026-12-24
+
+**Branch:** `phase/4-frontend-application-foundation`  
+**Base:** `main` at `c1dc9be53ef98b76617a773668d806d283899ca8`  
+**PR:** [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97)  
+**Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`
+
+Implementation covers the shared authenticated preference/configuration provider, route-persistent lifecycle, navigation and Settings consolidation, date/time formatting, locale/timezone draft behavior and RTL/mobile navigation.
+
+### AUD-111 — Signed-out Gate dereferences an uninitialized profile snapshot
+
+- **Severity:** P1 — the signed-out application entry route crashes, preventing authentication.
+- **Owner:** Phase 4 — Frontend application foundation.
+- **Evidence:** CI #51356414890 Playwright trace showed `TypeError: Cannot read properties of null (reading 'profile')`; the React error boundary replaced the sign-in screen.
+- **Root cause:** `profileState?.uid === uid` evaluates true when both values are undefined, after which `profileState.profile` dereferences null.
+- **Correction:** `src/App.jsx` now requires a truthy authenticated UID before matching the profile snapshot; committed as `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
+- **Status:** Implemented; verification pending.
+- **Closure evidence required:** successful protected-route E2E, complete Firestore emulator/E2E job and exact-code-head CI.
+
+### Exact-head verification
+
+CI run [#51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114):
+- Verify job passed: npm ci, lint, unit/regression tests and production build.
+- All five Firestore emulator regression steps passed.
+- Authenticated Playwright failed: 13 passed, 20 failed. The common failure is the shared login helper not finding the exact Pages navigation link after clicking Sign in.
+- The failure's root cause has not yet been established. Inspect the uploaded Playwright report and trace before changing code or test expectations.
+- AUD-111's code correction remains implemented but not fully verified; do not close it or other Phase 4 findings until the complete browser flow passes and relevant acceptance is reviewed.
+
+### Phase ownership reconciliation
+
+AUD-069 and AUD-070 remain Phase 7 Tool runtime/settings-readiness work; AUD-077 remains Phase 7 legacy-module/import-graph work; AUD-084 remains Phase 8 recurrence-boundary work; AUD-041 bundle profiling and chunk budgets remain Phase 10. Controlled cross-phase reopens and their tests remain recorded in `docs/FILE_OWNERSHIP_MATRIX.md`.
 
 ## 1. Objective
 
@@ -40,7 +72,7 @@ Read and reconcile these sources before deciding that code is correct:
 7. `rules.md`, `AGENTS.md`, and `CLAUDE.md` for project constraints and workflow.
 8. `docs/MASTER_DEVELOPMENT_ROADMAP.md` for the active delivery order and exit gates.
 9. `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze status.
-10. `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` are historical traceability only.
+10. `docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md` are historical traceability only.
 11. Actual code, callers, tests, Firestore rules and observed behavior for implementation evidence.
 12. `CURRENT_VERIFICATION.md` for checks actually run; it is never proof of requirements by itself.
 
@@ -107,7 +139,7 @@ Use one entry per inspected file or a clearly defined, bounded file group. Recor
 | Commit | File(s) and line ranges | Review type | Findings | Status |
 |---|---|---|---|---|
 | `b5df690` | Repository tree (167 tracked paths; recursive tree not truncated) | Inventory only | Establishes audit scope, not line-level review | Complete — inventory only |
-| `b5df690` | `AGENTS.md`, `CLAUDE.md`, `PRODUCT_DIRECTION.md`, `prd.md`, `architecture.md`, `design.md`, `rules.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`, `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `docs/DECISIONS.md` | Initial document review; selected full/chunked reads | AUD-001, AUD-002 | Partial — detailed reconciliation pending |
+| `b5df690` | `AGENTS.md`, `CLAUDE.md`, `PRODUCT_DIRECTION.md`, `prd.md`, `architecture.md`, `design.md`, `rules.md`, `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md`, `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md`, `docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`, `docs/DECISIONS.md` | Initial document review; selected full/chunked reads | AUD-001, AUD-002 | Partial — detailed reconciliation pending |
 
 | `e6acb1d` | All 150 tracked files | Complete tree inventory, file-size inventory and source import graph | AUD-003 | Complete — structural inventory only |
 | `e6acb1d` | `src/App.jsx`, Auth/Firebase, data repositories, Pages/Nodes, Tool runtime, Settings, Dashboard, Calendar, Timetables, Study and migration modules | Targeted line-level review of high-risk contracts and cross-feature flows | AUD-007–AUD-018 | Partial — remaining files and callers require detailed review |
@@ -132,7 +164,7 @@ These are evidence-backed documentation conflicts or leads, not yet confirmed im
 Conflicting statements:
 - `prd.md` §2–3: Pages are user-created workspaces; Nodes are distinct general-purpose organizational entities with a separate hierarchy.
 - `architecture.md` §2–3: Pages and Nodes are distinct concepts and hierarchies.
-- `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3: “Everything the user creates starts as a Node.”
+- `docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3: “Everything the user creates starts as a Node.”
 - The same blueprint §13 describes Workspace as hierarchy organization, while `PRODUCT_DIRECTION.md` says Workspace is not a product concept and Pages is the Page Builder.
 
 **Resolution of the core decision:** `docs/DECISIONS.md` D-002 is already **Accepted**: Page hierarchy and Node hierarchy are distinct; Pages organize user-facing workspaces, while Nodes are general-purpose organizational entities. This agrees with `prd.md` §2–3 and `architecture.md` §2–3. `PRODUCT_DIRECTION.md` also states that Workspace is not a product concept and Pages is the Page Builder. Therefore, no new owner decision is needed to preserve separate Page and Node models.
@@ -739,8 +771,8 @@ PR #91 changes 70 files relative to main. The changed-file list was retrieved fr
 
 | New phase | Changed files | Allocation |
 |---|---:|---|
-| Phase 0 — Product definition/audit | 7 | CHANGELOG.md, PROJECT_STATUS.md, docs/CONTINUOUS_PRODUCT_AUDIT.md, docs/PHASE_EXECUTION_CHECKLIST.md, docs/PROJECT_AUDIT_AND_PHASE_PLAN.md, prd.md, tasks.md |
-| Phase 1 — Architecture/contracts | 6 | architecture.md, docs/DECISIONS.md, docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md, memory.md, package.json, src/lib/preferences.js |
+| Phase 0 — Product definition/audit | 7 | CHANGELOG.md, PROJECT_STATUS.md, docs/CONTINUOUS_PRODUCT_AUDIT.md, docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md, docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md, prd.md, tasks.md |
+| Phase 1 — Architecture/contracts | 6 | architecture.md, docs/DECISIONS.md, docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md, memory.md, package.json, src/lib/preferences.js |
 | Phase 2 — UX/information architecture | 1 | design.md |
 | Phase 3 — UI/design system | 0 | No changed files |
 | Phase 4 — Frontend foundation | 5 | src/App.jsx, src/components/Sidebar.jsx, src/components/SystemPreferences.jsx, src/pages/Settings.jsx, src/pages/SettingsHub.jsx |
@@ -956,7 +988,7 @@ Current E2E coverage includes ambiguous-response retries for Tasks and Study Nod
 
 `Sidebar.jsx` first filters the full Page list to `showInNavigation === true`, then renders the remaining Pages recursively starting only at `parentId === null`. If a child Page is configured as visible while its parent is not visible, the child remains in `visiblePages` but its parent is absent from the filtered tree. It is therefore never rendered at the root or under a parent. The Page editor's “Primary navigation” control says the Page should appear alongside Dashboard, Pages and Calendar, and Dashboard pinning automatically sets that visibility flag, but the sidebar silently ignores a visible child whose ancestor is hidden.
 
-**Accepted decision (D-017):** a visible child is promoted to the nearest visible navigation level/root while retaining its actual parentId. Phase 4 must implement consistent Sidebar, search, active-state and Dashboard-pinned behavior with authenticated browser coverage. Do not leave a saved visibility setting that has no visible effect.
+**Accepted decision (D-017):** a visible child is promoted to the nearest visible navigation level/root while retaining its actual parentId. This finding is parked with former Phase 4 scope; Phase 10 owns the Sidebar/search/active-state/Dashboard-pinned correction and authenticated browser coverage. Do not leave a saved visibility setting that has no visible effect.
 
 ### AUD-033 — Settings has overlapping preference editors and a second Page Builder surface
 
@@ -1215,7 +1247,7 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 **Severity:** P2 product configuration contract  
 **Status:** Verified — D-020 policy and Phase 1 preference normalization contract are accepted; downstream preference readiness remains Phase 4.
 
-`docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md:252` and project memory describe Asia/Kolkata as the default timezone, while the same blueprint later says FocusOS must not assume a particular timezone. The implementation in `src/lib/preferences.js:10,19` sets the initial default to the browser/device-resolved timezone and falls back to Asia/Kolkata only when timezone detection is unavailable. The PRD and architecture require configured-timezone correctness but do not settle this first-run default. Existing users with a saved timezone are unaffected; the discrepancy concerns new accounts and accounts with no saved preference.
+`docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md:252` and project memory describe Asia/Kolkata as the default timezone, while the same blueprint later says FocusOS must not assume a particular timezone. The implementation in `src/lib/preferences.js:10,19` sets the initial default to the browser/device-resolved timezone and falls back to Asia/Kolkata only when timezone detection is unavailable. The PRD and architecture require configured-timezone correctness but do not settle this first-run default. Existing users with a saved timezone are unaffected; the discrepancy concerns new accounts and accounts with no saved preference.
 
 **Accepted decision (D-020):** use the device-detected IANA timezone for new accounts, falling back to Asia/Kolkata only if detection is unavailable. Never overwrite existing saved timezone values. Phase 1/4 must align preference initialization and date-sensitive consumers.
 

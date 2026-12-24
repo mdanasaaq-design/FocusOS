@@ -1,7 +1,7 @@
 # FocusOS — UX and Interaction Specification
 
-**Status:** Phase 2 specification — authoritative target UX for implementation phases  
-**Phase owner:** Phase 2 — UX and information architecture  
+**Status:** Approved Phase 2 UX baseline — complete and frozen. Later phases implement these contracts; reopen only for a reproduced defect or approved product change.  
+**Primary owner:** Phase 2 — UX and information architecture (complete).  
 **Scope:** Information architecture, navigation, terminology, user journeys, interaction contracts and responsive behavior. Visual tokens and shared component implementation belong to Phase 3; application-shell and feature implementation belong to their matrix owner phases.
 
 ## 1. Product experience principles
@@ -647,3 +647,8 @@ These are observations from source review, not Phase 2 fixes or verified browser
 - `CURRENT_VERIFICATION.md` owns observed verification evidence only.
 
 Do not duplicate these documents' responsibilities. When a later phase implements a contract, update implementation status and verification evidence in its owner documents without silently rewriting the target UX.
+
+
+## Current execution direction — 2026-12-24
+
+Phases 0–3 are complete and merged. Phase 4 is parked by product-owner direction and is not a dependency gate. Phase 5 authentication is active. Follow the master roadmap; do not restart completed work. This specification remains the UX contract, not a current implementation status report.

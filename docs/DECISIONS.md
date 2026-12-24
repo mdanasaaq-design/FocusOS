@@ -265,3 +265,8 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Rationale:** Conflating empty and failed reads hides data loss, while optimistic success after ambiguous writes can lead users to repeat actions and create duplicates.
 - **Consequences:** Preserve valid drafts and cached data during recoverable read failures. Retry writes with the original stable operation ID. Keep validation actionable and accessible, and never expose secrets or private record contents in error messages/logs. UX/UI/frontend phases implement visual states against this contract.
 - **Source:** architecture.md §7.17–7.19; D-010; D-011.
+
+
+## Current execution direction — 2026-12-24
+
+Phases 0–3 are complete and merged. Phase 4 is parked by product-owner direction and is not a dependency gate. Phase 5 authentication is active. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md for pending implementation ownership. This document retains its specific purpose and is not a substitute for current project status.

@@ -2,6 +2,10 @@
 
 These rules apply to every person or agent making changes in this repository. Follow them before planning, editing, testing, committing, or reporting work.
 
+## Current execution directive (2026-12-24)
+
+Phases 0–3 are complete and merged. Phase 4 is explicitly parked by the product owner: do not continue its implementation or make its exit gate a prerequisite. Phase 5 — Authentication and user identity is active. Redistribute remaining work according to `docs/MASTER_DEVELOPMENT_ROADMAP.md`; never restart completed phases or repeat planning already accepted. Update affected current Markdown files in the same work batch. Historical evidence remains historical and must not be presented as current status.
+
 ## 1. Product and technical sources of truth
 
 Use each document for one purpose:
@@ -21,7 +25,8 @@ Use each document for one purpose:
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md`: sole active sequential phase order, dependencies and exit gates.
 - `docs/FILE_OWNERSHIP_MATRIX.md`: one primary owner phase per file and the freeze/reopen policy.
 - `docs/CONTINUOUS_PRODUCT_AUDIT.md`: repository audit evidence, findings and review coverage.
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md`: historical plans only; not active execution authorities.
+- `docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md`: historical plans only; not active execution authorities.
+- `docs/archive/`: retained historical audit, planning, status and verification material; never use it as current execution authority.
 - `CLAUDE.md`: Claude-specific instructions that supplement this contract. Treat stale project names, Firebase references, or architecture statements as documentation defects to reconcile, not as permission to violate current source-of-truth documents.
 
 If a file is absent, create it only when it serves one of these purposes or fills a concrete documentation gap. Avoid duplicate documents that compete to define the same thing.

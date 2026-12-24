@@ -4,21 +4,24 @@
 
 ## 1. Purpose and Status
 
-This document defines the technical architecture FocusOS is moving toward: the main concepts, their boundaries, their relationships, the responsibilities of each system layer, and the rules that protect data integrity.
+This document defines FocusOS's technical architecture: the domain concepts, their boundaries and relationships, system-layer responsibilities, persistence contracts and data-integrity invariants. It is the technical source of truth; it is not proof that every described behavior has passed verification.
 
-It is an architectural target and implementation record, not a claim that every described capability is complete. The current application contains separate Page and Node data models, a central Tool Registry, a standalone launcher/runtime, Page-embedded tool views, and Firebase/Firestore persistence. Coverage varies by tool; remaining gaps are tracked in the phase plan and verification record.
+The current application is an existing React/Vite client backed by Firebase Authentication and Cloud Firestore. It already contains distinct Page and Node models, a central Tool Registry, standalone and Page-embedded Tool Views, data/domain modules, backup/restore support and authenticated application routes. Preserve and extend these systems rather than rebuilding them.
 
-Use these documents for their distinct purposes:
+**Current implementation checkpoint (2026-12-24):** Phases 0–3 are complete and merged. Phase 4 frontend foundation is parked; Phase 5 authentication/identity is active. The existing React/Vite/Firebase architecture and Page/Node/Tool/data/backup contracts remain the baseline. Extend and repair existing systems; do not rebuild. Pending implementation ownership is in docs/MASTER_DEVELOPMENT_ROADMAP.md. PR #97 remains open/unmerged and is not the active delivery gate.
 
-- `AGENTS.md` and `rules.md` — repository workflow and FocusOS-specific rules.
-- `prd.md` — product requirements and intended user experience.
-- `architecture.md` — technical concepts, boundaries, contracts, and rules.
-- `design.md` — visual and interaction contracts.
-- `docs/DECISIONS.md` — durable decisions and their rationale.
-- `tasks.md` — work to do and its status.
-- `PROJECT_STATUS.md` — current handoff state and next priorities.
-- `CURRENT_VERIFICATION.md` — checks actually run and evidence currently available.
-- `memory.md` and `CLAUDE.md` — concise project context and Claude-specific instructions; reconcile both with the current source-of-truth documents.
+Use each document for its distinct purpose:
+
+- `AGENTS.md` and `rules.md` — repository workflow and FocusOS rules.
+- `prd.md` — product requirements and intended behavior.
+- `architecture.md` — technical concepts, boundaries, contracts and invariants.
+- `design.md` — UX and interaction contracts.
+- `docs/DECISIONS.md` — accepted durable decisions.
+- `tasks.md` — active implementation backlog.
+- `PROJECT_STATUS.md` — current work state and next action.
+- `CURRENT_VERIFICATION.md` — current observed evidence only.
+- `docs/MASTER_DEVELOPMENT_ROADMAP.md` — sole active phase order.
+- `docs/FILE_OWNERSHIP_MATRIX.md` — primary file ownership and freeze policy.
 
 When implementation differs from the target, record the difference as implementation status or verification work; do not treat the target design as proof of completion.
 
@@ -487,6 +490,20 @@ The active sequence and phase exit gates live only in docs/MASTER_DEVELOPMENT_RO
 - Pages is the canonical Page Builder. Settings owns global system preferences, data management and Dashboard configuration only; duplicate Page management and duplicate preference editors are to be consolidated.
 - Keep the accepted Page/Node hierarchy separation, shared-record identity and additive migration/backup invariants. Do not perform a schema migration merely to make the source tree look cleaner.
 
+
+### Authenticated application shell and preference lifecycle — Phase 4 implementation contract
+
+The Phase 4 implementation introduces one authenticated preference/configuration boundary above the route tree:
+
+- `AppRoutes` mounts `PreferenceRuntime` once above the persistent `Gate` and route switch. Route changes must not remount the preference subscription or authenticated Gate.
+- `PreferenceRuntime` owns one `subscribeConfig(uid)` listener per authenticated UID and exposes `loading`, `ready` and recoverable `error` states. Protected screens do not mount until the first config snapshot is available.
+- On initial snapshots and acknowledged preference writes, apply locale, direction, time zone, date and accessibility attributes to the document before publishing the updated ready snapshot. Date-sensitive screens must not initialize from host/default timezone values.
+- The shared context exposes the latest config snapshot, normalized preferences and an acknowledged `saveConfig(patch)` boundary. Dashboard, Calendar, Settings, Sidebar and Page runtime consumers must not create duplicate preference subscriptions.
+- Preference editors keep raw drafts separate from normalized persisted values. Locale and IANA time zone are validated before save. Dirty field paths are merged over remote snapshots so unrelated remote changes do not replace unsaved edits.
+- The persistent authenticated Gate is the sole trigger for expired Trash cleanup. SettingsHub must not trigger a second cleanup on navigation.
+- Page/Standalone Tool settings-readiness and active-session hydration remain Phase 7 runtime responsibilities (AUD-069/AUD-070).
+
+This is an implementation contract, not a completion claim. Phase 4 is parked by product-owner direction; remaining presentation/navigation work is assigned to Phase 10 in the active roadmap.
 
 ## 17. Approved product constraints for subsequent architecture work
 

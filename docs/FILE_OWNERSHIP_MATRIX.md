@@ -1,5 +1,12 @@
 # FocusOS — File Ownership and Phase Allocation Matrix
 
+**Current phase:** Phase 5 — Authentication and user identity (active).  
+**Phase 4:** Parked by product-owner direction; PR #97 remains open/unmerged.  
+**Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`.  
+**Ownership policy:** Phase 5 owns Auth/session/onboarding recovery; Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns remaining shell, preference presentation, accessibility and hardening. See the master roadmap.
+
+**Phase 4 reassignment rule:** Any former Phase 4 ownership row is superseded for current execution by the owner map above and the task allocation in the master roadmap. Former Phase 4 reopen records below are historical context only; they do not authorize Phase 4 work while it is parked. Update individual ownership rows when each file is next touched, preserving one primary owner.
+
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
 **Baseline inventory:** 150 tracked files; 77 files under src/  
 **Rule:** Every baseline file appears exactly once and has one primary owner phase. This is a primary responsibility assignment, not a claim that the file is complete or verified.
@@ -15,24 +22,45 @@
 - Tests are assigned to the phase that owns the behavior they primarily verify. Broad integration harnesses are assigned to Phase 10.
 - The two new planning documents are listed separately below because they were created as part of this transition and are not in the 150-file source baseline. The Phase 3 design-system specification is a new Phase 3-owned implementation document and is assigned below.
 
+## 1.1 Controlled cross-phase reopens — 2026-12-23
+
+Phase 4 required narrow consumer/contract fixes in files whose primary owners are other phases. Primary ownership is unchanged. These files remain reopened only for the listed correction and must be re-frozen after exact-head verification:
+
+| File | Primary owner | Phase 4 reason | Verification required |
+|---|---|---|---|
+| `architecture.md` | P1 | Record the Phase 4 authenticated route boundary, one shared preference/config provider, readiness/error lifecycle and pre-render timezone application contract. | Documentation/code reconciliation after exact-head CI and Phase 4 acceptance. |
+| `src/lib/preferences.js` | P1 | Apply persisted Date Format in the shared formatter (AUD-083) and enforce accepted Gregorian-only primary-calendar behavior (D-023/AUD-086). | Preference contract tests for all four date styles and legacy primary-Hijri normalization. |
+| `src/components/TimePicker.jsx` | P3 | Respect the configured 12h/24h preference without changing canonical HH:mm storage (AUD-085). | Browser tests for 12h/24h controls and HH:mm round-trip; existing exhaustive 1,440-value contract remains. |
+| `src/lib/data.js` | P6 | Add an optional error callback to `subscribeConfig` so the P4 provider can expose recoverable preference-read failures. | Exact-head CI and provider read-error/retry coverage. |
+| `src/pages/Calendar.jsx` | P8 | Consume the shared P4 preference snapshot; remove duplicate config subscription; apply date/time formats. | Authenticated browser checks for saved preference application and route navigation. |
+| `src/pages/Timetables.jsx` | P8 | Apply 12h/24h display consistently to Timetable entries and TimePicker controls. | Authenticated browser test verifies both display formats and HH:mm persistence. |
+| `src/pages/Dashboard.jsx` | P9 | Consume shared preferences/config rather than independent config reads; apply Date Format and configured activity window. | Authenticated route tests and Dashboard date/time preference checks. |
+| `src/pages/NodeDetail.jsx` | P7 | Derive daily Node data keys from the shared configured timezone; retain explicit user-selected date keys. | Authenticated browser checks for initial date and timezone changes. |
+| `src/pages/UserPage.jsx` | P7 | Refresh Page field snapshots and activity dates when the configured timezone changes. | Authenticated browser checks for daily Page values and timezone changes. |
+| `src/components/PageCapabilityRuntime.jsx` | P7 | Adapt the existing Analytics consumer to the new shared preference-context shape; runtime timezone reads are updated before provider snapshots are published. | Exact-head CI plus Page Tool View regression coverage. |
+| `tests/preferences.test.mjs` | P10 | Add regression assertions for Date Format, 12h boundaries and Gregorian-only primary calendar. | `npm test` on exact branch head. |
+| `e2e/focusos.spec.mjs` | P10 | Add browser regression coverage for preference drafts, mobile drawer, storage failures, nested Page visibility and 24h Timetable controls. | Authenticated Playwright suite on exact branch head. |
+
+Do not expand these reopens into unrelated refactoring. Re-freeze only after the relevant tests pass and the Phase 4 exit gate is accepted.
+
 ## 2. Baseline file allocation
 
 ### P0 — Product definition and repository audit (16 files)
 
-- APP_BENCHMARK.md
-- AUDIT/APPENDIX_A_NARRATIVE_AND_SECTIONS.md
-- AUDIT/APPENDIX_B_FULL_BACKLOG_FOS-001_to_038.md
-- AUDIT/CLAUDE_AUDIT_STATE.md
-- AUDIT/FINAL_CLAUDE_AUDIT.md
-- AUDIT/FINAL_REMEDIATION_STATUS.md
+- docs/research/docs/research/APP_BENCHMARK.md
+- docs/archive/audit/APPENDIX_A_NARRATIVE_AND_SECTIONS.md
+- docs/archive/audit/APPENDIX_B_FULL_BACKLOG_FOS-001_to_038.md
+- docs/archive/audit/CLAUDE_AUDIT_STATE.md
+- docs/archive/audit/FINAL_CLAUDE_AUDIT.md
+- docs/archive/audit/FINAL_REMEDIATION_STATUS.md
 - CHANGELOG.md
 - PRODUCT_DIRECTION.md
 - PROJECT_STATUS.md
 - README.md
 - docs/CONTINUOUS_PRODUCT_AUDIT.md
-- docs/PHASE0_SOURCE_AUDIT.md
-- docs/PHASE_EXECUTION_CHECKLIST.md
-- docs/PROJECT_AUDIT_AND_PHASE_PLAN.md
+- docs/archive/audit/PHASE0_SOURCE_AUDIT.md
+- docs/archive/planning/PHASE_EXECUTION_CHECKLIST.md
+- docs/archive/planning/PROJECT_AUDIT_AND_PHASE_PLAN.md
 - prd.md
 - tasks.md
 
@@ -44,7 +72,7 @@
 - CLAUDE.md
 - architecture.md
 - docs/DECISIONS.md
-- docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md
+- docs/archive/planning/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md
 - memory.md
 - package-lock.json
 - package.json
