@@ -87,7 +87,7 @@ export default function Login() {
             />
           </div>
 
-          <div>
+          {!isReset && <div>
             <label htmlFor="login-password" className="block text-xs text-parchment-300 mb-1">
               Password
             </label>
@@ -101,16 +101,16 @@ export default function Login() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm focus:border-brass-500 outline-none"
             />
-          </div>
+          </div>}
 
-          <label className="flex items-center gap-2 text-xs text-parchment-300 cursor-pointer select-none">
+          {!isReset && <label className="flex items-center gap-2 text-xs text-parchment-300 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
             />
             Save login information
-          </label>
+          </label>}
 
           {error && <p role="alert" className="text-clay-400 text-xs">{error}</p>}
 
@@ -119,16 +119,17 @@ export default function Login() {
             disabled={loading}
             className="w-full bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold rounded-lg py-2 text-sm transition-colors disabled:opacity-50"
           >
-            {loading ? (isCreate ? "Creating account…" : "Signing in…") : (isCreate ? "Create account" : "Sign in")}
+            {loading ? (isReset ? "Sending instructions…" : isCreate ? "Creating account…" : "Signing in…") : (isReset ? "Send reset instructions" : isCreate ? "Create account" : "Sign in")}
           </button>
 
-          <div className="text-center pt-1">
+          <div className="flex flex-col items-center gap-3 pt-1">
+            {!isCreate && !isReset && <button type="button" onClick={() => switchMode("reset")} className="text-xs text-brass-400 hover:text-brass-300">Forgot password?</button>}
             <button
               type="button"
-              onClick={() => switchMode(isCreate ? "signIn" : "create")}
+              onClick={() => switchMode(isReset || isCreate ? "signIn" : "create")}
               className="text-xs text-brass-400 hover:text-brass-300"
             >
-              {isCreate ? "Already have an account? Sign in" : "Create account"}
+              {isReset || isCreate ? "Back to sign in" : "Create account"}
             </button>
           </div>
         </form>
