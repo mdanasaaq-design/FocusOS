@@ -1,4 +1,4 @@
-## 2026-12-24 — Phase 5 authentication implementation (verification pending)
+## 2026-12-24 — Phase 5 authentication and identity (complete)
 
 - Invalidate the previously published user immediately on UID changes and ignore stale token-validation callbacks.
 - Bind profile snapshots to their requesting UID to prevent stale profile reuse during direct account switching.
@@ -7,7 +7,9 @@
 - Create the onboarding first Page with a stable document ID and transaction-based create-if-missing semantics, preserving existing Page data after an ambiguous acknowledgement.
 - Add Firebase password reset with a generic response for existing and unknown addresses.
 - Add unit coverage for failure ordering, retry after a lost Page-write acknowledgement, no duplicate Page, blank optional Page and invalid attempt IDs; add browser coverage for reset, onboarding persistence and direct A-to-B account switching.
-- Exact-head CI and full authenticated browser acceptance remain pending. No Firestore rules, dependencies, production configuration/data or deployment changed.
+- Exact-head CI #51605645512 passed on `1f45ad0a2ac5e48331b6c7d593756f124598f1e8`: npm ci, lint (23 existing warnings, zero errors), full npm test including onboarding recovery/idempotency, production build (1,898 modules), five Firestore emulator suites and authenticated Playwright (29/29).
+- Existing npm audit findings (12: 3 moderate, 7 high, 2 critical), 23 lint warnings, Vite chunk-size warning and GitHub Actions Node 20/deprecation notices remain assigned to Phase 10/CI maintenance; no new lint errors were introduced.
+- No Firestore rules, dependencies, production configuration/data or deployment changed. Phase 5 accepted; Phase 6 remains queued.
 
 ## 2026-12-24 — Approved execution sequence
 

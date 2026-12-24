@@ -1,8 +1,9 @@
-## 2026-12-24 — Phase 5 verification additions
+## 2026-12-24 — Phase 5 exact-head verification passed
 
 - `npm test` now includes `tests/onboarding.test.js`, covering write ordering, incomplete state after a failed config write, recovery after a Page write committed but its acknowledgement was lost, stable first-Page identity, and the optional blank first Page.
 - Authenticated Playwright coverage includes sign-in/out and protected routes, direct account A-to-B switching without protected data leakage, password reset with identical user-facing responses for existing and unknown email addresses, and first-Page onboarding persistence across reload.
-- CI exact-head evidence is still being collected on PR #98. Earlier browser failures were test-locator/assertion defects: the onboarding Page assertion ran before navigating to Pages, and the backup test matched both a navigation row and a hidden select option. Both selectors have been corrected in the active branch; final exact-head E2E must pass before acceptance.
+- Exact PR head `1f45ad0a2ac5e48331b6c7d593756f124598f1e8`, CI #51605645512: verify passed (`npm ci`, lint 23 warnings/0 errors, `npm test`, build 1,898 modules); emulator checks passed; authenticated Playwright passed 29/29.
+- Earlier browser failures were test-locator defects: onboarding was asserted on the Dashboard before navigating to Pages, and the backup test matched both a navigation row and a hidden select option. Both were corrected and the full suite passed on the exact final head.
 
 # FocusOS — Testing and Verification
 
