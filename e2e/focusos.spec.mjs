@@ -56,6 +56,21 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("alert")).toContainText("Unable to connect. Check your internet connection and try again.");
   });
 
+  test("password reset gives the same response for existing and unknown email addresses", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Forgot password?", exact: true }).click();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+
+    await page.locator('input[type="email"]').fill(EMAIL);
+    await page.getByRole("button", { name: "Send reset instructions", exact: true }).click();
+    const genericResponse = "If an account exists for this email, password reset instructions have been sent.";
+    await expect(page.getByRole("alert")).toHaveText(genericResponse);
+
+    await page.locator('input[type="email"]').fill("not-registered-" + Date.now() + "@focusos.test");
+    await page.getByRole("button", { name: "Send reset instructions", exact: true }).click();
+    await expect(page.getByRole("alert")).toHaveText(genericResponse);
+  });
+
   test("invalid credentials show a recoverable sign-in error", async ({ page }) => {
     await page.goto("/");
     await page.locator('input[type="email"]').fill(EMAIL);
@@ -80,8 +95,10 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByPlaceholder(/Personal, Work, Project/).fill("Onboarding First Page");
     await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: "Onboarding First Page", exact: false })).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
