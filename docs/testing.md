@@ -77,4 +77,4 @@ The browser E2E scripts are CI-first and are not runnable from npm ci alone: @pl
 
 ## Current execution boundary — 2026-12-24
 
-Phase 4 is parked; its previous failing browser run is not the active Phase 5 gate. Phase 5 requires focused sign-in, sign-up, sign-out, session restoration, protected-route, UID-switch, onboarding-retry and password-reset tests. Record exact commit/run evidence in CURRENT_VERIFICATION.md. Unrelated shell/navigation failures remain parked for Phase 10.
+Phase 5 is complete on the exact head recorded in CURRENT_VERIFICATION.md. Phase 4 remains parked; unrelated shell/navigation work is deferred to Phase 10. Phase 6 database/backend is queued.
