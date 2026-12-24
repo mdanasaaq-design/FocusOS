@@ -45,7 +45,7 @@ function Gate({ children }) {
     return subscribeProfile(uid, (profile) => setProfileState({ uid, profile }));
   }, [uid]);
 
-  const profile = profileState?.uid === uid ? profileState.profile : undefined;
+  const profile = uid && profileState?.uid === uid ? profileState.profile : undefined;
   if (user === undefined) return <PageLoading />;
   if (user === null) return <Suspense fallback={<PageLoading />}><Login /></Suspense>;
   if (profile === undefined) return <PageLoading />;
