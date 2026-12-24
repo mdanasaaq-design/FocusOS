@@ -1,3 +1,10 @@
+## 2026-12-24 — Phase 5 final hardening (verification pending)
+
+- Added an explicit profile subscription error callback and a UID-scoped recovery screen for Firestore permission, unauthenticated and availability failures.
+- Added retry and sign-out actions so a terminal profile-listener error does not leave an authenticated user on an indefinite loading screen.
+- Added unit coverage for permission/network error guidance and included it in `npm test`.
+- The prior Phase 5 exact-head CI #51605645512 passed all 29 authenticated browser tests; this final profile-read recovery addition requires a fresh exact-head run before Phase 5 can be closed.
+
 ## 2026-12-24 — Phase 5 authentication and identity (complete)
 
 - Invalidate the previously published user immediately on UID changes and ignore stale token-validation callbacks.

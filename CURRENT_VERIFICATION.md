@@ -17,7 +17,7 @@ Prior PR #97 CI #51566042114: verify and Firestore emulator checks passed; authe
 The product owner has parked Phase 4. Do not continue shell/navigation/preference work or use this failed suite as a Phase 5 prerequisite. If focused Phase 5 tests reveal a reproducible Auth/security defect, fix that defect narrowly; leave unrelated shell failures parked for Phase 10.
 
 ## Phase 5 verification
-**Status: COMPLETE — exact-head acceptance passed.**
+**Status: Final verification pending after profile-read recovery hardening.**
 
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Branch:** `phase/5-authentication-identity`  
@@ -39,8 +39,11 @@ The product owner has parked Phase 4. Do not continue shell/navigation/preferenc
 - Shared-record and independent view-configuration regression passed.
 - Authenticated Playwright: **29 passed, zero failed**. Coverage includes sign-in/out, remembered-session restoration, expired-session handling, protected routes, direct account A-to-B switching without data leakage, onboarding first-Page persistence, and non-enumerating password reset for existing and unknown addresses.
 
+### Final profile-read recovery change — awaiting verification
+`subscribeProfile` now forwards terminal Firestore listener errors to the UID-scoped Gate. The Gate displays safe guidance and offers retry/sign-out for permission, unauthenticated, unavailable and other terminal errors. `tests/profileAccess.test.js` verifies the error guidance and is part of `npm test`. Exact-head CI for this final addition is pending; do not close Phase 5 until it passes.
+
 ### Phase 5 exit decision
-All Phase 5 acceptance criteria passed on the exact PR head. Auth identity is UID-scoped, onboarding completion is the final persistence write, deterministic first-Page creation is transaction-based and retry-safe, and password recovery is non-enumerating. No unresolved P0 authentication/security issue was found. Phase 5 is complete; Phase 6 is queued.
+The previous exact-head run #51605645512 passed all Phase 5 checks (29/29 browser tests). The additional profile-read recovery hardening is implemented but not yet verified on the current head. Phase 6 remains queued.
 
 ### Deferred repository quality items
 The 12 npm advisories, 23 lint warnings, existing Vite chunk-size warning, and GitHub Actions Node 20/setup-java deprecation notices remain tracked for Phase 10/CI maintenance. No dependency upgrade or breaking downgrade was applied. No Firestore rules, production Firebase configuration/data or deployment changed.

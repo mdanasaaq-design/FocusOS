@@ -2,7 +2,8 @@
 
 - `npm test` now includes `tests/onboarding.test.js`, covering write ordering, incomplete state after a failed config write, recovery after a Page write committed but its acknowledgement was lost, stable first-Page identity, and the optional blank first Page.
 - Authenticated Playwright coverage includes sign-in/out and protected routes, direct account A-to-B switching without protected data leakage, password reset with identical user-facing responses for existing and unknown email addresses, and first-Page onboarding persistence across reload.
-- Exact PR head `1f45ad0a2ac5e48331b6c7d593756f124598f1e8`, CI #51605645512: verify passed (`npm ci`, lint 23 warnings/0 errors, `npm test`, build 1,898 modules); emulator checks passed; authenticated Playwright passed 29/29.
+- `tests/profileAccess.test.js` covers permission-denied, unauthenticated, unavailable, network-request-failed and fallback profile-read messages. The Gate's Firestore subscription error/retry UI is awaiting final browser/CI verification.
+- Exact PR head `1f45ad0a2ac5e48331b6c7d593756f124598f1e8`, CI #51605645512: verify passed (`npm ci`, lint 23 warnings/0 errors, `npm test`, build 1,898 modules); emulator checks passed; authenticated Playwright passed 29/29. A subsequent profile-read permission/network recovery improvement is awaiting fresh exact-head CI.
 - Earlier browser failures were test-locator defects: onboarding was asserted on the Dashboard before navigating to Pages, and the backup test matched both a navigation row and a hidden select option. Both were corrected and the full suite passed on the exact final head.
 
 # FocusOS — Testing and Verification
