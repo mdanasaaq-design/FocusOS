@@ -7,6 +7,7 @@
 **Active branch:** `phase/4-frontend-application-foundation`  
 **Active pull request:** [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97)  
 **Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`  
+**Current PR head:** `9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5`  
 **Base:** `main` at `c1dc9be53ef98b76617a773668d806d283899ca8`
 
 ## Current state
@@ -38,19 +39,21 @@ The existing protected-route Playwright test covers this signed-out direct-route
 
 ## Current verification
 
-CI run [#51565217554](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51565217554) is running against application-code commit `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
+Exact-head CI run [#51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114) targets the current PR #97 head.
 
-- `verify` job: **passed** — `npm ci`, lint, unit tests and production build.
-- Authenticated `e2e` job: **in progress** — Firebase emulator and authenticated browser regressions are still running.
-- Previous run #51356414890 failed 33 E2E tests because the signed-out Gate crashed. The trace identified the null profile dereference; the correction above addresses that root cause.
-- Phase 4 remains **implemented, verification pending** until the complete E2E/emulator job passes and the full diff/exit criteria are reviewed.
+- **Verify job: passed** — dependency installation, lint, unit/regression tests and production build.
+- **Firestore emulator checks: passed** — owner-only rules, backup/restore, Node path-repair retry, Page lifecycle retry, and shared-record/view-configuration regressions.
+- **Authenticated Playwright: failed** — 13 passed, 20 failed. The common failure is in the shared login helper: after clicking Sign in, it cannot find the expected Pages navigation link within 15 seconds.
+- The earlier signed-out Gate null-profile dereference has a code correction in src/App.jsx (81da9c3), but the current full authenticated browser workflow is not verified. The remaining sign-in/navigation failure has not yet been isolated to a root cause.
+- **Phase 4 status: implemented, verification failed/pending correction.** Do not merge, close Phase 4, or begin Phase 5 until the browser failure is diagnosed, corrected and the exact-head CI plus exit gate pass.
 
 ## Next execution
 
-1. Confirm run #51565217554 completes; inspect any remaining E2E or emulator failure rather than assuming the one-line fix resolves all tests.
-2. If it passes, review the complete PR #97 diff against Phase 4 exit criteria and reconcile audit findings.
-3. Freeze Phase 4-owned files only after exact-head verification and acceptance.
-4. Then begin Phase 5 — Authentication and user identity.
+1. Inspect the failed Playwright artifact/trace and the authenticated app state immediately after sign-in.
+2. Trace why the authenticated shell does not expose the expected Pages navigation; fix the application or test setup only after identifying the cause. Do not weaken the regression suite or merely change the assertion to hide the failure.
+3. Rerun exact-head CI and review the complete Phase 4 diff against its exit criteria.
+4. Update this file, PROJECT_STATUS.md, tasks.md and the audit ledger from the resulting evidence.
+5. Start Phase 5 only after Phase 4 is accepted.
 
 ## Operational safety
 
