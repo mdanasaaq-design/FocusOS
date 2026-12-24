@@ -15,7 +15,7 @@ const AUTH_ERRORS = {
 };
 
 export default function Login() {
-  const { login, createAccount } = useAuth();
+  const { login, createAccount, resetPassword } = useAuth();
   const [mode, setMode] = useState("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,6 +24,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   const isCreate = mode === "create";
+  const isReset = mode === "reset";
 
   function switchMode(nextMode) {
     setMode(nextMode);
@@ -56,7 +57,7 @@ export default function Login() {
           <Logo size={44} className="mx-auto mb-4" />
           <h1 className="text-2xl font-display font-semibold">FocusOS</h1>
           <p className="text-sm text-parchment-300/60 mt-2">
-            {isCreate ? "Create your personal system." : "Welcome back."}
+            {isReset ? "Reset your password." : isCreate ? "Create your personal system." : "Welcome back."}
           </p>
         </div>
 
