@@ -82,7 +82,7 @@
 ## 7. Collaboration Rules
 
 1. ChatGPT is the primary FocusOS product, architecture, engineering, and GitHub owner. It inspects, implements, tests, reviews, documents, and publishes changes through authorized repository tools.
-2. Claude provides documentation, suggestions, and independent reviews; Claude is not the implementation owner in the current workflow.
+2. Claude may provide implementation suggestions or independent reviews when requested; ChatGPT checks all suggestions against the live repository and owns integration and the final repository changes.
 3. Perplexity provides technical research when external evidence materially improves a decision.
 4. The user is the product owner and final approver for product-direction changes, production deployment, production-data operations, and irreversible/security-sensitive decisions.
 5. Do not use Antigravity in the FocusOS workflow.
