@@ -29,7 +29,7 @@
 - Latest application-code commit: `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
 - Phase 4 consolidates authenticated preferences/configuration, route lifecycle, Settings ownership and navigation behavior.
 - A signed-out Gate null-profile dereference was reproduced from the Playwright trace and fixed in `src/App.jsx` by requiring a truthy UID before matching the profile snapshot.
-- CI run #51565217554: verify job passed; emulator/authenticated E2E job is in progress. Do not mark Phase 4 complete until it passes and the full diff is accepted.
+- CI run #51566042114: verify and all Firestore emulator checks passed; authenticated Playwright failed (13 passed, 20 failed) because the shared login helper could not find the Pages link after sign-in. Root cause remains under investigation. Do not mark Phase 4 complete until the browser failure is corrected, exact-head CI passes and the full diff is accepted.
 - Do not start Phase 5 until Phase 4 exact-head verification and acceptance pass.
 
 ## Locked product and architecture contracts
