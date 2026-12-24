@@ -1,53 +1,41 @@
 # FocusOS — Current Verification
 
 **Last reconciled:** 2026-12-24  
-**Repository:** mdanasaaq-design/FocusOS  
-**Active phase:** Phase 4 — Frontend application foundation  
-**Active branch:** phase/4-frontend-application-foundation  
-**Active PR:** [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97)  
-**Latest application-code commit:** 81da9c36424aa3ed085a0af175e2638f371ac5f4
+**Current execution phase:** Phase 5 — Authentication and user identity  
+**Phase 4:** Parked by product-owner direction; PR #97 remains open and unmerged.
 
-## Verified main baseline
+## Completed phase evidence
 
-Main is based at c1dc9be53ef98b76617a773668d806d283899ca8.
+- **Phase 0:** exit gate accepted 2026-12-21.
+- **Phase 1:** exact-head verify and browser CI passed on its accepted commit; PR #93 merged as 76702e2.
+- **Phase 2:** exit gate passed; PR #94 merged as 2b3b918.
+- **Phase 3:** exact-head CI #51079631267 passed, including lint, unit/regression, build, five Firestore emulator suites and authenticated browser acceptance (27/27); PR #95 merged as 24c8b1f.
+- **Phase 3 correction:** PR #96 merged as c1dc9be on 2026-12-23.
 
-- [CI run #51349643319](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51349643319): passed on the exact main commit.
-- [Cloud Smoke run #51349643289](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51349643289): passed on the same main commit.
-- These results verify the merged Phase 0–3 baseline only. They do not verify PR #97.
+## Parked Phase 4 evidence — not current execution gate
 
-## Current Phase 4 exact-head CI
+PR #97 remains open on phase/4-frontend-application-foundation. Prior exact-head CI #51566042114:
+- Verify job: passed (dependency install, lint, unit/regression tests, production build).
+- Firestore emulator checks: passed.
+- Authenticated Playwright: failed (13 passed, 20 failed); shared login helper could not find Pages navigation after sign-in.
+- Root cause was not established in the recorded evidence.
+- A signed-out Gate null-profile guard was added in src/App.jsx (81da9c3); the full authenticated workflow was not proven by that run.
 
-[CI run #51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114) ran against the prior PR #97 head. A later documentation-only commit advanced the branch. The follow-up workflow [#51583811776](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51583811776) passed the verify job; its authenticated E2E job was queued when last checked. A fresh exact-head run is required for the final documentation tip.
+The product owner has directed that Phase 4 be parked. Do not continue its shell/navigation/preference work or treat its failed browser suite as a gate for Phase 5. If Phase 5 auth-specific tests expose a reproducible authentication/security defect, isolate and fix only that auth defect; leave unrelated shell failures parked.
 
-| Check | Result |
-|---|---|
-| Dependency installation | Passed |
-| Lint | Passed |
-| Unit/regression tests | Passed |
-| Production build | Passed |
-| Firestore owner-only rules | Passed |
-| Backup/restore emulator regression | Passed |
-| Node path-repair failure/retry | Passed |
-| Page lifecycle failure/retry | Passed |
-| Shared records / independent view configuration | Passed |
-| Authenticated Playwright | **Failed — 13 passed, 20 failed** |
+## Phase 5 verification
 
-### Browser failure requiring diagnosis
+**Status: Not yet run under the newly approved sequence.**
 
-The 20 failed tests share a failure in e2e/focusos.spec.mjs's login helper. After clicking the Sign in control, the helper waits for the exact Pages navigation link; the link is not found within 15 seconds. The failure prevents downstream authenticated scenarios from reaching their intended assertions.
+Required evidence:
+- Focused Auth emulator/browser tests for sign-in, account creation, sign-out, session restoration and protected routes.
+- UID A-to-B transition test proving prior protected state is cleared before new-account state mounts.
+- Onboarding partial-write failure/retry test proving no duplicate first Page and no premature completion.
+- Password reset tests with non-enumerating user-facing behavior.
+- Exact commit SHA, workflow run and actual results recorded after execution.
 
-This is the observed common symptom. The underlying application/authentication/navigation cause is not yet established. Inspect the uploaded Playwright report, screenshots and traces before changing application code or test setup. Do not weaken coverage or replace the failing assertion with a superficial workaround.
+## Local and production status
 
-### Related correction
-
-The earlier signed-out Gate crash was traced to a null profile-state dereference in src/App.jsx. The authenticated-UID guard was committed as 81da9c36424aa3ed085a0af175e2638f371ac5f4. The current browser run does not establish the complete authenticated workflow as passing.
-
-## Current disposition
-
-- **Phase 0–3:** complete and merged.
-- **Phase 4:** implemented; exact-head verification failed at authenticated browser acceptance. Correction and rerun required.
-- **Phase 5 onward:** queued; do not start before the Phase 4 exit gate passes.
-- **Local verification:** no new local Windows/PowerShell run was performed for this documentation update.
-- **Production:** no deployment, Firestore rules deployment or production-data operation was performed.
-
-Historical CI records are retained in docs/archive/VERIFICATION_HISTORY.md. This file records only the current baseline and active verification state.
+- No new local Windows/PowerShell run is recorded for this planning transition.
+- No production deployment, Firestore rules deployment or production-data operation was performed.
+- Historical run records remain in docs/archive/VERIFICATION_HISTORY.md. This file is the current verification handoff only.
