@@ -47,6 +47,44 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
   });
 
+  test("direct account switching never exposes the previous account profile or Pages", async ({ page }) => {
+    await login(page);
+    const accountAPage = "Account A private Page " + Date.now();
+    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.getByPlaceholder("New Page name...").fill(accountAPage);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: "Page: " + accountAPage })).toBeVisible({ timeout: 15000 });
+
+    const accountB = {
+      email: "account-switch-" + Date.now() + "@focusos.test",
+      password: "FocusOS-switch-test-2026!",
+    };
+    await page.evaluate(async (credentials) => {
+      const helper = window.__FOCUSOS_E2E_AUTH__;
+      if (!helper?.createAccount) throw new Error("Account-switch test helper was not available.");
+      await helper.createAccount(credentials.email, credentials.password);
+    }, accountB);
+
+    await expect(page.getByRole("heading", { name: "Let's make FocusOS yours" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByPlaceholder("What should FocusOS call you?").fill("Account B");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
+
+    await page.evaluate(async (credentials) => {
+      await window.__FOCUSOS_E2E_AUTH__.signInAs(credentials.email, credentials.password);
+    }, { email: EMAIL, password: PASSWORD });
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(accountAPage, { exact: true })).toBeVisible();
+  });
+
   test("network failures show a recoverable sign-in error", async ({ page }) => {
     await page.route("**/identitytoolkit.googleapis.com/**", (route) => route.abort("failed"));
     await page.goto("/");
