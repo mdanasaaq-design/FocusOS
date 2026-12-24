@@ -2,6 +2,10 @@
 
 These rules apply to every person or agent making changes in this repository. Follow them before planning, editing, testing, committing, or reporting work.
 
+## Current execution directive (2026-12-24)
+
+Phases 0–3 are complete and merged. Phase 4 is explicitly parked by the product owner: do not continue its implementation or make its exit gate a prerequisite. Phase 5 — Authentication and user identity is active. Redistribute remaining work according to `docs/MASTER_DEVELOPMENT_ROADMAP.md`; never restart completed phases or repeat planning already accepted. Update affected current Markdown files in the same work batch. Historical evidence remains historical and must not be presented as current status.
+
 ## 1. Product and technical sources of truth
 
 Use each document for one purpose:
