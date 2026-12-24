@@ -7,8 +7,6 @@
 **Active branch:** `phase/4-frontend-application-foundation`  
 **Active pull request:** [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97)  
 **Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`  
-**Current PR head:** `9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5`  
-**Current PR head:** `9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5`  
 **Base:** `main` at `c1dc9be53ef98b76617a773668d806d283899ca8`
 
 ## Current state
@@ -40,7 +38,7 @@ The existing protected-route Playwright test covers this signed-out direct-route
 
 ## Current verification
 
-Exact-head CI run [#51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114) targets the current PR #97 head.
+Latest completed exact-head CI run [#51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114) tested the previous PR #97 head. A documentation-only reconciliation has since advanced the branch; its new exact-head workflow must finish before the current tip is considered verified.
 
 - **Verify job: passed** — dependency installation, lint, unit/regression tests and production build.
 - **Firestore emulator checks: passed** — owner-only rules, backup/restore, Node path-repair retry, Page lifecycle retry, and shared-record/view-configuration regressions.
