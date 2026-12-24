@@ -2,6 +2,12 @@
 
 **Execution note:** Product requirements are defined here; implementation order and current phase status are governed by docs/MASTER_DEVELOPMENT_ROADMAP.md and PROJECT_STATUS.md. A requirement is not complete merely because a corresponding screen or code module exists.
 
+
+
+## Current execution direction — 2026-12-24
+
+Phases 0–3 are complete and merged. Phase 4 is parked by explicit product-owner direction; it is not marked complete and is not a dependency gate. Phase 5 — Authentication and user identity is active. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed phases, repeat planning or rebuild existing functionality. Update affected active Markdown documents with each implementation batch; retain historical evidence in docs/archive/ and CHANGELOG.md.
+
 ## 1. Product Vision
 
 FocusOS is a configurable personal operating system. It provides the tools, while the user builds their own system according to their needs, structure, workflows, and preferences.
