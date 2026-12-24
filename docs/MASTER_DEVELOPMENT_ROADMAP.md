@@ -1,6 +1,6 @@
 # FocusOS — Master Development Roadmap
 
-**Status:** Owner-approved development strategy; Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 2 merged into main through PR #94 as 2b3b918 on 2026-12-22. Phase 3 — UI and design system is complete and merged through PR #95 as `24c8b1f0a15dfd80d059338811bfe74b323168bd` on 2026-12-22. Phase 3's Windows locale-contract test correction was merged through PR #96 as `c1dc9be53ef98b76617a773668d806d283899ca8` on 2026-12-23. Phase 4 implementation is in progress on `phase/4-frontend-application-foundation`; exact-head CI is pending.  
+**Status:** Owner-approved development strategy; Phase 0, Phase 1 and Phase 2 exit gates passed. Phase 2 merged into main through PR #94 as 2b3b918 on 2026-12-22. Phase 3 — UI and design system is complete and merged through PR #95 as `24c8b1f0a15dfd80d059338811bfe74b323168bd` on 2026-12-22. Phase 3's Windows locale-contract test correction was merged through PR #96 as `c1dc9be53ef98b76617a773668d806d283899ca8` on 2026-12-23. Phase 4 implementation is in progress on `phase/4-frontend-application-foundation`; exact-head CI verify and Firestore emulator checks passed; authenticated Playwright failed (13 passed, 20 failed) and requires root-cause correction.  
 **Adopted:** 2026-12-08  
 **Product objective:** Deliver FocusOS as a coherent, reliable, secure and intuitive Personal Operating System.
 
@@ -361,14 +361,14 @@ Exit gate:
 
 ## 4. Current transition baseline
 
-**Current baseline date:** 2026-12-24.
+**Current baseline date:** 2026-12-24. Current PR head: 9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5.
 
 - Repository: mdanasaaq-design/FocusOS; default branch: `main`.
 - Main commit: `c1dc9be53ef98b76617a773668d806d283899ca8`.
 - Phases 0–3 are complete and merged. Phase 3 is frozen; PR #96 corrected its locale-fallback test and is included in the main baseline.
 - Phase 4 is active on `phase/4-frontend-application-foundation`, PR #97, based on the current main commit above. Latest application-code commit: `81da9c36424aa3ed085a0af175e2638f371ac5f4`.
 - A signed-out Gate null-profile dereference was reproduced in Playwright trace and corrected in `src/App.jsx` by requiring a truthy authenticated UID before matching the profile snapshot.
-- CI run [#51565217554](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51565217554): verify passed; Firestore emulator and authenticated E2E job is still in progress. See `CURRENT_VERIFICATION.md`.
+- CI run [#51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114): verify and all Firestore emulator checks passed; authenticated Playwright failed (13 passed, 20 failed) because the shared login helper could not find the Pages navigation link after sign-in. Root cause remains under investigation. See CURRENT_VERIFICATION.md.
 - PR #91 remains a separate, open draft with mixed multi-phase scope. Preserve it; do not merge it as-is or treat it as the active implementation branch.
 - The original 150-file / 77-source-file inventory and e6acb1d review remain historical audit baselines, not current repository counts. The ownership matrix records primary phase responsibility for that baseline and controlled additions/reopens.
 - No production deployment, Firestore rules change or production-data operation is part of this transition.
