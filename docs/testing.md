@@ -65,3 +65,8 @@ The browser E2E scripts are CI-first and are not runnable from npm ci alone: @pl
 - Full-file line-by-line review is complete for the nine unit/domain test files. The 57 E2E declarations, test/emulator scripts, workflows, Playwright configs and primary build/deployment configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. Six @phase3 tests remain excluded from standard CI.
 - The latest audit-only commits did not run tests, lint, build, emulator checks or browser tests. Do not interpret audit progress as new verification evidence.
 - Use docs/CONTINUOUS_PRODUCT_AUDIT.md for the authoritative finding list, evidence, file-review coverage and remaining Phase 0 gaps. Use CURRENT_VERIFICATION.md only for observed test/CI/deployment evidence.
+
+
+## Current execution boundary — 2026-12-24
+
+Phase 4 is parked; its previous failing browser run is not the active Phase 5 gate. Phase 5 requires focused sign-in, sign-up, sign-out, session restoration, protected-route, UID-switch, onboarding-retry and password-reset tests. Record exact commit/run evidence in CURRENT_VERIFICATION.md. Unrelated shell/navigation failures remain parked for Phase 10.
