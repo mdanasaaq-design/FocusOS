@@ -1,3 +1,12 @@
+## 2026-12-24 — Execution sequence reset by product-owner approval
+
+- Phases 0–3 remain complete and merged.
+- Phase 4 frontend foundation is parked; it is not marked complete and is not a prerequisite for upcoming work.
+- Phase 5 authentication and user identity is active.
+- Remaining Phase 4 concerns are reassigned to Phases 5–10 according to ownership and dependency.
+- PR #97 remains open and unmerged. No merge, deployment or production operation was performed.
+- Canonical current state: PROJECT_STATUS.md, CURRENT_VERIFICATION.md, tasks.md and docs/MASTER_DEVELOPMENT_ROADMAP.md.
+
 ## 2026-12-24 — Phase 4 exact-head authenticated browser failure recorded
 
 - Current PR #97 head: 9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5.
