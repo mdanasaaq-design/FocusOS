@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, runTransaction, updateDoc, where, writeBatch } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { collectPageSubtreeIds, getExpiredTrashPlan } from "../domain/pageLifecycle";
 import { deletePageWorkspace } from "../application/pageLifecycle";
@@ -67,7 +67,10 @@ export async function addPage(uid, { name, description = "", icon = "◆", color
       throw new Error("addPage: pageId must be a valid Firestore document ID.");
     }
     const pageRef = doc(db, ...pagesPath(uid, pageId));
-    await setDoc(pageRef, pageData, { merge: true });
+    await runTransaction(db, async (transaction) => {
+      const existing = await transaction.get(pageRef);
+      if (!existing.exists()) transaction.set(pageRef, pageData);
+    });
     return pageRef;
   }
   return addDoc(collection(db, ...pagesPath(uid)), pageData);
