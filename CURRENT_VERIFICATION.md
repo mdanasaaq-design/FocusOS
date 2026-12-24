@@ -5,7 +5,6 @@
 **Active phase:** Phase 4 — Frontend application foundation  
 **Active branch:** phase/4-frontend-application-foundation  
 **Active PR:** [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97)  
-**Current PR head:** 9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5  
 **Latest application-code commit:** 81da9c36424aa3ed085a0af175e2638f371ac5f4
 
 ## Verified main baseline
@@ -18,7 +17,7 @@ Main is based at c1dc9be53ef98b76617a773668d806d283899ca8.
 
 ## Current Phase 4 exact-head CI
 
-[CI run #51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114) ran against the current PR #97 head.
+[CI run #51566042114](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51566042114) ran against the prior PR #97 head. A later documentation-only commit advanced the branch. The follow-up workflow [#51583811776](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51583811776) passed the verify job; its authenticated E2E job was queued when last checked. A fresh exact-head run is required for the final documentation tip.
 
 | Check | Result |
 |---|---|
