@@ -47,6 +47,25 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
   });
 
+  test("profile permission errors offer a retry instead of indefinite loading", async ({ page }) => {
+    await page.goto("/");
+    await page.route("**/google.firestore.v1.Firestore/Listen/channel**", (route) => route.fulfill({
+      status: 403,
+      contentType: "application/json",
+      body: JSON.stringify({ error: { code: 7, status: "PERMISSION_DENIED", message: "Permission denied." } }),
+    }));
+
+    await page.locator('input[type="email"]').fill(EMAIL);
+    await page.locator('input[type="password"]').fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Profile unavailable" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
+
+    await page.unroute("**/google.firestore.v1.Firestore/Listen/channel**");
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
   test("direct account switching never exposes the previous account profile or Pages", async ({ page }) => {
     await login(page);
     const accountAPage = "Account A private Page " + Date.now();
