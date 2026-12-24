@@ -44,11 +44,24 @@ function Gate({ children }) {
     if (!user) return undefined;
     setProfileState({ uid: user.uid, profile: undefined, error: null });
     purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
-    return subscribeProfile(
+    const unsubscribe = subscribeProfile(
       user.uid,
       (profile) => setProfileState({ uid: user.uid, profile, error: null }),
       (error) => setProfileState({ uid: user.uid, profile: undefined, error }),
     );
+    if (import.meta.env.VITE_FOCUSOS_E2E_TESTS) {
+      window.__FOCUSOS_E2E_PROFILE__ = {
+        uid: user.uid,
+        fail: (code = "permission-denied") =>
+          setProfileState({ uid: user.uid, profile: undefined, error: { code } }),
+      };
+    }
+    return () => {
+      unsubscribe();
+      if (import.meta.env.VITE_FOCUSOS_E2E_TESTS && window.__FOCUSOS_E2E_PROFILE__?.uid === user.uid) {
+        delete window.__FOCUSOS_E2E_PROFILE__;
+      }
+    };
   }, [user, profileRetry]);
 
   if (user === undefined) return <PageLoading />;
