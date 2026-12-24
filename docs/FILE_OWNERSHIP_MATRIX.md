@@ -2,8 +2,9 @@
 
 **Current phase:** Phase 4 — Frontend application foundation, in progress on PR #97.  
 **Latest application-code commit:** `81da9c36424aa3ed085a0af175e2638f371ac5f4`.  
+**Current PR head:** `9fb1aab7028e9b66226e3bfb2e1781f8b4f8fbd5`.  
 **Matrix baseline:** Original 2026-12-08 source inventory at `e6acb1df01c7a9d723b5040d23787901aede66b3`; counts below describe that audited baseline, not the current tree.  
-**Current verification:** CI #51565217554 verify job passed; emulator/authenticated E2E is in progress. AUD-111 records the signed-out Gate crash and its correction. Phase 4-owned and reopened files remain unfrozen until the exit gate passes.
+**Current verification:** CI #51566042114 verify and all Firestore emulator checks passed; authenticated Playwright failed (13 passed, 20 failed) because the shared login helper could not find the Pages navigation link after sign-in. AUD-111's code correction is present, but complete browser acceptance remains unverified. Phase 4-owned and reopened files remain unfrozen until the exit gate passes.
 
 
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
