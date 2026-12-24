@@ -9,6 +9,10 @@
 - If documents disagree, stop and reconcile them in the same change rather than choosing the easiest interpretation. Preserve user-approved decisions and data safety.
 
 
+## Current phase rule — 2026-12-24
+
+Phase 4 is parked; Phase 5 authentication is active. Follow the master roadmap and do not revive superseded plans.
+
 ## 1. Product Rules
 
 1. FocusOS is a universal configurable operating system.
