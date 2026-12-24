@@ -98,11 +98,12 @@ test.describe("FocusOS core regression", () => {
     await page.getByPlaceholder(/Personal, Work, Project/).fill("Onboarding First Page");
     await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole("button", { name: "Onboarding First Page", exact: false })).toBeVisible();
+    await expect(page.getByText("Onboarding First Page", { exact: true })).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
+    await expect(page.getByText("Onboarding First Page", { exact: true })).toBeVisible();
 
     // Persist a deliberately invalid refresh token using the public Auth API.
     await page.evaluate(async () => {
