@@ -49,3 +49,8 @@ The canonical current-state documents remain at the repository root because they
 4. Put chronological changes in `CHANGELOG.md`; do not append old handoffs to current-state files.
 5. Preserve historical evidence in `archive/` rather than deleting it or presenting it as current.
 6. Follow `MASTER_DEVELOPMENT_ROADMAP.md` for phase order. Archived plans never override it.
+
+
+## Current execution direction — 2026-12-24
+
+Phases 0–3 are complete and merged. Phase 4 is parked by product-owner direction and is not a dependency gate. Phase 5 authentication is active. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md for pending implementation ownership. This document retains its specific purpose and is not a substitute for current project status.
