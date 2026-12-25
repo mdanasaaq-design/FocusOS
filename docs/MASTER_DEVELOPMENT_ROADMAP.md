@@ -1,9 +1,9 @@
 # FocusOS — Master Development Roadmap
 
 **Owner-approved strategy:** finish the existing product; do not rebuild it.  
-**Last reconciled:** 2026-12-24  
-**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
-**Phase 4:** Parked by explicit product-owner instruction; not complete and not a prerequisite.
+**Last reconciled:** 2026-12-25  
+**Current phase:** Phase 4 — Frontend application foundation active; Phase 5 remains complete  
+**Phase 4:** Reopened by the product owner; PR #99 is the current integration candidate.
 
 ## Quality standard
 Every phase is assessed against:
@@ -15,7 +15,7 @@ Every phase is assessed against:
 1. Inspect live repository, branch, commit, callers, tests and diff before editing.
 2. Reuse and repair existing code; preserve user data and compatibility.
 3. One active phase at a time. Phases 0–3 are complete; do not restart them.
-4. Phase 4 is parked. Do not continue its former shell/navigation/preferences work or make its exit gate a dependency. Reassign unfinished work below.
+4. Phase 4 has been reopened by the product owner and must pass its exit gate before Phase 6 begins. Preserve Phase 5's merged authentication and onboarding work.
 5. Every file has one primary owner in docs/FILE_OWNERSHIP_MATRIX.md. Reopen frozen files only for reproduced defects or required contract changes.
 6. Update affected current Markdown documents with each implementation batch. Current documents contain current status; historical evidence stays in docs/archive/ and CHANGELOG.md.
 7. Preserve Page/Node hierarchy, associations, lifecycle, owner scope, backup compatibility, locale/timezone and Auth boundaries.
@@ -29,17 +29,22 @@ Every phase is assessed against:
 - **Phase 3 — UI and design system:** complete; PR #95 merged, PR #96 correction merged.
 
 ## Phase 4 — Frontend application foundation
-**Status: PARKED.** PR #97 remains open/unmerged. Previous authenticated Playwright CI #51566042114 had 13 passes and 20 failures; common symptom was Pages navigation not found after sign-in, root cause not established. Preserve the evidence; do not merge or continue this branch as part of the active sequence.
+**Status: ACTIVE — implemented candidate under exact-head verification.** Current integration candidate is PR #99 on `phase/4-frontend-application-foundation-v2`, based on Phase 5-complete main. Stale PR #97 must not be merged.
 
-Redistribution:
-- Auth/session/UID isolation/onboarding → Phase 5.
-- Persistence/security/backup/query contracts → Phase 6.
-- Page/Node/Tool lifecycle, dirty drafts and shared runtime → Phase 7.
-- Feature-specific workflows → Phase 8.
-- Dashboard integration → Phase 9.
-- Remaining shell/navigation/preferences presentation, responsive behavior and accessibility → Phase 10.
-Only fix a parked issue earlier if it directly blocks a scoped task or creates a proven security/data-loss defect.
+Scope and exit criteria:
+- One authenticated Gate and one UID-scoped PreferenceRuntime mount above route navigation. Signed-out Login and ProfileSetup remain reachable; profile and preference failures expose recovery.
+- One shared config subscription per authenticated UID, explicit loading/ready/error/retry states, acknowledged config writes and no duplicate preference/config subscriptions in migrated consumers.
+- Locale/timezone drafts remain raw until validated; dirty fields survive remote snapshots and failed saves.
+- Apply date/time format, locale and timezone consistently across Dashboard, Calendar, Timetable, TimePicker and Page values; enforce Gregorian primary with optional secondary Hijri.
+- Consolidate global preferences; Pages remains the sole Page Builder and Dashboard configuration contains no duplicate Page editor.
+- Mobile Sidebar is inert while closed, manages focus while open, supports Escape/backdrop/focus restoration, mirrors RTL correctly and remains usable when browser storage is blocked.
+- Visible child Pages remain discoverable under hidden parents; embedded Tool Views retain their owning Page context.
+- Preserve Phase 5 UID isolation, profile permission-error recovery, session handling and onboarding idempotency.
+- Exact-head lint, unit tests, production build, Firestore emulator regressions and authenticated Playwright all pass; review the final diff and update current docs.
+- No production deployment, rules deployment or production-data operation.
 
+**Exit:** all above behavior is verified on the exact candidate SHA; no unresolved Phase 4 P0/P1 defect or Phase 5 regression remains.
+ 
 ## Phase 5 — Authentication and user identity (COMPLETE)
 **Dependency:** accepted Phase 1 contracts and existing Firebase/Auth baseline; Phase 4 is not a prerequisite.
 
@@ -95,12 +100,8 @@ Timetables remain non-primary compatibility under D-018.
 **Exit:** accurate deduplicated metrics, persisted configuration, reliable deep links and useful action-oriented Dashboard.
 
 ## Phase 10 — Frontend completion, accessibility and quality hardening (QUEUED)
-**Dependency:** stable auth/data/feature workflows from Phases 5–9. This phase owns the remaining former Phase 4 presentation scope.
+**Dependency:** stable auth/data/feature workflows from Phases 5–9. This phase owns broad application-wide quality hardening after the foundation and core workflows are stable.
 - Reassess shell/routes against actual workflows; fix evidenced issues only.
-- Mobile Sidebar focus/inert/Escape/backdrop and storage fallback (AUD-074/AUD-076).
-- Page/Tool View context, search ancestor expansion and visible-child behavior (AUD-032/AUD-048).
-- Shared preference readiness, dirty draft merge, date/time/locale/RTL (AUD-030/AUD-051/AUD-054/AUD-073/AUD-083/AUD-085/AUD-087).
-- Consolidate global preferences; Pages remains sole Page Builder (AUD-008/AUD-033).
 - Accessible chart alternatives, responsive and keyboard/screen-reader review (AUD-075).
 - Full unit/integration/emulator/authenticated E2E, dependency/security, lint, performance and least-privilege CI review (AUD-013/AUD-041/AUD-078/AUD-110).
 - Resolve P0/P1; disposition P2.
@@ -116,10 +117,11 @@ Timetables remain non-primary compatibility under D-018.
 **Exit:** exact deployed source/config known, smoke passes, recovery/rollback documented and owner signs off.
 
 ## Current transition facts
-- Main baseline: c1dc9be53ef98b76617a773668d806d283899ca8.
-- Phases 0–3 complete and merged.
-- PR #97 open/unmerged and parked; Phase 4 is not marked complete.
-- No new local verification or production deployment was performed for this transition.
+- Main baseline: 2ba995ce0c31faf5d90b0fa445b6b1b4c434c874 (Phase 5 complete).
+- Phases 0–3 and Phase 5 are complete and merged.
+- Phase 4 was reopened by the product owner; PR #99 is the current candidate and remains unverified until exact-head browser/emulator CI passes.
+- Stale PR #97 is not mergeable with current main and must not be merged.
+- No production deployment or production-data operation was performed.
 - Local working-tree state is not visible through GitHub; do not assume it is clean.
 
 ## Accepted product decisions
