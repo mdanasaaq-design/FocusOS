@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Trash2, RotateCcw } from "lucide-react";
 import SystemPreferences from "../components/SystemPreferences";
 import { useAuth } from "../lib/auth";
-import { subscribePages, restorePage, permanentlyDeletePage, trashExpiresAt } from "../data/pages";
+import { subscribePages, purgeExpiredTrash, restorePage, permanentlyDeletePage, trashExpiresAt } from "../data/pages";
 import { getLegacyCounts, migrateExerciseAndWeight, migrateHabits, migratePomodoro, migrateTasks } from "../data/legacyMigration";
 import { exportFocusOSData } from "../data/export";
 import { inspectFocusOSBackup, restoreFocusOSData } from "../data/restore";
@@ -29,6 +29,7 @@ export default function SettingsHub() {
     if (!user) return undefined;
     const unsub = subscribePages(user.uid, setPages);
     const unsubTrash = subscribePages(user.uid, (items) => setTrashPages(items.filter((page) => page.trashedAt)), { includeArchived: true });
+    purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
     getLegacyCounts(user.uid).then(setCounts).catch(() => setCounts(null));
     return () => { unsub(); unsubTrash(); };
   }, [user]);

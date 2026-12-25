@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-
 import { AuthProvider, useAuth } from "./lib/auth";
 import { subscribeProfile } from "./lib/data";
 import { getProfileAccessMessage } from "./application/profileAccess";
-import { purgeExpiredTrash } from "./data/pages";
 import Layout from "./components/Layout";
 import PreferenceRuntime, { usePreferences } from "./components/PreferenceRuntime";
 import PreferenceStatus from "./components/PreferenceStatus";
@@ -40,7 +39,6 @@ function Gate({ children }) {
   useEffect(() => {
     if (!user) return undefined;
     setProfileState({ uid: user.uid, profile: undefined, error: null });
-    purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
     const unsubscribe = subscribeProfile(user.uid,
       (profile) => setProfileState({ uid: user.uid, profile, error: null }),
       (error) => setProfileState({ uid: user.uid, profile: undefined, error }));
