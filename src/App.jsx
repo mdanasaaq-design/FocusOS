@@ -35,10 +35,11 @@ class AppErrorBoundary extends React.Component {
 function Gate({ children }) {
   const { user, logout } = useAuth();
   const preferenceState = usePreferences();
-  const [profileState, setProfileState] = useState({ uid: null, retry: -1, profile: undefined, error: null });
+  const [profileState, setProfileState] = useState({ uid: null, profile: undefined, error: null });
   const [profileRetry, setProfileRetry] = useState(0);
   useEffect(() => {
     if (!user) return undefined;
+    setProfileState({ uid: user.uid, profile: undefined, error: null });
     purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
     const unsubscribe = subscribeProfile(user.uid,
       (profile) => setProfileState({ uid: user.uid, profile, error: null }),
@@ -46,7 +47,7 @@ function Gate({ children }) {
     if (import.meta.env.VITE_FOCUSOS_E2E_TESTS) {
       window.__FOCUSOS_E2E_PROFILE__ = {
         uid: user.uid,
-        fail: (code = "permission-denied") => setProfileState({ uid: user.uid, retry: profileRetry, profile: undefined, error: { code } }),
+        fail: (code = "permission-denied") => setProfileState({ uid: user.uid, profile: undefined, error: { code } }),
       };
     }
     return () => {
@@ -56,7 +57,7 @@ function Gate({ children }) {
   }, [user, profileRetry]);
   if (user === undefined) return <PageLoading />;
   if (user === null) return <Suspense fallback={<PageLoading />}><Login /></Suspense>;
-  const activeProfileState = profileState.uid === user.uid && profileState.retry === profileRetry ? profileState : null;
+  const activeProfileState = profileState.uid === user.uid ? profileState : null;
   if (!activeProfileState) return <PageLoading />;
   if (activeProfileState.error) return (
     <div className="min-h-screen flex items-center justify-center bg-ink-950 px-4 py-8">
