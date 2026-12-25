@@ -230,6 +230,20 @@
 
 - scripts/test-dateContracts.mjs — Phase 1; regression coverage for canonical date keys, configured-timezone arithmetic, locale formatting and preference normalization.
 
+## 3C. Phase 4 controlled cross-phase reopenings — 2026-12-25
+
+Phase 4 was reopened by the product owner after Phase 5 had already been accepted and merged. The following files retain their original primary owner; they are reopened only for the bounded preference/navigation integration described here. This does not transfer ownership of their broader domain behavior.
+
+- **P1 — `src/lib/preferences.js`:** enforce the accepted Gregorian-primary/optional-secondary-Hijri contract and make the shared date formatter honor configured date style. No unrelated preference schema redesign.
+- **P3 — `src/components/TimePicker.jsx`:** render the shared 12-hour/24-hour preference while preserving canonical `HH:mm` values and the existing picker contract.
+- **P6 — `src/lib/data.js`:** add the optional error callback to `subscribeConfig` so PreferenceRuntime can expose recoverable read failures. Preserve the Phase 5 profile listener callback and all existing data adapters; no rules/schema change.
+- **P7 — `src/components/PageCapabilityRuntime.jsx`, `src/pages/NodeDetail.jsx`, `src/pages/UserPage.jsx`:** consume the shared timezone/preferences context and preserve existing Page/Node/Tool lifecycle and record identity.
+- **P8 — `src/pages/Calendar.jsx`, `src/pages/Timetables.jsx`:** consume shared date/time preferences and keep canonical date keys and `HH:mm` storage.
+- **P9 — `src/pages/Dashboard.jsx`:** consume the shared config/preferences snapshot and apply configured date/time behavior without adding duplicate listeners.
+- **P10 — `e2e/focusos.spec.mjs`, `tests/preferences.test.mjs`:** add regression coverage for Phase 4 behavior; keep the broad integration harness under its existing P10 ownership.
+
+All reopened files must be re-frozen after Phase 4 acceptance. Any further changes by their primary owner phases must preserve the shared contracts established here and carry focused regression coverage.
+ 
 ## 4. Files requiring special handling
 
 | File or group | Current finding | Required disposition |
