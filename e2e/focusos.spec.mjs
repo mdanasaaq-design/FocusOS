@@ -1310,21 +1310,6 @@ test.describe("FocusOS core regression", () => {
     await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
   });
 
-  test("account preference presentation resets after sign-out", async ({ page }) => {
-    await login(page);
-    await page.goto("/settings");
-    await page.getByLabel("Application language").selectOption("ar");
-    await page.getByRole("button", { name: "Save preferences" }).click();
-    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
-    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
-    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("ar");
-
-    await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
-    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
-    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
-  });
-
   test("preference read failures expose retry and sign-out recovery", async ({ page }) => {
     await login(page);
     await page.evaluate(() => window.__FOCUSOS_E2E_CONFIG__?.fail("permission-denied"));
@@ -1353,4 +1338,19 @@ test.describe("FocusOS core regression", () => {
     await page.goto("/calendar");
     await expect(page.getByTestId("calendar-weekday-header").locator("div")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
+  test("account preference presentation resets after sign-out", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    await page.getByLabel("Application language").selectOption("ar");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("ar");
+
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
+  });
+
 });
