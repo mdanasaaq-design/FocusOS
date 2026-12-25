@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "../lib/auth";
 import { setConfig, subscribeConfig } from "../lib/data";
 import { applyPreferencesToDocument, DEFAULT_PREFERENCES, normalizePreferences } from "../lib/preferences";
@@ -11,6 +11,8 @@ export function usePreferences() {
 export default function PreferenceRuntime({ children }) {
   const { user } = useAuth();
   const uid = user?.uid;
+  const uidRef = useRef(uid);
+  uidRef.current = uid;
   const [snapshot, setSnapshot] = useState(null);
   const [retryKey, setRetryKey] = useState(0);
   useEffect(() => {
@@ -53,6 +55,7 @@ export default function PreferenceRuntime({ children }) {
   async function saveConfig(patch) {
     if (!uid) throw new Error("An authenticated account is required to save settings.");
     await setConfig(uid, patch);
+    if (uidRef.current !== uid) return;
     const hasPreferencePatch = Object.hasOwn(patch, "preferences");
     const nextPreferences = hasPreferencePatch ? normalizePreferences(patch.preferences) : current.preferences;
     if (hasPreferencePatch) applyPreferencesToDocument(nextPreferences);
