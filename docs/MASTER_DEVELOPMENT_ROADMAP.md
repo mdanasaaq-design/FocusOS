@@ -48,17 +48,17 @@ Scope and exit criteria:
 ## Phase 5 — Authentication and user identity (COMPLETE)
 **Dependency:** accepted Phase 1 contracts and existing Firebase/Auth baseline; Phase 4 is not a prerequisite.
 
-**Acceptance — 2026-12-24:** PR #98 exact head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30). Sign-in/out, session restore, protected routes, direct UID A-to-B isolation, expired-session handling, profile permission-error retry, onboarding failure/retry/idempotency and non-enumerating password reset are verified. No unresolved P0 authentication/security issue was found. Phase 5 is accepted; Phase 6 is next and remains queued.
+**Acceptance — 2026-12-24:** PR #98 exact head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30). Sign-in/out, session restore, protected routes, direct UID A-to-B isolation, expired-session handling, profile permission-error retry, onboarding failure/retry/idempotency and non-enumerating password reset are verified. No unresolved P0 authentication/security issue was found. Phase 5 remains accepted; Phase 4 has been reopened and must pass before Phase 6.
 - [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes, callers and tests.
 - [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
 - [x] Clear old protected state before changed UID is published; prove A-to-B switching cannot leak data (AUD-049).
 - [x] Make onboarding partial-write recovery and retries safe; stable attempt identity prevents duplicate first Pages (AUD-028/AUD-031).
-- Implement password reset with non-enumerating behavior (AUD-040/D-024).
+- [x] Implement password reset with non-enumerating behavior (AUD-040/D-024).
 - [x] Verify loading, permission/network errors and retry.
 **Exit:** auth emulator/browser flows pass; UID switching is isolated; onboarding is idempotent; password recovery is verified; no unresolved P0 auth/security issue.
 
 ## Phase 6 — Database and backend foundation (QUEUED)
-**Dependency:** Phase 5 accepted.
+**Dependency:** Phase 4 and Phase 5 accepted.
 - Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
 - Verify unauthenticated/cross-owner denial and migration compatibility.
 - Isolate legacy data access behind adapters.
