@@ -1,3 +1,12 @@
+## 2026-12-25 — Phase 4 reopened by product-owner instruction
+
+- Phase 4 frontend application foundation is active again and must be completed before Phase 6.
+- PR #99 integrates the existing Phase 4 implementation on top of current main SHA `2ba995ce0c31faf5d90b0fa445b6b1b4c434c874`, preserving Phase 5 authentication, UID isolation, profile recovery and onboarding.
+- PR #97 is a stale predecessor based before the Phase 5 merge; it is not mergeable with current main and must not be merged.
+- Candidate head `5c74cebe6530122c83d84c5c9ec729d7a2327abc`: verify job passed in CI #51761919759; emulator/authenticated browser job was still running at last check.
+- Fixed the RTL mobile drawer's unanchored positioning with logical `start-0`; exact-head browser proof is pending.
+- No production deployment, Firestore rules deployment or production-data operation was performed.
+
 ## 2026-12-24 — Phase 5 authentication and identity (complete)
 
 - Hardened AuthProvider against stale token-validation callbacks and account A-to-B switching; profile snapshots are bound to their owning UID.
