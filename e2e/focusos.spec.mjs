@@ -44,7 +44,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page).toHaveURL(/settings\/configuration$/);
-    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Dashboard & personal settings", exact: true })).toBeVisible();
   });
 
   test("network failures show a recoverable sign-in error", async ({ page }) => {

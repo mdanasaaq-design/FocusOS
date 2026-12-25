@@ -119,11 +119,19 @@ export function normalizePreferences(preferences = {}) {
   return next;
 }
 
+function toValidDate(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isFinite(date.getTime()) ? date : null;
+}
+
 export function getDateTimeLocale(preferences) {
   return normalizePreferences(preferences).locale || "en-IN";
 }
 
 export function formatConfiguredDate(date, preferences, options = {}) {
+  const validDate = toValidDate(date);
+  if (!validDate) return "—";
   const normalized = normalizePreferences(preferences);
   const hasExplicitDateParts = ["weekday", "era", "year", "month", "day", "dayPeriod", "hour", "minute", "second", "timeZoneName"].some((key) => Object.hasOwn(options, key));
   const dateStyle = { short: "short", medium: "medium", long: "long", full: "full" }[normalized.dateFormat] || "long";
@@ -131,10 +139,12 @@ export function formatConfiguredDate(date, preferences, options = {}) {
   return new Intl.DateTimeFormat(normalized.locale || "en-IN", {
     ...formatOptions,
     timeZone: options.timeZone || normalized.timeZone,
-  }).format(date);
+  }).format(validDate);
 }
 
 export function formatConfiguredTime(date, preferences, options = {}) {
+  const validDate = toValidDate(date);
+  if (!validDate) return "—";
   const normalized = normalizePreferences(preferences);
   const includeSeconds = Boolean(options.second || normalized.clock.showSeconds);
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -144,20 +154,21 @@ export function formatConfiguredTime(date, preferences, options = {}) {
     hour12: normalized.timeFormat === "12h",
     hourCycle: normalized.timeFormat === "12h" ? "h12" : "h23",
     timeZone: options.timeZone || normalized.timeZone,
-  }).formatToParts(date);
+  }).formatToParts(validDate);
   const values = Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
   const time = values.hour.padStart(2, "0") + ":" + values.minute.padStart(2, "0") + (includeSeconds ? ":" + values.second.padStart(2, "0") : "");
   return normalized.timeFormat === "12h" ? (time + " " + (values.dayPeriod || "")).trim() : time;
 }
 
 export function getConfiguredTimeGreeting(date = new Date(), preferences) {
+  const validDate = toValidDate(date) || new Date();
   const normalized = normalizePreferences(preferences);
   if (normalized.greeting.mode === "custom") return normalized.greeting.text;
   const hour = Number(new Intl.DateTimeFormat("en-US", {
     hour: "numeric",
     hourCycle: "h23",
     timeZone: normalized.timeZone,
-  }).format(date));
+  }).format(validDate));
   let timeGreeting = normalized.greeting.timeMessages.night;
   if (hour >= 5 && hour < 12) timeGreeting = normalized.greeting.timeMessages.morning;
   else if (hour >= 12 && hour < 17) timeGreeting = normalized.greeting.timeMessages.afternoon;

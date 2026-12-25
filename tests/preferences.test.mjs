@@ -38,6 +38,10 @@ assert.notEqual(
   formatConfiguredDate(date, { locale: "en-US", timeZone: "UTC", dateFormat: "full" })
 );
 
+assert.equal(formatConfiguredDate(new Date("invalid"), defaults), "—");
+assert.equal(formatConfiguredDate(null, defaults), "—");
+assert.equal(formatConfiguredTime(new Date("invalid"), defaults), "—");
+
 const invalid = normalizePreferences({ locale: "%%", timeZone: "Not/AZone", language: "xx", direction: "rtl" });
 assert.equal(invalid.locale, DEFAULT_PREFERENCES.locale);
 assert.equal(invalid.timeZone, DEFAULT_PREFERENCES.timeZone);
