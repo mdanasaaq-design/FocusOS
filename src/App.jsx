@@ -73,7 +73,7 @@ function Gate({ children }) {
   const profile = activeProfileState.profile;
   if (profile === undefined) return <PageLoading />;
   if (profile === null || profile.onboardingCompleted === false) return <Suspense fallback={<PageLoading />}><ProfileSetup profile={profile} /></Suspense>;
-  if (preferenceState.status !== "ready") return <PreferenceStatus status={preferenceState.status} error={preferenceState.error} onRetry={preferenceState.retry} />;
+  if (preferenceState.status !== "ready") return <PreferenceStatus status={preferenceState.status} error={preferenceState.error} onRetry={preferenceState.retry} onSignOut={logout} />;
   return <Layout>{children}</Layout>;
 }
 function WorkspaceNodeRedirect() {

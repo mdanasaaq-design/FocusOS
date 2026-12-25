@@ -1284,6 +1284,16 @@ test.describe("FocusOS core regression", () => {
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
   });
 
+  test("preference read failures expose retry and sign-out recovery", async ({ page }) => {
+    await login(page);
+    await page.evaluate(() => window.__FOCUSOS_E2E_CONFIG__?.fail("permission-denied"));
+    await expect(page.getByRole("heading", { name: "FocusOS could not load your settings." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Retry" }).click();
+    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+  });
+
   test("personal time format persists after reload", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
