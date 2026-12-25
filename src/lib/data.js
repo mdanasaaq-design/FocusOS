@@ -371,7 +371,34 @@ export async function getConfig(uid) {
 
 export function subscribeConfig(uid, cb, onError) {
   const ref = doc(db, ...userPath(uid, "config", "main"));
-  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null), onError);
+  const tracker =
+    import.meta.env.VITE_FOCUSOS_E2E_TESTS && typeof window !== "undefined"
+      ? (window.__FOCUSOS_E2E_CONFIG_SUBSCRIPTIONS__ ||= { active: 0, total: 0, max: 0 })
+      : null;
+  if (tracker) {
+    tracker.active += 1;
+    tracker.total += 1;
+    tracker.max = Math.max(tracker.max, tracker.active);
+  }
+
+  let unsubscribe;
+  try {
+    unsubscribe = onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null), onError);
+  } catch (error) {
+    if (tracker) tracker.active = Math.max(0, tracker.active - 1);
+    throw error;
+  }
+
+  let active = true;
+  return () => {
+    if (!active) return;
+    active = false;
+    try {
+      unsubscribe();
+    } finally {
+      if (tracker) tracker.active = Math.max(0, tracker.active - 1);
+    }
+  };
 }
 
 export const setConfig = (uid, data) =>

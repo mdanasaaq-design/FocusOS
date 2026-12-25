@@ -1204,6 +1204,64 @@ test.describe("FocusOS core regression", () => {
     await expect(page.locator("#focusos-navigation-drawer").getByRole("link", { name: parentName, exact: true })).toHaveAttribute("aria-current", "page");
   });
 
+  test("one preference config listener stays active across route navigation", async ({ page }) => {
+    await login(page);
+    const readSubscriptions = () =>
+      page.evaluate(() => window.__FOCUSOS_E2E_CONFIG_SUBSCRIPTIONS__ ?? null);
+    const before = await readSubscriptions();
+    expect(before).not.toBeNull();
+    expect(before.active).toBe(1);
+
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
+    await expect(page).toHaveURL(/\\/pages$/);
+    await page.locator('#focusos-navigation-drawer a[href="/calendar"]').click();
+    await expect(page).toHaveURL(/\\/calendar$/);
+    await page.locator('#focusos-navigation-drawer a[href="/tools"]').click();
+    await expect(page).toHaveURL(/\\/tools$/);
+    await page.locator('#focusos-navigation-drawer a[href="/settings"]').click();
+    await expect(page).toHaveURL(/\\/settings$/);
+
+    const after = await readSubscriptions();
+    expect(after.active).toBe(1);
+    expect(after.max).toBe(1);
+    expect(after.total).toBe(before.total);
+  });
+
+  test("dirty regional-format draft survives a remote timezone update", async ({ page, browser }) => {
+    await login(page);
+    await page.goto("/settings");
+    const regionalFormat = page.getByLabel("Regional format");
+    const timeZone = page.getByLabel("Time zone");
+    await regionalFormat.fill("en-AU");
+
+    const secondPage = await browser.newPage();
+    try {
+      await login(secondPage);
+      await secondPage.goto("/settings");
+      await secondPage.getByLabel("Time zone").fill("Pacific/Auckland");
+      await secondPage.getByRole("button", { name: "Save preferences" }).click();
+      await expect(secondPage.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+
+      await expect(regionalFormat).toHaveValue("en-AU");
+      await expect(timeZone).toHaveValue("Pacific/Auckland");
+      await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe("Pacific/Auckland");
+
+      await page.getByRole("button", { name: "Save preferences" }).click();
+      await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+      await expect(regionalFormat).toHaveValue("en-AU");
+      await expect(timeZone).toHaveValue("Pacific/Auckland");
+
+      await page.getByLabel("Application language").selectOption("en");
+      await regionalFormat.fill("en-IN");
+      await timeZone.fill("Asia/Kolkata");
+      await page.getByRole("button", { name: "Save preferences" }).click();
+      await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe("Asia/Kolkata");
+    } finally {
+      await secondPage.close();
+    }
+  });
+
   test("24-hour preference controls TimePicker and timetable display", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
