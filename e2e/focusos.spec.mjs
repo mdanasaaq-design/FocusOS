@@ -1234,7 +1234,8 @@ test.describe("FocusOS core regression", () => {
     const timeZone = page.getByLabel("Time zone");
     await regionalFormat.fill("en-AU");
 
-    const secondPage = await browser.newPage();
+    const secondContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
+    const secondPage = await secondContext.newPage();
     try {
       await login(secondPage);
       await secondPage.goto("/settings");
@@ -1258,7 +1259,7 @@ test.describe("FocusOS core regression", () => {
       await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
       await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe("Asia/Kolkata");
     } finally {
-      await secondPage.close();
+      await secondContext.close();
     }
   });
 
