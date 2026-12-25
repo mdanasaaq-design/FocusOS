@@ -3,7 +3,7 @@
 **Owner-approved strategy:** finish the existing product; do not rebuild it.  
 **Last reconciled:** 2026-12-25  
 **Current phase:** Phase 4 accepted; Phase 6 — Database and backend is next  
-**Phase 4:** Accepted on exact PR #99 head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`; CI #51766466114 passed verify, five Firestore emulator suites and authenticated Playwright (36/36). Merge and post-merge checks remain.
+**Phase 4:** Accepted on exact PR #99 head `50196eb68e0f92b3400a61ce7a409c83feb8d91a`; CI #51768328078 passed verify, five Firestore emulator suites and authenticated Playwright (38/38). Merge and post-merge checks remain.
 
 ## Quality standard
 Every phase is assessed against:
@@ -27,14 +27,15 @@ Every phase is assessed against:
 - **Phase 1 — Architecture and engineering contracts:** complete and merged.
 - **Phase 2 — UX and information architecture:** complete; PR #94 merged.
 - **Phase 3 — UI and design system:** complete; PR #95 merged, PR #96 correction merged.
+- **Phase 4 — Frontend application foundation:** accepted on PR #99 exact head `50196eb68e0f92b3400a61ce7a409c83feb8d91a`; CI #51768328078 passed all gates including 38/38 authenticated browser tests; merge pending.
 
 ## Phase 4 — Frontend application foundation
 **Status: ACCEPTED — exact-head verification passed; merge pending.** PR #99 head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19` passed CI #51766466114: lint, unit tests, production build, five Firestore emulator suites and authenticated Playwright (36/36). Stale PR #97 must not be merged.
 
 Scope and exit criteria:
 - One authenticated Gate and one UID-scoped PreferenceRuntime mount above route navigation. Signed-out Login and ProfileSetup remain reachable; profile and preference failures expose recovery.
-- One shared config subscription per authenticated UID, explicit loading/ready/error/retry states, acknowledged config writes and no duplicate preference/config subscriptions in migrated consumers.
-- Locale/timezone drafts remain raw until validated; dirty fields survive remote snapshots and failed saves.
+- One shared config subscription per authenticated UID, explicit loading/ready/error/retry states and acknowledged writes; an E2E counter proves exactly one active listener across route navigation.
+- Locale/timezone drafts remain raw until validated; a second authenticated session updates timezone while an unsaved regional-format draft remains intact, then the draft saves without losing the remote field.
 - Apply date/time format, locale and timezone consistently across Dashboard, Calendar, Timetable, TimePicker and Page values; enforce Gregorian primary with optional secondary Hijri.
 - Consolidate global preferences; Pages remains the sole Page Builder and Dashboard configuration contains no duplicate Page editor.
 - Mobile Sidebar is inert while closed, manages focus while open, supports Escape/backdrop/focus restoration, mirrors RTL correctly and remains usable when browser storage is blocked.
@@ -48,7 +49,7 @@ Scope and exit criteria:
 ## Phase 5 — Authentication and user identity (COMPLETE)
 **Dependency:** accepted Phase 1 contracts and existing Firebase/Auth baseline; Phase 5 remains complete.
 
-**Acceptance — 2026-12-24:** PR #98 exact head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30). Sign-in/out, session restore, protected routes, direct UID A-to-B isolation, expired-session handling, profile permission-error retry, onboarding failure/retry/idempotency and non-enumerating password reset are verified. No unresolved P0 authentication/security issue was found. Phase 5 remains accepted; Phase 4 has now passed its exact-head gate and is awaiting merge/post-merge verification.
+**Acceptance — 2026-12-24:** PR #98 exact head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30). Sign-in/out, session restore, protected routes, direct UID A-to-B isolation, expired-session handling, profile permission-error retry, onboarding failure/retry/idempotency and non-enumerating password reset are verified. No unresolved P0 authentication/security issue was found. Phase 5 remains accepted; Phase 4 has passed its exact-head gate (38/38) and is awaiting merge/post-merge verification.
 - [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes, callers and tests.
 - [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
 - [x] Clear old protected state before changed UID is published; prove A-to-B switching cannot leak data (AUD-049).

@@ -6,7 +6,7 @@ Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focus
 
 ## Current execution direction — 2026-12-25
 
-Phases 0–5 are complete and accepted. Phase 4 frontend application foundation was reopened and has passed exact-head verification on PR #99 head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19` (CI #51766466114: verify, five Firestore emulator suites, authenticated Playwright 36/36). Merge PR #99 and verify post-merge CI before starting Phase 6. PR #97 is stale and must not be merged. Preserve the Phase 5 AuthProvider, UID isolation, profile recovery and onboarding fixes. Do not rebuild existing modules; reconcile active Markdown documents alongside implementation.
+Phases 0–5 are complete and accepted. Phase 4 frontend application foundation was reopened and has passed exact-head verification on PR #99 head `50196eb68e0f92b3400a61ce7a409c83feb8d91a` (CI #51768328078: verify, five Firestore emulator suites, authenticated Playwright 38/38). Merge PR #99 and verify post-merge CI before starting Phase 6. PR #97 is stale and must not be merged. Preserve the Phase 5 AuthProvider, UID isolation, profile recovery and onboarding fixes. Do not rebuild existing modules; reconcile active Markdown documents alongside implementation.
 
 
 ## What this project is

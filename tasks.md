@@ -16,15 +16,15 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Preserve the existing React/Vite/Firebase application and working Page, Node, Tool and feature implementations.
 
 ## Phase 4 — Frontend application foundation (ACCEPTED)
-**Status: Exact-head verified; PR #99 merge and post-merge CI pending.** Head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`, CI #51766466114 passed verify, five Firestore emulator suites and authenticated Playwright (36/36). PR #97 is stale and must not be merged.
+**Status: Exact-head verified; PR #99 merge and post-merge CI pending.** Head `50196eb68e0f92b3400a61ce7a409c83feb8d91a`, CI #51768328078 passed verify, five Firestore emulator suites and authenticated Playwright (38/38). PR #97 is stale and must not be merged.
 - [x] Verify one UID-scoped PreferenceRuntime and authenticated Gate mounted above routes; signed-out Login/ProfileSetup and profile/preference recovery work.
-- [x] Verify shared config subscription, loading/ready/error/retry and acknowledged writes; remove duplicate config/preference reads from migrated consumers.
-- [x] Verify dirty draft preservation, locale/timezone validation and remote snapshot merge.
+- [x] Verify exactly one active config listener across route navigation, loading/ready/error/retry and acknowledged writes; remove duplicate config/preference reads from migrated consumers.
+- [x] Verify dirty regional-format draft survives a remote timezone update from a second authenticated session; validate locale/timezone before persistence and save without losing the remote field.
 - [x] Verify date/time/locale/timezone across Dashboard, Calendar, Timetable, TimePicker and Page values; Gregorian primary and optional secondary Hijri.
 - [x] Verify consolidated global preferences and Pages as the sole Page Builder.
 - [x] Verify mobile Sidebar inert/focus/Escape/backdrop/focus restoration, RTL placement and blocked-storage fallback.
 - [x] Verify hidden-parent child Page visibility and owning Page context for embedded Tool Views.
-- [x] Pass exact-head lint, unit, build, Firestore emulator and authenticated Playwright suites with no Phase 5 regression.
+- [x] Pass exact-head lint, unit, build, five Firestore emulator suites and authenticated Playwright (38/38) with no Phase 5 regression.
 - [x] Review diff, update docs and pass Phase 4 exit gate.
 
 ## Phase 5 — Authentication and user identity (COMPLETE)

@@ -4,7 +4,7 @@
 **Repository:** mdanasaaq-design/FocusOS  
 **Current phase:** Phase 4 — Frontend application foundation (accepted; merge pending)  
 **Main:** `2ba995ce0c31faf5d90b0fa445b6b1b4c434c874`  
-**Candidate:** PR [#99](https://github.com/mdanasaaq-design/FocusOS/pull/99), branch `phase/4-frontend-application-foundation-v2`, head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`
+**Candidate:** PR [#99](https://github.com/mdanasaaq-design/FocusOS/pull/99), branch `phase/4-frontend-application-foundation-v2`, head `50196eb68e0f92b3400a61ce7a409c83feb8d91a`
 
 ## Verified completed work
 - Phase 0 — Product definition and repository audit: exit gate accepted 2026-12-21.
@@ -18,18 +18,18 @@ The product owner has explicitly reopened Phase 4 and directed that it be comple
 
 Implemented in the candidate:
 - One UID-scoped PreferenceRuntime and authenticated Gate above route navigation; signed-out Login and ProfileSetup remain reachable while config/profile state resolves.
-- Shared config subscription with loading/ready/error/retry states and acknowledged writes; migrated consumers use the shared preferences/config context.
+- One shared config subscription with loading/ready/error/retry states and acknowledged writes; an E2E subscription counter verifies one active listener remains across route changes.
 - Consolidated global preferences and removed the duplicate Page Builder from Dashboard configuration.
 - Locale, timezone, date format, time format and Gregorian-primary calendar contracts applied to active screens.
 - Mobile Sidebar focus/inert/Escape/backdrop behavior, RTL positioning, storage fallback, visible child Pages and Tool View navigation context.
-- Unit and browser regression coverage.
+- Unit and browser regression coverage, including cross-session dirty-draft merge, one-listener route navigation and account preference reset.
 
-**Current classification:** verified on exact candidate head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`; PR #99 is ready to merge. CI #51766466114 passed the verify job, all five Firestore emulator regression suites and authenticated Playwright (36/36). The final diff review and post-merge checks remain required.
+**Current classification:** verified on exact candidate head `50196eb68e0f92b3400a61ce7a409c83feb8d91a`; PR #99 is ready to merge. CI #51768328078 passed the verify job, all five Firestore emulator regression suites and authenticated Playwright (38/38), including one-listener and cross-session dirty-draft tests. The final diff review and post-merge checks remain required.
 
 ## Phase 4 acceptance gate
 - Authenticated Gate and PreferenceRuntime mount once above route navigation; Login remains accessible signed out; profile and preference failures have recoverable states.
 - Config reads/writes are UID-scoped, subscription duplication is removed from migrated consumers, and saves are acknowledged.
-- Dirty preference drafts survive remote snapshots; locale/timezone validation occurs before persistence.
+- Dirty preference drafts survive remote snapshots from a second authenticated session; invalid locale/timezone drafts are validated before persistence.
 - Date/time formats and timezone apply consistently to Dashboard, Calendar, Timetable, TimePicker and Page values; primary calendar remains Gregorian with optional secondary Hijri.
 - Mobile navigation is keyboard-accessible, inert while closed, focus-managed while open, RTL-correct and resilient to blocked storage.
 - Hidden-parent child Pages remain discoverable; embedded Tool Views retain their owning Page context.
