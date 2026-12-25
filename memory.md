@@ -17,10 +17,10 @@
 ## Current repository state — 2026-12-25
 
 - Verified main is `2ba995ce0c31faf5d90b0fa445b6b1b4c434c874`; Phase 5 authentication/identity is complete and merged. Post-merge CI #51609864298 and Cloud Smoke #51609864507 passed.
-- Phases 0–3 and Phase 5 are complete. The product owner reopened Phase 4 and directed that it be completed before Phase 6.
-- Current Phase 4 integration candidate: PR #99, branch `phase/4-frontend-application-foundation-v2`, latest branch head `5919203d12fb7a463c484261e27d5b6815179529`. Runtime code head `5c74cebe6530122c83d84c5c9ec729d7a2327abc` passed the verify job in CI #51761919759; the authenticated emulator/browser job was still running at last check. Documentation-only commits follow the tested code head.
+- Phases 0–5 are accepted. Phase 4 was reopened by the product owner and has now passed its exact-head acceptance gate; Phase 6 is next after merge/post-merge verification.
+- Phase 4 accepted candidate: PR #99, branch `phase/4-frontend-application-foundation-v2`, tested code head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`. CI #51766466114 passed verify, five Firestore emulator suites and authenticated Playwright (36/36). Follow-on commits update acceptance documentation only; PR merge and post-merge CI remain.
 - PR #97 is the stale pre-Phase-5 branch and must not be merged. It failed authenticated browser CI #51598480873 and diverged from current main.
-- Phase 4 scope includes the shared authenticated Gate/PreferenceRuntime, preference consolidation and propagation, responsive/RTL navigation behavior, Page/Tool navigation context and regression coverage. Phase 5 AuthProvider, UID isolation, profile recovery and onboarding contracts must remain intact.
+- Phase 4 acceptance closes nine findings (AUD-008, AUD-014, AUD-032, AUD-033, AUD-048, AUD-074, AUD-076, AUD-083, AUD-085). Five related findings remain partially open for broader timezone arithmetic/recurrence, complete localization, remote-draft conflict instrumentation, explicit subscription-count instrumentation and full RTL surface QA (AUD-030, AUD-051, AUD-054, AUD-073, AUD-087). Preserve Phase 5 AuthProvider, UID isolation, profile recovery and onboarding contracts.
 - No production deployment, Firestore rules deployment or production-data operation has been performed. Local Windows working-tree state remains unknown; GitHub is the tracked-file source of truth.
 
 ## Historical repository state — 2026-12-21 (superseded)
@@ -56,7 +56,7 @@ CI run #47894059378 on source head e6acb1d:
 - Product defaults and behavior are governed by accepted D-020/D-021/D-023: device-detected timezone for new accounts with Asia/Kolkata fallback, English fully supported with other languages marked partial, and Gregorian primary calendar with optional secondary Hijri display.
 - Preserve stable IDs, Page/Node associations, history and existing collection contracts.
 
-## Highest-priority open audit findings (95 active implementation findings through AUD-110; seven Phase 0 and three Phase 1 findings verified/closed; AUD-030 transferred to Phase 4; AUD-022, AUD-068 and AUD-109 withdrawn)
+## Highest-priority open audit findings (86 active implementation findings through AUD-110; seven Phase 0, three Phase 1 and nine Phase 4 findings verified/closed; five Phase 4 findings remain partial; AUD-022, AUD-068 and AUD-109 withdrawn)
 
 See the continuous audit for full evidence and acceptance criteria. Key current findings:
 
@@ -165,6 +165,6 @@ D-015–D-024 are accepted and reflected in the active product, PRD, architectur
 ## Current execution state — 2026-12-24
 
 - Phases 0–3 are complete and merged.
-- Phase 4 is parked by explicit product-owner direction; PR #97 remains open/unmerged and is not a prerequisite.
+- Phase 4 is accepted on PR #99 exact code head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19` (CI #51766466114, 36/36 authenticated browser tests); PR #97 remains stale/unmerged. Phase 6 follows after merge and post-merge verification.
 - Phase 5 — Authentication and user identity is active.
 - Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed work or repeat planning.

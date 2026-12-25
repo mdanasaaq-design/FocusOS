@@ -1,11 +1,13 @@
-## 2026-12-25 — Phase 4 reopened by product-owner instruction
+## 2026-12-25 — Phase 4 frontend application foundation accepted
 
-- Phase 4 frontend application foundation is active again and must be completed before Phase 6.
-- PR #99 integrates the existing Phase 4 implementation on top of current main SHA `2ba995ce0c31faf5d90b0fa445b6b1b4c434c874`, preserving Phase 5 authentication, UID isolation, profile recovery and onboarding.
-- PR #97 is a stale predecessor based before the Phase 5 merge; it is not mergeable with current main and must not be merged.
-- Candidate head `5c74cebe6530122c83d84c5c9ec729d7a2327abc`: verify job passed in CI #51761919759; emulator/authenticated browser job was still running at last check.
-- Fixed the RTL mobile drawer's unanchored positioning with logical `start-0`; exact-head browser proof is pending.
+- Reopened Phase 4 by product-owner direction and completed its acceptance gate before Phase 6.
+- PR #99 exact code head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`, CI #51766466114: verify passed; all five Firestore emulator suites passed; authenticated Playwright passed **36/36**.
+- Consolidated authenticated Gate and UID-scoped PreferenceRuntime above route navigation; centralized preference/config state and recoverable read errors; preserved Phase 5 AuthProvider, UID isolation, profile recovery and onboarding contracts.
+- Consolidated preference editing and Page Builder ownership; applied configured locale/timezone/date/time behavior; hardened invalid date handling; corrected RTL/mobile navigation, storage fallback, Page search ancestry and active Tool View Page context.
+- Browser tests now cover preference retry/sign-out, account presentation reset, draft-vs-persisted timezone behavior, 12/24-hour TimePicker/timetable behavior, nested Page search, desktop/mobile RTL and storage-denied navigation.
+- PR #99 is accepted and ready to merge. PR #97 remains stale and must not be merged.
 - No production deployment, Firestore rules deployment or production-data operation was performed.
+- Residual repository debt remains: 12 npm audit advisories, 20 lint warnings, an existing Vite chunk-size warning and GitHub Actions Node 20 deprecation notices.
 
 ## 2026-12-24 — Phase 5 authentication and identity (complete)
 
