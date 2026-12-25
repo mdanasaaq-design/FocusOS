@@ -2,9 +2,9 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
-**Phase 4:** Parked by product-owner direction; not complete and not a dependency gate.  
-**Last reconciled:** 2026-12-24
+**Current phase:** Phase 4 — Frontend application foundation (active)  
+**Phase 5:** Complete and merged; preserve its contracts.  
+**Last reconciled:** 2026-12-25
 
 Do not restart completed phases or calculate overall completion percentages. Historical audit/package plans are traceability only.
 
@@ -15,10 +15,19 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Phase 3 — UI and design system; PR #95 merged and PR #96 correction merged.
 - [x] Preserve the existing React/Vite/Firebase application and working Page, Node, Tool and feature implementations.
 
-## Phase 4 — Frontend application foundation
-**Status: Parked — not accepted as complete.** PR #97 remains open/unmerged. Do not continue its former scope or make its exit gate a prerequisite. The previous browser failure is recorded in CURRENT_VERIFICATION.md.
+## Phase 4 — Frontend application foundation (ACTIVE)
+**Status: Implemented candidate; exact-head verification pending.** PR #99 is the current integration candidate, based on Phase 5-complete main. PR #97 is stale and must not be merged.
+- [ ] Verify one UID-scoped PreferenceRuntime and authenticated Gate mounted above routes; signed-out Login/ProfileSetup and profile/preference recovery work.
+- [ ] Verify shared config subscription, loading/ready/error/retry and acknowledged writes; remove duplicate config/preference reads from migrated consumers.
+- [ ] Verify dirty draft preservation, locale/timezone validation and remote snapshot merge.
+- [ ] Verify date/time/locale/timezone across Dashboard, Calendar, Timetable, TimePicker and Page values; Gregorian primary and optional secondary Hijri.
+- [ ] Verify consolidated global preferences and Pages as the sole Page Builder.
+- [ ] Verify mobile Sidebar inert/focus/Escape/backdrop/focus restoration, RTL placement and blocked-storage fallback.
+- [ ] Verify hidden-parent child Page visibility and owning Page context for embedded Tool Views.
+- [ ] Pass exact-head lint, unit, build, Firestore emulator and authenticated Playwright suites with no Phase 5 regression.
+- [ ] Review diff, update docs and pass Phase 4 exit gate.
 
-## Phase 5 — Authentication and user identity (ACTIVE)
+## Phase 5 — Authentication and user identity (COMPLETE)
 **Status: Complete and verified.** Exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed all required checks including 30 authenticated browser tests.
 - [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes and all callers/tests.
 - [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
@@ -66,12 +75,8 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [ ] Pass cross-feature acceptance.
 
 ## Phase 10 — Frontend completion, accessibility and hardening (QUEUED)
-Phase 4 work is parked; remaining presentation work is owned here after auth/data/platform contracts stabilize.
+Phase 4 owns the application shell, shared preferences and navigation foundation. Phase 10 owns broader accessibility, responsiveness and quality hardening after auth/data/platform contracts stabilize.
 - [ ] Reassess shell/routes against real workflows; fix only evidenced defects.
-- [ ] Mobile Sidebar focus/inert/Escape/backdrop and storage fallback (AUD-074/AUD-076).
-- [ ] Page/Tool View navigation context, search and hidden-parent visibility (AUD-032/AUD-048).
-- [ ] Shared preference readiness, dirty draft merge, date/time/locale/RTL application (AUD-030/AUD-051/AUD-054/AUD-073/AUD-083/AUD-085/AUD-087).
-- [ ] Consolidate global preferences; Pages remains sole Page Builder (AUD-008/AUD-033).
 - [ ] Accessible chart alternatives, responsive/browser QA (AUD-075).
 - [ ] Full tests, dependency/security, lint, performance and CI permission review (AUD-013/AUD-041/AUD-078/AUD-110).
 - [ ] Resolve P0/P1; disposition P2; pass quality gate.
@@ -84,4 +89,4 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Obtain explicit approval; deploy approved artifacts and record sign-off.
 
 ## Immediate next action
-Start Phase 5 with a source/caller/test inspection of AuthProvider, Firebase initialization, Gate/protected routes and onboarding. Reproduce UID-switch and partial-write failures before editing. Do not repair unrelated Phase 4 shell navigation.
+Complete Phase 4 candidate verification on PR #99, fix any reproduced failures, update exact-head evidence and merge only after all exit criteria pass. Do not start Phase 6 before Phase 4 acceptance.
