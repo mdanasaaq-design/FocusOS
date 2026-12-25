@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Trash2, RotateCcw } from "lucide-react";
 import SystemPreferences from "../components/SystemPreferences";
 import { useAuth } from "../lib/auth";
-import { subscribePages, purgeExpiredTrash, restorePage, permanentlyDeletePage, trashExpiresAt } from "../data/pages";
+import { subscribePages, restorePage, permanentlyDeletePage, trashExpiresAt } from "../data/pages";
 import { getLegacyCounts, migrateExerciseAndWeight, migrateHabits, migratePomodoro, migrateTasks } from "../data/legacyMigration";
 import { exportFocusOSData } from "../data/export";
 import { inspectFocusOSBackup, restoreFocusOSData } from "../data/restore";
@@ -29,7 +29,6 @@ export default function SettingsHub() {
     if (!user) return undefined;
     const unsub = subscribePages(user.uid, setPages);
     const unsubTrash = subscribePages(user.uid, (items) => setTrashPages(items.filter((page) => page.trashedAt)), { includeArchived: true });
-    purgeExpiredTrash(user.uid).catch((error) => console.error("Trash cleanup failed", error));
     getLegacyCounts(user.uid).then(setCounts).catch(() => setCounts(null));
     return () => { unsub(); unsubTrash(); };
   }, [user]);
@@ -96,12 +95,12 @@ export default function SettingsHub() {
   return (
     <div className="p-8 space-y-6 max-w-5xl">
       <header>
-        <h2 className="text-2xl font-display font-semibold">System Settings</h2>
-        <p className="text-sm text-parchment-300/70 mt-1">Configure FocusOS, build Pages, and safely bring forward existing data.</p>
+        <h1 className="text-2xl font-display font-semibold">Settings</h1>
+        <p className="text-sm text-parchment-300/70 mt-1">Configure your preferences, manage account data, and safely bring forward existing data.</p>
       </header>
       <SystemPreferences />
       <section className="card p-6 space-y-3">
-        <div><h3 className="font-semibold text-lg">Dashboard & Page configuration</h3><p className="text-sm text-parchment-300/70 mt-1">Customize dashboard layouts, Pages, fields and capabilities from Settings.</p></div>
+        <div><h3 className="font-semibold text-lg">Dashboard configuration</h3><p className="text-sm text-parchment-300/70 mt-1">Customize Dashboard layouts and reusable capabilities here. Page creation and management live in Pages.</p></div>
         <Link to="/settings/configuration" className="inline-flex w-fit border border-ink-600 hover:bg-ink-800 rounded-lg px-4 py-2 text-sm">Open configuration</Link>
       </section>
       <section className="card p-6 space-y-4">

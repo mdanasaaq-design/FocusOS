@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, X, Trash2, Check, AlertTriangle } from "lucide-react";
 import { useAuth } from "../lib/auth";
+import { usePreferences } from "../components/PreferenceRuntime";
 import TimePicker from "../components/TimePicker";
 import {
   subscribeCollection,
@@ -36,6 +37,7 @@ const emptyTimetable = {
 
 export default function Timetables() {
   const { user } = useAuth();
+  const { preferences } = usePreferences();
   const [timetables, setTimetables] = useState([]);
   const [completions, setCompletions] = useState({});
   const [editingId, setEditingId] = useState(null);
@@ -60,7 +62,7 @@ export default function Timetables() {
   }, [user]);
 
   const activeTimetable = timetables.find((t) => t.active);
-  const today = todayKey();
+  const today = todayKey(new Date(), preferences.timeZone);
   const todayCompletions = completions[today] || {};
 
   function openNew() {
@@ -207,7 +209,7 @@ export default function Timetables() {
                       className="accent-brass-500 w-4 h-4 disabled:opacity-50"
                     />
                     <span className="text-xs text-parchment-300 w-32 shrink-0">
-                      {formatTime12(entry.from)} – {formatTime12(entry.to)}
+                      {(preferences.timeFormat === "24h" ? entry.from : formatTime12(entry.from))} – {(preferences.timeFormat === "24h" ? entry.to : formatTime12(entry.to))}
                     </span>
                     <span className={`text-sm flex-1 ${checked ? "line-through text-parchment-300" : ""}`}>
                       {entry.task || "(untitled)"}
