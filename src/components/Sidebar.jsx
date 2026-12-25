@@ -223,7 +223,7 @@ export default function Sidebar() {
         aria-modal={isMobileViewport && mobileOpen ? "true" : undefined}
         role={isMobileViewport && mobileOpen ? "dialog" : "navigation"}
         inert={isMobileViewport && !mobileOpen}
-        className={`${mobileOpen ? "translate-x-0" : preferences.direction === "rtl" ? "translate-x-full" : "-translate-x-full"} md:translate-x-0 fixed md:static z-50 md:z-auto ${collapsed ? "w-16" : "w-64"} shrink-0 bg-ink-900 border-e border-ink-700/60 flex flex-col h-full transition-transform duration-200 ${isMobileViewport && !mobileOpen ? "pointer-events-none" : ""}`}
+        className={`${mobileOpen ? "translate-x-0" : preferences.direction === "rtl" ? "translate-x-full" : "-translate-x-full"} md:translate-x-0 fixed start-0 md:static z-50 md:z-auto ${collapsed ? "w-16" : "w-64"} shrink-0 bg-ink-900 border-e border-ink-700/60 flex flex-col h-full transition-transform duration-200 ${isMobileViewport && !mobileOpen ? "pointer-events-none" : ""}`}
       >
         <div className={`h-14 shrink-0 border-b border-ink-700/60 flex items-center ${collapsed ? "justify-center" : "justify-between px-3"}`}>
           <button type="button" onClick={() => { navigate("/"); closeMobile(); }} className="flex items-center min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70" aria-label="Go to Dashboard" title="Go to Dashboard"><Logo size={25}/></button>
