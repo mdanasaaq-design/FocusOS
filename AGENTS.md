@@ -4,7 +4,7 @@ These rules apply to every person or agent making changes in this repository. Fo
 
 ## Current execution directive — 2026-12-25
 
-Phases 0–3 are complete and merged; Phase 5 authentication and identity is complete and merged. Phase 4 frontend application foundation has been reopened by the product owner and is the active phase. Complete Phase 4 before starting Phase 6. PR #99 is the current integration candidate, based on the Phase 5-complete main branch; PR #97 is the stale predecessor and must not be merged. Preserve all Phase 5 authentication, UID-isolation and onboarding fixes. Do not restart completed phases or rebuild existing modules. Update affected active Markdown documents with each implementation batch. Historical evidence is not current status.
+Phases 0–5 are complete and accepted. Phase 4 frontend application foundation was reopened and has now passed exact-head verification on PR #99 head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19` (CI #51766466114: verify, five Firestore emulator suites, authenticated Playwright 36/36). Merge PR #99 and verify post-merge CI before starting Phase 6. PR #97 is stale and must not be merged. Preserve all Phase 5 authentication, UID-isolation and onboarding fixes. Do not restart completed phases or rebuild existing modules. Update affected active Markdown documents with each implementation batch. Historical evidence is not current status.
 
 
 ## 1. Product and technical sources of truth

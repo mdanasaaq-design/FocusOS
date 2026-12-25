@@ -2,8 +2,8 @@
 
 **Owner-approved strategy:** finish the existing product; do not rebuild it.  
 **Last reconciled:** 2026-12-25  
-**Current phase:** Phase 4 — Frontend application foundation active; Phase 5 remains complete  
-**Phase 4:** Reopened by the product owner; PR #99 is the current integration candidate.
+**Current phase:** Phase 4 accepted; Phase 6 — Database and backend is next  
+**Phase 4:** Accepted on exact PR #99 head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`; CI #51766466114 passed verify, five Firestore emulator suites and authenticated Playwright (36/36). Merge and post-merge checks remain.
 
 ## Quality standard
 Every phase is assessed against:
@@ -15,7 +15,7 @@ Every phase is assessed against:
 1. Inspect live repository, branch, commit, callers, tests and diff before editing.
 2. Reuse and repair existing code; preserve user data and compatibility.
 3. One active phase at a time. Phases 0–3 are complete; do not restart them.
-4. Phase 4 has been reopened by the product owner and must pass its exit gate before Phase 6 begins. Preserve Phase 5's merged authentication and onboarding work.
+4. Phase 4 has passed its exact-head exit gate; merge PR #99 and verify post-merge CI before Phase 6 begins. Preserve Phase 5's merged authentication and onboarding work.
 5. Every file has one primary owner in docs/FILE_OWNERSHIP_MATRIX.md. Reopen frozen files only for reproduced defects or required contract changes.
 6. Update affected current Markdown documents with each implementation batch. Current documents contain current status; historical evidence stays in docs/archive/ and CHANGELOG.md.
 7. Preserve Page/Node hierarchy, associations, lifecycle, owner scope, backup compatibility, locale/timezone and Auth boundaries.
@@ -29,7 +29,7 @@ Every phase is assessed against:
 - **Phase 3 — UI and design system:** complete; PR #95 merged, PR #96 correction merged.
 
 ## Phase 4 — Frontend application foundation
-**Status: ACTIVE — implemented candidate under exact-head verification.** Current integration candidate is PR #99 on `phase/4-frontend-application-foundation-v2`, based on Phase 5-complete main. Stale PR #97 must not be merged.
+**Status: ACCEPTED — exact-head verification passed; merge pending.** PR #99 head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19` passed CI #51766466114: lint, unit tests, production build, five Firestore emulator suites and authenticated Playwright (36/36). Stale PR #97 must not be merged.
 
 Scope and exit criteria:
 - One authenticated Gate and one UID-scoped PreferenceRuntime mount above route navigation. Signed-out Login and ProfileSetup remain reachable; profile and preference failures expose recovery.
@@ -46,9 +46,9 @@ Scope and exit criteria:
 **Exit:** all above behavior is verified on the exact candidate SHA; no unresolved Phase 4 P0/P1 defect or Phase 5 regression remains.
  
 ## Phase 5 — Authentication and user identity (COMPLETE)
-**Dependency:** accepted Phase 1 contracts and existing Firebase/Auth baseline; Phase 4 is not a prerequisite.
+**Dependency:** accepted Phase 1 contracts and existing Firebase/Auth baseline; Phase 5 remains complete.
 
-**Acceptance — 2026-12-24:** PR #98 exact head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30). Sign-in/out, session restore, protected routes, direct UID A-to-B isolation, expired-session handling, profile permission-error retry, onboarding failure/retry/idempotency and non-enumerating password reset are verified. No unresolved P0 authentication/security issue was found. Phase 5 remains accepted; Phase 4 has been reopened and must pass before Phase 6.
+**Acceptance — 2026-12-24:** PR #98 exact head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30). Sign-in/out, session restore, protected routes, direct UID A-to-B isolation, expired-session handling, profile permission-error retry, onboarding failure/retry/idempotency and non-enumerating password reset are verified. No unresolved P0 authentication/security issue was found. Phase 5 remains accepted; Phase 4 has now passed its exact-head gate and is awaiting merge/post-merge verification.
 - [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes, callers and tests.
 - [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
 - [x] Clear old protected state before changed UID is published; prove A-to-B switching cannot leak data (AUD-049).
@@ -58,7 +58,7 @@ Scope and exit criteria:
 **Exit:** auth emulator/browser flows pass; UID switching is isolated; onboarding is idempotent; password recovery is verified; no unresolved P0 auth/security issue.
 
 ## Phase 6 — Database and backend foundation (QUEUED)
-**Dependency:** Phase 4 and Phase 5 accepted.
+**Dependency:** Phase 4 and Phase 5 accepted and merged; Phase 4 post-merge CI must be green.
 - Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
 - Verify unauthenticated/cross-owner denial and migration compatibility.
 - Isolate legacy data access behind adapters.
@@ -119,7 +119,7 @@ Timetables remain non-primary compatibility under D-018.
 ## Current transition facts
 - Main baseline: 2ba995ce0c31faf5d90b0fa445b6b1b4c434c874 (Phase 5 complete).
 - Phases 0–3 and Phase 5 are complete and merged.
-- Phase 4 was reopened by the product owner; PR #99 is the current candidate and remains unverified until exact-head browser/emulator CI passes.
+- Phase 4 was reopened by the product owner and has passed exact-head verification on PR #99; merge and post-merge CI are the remaining closure steps.
 - Stale PR #97 is not mergeable with current main and must not be merged.
 - No production deployment or production-data operation was performed.
 - Local working-tree state is not visible through GitHub; do not assume it is clean.

@@ -6,7 +6,7 @@ Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focus
 
 ## Current execution direction — 2026-12-25
 
-Phases 0–3 and Phase 5 authentication are complete and merged. Phase 4 frontend application foundation has been reopened by the product owner and is the active phase; complete it before starting Phase 6. PR #99 is the current integration candidate based on Phase 5-complete main. PR #97 is a stale predecessor and must not be merged. Preserve the Phase 5 AuthProvider, UID isolation, profile recovery and onboarding fixes. Do not rebuild existing modules; reconcile active Markdown documents alongside implementation.
+Phases 0–5 are complete and accepted. Phase 4 frontend application foundation was reopened and has passed exact-head verification on PR #99 head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19` (CI #51766466114: verify, five Firestore emulator suites, authenticated Playwright 36/36). Merge PR #99 and verify post-merge CI before starting Phase 6. PR #97 is stale and must not be merged. Preserve the Phase 5 AuthProvider, UID isolation, profile recovery and onboarding fixes. Do not rebuild existing modules; reconcile active Markdown documents alongside implementation.
 
 
 ## What this project is
@@ -56,9 +56,9 @@ sequentially, never simultaneously. Every session must:
 - Perplexity is used for technical research when current external evidence materially improves a decision.
 - The user is the product owner and final approver for product-direction changes, production deployments, production-data operations, and irreversible/security-sensitive decisions.
 - Antigravity is not used in this project workflow.
-- Work follows `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership and freeze rules are in `docs/FILE_OWNERSHIP_MATRIX.md`. Phases 0–3 and Phase 5 are complete; Phase 4 is active again and must pass before Phase 6.
-- Use `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `tasks.md` for the current state and evidence. PR #99 is the active Phase 4 candidate; PR #97 is stale and must not be merged.
-- Preserve Phase 5 authentication, UID isolation, profile recovery and onboarding behavior while completing Phase 4.
+- Work follows `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership and freeze rules are in `docs/FILE_OWNERSHIP_MATRIX.md`. Phases 0–5 and Phase 4 are accepted; merge PR #99 and verify post-merge CI before Phase 6.
+- Use `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `tasks.md` for the current state and evidence. PR #99 is the accepted Phase 4 candidate pending merge; PR #97 is stale and must not be merged.
+- Preserve Phase 5 authentication, UID isolation, profile recovery and onboarding behavior through the Phase 4 merge and subsequent phases.
 - ChatGPT integrates feedback and owns the final repository diff. Do not have agents edit the same files concurrently.
 - Follow `AGENTS.md`. Use a focused branch/PR; do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
 

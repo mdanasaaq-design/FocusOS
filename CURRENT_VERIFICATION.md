@@ -1,18 +1,19 @@
 # FocusOS — Current Verification
 
 **Last reconciled:** 2026-12-25  
-**Current phase:** Phase 4 — Frontend application foundation (active; exact-head CI in progress)  
+**Current phase:** Phase 4 — Frontend application foundation (accepted; merge pending)  
 **Candidate PR:** [#99](https://github.com/mdanasaaq-design/FocusOS/pull/99)  
-**Candidate head:** `5c74cebe6530122c83d84c5c9ec729d7a2327abc`
+**Candidate head:** `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`
 
-## Phase 4 candidate verification
+## Phase 4 accepted verification
 
 The candidate is based directly on Phase 5-complete main SHA `2ba995ce0c31faf5d90b0fa445b6b1b4c434c874`. It preserves Phase 5 AuthProvider, UID isolation, profile error recovery and onboarding changes.
 
-- Initial candidate `755f16d5bab01b642efffd000bdc13f4c222549d`, CI #51761875385: verify job passed; authenticated emulator/browser job was still running at last check.
-- Latest candidate `5c74cebe6530122c83d84c5c9ec729d7a2327abc`, CI #51761919759: verify job passed; authenticated emulator/browser job was still running at last check.
-- The latest candidate adds explicit logical-start anchoring (`start-0`) to the mobile navigation drawer after the previous Phase 4 test observed the RTL drawer extending beyond the viewport. The RTL browser assertion must pass on the latest exact head before acceptance.
-- Phase 4 is **implemented, not yet verified**. Do not merge until latest exact-head CI and diff review pass.
+- Exact candidate head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`, CI #51766466114: **verify job passed** (npm ci, lint, unit tests and production build).
+- The same exact-head CI run passed all five Firestore emulator regression suites and authenticated Playwright **36/36**.
+- Browser coverage includes profile/preference recovery, account preference reset, nested Page search, active Page context on capability routes, 24-hour TimePicker/timetable behavior, storage-denied navigation, locale/timezone draft semantics, and desktop/mobile RTL navigation.
+- Invalid/missing date values now render a safe placeholder rather than throwing `RangeError: Invalid time value`; unit regression coverage was added.
+- Phase 4 is **accepted on the exact candidate SHA**. PR #99 is ready to merge; verify post-merge CI before starting Phase 6.
 
 ## Previous Phase 4 failure evidence
 
@@ -34,7 +35,7 @@ Stale PR [#97](https://github.com/mdanasaaq-design/FocusOS/pull/97), head `64d11
 
 ## Deferred repository quality items
 
-The Phase 5 baseline recorded 12 npm audit advisories (3 moderate, 7 high, 2 critical), 23 lint warnings, an existing Vite chunk-size warning and GitHub Actions Node 20/setup-java deprecation notices. These remain tracked for later hardening. Do not introduce unrelated dependency upgrades in Phase 4.
+The verified Phase 4 candidate records 12 npm audit advisories (3 moderate, 7 high, 2 critical), 20 lint warnings, an existing Vite chunk-size warning and GitHub Actions Node 20/setup-java deprecation notices. These remain tracked for later hardening. Do not introduce unrelated dependency upgrades in Phase 4.
 
 ## Local and production
 

@@ -2,7 +2,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current phase:** Phase 4 — Frontend application foundation (active)  
+**Current phase:** Phase 4 accepted; Phase 6 is next after merge verification  
 **Phase 5:** Complete and merged; preserve its contracts.  
 **Last reconciled:** 2026-12-25
 
@@ -15,17 +15,17 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Phase 3 — UI and design system; PR #95 merged and PR #96 correction merged.
 - [x] Preserve the existing React/Vite/Firebase application and working Page, Node, Tool and feature implementations.
 
-## Phase 4 — Frontend application foundation (ACTIVE)
-**Status: Implemented candidate; exact-head verification pending.** PR #99 is the current integration candidate, based on Phase 5-complete main. PR #97 is stale and must not be merged.
-- [ ] Verify one UID-scoped PreferenceRuntime and authenticated Gate mounted above routes; signed-out Login/ProfileSetup and profile/preference recovery work.
-- [ ] Verify shared config subscription, loading/ready/error/retry and acknowledged writes; remove duplicate config/preference reads from migrated consumers.
-- [ ] Verify dirty draft preservation, locale/timezone validation and remote snapshot merge.
-- [ ] Verify date/time/locale/timezone across Dashboard, Calendar, Timetable, TimePicker and Page values; Gregorian primary and optional secondary Hijri.
-- [ ] Verify consolidated global preferences and Pages as the sole Page Builder.
-- [ ] Verify mobile Sidebar inert/focus/Escape/backdrop/focus restoration, RTL placement and blocked-storage fallback.
-- [ ] Verify hidden-parent child Page visibility and owning Page context for embedded Tool Views.
-- [ ] Pass exact-head lint, unit, build, Firestore emulator and authenticated Playwright suites with no Phase 5 regression.
-- [ ] Review diff, update docs and pass Phase 4 exit gate.
+## Phase 4 — Frontend application foundation (ACCEPTED)
+**Status: Exact-head verified; PR #99 merge and post-merge CI pending.** Head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19`, CI #51766466114 passed verify, five Firestore emulator suites and authenticated Playwright (36/36). PR #97 is stale and must not be merged.
+- [x] Verify one UID-scoped PreferenceRuntime and authenticated Gate mounted above routes; signed-out Login/ProfileSetup and profile/preference recovery work.
+- [x] Verify shared config subscription, loading/ready/error/retry and acknowledged writes; remove duplicate config/preference reads from migrated consumers.
+- [x] Verify dirty draft preservation, locale/timezone validation and remote snapshot merge.
+- [x] Verify date/time/locale/timezone across Dashboard, Calendar, Timetable, TimePicker and Page values; Gregorian primary and optional secondary Hijri.
+- [x] Verify consolidated global preferences and Pages as the sole Page Builder.
+- [x] Verify mobile Sidebar inert/focus/Escape/backdrop/focus restoration, RTL placement and blocked-storage fallback.
+- [x] Verify hidden-parent child Page visibility and owning Page context for embedded Tool Views.
+- [x] Pass exact-head lint, unit, build, Firestore emulator and authenticated Playwright suites with no Phase 5 regression.
+- [x] Review diff, update docs and pass Phase 4 exit gate.
 
 ## Phase 5 — Authentication and user identity (COMPLETE)
 **Status: Complete and verified.** Exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed all required checks including 30 authenticated browser tests.
@@ -89,4 +89,4 @@ Phase 4 owns the application shell, shared preferences and navigation foundation
 - [ ] Obtain explicit approval; deploy approved artifacts and record sign-off.
 
 ## Immediate next action
-Complete Phase 4 candidate verification on PR #99, fix any reproduced failures, update exact-head evidence and merge only after all exit criteria pass. Do not start Phase 6 before Phase 4 acceptance.
+Merge accepted PR #99, verify the merge SHA and post-merge CI, then start Phase 6. Do not deploy production or change Firestore rules as part of this handoff.
