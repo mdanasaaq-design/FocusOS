@@ -1329,7 +1329,8 @@ test.describe("FocusOS core regression", () => {
     const locale = page.getByPlaceholder("en-IN");
     const timeZone = page.getByPlaceholder("Asia/Kolkata");
 
-    const initialTimeZone = await page.evaluate(() => document.documentElement.dataset.timeZone);
+    const initialTimeZone = await timeZone.inputValue();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe(initialTimeZone);
     await locale.fill("en-AU");
     await timeZone.fill("Pacific/Auckland");
     await expect(locale).toHaveValue("en-AU");
