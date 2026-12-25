@@ -1139,7 +1139,10 @@ test.describe("FocusOS core regression", () => {
     await expect(trigger).toBeFocused();
 
     await trigger.click();
-    await page.getByRole("button", { name: "Close navigation overlay" }).click();
+    const drawerBox = await drawer.boundingBox();
+    const viewport = page.viewportSize();
+    const outsideX = drawerBox.x < viewport.width / 2 ? viewport.width - 20 : 20;
+    await page.getByRole("button", { name: "Close navigation overlay" }).click({ position: { x: outsideX, y: 40 } });
     await expect(drawer).toHaveAttribute("aria-hidden", "true");
   });
 
@@ -1252,9 +1255,13 @@ test.describe("FocusOS core regression", () => {
       };
     });
     await login(page);
-    await expect(page.locator('#focusos-navigation-drawer a[href="/pages"]')).toBeVisible();
-    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
     await expect(page.getByRole("dialog", { name: "Main navigation" })).toBeVisible();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
+    await expect(page).toHaveURL(/\/pages$/);
   });
 
   test("locale and timezone drafts preserve typing and validate before persistence", async ({ page }) => {
@@ -1336,7 +1343,7 @@ test.describe("FocusOS core regression", () => {
   test("personal time format persists after reload", async ({ page }) => {
     await login(page);
     await page.goto("/settings");
-    await expect(page.getByRole("heading", { name: "Dashboard & personal settings", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
 
     const timeFormat = page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox");
     await timeFormat.selectOption("12h");
