@@ -1213,13 +1213,13 @@ test.describe("FocusOS core regression", () => {
     expect(before.active).toBe(1);
 
     await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
-    await expect(page).toHaveURL(/\\/pages$/);
+    await expect(page).toHaveURL(new RegExp("/pages$"));
     await page.locator('#focusos-navigation-drawer a[href="/calendar"]').click();
-    await expect(page).toHaveURL(/\\/calendar$/);
+    await expect(page).toHaveURL(new RegExp("/calendar$"));
     await page.locator('#focusos-navigation-drawer a[href="/tools"]').click();
-    await expect(page).toHaveURL(/\\/tools$/);
+    await expect(page).toHaveURL(new RegExp("/tools$"));
     await page.locator('#focusos-navigation-drawer a[href="/settings"]').click();
-    await expect(page).toHaveURL(/\\/settings$/);
+    await expect(page).toHaveURL(new RegExp("/settings$"));
 
     const after = await readSubscriptions();
     expect(after.active).toBe(1);
