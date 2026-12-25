@@ -30,7 +30,7 @@ Every phase is assessed against:
 - **Phase 4 — Frontend application foundation:** accepted on PR #99 exact head `50196eb68e0f92b3400a61ce7a409c83feb8d91a`; CI #51768328078 passed all gates including 38/38 authenticated browser tests; merge pending.
 
 ## Phase 4 — Frontend application foundation
-**Status: ACCEPTED — exact-head verification passed; merge pending.** PR #99 head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19` passed CI #51766466114: lint, unit tests, production build, five Firestore emulator suites and authenticated Playwright (36/36). Stale PR #97 must not be merged.
+**Status: ACCEPTED — exact-head verification passed; merge pending.** PR #99 head `50196eb68e0f92b3400a61ce7a409c83feb8d91a` passed CI #51768328078: lint, unit tests, production build, five Firestore emulator suites and authenticated Playwright (38/38). Stale PR #97 must not be merged.
 
 Scope and exit criteria:
 - One authenticated Gate and one UID-scoped PreferenceRuntime mount above route navigation. Signed-out Login and ProfileSetup remain reachable; profile and preference failures expose recovery.
