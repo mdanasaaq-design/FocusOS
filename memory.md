@@ -14,7 +14,16 @@
 - The user is product owner. ChatGPT owns architecture, implementation, integration and GitHub changes; Claude reviews/documentation; Perplexity researches when needed. Do not use Antigravity.
 - Execute one phase at a time. Do not implement later phases in parallel. Preserve existing user data and contracts; ask before destructive production operations, migrations, security-sensitive Firebase changes or deployment.
 
-## Current repository state — 2026-12-21
+## Current repository state — 2026-12-25
+
+- Verified main is `2ba995ce0c31faf5d90b0fa445b6b1b4c434c874`; Phase 5 authentication/identity is complete and merged. Post-merge CI #51609864298 and Cloud Smoke #51609864507 passed.
+- Phases 0–3 and Phase 5 are complete. The product owner reopened Phase 4 and directed that it be completed before Phase 6.
+- Current Phase 4 integration candidate: PR #99, branch `phase/4-frontend-application-foundation-v2`, latest branch head `5919203d12fb7a463c484261e27d5b6815179529`. Runtime code head `5c74cebe6530122c83d84c5c9ec729d7a2327abc` passed the verify job in CI #51761919759; the authenticated emulator/browser job was still running at last check. Documentation-only commits follow the tested code head.
+- PR #97 is the stale pre-Phase-5 branch and must not be merged. It failed authenticated browser CI #51598480873 and diverged from current main.
+- Phase 4 scope includes the shared authenticated Gate/PreferenceRuntime, preference consolidation and propagation, responsive/RTL navigation behavior, Page/Tool navigation context and regression coverage. Phase 5 AuthProvider, UID isolation, profile recovery and onboarding contracts must remain intact.
+- No production deployment, Firestore rules deployment or production-data operation has been performed. Local Windows working-tree state remains unknown; GitHub is the tracked-file source of truth.
+
+## Historical repository state — 2026-12-21 (superseded)
 
 - `main`: 147 tracked files, 72 under src; includes Phase 1 PR #93 squash merge `76702e2dd81e6131cbee55fe5a2f7102f616907e`. The audited e6acb1d baseline has 150 tracked files, 77 under src; five domain modules are only on the unmerged PR #91 branch and are not assumed present in the Phase 1 branch.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
