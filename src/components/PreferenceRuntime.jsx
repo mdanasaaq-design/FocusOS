@@ -32,7 +32,9 @@ export default function PreferenceRuntime({ children }) {
     return () => { active = false; unsubscribe(); };
   }, [uid, retryKey]);
   const current = uid && snapshot?.uid === uid ? snapshot : { uid, status: uid ? "loading" : "idle", config: null, preferences: DEFAULT_PREFERENCES, error: null };
-  useEffect(() => { if (current.status === "ready") applyPreferencesToDocument(current.preferences); }, [current.status, current.preferences]);
+  useEffect(() => {
+    applyPreferencesToDocument(current.status === "ready" ? current.preferences : DEFAULT_PREFERENCES);
+  }, [current.status, current.preferences]);
   const retry = () => { setSnapshot(null); setRetryKey((value) => value + 1); };
   async function saveConfig(patch) {
     if (!uid) throw new Error("An authenticated account is required to save settings.");
