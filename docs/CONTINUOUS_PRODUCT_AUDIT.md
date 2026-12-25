@@ -1,10 +1,10 @@
 # FocusOS — Continuous Product, Architecture and Release Audit
 
-**Status:** Phase 0 baseline audit exit passed. Phase 4 and Phase 5 are accepted; Phase 6 is next after PR #99 merge and post-merge verification. Nine Phase 4 findings are verified/closed; five remain partially open for broader owning-phase work.
+**Status:** Phase 0 baseline audit exit passed. Phase 4 and Phase 5 are accepted; Phase 6 is next after PR #99 merge and post-merge verification. Ten Phase 4-owned findings and two Phase 2-owned findings are verified/closed; three Phase 4 findings remain partially open for broader owning-phase work.
 
 ## Phase 4 acceptance reconciliation — 2026-12-25
 
-PR #99 code head `534c600e7e1d2ef211e89746dd4ef98f5e8a3d19` passed CI #51766466114: lint, unit tests, production build, five Firestore emulator suites and authenticated Playwright **36/36**. Closed Phase 4 findings: AUD-008, AUD-014, AUD-032, AUD-033, AUD-048, AUD-074, AUD-076, AUD-083 and AUD-085. Partially verified and retained as open for broader scope: AUD-030, AUD-051, AUD-054, AUD-073 and AUD-087.
+PR #99 code head `50196eb68e0f92b3400a61ce7a409c83feb8d91a` passed CI #51768328078: lint, unit tests, production build, five Firestore emulator suites and authenticated Playwright **38/38**. Closed Phase 4-owned findings: AUD-008, AUD-014, AUD-032, AUD-048, AUD-054, AUD-073, AUD-074, AUD-076, AUD-083 and AUD-085. Phase 4 work also resolved Phase 2-owned findings AUD-007 and AUD-033. Partially verified and retained as open for broader scope: AUD-030, AUD-051 and AUD-087.
 **Started:** 2026-12-08  
 **Audited repository:** `mdanasaaq-design/FocusOS`  
 **Audited implementation baseline:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
@@ -201,7 +201,7 @@ The 150-file inventory and source import scan are complete. Every tracked source
 ### AUD-007 — Duplicate Page Builder controls in Settings
 
 **Severity:** P2 UX/navigation duplication  
-**Status:** Verified closed in Phase 4 — one shared preference/config runtime and one authoritative global preference editor; exact-head CI #51766466114 passed.  
+**Status:** Verified closed in Phase 4 — one shared preference/config runtime and one authoritative global preference editor; exact-head CI #51768328078 passed.  
 **Sources:** `design.md` §7 and §9; `prd.md` §4; `src/pages/Settings.jsx` Page management section; `src/pages/Pages.jsx`  
 **Observed behavior:** The Pages area is documented as the canonical Page Builder, but Settings also contains Page creation, Page selection, Page identity editing, fields, child-content, capabilities, navigation visibility/order and save controls. This duplicates much of the Pages editor and creates two places to manage the same Page.  
 **Risk:** Users may not know which editor is authoritative, controls may drift, and a change saved in one surface may appear missing or behave differently in the other.  
@@ -215,7 +215,7 @@ Create and maintain a traceability table as requirements are reconciled:
 | Requirement ID | Owner-approved expected behavior | Source of truth | Implementation files | Tests/evidence | Status | Release gate |
 |---|---|---|---|---|---|---|
 | PROD-01 | Fixed system areas are Dashboard, Pages, Calendar and Settings; Tools are separate | prd.md; PRODUCT_DIRECTION.md; design.md | src/App.jsx; src/components/Sidebar.jsx; src/pages/ToolLauncher.jsx | Playwright navigation coverage; exact-head CI | Partial — legacy routes remain |
-| PAGE-01 | Pages is the sole Page Builder; Pages can be nested and configured without forcing navigation visibility | prd.md; design.md; D-002 | src/pages/Pages.jsx; src/pages/Settings.jsx; src/data/pages.js; src/domain/pageTree.js | scripts/test-pageTree.mjs; scripts/test-pageLifecycle-data.mjs; Playwright Page flows | Partial; duplicate Settings builder remains (AUD-007/AUD-033) |
+| PAGE-01 | Pages is the sole Page Builder; Pages can be nested and configured without forcing navigation visibility | prd.md; design.md; D-002 | src/pages/Pages.jsx; src/pages/Settings.jsx; src/data/pages.js; src/domain/pageTree.js | scripts/test-pageTree.mjs; scripts/test-pageLifecycle-data.mjs; authenticated Phase 4 Playwright | Verified closed — Pages is the sole Page Builder; duplicate Settings Page controls are removed and Settings-only behavior remains (AUD-007/AUD-033) |
 | NODE-01 | Nodes have a separate hierarchy and parentId is authoritative; path is derived | architecture.md; D-002 | src/data/nodes.js; src/domain/nodeTree.js; src/application/nodePathWrites.js | scripts/test-nodeTree.mjs; scripts/test-nodePathRepair-emulator.mjs | Hierarchy/path slices verified; lifecycle and mutation-history gaps remain (AUD-036/AUD-055) |
 | TOOL-01 | Standalone and Page-embedded Tool Views use the same record identity | architecture.md; design.md | src/tools/registry.js; src/data/capabilityActivity.js; src/pages/StandaloneTool.jsx; src/components/PageCapabilityRuntime.jsx | tests/tool-registry.test.js; shared-record emulator; Playwright | Partial; runtime decomposition and semantics remain |
 | AUTH-01 | Protected routes and Firestore records are owner-scoped | prd.md §9/11; architecture.md §7.6 | src/lib/auth.jsx; src/lib/firebase.js; firestore.rules | Authenticated Playwright; scripts/test-firestore-rules.mjs | Owner-rule slices pass in CI; onboarding and direct UID-boundary state remain open (AUD-028/AUD-049) |
@@ -247,7 +247,7 @@ Create and maintain a traceability table as requirements are reconciled:
 | TIME-01 | Timetables support safe entry editing, activation, completion history and approved Calendar integration | prd.md; PRODUCT_DIRECTION.md; D-018 | src/pages/Timetables.jsx; src/lib/timetable.js; src/components/TimePicker.jsx; src/lib/data.js | tests/timetable.test.js; Timetables Playwright flow; emulator | D-018 accepted: non-primary compatibility route; activation batch limit, completion query scope, orphaned completion keys and minute rounding remain open (AUD-042/AUD-065/AUD-066/AUD-095) | Phase 8 |
 | CUSTOM-01 | User-defined capabilities support typed/required fields and complete create/read/update/archive history across Page views | architecture.md §7.3; prd.md; D-003 | src/data/userCapabilities.js; src/components/NodeCapabilityDataEditor.jsx; src/components/PageCapabilityRuntime.jsx | Node custom-field Playwright flow; no Page custom-record history E2E | Partial; field validation, retry idempotency and Page record history/management remain incomplete (AUD-046/AUD-067/AUD-097) | Phase 6/7 |
 | DASH-02 | Dashboard Page/Node widgets show live source data and distinguish empty from failed reads | prd.md; design.md | src/pages/Dashboard.jsx; src/components/DashboardBuilder.jsx; src/modules/dashboard.js | tests/dashboardMetrics.test.mjs; Dashboard Playwright flow | Partial; Page/Node bindings are placeholders and subscription failures lack feedback/retry (AUD-044/AUD-071) | Phase 9 |
-| SET-01 | Identity, greeting, language/region, date/time, calendar, theme, density, contrast and accessibility preferences are editable and persist consistently across the application | prd.md §§9–10; architecture.md §8; design.md §9 | src/pages/Settings.jsx; src/components/SystemPreferences.jsx; src/components/PreferenceRuntime.jsx; src/lib/preferences.js; src/lib/i18n.js | tests/preferences.test.mjs; tests/core.test.js; authenticated Phase 4 Playwright | Phase 4 verifies one editor/store, date/time application, storage recovery and validated locale/timezone drafts; partial translations, remote-snapshot conflict instrumentation, contrast/density and full RTL remain (AUD-051/AUD-053/AUD-054/AUD-073/AUD-087) | Phase 1/2/9/10 |
+| SET-01 | Identity, greeting, language/region, date/time, calendar, theme, density, contrast and accessibility preferences are editable and persist consistently across the application | prd.md §§9–10; architecture.md §8; design.md §9 | src/pages/Settings.jsx; src/components/SystemPreferences.jsx; src/components/PreferenceRuntime.jsx; src/lib/preferences.js; src/lib/i18n.js | tests/preferences.test.mjs; tests/core.test.js; authenticated Phase 4 Playwright | Phase 4 verifies one editor/store, one active config listener, date/time application, storage recovery, validated locale/timezone drafts and cross-session dirty-draft preservation; partial translations, contrast/density and full RTL remain (AUD-051/AUD-053/AUD-087) | Phase 1/2/9/10 |
 | UX-02 | Responsive, keyboard, screen-reader, contrast, density, reduced-motion, RTL and translation behavior matches the advertised support | design.md; PRODUCT_DIRECTION.md; D-021 | src/index.css; src/components/Sidebar.jsx; src/components/SystemPreferences.jsx; src/lib/i18n.js | Phase 4 authenticated browser coverage plus remaining Phase 10 QA | Partial; core mobile focus management, storage fallback and desktop/mobile RTL navigation are verified; full translations, chart descriptions, contrast/density and RTL form/overflow QA remain (AUD-051/AUD-053/AUD-087) | Phase 10 |
 | PERF-01 | Initial bundle, subscription count, query volume and long-lived history scale within measured budgets | architecture.md; roadmap Phase 10 | src/App.jsx; src/components/PageCapabilityRuntime.jsx; src/data/capabilityActivity.js; src/pages/Dashboard.jsx | Vite build; CI; no query-cost benchmark | Open; initial/shared chunk 647.96 KB, unbounded Activity reads and N+1/legacy reads remain (AUD-016/AUD-041/AUD-050/AUD-072/AUD-091/AUD-092) | Phase 10 |
 | TEST-01 | Required unit, emulator, browser, accessibility and production smoke suites run on a consistent supported runtime | AGENTS.md; roadmap Phase 10/11 | package.json; .github/workflows/ci.yml; .github/workflows/production-smoke.yml; Playwright configs | Phase 3 exact-head CI #51079631267 passed; six tagged @phase3 route-level checks remain outside the standard E2E job; progress script manual-only | Partial; broader accessibility coverage, progress coverage, Node runtime alignment and local E2E reproducibility remain open (AUD-019/AUD-078/AUD-100–AUD-102) | Phase 10 |
@@ -329,15 +329,15 @@ The manifest is defined in src/data/exportManifest.js. Export and restore are im
 
 ### Primary owner phase for all active findings
 
-The following assigns exactly one primary implementation owner phase to each of the 95 active findings. Seven Phase 0 documentation/audit findings (AUD-001, AUD-002, AUD-003, AUD-021, AUD-105, AUD-106 and AUD-107) and three Phase 1 findings (AUD-045, AUD-052 and AUD-058) are verified and closed. AUD-022, AUD-068 and AUD-109 are withdrawn; AUD-026 and AUD-093 were never issued. Secondary dependencies remain documented in each finding.
+The following assigns exactly one primary implementation owner phase to each of the 83 active findings. Seven Phase 0 documentation/audit findings (AUD-001, AUD-002, AUD-003, AUD-021, AUD-105, AUD-106 and AUD-107) and three Phase 1 findings (AUD-045, AUD-052 and AUD-058) are verified and closed. AUD-022, AUD-068 and AUD-109 are withdrawn; AUD-026 and AUD-093 were never issued. Secondary dependencies remain documented in each finding.
 
 | Owner phase | Active finding IDs |
 |---|---|
 | Phase 0 — Product definition and audit | None — all Phase 0 findings are verified and closed |
 | Phase 1 — Architecture and engineering contracts | None — all Phase 1-owned audit findings are verified or transferred |
-| Phase 2 — UX and information architecture | AUD-005, AUD-006, AUD-007, AUD-020, AUD-033 |
+| Phase 2 — UX and information architecture | AUD-005, AUD-006, AUD-020 |
 | Phase 3 — UI and design system | AUD-004, AUD-053, AUD-095 |
-| Phase 4 — Frontend application foundation | AUD-008, AUD-014, AUD-030, AUD-032, AUD-048, AUD-051, AUD-054, AUD-073, AUD-074, AUD-076, AUD-083, AUD-085, AUD-087 |
+| Phase 4 — Frontend application foundation | AUD-030, AUD-051, AUD-087 |
 | Phase 5 — Authentication and identity | AUD-009, AUD-028, AUD-040, AUD-049 |
 | Phase 6 — Database and backend foundation | AUD-016, AUD-018, AUD-029, AUD-056, AUD-061, AUD-064, AUD-066, AUD-072, AUD-080, AUD-082, AUD-088, AUD-091, AUD-092 |
 | Phase 7 — Core product architecture and reusable platform | AUD-010, AUD-015, AUD-017, AUD-023, AUD-027, AUD-031, AUD-036, AUD-038, AUD-043, AUD-046, AUD-047, AUD-055, AUD-059, AUD-067, AUD-069, AUD-070, AUD-077, AUD-081, AUD-089, AUD-090, AUD-094, AUD-097, AUD-104, AUD-108 |
@@ -346,7 +346,7 @@ The following assigns exactly one primary implementation owner phase to each of 
 | Phase 10 — Product-wide quality and hardening | AUD-012, AUD-013, AUD-019, AUD-041, AUD-075, AUD-078, AUD-100, AUD-101, AUD-102, AUD-110 |
 | Phase 11 — Release and production readiness | AUD-057, AUD-060, AUD-079, AUD-103 |
 
-**Inventory validation:** 86 active IDs assigned exactly once; seven Phase 0, three Phase 1 and nine Phase 4 findings are verified/closed; five Phase 4 findings remain partially open; three withdrawn findings (AUD-022, AUD-068 and AUD-109) excluded. The per-finding evidence, correction and verification text remains in each finding section above. This ownership index is a sequencing map, not a declaration that any finding is fixed.
+**Inventory validation:** 83 active IDs assigned exactly once; seven Phase 0, three Phase 1, ten Phase 4-owned and two Phase 2-owned findings are verified/closed; three Phase 4 findings remain partially open; three withdrawn findings (AUD-022, AUD-068 and AUD-109) excluded. The per-finding evidence, correction and verification text remains in each finding section above. This ownership index is a sequencing map, not a declaration that any finding is fixed.
 
 ### Per-finding impact and verification acceptance matrix
 
@@ -596,7 +596,7 @@ Release readiness requires, at minimum:
 - The baseline contains 150 tracked files, including 77 under src/. FILE_OWNERSHIP_MATRIX.md assigns all 150 exactly once, with no missing, extra or duplicate paths.
 - All 77 tracked source files have been reviewed line by line. The complete 1,437-line PageCapabilityRuntime has been reviewed in contiguous ranges.
 - All nine unit/domain test files, all 57 E2E declarations/bodies/fixtures/helpers, all 16 test/support/config scripts, both GitHub Actions workflows, both Playwright configurations, the production smoke test and primary Firebase/Vite/Tailwind/PostCSS/Oxlint/public-asset configuration have received full-file line-by-line review. The generated package-lock was assessed through dependency-version and npm audit evidence, not manually line by line.
-- The audit records 86 active findings through AUD-110: 14 P1, 69 P2 and 3 P3; there are no active P0 findings. Seven Phase 0, three Phase 1 and nine Phase 4 findings are verified/closed; AUD-030 remains partially open for broader timezone/date arithmetic and recurrence work; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- The audit records 83 active findings through AUD-110: 14 P1, 66 P2 and 3 P3; there are no active P0 findings. Seven Phase 0, three Phase 1, ten Phase 4-owned and two Phase 2-owned findings are verified/closed; AUD-030, AUD-051 and AUD-087 remain partially open; AUD-022, AUD-068 and AUD-109 are withdrawn and retained for traceability.
 - All 14 PRD acceptance criteria have requirement IDs, source areas, evidence and owner phases. Detailed capability/caller/persistence/test gaps are explicitly recorded and assigned to later phases; the mapping does not imply feature acceptance.
 - The historical baseline CI run #47894059378 on e6acb1d reported 50 passed and one Goals timezone/date-boundary failure (AUD-011); that is not the latest verification. Phase 3's final exact-head CI #51079631267 passed its verify job, five Firestore emulator regression suites and all 27 authenticated browser tests. Six tagged @phase3 route-level tests remain outside the standard E2E job and are assigned to Phase 10.
 - The audit-only continuation has not run tests, lint, build, emulator or browser checks. It has not changed application source, dependencies, Firebase configuration, Firestore rules, production data or deployment.
@@ -610,7 +610,7 @@ Release readiness requires, at minimum:
 ### AUD-008 — Duplicate global preference editors
 
 **Severity:** P2  
-**Status:** Confirmed — Phase 4 consolidation required
+**Status:** Verified closed in Phase 4 — one authoritative global preference editor and shared preference state replace overlapping Settings editors; exact-head CI #51768328078 passed.
 
 SettingsHub renders SystemPreferences while Settings.jsx also exposes overlapping language, locale, time-zone, clock, greeting and calendar preferences. Both write overlapping values to the same user config document through separate component state. The controls expose different input options and can overwrite each other's changes. Establish one authoritative editor and shared preference state before freezing Settings.
 
@@ -1238,7 +1238,7 @@ In `src/lib/auth.jsx:31-48`, the `onAuthStateChanged` callback handles a non-nul
 ### AUD-054 — System Preferences normalizes every keystroke and can overwrite unsaved drafts
 
 **Severity:** P2 configuration UX and data integrity  
-**Status:** Phase 4 draft/validation correction verified — raw locale/timezone input is preserved until explicit save and invalid locale is rejected before persistence. Remote-snapshot conflict instrumentation remains open.
+**Status:** Verified closed in Phase 4 — raw regional-format drafts survive a remote timezone update from a second authenticated session; the draft saves without losing the remote field, and invalid locale is rejected before persistence. Exact-head Playwright passed.
 
 `src/components/SystemPreferences.jsx:14` replaces the entire local preferences state whenever the config subscription emits, even if the user has unsaved edits. Its `update()` and `updateNested()` handlers at lines 18-19 call `normalizePreferences()` on every input change. That normalizer immediately replaces invalid/incomplete timezone and locale values with defaults and replaces empty greeting/time-message text with defaults. Consequently, manually typing a multi-character IANA timezone or locale can reset the field on an intermediate keystroke; clearing and retyping greeting text can also be interrupted. A concurrent config snapshot can discard a dirty local draft without warning.
 
@@ -1463,7 +1463,7 @@ The Dashboard subscribes to the complete `deadlines`, `reminders`, `timetables`,
 ### AUD-073 — PreferenceRuntime and Sidebar create separate config listeners on every route mount
 
 **Severity:** P2 performance and experience consistency  
-**Status:** Phase 4 architecture correction verified by source review and route regression — one PreferenceRuntime owns the config subscription and migrated consumers use its context. Explicit active-listener count instrumentation remains open.
+**Status:** Verified closed in Phase 4 — an E2E-only subscription counter proves exactly one active config listener remains across Pages, Calendar, Tools and Settings route changes; cleanup is preserved. Exact-head Playwright passed.
 
 `PreferenceRuntime.jsx` exports `usePreferences()` as a hook that creates its own `subscribeConfig()` listener for each consumer, while the default `PreferenceRuntime` component creates a second listener to apply the same preferences to the document. `Layout.jsx` mounts both the Sidebar (which calls `usePreferences()`) and PreferenceRuntime, and the authenticated `Gate` is declared separately on each route. Navigating between routes therefore tears down and recreates these config listeners, causing repeated initial reads and independent asynchronous preference hydration. Other screens such as Dashboard also maintain their own config reads/listeners. This can briefly revert language/timezone/document settings to defaults and creates avoidable Firestore listener/read overhead.
 

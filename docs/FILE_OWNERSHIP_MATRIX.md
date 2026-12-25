@@ -224,23 +224,23 @@
 
 ## 3A. New implementation/test file assignments
 
-- scripts/test-dateContracts.mjs — Phase 1; regression coverage for canonical date keys, configured-timezone arithmetic, locale formatting and preference normalization.
-
-## 3A. New implementation/test file assignments
-
-- scripts/test-dateContracts.mjs — Phase 1; regression coverage for canonical date keys, configured-timezone arithmetic, locale formatting and preference normalization.
+- `docs/FILE_OWNERSHIP_MATRIX.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` — Phase 0; authoritative ownership and sequential phase contracts.
+- `docs/UI_DESIGN_SYSTEM.md`, `src/components/ui.jsx`, `src/lib/timePicker.js`, `tests/timePicker.test.js`, `tests/uiTokens.test.js` — Phase 3; shared design-system specification, primitives and regression tests.
+- `scripts/test-dateContracts.mjs` — Phase 1; regression coverage for canonical date keys, configured-timezone arithmetic, locale formatting and preference normalization.
+- `src/application/onboarding.js`, `src/application/profileAccess.js`, `tests/onboarding.test.js`, `tests/profileAccess.test.js` — Phase 5; onboarding and profile-access contracts with unit coverage.
+- `src/components/PreferenceRuntime.jsx`, `src/components/PreferenceStatus.jsx` — Phase 4; authenticated shared preference runtime and recoverable preference states.
 
 ## 3C. Phase 4 controlled cross-phase reopenings — 2026-12-25
 
-Phase 4 was reopened by the product owner after Phase 5 had already been accepted and merged. The following files retained their original primary owner and were reopened only for the bounded preference/navigation integration described here. Phase 4 passed exact-head CI #51766466114 (five emulator suites and Playwright 36/36); the reopened files are now re-frozen. This does not transfer ownership of their broader domain behavior.
+Phase 4 was reopened by the product owner after Phase 5 had already been accepted and merged. The following files retained their original primary owner and were reopened only for the bounded preference/navigation integration described here. Phase 4 passed exact-head CI #51768328078 (five emulator suites and Playwright 38/38); the reopened files are now re-frozen. This does not transfer ownership of their broader domain behavior.
 
 - **P1 — `src/lib/preferences.js`:** enforce the accepted Gregorian-primary/optional-secondary-Hijri contract and make the shared date formatter honor configured date style. No unrelated preference schema redesign.
 - **P3 — `src/components/TimePicker.jsx`:** render the shared 12-hour/24-hour preference while preserving canonical `HH:mm` values and the existing picker contract.
-- **P6 — `src/lib/data.js`:** add the optional error callback to `subscribeConfig` so PreferenceRuntime can expose recoverable read failures. Preserve the Phase 5 profile listener callback and all existing data adapters; no rules/schema change.
+- **P6 — `src/lib/data.js`:** add the optional error callback to `subscribeConfig` so PreferenceRuntime can expose recoverable read failures; add an E2E-only active/total/max subscription counter gated by `VITE_FOCUSOS_E2E_TESTS` to prove one listener across route changes. Preserve the Phase 5 profile listener callback and all data adapters; no production behavior, rules or schema change.
 - **P7 — `src/components/PageCapabilityRuntime.jsx`, `src/pages/NodeDetail.jsx`, `src/pages/UserPage.jsx`:** consume the shared timezone/preferences context and preserve existing Page/Node/Tool lifecycle and record identity.
 - **P8 — `src/pages/Calendar.jsx`, `src/pages/Timetables.jsx`:** consume shared date/time preferences and keep canonical date keys and `HH:mm` storage.
 - **P9 — `src/pages/Dashboard.jsx`:** consume the shared config/preferences snapshot and apply configured date/time behavior without adding duplicate listeners.
-- **P4 — `src/components/PreferenceStatus.jsx`:** new preference error/loading recovery surface with retry and sign-out actions; owned by the Phase 4 foundation.
+- **P4 — `src/components/PreferenceRuntime.jsx`, `src/components/PreferenceStatus.jsx`:** shared authenticated preference/config runtime and recoverable loading/error surface with retry and sign-out actions; owned by the Phase 4 foundation.
 - **P10 — `e2e/focusos.spec.mjs`, `tests/preferences.test.mjs`:** Phase 4 regression coverage; keep the broad integration harness under its existing P10 ownership.
 
 All reopened files were re-frozen after Phase 4 acceptance. Any further changes by their primary owner phases must preserve the shared contracts established here and carry focused regression coverage.
