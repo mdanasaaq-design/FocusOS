@@ -2,9 +2,10 @@
 
 These rules apply to every person or agent making changes in this repository. Follow them before planning, editing, testing, committing, or reporting work.
 
-## Current execution directive — 2026-12-24
+## Current execution directive — 2026-12-25
 
-Phases 0–3 are complete. Phase 4 is parked by product-owner direction; Phase 5 authentication is active. Do not resume Phase 4 or use it as a dependency. Reassign remaining work according to the master roadmap. Never repeat completed planning; update affected active Markdown documents in the same work batch. Historical evidence is not current status.
+Phases 0–3 are complete and merged; Phase 5 authentication and identity is complete and merged. Phase 4 frontend application foundation has been reopened by the product owner and is the active phase. Complete Phase 4 before starting Phase 6. PR #99 is the current integration candidate, based on the Phase 5-complete main branch; PR #97 is the stale predecessor and must not be merged. Preserve all Phase 5 authentication, UID-isolation and onboarding fixes. Do not restart completed phases or rebuild existing modules. Update affected active Markdown documents with each implementation batch. Historical evidence is not current status.
+
 
 ## 1. Product and technical sources of truth
 
