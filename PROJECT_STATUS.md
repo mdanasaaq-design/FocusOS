@@ -79,6 +79,23 @@ Initial current-main source inspection confirms these Phase 6 risks; this is not
 - Production release remains blocked by tracked preflight/project-pinning/security-header and provenance work in Phase 11. No production deployment or Firestore rules deployment was performed.
 - Local Windows environment and working tree have not been inspected in this transition.
 
+## Pre-implementation protocol gate
+
+| Protocol stage | FocusOS evidence | Status |
+|---|---|---|
+| Mission and quality standard | Existing product is evaluated on Engineering, Product and Experience; no greenfield rebuild. | Complete |
+| Project identification | Live repository, default branch, main SHA, open PRs/issues and CI inspected. | Complete |
+| Discovery | Single-owner product, user-defined Pages/Nodes, core workflows, non-goals and constraints are captured in PRD/Product Direction. | Complete |
+| Research | Existing APP_BENCHMARK retained as historical product research. No new competitor or stack research was commissioned because no material product/vendor choice is pending. | Complete for current scope |
+| Product requirements | PRD records functional/non-functional scope, first-release boundaries, acceptance criteria and measurable first-release success measures. | Complete |
+| Technology selection | Existing React/Vite/Firebase stack retained; exact dependency versions, Node range, CI and operational constraints recorded in TECH_STACK.md. | Complete |
+| Existing-project audit | Phase 0 audit accepted; current repository tree, modules, data boundaries, rules, indexes, CI, PRs and critical Phase 6 source paths rechecked. Local working tree remains inaccessible. | Complete for remote scope; local state blocked |
+| Documentation system | Protocol's canonical document names mapped to existing FocusOS sources; database schema and deployment guides added where no focused source existed; stale instructions reconciled. | Prepared in PR #100; CI pending |
+| Product/architecture blueprint | Page, Node, Capability, Tool, Tool View, record, ownership, layer, workflow and phase boundaries reconciled to accepted decisions. | Prepared in PR #100; CI pending |
+| Implementation readiness | Phase 6 is next, but detailed query/caller inventory, test/failure plan and acceptance design must be completed before code edits. | Not yet passed |
+
+**Implementation remains gated.** Do not begin Phase 6 application changes until PR #100's exact-head CI passes and the remaining Phase 6 preflight is documented. Phase 4 remains parked.
+
 ## Execution protocol document mapping
 
 The generic protocol's canonical document names are mapped to existing FocusOS sources to avoid competing duplicate files:
