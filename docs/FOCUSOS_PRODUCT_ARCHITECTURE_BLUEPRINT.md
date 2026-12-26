@@ -147,6 +147,8 @@ A phase passes only when its exact acceptance criteria are verified on the inten
 | UI tokens and components | `docs/UI_DESIGN_SYSTEM.md` |
 | Durable decisions | `docs/DECISIONS.md` |
 | Stack and runtime constraints | `TECH_STACK.md` |
+| Firestore collection inventory, indexes and persistence contracts | `docs/DATABASE_SCHEMA.md` |
+| Environment, release and rollback boundaries | `DEPLOYMENT.md` |
 | Phase order and exit gates | `docs/MASTER_DEVELOPMENT_ROADMAP.md` |
 | File ownership and freeze policy | `docs/FILE_OWNERSHIP_MATRIX.md` |
 | Audit findings and traceability | `docs/CONTINUOUS_PRODUCT_AUDIT.md` |
