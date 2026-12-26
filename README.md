@@ -34,6 +34,8 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - [Product direction](PRODUCT_DIRECTION.md) — user-facing product contract.
 - [Approved technology stack](TECH_STACK.md) — existing stack, runtime and CI constraints.
 - [Product and architecture blueprint](docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md) — reconciled system blueprint.
+- [Firestore schema](docs/DATABASE_SCHEMA.md) — current collection inventory, relationships, ownership, indexes, lifecycle and migration risks.
+- [Deployment guide](DEPLOYMENT.md) — environment, verification, release blockers and rollback boundaries.
 
 ## Project identity
 
@@ -145,7 +147,7 @@ node scripts/test-progress.mjs
 
 ## Firebase deployment
 
-> **Reference commands only — deployment is currently blocked.** Do not execute these commands until AUD-060 and AUD-079 are corrected and the owner explicitly approves the operation.
+> **Reference commands only — deployment is currently blocked.** Do not deploy until AUD-060, AUD-079 and AUD-103 are corrected and the owner explicitly approves the operation. See `DEPLOYMENT.md` for the complete environment and release gate.
 
 ```bash
 npm run build
@@ -166,6 +168,8 @@ firebase deploy --only firestore:rules --project focusos-7cd08
 - `prd.md` — intended product behavior and acceptance criteria
 - `architecture.md` — technical contracts, domain boundaries, and data-integrity rules
 - `TECH_STACK.md` — approved technology stack and runtime constraints
+- `docs/DATABASE_SCHEMA.md` — observed Firestore schema, data ownership, query/index and backup contracts
+- `DEPLOYMENT.md` — environment, release preflight, deployment blockers and rollback boundaries
 - `design.md` — visual, interaction, responsive, and accessibility rules
 - `docs/DECISIONS.md` — durable product and architecture decisions
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md` — sole active sequential phase plan and exit gates
