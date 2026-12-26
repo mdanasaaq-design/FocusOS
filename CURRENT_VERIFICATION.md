@@ -1,56 +1,62 @@
 # FocusOS — Current Verification
 
-**Last reconciled:** 2026-12-24  
-**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
-**Phase 4:** Parked; PR #97 remains open/unmerged.
+**Last reconciled:** 2026-12-26  
+**Repository:** `mdanasaaq-design/FocusOS`  
+**Current main SHA:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
+**Current phase:** Phase 6 — Database and backend foundation  
+**Phase 4:** Parked; not complete and not a dependency gate.
+
+## Current mainline CI
+
+- Commit: `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`
+- Commit message: `docs: remove GPT project execution protocol`
+- GitHub Actions run: [#51945479421](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51945479421)
+- Result: **Passed**.
+- Scope: the repository's configured CI workflow on this exact main SHA.
+- This result does not establish production deployment correctness or local Windows working-tree state.
 
 ## Completed phase evidence
+
 - Phase 0 exit gate accepted 2026-12-21.
 - Phase 1 accepted and merged through PR #93.
 - Phase 2 accepted and merged through PR #94.
-- Phase 3 exact-head CI #51079631267 passed lint, unit/regression, build, five Firestore emulator suites and authenticated browser acceptance (27/27); PR #95 merged.
-- Phase 3 locale-fallback correction merged through PR #96 as c1dc9be.
+- Phase 3 exact-head CI #51079631267 passed lint, unit/regression, build, five Firestore emulator suites and authenticated browser acceptance (27/27); PR #95 merged. PR #96 contains the merged locale-fallback correction.
+- Phase 5 authentication accepted on exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028`; CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30).
+
+## Phase 5 acceptance detail
+
+Verified on the exact Phase 5 PR head:
+- Sign-in, account creation, sign-out, remembered-session restoration, expired-session handling and protected routes.
+- Direct account A-to-B switching clears previous protected state and prevents cross-account data leakage.
+- Profile permission/network failures expose retry and sign-out recovery.
+- Onboarding completion is written only after required writes succeed; first-Page creation is stable and retry-safe.
+- Password reset uses non-enumerating user-facing behavior.
+- Unit tests cover onboarding write ordering, partial failure and retry/idempotency.
+
+Historical CI detail for that SHA:
+- `npm ci`, lint, `npm test` and production build passed.
+- Five Firestore emulator suites passed.
+- Authenticated Playwright passed 30/30.
+- Historical warnings: npm audit reported 12 advisories (3 moderate, 7 high, 2 critical); lint had 23 warnings; Vite emitted an existing chunk-size warning. These must be rechecked at the current Phase 6/10 baseline.
 
 ## Parked Phase 4 evidence — not an active gate
-Prior PR #97 CI #51566042114: verify and Firestore emulator checks passed; authenticated Playwright failed (13 passed, 20 failed). The common symptom was the login helper failing to find Pages navigation after sign-in. Root cause was not established. The signed-out Gate null-profile guard is committed in src/App.jsx (81da9c3), but complete authenticated workflow acceptance was not demonstrated.
 
-The product owner has parked Phase 4. Do not continue shell/navigation/preference work or use this failed suite as a Phase 5 prerequisite. If focused Phase 5 tests reveal a reproducible Auth/security defect, fix that defect narrowly; leave unrelated shell failures parked for Phase 10.
+- PR #97 is an older unmerged Phase 4 branch. Its CI #51566042114 passed verify/emulator checks but authenticated Playwright failed (13 passed, 20 failed); the common symptom was Pages navigation not found after sign-in. Root cause was not established.
+- PR #99 is a separate, newer Phase 4 candidate and remains open/unmerged. Its inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed both configured check jobs in CI #51770012365. The branch is 37 commits ahead and 2 commits behind current main; its PR base is stale. These results are branch-specific and do not make Phase 4 accepted.
+- The product owner has directed that Phase 4 remain parked. Do not merge or continue it as part of the active sequence. Reassess its candidate changes only if the owner reopens that scope or a narrowly reproduced security/data-loss defect blocks active work.
 
-## Phase 5 verification
-**Status: COMPLETE — exact-head acceptance passed.**
+## Current implementation verification boundary
 
-**Repository:** `mdanasaaq-design/FocusOS`  
-**Branch:** `phase/5-authentication-identity`  
-**PR:** [#98](https://github.com/mdanasaaq-design/FocusOS/pull/98)  
-**Exact verified head:** `6c81a6d5ea135334f05d665eeac769925dab7028`  
-**CI run:** [#51607950411](https://github.com/mdanasaaq-design/FocusOS/actions/runs/51607950411) — verify and e2e passed.
+No Phase 6 application changes or local tests have been performed in this pre-implementation documentation transition. Current main CI is green, but the database/backend acceptance items in the roadmap remain queued and unverified on the current baseline.
 
-### Verify job — passed
-- `npm ci` — passed; npm audit reported 12 advisories (3 moderate, 7 high, 2 critical).
-- `npm run lint` — passed with 23 warnings and zero errors.
-- `npm test` — passed, including `tests/onboarding.test.js` recovery/idempotency and `tests/profileAccess.test.js` permission/network guidance cases.
-- `npm run build` — passed; 1,899 modules transformed. Existing Vite chunk-size warning remains.
+## Deferred repository quality and release items
 
-### Emulator and authenticated browser job — passed
-- Firestore owner-only rules regression passed.
-- Backup/restore emulator regression passed.
-- Node path-repair failure/retry regression passed.
-- Page lifecycle failure/retry regression passed.
-- Shared-record and independent view-configuration regression passed.
-- Authenticated Playwright: **30 passed, zero failed**. Coverage includes sign-in/out, remembered-session restoration, expired-session handling, protected routes, direct account A-to-B switching without data leakage, profile permission-error retry, onboarding first-Page persistence, and non-enumerating password reset for existing and unknown addresses.
+- Recheck npm advisories and lint warnings at the Phase 6 baseline; historical counts are not assumed current.
+- Review Vite bundle composition and performance in Phase 10.
+- Production configuration preflight, explicit Firebase project pinning, Hosting security headers, source provenance, rules/indexes and rollback remain Phase 11 release work.
+- No production deployment, Firestore rules deployment or production-data operation was performed.
+- The local Windows working tree has not been inspected. Do not assume it is clean.
 
-### Phase 5 exit decision
-All Phase 5 acceptance criteria passed on the exact PR head. Auth identity is UID-scoped, profile listener failures expose retry/sign-out recovery, onboarding completion is the final persistence write, deterministic first-Page creation is transaction-based and retry-safe, and password recovery is non-enumerating. No unresolved P0 authentication/security issue was found. Phase 5 is complete; Phase 6 is queued.
+## Evidence rules
 
-### Deferred repository quality items
-The 12 npm advisories, 23 lint warnings, existing Vite chunk-size warning, and GitHub Actions Node 20/setup-java deprecation notices remain tracked for Phase 10/CI maintenance. No dependency upgrade or breaking downgrade was applied. No Firestore rules, production Firebase configuration/data or deployment changed.
-
-Required evidence:
-- Sign-in, sign-up, sign-out, session restoration and protected-route behavior.
-- UID A-to-B switch clears previous protected state before next account mounts.
-- Onboarding partial-write recovery and retry do not duplicate first Page or report premature completion.
-- Password reset has non-enumerating user-facing behavior.
-- Record exact commit SHA, CI run and actual outcomes after testing.
-
-## Local and production
-No new local Windows/PowerShell run is recorded for this transition. No production deployment, Firestore rules deployment or production-data operation was performed. Historical records remain in docs/archive/VERIFICATION_HISTORY.md.
+CI evidence applies only to the exact SHA and jobs recorded above. A passing build, merge or push is not production verification. Record local, CI, emulator, staging and production evidence separately.
