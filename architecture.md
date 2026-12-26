@@ -14,6 +14,8 @@ Use these documents for their distinct purposes:
 - `prd.md` — product requirements and intended user experience.
 - `architecture.md` — technical concepts, boundaries, contracts, and rules.
 - `TECH_STACK.md` — approved runtime/dependency stack and operational constraints.
+- `docs/DATABASE_SCHEMA.md` — concrete Firestore collection/document inventory, relationships, indexes and lifecycle.
+- `DEPLOYMENT.md` — environment, release blockers, deployment and rollback boundaries.
 - `design.md` — visual and interaction contracts.
 - `docs/DECISIONS.md` — durable decisions and their rationale.
 - `tasks.md` — work to do and its status.
