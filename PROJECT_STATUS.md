@@ -44,6 +44,7 @@ Phase 6 scope:
 - Product vision, scope boundaries and first-release decisions are documented in `prd.md`, `PRODUCT_DIRECTION.md` and `docs/DECISIONS.md`.
 - Architecture contracts are documented in `architecture.md`; UX and interaction requirements in `design.md`; routes and user flows in `docs/FOCUSOS_SITE_MAP.md`.
 - The product/architecture blueprint and accepted stack record are maintained in `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` and `TECH_STACK.md`.
+- The concrete Firestore inventory and lifecycle/query/backup contracts are in `docs/DATABASE_SCHEMA.md`; deployment constraints and blockers are in `DEPLOYMENT.md`.
 - The active dependency order is `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership is `docs/FILE_OWNERSHIP_MATRIX.md`; audit findings are `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
 - Pre-implementation documentation reconciliation is in progress on a docs-only branch. No application source, dependency, Firestore rule, production data or deployment changes are included.
 
@@ -85,6 +86,8 @@ Initial current-main source inspection confirms these Phase 6 risks; this is not
 - Architecture: `architecture.md`
 - UX/interaction: `design.md`
 - Approved stack: `TECH_STACK.md`
+- Firestore schema: `docs/DATABASE_SCHEMA.md`
+- Deployment: `DEPLOYMENT.md`
 - Product blueprint: `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`
 - Site map: `docs/FOCUSOS_SITE_MAP.md`
 - Roadmap: `docs/MASTER_DEVELOPMENT_ROADMAP.md`
