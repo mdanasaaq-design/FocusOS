@@ -1,0 +1,82 @@
+# FocusOS — Deployment and Environment Operations
+
+**Last reconciled:** 2026-12-26  
+**Production Firebase project:** `focusos-7cd08`  
+**Hosting site:** `focusos-7cd08`  
+**Hosting URL:** `https://focusos-7cd08.web.app`  
+**Status:** Production deployment is gated; this document is not deployment authorization.
+
+## 1. Environment configuration
+
+- Repository: `mdanasaaq-design/FocusOS`.
+- Firebase project alias `default` maps to `focusos-7cd08` in `.firebaserc`.
+- `firebase.json` configures Firestore rules/indexes, Auth/Firestore emulator ports and Hosting site `focusos-7cd08`.
+- Browser build configuration uses only public `VITE_FIREBASE_*` Firebase Web configuration values. Never commit service-account keys, private keys or server credentials.
+- `.env.example` lists the required variable names without values. Check presence/configuration without printing secret values.
+- CI uses Node 24 on Ubuntu 24.04; package engines require Node `>=22.12.0 <25`.
+
+## 2. Local development
+
+Run from the FocusOS repository root in Windows PowerShell:
+
+```powershell
+npm ci
+Copy-Item .env.example .env.local
+# Populate .env.local with the approved Firebase Web app configuration locally.
+npm run dev
+```
+
+The Firebase emulator configuration uses Auth on port 9099 and Firestore on port 8080. CI uses the isolated `demo-focusos` project and demo credentials; never point destructive E2E tests at production user data.
+
+## 3. Pre-deployment verification
+
+Use the actual scripts in `package.json`:
+
+```powershell
+npm ci
+npm run lint
+npm test
+npm run build
+node scripts/check-production-firebase-config.mjs
+```
+
+CI additionally runs Firestore owner-only rules, backup/restore, Node path-repair, Page lifecycle and shared-record emulator regressions, then authenticated Playwright. See `.github/workflows/ci.yml` and `docs/testing.md`.
+
+A green build or CI run is not proof of deployed production behavior. Verify the exact source SHA, target Firebase project, rules/indexes, Auth, persisted user workflows and logs after any authorized deployment.
+
+## 4. Current production deployment blockers
+
+Do not deploy until these tracked issues are corrected and verified:
+
+- **AUD-060:** production configuration preflight does not yet mirror effective Vite production-mode environment precedence.
+- **AUD-079:** `npm run deploy:hosting` invokes `firebase deploy --only hosting` without explicitly pinning `--project focusos-7cd08`.
+- **AUD-103:** required Hosting security headers and production smoke assertions are incomplete.
+- Verify rules/index provenance, source SHA, backup/recovery and rollback behavior under Phase 11.
+
+The Firebase project alias and Hosting site are currently set to `focusos-7cd08`, but that does not remove the explicit project-pinning requirement. Do not rely on a developer's active Firebase CLI alias as the production target.
+
+## 5. Authorized deployment commands
+
+The following commands describe the intended explicit target only. They must not be run until the blockers above are resolved and the product owner authorizes production deployment.
+
+```powershell
+# Hosting only; use only after the production preflight and owner approval.
+firebase deploy --only hosting --project focusos-7cd08
+
+# Firestore rules/indexes are separate production changes and require their own review and explicit approval.
+firebase deploy --only firestore:rules,firestore:indexes --project focusos-7cd08
+```
+
+Do not use `npm run deploy:hosting` until AUD-079 is corrected and its preflight behavior is verified. Do not deploy Firestore rules or indexes as a side effect of a Hosting release.
+
+## 6. Rollback and recovery
+
+- Preserve the previously deployed Hosting release until the new release passes smoke checks.
+- Confirm the Firebase Hosting rollback procedure and previous release identity in the Firebase console before any production release; a tested automated rollback command is not currently recorded.
+- Preserve Firestore data. Do not attempt to roll back schema/data by deleting collections or reversing a migration without a verified additive recovery plan.
+- Backups must pass the current manifest, Timestamp, consistency and restore acceptance criteria before being relied on for release recovery.
+- Record exact source SHA, Firebase project, Hosting release, rules/index versions, verification results and rollback decision in `CURRENT_VERIFICATION.md`.
+
+## 7. Current evidence
+
+As of 2026-12-26, no production Hosting deployment, Firestore rules/index deployment or production-data operation was performed in this documentation transition. Latest main CI evidence is recorded in `CURRENT_VERIFICATION.md`; it is not production deployment evidence.
