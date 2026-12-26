@@ -4,7 +4,7 @@
 - Reconciled current main baseline, Phase 0–3/5 evidence, parked Phase 4 candidates, Phase 6 next action and exact CI references.
 - Corrected stale Phase 5 execution labels and immediate-next-action text in active status/backlog documents.
 - Reconciled the product/architecture blueprint to the accepted Page, Node, Capability, Tool, Tool View and record boundaries; documented the existing approved stack in `TECH_STACK.md`.
-- Added a current source finding (AUD-111): Profile Setup offers Hijri as a primary calendar despite D-023; assigned a focused correction to Phase 10.
+- Reconfirmed existing AUD-086: Profile Setup and SystemPreferences allow primary Hijri while Calendar renders Gregorian month boundaries; retained Phase 8 ownership and withdrew duplicate AUD-111.
 - Documentation-only work. No application source, dependencies, Firestore rules, production data or deployment changed.
 
 ## 2026-12-24 — Phase 5 authentication and identity (complete)
