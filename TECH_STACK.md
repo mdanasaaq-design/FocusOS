@@ -64,7 +64,7 @@ Official Firebase pricing/quota documentation was checked on 2026-12-26. These a
 | Firebase Authentication | Spark no-cost limits include 3,000 DAUs/day for most sign-in providers; password-reset email limit is 150/day | New-account creation is limited to 100/hour per IP. Abuse protections and quotas can change. |
 
 - The current Firebase billing plan, usage, region-specific price exposure and budget alerts for `focusos-7cd08` were not accessible through the repository and remain **unverified**. Check Firebase/Google Cloud Console before relying on these allowances.
-- The application currently uses client-side JSON export/restore; do not assume it is equivalent to managed Firestore backup. Managed backup/restore/PITR features can incur billing.
+- The application currently uses client-side JSON export/restore; do not assume it is equivalent to managed Firestore backup. Managed export/import requires the Blaze plan and a Cloud Storage bucket and incurs one document read per exported document. A normal managed export is not a point-in-time snapshot; PITR export can target a whole-minute timestamp within its retention window, but PITR/backup/restore features require billing.
 - No paid service, new vendor, additional runtime or new dependency is introduced by this documentation decision.
 - Do not enable paid products, change billing, deploy infrastructure or increase production spend without explicit owner approval.
 
