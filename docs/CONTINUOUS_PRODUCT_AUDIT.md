@@ -7,8 +7,7 @@
 - Phase 5 exact-head evidence is recorded in CURRENT_VERIFICATION.md: CI #51607950411 passed five Firestore emulator suites and authenticated Playwright 30/30. The historical authentication traceability below predates those fixes and must not be read as current Auth status.
 - PR #97 and PR #99 are open/unmerged Phase 4 candidates. PR #99's inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify and E2E in CI #51770012365, but the branch is 37 commits ahead and 2 behind current main and is not accepted. Do not merge or continue it unless the owner reopens Phase 4.
 - Phase 6 remains responsible for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Later-phase ownership for former Phase 4 work is governed by the current roadmap, not the historical owner labels in baseline finding text.
-- **Current active finding count:** 96 (the baseline inventory had 95 active findings through AUD-110; AUD-111 is newly added).
-- **New finding AUD-111:** current main `src/pages/ProfileSetup.jsx` offers Hijri as a primary-calendar option, contrary to D-023 (Gregorian primary; optional secondary Hijri). Assign the focused UI/contract correction to Phase 10. This was confirmed by source inspection on 2026-12-26.
+- **Current active finding count:** 95. AUD-111 was withdrawn as a duplicate of existing AUD-086 after current-main source inspection; the additional Profile Setup and SystemPreferences evidence is merged into AUD-086. Phase 8 remains the owner under the approved roadmap.
 - The baseline audit below remains useful traceability for its original source snapshot. Where its old Phase 4/5 statuses conflict with this overlay, use the current roadmap, PROJECT_STATUS.md and CURRENT_VERIFICATION.md.
 
 ## 1. Objective
@@ -1616,15 +1615,15 @@ The shared `formatConfiguredTime()` respects the user's 12h/24h preference and i
 ### AUD-086 — Calendar remains Gregorian when Primary Calendar is set to Hijri
 
 **Severity:** P2 preference/product correctness  
-**Status:** Confirmed scope mismatch — first-release capability gating accepted under D-023; Phase 4/8 implementation and verification required
+**Status:** Confirmed on current main — D-023 selector gating and Calendar verification required in Phase 8; Phase 4 remains parked
 
-`SystemPreferences.jsx:43–44` and `ProfileSetup.jsx:161–164` allow users to select Hijri as the primary calendar. `Calendar.jsx:59` reads that preference, but `Calendar.jsx:68` always builds month cells through `getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn)`, which is Gregorian. The preference only changes the month label at `Calendar.jsx:194` to `formatHijri(cursor, ...)`; it does not change the grid's month boundaries, day count or cell dates. The user can therefore select “Hijri” as the primary calendar and still receive a Gregorian month grid with a Hijri month label. Dashboard uses the same preference for its primary date display, so the preference behaves differently across core calendar surfaces.
+Current main source inspection on 2026-12-26 confirms that both `src/components/SystemPreferences.jsx` and `src/pages/ProfileSetup.jsx` allow users to select Hijri as the primary calendar. `Calendar.jsx:59` reads that preference, but `Calendar.jsx:68` always builds month cells through `getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn)`, which is Gregorian. The preference only changes the month label at `Calendar.jsx:194` to `formatHijri(cursor, ...)`; it does not change the grid's month boundaries, day count or cell dates. The user can therefore select “Hijri” as the primary calendar and still receive a Gregorian month grid with a Hijri month label. Dashboard uses the same preference for its primary date display, so the preference behaves differently across core calendar surfaces.
 
-The Phase 3 regional-preferences E2E test only verifies that the primary-calendar selector persists as `hijri`; it does not assert that the grid becomes a Hijri month. It is excluded from standard CI in any case.
+The Phase 3 regional-preferences E2E test only verifies that the primary-calendar selector persists as `hijri`; it does not assert that the grid becomes a Hijri month. It is excluded from standard CI in any case. The current Phase 5 Auth CI does not cover this separate calendar behavior.
 
 **Accepted decision (D-023):** Gregorian remains the first-release primary month grid; secondary Hijri dates may be displayed. Disable new primary-Hijri selection until a true Hijri grid is implemented and verified. Preserve existing saved settings and date keys; add deterministic month-boundary, leap-year, timezone and selected-day tests before enabling the option.
 
-**Verification required:** run the Phase 3 regional/calendar browser suite in the required CI/release workflow and record exact evidence; selector persistence alone is insufficient acceptance.
+**Verification required:** remove the unsupported primary-Hijri choice from onboarding and global preferences while preserving legacy saved settings safely; verify the Gregorian grid, secondary Hijri dates, Dashboard labels, month boundaries, leap years, timezone and selected-day behavior with unit and authenticated browser tests. Phase 8 owns this correction.
 ## 66. Audit batch — 2026-12-12: RTL layout behavior
 
 ### AUD-087 — RTL document direction does not mirror the primary application layout
@@ -2235,14 +2234,8 @@ The product owner delegated the outstanding Phase 0 product decisions to the pro
 This closes the product-decision portion of Phase 0. It does not close the implementation findings linked above. The remaining Phase 0 gate is acceptance-level PRD traceability, confirmation that every active finding has severity/evidence/impact/disposition/verification ownership, reconciliation of the active documents and an exact-baseline review of the PR #91 allocation. No application source was changed by this decision record.
 
 
-### AUD-111 — Profile Setup allows an unsupported primary Hijri calendar
+### AUD-111 — Duplicate finding withdrawn; merged into AUD-086
 
-**Severity:** P2 product/UX contract defect  
-**Status:** Confirmed on current main — Phase 10 correction required  
-**Observed:** 2026-12-26  
-**Source:** `src/pages/ProfileSetup.jsx` primary-calendar select includes both Gregorian and Hijri options.  
-**Contract:** D-023 and `prd.md` §15 require a Gregorian primary Calendar grid for the first release. Hijri may be shown as an optional secondary calendar; primary Hijri selection remains unavailable until a true Hijri month grid is implemented and passes acceptance tests.  
-**Risk:** A user can save a preference that the current Calendar surface does not fully support, creating a mismatch between setup choices and actual calendar behavior.  
-**Required correction:** restrict the primary-calendar selector to Gregorian while preserving the optional secondary-calendar selector and existing saved-preference compatibility. If a legacy profile contains primary=Hijri, normalize or explain it without destructive data rewriting; define the fallback through the existing preference contract.  
-**Verification:** add unit coverage for normalization and authenticated browser coverage for Profile Setup and Settings; verify the Gregorian primary grid, optional secondary Hijri display, persisted preferences, existing-account behavior and no accidental change to saved timezone/locale. Do not claim full primary Hijri support without a real grid.  
-**Owner:** Phase 10 — frontend completion and product-wide quality hardening. Reopen the frozen Profile Setup file only for this documented D-023 defect, with focused regression coverage.
+**Status:** Withdrawn — duplicate of AUD-086; not counted as an active finding.
+
+The 2026-12-26 source inspection reconfirmed that both `src/pages/ProfileSetup.jsx` and `src/components/SystemPreferences.jsx` allow Hijri as a primary-calendar preference while `src/pages/Calendar.jsx` still renders Gregorian month boundaries. This evidence is merged into AUD-086. Phase 8 owns the correction under D-023; Phase 4 remains parked.
