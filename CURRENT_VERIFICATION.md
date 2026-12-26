@@ -47,7 +47,7 @@ Historical CI detail for that SHA:
 
 ## Current implementation verification boundary
 
-A current-main source inspection found one separate product-contract discrepancy: `src/pages/ProfileSetup.jsx` still exposes Hijri as a primary-calendar option despite D-023. This is tracked as AUD-111 for Phase 10; it is not covered by the Phase 5 Auth test suite.
+A current-main source inspection reconfirmed AUD-086: `src/pages/ProfileSetup.jsx` and `src/components/SystemPreferences.jsx` still expose Hijri as a primary-calendar option despite D-023, while Calendar renders Gregorian month boundaries. Phase 8 owns this correction; it is not covered by the Phase 5 Auth test suite. AUD-111 was withdrawn as a duplicate of AUD-086.
 
 No Phase 6 application changes or local tests have been performed in this pre-implementation documentation transition. Current main CI is green, but the database/backend acceptance items in the roadmap remain queued and unverified on the current baseline.
 
