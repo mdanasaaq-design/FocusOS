@@ -68,13 +68,13 @@ The browser E2E scripts are CI-first and are not runnable from npm ci alone: @pl
 ## Historical audit status — 2026-12-13 (superseded by the 2026-12-24 roadmap reset)
 
 - At that time, the exact verification baseline was CI run #47894059378 on source commit e6acb1d. This is historical evidence and is superseded by the Phase 5 verification above.
-- The Phase 0 source audit has continued as documentation-only work. It records 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- The Phase 0 source audit is retained as traceability and records 95 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn. AUD-111 was later withdrawn as a duplicate of AUD-086.
 - The audit added AUD-104 (root-first multi-batch Page deletion recovery), AUD-105/AUD-106 (PRD ownership and capability-scope corrections), and AUD-107 (Claude architecture/navigation documentation drift), and AUD-108 (Page runtime field-draft loss on snapshot hydration). AUD-109 was withdrawn as a duplicate of AUD-086 after its onboarding/Settings selector and E2E coverage evidence was merged into AUD-086. AUD-110 records missing explicit least-privilege permissions in both GitHub Actions workflows. An initial 16-area requirements-to-code-to-test matrix and detailed first-pass domain mappings for Pages, Nodes, Tools, Calendar/Timetables, Study/Work, Dashboard, Settings, backup, release and authentication/account isolation are recorded in docs/CONTINUOUS_PRODUCT_AUDIT.md; acceptance-level traceability remains incomplete.
 - Full-file line-by-line review is complete for the nine unit/domain test files. The 57 E2E declarations, test/emulator scripts, workflows, Playwright configs and primary build/deployment configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. Six @phase3 tests remain excluded from standard CI.
 - The latest audit-only commits did not run tests, lint, build, emulator checks or browser tests. Do not interpret audit progress as new verification evidence.
 - Use docs/CONTINUOUS_PRODUCT_AUDIT.md for the authoritative finding list, evidence, file-review coverage and remaining Phase 0 gaps. Use CURRENT_VERIFICATION.md only for observed test/CI/deployment evidence.
 
 
-## Current execution boundary — 2026-12-24
+## Current execution boundary — 2026-12-26
 
-Phase 5 is complete on the exact head recorded in CURRENT_VERIFICATION.md. Phase 4 remains parked; unrelated shell/navigation work is deferred to Phase 10. Phase 6 database/backend is queued.
+Phase 5 is complete on the exact head recorded in CURRENT_VERIFICATION.md. Phase 4 remains parked by product-owner direction; its unrelated shell/navigation work is deferred to Phase 10. Phase 6 database/backend is next. The current Phase 6 source reconnaissance is not runtime verification; no application changes or local test runs have been made in this documentation transition.
