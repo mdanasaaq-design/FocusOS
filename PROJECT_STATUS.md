@@ -90,8 +90,8 @@ Initial current-main source inspection confirms these Phase 6 risks; this is not
 | Product requirements | PRD records functional/non-functional scope, first-release boundaries, acceptance criteria and measurable first-release success measures. | Complete |
 | Technology selection | Existing React/Vite/Firebase stack retained; exact dependency versions, Node range, CI and operational constraints recorded in TECH_STACK.md. | Complete |
 | Existing-project audit | Phase 0 audit accepted; current repository tree, modules, data boundaries, rules, indexes, CI, PRs and critical Phase 6 source paths rechecked. Local working tree remains inaccessible. | Complete for remote scope; local state blocked |
-| Documentation system | Protocol's canonical document names mapped to existing FocusOS sources; database schema and deployment guides added where no focused source existed; stale instructions reconciled. | Prepared in PR #100; CI pending |
-| Product/architecture blueprint | Page, Node, Capability, Tool, Tool View, record, ownership, layer, workflow and phase boundaries reconciled to accepted decisions. | Prepared in PR #100; CI pending |
+| Documentation system | Protocol's canonical document names mapped to existing FocusOS sources; database schema and deployment guides added where no focused source existed; stale instructions reconciled. | Prepared in PR #100; exact-head CI required before merge |
+| Product/architecture blueprint | Page, Node, Capability, Tool, Tool View, record, ownership, layer, workflow and phase boundaries reconciled to accepted decisions. | Prepared in PR #100; exact-head CI required before merge |
 | Implementation readiness | Phase 6 is next, but detailed query/caller inventory, test/failure plan and acceptance design must be completed; AUD-061 backup consistency needs owner approval. | Not yet passed |
 
 **Implementation remains gated.** Do not begin Phase 6 application changes until PR #100's exact-head CI passes and the remaining Phase 6 preflight is documented. Phase 4 remains parked.
