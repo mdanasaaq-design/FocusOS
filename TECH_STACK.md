@@ -55,9 +55,25 @@ No new framework/database/hosting comparison was commissioned for this pre-imple
 
 ## 6. Cost and operational constraints
 
-- No paid service, new vendor, additional runtime or new dependency is introduced by this decision.
-- Firebase quotas, billing thresholds and actual project consumption must be checked in the Firebase console before any workload expansion or cost-affecting production operation; this document does not assert that production usage is free.
+Official Firebase pricing/quota documentation was checked on 2026-12-26. These are published no-cost allowances, not evidence of this project's billing plan or actual usage:
+
+| Service | Published no-cost allowance / threshold | Cost-sensitive caveat |
+|---|---|---|
+| Cloud Firestore Standard | 1 GiB stored; 50,000 document reads/day; 20,000 writes/day; 20,000 deletes/day; 10 GiB outbound transfer/month | Managed backups, PITR, restore and clone are not included in free usage and require billing. Over-quota use depends on the project's billing plan and region. |
+| Firebase Hosting | 10 GB project-level storage and 10 GB/month data transfer | Quotas are project-level. On Spark, exceeding the no-cost limits can disable Hosting until the next period or plan upgrade; Blaze can incur additional charges. |
+| Firebase Authentication | Spark no-cost limits include 3,000 DAUs/day for most sign-in providers; password-reset email limit is 150/day | New-account creation is limited to 100/hour per IP. Abuse protections and quotas can change. |
+
+- The current Firebase billing plan, usage, region-specific price exposure and budget alerts for `focusos-7cd08` were not accessible through the repository and remain **unverified**. Check Firebase/Google Cloud Console before relying on these allowances.
+- The application currently uses client-side JSON export/restore; do not assume it is equivalent to managed Firestore backup. Managed backup/restore/PITR features can incur billing.
+- No paid service, new vendor, additional runtime or new dependency is introduced by this documentation decision.
 - Do not enable paid products, change billing, deploy infrastructure or increase production spend without explicit owner approval.
+
+### Official pricing and limits references
+
+- [Cloud Firestore usage and limits](https://firebase.google.com/docs/firestore/quotas)
+- [Firebase Hosting usage, quotas and pricing](https://firebase.google.com/docs/hosting/usage-quotas-pricing)
+- [Firebase Authentication limits](https://firebase.google.com/docs/auth/limits)
+- [Firebase pricing plans](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans)
 
 ## 7. Non-goals
 
