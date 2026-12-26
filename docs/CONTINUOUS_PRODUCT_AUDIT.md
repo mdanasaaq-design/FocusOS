@@ -1,14 +1,25 @@
 # FocusOS — Continuous Product, Architecture and Release Audit
 
+**Status:** Phase 0 baseline audit exit passed; current findings and ownership are governed by the active roadmap.  
+**Started:** 2026-12-08  
+**Repository:** `mdanasaaq-design/FocusOS`  
+**Original audited implementation baseline:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
+**Current main baseline:** `main` at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
+**Historical inventory baseline:** 150 tracked files, including 77 under `src/` (2026-12-08). Current main has 156 tracked files, including 76 under `src/`.  
+**Owner:** FocusOS product owner  
+**Execution:** ChatGPT; Phase 0 exit accepted 2026-12-21.
+
+> This document tracks audit coverage and evidence. It is not a claim that every file has already been read or that the product is release-ready.
+
 **Current reconciliation overlay — 2026-12-26**
 
-- Current main baseline: `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; main CI #51945479421 passed on that exact SHA.
+- Current main CI #51945479421 passed on exact SHA `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`.
 - Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction. Phase 6 is the next active phase.
-- Phase 5 exact-head evidence is recorded in CURRENT_VERIFICATION.md: CI #51607950411 passed five Firestore emulator suites and authenticated Playwright 30/30. The historical authentication traceability below predates those fixes and must not be read as current Auth status.
-- PR #97 and PR #99 are open/unmerged Phase 4 candidates. PR #99's inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify and E2E in CI #51770012365, but the branch is 37 commits ahead and 2 behind current main and is not accepted. Do not merge or continue it unless the owner reopens Phase 4.
-- Phase 6 remains responsible for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Later-phase ownership for former Phase 4 work is governed by the current roadmap, not the historical owner labels in baseline finding text.
-- **Current active finding count:** 95. AUD-111 was withdrawn as a duplicate of existing AUD-086 after current-main source inspection; the additional Profile Setup and SystemPreferences evidence is merged into AUD-086. Phase 8 remains the owner under the approved roadmap.
-- The baseline audit below remains useful traceability for its original source snapshot. Where its old Phase 4/5 statuses conflict with this overlay, use the current roadmap, PROJECT_STATUS.md and CURRENT_VERIFICATION.md.
+- Phase 5 exact-head evidence is recorded in CURRENT_VERIFICATION.md: CI #51607950411 passed five Firestore emulator suites and authenticated Playwright 30/30. Historical authentication findings below predate those fixes and must not be read as current Auth status.
+- PR #97 and PR #99 are open/unmerged Phase 4 candidates. PR #99's inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify and E2E in CI #51770012365, but its branch is 37 commits ahead and 2 commits behind current main and is not accepted. Do not merge or continue it unless the owner reopens Phase 4.
+- Phase 6 remains responsible for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Later-phase ownership for former Phase 4 work is governed by the current roadmap, not historical owner labels in baseline finding text.
+- **Current active finding count:** 95. AUD-111 was withdrawn as a duplicate of existing AUD-086 after current-main source inspection; additional Profile Setup and SystemPreferences evidence is merged into AUD-086. Phase 8 remains the owner.
+- The baseline audit below remains useful traceability for its original source snapshot. Where old Phase 4/5 statuses conflict with this overlay, use the current roadmap, PROJECT_STATUS.md and CURRENT_VERIFICATION.md.
 
 ## 1. Objective
 
