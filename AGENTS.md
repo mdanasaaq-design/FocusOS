@@ -14,6 +14,8 @@ Use each document for one purpose:
 - `prd.md`: intended product behavior, user-facing requirements, and acceptance criteria.
 - `architecture.md`: technical model, ownership boundaries, data contracts, invariants, and migration rules.
 - `TECH_STACK.md`: accepted runtime/dependency stack, version constraints, CI environment and cost/operational boundaries.
+- `docs/DATABASE_SCHEMA.md`: observed Firestore inventory, owner scope, relationships, indexes, backup and migration contracts.
+- `DEPLOYMENT.md`: environment, release blockers, explicit deployment authorization and rollback boundaries.
 - `design.md`: visual language, interaction behavior, navigation, responsive design, and accessibility expectations.
 - `tasks.md`: ordered implementation backlog and task status.
 - `CURRENT_VERIFICATION.md`: observed checks, CI evidence, deployment facts, known failures, and release gaps.
