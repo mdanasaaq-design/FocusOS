@@ -77,6 +77,21 @@ Do not use `npm run deploy:hosting` until AUD-079 is corrected and its preflight
 - Backups must pass the current manifest, Timestamp, consistency and restore acceptance criteria before being relied on for release recovery.
 - Record exact source SHA, Firebase project, Hosting release, rules/index versions, verification results and rollback decision in `CURRENT_VERIFICATION.md`.
 
-## 7. Current evidence
+## 7. Cost and quota monitoring
+
+Published Firebase no-cost allowances checked 2026-12-26:
+- Firestore Standard: 1 GiB storage, 50,000 reads/day, 20,000 writes/day, 20,000 deletes/day and 10 GiB outbound transfer/month.
+- Hosting: 10 GB storage and 10 GB/month data transfer at no cost; quotas are project-level.
+- Firebase Authentication Spark: 3,000 DAUs/day for most sign-in providers and 150 password-reset emails/day; account creation is limited to 100/hour per IP.
+
+These published quotas do not establish the current billing plan or consumption of `focusos-7cd08`. Verify the project plan, region, usage dashboard and budget alerts before release. Firestore managed backup/PITR/restore features can require billing; the in-app JSON backup is a separate mechanism.
+
+Official references:
+- [Firestore quotas](https://firebase.google.com/docs/firestore/quotas)
+- [Hosting quotas and pricing](https://firebase.google.com/docs/hosting/usage-quotas-pricing)
+- [Authentication limits](https://firebase.google.com/docs/auth/limits)
+- [Firebase pricing plans](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans)
+
+## 8. Current evidence
 
 As of 2026-12-26, no production Hosting deployment, Firestore rules/index deployment or production-data operation was performed in this documentation transition. Latest main CI evidence is recorded in `CURRENT_VERIFICATION.md`; it is not production deployment evidence.
