@@ -47,6 +47,20 @@ Phase 6 scope:
 - The active dependency order is `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership is `docs/FILE_OWNERSHIP_MATRIX.md`; audit findings are `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
 - Pre-implementation documentation reconciliation is in progress on a docs-only branch. No application source, dependency, Firestore rule, production data or deployment changes are included.
 
+## Phase 6 source preflight — completed, no code changes
+
+Current-main source inspection confirms the Phase 6 scope is real and localized:
+- `src/lib/data.js` retains legacy collection gateways. `subscribeCollection`, `subscribeHabitLogs` and `subscribeTimetableCompletions` do not impose query bounds.
+- `src/pages/Dashboard.jsx` subscribes to complete legacy deadlines, reminders, timetables, exercise logs and Timetable completion history; its current widgets primarily use upcoming/current-day/active records. `src/pages/Timetables.jsx` also reads the entire completion collection while displaying today's completion state.
+- `src/data/exportManifest.js` lists 21 collection families and three singleton documents; `src/data/export.js` additionally exports Node `values` and `activity` subcollections.
+- `src/data/restore.js` performs additive, transaction-chunked restore and skips existing documents, but its 6 MiB chunk guard is not a per-document Firestore 1 MiB preflight (AUD-056).
+- Export reads each collection/document and each Node subcollection independently; no consistent cross-collection snapshot is guaranteed (AUD-061).
+- JSON backup serialization does not rehydrate Firestore Timestamp values before restore writes (AUD-064).
+- Timetable completion subscriptions are unbounded (AUD-066); Dashboard legacy reads are unbounded (AUD-072).
+- `src/data/pages.js:setPageValues()` stores date-keyed daily values in a map on the Page document, allowing unbounded document growth (AUD-082).
+- `firestore.rules` enforces owner UID path isolation; schema validation remains application-layer responsibility. `firestore.indexes.json` currently contains one Activity composite index and requires query/index reconciliation as Phase 6 callers are bounded.
+- The existing emulator/unit tests cover owner-only rules, additive backup/restore and manifest inventory, but the six findings above still require focused regression tests. No claim of Phase 6 acceptance is made.
+
 ## Verification and quality debt
 
 - Latest main CI for `c902d0c7ccc6bd89410f7fdfddca53ab865f8923` passed (run #51945479421). This is CI evidence for that exact main commit, not production verification.
