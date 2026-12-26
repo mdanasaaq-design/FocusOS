@@ -162,7 +162,7 @@ Rules:
 - The setup completion state is published only after required profile/config writes succeed.
 - A failure must preserve the entered draft and permit safe retry without duplicate Page creation.
 
-Current main source observation (2026-12-26): Profile Setup still offers `Hijri` as a primary calendar choice, contrary to D-023's Gregorian-first decision. This is recorded as AUD-111 and assigned to Phase 10 as a focused UI/contract correction; do not infer that Phase 5 auth acceptance covered this separate preference-selector defect. Onboarding persistence/retry and password recovery are accepted under Phase 5 evidence.
+Current main source observation (2026-12-26): Profile Setup still offers `Hijri` as a primary calendar choice, contrary to D-023's Gregorian-first decision. This reconfirms existing AUD-086 and is assigned to Phase 8 under D-023; do not infer that Phase 5 Auth acceptance covered this calendar behavior. AUD-111 was withdrawn as a duplicate. Onboarding persistence/retry and password recovery are accepted under Phase 5 evidence.
 
 ### 4.3 First Dashboard arrival
 
@@ -893,7 +893,7 @@ The following are source-observed gaps, not claims that Phase 2 implementation f
 | D-017 / AUD-032 | Sidebar tree/visibility behavior remains deferred on current main | Promote visible descendants to nearest visible navigation level without changing parentId; verify keyboard/mobile behavior | Phase 10 |
 | AUD-048 | Embedded Tool View active state and search ancestor expansion remain deferred | Keep owning Page active and reveal visible matching ancestors | Phase 10 |
 | AUD-020 | Historical onboarding terminology finding | Phase 5 onboarding acceptance is recorded in CURRENT_VERIFICATION.md; re-open only if a current user-visible mismatch is reproduced | Closed for Phase 5 scope |
-| D-023 / AUD-111 | Profile Setup primary-calendar selector still offers Hijri on current main | Restrict primary calendar to Gregorian; retain optional secondary Hijri only | Phase 10 |
+| D-023 / AUD-086 | Profile Setup and SystemPreferences allow primary Hijri while Calendar renders Gregorian month boundaries | Restrict primary calendar to Gregorian; retain optional secondary Hijri only; preserve legacy saved preferences safely | Phase 8 |
 | AUD-028 | Onboarding completion ordering/idempotency | Required writes, partial failure and retry were verified on Phase 5 exact head | Closed — Phase 5 |
 | D-024 / AUD-040 | Password recovery required | Generic non-enumerating reset behavior verified on Phase 5 exact head | Closed — Phase 5 |
 | AUD-033 / AUD-105 | Settings/Page Builder ownership consolidation remains deferred | Pages sole Page Builder; Settings global only; retain compatibility until verified | Phase 10 |
