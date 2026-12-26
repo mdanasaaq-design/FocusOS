@@ -222,7 +222,7 @@ Do not squeeze Tools or arbitrary user Pages into the fixed bottom bar. The draw
 - Archived and trashed Pages are excluded from active navigation.
 - Expanding/collapsing the tree changes presentation only.
 
-**Current gap:** Sidebar's current tree only renders descendants beneath visible parents and therefore does not yet satisfy D-017. Phase 4 owns Sidebar implementation and authenticated browser coverage (AUD-032). The current search behavior also needs matching-ancestor expansion and embedded Tool View active-state coverage (AUD-048).
+**Deferred presentation gap:** Current main still needs authenticated verification of hidden-ancestor Page visibility, matching-ancestor search expansion and embedded Tool View active-state behavior (AUD-032/AUD-048). These former Phase 4 items are assigned to Phase 10 while Phase 4 remains parked. PR #99 has candidate changes on an unmerged branch; branch CI is not mainline acceptance.
 
 ## 6. Pages Builder
 
@@ -346,7 +346,7 @@ Page creation, hierarchy, identity, fields, capability selection, Tool Views, na
 
 Settings owns the account-wide user-created capability catalogue and its validated definitions. Pages selects which definitions a Page uses; Node detail manages Node attachment. This is not a second Page Builder.
 
-Settings may link to Pages but must not expose a second Page editor. Current `SettingsHub` links into a configuration screen that also contains Page creation/editing controls. Phase 4 owns consolidation; Phase 2 defines the single-owner target (AUD-033/AUD-105).
+Settings may link to Pages but must not expose a second Page editor. Current main retains overlapping Page creation/editing controls in the Settings configuration route (AUD-033/AUD-105). The single-owner target is accepted; deferred consolidation is assigned to Phase 10 while Phase 4 remains parked. Keep compatibility routes until replacement behavior is verified.
 
 ## 7. Page runtime
 
