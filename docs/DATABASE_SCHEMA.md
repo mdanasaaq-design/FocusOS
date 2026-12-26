@@ -104,7 +104,7 @@ Phase 6 must inventory every query before adding indexes or changing read contra
 - Dashboard subscribes to full legacy deadlines, reminders, timetables, exercise logs and Timetable completion history.
 - Timetables also reads the entire completion history although its current screen displays today's state.
 - `src/data/capabilityActivity.js` supports Page filters, optional date and limit constraints; callers must pass meaningful bounds where the UX permits.
-- Index additions must be derived from actual query shapes and verified in the Firestore emulator; do not guess index definitions.
+- Index additions must be derived from actual query shapes and verified in the Firestore emulator; do not guess index definitions. Use cursor pagination (`orderBy`, `startAfter(lastDocument)`, `limit`) rather than offsets; offsets still incur reads for skipped documents. See [Firestore query cursors](https://firebase.google.com/docs/firestore/query-data/query-cursors) and [Firestore pricing/query reads](https://firebase.google.com/docs/firestore/pricing).
 
 ## 5. Validation and lifecycle ownership
 
@@ -121,14 +121,17 @@ Phase 6 must inventory every query before adding indexes or changing read contra
 
 Firestore rules currently enforce owner-path access, not per-field schema validation. Domain/application validation must reject malformed data before writes. Distinguish a missing document from a failed read; never translate permission/network failure into an empty collection.
 
+The Firestore Standard document limit is **1 MiB minus 4 bytes**, not a nominal 1 MiB. A transaction request is limited to **10 MiB** and transactions have a 270-second maximum duration, a 60-second idle expiration and a 20-second lock deadline. These platform limits are why restore must preflight every serialized target document as well as its transaction chunk. See [Firestore quotas](https://firebase.google.com/docs/firestore/quotas), [document resource limits](https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents) and [transaction limits](https://firebase.google.com/docs/firestore/manage-data/transactions).
+
 ## 6. Backup and restore contract
 
 - Current portable backup version: v3; legacy v2 remains accepted.
 - The manifest explicitly enumerates 21 collection families and three singleton documents.
 - Node values and Node activity subcollections are included.
 - Restore is additive: existing target documents are skipped, not overwritten.
-- Restore work is split into transactions, with a maximum of 100 records per transaction and an approximate 6 MiB transaction budget.
-- Current gaps: no per-document 1 MiB preflight before writes (AUD-056); export reads collections/documents/Node subcollections independently and is not a consistent cross-collection snapshot (AUD-061); Firestore Timestamp values are not revived after JSON parse (AUD-064).
+- Restore work is split into transactions, with a maximum of 100 records per transaction and an approximate 6 MiB application budget. This is below Firestore's 10 MiB transaction request ceiling but does not replace the individual-document 1 MiB-minus-4-bytes validation.
+- Current gaps: no per-document 1 MiB-minus-4-bytes preflight before writes (AUD-056); export reads collections/documents/Node subcollections independently and is not a consistent cross-collection snapshot (AUD-061); Firestore Timestamp values are not revived after JSON parse (AUD-064).
+- Firestore's managed export/import documentation also states that a managed export is not an exact snapshot at export start and may include changes made while it runs. Do not assume switching to managed export alone solves AUD-061. Define and disclose a realistic consistency contract before implementation. See [Firestore managed export/import](https://firebase.google.com/docs/firestore/manage-data/export-import).
 - Do not claim point-in-time backup, full Timestamp fidelity or safe oversized-record rejection until the relevant tests pass.
 
 ## 7. Legacy migration contract
