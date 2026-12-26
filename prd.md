@@ -4,9 +4,9 @@
 
 
 
-## Current execution direction — 2026-12-24
+## Current execution direction — 2026-12-26
 
-Phases 0–3 are complete and merged. Phase 4 is parked by explicit product-owner direction; it is not marked complete and is not a dependency gate. Phase 5 — Authentication and user identity is active. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed phases, repeat planning or rebuild existing functionality. Update affected active Markdown documents with each implementation batch; retain historical evidence in docs/archive/ and CHANGELOG.md.
+Phases 0–3 and Phase 5 are complete and accepted; Phase 4 remains parked by explicit product-owner direction and is not a dependency gate. Phase 6 — Database and backend foundation is next. The current main baseline and exact verification evidence are recorded in PROJECT_STATUS.md and CURRENT_VERIFICATION.md. This PRD defines product requirements; it does not establish implementation or production acceptance. Preserve existing architecture and data, and do not resume Phase 4 unless the owner explicitly reopens it.
 
 ## 1. Product Vision
 
@@ -238,8 +238,8 @@ These labels summarize the current assessment of major capability groups. They a
 
 | Capability group | Current assessment | Qualification |
 |---|---|---|
-| Product identity and architecture | Defined; audit reconciliation in progress | Pages, Nodes, capabilities, Tools and Tool Views are distinct concepts; remaining documentation and implementation drift is being reconciled |
-| Authentication and owner isolation | Partial; core owner-rule CI evidence exists | Firestore owner isolation passes in emulator CI, but onboarding can complete before all setup writes and a direct UID transition can retain prior-account state (AUD-028/AUD-049) |
+| Product identity and architecture | Defined; documentation reconciliation in progress | Pages, Nodes, capabilities, Tools, Tool Views and records are distinct concepts. The product/architecture blueprint is being reconciled against accepted decisions. |
+| Authentication and owner isolation | Auth/identity Phase 5 accepted; current main CI passes | Phase 5 exact-head CI #51607950411 verified UID switching, onboarding write ordering/retry and password recovery. A separate source inspection still finds the Profile Setup primary-calendar selector offers Hijri contrary to D-023; track as a focused presentation/contract defect, not as an Auth acceptance failure. |
 | Pages, Nodes and Tool platform | Partial; verified slices exist | Hierarchy, lifecycle, shared-record and Tool-view tests exist; Page creation checklist acceptance, field-type consistency, draft preservation and complete custom-record workflows remain open (AUD-005/AUD-047/AUD-067/AUD-089/AUD-090/AUD-097) |
 | Calendar and scheduling | Partial; verified slices exist | Event, recurrence and Timetable flows have browser/emulator coverage; timezone/date initialization, reminder semantics, broad reads and TimePicker normalization remain open (AUD-011/AUD-030/AUD-034/AUD-092/AUD-095) |
 | Tasks, Focus, Habits, Goals and Fitness | Partial; mixed verification | Core workflows have E2E slices; Goals timezone failure, Habit/Goal create idempotency, streak horizon, Focus timer drift/recovery and custom duration validation remain open (AUD-011/AUD-039/AUD-046/AUD-062/AUD-096/AUD-099) |
