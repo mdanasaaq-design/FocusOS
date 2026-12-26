@@ -72,6 +72,7 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Page/Tool View navigation context, search and hidden-parent visibility (AUD-032/AUD-048).
 - [ ] Shared preference readiness, dirty draft merge, date/time/locale/RTL application (AUD-030/AUD-051/AUD-054/AUD-073/AUD-083/AUD-085/AUD-087).
 - [ ] Consolidate global preferences; Pages remains sole Page Builder (AUD-008/AUD-033).
+- [ ] Correct Profile Setup primary-calendar selector to honor D-023 (AUD-111).
 - [ ] Accessible chart alternatives, responsive/browser QA (AUD-075).
 - [ ] Full tests, dependency/security, lint, performance and CI permission review (AUD-013/AUD-041/AUD-078/AUD-110).
 - [ ] Resolve P0/P1; disposition P2; pass quality gate.
