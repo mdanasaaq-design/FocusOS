@@ -79,6 +79,31 @@ Initial current-main source inspection confirms these Phase 6 risks; this is not
 - Production release remains blocked by tracked preflight/project-pinning/security-header and provenance work in Phase 11. No production deployment or Firestore rules deployment was performed.
 - Local Windows environment and working tree have not been inspected in this transition.
 
+## Execution protocol document mapping
+
+The generic protocol's canonical document names are mapped to existing FocusOS sources to avoid competing duplicate files:
+
+| Protocol document | FocusOS source of truth |
+|---|---|
+| Project overview | `README.md`, `prd.md`, `PRODUCT_DIRECTION.md` |
+| Requirements | `prd.md` |
+| Research | `APP_BENCHMARK.md` (historical specialist-app research; no new competitor/stack research was commissioned because no material product or stack choice is pending) |
+| Technology stack | `TECH_STACK.md` |
+| Architecture | `architecture.md` |
+| Project blueprint | `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` |
+| Design system | `docs/UI_DESIGN_SYSTEM.md` |
+| UX specification | `design.md`, `docs/FOCUSOS_SITE_MAP.md` |
+| Database schema | `docs/DATABASE_SCHEMA.md` |
+| Roadmap | `docs/MASTER_DEVELOPMENT_ROADMAP.md` |
+| Project status | `PROJECT_STATUS.md` |
+| Current task | `tasks.md` |
+| Decision log | `docs/DECISIONS.md` |
+| Testing | `docs/testing.md`, `CURRENT_VERIFICATION.md` |
+| Deployment | `DEPLOYMENT.md` |
+| Changelog | `CHANGELOG.md` |
+
+No separate `PROJECT_OVERVIEW.md`, `REQUIREMENTS.md`, `RESEARCH.md`, `ARCHITECTURE.md`, `PROJECT_BLUEPRINT.md`, `DESIGN_SYSTEM.md`, `UX_SPECIFICATION.md`, `ROADMAP.md`, `CURRENT_TASK.md`, `DECISION_LOG.md` or `TESTING.md` is created because the existing FocusOS documents already own those topics. The dedicated database schema and deployment guides were added because these are active Phase 6/11 operational contracts not yet collected in one focused document.
+
 ## Canonical documents
 
 - Product requirements: `prd.md`
