@@ -117,7 +117,7 @@ Timetables remain non-primary compatibility under D-018.
 **Exit:** exact deployed source/config known, smoke passes, recovery/rollback documented and owner signs off.
 
 ## Current transition facts — 2026-12-26
-- Current main baseline: `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; main CI #51945479421 passed on this exact SHA.
+- Main source baseline at the start of this reconciliation: `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; main CI #51945479421 passed on this exact SHA.
 - Phases 0–3 and Phase 5 are complete and merged/accepted with exact-head evidence in CURRENT_VERIFICATION.md.
 - Phase 4 remains parked by product-owner direction. PR #97 and PR #99 remain open/unmerged; PR #99 branch CI passed but its base is stale and it is not accepted.
 - Phase 6 is the next active dependency-ready phase. Its source/caller/test audit must precede code edits.
