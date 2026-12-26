@@ -296,6 +296,8 @@ If the repository tree changes, update this matrix in the same commit that adds,
 - Reopen a frozen file only for a documented cross-phase dependency, a new audit finding or a verified regression, with a focused diff and regression coverage. Do not reopen files for unrelated refactoring.
 
 
-## Current execution ownership — 2026-12-24
+## Current execution ownership — 2026-12-26
 
-Phase 4 is parked. For current execution, former Phase 4 tasks are redistributed: Phase 5 owns Auth/session/onboarding recovery; Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns remaining shell, preference presentation, accessibility and hardening. This current allocation supersedes former Phase 4 task assignments while preserving the original audit baseline and historical ownership rationale. The roadmap is authoritative for task-level allocation.
+Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction; PR #97 and PR #99 are open/unmerged and are not active execution branches. For current execution, former Phase 4 tasks remain redistributed: Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts and lifecycle; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns deferred shell/navigation/preferences presentation, responsive behavior, accessibility and AUD-111. Phase 5 Auth/UID isolation/onboarding recovery is accepted and verified on exact head `6c81a6d5ea135334f05d665eeac769925dab7028`. Phase 6 is next. The master roadmap is authoritative for task-level allocation.
+
+The 150-file / 77-source-file inventory above is the 2026-12-08 ownership baseline, not the current tree. Current main contains 156 tracked files, including 76 under `src/`. New files must be assigned as they are added; update this matrix with future file additions/removals rather than treating the historical baseline counts as current.
