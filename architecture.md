@@ -13,6 +13,7 @@ Use these documents for their distinct purposes:
 - `AGENTS.md` and `rules.md` — repository workflow and FocusOS-specific rules.
 - `prd.md` — product requirements and intended user experience.
 - `architecture.md` — technical concepts, boundaries, contracts, and rules.
+- `TECH_STACK.md` — approved runtime/dependency stack and operational constraints.
 - `design.md` — visual and interaction contracts.
 - `docs/DECISIONS.md` — durable decisions and their rationale.
 - `tasks.md` — work to do and its status.
