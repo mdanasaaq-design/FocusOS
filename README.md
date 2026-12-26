@@ -165,6 +165,7 @@ firebase deploy --only firestore:rules --project focusos-7cd08
 - `rules.md` — FocusOS-specific product, data, capability, UI, and deployment rules
 - `prd.md` — intended product behavior and acceptance criteria
 - `architecture.md` — technical contracts, domain boundaries, and data-integrity rules
+- `TECH_STACK.md` — approved technology stack and runtime constraints
 - `design.md` — visual, interaction, responsive, and accessibility rules
 - `docs/DECISIONS.md` — durable product and architecture decisions
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md` — sole active sequential phase plan and exit gates
