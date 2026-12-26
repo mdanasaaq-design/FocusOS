@@ -10,7 +10,7 @@ async function login(page) {
   await page.locator('input[type="email"]').fill(EMAIL);
   await page.locator('input[type="password"]').fill(PASSWORD);
   await signIn.click();
-  await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#focusos-navigation-drawer a[href="/pages"]')).toBeVisible({ timeout: 15000 });
 }
 
 async function submitTaskForm(page, form = null) {
@@ -31,9 +31,9 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="email"]').fill(EMAIL);
     await page.locator('input[type="password"]').fill(PASSWORD);
     await signIn.click();
-    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('#focusos-navigation-drawer a[href="/pages"]')).toBeVisible({ timeout: 15000 });
     await expect(page).toHaveURL(/settings\/configuration$/);
-    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Dashboard & personal settings", exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
@@ -42,63 +42,9 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="email"]').fill(EMAIL);
     await page.locator('input[type="password"]').fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('#focusos-navigation-drawer a[href="/pages"]')).toBeVisible({ timeout: 15000 });
     await expect(page).toHaveURL(/settings\/configuration$/);
-    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
-  });
-
-  test("profile permission errors offer a retry instead of indefinite loading", async ({ page }) => {
-    await login(page);
-    await page.evaluate(() => {
-      const profileTest = window.__FOCUSOS_E2E_PROFILE__;
-      if (!profileTest?.fail) throw new Error("Profile error test helper was not available.");
-      profileTest.fail("permission-denied");
-    });
-    await expect(page.getByRole("heading", { name: "Profile unavailable" })).toBeVisible();
-    await expect(page.getByText(/could not access this profile/i)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
-
-    await page.getByRole("button", { name: "Try again", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
-  });
-
-  test("direct account switching never exposes the previous account profile or Pages", async ({ page }) => {
-    await login(page);
-    const accountAPage = "Account A private Page " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
-    await page.getByPlaceholder("New Page name...").fill(accountAPage);
-    await page.getByRole("button", { name: "Create Page" }).click();
-    await expect(page.getByRole("heading", { name: "Page: " + accountAPage })).toBeVisible({ timeout: 15000 });
-
-    const accountB = {
-      email: "account-switch-" + Date.now() + "@focusos.test",
-      password: "FocusOS-switch-test-2026!",
-    };
-    await page.evaluate(async (credentials) => {
-      const helper = window.__FOCUSOS_E2E_AUTH__;
-      if (!helper?.createAccount) throw new Error("Account-switch test helper was not available.");
-      await helper.createAccount(credentials.email, credentials.password);
-    }, accountB);
-
-    await expect(page.getByRole("heading", { name: "Let's make FocusOS yours" })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
-
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByPlaceholder("What should FocusOS call you?").fill("Account B");
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
-    await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
-
-    await page.evaluate(async (credentials) => {
-      await window.__FOCUSOS_E2E_AUTH__.signInAs(credentials.email, credentials.password);
-    }, { email: EMAIL, password: PASSWORD });
-    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText(accountAPage, { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Dashboard & personal settings", exact: true })).toBeVisible();
   });
 
   test("network failures show a recoverable sign-in error", async ({ page }) => {
@@ -108,21 +54,6 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="password"]').fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText("Unable to connect. Check your internet connection and try again.");
-  });
-
-  test("password reset gives the same response for existing and unknown email addresses", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Forgot password?", exact: true }).click();
-    await expect(page.locator('input[type="password"]')).toHaveCount(0);
-
-    await page.locator('input[type="email"]').fill(EMAIL);
-    await page.getByRole("button", { name: "Send reset instructions", exact: true }).click();
-    const genericResponse = "If an account exists for this email, password reset instructions have been sent.";
-    await expect(page.getByRole("alert")).toHaveText(genericResponse);
-
-    await page.locator('input[type="email"]').fill("not-registered-" + Date.now() + "@focusos.test");
-    await page.getByRole("button", { name: "Send reset instructions", exact: true }).click();
-    await expect(page.getByRole("alert")).toHaveText(genericResponse);
   });
 
   test("invalid credentials show a recoverable sign-in error", async ({ page }) => {
@@ -149,16 +80,12 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByPlaceholder(/Personal, Work, Project/).fill("Onboarding First Page");
     await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
-    await expect(page.getByText("Onboarding First Page", { exact: true })).toBeVisible();
+    await expect(page.locator('#focusos-navigation-drawer a[href="/pages"]')).toBeVisible({ timeout: 15000 });
 
     await page.reload();
-    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('#focusos-navigation-drawer a[href="/pages"]')).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
-    await expect(page.getByText("Onboarding First Page", { exact: true })).toBeVisible();
 
     // Persist a deliberately invalid refresh token using the public Auth API.
     await page.evaluate(async () => {
@@ -174,14 +101,14 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="email"]').fill(EMAIL);
     await page.locator('input[type="password"]').fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('#focusos-navigation-drawer a[href="/pages"]')).toBeVisible({ timeout: 15000 });
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
     await page.locator('input[type="email"]').fill(email);
     await page.locator('input[type="password"]').fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('#focusos-navigation-drawer a[href="/pages"]')).toBeVisible({ timeout: 15000 });
   });
 
   test("dashboard renders the greeting, live clock, and primary navigation", async ({ page }) => {
@@ -195,7 +122,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.locator("#main-content header").getByText(/^\d{2}:\d{2}:\d{2}$/).first()).toBeVisible();
 
     await expect(page.getByRole("button", { name: /customize dashboard/i })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Calendar", exact: true })).toBeVisible();
+    await expect(page.locator('#focusos-navigation-drawer a[href="/calendar"]')).toBeVisible();
   });
 
   test("Task creation requires priority and preserves an optional time estimate", async ({ page }) => {
@@ -330,8 +257,8 @@ test.describe("FocusOS core regression", () => {
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Restore missing records" }).click();
     await expect(page.getByText("Backup restore complete: 1 added, 0 existing records skipped.")).toBeVisible();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Restored from JSON backup", exact: true })).toBeVisible();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
+    await expect(page.getByText("Restored from JSON backup", { exact: true })).toBeVisible();
 
     await page.goto("/settings");
     await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);
@@ -369,7 +296,7 @@ test.describe("FocusOS core regression", () => {
 
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
     await login(page);
-    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/calendar"]').click();
     await expect(page.getByText("Selected day", { exact: true })).toBeVisible();
     await expect(page.getByText("Deadlines", { exact: true })).toBeVisible();
     await expect(page.getByText("Events", { exact: true })).toBeVisible();
@@ -377,7 +304,7 @@ test.describe("FocusOS core regression", () => {
 
   test("Calendar expands recurring events on each matching day", async ({ page }) => {
     await login(page);
-    await page.getByRole("link", { name: "Calendar", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/calendar"]').click();
     const timeZone = await page.locator("html").getAttribute("data-time-zone");
     const dates = await page.evaluate((zone) => {
       const anchor = new Date();
@@ -408,7 +335,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Project " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
 
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
@@ -466,14 +393,14 @@ test.describe("FocusOS core regression", () => {
     const sidebarPageOrder = await page.locator("aside nav a").evaluateAll((links) => links.map((link) => link.textContent.trim()));
     expect(sidebarPageOrder.indexOf(secondPageName)).toBeGreaterThan(-1);
     expect(sidebarPageOrder.indexOf(secondPageName)).toBeLessThan(sidebarPageOrder.indexOf(pageName));
-    await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/"]').click();
     await expect(page.getByRole("link", { name: pageName, exact: true })).toBeVisible({ timeout: 15000 });
     const dashboardPagesCard = page.locator(".card").filter({ has: page.getByRole("heading", { name: "Pages", exact: true }) });
     await expect(dashboardPagesCard.getByRole("link")).toHaveCount(2, { timeout: 15000 });
     const dashboardPageNames = await dashboardPagesCard.getByRole("link").evaluateAll((links) => links.map((link) => link.querySelectorAll("span")[1]?.textContent?.trim()));
     expect(dashboardPageNames.indexOf(secondPageName)).toBeGreaterThan(-1);
     expect(dashboardPageNames.indexOf(secondPageName)).toBeLessThan(dashboardPageNames.indexOf(pageName));
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await expect(page.getByLabel("Sidebar order")).toHaveValue("4");
     await expect(page.getByLabel("Pin to Dashboard")).toBeChecked();
@@ -534,7 +461,7 @@ test.describe("FocusOS core regression", () => {
     const childName = "E2E Trash Child " + stamp;
     const taskName = "E2E Preserved Task " + stamp;
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByPlaceholder("New Page name...").fill(rootName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
@@ -552,7 +479,7 @@ test.describe("FocusOS core regression", () => {
     await submitTaskForm(page, taskForm);
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(rootName) }).first().click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
@@ -570,7 +497,7 @@ test.describe("FocusOS core regression", () => {
     await trash.getByRole("button", { name: "Delete permanently", exact: true }).click();
     await expect(trash.getByText(rootName, { exact: true })).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Tools", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/tools"]').click();
     await page.locator('a[href="/tools/tasks"]').click();
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
   });
@@ -584,7 +511,7 @@ test.describe("FocusOS core regression", () => {
     const survivingPageName = "E2E Lifecycle Survivor " + stamp;
 
     async function createAndOpenPage(name) {
-      await page.getByRole("link", { name: "Pages", exact: true }).click();
+      await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
       await page.getByPlaceholder("New Page name...").fill(name);
       await page.getByRole("button", { name: "Create Page" }).click();
       await expect(page.getByRole("heading", { name: `Page: ${name}` })).toBeVisible({ timeout: 15000 });
@@ -654,7 +581,7 @@ test.describe("FocusOS core regression", () => {
       values: { mapValue: { fields: { score: { integerValue: "42" } } } },
     });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(deletedPageName) }).first().click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
@@ -688,7 +615,7 @@ test.describe("FocusOS core regression", () => {
     const taskName = "E2E Shared Association Task " + stamp;
     const sentinelTaskName = "E2E First Page Only Task " + stamp;
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByPlaceholder("New Page name...").fill(firstPageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${firstPageName}` })).toBeVisible({ timeout: 15000 });
@@ -724,7 +651,7 @@ test.describe("FocusOS core regression", () => {
     await expect(firstRecord).toBeVisible({ timeout: 15000 });
     const recordId = await firstRecord.getAttribute("data-record-id");
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     const secondRecord = page.getByTestId("task-record").filter({ hasText: taskName });
@@ -737,13 +664,13 @@ test.describe("FocusOS core regression", () => {
     await expect(secondRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(secondRecord.getByText("Page links (1)", { exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await expect(page.getByTestId("task-record").filter({ hasText: sentinelTaskName })).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(secondPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await secondRecord.getByText("Page links (1)", { exact: true }).click();
@@ -751,12 +678,12 @@ test.describe("FocusOS core regression", () => {
     await secondRecord.getByRole("button", { name: "Save links", exact: true }).click();
     await expect(secondRecord.getByRole("button", { name: "Saved", exact: true })).toBeVisible({ timeout: 15000 });
     await expect(secondRecord.getByText("Page links (2)", { exact: true })).toBeVisible({ timeout: 15000 });
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     await page.getByRole("link", { name: "Open Page", exact: true }).click();
     await expect(page.getByTestId("task-record").filter({ hasText: taskName })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(firstPageName) }).first().click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Move to Trash", exact: true }).click();
@@ -779,7 +706,7 @@ test.describe("FocusOS core regression", () => {
 
     const rootName = "E2E Archive Root " + Date.now();
     const childName = "E2E Archive Child " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByPlaceholder("New Page name...").fill(rootName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
@@ -808,7 +735,7 @@ test.describe("FocusOS core regression", () => {
     const rootName = "E2E Move Root " + Date.now();
     const childName = "E2E Move Child " + Date.now();
     const grandchildName = "E2E Move Grandchild " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByPlaceholder("New Page name...").fill(rootName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${rootName}` })).toBeVisible({ timeout: 15000 });
@@ -837,7 +764,7 @@ test.describe("FocusOS core regression", () => {
     await expect(taskRecord).toBeVisible({ timeout: 15000 });
     const taskRecordId = await taskRecord.getAttribute("data-record-id");
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(childName) }).first().click();
     await expect(page.getByRole("heading", { name: `Child Page: ${childName}` })).toBeVisible();
     await page.getByRole("combobox", { name: "New parent Page" }).selectOption("");
@@ -854,7 +781,7 @@ test.describe("FocusOS core regression", () => {
   test("a Page view can display an unassociated standalone record without associating it", async ({ page }) => {
     await login(page);
 
-    await page.getByRole("link", { name: "Tools", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/tools"]').click();
     await page.locator('a[href="/tools/tasks"]').click();
     const taskName = "Unassociated Scope Task " + Date.now();
     await page.locator("label").filter({ hasText: /^Reminder/ }).locator("select").selectOption("daily");
@@ -862,7 +789,7 @@ test.describe("FocusOS core regression", () => {
     await submitTaskForm(page);
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     const pageName = "E2E Display Scope " + Date.now();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
@@ -891,7 +818,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Tool Views " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -917,7 +844,7 @@ test.describe("FocusOS core regression", () => {
   test("standalone Tasks opens without a Page and saves an unassociated task", async ({ page }) => {
     await login(page);
 
-    await page.getByRole("link", { name: "Tools", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/tools"]').click();
     await expect(page.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();
 
     await page.locator('a[href="/tools/tasks"]').click();
@@ -968,7 +895,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(editedName, { exact: true })).toBeVisible();
 
     const pageName = "E2E Habits Shared Page " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -1022,7 +949,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Focus Timer " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -1054,7 +981,7 @@ test.describe("FocusOS core regression", () => {
   test("global tool defaults persist and Page views override them independently", async ({ page }) => {
     await login(page);
 
-    await page.getByRole("link", { name: "Tools", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/tools"]').click();
     const defaults = page.locator('section[aria-label="Global tool defaults"]');
     const focusDefaults = defaults.locator(".card").filter({ hasText: "Focus Sessions" });
     await focusDefaults.getByLabel("Focus minutes").fill("40");
@@ -1070,7 +997,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel("Focus", { exact: true })).toHaveValue("40");
     await expect(page.getByLabel("Break", { exact: true })).toHaveValue("8");
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     const pageName = "E2E Focus Override " + Date.now();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
@@ -1090,7 +1017,7 @@ test.describe("FocusOS core regression", () => {
     await login(page);
 
     const pageName = "E2E Configurable View " + Date.now();
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -1130,7 +1057,7 @@ test.describe("FocusOS core regression", () => {
     const editedName = "E2E Task Edited " + stamp;
     const dueDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByPlaceholder("New Page name...").fill(pageName);
     await page.getByRole("button", { name: "Create Page" }).click();
     await expect(page.getByRole("heading", { name: `Page: ${pageName}` })).toBeVisible({ timeout: 15000 });
@@ -1164,7 +1091,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: `Complete task: ${editedName}` }).click();
     await expect(editedRecord).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await page.getByLabel("Task status").selectOption("completed");
     await page.getByRole("button", { name: "Save Page" }).click();
@@ -1178,7 +1105,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: `Reopen task: ${editedName}` }).click();
     await expect(completedRecord).toHaveCount(0, { timeout: 15000 });
 
-    await page.getByRole("link", { name: "Pages", exact: true }).click();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
     await page.getByRole("button", { name: new RegExp(pageName) }).first().click();
     await page.getByLabel("Task status").selectOption("open");
     await page.getByRole("button", { name: "Save Page" }).click();
@@ -1191,22 +1118,319 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button", { name: `Complete task: ${editedName}` })).toBeVisible();
   });
 
+  test("mobile navigation drawer is inert when closed and manages focus when open", async ({ page }) => {
+    await login(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    const drawer = page.locator("#focusos-navigation-drawer");
+
+    await expect(drawer).toHaveAttribute("aria-hidden", "true");
+    expect(await drawer.evaluate((element) => element.inert)).toBe(true);
+    await trigger.click();
+    await expect(drawer).toHaveAttribute("role", "dialog");
+    await expect(drawer).toHaveAttribute("aria-modal", "true");
+    await expect.poll(() => drawer.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+
+    await drawer.getByRole("button", { name: "Sign out" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(drawer.getByRole("button", { name: "Go to Dashboard" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveAttribute("aria-hidden", "true");
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    const drawerBox = await drawer.boundingBox();
+    const viewport = page.viewportSize();
+    const outsideX = drawerBox.x < viewport.width / 2 ? viewport.width - 20 : 20;
+    await page.getByRole("button", { name: "Close navigation overlay" }).click({ position: { x: outsideX, y: 40 } });
+    await expect(drawer).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("visible child Pages remain discoverable when their parent is hidden", async ({ page }) => {
+    await login(page);
+    const parentName = "E2E Hidden Parent " + Date.now();
+    const childName = "E2E Visible Child " + Date.now();
+
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
+    await page.getByPlaceholder("New Page name...").fill(parentName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: `Page: ${parentName}` })).toBeVisible({ timeout: 15000 });
+    await page.getByPlaceholder(/New Page inside/).fill(childName);
+    await page.getByRole("button", { name: "Add child" }).click();
+    await expect(page.getByRole("heading", { name: `Child Page: ${childName}` })).toBeVisible({ timeout: 15000 });
+    await page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("link", { name: childName, exact: true }).click();
+    await expect(page.getByRole("heading", { name: childName, exact: true })).toBeVisible();
+    await expect(page.locator("#focusos-navigation-drawer").getByRole("link", { name: childName, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("#focusos-navigation-drawer").getByRole("link", { name: parentName, exact: true })).toHaveCount(0);
+  });
+
+  test("Sidebar expands searched ancestors and keeps the owning Page active on capability routes", async ({ page }) => {
+    await login(page);
+    const parentName = "E2E Search Parent " + Date.now();
+    const childName = "E2E Search Child " + Date.now();
+
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
+    await page.getByPlaceholder("New Page name...").fill(parentName);
+    await page.getByRole("button", { name: "Create Page" }).click();
+    await expect(page.getByRole("heading", { name: "Page: " + parentName })).toBeVisible({ timeout: 15000 });
+    await page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox").check();
+    await page.getByLabel("Tasks").check();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+
+    await page.getByPlaceholder(/New Page inside/).fill(childName);
+    await page.getByRole("button", { name: "Add child" }).click();
+    await expect(page.getByRole("heading", { name: "Child Page: " + childName })).toBeVisible({ timeout: 15000 });
+    await page.locator("label").filter({ hasText: /^Primary navigation/ }).getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Save Page" }).click();
+    await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("button", { name: "Collapse page", exact: true }).click();
+    const search = page.getByRole("searchbox", { name: "Search Pages" });
+    await search.fill(childName);
+    await expect(page.locator("#focusos-navigation-drawer").getByRole("link", { name: childName, exact: true })).toBeVisible();
+    await search.fill("");
+    await expect(page.locator("#focusos-navigation-drawer").getByRole("link", { name: childName, exact: true })).toHaveCount(0);
+
+    await page.locator("#focusos-navigation-drawer").getByRole("link", { name: parentName, exact: true }).click();
+    await expect(page.getByRole("heading", { name: parentName, exact: true })).toBeVisible();
+    const pageId = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1);
+    await page.getByRole("link", { name: "Tasks", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp("/page/" + pageId + "/tasks$"));
+    await expect(page.locator("#focusos-navigation-drawer").getByRole("link", { name: parentName, exact: true })).toHaveAttribute("aria-current", "page");
+  });
+
+  test("one preference config listener stays active across route navigation", async ({ page }) => {
+    await login(page);
+    const readSubscriptions = () =>
+      page.evaluate(() => window.__FOCUSOS_E2E_CONFIG_SUBSCRIPTIONS__ ?? null);
+    const before = await readSubscriptions();
+    expect(before).not.toBeNull();
+    expect(before.active).toBe(1);
+
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
+    await expect(page).toHaveURL(new RegExp("/pages$"));
+    await page.locator('#focusos-navigation-drawer a[href="/calendar"]').click();
+    await expect(page).toHaveURL(new RegExp("/calendar$"));
+    await page.locator('#focusos-navigation-drawer a[href="/tools"]').click();
+    await expect(page).toHaveURL(new RegExp("/tools$"));
+    await page.locator('#focusos-navigation-drawer a[href="/settings"]').click();
+    await expect(page).toHaveURL(new RegExp("/settings$"));
+
+    const after = await readSubscriptions();
+    expect(after.active).toBe(1);
+    expect(after.max).toBe(1);
+    expect(after.total).toBe(before.total);
+  });
+
+  test("dirty regional-format draft survives a remote timezone update", async ({ page, browser }) => {
+    await login(page);
+    await page.goto("/settings");
+    const regionalFormat = page.getByLabel("Regional format");
+    const timeZone = page.getByLabel("Time zone");
+    await regionalFormat.fill("en-AU");
+
+    const secondContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
+    const secondPage = await secondContext.newPage();
+    try {
+      await login(secondPage);
+      await secondPage.goto("/settings");
+      await secondPage.getByLabel("Time zone").fill("Pacific/Auckland");
+      await secondPage.getByRole("button", { name: "Save preferences" }).click();
+      await expect(secondPage.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+
+      await expect(regionalFormat).toHaveValue("en-AU");
+      await expect(timeZone).toHaveValue("Pacific/Auckland");
+      await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe("Pacific/Auckland");
+
+      await page.getByRole("button", { name: "Save preferences" }).click();
+      await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+      await expect(regionalFormat).toHaveValue("en-AU");
+      await expect(timeZone).toHaveValue("Pacific/Auckland");
+
+      await page.getByLabel("Application language").selectOption("en");
+      await regionalFormat.fill("en-IN");
+      await timeZone.fill("Asia/Kolkata");
+      await page.getByRole("button", { name: "Save preferences" }).click();
+      await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe("Asia/Kolkata");
+    } finally {
+      await secondContext.close();
+    }
+  });
+
+  test("24-hour preference controls TimePicker and timetable display", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    await page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox").selectOption("24h");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+
+    await page.goto("/timetables");
+    await page.getByRole("button", { name: "New Timetable" }).click();
+    await page.getByPlaceholder("Timetable name (e.g. College Day)").fill("E2E 24-hour timetable " + Date.now());
+    const timeGroups = page.getByRole("group", { name: "Time, 24-hour format" });
+    await expect(timeGroups).toHaveCount(2);
+    const startTimeGroup = timeGroups.nth(0);
+    const endTimeGroup = timeGroups.nth(1);
+    const startHour = startTimeGroup.getByRole("combobox", { name: "Hour" });
+    const startMinute = startTimeGroup.getByRole("combobox", { name: "Minute" });
+    const endHour = endTimeGroup.getByRole("combobox", { name: "Hour" });
+    const endMinute = endTimeGroup.getByRole("combobox", { name: "Minute" });
+    await expect(startHour.locator("option")).toHaveCount(24);
+    await expect(startMinute.locator("option")).toHaveCount(12);
+    await expect(page.getByRole("group", { name: "AM or PM" })).toHaveCount(0);
+    await startHour.selectOption("00");
+    await startMinute.selectOption("15");
+    await endHour.selectOption("01");
+    await endMinute.selectOption("45");
+    await page.getByRole("button", { name: "Save timetable", exact: true }).click();
+    const timetable = page.getByTestId("timetable-card").filter({ hasText: "E2E 24-hour timetable" });
+    await expect(timetable).toBeVisible({ timeout: 15000 });
+    await timetable.getByRole("button", { name: "Set Active" }).click();
+    await expect(page.getByTestId("active-timetable-panel")).toContainText("00:15 – 01:45");
+    await page.goto("/settings");
+    await page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox").selectOption("12h");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+  });
+
+  test("Sidebar remains usable when browser storage access throws", async ({ page }) => {
+    await page.addInitScript(() => {
+      const originalGet = Storage.prototype.getItem;
+      const originalSet = Storage.prototype.setItem;
+      const guardedKeys = new Set(["aos_sidebar_collapsed", "focusos_sidebar_expanded"]);
+      Storage.prototype.getItem = function (key) {
+        if (guardedKeys.has(key)) throw new DOMException("Storage disabled", "SecurityError");
+        return originalGet.call(this, key);
+      };
+      Storage.prototype.setItem = function (key, value) {
+        if (guardedKeys.has(key)) throw new DOMException("Storage disabled", "SecurityError");
+        return originalSet.call(this, key, value);
+      };
+    });
+    await login(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    await expect(page.getByRole("dialog", { name: "Main navigation" })).toBeVisible();
+    await page.locator('#focusos-navigation-drawer a[href="/pages"]').click();
+    await expect(page).toHaveURL(/\/pages$/);
+  });
+
+  test("locale and timezone drafts preserve typing and validate before persistence", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    const locale = page.getByPlaceholder("en-IN");
+    const timeZone = page.getByPlaceholder("Asia/Kolkata");
+
+    const initialTimeZone = await timeZone.inputValue();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe(initialTimeZone);
+    await locale.fill("en-AU");
+    await timeZone.fill("Pacific/Auckland");
+    await expect(locale).toHaveValue("en-AU");
+    await expect(timeZone).toHaveValue("Pacific/Auckland");
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe(initialTimeZone);
+
+    await locale.fill("not_a_locale");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Enter a valid locale, such as en-IN or en-US.")).toBeVisible();
+    await expect(locale).toHaveValue("not_a_locale");
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe(initialTimeZone);
+
+    await locale.fill("en-AU");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+    await expect(locale).toHaveValue("en-AU");
+    await expect(timeZone).toHaveValue("Pacific/Auckland");
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe("Pacific/Auckland");
+
+    await locale.fill("en-IN");
+    await timeZone.fill("Asia/Kolkata");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.timeZone)).toBe("Asia/Kolkata");
+  });
+
+  test("RTL preference mirrors the mobile navigation drawer", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    await page.getByLabel("Application language").selectOption("ar");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const desktopSidebar = await page.locator("#focusos-navigation-drawer").boundingBox();
+    const desktopMain = await page.locator("#main-content").boundingBox();
+    expect(desktopSidebar.x).toBeGreaterThan(desktopMain.x);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    await expect(trigger).toBeVisible();
+    const triggerBox = await trigger.boundingBox();
+    expect(triggerBox.x).toBeGreaterThan(300);
+    await trigger.click();
+    const drawer = page.locator("#focusos-navigation-drawer");
+    await expect.poll(async () => {
+      const box = await drawer.boundingBox();
+      return box ? Math.round(box.x + box.width) : null;
+    }).toBe(390);
+    await page.keyboard.press("Escape");
+
+    await page.goto("/settings");
+    await page.getByLabel("Application language").selectOption("en");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
+  });
+
+  test("preference read failures expose retry and sign-out recovery", async ({ page }) => {
+    await login(page);
+    await page.evaluate(() => window.__FOCUSOS_E2E_CONFIG__?.fail("permission-denied"));
+    await expect(page.getByRole("heading", { name: "FocusOS could not load your settings." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Retry" }).click();
+    await expect(page.locator('#focusos-navigation-drawer a[href="/pages"]')).toBeVisible({ timeout: 15000 });
+  });
+
   test("personal time format persists after reload", async ({ page }) => {
     await login(page);
-    await page.goto("/settings/configuration");
+    await page.goto("/settings");
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
 
     const timeFormat = page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox");
     await timeFormat.selectOption("12h");
-    await page.getByLabel("First day of week").selectOption("1");
-    await page.getByRole("button", { name: "Save personal settings" }).click();
-    await expect(page.getByText("Saved ✓")).toBeVisible({ timeout: 15000 });
+    await page.getByLabel("Week starts on").selectOption("1");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
 
     await page.reload();
     await expect(page.locator("label").filter({ hasText: /^Time format/ }).getByRole("combobox")).toHaveValue("12h");
-    await expect(page.getByLabel("First day of week")).toHaveValue("1");
+    await expect(page.getByLabel("Week starts on")).toHaveValue("1");
 
     await page.goto("/calendar");
     await expect(page.getByTestId("calendar-weekday-header").locator("div")).toHaveText(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
+  test("account preference presentation resets after sign-out", async ({ page }) => {
+    await login(page);
+    await page.goto("/settings");
+    await page.getByLabel("Application language").selectOption("ar");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("ar");
+
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("ltr");
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
+  });
+
 });

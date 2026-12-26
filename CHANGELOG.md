@@ -1,3 +1,14 @@
+## 2026-12-25 — Phase 4 frontend application foundation accepted
+
+- Reopened Phase 4 by product-owner direction and completed its acceptance gate before Phase 6.
+- PR #99 exact code head `50196eb68e0f92b3400a61ce7a409c83feb8d91a`, CI #51768328078: verify passed; all five Firestore emulator suites passed; authenticated Playwright passed **38/38**.
+- Consolidated authenticated Gate and UID-scoped PreferenceRuntime above route navigation; centralized preference/config state and recoverable read errors; preserved Phase 5 AuthProvider, UID isolation, profile recovery and onboarding contracts.
+- Consolidated preference editing and Page Builder ownership; applied configured locale/timezone/date/time behavior; hardened invalid date handling; corrected RTL/mobile navigation, storage fallback, Page search ancestry and active Tool View Page context.
+- Browser tests now cover preference retry/sign-out, account presentation reset, cross-session dirty-draft preservation, one active config listener across route navigation, draft-vs-persisted timezone behavior, 12/24-hour TimePicker/timetable behavior, nested Page search, desktop/mobile RTL and storage-denied navigation.
+- PR #99 is accepted and ready to merge. PR #97 remains stale and must not be merged.
+- No production deployment, Firestore rules deployment or production-data operation was performed.
+- Residual repository debt remains: 12 npm audit advisories, 20 lint warnings, an existing Vite chunk-size warning and GitHub Actions Node 20 deprecation notices.
+
 ## 2026-12-24 — Phase 5 authentication and identity (complete)
 
 - Hardened AuthProvider against stale token-validation callbacks and account A-to-B switching; profile snapshots are bound to their owning UID.

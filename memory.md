@@ -14,7 +14,16 @@
 - The user is product owner. ChatGPT owns architecture, implementation, integration and GitHub changes; Claude reviews/documentation; Perplexity researches when needed. Do not use Antigravity.
 - Execute one phase at a time. Do not implement later phases in parallel. Preserve existing user data and contracts; ask before destructive production operations, migrations, security-sensitive Firebase changes or deployment.
 
-## Current repository state — 2026-12-21
+## Current repository state — 2026-12-25
+
+- Verified main is `2ba995ce0c31faf5d90b0fa445b6b1b4c434c874`; Phase 5 authentication/identity is complete and merged. Post-merge CI #51609864298 and Cloud Smoke #51609864507 passed.
+- Phases 0–5 are accepted. Phase 4 was reopened by the product owner and has now passed its exact-head acceptance gate; Phase 6 is next after merge/post-merge verification.
+- Phase 4 accepted candidate: PR #99, branch `phase/4-frontend-application-foundation-v2`, tested code head `50196eb68e0f92b3400a61ce7a409c83feb8d91a`. CI #51768328078 passed verify, five Firestore emulator suites and authenticated Playwright (38/38), including one-listener route navigation and cross-session dirty-draft preservation. Follow-on commits update acceptance documentation only; PR merge and post-merge CI remain.
+- PR #97 is the stale pre-Phase-5 branch and must not be merged. It failed authenticated browser CI #51598480873 and diverged from current main.
+- Phase 4 closes ten Phase 4-owned findings (AUD-008, AUD-014, AUD-032, AUD-048, AUD-054, AUD-073, AUD-074, AUD-076, AUD-083, AUD-085) and resolves two Phase 2-owned findings (AUD-007, AUD-033). Three Phase 4-owned findings remain partially open for broader timezone arithmetic/recurrence, complete localization and full RTL surface QA (AUD-030, AUD-051, AUD-087). Preserve Phase 5 AuthProvider, UID isolation, profile recovery and onboarding contracts.
+- No production deployment, Firestore rules deployment or production-data operation has been performed. Local Windows working-tree state remains unknown; GitHub is the tracked-file source of truth.
+
+## Historical repository state — 2026-12-21 (superseded)
 
 - `main`: 147 tracked files, 72 under src; includes Phase 1 PR #93 squash merge `76702e2dd81e6131cbee55fe5a2f7102f616907e`. The audited e6acb1d baseline has 150 tracked files, 77 under src; five domain modules are only on the unmerged PR #91 branch and are not assumed present in the Phase 1 branch.
 - Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
@@ -47,7 +56,7 @@ CI run #47894059378 on source head e6acb1d:
 - Product defaults and behavior are governed by accepted D-020/D-021/D-023: device-detected timezone for new accounts with Asia/Kolkata fallback, English fully supported with other languages marked partial, and Gregorian primary calendar with optional secondary Hijri display.
 - Preserve stable IDs, Page/Node associations, history and existing collection contracts.
 
-## Highest-priority open audit findings (95 active implementation findings through AUD-110; seven Phase 0 and three Phase 1 findings verified/closed; AUD-030 transferred to Phase 4; AUD-022, AUD-068 and AUD-109 withdrawn)
+## Highest-priority open audit findings (83 active implementation findings through AUD-110; seven Phase 0, three Phase 1, ten Phase 4-owned and two Phase 2-owned findings verified/closed; three Phase 4 findings remain partial; AUD-022, AUD-068 and AUD-109 withdrawn)
 
 See the continuous audit for full evidence and acceptance criteria. Key current findings:
 
@@ -61,8 +70,6 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-029 legacy Tasks/Focus/Fitness imports can duplicate Activity records across Pages.
 - AUD-030 date-dependent screens can initialize before configured timezone hydration.
 - AUD-031 Page and Page-scoped Node creation lack stable retry IDs.
-- AUD-032 visible child Pages can disappear under hidden parents.
-- AUD-033 Settings duplicates preference editors and Page Builder functionality.
 - AUD-034 Task “Reminder” is actually recurrence; Habit reminder delivery is undefined.
 - AUD-035 Focus lacks the required long-break cycle.
 - AUD-036 universal core Nodes have no archive/restore action in their primary UI.
@@ -77,13 +84,11 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-045 shared Firebase/preferences/date contracts were assigned to downstream owner phases; the matrix now assigns them to Phase 1.
 - AUD-046 Goal/custom Activity and user-defined capability creation can duplicate after ambiguous write acknowledgements.
 - AUD-047 File/Duration custom-field types are not implemented consistently across Page and Node renderers; File storage is not implemented.
-- AUD-048 Sidebar active Page state fails on Tool View routes and nested search does not expand collapsed ancestors; PR #91's spacing correction remains visually unverified.
 - AUD-049 direct Auth UID changes can retain prior account state across Dashboard, Calendar, Study, Node/Page detail and legacy routes; ToolLauncher can write previous-account defaults into the new account.
 - AUD-050 Dashboard's 90-day/2,000-record Activity query truncates long-lived open Tasks and habit streaks.
 - AUD-051 the System Preferences language selector omits the partial-translation labels and explanatory copy required by design.md.
 - AUD-052 the product blueprint says Asia/Kolkata is the default timezone, while preferences.js uses the device timezone; D-020 is accepted: device timezone for new accounts, Asia/Kolkata fallback, preserve existing settings.
 - AUD-053 High contrast only changes card/input borders and Density only changes card padding; both controls are narrower than their system-wide labels imply.
-- AUD-054 SystemPreferences normalizes raw input on every keystroke and replaces dirty drafts on config snapshots; timezone/locale/greeting editing needs draft state and validation.
 - AUD-055 Node mutations and activity-log writes are non-atomic; failed log writes can leave committed changes with misleading errors and inconsistent retry history.
 - AUD-056 backup restore enforces transaction bytes but not Firestore's 1 MiB per-document limit; oversized records can leave a partially restored backup.
 - AUD-057 production smoke captures console/request/HTTP errors but does not evaluate them on the success path.
@@ -155,7 +160,7 @@ D-015–D-024 are accepted and reflected in the active product, PRD, architectur
 
 ## Current execution state — 2026-12-24
 
-- Phases 0–3 are complete and merged.
-- Phase 4 is parked by explicit product-owner direction; PR #97 remains open/unmerged and is not a prerequisite.
-- Phase 5 — Authentication and user identity is active.
+- Phases 0–5 are accepted; Phase 4 is complete pending PR #99 merge and post-merge CI.
+- Phase 4 is accepted on PR #99 exact code head `50196eb68e0f92b3400a61ce7a409c83feb8d91a` (CI #51768328078, 38/38 authenticated browser tests); PR #97 remains stale/unmerged. Phase 6 follows after merge and post-merge verification.
+- Phase 5 — Authentication and user identity is complete and merged; Phase 6 — Database and backend is next after PR #99 merge/post-merge verification.
 - Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed work or repeat planning.

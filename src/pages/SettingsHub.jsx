@@ -96,12 +96,12 @@ export default function SettingsHub() {
   return (
     <div className="p-8 space-y-6 max-w-5xl">
       <header>
-        <h2 className="text-2xl font-display font-semibold">System Settings</h2>
-        <p className="text-sm text-parchment-300/70 mt-1">Configure FocusOS, build Pages, and safely bring forward existing data.</p>
+        <h1 className="text-2xl font-display font-semibold">Settings</h1>
+        <p className="text-sm text-parchment-300/70 mt-1">Configure your preferences, manage account data, and safely bring forward existing data.</p>
       </header>
       <SystemPreferences />
       <section className="card p-6 space-y-3">
-        <div><h3 className="font-semibold text-lg">Dashboard & Page configuration</h3><p className="text-sm text-parchment-300/70 mt-1">Customize dashboard layouts, Pages, fields and capabilities from Settings.</p></div>
+        <div><h3 className="font-semibold text-lg">Dashboard configuration</h3><p className="text-sm text-parchment-300/70 mt-1">Customize Dashboard layouts and reusable capabilities here. Page creation and management live in Pages.</p></div>
         <Link to="/settings/configuration" className="inline-flex w-fit border border-ink-600 hover:bg-ink-800 rounded-lg px-4 py-2 text-sm">Open configuration</Link>
       </section>
       <section className="card p-6 space-y-4">

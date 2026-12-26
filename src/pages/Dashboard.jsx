@@ -8,23 +8,32 @@ import {
   subscribeProfile,
   subscribeTimetableCompletions,
   subscribePomodoroSessions,
-  subscribeConfig,
-  getConfig,
 } from "../lib/data";
 import { subscribeNodes } from "../data/nodes";
-import { daysUntil, formatDate, todayKey, currentStreak } from "../lib/dates";
+import { daysUntil, todayKey, currentStreak } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
 import { nextOccurrence } from "../lib/reminders";
 import LiveClock from "../components/LiveClock";
 import StatCard from "../components/StatCard";
 import DraggableDashboardGrid from "../components/DraggableDashboardGrid";
-import { getConfiguredTimeGreeting, formatConfiguredDate, normalizePreferences } from "../lib/preferences";
+import { getConfiguredTimeGreeting, formatConfiguredDate } from "../lib/preferences";
 import { subscribePages } from "../data/pages";
 import { subscribeCapabilityActivity } from "../data/capabilityActivity";
 import { getDefaultDashboard, normalizeDashboardLayouts } from "../modules/dashboard";
+import { usePreferences } from "../components/PreferenceRuntime";
+
+function formatConfiguredDateValue(value, preferences) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-").map(Number);
+    return formatConfiguredDate(new Date(Date.UTC(year, month - 1, day, 12)), preferences, { timeZone: "UTC" });
+  }
+  return formatConfiguredDate(value instanceof Date ? value : new Date(value), preferences);
+}
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const { config, preferences } = usePreferences();
   const [deadlines, setDeadlines] = useState([]);
   const [habits, setHabits] = useState([]);
   const [logs, setLogs] = useState({});
@@ -36,21 +45,11 @@ export default function Dashboard() {
   const [exerciseLogs, setExerciseLogs] = useState([]);
   const [nodes, setNodes] = useState([]);
   const [dashboard, setDashboard] = useState(getDefaultDashboard);
-  const [preferences, setPreferences] = useState(normalizePreferences());
   const [pages, setPages] = useState([]);
   const [activity, setActivity] = useState([]);
 
   useEffect(() => {
     if (!user) return;
-    let active = true;
-    getConfig(user.uid)
-      .then((config) => {
-        if (!active) return;
-        const layoutState = normalizeDashboardLayouts(config || {});
-        setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
-        setPreferences(normalizePreferences(config?.preferences));
-      })
-      .catch((error) => console.error("Failed to load dashboard configuration", error));
     const subscriptions = [
       subscribeCollection(user.uid, "deadlines", setDeadlines),
       subscribeHabitList(user.uid, setHabits),
@@ -62,19 +61,18 @@ export default function Dashboard() {
       subscribePomodoroSessions(user.uid, setPomodoroSessions),
       subscribeCollection(user.uid, "exerciseLogs", setExerciseLogs),
       subscribePages(user.uid, setPages),
-      subscribeCapabilityActivity(user.uid, { limit: 2000, sinceDate: todayKey(new Date(Date.now() - 90 * 86400000)), onError: (err) => console.error("Dashboard activity listener failed", err) }, setActivity),
+      subscribeCapabilityActivity(user.uid, { limit: 2000, sinceDate: todayKey(new Date(Date.now() - 90 * 86400000), preferences.timeZone), onError: (err) => console.error("Dashboard activity listener failed", err) }, setActivity),
       subscribeNodes(user.uid, "core", setNodes),
-      subscribeConfig(user.uid, (config) => {
-        const layoutState = normalizeDashboardLayouts(config || {});
-        setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
-        setPreferences(normalizePreferences(config?.preferences));
-      }),
     ];
-    return () => {
-      active = false;
-      subscriptions.forEach((unsubscribe) => unsubscribe());
-    };
-  }, [user]);
+    return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+  }, [user, preferences.timeZone]);
+
+  const dashboardConfig = useMemo(() => ({ dashboard: config?.dashboard, dashboardLayouts: config?.dashboardLayouts, activeDashboardId: config?.activeDashboardId }), [config?.dashboard, config?.dashboardLayouts, config?.activeDashboardId]);
+  const layoutState = useMemo(() => normalizeDashboardLayouts(dashboardConfig), [dashboardConfig]);
+
+  useEffect(() => {
+    setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
+  }, [layoutState]);
 
   const today = todayKey(new Date(), preferences.timeZone);
   const todayLog = logs[today] || {};
@@ -141,9 +139,7 @@ export default function Dashboard() {
 
   function renderWidget(widget) {
     const key = widget.key;
-    const primaryDate = preferences.calendar.primary === "hijri"
-      ? formatHijri(new Date(), profile?.hijriAdjustmentDays || 0)
-      : formatConfiguredDate(new Date(), preferences, { weekday: "long", day: "2-digit", month: preferences.dateFormat === "short" ? "2-digit" : "long", year: "numeric" });
+    const primaryDate = formatConfiguredDate(new Date(), preferences);
     const secondaryDate = preferences.calendar.secondary === "hijri"
       ? formatHijri(new Date(), profile?.hijriAdjustmentDays || 0)
       : preferences.calendar.secondary === "gregorian" ? formatConfiguredDate(new Date(), preferences) : null;
@@ -169,10 +165,10 @@ export default function Dashboard() {
         <div className="card h-full p-5 flex flex-col justify-center"><p className="text-[10px] uppercase tracking-[0.16em] text-parchment-300/60 mb-1">Today</p><p className="text-sm sm:text-base font-medium leading-relaxed"><span>{primaryDate}</span></p>{preferences.calendar.showSecondary && secondaryDate && <p className="text-xs text-parchment-300/60 mt-1">{secondaryDate}</p>}</div>
       ),
       deadlines: (
-        <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Deadlines</h3>{upcoming.length === 0 ? <p className="text-xs text-parchment-300">No deadlines set.</p> : <div className="space-y-2">{upcoming.map((deadline) => { const days = daysUntil(deadline.date); return <div key={deadline.id} className="flex items-center justify-between py-2 border-b border-ink-700/60 last:border-0 gap-3"><div className="min-w-0"><p className="text-sm truncate">{deadline.title}</p><p className="text-xs text-parchment-300">{formatDate(deadline.date)}</p></div><span className={`text-sm font-semibold shrink-0 ${days <= 7 ? "text-clay-400" : "text-parchment-200"}`}>{days === 0 ? "Today" : `${days} days`}</span></div>; })}</div>}</div>
+        <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Deadlines</h3>{upcoming.length === 0 ? <p className="text-xs text-parchment-300">No deadlines set.</p> : <div className="space-y-2">{upcoming.map((deadline) => { const days = daysUntil(deadline.date); return <div key={deadline.id} className="flex items-center justify-between py-2 border-b border-ink-700/60 last:border-0 gap-3"><div className="min-w-0"><p className="text-sm truncate">{deadline.title}</p><p className="text-xs text-parchment-300">{formatConfiguredDateValue(deadline.date, preferences)}</p></div><span className={`text-sm font-semibold shrink-0 ${days <= 7 ? "text-clay-400" : "text-parchment-200"}`}>{days === 0 ? "Today" : `${days} days`}</span></div>; })}</div>}</div>
       ),
       reminders: (
-        <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Reminders</h3>{upcomingReminders.length === 0 ? <p className="text-xs text-parchment-300">No reminders set.</p> : <div className="space-y-2">{upcomingReminders.map(({ reminder, next }) => <div key={reminder.id} className="flex items-center justify-between py-1.5 gap-3"><span className="text-sm truncate">{reminder.title}</span><span className="text-xs text-parchment-300 shrink-0">{Math.round((next - new Date().setHours(0, 0, 0, 0)) / 86400000) === 0 ? "Today" : formatDate(next)}</span></div>)}</div>}</div>
+        <div className="card h-full p-5"><h3 className="text-sm font-semibold mb-3">Upcoming Reminders</h3>{upcomingReminders.length === 0 ? <p className="text-xs text-parchment-300">No reminders set.</p> : <div className="space-y-2">{upcomingReminders.map(({ reminder, next }) => <div key={reminder.id} className="flex items-center justify-between py-1.5 gap-3"><span className="text-sm truncate">{reminder.title}</span><span className="text-xs text-parchment-300 shrink-0">{daysUntil(next, new Date(), preferences.timeZone) === 0 ? "Today" : formatConfiguredDateValue(next, preferences)}</span></div>)}</div>}</div>
       ),
       habits: <StatCard title="Habits" value={`${habitsDoneToday}/${habits.length || 0}`} percent={habitPercent} color="#4F9A86" sublabel={`Best streak: ${bestStreak}d`} />,
       pomodoro: <StatCard title="Pomodoro" value={`${todayFocusMin}m`} color="#CB7360" sublabel="Focused today" />,
