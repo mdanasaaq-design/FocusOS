@@ -1,0 +1,190 @@
+# FocusOS — Current Firestore Schema and Data Contracts
+
+**Last reconciled:** 2026-12-26  
+**Repository baseline:** `main` at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
+**Status:** Observed current schema inventory for Phase 6 preflight; not a claim that all data contracts are complete or optimally bounded.
+
+This document records the current Firestore layout and the invariants that Phase 6 must preserve. It complements `architecture.md` (domain and lifecycle contracts) and `docs/CONTINUOUS_PRODUCT_AUDIT.md` (specific defects). Where implementation and intended target differ, the discrepancy is explicit.
+
+## 1. Ownership root and authorization
+
+All private user data is stored below:
+
+```text
+users/{uid}/...
+```
+
+`firestore.rules` grants read/write only when `request.auth != null` and `request.auth.uid == uid`. There is no top-level user-list rule. The rules enforce owner isolation but do not validate document schemas; application/domain validation is responsible for shape and invariants.
+
+Do not move private records outside this owner subtree or weaken these rules without an approved architecture/security change and emulator coverage.
+
+## 2. Current export-manifest inventory
+
+The v3 backup manifest in `src/data/exportManifest.js` currently covers 21 collection families and three singleton documents. This is the current explicit export inventory, not a declaration that every collection is still a primary product surface.
+
+| Collection | Current observed purpose / data family | Notes |
+|---|---|---|
+| `pages` | User-created Page identity, hierarchy and configuration | Page hierarchy is independent from Nodes. Daily values are currently embedded in the Page document; see AUD-082. |
+| `activity` | Current Page-capability operational records and shared activity history | Records may reference `pageId` and/or `pageIds`; preserve stable record identity across views. |
+| `nodes` | General-purpose hierarchical Nodes | `moduleKey` is controlled; `parentId` is authoritative and `path` is cached. |
+| `capabilities` | User-defined capability definitions | Managed through `src/data/userCapabilities.js`. |
+| `reminders` | Legacy/reminder event records | Dashboard and Calendar currently use broad reads. |
+| `timetables` | Timetable definitions and entries | Non-primary compatibility surface under D-018. |
+| `timetableCompletions` | Date-keyed completion maps | Current listeners download all dates; AUD-066. |
+| `deadlines` | Legacy deadline records | Dashboard currently reads the full collection; AUD-072. |
+| `habits` | Legacy habit family | Preserve until migration/replacement is accepted. |
+| `habitLogs` | Date-keyed legacy habit check-ins | Full collection subscriptions remain unbounded. |
+| `pomodoroSessions` | Legacy Pomodoro session history | Current Focus capability uses Activity; legacy records remain exportable. |
+| `exerciseLogs` | Legacy exercise/workout history | Current Workout capability uses Activity; legacy records remain exportable. |
+| `tasks` | Legacy task records | Current Tasks capability uses Activity; migration remains preservation-first. |
+| `weightLogs` | Date-keyed legacy weight measurements | Retain until migration and backup coverage are accepted. |
+| `prayerLogs` | Date-keyed prayer log records | Preserve existing user data and semantics. |
+| `subjects` | Legacy Academics subject records | Do not silently delete during Study/Work migration. |
+| `studyPrograms` | Legacy Study hierarchy | Compatibility data pending Phase 7 migration. |
+| `studySubjects` | Legacy Study hierarchy | Compatibility data pending Phase 7 migration. |
+| `studyContents` | Legacy Study content records | Compatibility data pending Phase 7 migration. |
+| `meta` | Singleton/list metadata such as legacy habit definitions and migration state | Contains document-level records, including `habitList`. |
+| `migrations` | Per-user migration completion/idempotency markers | Marker state must not claim completion before all target writes succeed. |
+
+### Singleton documents
+
+| Path | Observed purpose |
+|---|---|
+| `users/{uid}/profile/main` | User profile and onboarding state |
+| `users/{uid}/config/main` | Global preferences and Dashboard configuration |
+| `users/{uid}/config/tools` | Global Tool defaults |
+
+### Node subcollections
+
+- `users/{uid}/nodes/{nodeId}/values/{dateKey}` — date-keyed Node values.
+- `users/{uid}/nodes/{nodeId}/activity/{activityId}` — Node activity/history.
+
+The backup exporter includes both Node subcollections nested within each exported Node. Any schema change must preserve this coverage.
+
+## 3. Core relationships and ownership
+
+### Pages
+
+- Path: `users/{uid}/pages/{pageId}`.
+- Page parentage is represented by `parentId`; Page lifecycle/configuration is separate from Node lifecycle.
+- Page-scoped presentation may reference Nodes, capabilities, Tool Views and Activity records; it does not implicitly own every displayed record.
+- Page daily field values currently use a date-keyed map on the Page document (`values.{dateKey}`). This is a confirmed unbounded document-growth risk (AUD-082). Do not delete or migrate existing values until a backward-compatible read/write and backup plan is tested.
+
+### Nodes
+
+- Path: `users/{uid}/nodes/{nodeId}`.
+- `moduleKey` is restricted by the application contract (currently `core` plus legacy `study`).
+- `parentId` is authoritative; `path` contains cached ancestor IDs and must be repaired when reparenting.
+- Node values and activity live in per-Node subcollections, not in the Page hierarchy.
+- First-release Node lifecycle is archive/restore only under D-015; do not add Node Trash or permanent deletion without a new owner decision.
+
+### Activity and shared records
+
+- Path: `users/{uid}/activity/{activityId}`.
+- Activity records have stable IDs and domain fields such as capability/type/title/date/status, optional Page association and metadata.
+- A record can be associated with one Page or shared through `pageIds`; views must not duplicate the record.
+- Page association changes must preserve the primary `pageId`, association list and history according to the Activity contract.
+
+### Custom capabilities and Tool settings
+
+- Custom capability definitions are stored in `users/{uid}/capabilities/{capabilityId}`.
+- Global Tool defaults are stored in `users/{uid}/config/tools`; Page-specific Tool View configuration belongs to the Page configuration.
+- Tool configuration is not a duplicate of operational records.
+
+## 4. Current query/index boundary
+
+Current `firestore.indexes.json` contains one Activity composite index:
+
+- Collection group: `activity`
+- Fields: `pageId ASC`, `date ASC`
+
+Phase 6 must inventory every query before adding indexes or changing read contracts. In particular:
+- `src/lib/data.js:subscribeCollection` builds a collection-wide listener, optionally ordered by one field.
+- `subscribeHabitLogs`, `subscribeTimetableCompletions` and `subscribeWeightLogs` read their full collections.
+- Dashboard subscribes to full legacy deadlines, reminders, timetables, Pomodoro sessions, exercise logs, Habit logs and Timetable completion history. Exercise also reads full weight history. `subscribePrayerLogs` is defined but no active caller was found in the inspected route components.
+- Timetables also reads the entire completion history although its current screen displays today's state.
+- `src/data/capabilityActivity.js` supports Page filters, optional date and limit constraints; callers must pass meaningful bounds where the UX permits.
+- Index additions must be derived from actual query shapes and verified in the Firestore emulator; do not guess index definitions. Use cursor pagination (`orderBy`, `startAfter(lastDocument)`, `limit`) rather than offsets; offsets still incur reads for skipped documents. See [Firestore query cursors](https://firebase.google.com/docs/firestore/query-data/query-cursors) and [Firestore pricing/query reads](https://firebase.google.com/docs/firestore/pricing).
+
+## 5. Validation and lifecycle ownership
+
+| Contract | Current implementation authority |
+|---|---|
+| Page identity/config/values/lifecycle | `src/data/pages.js`, `src/application/pageLifecycle.js`, `src/domain/pageLifecycle.js` |
+| Node identity, hierarchy, path, values | `src/data/nodes.js`, `src/data/nodeValues.js`, `src/domain/nodeTree.js`, `src/application/nodePathWrites.js` |
+| Activity identity, association, lifecycle | `src/data/capabilityActivity.js` |
+| Custom capability definitions | `src/data/userCapabilities.js`, `src/data/nodeValidation.js` |
+| Legacy migration | `src/data/legacyMigration.js`, `src/lib/data.js` legacy helpers |
+| Backup manifest/export/restore | `src/data/exportManifest.js`, `src/data/export.js`, `src/data/restore.js` |
+| Owner authorization | `firestore.rules` and `scripts/test-firestore-rules.mjs` |
+| Required indexes | `firestore.indexes.json` |
+
+Firestore rules currently enforce owner-path access, not per-field schema validation. Domain/application validation must reject malformed data before writes. Distinguish a missing document from a failed read; never translate permission/network failure into an empty collection.
+
+The Firestore Standard maximum document size is **1 MiB (1,048,576 bytes)**. A transaction request is limited to **10 MiB** and transactions have a 270-second maximum duration, a 60-second idle expiration and a 20-second lock deadline. These platform limits are why restore must preflight every serialized target document as well as its transaction chunk. See [Firestore quotas](https://firebase.google.com/docs/firestore/quotas), [document resource limits](https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents) and [transaction limits](https://firebase.google.com/docs/firestore/manage-data/transactions).
+
+## 6. Backup and restore contract
+
+- Current portable backup version: v3; legacy v2 remains accepted.
+- The manifest explicitly enumerates 21 collection families and three singleton documents.
+- Node values and Node activity subcollections are included.
+- Restore is additive: existing target documents are skipped, not overwritten.
+- Restore work is split into transactions, with a maximum of 100 records per transaction and an approximate 6 MiB application budget. This is below Firestore's 10 MiB transaction request ceiling but does not replace the individual-document 1 MiB validation.
+- Current gaps: no per-document 1 MiB preflight before writes (AUD-056); export reads collections/documents/Node subcollections independently and is not a consistent cross-collection snapshot (AUD-061); Firestore Timestamp values are not revived after JSON parse (AUD-064).
+- Firestore's managed export/import documentation also states that a managed export is not an exact snapshot at export start and may include changes made while it runs. Do not assume switching to managed export alone solves AUD-061. Define and disclose a realistic consistency contract before implementation. See [Firestore managed export/import](https://firebase.google.com/docs/firestore/manage-data/export-import), including [PITR export](https://firebase.google.com/docs/firestore/manage-data/export-import#export_from_a_pitr_timestamp).
+- Do not claim point-in-time backup, full Timestamp fidelity or safe oversized-record rejection until the relevant tests pass.
+
+## 7. Legacy migration contract
+
+`src/data/legacyMigration.js` migrates legacy Tasks, Habits, Pomodoro and Fitness records into Activity. It uses deterministic target IDs and migration markers; existing source collections are retained. Imports are additive and may associate one record with a Page or shared Page set.
+
+Phase 6 must define compatibility adapters and read/write boundaries before expanding or changing legacy access. Phase 7 owns the Study namespace migration into universal core Nodes under D-019. Do not delete legacy sources as part of a migration shortcut.
+
+## 8. Known schema/data risks to address
+
+| Finding | Risk | Required Phase |
+|---|---|---|
+| AUD-056 | Oversized document may fail after earlier restore chunks have committed | Phase 6 |
+| AUD-061 | Export may combine different collection/Node-history snapshots | Phase 6 |
+| AUD-064 | Timestamp fields may restore as plain maps | Phase 6 |
+| AUD-066 | Timetable completion history is downloaded unbounded | Phase 6 |
+| AUD-072 | Dashboard legacy reads are unbounded and can grow with history | Phase 6 |
+| AUD-082 | Page daily values grow inside one Page document | Phase 6 |
+| AUD-029 | Legacy migration identity/marker behavior across Page scopes needs idempotency guarantees | Phase 6/7 as allocated in roadmap |
+| AUD-104 | Large Page subtree deletion may not be resumable after a later chunk failure | Phase 7 |
+
+
+### Finding-level acceptance matrix
+
+| Finding | Required acceptance evidence before closure |
+|---|---|
+| AUD-056 — oversized restore document | Build a backup containing one document just below and one above the Firestore 1 MiB limit. The oversized document is rejected during a complete preflight before the first write; no earlier restore chunk is committed. Report the exact offending path and keep restore retry-safe. |
+| AUD-061 — export consistency | Simulate create/update/delete activity during export across separate collection families and Node subcollections. The product must either disclose and detect a best-effort export or provide a documented point-in-time mechanism. Do not claim a consistent snapshot based on sequential client reads. |
+| AUD-064 — Timestamp round-trip | Round-trip Timestamp values at top level and nested in arrays/maps; verify seconds/nanoseconds and Firestore Timestamp type after restore. Continue to accept existing v2/v3 backups and do not reinterpret arbitrary user maps as Timestamp markers. |
+| AUD-066 — Timetable completion reads | Seed many historical completion documents and verify Dashboard/Timetables read only the date-keyed current-day document for the current date/timezone. Verify date-key change when timezone changes. |
+| AUD-072 — Dashboard legacy reads | Seed historical records outside the current widget windows. Verify server-side date/status bounds for deadlines, reminders, Timetable, Pomodoro and Exercise; separately specify the Habit streak/history strategy and paginate any historical view. Verify indexes in emulator. |
+| AUD-082 — Page daily values | Migrate a Page with long date-keyed values to the bounded per-date storage model; verify dual-read/backward compatibility, idempotent retry, backup/restore inclusion, timezone/date-key semantics and no loss before old embedded values are retired. |
+
+### AUD-061 consistency decision — owner approval required
+
+The current client exporter reads collections and Node subcollections sequentially. Official Firestore documentation states that even managed export is not an exact snapshot at export start and can include changes made while the export runs. A true point-in-time guarantee is therefore not a safe assumption for either the existing client exporter or a simple switch to managed export.
+
+**Low-cost default:** retain the existing client-side export, explicitly label it best-effort/non-atomic, record export start/completion metadata, detect obvious in-progress changes where feasible, and warn the user that edits made during export may not be represented consistently. This avoids adding a paid server or managed-backup dependency, but does not provide a strict snapshot guarantee.
+
+**Stronger alternative:** enable Firestore Point-in-Time Recovery (PITR) and export from a selected PITR timestamp, or design a server-backed versioned snapshot. PITR export is supported at whole-minute granularity within the previous seven days, but PITR/backup/restore features require billing. Managed export/import requires a Blaze project and Cloud Storage bucket and incurs one document read per exported document; a normal managed export is still not an exact snapshot. **Managed import overwrites documents with matching IDs**, so it is not a drop-in replacement for the application's additive restore; a separate restore-target/staging and recovery procedure would be required. This requires a separate architecture, budget and operational approval; no paid Firebase feature or server runtime is authorized by this document.
+
+Do not implement AUD-061 until the product owner selects the required backup consistency guarantee. Existing additive restore behavior and v2/v3 compatibility must be preserved whichever option is selected.
+
+## 9. Phase 6 schema gate
+
+Before changing application code, complete the caller/query inventory and document:
+1. Current collection/document paths, fields, references, lifecycle and export coverage.
+2. Every repository/gateway caller and the exact data it needs.
+3. Server-side filters, ordering, limits, pagination and required composite indexes.
+4. Owner-rule and validation boundaries.
+5. Compatibility adapter design for legacy collections.
+6. Backup versioning, Timestamp encoding/revival and concurrent-export semantics.
+7. Backward-compatible migration and rollback for Page daily values.
+8. Emulator tests for ownership, query bounds, oversized documents, concurrency, Timestamp round-trip and migration/retry safety.
+
+Do not weaken `firestore.rules`, change production data or deploy indexes/rules as part of the preflight.

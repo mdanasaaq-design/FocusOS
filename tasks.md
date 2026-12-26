@@ -2,9 +2,9 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
+**Current phase:** Phase 6 — Database and backend foundation (next)  
 **Phase 4:** Parked by product-owner direction; not complete and not a dependency gate.  
-**Last reconciled:** 2026-12-24
+**Last reconciled:** 2026-12-26
 
 Do not restart completed phases or calculate overall completion percentages. Historical audit/package plans are traceability only.
 
@@ -16,9 +16,9 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Preserve the existing React/Vite/Firebase application and working Page, Node, Tool and feature implementations.
 
 ## Phase 4 — Frontend application foundation
-**Status: Parked — not accepted as complete.** PR #97 remains open/unmerged. Do not continue its former scope or make its exit gate a prerequisite. The previous browser failure is recorded in CURRENT_VERIFICATION.md.
+**Status: Parked by product-owner direction — not accepted as complete and not a dependency gate.** PR #97 remains an older open/unmerged candidate. PR #99 is a newer open/unmerged candidate with passing branch-specific CI on head `b2dde9fba5bfeeee2922b70a14057d31cc69d989`, but its base is stale and it remains deferred. Do not merge or continue either Phase 4 branch unless the owner reopens this scope. Keep remaining presentation work in Phase 10; only fix a reproduced security/data-loss defect earlier.
 
-## Phase 5 — Authentication and user identity (ACTIVE)
+## Phase 5 — Authentication and user identity (COMPLETE)
 **Status: Complete and verified.** Exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed all required checks including 30 authenticated browser tests.
 - [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes and all callers/tests.
 - [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
@@ -30,6 +30,7 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Pass Phase 5 exit gate with exact-head evidence in CURRENT_VERIFICATION.md.
 
 ## Phase 6 — Database and backend (QUEUED)
+**Initial source reconnaissance — 2026-12-26 (full caller/test preflight still outstanding):** confirmed legacy unbounded collection listeners in `src/lib/data.js`, Dashboard legacy subscriptions, all-history Timetable completion reads, additive restore without a 1 MiB per-document preflight, non-snapshot export, Timestamp JSON round-trip loss and Page daily values stored in a growing Page document. See PROJECT_STATUS.md and AUD-056/AUD-061/AUD-064/AUD-066/AUD-072/AUD-082. Caller mapping: `subscribeCollection` → Dashboard, Calendar, Tasks, Exercise and Timetables; `subscribeHabitLogs` → Dashboard and Habits; `subscribeTimetableCompletions` → Dashboard and Timetables; `subscribePomodoroSessions` → Dashboard and Pomodoro; backup/restore and legacy import → SettingsHub (legacy counts/import also PageCapabilityRuntime); `setPageValues` → UserPage. Standard `npm test` covers the manifest and pure backup/restore; CI separately runs owner-rule, backup/restore, Node path-repair, Page lifecycle, shared-record emulator and authenticated browser suites. Missing regression areas are per-document size preflight, concurrent snapshot consistency, Timestamp revival, bounded Dashboard/Timetable reads and long Page daily-value history. This is source/caller/test mapping, not runtime verification; no application code has been changed.
 - [ ] Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
 - [ ] Verify unauthenticated/cross-owner access denial and migration safety.
 - [ ] Isolate legacy data access behind compatibility adapters.
@@ -72,6 +73,7 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Page/Tool View navigation context, search and hidden-parent visibility (AUD-032/AUD-048).
 - [ ] Shared preference readiness, dirty draft merge, date/time/locale/RTL application (AUD-030/AUD-051/AUD-054/AUD-073/AUD-083/AUD-085/AUD-087).
 - [ ] Consolidate global preferences; Pages remains sole Page Builder (AUD-008/AUD-033).
+- [ ] Correct Profile Setup primary-calendar selector to honor D-023 (AUD-111).
 - [ ] Accessible chart alternatives, responsive/browser QA (AUD-075).
 - [ ] Full tests, dependency/security, lint, performance and CI permission review (AUD-013/AUD-041/AUD-078/AUD-110).
 - [ ] Resolve P0/P1; disposition P2; pass quality gate.
@@ -84,4 +86,4 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Obtain explicit approval; deploy approved artifacts and record sign-off.
 
 ## Immediate next action
-Start Phase 5 with a source/caller/test inspection of AuthProvider, Firebase initialization, Gate/protected routes and onboarding. Reproduce UID-switch and partial-write failures before editing. Do not repair unrelated Phase 4 shell navigation.
+Complete the Phase 6 source/caller/test preflight before changing application code. Inspect Firestore schema and indexes, every repository and `src/lib/data.js` caller, owner-scoped rules, export manifest/restore paths, legacy migration, query volume, and existing emulator/unit/browser coverage. Reproduce or add focused tests for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Do not merge or continue Phase 4. Do not implement AUD-061 until the owner selects the backup consistency guarantee.

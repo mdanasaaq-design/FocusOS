@@ -4,9 +4,9 @@
 
 
 
-## Current execution direction — 2026-12-24
+## Current execution direction — 2026-12-26
 
-Phases 0–3 are complete and merged. Phase 4 is parked by explicit product-owner direction; it is not marked complete and is not a dependency gate. Phase 5 — Authentication and user identity is active. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed phases, repeat planning or rebuild existing functionality. Update affected active Markdown documents with each implementation batch; retain historical evidence in docs/archive/ and CHANGELOG.md.
+Phases 0–3 and Phase 5 are complete and accepted; Phase 4 remains parked by explicit product-owner direction and is not a dependency gate. Phase 6 — Database and backend foundation is next. The current main baseline and exact verification evidence are recorded in PROJECT_STATUS.md and CURRENT_VERIFICATION.md. This PRD defines product requirements; it does not establish implementation or production acceptance. Preserve existing architecture and data, and do not resume Phase 4 unless the owner explicitly reopens it.
 
 ## 1. Product Vision
 
@@ -29,6 +29,22 @@ FocusOS is designed for a single owner initially. The long-term direction may in
 - Existing data must not be deleted or transformed destructively without explicit consent.
 - Major behavior should be configurable where practical.
 - Implementation status must be evidence-based; an intended requirement is not proof that the feature is complete.
+
+### 2.1 First-release success measures
+
+FocusOS is initially a single-owner product and does not currently require product analytics or third-party behavioral tracking. Measure first-release success through automated acceptance evidence and moderated/manual workflow checks; do not add telemetry or collect behavioral data without an explicit privacy/product decision.
+
+| Outcome | First-release success measure | Evidence |
+|---|---|---|
+| User-defined structure | A new user can create a genuinely blank Page, configure it later, nest Pages, and navigate without being forced into predefined life categories. | Authenticated browser acceptance for onboarding, Pages Builder and Page navigation. |
+| Coherent shared workflows | A supported operational record retains one stable identity when presented in standalone and Page-embedded Tool surfaces; actions do not create accidental duplicates. | Shared-record emulator and authenticated browser regressions. |
+| Reliable persistence | Every accepted create/edit/archive/restore action survives reload and account-session changes; failed writes are reported and can be retried without duplicate records or false success. | Repository/domain tests, emulator failure injection and authenticated E2E. |
+| Private user data | Cross-owner and unauthenticated reads/writes are denied by Firestore rules. | Firestore emulator owner-isolation suite; target is zero unauthorized successes. |
+| Recoverable user data | Export covers every manifest family and nested Node data; additive restore preserves existing records, round-trips supported data types and is safely retryable. | Backup/restore emulator suite and manifest/data-integrity assertions. |
+| Usable core experience | In-scope primary journeys have no known P0/P1 defects; loading, empty, error, retry and destructive-action states are truthful and usable. | Issue/audit review plus authenticated browser and accessibility checks. |
+| Accessible responsive interface | Shared controls and primary journeys meet the documented keyboard, focus, contrast, semantic and responsive acceptance requirements. | Automated accessibility checks where available plus manual desktop/mobile browser review. |
+
+These are release acceptance measures, not claims of current completion. Baseline results and remaining gaps are recorded in `CURRENT_VERIFICATION.md`; do not report product success until the exact release candidate passes the applicable evidence.
 
 ## 3. Core Concepts
 
@@ -238,8 +254,8 @@ These labels summarize the current assessment of major capability groups. They a
 
 | Capability group | Current assessment | Qualification |
 |---|---|---|
-| Product identity and architecture | Defined; audit reconciliation in progress | Pages, Nodes, capabilities, Tools and Tool Views are distinct concepts; remaining documentation and implementation drift is being reconciled |
-| Authentication and owner isolation | Partial; core owner-rule CI evidence exists | Firestore owner isolation passes in emulator CI, but onboarding can complete before all setup writes and a direct UID transition can retain prior-account state (AUD-028/AUD-049) |
+| Product identity and architecture | Defined; documentation reconciliation in progress | Pages, Nodes, capabilities, Tools, Tool Views and records are distinct concepts. The product/architecture blueprint is being reconciled against accepted decisions. |
+| Authentication and owner isolation | Auth/identity Phase 5 accepted; current main CI passes | Phase 5 exact-head CI #51607950411 verified UID switching, onboarding write ordering/retry and password recovery. A separate source inspection still finds the Profile Setup primary-calendar selector offers Hijri contrary to D-023; track as a focused presentation/contract defect, not as an Auth acceptance failure. |
 | Pages, Nodes and Tool platform | Partial; verified slices exist | Hierarchy, lifecycle, shared-record and Tool-view tests exist; Page creation checklist acceptance, field-type consistency, draft preservation and complete custom-record workflows remain open (AUD-005/AUD-047/AUD-067/AUD-089/AUD-090/AUD-097) |
 | Calendar and scheduling | Partial; verified slices exist | Event, recurrence and Timetable flows have browser/emulator coverage; timezone/date initialization, reminder semantics, broad reads and TimePicker normalization remain open (AUD-011/AUD-030/AUD-034/AUD-092/AUD-095) |
 | Tasks, Focus, Habits, Goals and Fitness | Partial; mixed verification | Core workflows have E2E slices; Goals timezone failure, Habit/Goal create idempotency, streak horizon, Focus timer drift/recovery and custom duration validation remain open (AUD-011/AUD-039/AUD-046/AUD-062/AUD-096/AUD-099) |

@@ -649,6 +649,6 @@ These are observations from source review, not Phase 2 fixes or verified browser
 Do not duplicate these documents' responsibilities. When a later phase implements a contract, update implementation status and verification evidence in its owner documents without silently rewriting the target UX.
 
 
-## Current execution direction — 2026-12-24
+## Current execution direction — 2026-12-26
 
-Phases 0–3 are complete and merged. Phase 4 is parked by explicit product-owner direction; it is not marked complete and is not a dependency gate. Phase 5 — Authentication and user identity is active. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed phases, repeat planning or rebuild existing functionality. Update affected active Markdown documents with each implementation batch; retain historical evidence in docs/archive/ and CHANGELOG.md.
+Phases 0–3 and Phase 5 are accepted and complete. Phase 4 remains parked by explicit product-owner direction and is not a dependency gate. Phase 6 — Database and backend foundation is next. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md, PROJECT_STATUS.md and tasks.md for current work. This UX specification remains the accepted target; its completion does not imply that every route or interaction has been implemented or verified.

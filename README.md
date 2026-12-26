@@ -1,12 +1,12 @@
 # FocusOS
 
-## Current development roadmap — 2026-12-22
+## Current development status — 2026-12-26
 
-FocusOS is being developed as a Personal Operating System across three quality dimensions: Engineering, Product and Experience. The active sequential roadmap is docs/MASTER_DEVELOPMENT_ROADMAP.md; primary file ownership and freeze rules are in docs/FILE_OWNERSHIP_MATRIX.md.
+FocusOS is an existing React/Vite/Firebase Personal Operating System. The goal is to finish the existing product, preserve working behavior and user data, and avoid rebuilding stable modules.
 
-**Current phase:** Phase 5 — Authentication and user identity. Phases 0–3 are complete and merged; Phase 4 is parked. PR #97 remains open/unmerged and is not an active gate. See PROJECT_STATUS.md, CURRENT_VERIFICATION.md and docs/MASTER_DEVELOPMENT_ROADMAP.md.
+**Main source baseline at start of this reconciliation:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Its mainline CI passed on this exact SHA (run #51945479421).
 
-**Current baseline:** the audited integration branch is work/phase-2-3-mainline-integration at e6acb1d; PR #91 is open and draft. Phase 1 implementation from phase/1-architecture-contracts was merged through PR #93 as squash commit 76702e2. Final exact-head CI run #50821937323 and E2E passed; the audit inventory distinguishes the 150-file e6acb1d baseline from the pre-merge main base and preserves PR #91's five additional domain modules as unmerged source material. PR #91's changes are preserved but not accepted as a complete release. See PROJECT_STATUS.md and CURRENT_VERIFICATION.md for exact evidence. PR #92 is closed as superseded by PR #93.
+**Current execution:** Phases 0–3 and Phase 5 are complete and accepted. Phase 4 remains parked by product-owner direction; it is not complete and is not a dependency gate. Phase 6 — Database and backend foundation is next. PR #97 and PR #99 are unmerged Phase 4 candidates and are not active execution branches. See `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`. PR #92 is closed as superseded by PR #93.
 
 FocusOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
 
@@ -32,6 +32,10 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.
 - [Current verification](CURRENT_VERIFICATION.md) — observed test/CI evidence and deployment status.
 - [Product direction](PRODUCT_DIRECTION.md) — user-facing product contract.
+- [Approved technology stack](TECH_STACK.md) — existing stack, runtime and CI constraints.
+- [Product and architecture blueprint](docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md) — reconciled system blueprint.
+- [Firestore schema](docs/DATABASE_SCHEMA.md) — current collection inventory, relationships, ownership, indexes, lifecycle and migration risks.
+- [Deployment guide](DEPLOYMENT.md) — environment, verification, release blockers and rollback boundaries.
 
 ## Project identity
 
@@ -143,7 +147,7 @@ node scripts/test-progress.mjs
 
 ## Firebase deployment
 
-> **Reference commands only — deployment is currently blocked.** Do not execute these commands until AUD-060 and AUD-079 are corrected and the owner explicitly approves the operation.
+> **Reference commands only — deployment is currently blocked.** Do not deploy until AUD-060, AUD-079 and AUD-103 are corrected and the owner explicitly approves the operation. See `DEPLOYMENT.md` for the complete environment and release gate.
 
 ```bash
 npm run build
@@ -163,6 +167,9 @@ firebase deploy --only firestore:rules --project focusos-7cd08
 - `rules.md` — FocusOS-specific product, data, capability, UI, and deployment rules
 - `prd.md` — intended product behavior and acceptance criteria
 - `architecture.md` — technical contracts, domain boundaries, and data-integrity rules
+- `TECH_STACK.md` — approved technology stack and runtime constraints
+- `docs/DATABASE_SCHEMA.md` — observed Firestore schema, data ownership, query/index and backup contracts
+- `DEPLOYMENT.md` — environment, release preflight, deployment blockers and rollback boundaries
 - `design.md` — visual, interaction, responsive, and accessibility rules
 - `docs/DECISIONS.md` — durable product and architecture decisions
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md` — sole active sequential phase plan and exit gates

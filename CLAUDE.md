@@ -4,9 +4,9 @@ Before working, read `AGENTS.md`, `rules.md`, this file, `docs/MASTER_DEVELOPMEN
 
 Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focusos-7cd08` (Hosting: `https://focusos-7cd08.web.app`). Do not use historical repository or Firebase identifiers elsewhere in this file as active configuration.
 
-## Current execution direction — 2026-12-24
+## Current execution direction — 2026-12-26
 
-Phases 0–3 are complete. Phase 4 is parked; Phase 5 authentication is active. PR #97 remains open/unmerged and is not a prerequisite. Follow the current roadmap and backlog; do not restart planning or rebuild existing modules. Update relevant active Markdown alongside implementation.
+Phases 0–3 and Phase 5 are accepted and complete. Phase 4 is parked by explicit product-owner direction; PR #97 and PR #99 remain open/unmerged and must not be merged or continued unless the owner reopens that scope. Phase 6 — Database and backend is next. Complete its source/caller/test preflight before code edits. Current main SHA and exact verification are in PROJECT_STATUS.md and CURRENT_VERIFICATION.md. Preserve existing modules, user data and architecture; do not restart accepted phases.
 
 ## What this project is
 
@@ -56,7 +56,7 @@ sequentially, never simultaneously. Every session must:
 - The user is the product owner and final approver for product-direction changes, production deployments, production-data operations, and irreversible/security-sensitive decisions.
 - Antigravity is not used in this project workflow.
 - Work follows `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership and freeze rules are in `docs/FILE_OWNERSHIP_MATRIX.md`. The old Phase 0–4 plan/checklist are historical only.
-- Use PROJECT_STATUS.md and tasks.md to identify the current phase. Execute only the next dependency-ready phase after its predecessor's exit gate is accepted; do not implement phases in parallel. Phase 0 and Phase 1 exit gates passed on 2026-12-21; Phase 2 is queued on the master roadmap and has not started. Phase 1 implementation is on phase/1-architecture-contracts; PR #93 remains draft pending source-baseline reconciliation before merge.
+- Use PROJECT_STATUS.md, CURRENT_VERIFICATION.md and tasks.md to identify the current phase and exact evidence. Phases 0–3 and Phase 5 are accepted and complete; Phase 4 is parked by owner direction; Phase 6 — Database and backend is next. PR #97 and PR #99 remain open/unmerged Phase 4 candidates and must not be merged or continued unless the owner reopens that scope. The current main SHA is recorded in PROJECT_STATUS.md. Never rely on historical branch or PR status.
 - ChatGPT integrates feedback and decides what to implement. Do not have agents edit the same files concurrently.
 - Follow `AGENTS.md`. Do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
 

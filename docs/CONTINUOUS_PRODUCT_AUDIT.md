@@ -1,16 +1,26 @@
 # FocusOS — Continuous Product, Architecture and Release Audit
 
-**Status:** Phase 0 baseline audit exit passed. Active findings remain assigned by the current roadmap. Phase 4 is parked; Phase 5 authentication/identity is active.
+**Status:** Phase 0 baseline audit exit passed; current findings and ownership are governed by the active roadmap.  
 **Started:** 2026-12-08  
-**Audited repository:** `mdanasaaq-design/FocusOS`  
-**Audited implementation baseline:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
-**Documentation transition:** PR #92, branch `docs/layered-roadmap-transition` (documentation-only; current head is recorded by GitHub)  
-**Default-branch baseline at PR #92 creation:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Inventory:** 150 tracked files, including 77 under `src/`  
+**Repository:** `mdanasaaq-design/FocusOS`  
+**Original audited implementation baseline:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
+**Historical documentation transition:** PR #92, branch `docs/layered-roadmap-transition`; base `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`.  
+**Main source baseline at start of this reconciliation:** `main` at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
+**Historical inventory baseline:** 150 tracked files, including 77 under `src/` (2026-12-08). Current main has 156 tracked files, including 76 under `src/`.  
 **Owner:** FocusOS product owner  
-**Execution:** ChatGPT; Phase 0 exit accepted on 2026-12-21. Continue sequentially under the master roadmap; no later phase has started in this closeout.
+**Execution:** ChatGPT; Phase 0 exit accepted 2026-12-21.
 
 > This document tracks audit coverage and evidence. It is not a claim that every file has already been read or that the product is release-ready.
+
+**Current reconciliation overlay — 2026-12-26**
+
+- Mainline CI #51945479421 passed on the audited source baseline SHA `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`.
+- Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction. Phase 6 is the next active phase.
+- Phase 5 exact-head evidence is recorded in CURRENT_VERIFICATION.md: CI #51607950411 passed five Firestore emulator suites and authenticated Playwright 30/30. Historical authentication findings below predate those fixes and must not be read as current Auth status.
+- PR #97 and PR #99 are open/unmerged Phase 4 candidates. PR #99's inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify and E2E in CI #51770012365, but its branch is 37 commits ahead and 2 commits behind current main and is not accepted. Do not merge or continue it unless the owner reopens Phase 4.
+- Phase 6 remains responsible for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Later-phase ownership for former Phase 4 work is governed by the current roadmap, not historical owner labels in baseline finding text.
+- **Current active finding count:** 95. AUD-111 was withdrawn as a duplicate of existing AUD-086 after current-main source inspection; additional Profile Setup and SystemPreferences evidence is merged into AUD-086. Phase 8 remains the owner.
+- The baseline audit below remains useful traceability for its original source snapshot. Where old Phase 4/5 statuses conflict with this overlay, use the current roadmap, PROJECT_STATUS.md and CURRENT_VERIFICATION.md.
 
 ## 1. Objective
 
@@ -132,7 +142,7 @@ These are evidence-backed documentation conflicts or leads, not yet confirmed im
 Conflicting statements:
 - `prd.md` §2–3: Pages are user-created workspaces; Nodes are distinct general-purpose organizational entities with a separate hierarchy.
 - `architecture.md` §2–3: Pages and Nodes are distinct concepts and hierarchies.
-- `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3: “Everything the user creates starts as a Node.”
+- Historical blueprint statement (superseded 2026-12-26): “Everything the user creates starts as a Node.” The current reconciled blueprint preserves the distinct Page and Node models; see `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3.
 - The same blueprint §13 describes Workspace as hierarchy organization, while `PRODUCT_DIRECTION.md` says Workspace is not a product concept and Pages is the Page Builder.
 
 **Resolution of the core decision:** `docs/DECISIONS.md` D-002 is already **Accepted**: Page hierarchy and Node hierarchy are distinct; Pages organize user-facing workspaces, while Nodes are general-purpose organizational entities. This agrees with `prd.md` §2–3 and `architecture.md` §2–3. `PRODUCT_DIRECTION.md` also states that Workspace is not a product concept and Pages is the Page Builder. Therefore, no new owner decision is needed to preserve separate Page and Node models.
@@ -1617,15 +1627,15 @@ The shared `formatConfiguredTime()` respects the user's 12h/24h preference and i
 ### AUD-086 — Calendar remains Gregorian when Primary Calendar is set to Hijri
 
 **Severity:** P2 preference/product correctness  
-**Status:** Confirmed scope mismatch — first-release capability gating accepted under D-023; Phase 4/8 implementation and verification required
+**Status:** Confirmed on current main — D-023 selector gating and Calendar verification required in Phase 8; Phase 4 remains parked
 
-`SystemPreferences.jsx:43–44` and `ProfileSetup.jsx:161–164` allow users to select Hijri as the primary calendar. `Calendar.jsx:59` reads that preference, but `Calendar.jsx:68` always builds month cells through `getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn)`, which is Gregorian. The preference only changes the month label at `Calendar.jsx:194` to `formatHijri(cursor, ...)`; it does not change the grid's month boundaries, day count or cell dates. The user can therefore select “Hijri” as the primary calendar and still receive a Gregorian month grid with a Hijri month label. Dashboard uses the same preference for its primary date display, so the preference behaves differently across core calendar surfaces.
+Current main source inspection on 2026-12-26 confirms that both `src/components/SystemPreferences.jsx` and `src/pages/ProfileSetup.jsx` allow users to select Hijri as the primary calendar. `Calendar.jsx:59` reads that preference, but `Calendar.jsx:68` always builds month cells through `getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn)`, which is Gregorian. The preference only changes the month label at `Calendar.jsx:194` to `formatHijri(cursor, ...)`; it does not change the grid's month boundaries, day count or cell dates. The user can therefore select “Hijri” as the primary calendar and still receive a Gregorian month grid with a Hijri month label. Dashboard uses the same preference for its primary date display, so the preference behaves differently across core calendar surfaces.
 
-The Phase 3 regional-preferences E2E test only verifies that the primary-calendar selector persists as `hijri`; it does not assert that the grid becomes a Hijri month. It is excluded from standard CI in any case.
+The Phase 3 regional-preferences E2E test only verifies that the primary-calendar selector persists as `hijri`; it does not assert that the grid becomes a Hijri month. It is excluded from standard CI in any case. The current Phase 5 Auth CI does not cover this separate calendar behavior.
 
 **Accepted decision (D-023):** Gregorian remains the first-release primary month grid; secondary Hijri dates may be displayed. Disable new primary-Hijri selection until a true Hijri grid is implemented and verified. Preserve existing saved settings and date keys; add deterministic month-boundary, leap-year, timezone and selected-day tests before enabling the option.
 
-**Verification required:** run the Phase 3 regional/calendar browser suite in the required CI/release workflow and record exact evidence; selector persistence alone is insufficient acceptance.
+**Verification required:** remove the unsupported primary-Hijri choice from onboarding and global preferences while preserving legacy saved settings safely; verify the Gregorian grid, secondary Hijri dates, Dashboard labels, month boundaries, leap years, timezone and selected-day behavior with unit and authenticated browser tests. Phase 8 owns this correction.
 ## 66. Audit batch — 2026-12-12: RTL layout behavior
 
 ### AUD-087 — RTL document direction does not mirror the primary application layout
@@ -2234,3 +2244,10 @@ The product owner delegated the outstanding Phase 0 product decisions to the pro
 | D-024 Account recovery | Password reset required; email verification not required for initial single-owner release | Phase 5 |
 
 This closes the product-decision portion of Phase 0. It does not close the implementation findings linked above. The remaining Phase 0 gate is acceptance-level PRD traceability, confirmation that every active finding has severity/evidence/impact/disposition/verification ownership, reconciliation of the active documents and an exact-baseline review of the PR #91 allocation. No application source was changed by this decision record.
+
+
+### AUD-111 — Duplicate finding withdrawn; merged into AUD-086
+
+**Status:** Withdrawn — duplicate of AUD-086; not counted as an active finding.
+
+The 2026-12-26 source inspection reconfirmed that both `src/pages/ProfileSetup.jsx` and `src/components/SystemPreferences.jsx` allow Hijri as a primary-calendar preference while `src/pages/Calendar.jsx` still renders Gregorian month boundaries. This evidence is merged into AUD-086. Phase 8 owns the correction under D-023; Phase 4 remains parked.

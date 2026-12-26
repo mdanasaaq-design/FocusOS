@@ -2,9 +2,9 @@
 
 These rules apply to every person or agent making changes in this repository. Follow them before planning, editing, testing, committing, or reporting work.
 
-## Current execution directive — 2026-12-24
+## Current execution directive — 2026-12-26
 
-Phases 0–3 are complete. Phase 4 is parked by product-owner direction; Phase 5 authentication is active. Do not resume Phase 4 or use it as a dependency. Reassign remaining work according to the master roadmap. Never repeat completed planning; update affected active Markdown documents in the same work batch. Historical evidence is not current status.
+Phases 0–3 and Phase 5 are accepted and complete. Phase 4 is parked by explicit product-owner direction; do not merge or continue PR #97 or PR #99, and do not make Phase 4 a dependency. Phase 6 — Database and backend is next. Current main is `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; see PROJECT_STATUS.md and CURRENT_VERIFICATION.md for exact evidence. Complete the pre-implementation source/caller/test audit and reconcile documentation before Phase 6 code edits. Do not restart accepted phases or rebuild working modules.
 
 ## 1. Product and technical sources of truth
 
@@ -13,6 +13,9 @@ Use each document for one purpose:
 - `README.md`: project overview, setup, current high-level capabilities, and entry points.
 - `prd.md`: intended product behavior, user-facing requirements, and acceptance criteria.
 - `architecture.md`: technical model, ownership boundaries, data contracts, invariants, and migration rules.
+- `TECH_STACK.md`: accepted runtime/dependency stack, version constraints, CI environment and cost/operational boundaries.
+- `docs/DATABASE_SCHEMA.md`: observed Firestore inventory, owner scope, relationships, indexes, backup and migration contracts.
+- `DEPLOYMENT.md`: environment, release blockers, explicit deployment authorization and rollback boundaries.
 - `design.md`: visual language, interaction behavior, navigation, responsive design, and accessibility expectations.
 - `tasks.md`: ordered implementation backlog and task status.
 - `CURRENT_VERIFICATION.md`: observed checks, CI evidence, deployment facts, known failures, and release gaps.
