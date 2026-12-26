@@ -151,9 +151,11 @@ D-015–D-024 are accepted and reflected in the active product, PRD, architectur
 - D-024: password recovery is required for first release; email verification is not mandatory for the initial single-owner product.
 
 
-## Current execution state — 2026-12-24
+## Current execution state — 2026-12-26
 
-- Phases 0–3 are complete and merged.
-- Phase 4 is parked by explicit product-owner direction; PR #97 remains open/unmerged and is not a prerequisite.
-- Phase 5 — Authentication and user identity is active.
-- Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed work or repeat planning.
+- Phases 0–3 and Phase 5 are accepted and complete.
+- Phase 4 remains parked by explicit product-owner direction. PR #97 and PR #99 are open/unmerged and must not be merged or continued unless the owner reopens Phase 4.
+- Phase 6 — Database and backend foundation is next; its source/caller/test preflight is recorded in PROJECT_STATUS.md. No Phase 6 application implementation has started on current main.
+- Current main is `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; see CURRENT_VERIFICATION.md for exact CI evidence.
+- AUD-111 records the current-main primary-Hijri selector discrepancy against D-023 and is assigned to Phase 10.
+- Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart accepted work or revive historical phase plans.
