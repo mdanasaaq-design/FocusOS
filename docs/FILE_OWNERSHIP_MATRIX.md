@@ -214,6 +214,8 @@
 - docs/FILE_OWNERSHIP_MATRIX.md — Phase 1, architecture and engineering ownership contract.
 - docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md — Phase 0 product/architecture blueprint; reconciled to accepted Page/Node/Capability/Tool boundaries.
 - TECH_STACK.md — Phase 0/1 record of the existing approved stack and runtime constraints; no stack replacement.
+- docs/DATABASE_SCHEMA.md — Phase 6; observed Firestore collection/document inventory, ownership, relationships, indexes, backup and migration contracts.
+- DEPLOYMENT.md — Phase 11; environment, release preflight, deployment authorization and rollback boundaries.
 
 
 ## 3B. Phase 3 design-system assignments
