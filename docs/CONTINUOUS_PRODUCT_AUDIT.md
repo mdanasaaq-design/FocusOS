@@ -1,16 +1,14 @@
 # FocusOS — Continuous Product, Architecture and Release Audit
 
-**Status:** Phase 0 baseline audit exit passed. Active findings remain assigned by the current roadmap. Phase 4 is parked; Phase 5 authentication/identity is active.
-**Started:** 2026-12-08  
-**Audited repository:** `mdanasaaq-design/FocusOS`  
-**Audited implementation baseline:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
-**Documentation transition:** PR #92, branch `docs/layered-roadmap-transition` (documentation-only; current head is recorded by GitHub)  
-**Default-branch baseline at PR #92 creation:** `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`  
-**Inventory:** 150 tracked files, including 77 under `src/`  
-**Owner:** FocusOS product owner  
-**Execution:** ChatGPT; Phase 0 exit accepted on 2026-12-21. Continue sequentially under the master roadmap; no later phase has started in this closeout.
+**Current reconciliation overlay — 2026-12-26**
 
-> This document tracks audit coverage and evidence. It is not a claim that every file has already been read or that the product is release-ready.
+- Current main baseline: `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; main CI #51945479421 passed on that exact SHA.
+- Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction. Phase 6 is the next active phase.
+- Phase 5 exact-head evidence is recorded in CURRENT_VERIFICATION.md: CI #51607950411 passed five Firestore emulator suites and authenticated Playwright 30/30. The historical authentication traceability below predates those fixes and must not be read as current Auth status.
+- PR #97 and PR #99 are open/unmerged Phase 4 candidates. PR #99's inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify and E2E in CI #51770012365, but the branch is 37 commits ahead and 2 behind current main and is not accepted. Do not merge or continue it unless the owner reopens Phase 4.
+- Phase 6 remains responsible for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Later-phase ownership for former Phase 4 work is governed by the current roadmap, not the historical owner labels in baseline finding text.
+- **New finding AUD-111:** current main `src/pages/ProfileSetup.jsx` offers Hijri as a primary-calendar option, contrary to D-023 (Gregorian primary; optional secondary Hijri). Assign the focused UI/contract correction to Phase 10. This was confirmed by source inspection on 2026-12-26.
+- The baseline audit below remains useful traceability for its original source snapshot. Where its old Phase 4/5 statuses conflict with this overlay, use the current roadmap, PROJECT_STATUS.md and CURRENT_VERIFICATION.md.
 
 ## 1. Objective
 
