@@ -1,38 +1,71 @@
 # FocusOS — Current Project Status
 
-**Last reconciled:** 2026-12-24  
-**Repository:** mdanasaaq-design/FocusOS  
-**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
-**Phase 4:** Parked by product-owner direction; not marked complete and not a dependency gate.  
-**Branch:** phase/5-authentication-identity  
-**Base:** main at c1dc9be53ef98b76617a773668d806d283899ca8
+**Last reconciled:** 2026-12-26  
+**Repository:** `mdanasaaq-design/FocusOS`  
+**Default branch:** `main`  
+**Current main commit:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
+**Current execution phase:** Phase 6 — Database and backend foundation  
+**Phase 4:** Parked by explicit product-owner direction; not complete and not a dependency gate.  
+**Local working tree:** Not accessible through the GitHub connection; cleanliness is unknown.
 
 ## Verified completed work
-- Phase 0 — Product definition and repository audit: complete; exit gate accepted 2026-12-21.
-- Phase 1 — Architecture and engineering contracts: complete and merged.
-- Phase 2 — UX and information architecture: complete; PR #94 merged as 2b3b918.
-- Phase 3 — UI and design system: complete; PR #95 merged as 24c8b1f; correction PR #96 merged as c1dc9be.
-- Phase 5 — Authentication and user identity: complete; exact-head CI #51607950411 passed verify, five emulator suites and authenticated browser tests (30/30).
 
-- Existing React/Vite/Firebase app, Page/Node hierarchy, Tool Registry, Firestore rules, backup/restore and feature modules are the baseline. Reuse and complete them; do not rebuild.
+- **Phase 0 — Product definition and repository audit:** exit gate accepted 2026-12-21.
+- **Phase 1 — Architecture and engineering contracts:** complete and merged.
+- **Phase 2 — UX and information architecture:** complete; PR #94 merged.
+- **Phase 3 — UI and design system:** complete; PR #95 merged, PR #96 correction merged.
+- **Phase 5 — Authentication and user identity:** complete; exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verification, five Firestore emulator suites and authenticated Playwright (30/30).
+
+The existing React/Vite/Firebase application, Page/Node model, Tool Registry, Firestore owner-scoped rules, backup/restore and product modules are the baseline. Preserve and complete them; do not rebuild.
 
 ## Active execution
-Phase 5 is complete and verified on exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028` (CI #51607950411). Phase 6 database/backend is queued and has not started. Phase 4 remains parked.
 
-## Parked work
-PR #97 remains open and unmerged on phase/4-frontend-application-foundation. Its prior CI #51566042114 passed verify/emulator checks but failed authenticated Playwright (13 passed, 20 failed); common symptom was Pages navigation not found after sign-in, root cause not established. This is historical evidence for parked Phase 4, not the Phase 5 acceptance gate. Phase 4 is not claimed complete.
+**Phase 6 — Database and backend foundation is next.** It has not yet been started on the current mainline. Its source-level preflight is the next implementation task; do not edit application code until the pre-implementation documentation and blueprint gate is accepted.
 
-## Operating contract
-Inspect live repository, branch, callers, tests and diff before editing. Preserve existing architecture, data, Page/Node hierarchy, owner scope, lifecycle, backup compatibility and timezone/locale contracts. Update affected active Markdown files with each implementation batch. Current docs describe current decisions/status; history stays archived. Report exact test evidence and distinguish verified, implemented-unverified, partial, defective and blocked. No production deployment, Firestore rules deployment or production-data operation without explicit approval.
+Phase 6 scope:
+- Reconcile Firestore schema, indexes, repositories, legacy gateway callers and owner-scoped rules.
+- Verify unauthenticated and cross-owner denial without weakening rules.
+- Define compatibility adapters before changing legacy data access.
+- Verify backup manifest, export, additive restore, failure/retry and data-type fidelity.
+- Address AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082 with focused acceptance tests.
+- Preserve production data and existing backup compatibility.
+
+## Parked and unmerged work
+
+- **PR #99** (`phase/4-frontend-application-foundation-v2`) remains open and unmerged. Its latest inspected head is `b2dde9fba5bfeeee2922b70a14057d31cc69d989`; verify and E2E jobs passed on that exact head (CI #51770012365). The branch is 37 commits ahead and 2 commits behind current main, and the PR base SHA is stale. This is evidence for a separate Phase 4 candidate only. Per product-owner direction, do not merge, continue, or make Phase 4 a dependency.
+- **PR #97** is an older Phase 4 candidate and remains open/unmerged; do not merge.
+- **PR #91, #88, #51 and #21** are older open, unmerged work. They are not approved execution branches. Inspect and reconcile any useful content against current main before considering them; do not merge them wholesale.
+- No open GitHub issues were returned by the current repository query.
+
+## Pre-implementation readiness
+
+- Product vision, scope boundaries and first-release decisions are documented in `prd.md`, `PRODUCT_DIRECTION.md` and `docs/DECISIONS.md`.
+- Architecture contracts are documented in `architecture.md`; UX and interaction requirements in `design.md`; routes and user flows in `docs/FOCUSOS_SITE_MAP.md`.
+- The product/architecture blueprint and accepted stack record are maintained in `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` and `TECH_STACK.md`.
+- The active dependency order is `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership is `docs/FILE_OWNERSHIP_MATRIX.md`; audit findings are `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
+- Pre-implementation documentation reconciliation is in progress on a docs-only branch. No application source, dependency, Firestore rule, production data or deployment changes are included.
+
+## Verification and quality debt
+
+- Latest main CI for `c902d0c7ccc6bd89410f7fdfddca53ab865f8923` passed (run #51945479421). This is CI evidence for that exact main commit, not production verification.
+- Phase 5 acceptance remains evidenced by its exact PR head and CI run above; do not transfer that evidence to later commits.
+- Historical Phase 5 verification recorded 12 npm audit advisories, lint warnings and a Vite chunk-size warning. Recheck current results in Phase 6/10 rather than assuming they remain unchanged.
+- Production release remains blocked by tracked preflight/project-pinning/security-header and provenance work in Phase 11. No production deployment or Firestore rules deployment was performed.
+- Local Windows environment and working tree have not been inspected in this transition.
 
 ## Canonical documents
-Roadmap: docs/MASTER_DEVELOPMENT_ROADMAP.md  
-Backlog: tasks.md  
-Status: PROJECT_STATUS.md  
-Verification: CURRENT_VERIFICATION.md  
-Architecture: architecture.md  
-Product: prd.md and PRODUCT_DIRECTION.md  
-UX/UI: design.md and docs/UI_DESIGN_SYSTEM.md  
-Audit: docs/CONTINUOUS_PRODUCT_AUDIT.md  
-Ownership: docs/FILE_OWNERSHIP_MATRIX.md  
-Decisions: docs/DECISIONS.md
+
+- Product requirements: `prd.md`
+- Product direction: `PRODUCT_DIRECTION.md`
+- Architecture: `architecture.md`
+- UX/interaction: `design.md`
+- Approved stack: `TECH_STACK.md`
+- Product blueprint: `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md`
+- Site map: `docs/FOCUSOS_SITE_MAP.md`
+- Roadmap: `docs/MASTER_DEVELOPMENT_ROADMAP.md`
+- Backlog: `tasks.md`
+- Status: `PROJECT_STATUS.md`
+- Verification: `CURRENT_VERIFICATION.md`
+- Audit: `docs/CONTINUOUS_PRODUCT_AUDIT.md`
+- Ownership: `docs/FILE_OWNERSHIP_MATRIX.md`
+- Decisions: `docs/DECISIONS.md`
