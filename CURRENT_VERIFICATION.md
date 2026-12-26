@@ -47,6 +47,8 @@ Historical CI detail for that SHA:
 
 ## Current implementation verification boundary
 
+A current-main source inspection found one separate product-contract discrepancy: `src/pages/ProfileSetup.jsx` still exposes Hijri as a primary-calendar option despite D-023. This is tracked as AUD-111 for Phase 10; it is not covered by the Phase 5 Auth test suite.
+
 No Phase 6 application changes or local tests have been performed in this pre-implementation documentation transition. Current main CI is green, but the database/backend acceptance items in the roadmap remain queued and unverified on the current baseline.
 
 ## Deferred repository quality and release items
