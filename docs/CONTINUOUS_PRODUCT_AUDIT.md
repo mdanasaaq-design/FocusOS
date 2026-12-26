@@ -131,7 +131,7 @@ These are evidence-backed documentation conflicts or leads, not yet confirmed im
 Conflicting statements:
 - `prd.md` §2–3: Pages are user-created workspaces; Nodes are distinct general-purpose organizational entities with a separate hierarchy.
 - `architecture.md` §2–3: Pages and Nodes are distinct concepts and hierarchies.
-- `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3: “Everything the user creates starts as a Node.”
+- Historical blueprint statement (superseded 2026-12-26): “Everything the user creates starts as a Node.” The current reconciled blueprint preserves the distinct Page and Node models; see `docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md` §3.
 - The same blueprint §13 describes Workspace as hierarchy organization, while `PRODUCT_DIRECTION.md` says Workspace is not a product concept and Pages is the Page Builder.
 
 **Resolution of the core decision:** `docs/DECISIONS.md` D-002 is already **Accepted**: Page hierarchy and Node hierarchy are distinct; Pages organize user-facing workspaces, while Nodes are general-purpose organizational entities. This agrees with `prd.md` §2–3 and `architecture.md` §2–3. `PRODUCT_DIRECTION.md` also states that Workspace is not a product concept and Pages is the Page Builder. Therefore, no new owner decision is needed to preserve separate Page and Node models.
