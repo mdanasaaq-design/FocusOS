@@ -30,6 +30,22 @@ FocusOS is designed for a single owner initially. The long-term direction may in
 - Major behavior should be configurable where practical.
 - Implementation status must be evidence-based; an intended requirement is not proof that the feature is complete.
 
+### 2.1 First-release success measures
+
+FocusOS is initially a single-owner product and does not currently require product analytics or third-party behavioral tracking. Measure first-release success through automated acceptance evidence and moderated/manual workflow checks; do not add telemetry or collect behavioral data without an explicit privacy/product decision.
+
+| Outcome | First-release success measure | Evidence |
+|---|---|---|
+| User-defined structure | A new user can create a genuinely blank Page, configure it later, nest Pages, and navigate without being forced into predefined life categories. | Authenticated browser acceptance for onboarding, Pages Builder and Page navigation. |
+| Coherent shared workflows | A supported operational record retains one stable identity when presented in standalone and Page-embedded Tool surfaces; actions do not create accidental duplicates. | Shared-record emulator and authenticated browser regressions. |
+| Reliable persistence | Every accepted create/edit/archive/restore action survives reload and account-session changes; failed writes are reported and can be retried without duplicate records or false success. | Repository/domain tests, emulator failure injection and authenticated E2E. |
+| Private user data | Cross-owner and unauthenticated reads/writes are denied by Firestore rules. | Firestore emulator owner-isolation suite; target is zero unauthorized successes. |
+| Recoverable user data | Export covers every manifest family and nested Node data; additive restore preserves existing records, round-trips supported data types and is safely retryable. | Backup/restore emulator suite and manifest/data-integrity assertions. |
+| Usable core experience | In-scope primary journeys have no known P0/P1 defects; loading, empty, error, retry and destructive-action states are truthful and usable. | Issue/audit review plus authenticated browser and accessibility checks. |
+| Accessible responsive interface | Shared controls and primary journeys meet the documented keyboard, focus, contrast, semantic and responsive acceptance requirements. | Automated accessibility checks where available plus manual desktop/mobile browser review. |
+
+These are release acceptance measures, not claims of current completion. Baseline results and remaining gaps are recorded in `CURRENT_VERIFICATION.md`; do not report product success until the exact release candidate passes the applicable evidence.
+
 ## 3. Core Concepts
 
 ### 3.1 Page
