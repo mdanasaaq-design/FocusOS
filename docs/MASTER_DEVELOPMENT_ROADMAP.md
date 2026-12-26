@@ -1,8 +1,8 @@
 # FocusOS — Master Development Roadmap
 
 **Owner-approved strategy:** finish the existing product; do not rebuild it.  
-**Last reconciled:** 2026-12-24  
-**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
+**Last reconciled:** 2026-12-26  
+**Current phase:** Phase 6 — Database and backend foundation (next)  
 **Phase 4:** Parked by explicit product-owner instruction; not complete and not a prerequisite.
 
 ## Quality standard
@@ -29,7 +29,7 @@ Every phase is assessed against:
 - **Phase 3 — UI and design system:** complete; PR #95 merged, PR #96 correction merged.
 
 ## Phase 4 — Frontend application foundation
-**Status: PARKED.** PR #97 remains open/unmerged. Previous authenticated Playwright CI #51566042114 had 13 passes and 20 failures; common symptom was Pages navigation not found after sign-in, root cause not established. Preserve the evidence; do not merge or continue this branch as part of the active sequence.
+**Status: PARKED by product-owner direction.** Phase 4 is not complete and is not a dependency gate. PR #97 is an older open/unmerged candidate with a failed authenticated browser run (13 passed, 20 failed). PR #99 is a newer open/unmerged candidate; its latest inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify and E2E in CI #51770012365, but its branch is 37 commits ahead and 2 behind current main and its PR base is stale. Do not merge or continue either candidate unless the owner explicitly reopens Phase 4. Treat its candidate changes as deferred evidence, not accepted mainline behavior.
 
 Redistribution:
 - Auth/session/UID isolation/onboarding → Phase 5.
@@ -48,7 +48,7 @@ Only fix a parked issue earlier if it directly blocks a scoped task or creates a
 - [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
 - [x] Clear old protected state before changed UID is published; prove A-to-B switching cannot leak data (AUD-049).
 - [x] Make onboarding partial-write recovery and retries safe; stable attempt identity prevents duplicate first Pages (AUD-028/AUD-031).
-- Implement password reset with non-enumerating behavior (AUD-040/D-024).
+- [x] Implement password reset with non-enumerating behavior (AUD-040/D-024).
 - [x] Verify loading, permission/network errors and retry.
 **Exit:** auth emulator/browser flows pass; UID switching is isolated; onboarding is idempotent; password recovery is verified; no unresolved P0 auth/security issue.
 
@@ -115,12 +115,13 @@ Timetables remain non-primary compatibility under D-018.
 - Obtain explicit approval before production operations; deploy only approved artifacts and record sign-off.
 **Exit:** exact deployed source/config known, smoke passes, recovery/rollback documented and owner signs off.
 
-## Current transition facts
-- Main baseline: c1dc9be53ef98b76617a773668d806d283899ca8.
-- Phases 0–3 complete and merged.
-- PR #97 open/unmerged and parked; Phase 4 is not marked complete.
-- No new local verification or production deployment was performed for this transition.
-- Local working-tree state is not visible through GitHub; do not assume it is clean.
+## Current transition facts — 2026-12-26
+- Current main baseline: `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; main CI #51945479421 passed on this exact SHA.
+- Phases 0–3 and Phase 5 are complete and merged/accepted with exact-head evidence in CURRENT_VERIFICATION.md.
+- Phase 4 remains parked by product-owner direction. PR #97 and PR #99 remain open/unmerged; PR #99 branch CI passed but its base is stale and it is not accepted.
+- Phase 6 is the next active dependency-ready phase. Its source/caller/test audit must precede code edits.
+- Current main contains 156 tracked files, including 76 under `src/`; the ownership matrix's 150-file/77-source-file inventory is its historical 2026-12-08 baseline and must be extended/reconciled as new files are assigned.
+- Local working-tree state is not visible through GitHub; do not assume it is clean. No local Windows verification or production deployment was performed in this transition.
 
 ## Accepted product decisions
 D-015 Node archive/restore only for first release. D-016 Repeat is recurrence; reminder time is metadata until delivery is verified. D-017 visible children remain discoverable under hidden parents without changing parentId. D-018 preserve legacy routes/data; Timetables non-primary. D-019 Study/Work converges on universal Nodes via preservation-first migration. D-020 device timezone for new accounts; Asia/Kolkata fallback only if unavailable; preserve saved preference. D-021 English fully supported first; partial translations disclosed. D-022 no duplicate same-key capability/Tool View. D-023 Gregorian primary Calendar; optional secondary Hijri. D-024 password recovery required; email verification not mandatory for initial single-owner release.
