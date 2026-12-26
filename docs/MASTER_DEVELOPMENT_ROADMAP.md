@@ -101,6 +101,7 @@ Timetables remain non-primary compatibility under D-018.
 - Page/Tool View context, search ancestor expansion and visible-child behavior (AUD-032/AUD-048).
 - Shared preference readiness, dirty draft merge, date/time/locale/RTL (AUD-030/AUD-051/AUD-054/AUD-073/AUD-083/AUD-085/AUD-087).
 - Consolidate global preferences; Pages remains sole Page Builder (AUD-008/AUD-033).
+- Correct Profile Setup primary-calendar selector to honor D-023 (AUD-111).
 - Accessible chart alternatives, responsive and keyboard/screen-reader review (AUD-075).
 - Full unit/integration/emulator/authenticated E2E, dependency/security, lint, performance and least-privilege CI review (AUD-013/AUD-041/AUD-078/AUD-110).
 - Resolve P0/P1; disposition P2.
