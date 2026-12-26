@@ -153,6 +153,28 @@ Phase 6 must define compatibility adapters and read/write boundaries before expa
 | AUD-029 | Legacy migration identity/marker behavior across Page scopes needs idempotency guarantees | Phase 6/7 as allocated in roadmap |
 | AUD-104 | Large Page subtree deletion may not be resumable after a later chunk failure | Phase 7 |
 
+
+### Finding-level acceptance matrix
+
+| Finding | Required acceptance evidence before closure |
+|---|---|
+| AUD-056 — oversized restore document | Build a backup containing one document just below and one above the Firestore 1 MiB-minus-4-bytes limit. The oversized document is rejected during a complete preflight before the first write; no earlier restore chunk is committed. Report the exact offending path and keep restore retry-safe. |
+| AUD-061 — export consistency | Simulate create/update/delete activity during export across separate collection families and Node subcollections. The product must either disclose and detect a best-effort export or provide a documented point-in-time mechanism. Do not claim a consistent snapshot based on sequential client reads. |
+| AUD-064 — Timestamp round-trip | Round-trip Timestamp values at top level and nested in arrays/maps; verify seconds/nanoseconds and Firestore Timestamp type after restore. Continue to accept existing v2/v3 backups and do not reinterpret arbitrary user maps as Timestamp markers. |
+| AUD-066 — Timetable completion reads | Seed many historical completion documents and verify Dashboard/Timetables read only the date-keyed current-day document for the current date/timezone. Verify date-key change when timezone changes. |
+| AUD-072 — Dashboard legacy reads | Seed historical records outside the current widget windows. Verify server-side date/status bounds for deadlines, reminders, Timetable, Pomodoro and Exercise; separately specify the Habit streak/history strategy and paginate any historical view. Verify indexes in emulator. |
+| AUD-082 — Page daily values | Migrate a Page with long date-keyed values to the bounded per-date storage model; verify dual-read/backward compatibility, idempotent retry, backup/restore inclusion, timezone/date-key semantics and no loss before old embedded values are retired. |
+
+### AUD-061 consistency decision — owner approval required
+
+The current client exporter reads collections and Node subcollections sequentially. Official Firestore documentation states that even managed export is not an exact snapshot at export start and can include changes made while the export runs. A true point-in-time guarantee is therefore not a safe assumption for either the existing client exporter or a simple switch to managed export.
+
+**Low-cost default:** retain the existing client-side export, explicitly label it best-effort/non-atomic, record export start/completion metadata, detect obvious in-progress changes where feasible, and warn the user that edits made during export may not be represented consistently. This avoids adding a paid server or managed-backup dependency, but does not provide a strict snapshot guarantee.
+
+**Stronger alternative:** design a server-backed versioned snapshot or a managed backup/PITR workflow with explicit billing, operational ownership and recovery testing. This requires a separate architecture and cost approval; no paid Firebase feature or server runtime is authorized by this document.
+
+Do not implement AUD-061 until the product owner selects the required backup consistency guarantee. Existing additive restore behavior and v2/v3 compatibility must be preserved whichever option is selected.
+
 ## 9. Phase 6 schema gate
 
 Before changing application code, complete the caller/query inventory and document:
