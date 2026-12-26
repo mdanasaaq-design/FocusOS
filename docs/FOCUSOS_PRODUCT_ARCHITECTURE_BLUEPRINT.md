@@ -6,6 +6,14 @@
 
 This document is a product/system blueprint, not proof that every described workflow is implemented or verified. Implementation status and evidence belong in `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
 
+This document replaces an older aspirational blueprint that treated all user-created objects as Nodes and described Settings as a universal system builder. Those assumptions conflict with accepted D-002 and the Phase 2 Page/Settings ownership contracts and are not authoritative. The earlier text remains in Git history and its non-conflicting intent is retained in the canonical PRD, architecture, UX and UI design documents. In particular:
+
+- User-defined hierarchy and general-purpose organizational entities remain in the Node model; Pages are a separate user-facing workspace hierarchy.
+- Reusable capabilities, custom fields, shared records and multiple presentation surfaces remain governed by `prd.md`, `architecture.md` and `design.md`.
+- Dashboard configuration and greeting behavior remain in the PRD and Settings UX contract; the Dashboard is not a second source of truth.
+- Calendar, locale, timezone, Gregorian-primary/secondary-Hijri and accessibility requirements remain in the PRD, decisions and UX/UI documents. Aspirational primary-Hijri selection is not a first-release requirement under D-023.
+- Settings owns global preferences, Dashboard configuration and data management; Pages owns Page creation, hierarchy, fields, capabilities, Tool Views and Page lifecycle.
+
 ## 1. Product definition and boundaries
 
 FocusOS is a configurable Personal Operating System. It provides reusable structures and capabilities while allowing the user to define their own Pages, Nodes, workflows and preferences.
