@@ -2,7 +2,7 @@
 
 **Status:** Phase 2 UX and information architecture baseline  
 **Authority:** This document is the canonical route, product-surface and user-flow inventory. `design.md` defines detailed interaction contracts; `prd.md` defines product requirements; `architecture.md` defines data and technical contracts.  
-**Last reconciled:** 2026-12-24 against accepted Phase 2 UX baseline. This describes intended routes, not implementation acceptance. Phase 4 is parked; Phase 5 authentication is active. Remaining shell/navigation implementation is assigned to Phase 10 unless a direct Auth/security defect is reproduced.
+**Last reconciled:** 2026-12-26 against the accepted Phase 2 UX baseline and current main source observations. This describes intended routes, not implementation acceptance. Phases 0–3 and Phase 5 are accepted; Phase 4 remains parked by owner direction; Phase 6 is next. Remaining deferred shell/navigation/preference presentation work is assigned to Phase 10.
 
 ## 1. Purpose and maintenance
 
@@ -135,7 +135,7 @@ States:
 - Disabled account.
 - Loading and successful authentication.
 
-**Password recovery:** required for first release under D-024. The future sign-in surface must offer a discoverable reset path and generic confirmation that does not reveal whether an email is registered. Phase 5 owns implementation and verification; Phase 2 does not claim it is already available.
+**Password recovery:** required for first release under D-024. The current sign-in surface includes a reset path and generic non-enumerating confirmation; Phase 5 exact-head CI #51607950411 verified the behavior. Keep the generic response and error recovery contract.
 
 ### 4.2 Account creation and profile setup
 
@@ -162,7 +162,7 @@ Rules:
 - The setup completion state is published only after required profile/config writes succeed.
 - A failure must preserve the entered draft and permit safe retry without duplicate Page creation.
 
-Current source observations: the optional first Page input is named `firstNode` internally, the explanatory subtitle still refers to a Node, and one card says Workspace. Profile Setup also offers a primary Hijri choice contrary to D-023. These are Phase 5 implementation/copy gaps, not Phase 2 code changes (AUD-020, D-023, AUD-028).
+Current main source observation (2026-12-26): Profile Setup still offers `Hijri` as a primary calendar choice, contrary to D-023's Gregorian-first decision. This is recorded as AUD-111 and assigned to Phase 10 as a focused UI/contract correction; do not infer that Phase 5 auth acceptance covered this separate preference-selector defect. Onboarding persistence/retry and password recovery are accepted under Phase 5 evidence.
 
 ### 4.3 First Dashboard arrival
 
@@ -798,7 +798,7 @@ Global Tool defaults remain in the Tools launcher. Page archive/Trash management
 
 ### 13.9 Settings consolidation
 
-Current source has a Settings hub at `/settings` and an older configuration route at `/settings/configuration` containing overlapping Page editing and global preference controls. The target is one Settings surface with one authoritative editor per global preference, a global capability catalogue, and no Page Builder or Page Trash controls. Global Tool defaults remain in the Tools launcher. Phase 4 owns route and component consolidation. Keep compatibility routes until the replacement is verified.
+Current source has a Settings hub at `/settings` and an older configuration route at `/settings/configuration` containing overlapping Page editing and global preference controls. The target is one Settings surface with one authoritative editor per global preference, a global capability catalogue, and no Page Builder or Page Trash controls. Global Tool defaults remain in the Tools launcher. The deferred route/component consolidation is assigned to Phase 10 while Phase 4 remains parked. Keep compatibility routes until the replacement is verified.
 
 ## 14. Legacy and compatibility surface inventory
 
@@ -890,13 +890,13 @@ The following are source-observed gaps, not claims that Phase 2 implementation f
 
 | Finding / contract | Source observation | Target behavior | Implementation owner |
 |---|---|---|---|
-| D-017 / AUD-032 | Sidebar tree suppresses descendants of hidden parents | Promote visible descendants to nearest visible navigation level without changing parentId | Phase 4 |
-| AUD-048 | Embedded Tool View active state and search ancestor expansion need completion | Keep owning Page active and reveal visible matching ancestors | Phase 4 |
-| AUD-020 | Onboarding copy refers to first Node / Workspace while creating a Page | Consistent Page terminology and optional first Page | Phase 5 |
-| D-023 | Onboarding exposes primary Hijri choice despite Gregorian-first decision | Only offer supported primary Calendar behavior; secondary Hijri may remain | Phase 5 |
-| AUD-028 | Profile completion can be published before all setup writes finish | Complete only after required writes; retry without duplicates | Phase 5 |
-| D-024 / AUD-040 | Password reset is absent from current sign-in source | Generic non-enumerating password recovery | Phase 5 |
-| AUD-033 / AUD-105 | Settings route duplicates Page Builder controls | Pages sole Page Builder; Settings global only | Phase 4 |
+| D-017 / AUD-032 | Sidebar tree/visibility behavior remains deferred on current main | Promote visible descendants to nearest visible navigation level without changing parentId; verify keyboard/mobile behavior | Phase 10 |
+| AUD-048 | Embedded Tool View active state and search ancestor expansion remain deferred | Keep owning Page active and reveal visible matching ancestors | Phase 10 |
+| AUD-020 | Historical onboarding terminology finding | Phase 5 onboarding acceptance is recorded in CURRENT_VERIFICATION.md; re-open only if a current user-visible mismatch is reproduced | Closed for Phase 5 scope |
+| D-023 / AUD-111 | Profile Setup primary-calendar selector still offers Hijri on current main | Restrict primary calendar to Gregorian; retain optional secondary Hijri only | Phase 10 |
+| AUD-028 | Onboarding completion ordering/idempotency | Required writes, partial failure and retry were verified on Phase 5 exact head | Closed — Phase 5 |
+| D-024 / AUD-040 | Password recovery required | Generic non-enumerating reset behavior verified on Phase 5 exact head | Closed — Phase 5 |
+| AUD-033 / AUD-105 | Settings/Page Builder ownership consolidation remains deferred | Pages sole Page Builder; Settings global only; retain compatibility until verified | Phase 10 |
 | D-022 | Page Builder has separate capability and Tool View controls | Prevent duplicate same-key Page surfaces | Phase 7 |
 | PRD Page creation | Current simple create flow does not expose the full optional feature checklist | Collapsed optional checklist; blank Page when skipped | Phase 7 |
 | D-018 | Legacy specialist routes remain active | Keep compatibility until replacement and migration acceptance | Phases 7–9 as allocated |
@@ -924,7 +924,7 @@ Do not mark these items fixed until their owner phase implements and verifies th
 - [x] Source-observed gaps assigned to owner phases without claiming fixes.
 - [x] Historical assumptions reconciled; this file now supersedes the previous pre-roadmap inventory.
 
-Phase acceptance still requires a final cross-document consistency/link review and exact-branch verification. This checklist records specification coverage, not implementation or browser-test success.
+Phase 2 acceptance was recorded in the project status and its exact-branch evidence. This checklist records specification coverage, not implementation or browser-test success. The 2026-12-26 pre-implementation reconciliation records remaining drift separately; do not reopen Phase 2 for unrelated downstream implementation.
 
 ## 20. Document authority
 
