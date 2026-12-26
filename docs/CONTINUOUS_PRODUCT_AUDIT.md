@@ -7,6 +7,7 @@
 - Phase 5 exact-head evidence is recorded in CURRENT_VERIFICATION.md: CI #51607950411 passed five Firestore emulator suites and authenticated Playwright 30/30. The historical authentication traceability below predates those fixes and must not be read as current Auth status.
 - PR #97 and PR #99 are open/unmerged Phase 4 candidates. PR #99's inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify and E2E in CI #51770012365, but the branch is 37 commits ahead and 2 behind current main and is not accepted. Do not merge or continue it unless the owner reopens Phase 4.
 - Phase 6 remains responsible for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Later-phase ownership for former Phase 4 work is governed by the current roadmap, not the historical owner labels in baseline finding text.
+- **Current active finding count:** 96 (the baseline inventory had 95 active findings through AUD-110; AUD-111 is newly added).
 - **New finding AUD-111:** current main `src/pages/ProfileSetup.jsx` offers Hijri as a primary-calendar option, contrary to D-023 (Gregorian primary; optional secondary Hijri). Assign the focused UI/contract correction to Phase 10. This was confirmed by source inspection on 2026-12-26.
 - The baseline audit below remains useful traceability for its original source snapshot. Where its old Phase 4/5 statuses conflict with this overlay, use the current roadmap, PROJECT_STATUS.md and CURRENT_VERIFICATION.md.
 
