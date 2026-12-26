@@ -131,7 +131,7 @@ The Firestore Standard document limit is **1 MiB minus 4 bytes**, not a nominal 
 - Restore is additive: existing target documents are skipped, not overwritten.
 - Restore work is split into transactions, with a maximum of 100 records per transaction and an approximate 6 MiB application budget. This is below Firestore's 10 MiB transaction request ceiling but does not replace the individual-document 1 MiB-minus-4-bytes validation.
 - Current gaps: no per-document 1 MiB-minus-4-bytes preflight before writes (AUD-056); export reads collections/documents/Node subcollections independently and is not a consistent cross-collection snapshot (AUD-061); Firestore Timestamp values are not revived after JSON parse (AUD-064).
-- Firestore's managed export/import documentation also states that a managed export is not an exact snapshot at export start and may include changes made while it runs. Do not assume switching to managed export alone solves AUD-061. Define and disclose a realistic consistency contract before implementation. See [Firestore managed export/import](https://firebase.google.com/docs/firestore/manage-data/export-import).
+- Firestore's managed export/import documentation also states that a managed export is not an exact snapshot at export start and may include changes made while it runs. Do not assume switching to managed export alone solves AUD-061. Define and disclose a realistic consistency contract before implementation. See [Firestore managed export/import](https://firebase.google.com/docs/firestore/manage-data/export-import), including [PITR export](https://firebase.google.com/docs/firestore/manage-data/export-import#export_from_a_pitr_timestamp).
 - Do not claim point-in-time backup, full Timestamp fidelity or safe oversized-record rejection until the relevant tests pass.
 
 ## 7. Legacy migration contract
@@ -171,7 +171,7 @@ The current client exporter reads collections and Node subcollections sequential
 
 **Low-cost default:** retain the existing client-side export, explicitly label it best-effort/non-atomic, record export start/completion metadata, detect obvious in-progress changes where feasible, and warn the user that edits made during export may not be represented consistently. This avoids adding a paid server or managed-backup dependency, but does not provide a strict snapshot guarantee.
 
-**Stronger alternative:** design a server-backed versioned snapshot or a managed backup/PITR workflow with explicit billing, operational ownership and recovery testing. This requires a separate architecture and cost approval; no paid Firebase feature or server runtime is authorized by this document.
+**Stronger alternative:** enable Firestore Point-in-Time Recovery (PITR) and export from a selected PITR timestamp, or design a server-backed versioned snapshot. PITR export is supported at whole-minute granularity within the retention window, but PITR/backup/restore features require billing. Managed export/import requires a Blaze project and Cloud Storage bucket and incurs one document read per exported document; a normal managed export is still not an exact snapshot. This requires a separate architecture, budget and operational approval; no paid Firebase feature or server runtime is authorized by this document.
 
 Do not implement AUD-061 until the product owner selects the required backup consistency guarantee. Existing additive restore behavior and v2/v3 compatibility must be preserved whichever option is selected.
 
