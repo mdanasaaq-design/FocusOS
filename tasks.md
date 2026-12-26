@@ -30,6 +30,7 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Pass Phase 5 exit gate with exact-head evidence in CURRENT_VERIFICATION.md.
 
 ## Phase 6 — Database and backend (QUEUED)
+**Source preflight — 2026-12-26:** confirmed legacy unbounded collection listeners in `src/lib/data.js`, Dashboard legacy subscriptions, all-history Timetable completion reads, additive restore without a 1 MiB per-document preflight, non-snapshot export, Timestamp JSON round-trip loss and Page daily values stored in a growing Page document. See PROJECT_STATUS.md and AUD-056/AUD-061/AUD-064/AUD-066/AUD-072/AUD-082. This is source inspection, not runtime verification; no application code has been changed.
 - [ ] Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
 - [ ] Verify unauthenticated/cross-owner access denial and migration safety.
 - [ ] Isolate legacy data access behind compatibility adapters.
