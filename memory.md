@@ -22,7 +22,7 @@
 - Phase 4 remains parked by explicit product-owner direction. PR #97 and PR #99 are open/unmerged; PR #99 latest inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify/E2E CI #51770012365 but is 37 commits ahead and 2 behind current main. Do not merge or continue Phase 4 unless the owner reopens it.
 - Phase 6 — Database and backend is the next active phase. Its pre-implementation source/caller/test audit must precede code edits.
 - Open old PRs #91, #88, #51 and #21 are not approved execution branches; inspect/reconcile before considering any content.
-- Current source inspection found AUD-111: Profile Setup offers Hijri as a primary-calendar choice despite D-023. Track as a Phase 10 UI/contract correction; do not confuse it with the accepted Phase 5 Auth test result.
+- Current source inspection reconfirmed AUD-086: Profile Setup and SystemPreferences still allow primary Hijri while Calendar renders Gregorian month boundaries. Phase 8 owns the D-023 correction; AUD-111 was withdrawn as a duplicate.
 - A documentation-only reconciliation branch `docs/pre-implementation-readiness-2026-12-26` records the updated project status, blueprint, stack and findings. It contains no application source, dependency, Firestore rules or deployment changes.
 - GitHub cannot reveal the user's local Windows working-tree state. Do not assume it is clean. No local Windows tests or production deployment were performed in this transition.
 
@@ -157,5 +157,5 @@ D-015–D-024 are accepted and reflected in the active product, PRD, architectur
 - Phase 4 remains parked by explicit product-owner direction. PR #97 and PR #99 are open/unmerged and must not be merged or continued unless the owner reopens Phase 4.
 - Phase 6 — Database and backend foundation is next; its source/caller/test preflight is recorded in PROJECT_STATUS.md. No Phase 6 application implementation has started on current main.
 - Current main is `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; see CURRENT_VERIFICATION.md for exact CI evidence.
-- AUD-111 records the current-main primary-Hijri selector discrepancy against D-023 and is assigned to Phase 10.
+- AUD-086 remains active for primary-Hijri selector gating; AUD-111 is withdrawn as a duplicate.
 - Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart accepted work or revive historical phase plans.
