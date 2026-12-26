@@ -18,7 +18,7 @@
 
 The existing React/Vite/Firebase application, Page/Node model, Tool Registry, Firestore owner-scoped rules, backup/restore and product modules are the baseline. Preserve and complete them; do not rebuild.
 
-A current-main source inspection found AUD-111: Profile Setup still offers Hijri as a primary calendar despite D-023 requiring a Gregorian primary grid. This is a confirmed product/UI contract defect, assigned to Phase 10; it does not change the Phase 5 Auth acceptance evidence.
+Current-main source inspection reconfirmed existing AUD-086: both Profile Setup and SystemPreferences allow Hijri as a primary calendar while Calendar still renders Gregorian month boundaries. This is assigned to Phase 8 under D-023; it does not change the Phase 5 Auth acceptance evidence. AUD-111 was withdrawn as a duplicate of AUD-086.
 
 ## Active execution
 
