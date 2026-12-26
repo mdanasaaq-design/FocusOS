@@ -2232,3 +2232,16 @@ The product owner delegated the outstanding Phase 0 product decisions to the pro
 | D-024 Account recovery | Password reset required; email verification not required for initial single-owner release | Phase 5 |
 
 This closes the product-decision portion of Phase 0. It does not close the implementation findings linked above. The remaining Phase 0 gate is acceptance-level PRD traceability, confirmation that every active finding has severity/evidence/impact/disposition/verification ownership, reconciliation of the active documents and an exact-baseline review of the PR #91 allocation. No application source was changed by this decision record.
+
+
+### AUD-111 — Profile Setup allows an unsupported primary Hijri calendar
+
+**Severity:** P2 product/UX contract defect  
+**Status:** Confirmed on current main — Phase 10 correction required  
+**Observed:** 2026-12-26  
+**Source:** `src/pages/ProfileSetup.jsx` primary-calendar select includes both Gregorian and Hijri options.  
+**Contract:** D-023 and `prd.md` §15 require a Gregorian primary Calendar grid for the first release. Hijri may be shown as an optional secondary calendar; primary Hijri selection remains unavailable until a true Hijri month grid is implemented and passes acceptance tests.  
+**Risk:** A user can save a preference that the current Calendar surface does not fully support, creating a mismatch between setup choices and actual calendar behavior.  
+**Required correction:** restrict the primary-calendar selector to Gregorian while preserving the optional secondary-calendar selector and existing saved-preference compatibility. If a legacy profile contains primary=Hijri, normalize or explain it without destructive data rewriting; define the fallback through the existing preference contract.  
+**Verification:** add unit coverage for normalization and authenticated browser coverage for Profile Setup and Settings; verify the Gregorian primary grid, optional secondary Hijri display, persisted preferences, existing-account behavior and no accidental change to saved timezone/locale. Do not claim full primary Hijri support without a real grid.  
+**Owner:** Phase 10 — frontend completion and product-wide quality hardening. Reopen the frozen Profile Setup file only for this documented D-023 defect, with focused regression coverage.
