@@ -5,7 +5,7 @@
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Original audited implementation baseline:** `work/phase-2-3-mainline-integration` at `e6acb1df01c7a9d723b5040d23787901aede66b3`  
 **Historical documentation transition:** PR #92, branch `docs/layered-roadmap-transition`; base `main` at `1aa2fbf98318c362febf6a767aa2597ab32ab436`.  
-**Current main baseline:** `main` at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
+**Main source baseline at start of this reconciliation:** `main` at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
 **Historical inventory baseline:** 150 tracked files, including 77 under `src/` (2026-12-08). Current main has 156 tracked files, including 76 under `src/`.  
 **Owner:** FocusOS product owner  
 **Execution:** ChatGPT; Phase 0 exit accepted 2026-12-21.
