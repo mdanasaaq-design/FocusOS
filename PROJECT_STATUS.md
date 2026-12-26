@@ -69,7 +69,7 @@ Initial current-main source inspection confirms these Phase 6 risks; this is not
 - `subscribePomodoroSessions` is a full-collection listener consumed by Dashboard and the legacy Pomodoro screen. `subscribeWeightLogs` is also unbounded and consumed by Exercise; `subscribePrayerLogs` exists but no active caller was found in the inspected route components. `subscribeConfig` is used by Dashboard, Calendar, Settings, SystemPreferences and PreferenceRuntime; profile subscriptions are used by App/Gate, Dashboard, Exercise and Settings.
 - Backup export/restore and legacy migration are exposed through SettingsHub; legacy count/import helpers are also called by PageCapabilityRuntime. `setPageValues` is called by the Page runtime in UserPage.
 - Standard `npm test` includes the manifest contract and pure backup/restore checks. CI separately runs Firestore owner rules, emulator backup/restore, Node path repair, Page lifecycle and shared-record emulator regressions, then authenticated Playwright. Existing coverage does not yet establish per-document size preflight, concurrent snapshot consistency, Timestamp revival, bounded Dashboard/Timetable reads or long Page daily-value history.
-- Remaining pre-implementation work: map every query and caller to a bounded contract; confirm required composite indexes; design backward-compatible migration for Page daily values; specify backup version compatibility for Timestamp encoding; add failure-injection and emulator test cases before changing repositories.
+- Remaining pre-implementation work: map every query and caller to a bounded contract; confirm required composite indexes; design backward-compatible migration for Page daily values; specify backup version compatibility for Timestamp encoding; add failure-injection and emulator test cases before changing repositories. **AUD-061 requires an owner decision** on best-effort/non-atomic export versus a stronger server-backed/managed snapshot design with potential billing; see `docs/DATABASE_SCHEMA.md`. Do not implement that finding until the consistency guarantee is selected.
 
 ## Verification and quality debt
 
@@ -92,7 +92,7 @@ Initial current-main source inspection confirms these Phase 6 risks; this is not
 | Existing-project audit | Phase 0 audit accepted; current repository tree, modules, data boundaries, rules, indexes, CI, PRs and critical Phase 6 source paths rechecked. Local working tree remains inaccessible. | Complete for remote scope; local state blocked |
 | Documentation system | Protocol's canonical document names mapped to existing FocusOS sources; database schema and deployment guides added where no focused source existed; stale instructions reconciled. | Prepared in PR #100; CI pending |
 | Product/architecture blueprint | Page, Node, Capability, Tool, Tool View, record, ownership, layer, workflow and phase boundaries reconciled to accepted decisions. | Prepared in PR #100; CI pending |
-| Implementation readiness | Phase 6 is next, but detailed query/caller inventory, test/failure plan and acceptance design must be completed before code edits. | Not yet passed |
+| Implementation readiness | Phase 6 is next, but detailed query/caller inventory, test/failure plan and acceptance design must be completed; AUD-061 backup consistency needs owner approval. | Not yet passed |
 
 **Implementation remains gated.** Do not begin Phase 6 application changes until PR #100's exact-head CI passes and the remaining Phase 6 preflight is documented. Phase 4 remains parked.
 
