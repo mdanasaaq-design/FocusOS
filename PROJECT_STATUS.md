@@ -22,7 +22,7 @@ Current-main source inspection reconfirmed existing AUD-086: both Profile Setup 
 
 ## Active execution
 
-**Phase 6 — Database and backend foundation is next.** It has not yet been started on the current mainline. Its source-level preflight is the next implementation task; do not edit application code until the pre-implementation documentation and blueprint gate is accepted.
+**Phase 6 — Database and backend foundation is next.** It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
 
 Phase 6 scope:
 - Reconcile Firestore schema, indexes, repositories, legacy gateway callers and owner-scoped rules.
@@ -47,9 +47,9 @@ Phase 6 scope:
 - The active dependency order is `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership is `docs/FILE_OWNERSHIP_MATRIX.md`; audit findings are `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
 - Pre-implementation documentation reconciliation is in progress on a docs-only branch. No application source, dependency, Firestore rule, production data or deployment changes are included.
 
-## Phase 6 source preflight — completed, no code changes
+## Phase 6 source reconnaissance — initial findings only; full preflight remains outstanding
 
-Current-main source inspection confirms the Phase 6 scope is real and localized:
+Initial current-main source inspection confirms these Phase 6 risks; this is not yet a complete caller/test audit:
 - `src/lib/data.js` retains legacy collection gateways. `subscribeCollection`, `subscribeHabitLogs` and `subscribeTimetableCompletions` do not impose query bounds.
 - `src/pages/Dashboard.jsx` subscribes to complete legacy deadlines, reminders, timetables, exercise logs and Timetable completion history; its current widgets primarily use upcoming/current-day/active records. `src/pages/Timetables.jsx` also reads the entire completion collection while displaying today's completion state.
 - `src/data/exportManifest.js` lists 21 collection families and three singleton documents; `src/data/export.js` additionally exports Node `values` and `activity` subcollections.
