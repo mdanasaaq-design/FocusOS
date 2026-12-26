@@ -1,483 +1,156 @@
-# FocusOS — Product & Architecture Blueprint
+# FocusOS — Product and Architecture Blueprint
 
-**Status:** Product direction agreed; implementation blueprint for future work
+**Status:** Reconciled to the accepted product, architecture and first-release decisions  
+**Last reconciled:** 2026-12-26  
+**Authority:** `prd.md`, `PRODUCT_DIRECTION.md`, `architecture.md`, `design.md`, `docs/DECISIONS.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`.
 
-## 1. Product definition
+This document is a product/system blueprint, not proof that every described workflow is implemented or verified. Implementation status and evidence belong in `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
 
-FocusOS is a user-configurable personal operating system. It does not prescribe how a person should organize life, work, study, health, projects, or any other area.
+## 1. Product definition and boundaries
+
+FocusOS is a configurable Personal Operating System. It provides reusable structures and capabilities while allowing the user to define their own Pages, Nodes, workflows and preferences.
 
 > **FocusOS provides the tools; the user builds their own FocusOS.**
 
-The system adapts to the user rather than forcing the user into predefined categories.
+The initial product is designed for one account owner. The product must not assume a student, profession, lifestyle, culture, language, religion or fixed productivity method. User-defined organization must remain possible without hard-coded life categories.
 
-A future Awwab assistant layer may operate on top of FocusOS, but Awwab is not part of the current FocusOS implementation scope.
+Awwab, AI chat, voice assistance, autonomous planning, multi-user collaboration and an unrestricted automation/plugin runtime are outside the current FocusOS foundation scope. They may be reconsidered only after stable, permission-checked domain interfaces exist.
 
-## 2. Fixed system areas
+## 2. Fixed system areas and navigation
 
-The current product UI has four fixed system areas:
+The four fixed system areas are:
 
-1. **Dashboard** — a completely user-configurable control surface.
-2. **Pages** — the user-created Page Builder and runtime surface.
-3. **Calendar** — the universal calendar system.
-4. **Settings** — the system builder and configuration center.
-
-Legacy Workspace routes/components are not an intended product area and must not be treated as part of the future architecture.
-
-Everything else is configurable or user-created.
+1. **Dashboard** — an action-oriented, configurable overview; not the source of truth for the records it displays.
+2. **Pages** — the sole Page Builder and user-facing workspace/runtime surface.
+3. **Calendar** — a cross-cutting view of supported events and deadlines.
+4. **Settings** — account-wide preferences, Dashboard configuration, data management and system configuration.
 
-## 3. Universal node principle
+Standalone Tools are discovered through the Tool Launcher. A Tool may also be presented inside a Page through a Tool View. User-created Pages may be exposed in navigation according to Page visibility configuration. Legacy routes remain compatibility surfaces until replacement and data-preservation criteria are met.
 
-**Everything the user creates starts as a Node.**
+## 3. Core domain model — keep identities distinct
 
-A node does not have a predefined semantic type. A user may call a node `Timetable`, `Gym`, `College`, `Business`, `Quran`, `Travel`, `Finance`, `Project`, or anything else.
+### Page
 
-FocusOS must ask what the user wants a node to contain and do, rather than asking the user to choose from hard-coded life categories.
+A Page is a user-facing workspace with its own Page hierarchy. It owns Page identity, Page configuration, Page-level fields, capability/Tool View placements and navigation presentation. Pages organize the user's work; they do not automatically own every record displayed within them.
 
-### Node foundation
+### Node
 
-Every node can support:
+A Node is a general-purpose user-defined organizational entity with its own independent Node hierarchy, identity, fields, values, activity/history, relationships and lifecycle. Nodes are not Pages, and Page parentage must never be used as Node parentage. The universal `core` namespace is the intended Study/Work destination; legacy `study` data remains compatibility data until the preservation-first Phase 7 migration is accepted.
 
-- identity: name, icon, color, description
-- unlimited parent → child hierarchy
-- ordering and movement
-- custom fields
-- capabilities
-- capability configuration
-- views/presentation choices
-- visibility controls
-- relationships to other nodes or records
-- persistent history/activity
-- archive/restore lifecycle
+### Capability
 
-Nodes may contain zero, one, or many capabilities.
+A Capability describes behavior or functionality that may be supported by a Node or Page workflow. Capability definitions/configuration are not themselves operational records and must not be conflated with navigation modules or Tool identity.
 
-## 4. Hierarchy
+### Tool and Tool View
 
-The hierarchy is user-defined and has no fixed depth limit.
+A Tool is a reusable application surface. It can run standalone or as a Page-embedded Tool View. A Tool View is presentation/configuration context, not a second owner or duplicate copy of the underlying records. Same-key duplicate surfaces on one Page are prohibited under D-022.
 
-Example:
+### Operational record and Activity
 
-```text
-Personal
-├── Travel
-│   └── Japan Trip
-│       ├── Flights
-│       ├── Hotels
-│       └── Places
-└── Projects
-    └── Website
-        ├── Design
-        ├── Development
-        └── Launch
-```
+Tasks, events, check-ins, sessions, measurements and other domain records retain their own stable identity and ownership. They may be referenced or presented by multiple surfaces without being duplicated. Activity/history is persistent data where the domain contract requires it; removing a UI surface must not silently erase history.
 
-The same mechanism must support any other structure without special-case domain code.
+### Configuration
 
-## 5. Capabilities
+Configuration controls preferences, capability behavior, Tool defaults, Page placements, Dashboard layout and view presentation. Global preferences have one authoritative owner/editor; Page-specific configuration belongs to Pages; Dashboard configuration belongs to Settings.
 
-Capabilities are reusable functions that can be attached to nodes. They are separate from navigation modules and separate from the node hierarchy.
+## 4. System layers and dependency direction
 
-### Built-in capability families
+The accepted architecture is layered and incremental:
 
-**Productivity**
-- Tasks
-- Checklists
-- Notes
-- Reminders
-- Timer
-- Pomodoro
-- Goals
+1. **Presentation:** React pages, components, routes, forms and accessible interaction states.
+2. **Application:** orchestration, workflows, retry/idempotency, subscriptions and use-case coordination.
+3. **Domain:** pure Page/Node hierarchy, lifecycle, validation, date, recurrence and progress rules.
+4. **Data:** repositories, compatibility adapters, query boundaries, export/restore and migration.
+5. **Infrastructure:** Firebase Auth, Firestore, Hosting, emulator integration and environment configuration.
 
-**Planning**
-- Calendar/events
-- Timetables
-- Scheduling
-- Recurring schedules
-- Timeline
+Dependencies point inward. Domain modules must not depend on React, Firebase SDKs or browser globals. Existing modules and contracts are reused; this is not permission for a wholesale folder or architecture rewrite.
 
-**Tracking**
-- Checkbox tracking
-- Counts
-- Duration
-- Percentage
-- Numeric measurements
-- Habits/streaks
-- Progress
+## 5. Persistence, identity and safety contracts
 
-**Organization**
-- Tables
-- Lists
-- Tags
-- Categories
-- Files
-- Links/attachments
+- Firebase Authentication UID is the owner identity.
+- All private Firestore data remains under `users/{uid}/...`; rules enforce UID equality server-side.
+- No user may read or mutate another owner's records.
+- Page and Node hierarchies remain independent.
+- Moves, archive, restore and deletion preserve associations and lifecycle invariants.
+- Mutations that may be retried use stable operation identity/idempotency where required.
+- Reads distinguish loading, ready-with-data, ready-empty and failed. A failed read is not an empty state.
+- Mutations distinguish submitting, acknowledged success and failure. Do not display success before persistence acknowledgement.
+- Backups use an explicit manifest, preserve compatibility families and Node nested values/activity, and restore additively without overwriting or deleting existing records.
+- Migrations are versioned, validated, idempotent, preservation-first and recoverable. Legacy sources remain until migration acceptance and explicit retirement approval.
+- Firestore rules, production data and deployed infrastructure are not changed as incidental cleanup.
 
-**Analytics and presentation**
-- Progress indicators
-- Counters
-- Statistics
-- Charts
-- Calendar views
-- Timeline views
-- Cards
+## 6. First-release product scope
 
-Additional built-in capabilities can be added over time.
+The current foundation includes:
+- Owner authentication, account recovery and onboarding.
+- Pages, independent Nodes, capabilities, Tools and Tool Views.
+- Dashboard and cross-feature presentation.
+- Calendar, events, task deadlines and supported date/time preferences.
+- Tasks, Focus Sessions/Timer, Habits, Goals, Workouts, Measurements and Analytics, with completion and persistence varying by feature.
+- Settings, account-wide preferences, Dashboard configuration and backup/restore.
+- English as the fully supported first-release language; other available languages must be identified as partial.
+- Gregorian primary Calendar grid with optional secondary Hijri display. Primary Hijri selection is not available until a real Hijri grid is implemented and verified.
+- Reminder-time metadata must not be described as delivered notifications unless an actual delivery service is implemented and verified.
+- Timetables and older specialist routes remain non-primary compatibility surfaces under D-018.
 
-### User-created capabilities
+The authoritative requirements and acceptance criteria are in `prd.md`; workflow detail is in `PRODUCT_DIRECTION.md` and `design.md`.
 
-The long-term architecture must allow users to create custom capabilities without requiring FocusOS to hard-code every possible use case.
+## 7. Critical end-to-end workflows
 
-Example: a user can create a `Water Intake` capability with custom fields, targets, calculations, reminders, progress and Dashboard presentation.
+1. **Account:** sign up/sign in → profile setup → required profile/config/first-Page writes → protected application. Completion is reported only after required persistence succeeds.
+2. **Page:** create a blank or configured Page → configure its identity/hierarchy/capabilities/Tool Views → navigate to it → preserve its data and context through refresh and account changes.
+3. **Node:** create and organize Nodes independently of Pages → edit typed fields/values → archive/restore according to D-015 → preserve values, history and relationships.
+4. **Tool:** launch a standalone Tool or open its Page Tool View → use the same underlying records → preserve scope and identity across surfaces.
+5. **Calendar/Tasks:** create and edit supported events/deadlines → apply date-only, timezone and recurrence contracts → show truthful loading, empty, error and save states.
+6. **Dashboard:** configure layout in Settings → render cross-feature information without duplicate records → handle stale references, failed reads and empty data distinctly.
+7. **Backup/recovery:** export manifest-covered user data → inspect backup → additive restore → report added/skipped/errors → safely retry without overwriting current records.
 
-Built-in and user-created capabilities should use the same underlying extensibility model wherever practical.
+Each workflow needs normal-path, boundary, permission, failure, retry and recovery tests appropriate to its risk.
 
-## 6. Custom fields
+## 8. UX, UI and accessibility
 
-Nodes and capabilities must eventually support user-defined fields.
-
-Initial universal field types should include, as appropriate:
-
-- text
-- number
-- checkbox
-- date
-- time
-- duration
-- percentage
-- dropdown/select
-- tags
-- URL
-- file/attachment
-
-The field system must be extensible so future field types do not require redesigning the node model.
-
-## 7. Views and presentation
-
-Data and behavior must be separated from presentation.
-
-A node/capability should be able to expose information through reusable views such as:
-
-- list
-- table
-- grid
-- cards
-- calendar
-- timeline
-- progress bar
-- counter
-- chart
-
-A presentation component should consume a data source rather than being hard-coded for a particular domain.
-
-For example, a progress bar can represent exam completion, workout progress, savings, reading progress, project completion, or timetable completion.
-
-## 8. Dashboard
-
-Dashboard is fixed as a system area, but its contents are entirely user-defined.
-
-Users can create multiple dashboards, for example:
-
-```text
-Dashboard
-├── Main
-├── Study
-├── Work
-├── Health
-└── Custom
-```
-
-Each dashboard may contain any components the user chooses, including:
-
-- greeting
-- progress bars
-- deadlines
-- important tasks
-- today's tasks
-- upcoming events
-- timers
-- Pomodoro
-- habits
-- goals
-- statistics
-- charts
-- timetables
-- notes
-- counters
-- calendar views
-- custom components
-
-Users should eventually be able to add, remove, move, resize, reorder, configure, hide/show, duplicate and collapse Dashboard components.
-
-### Greeting
-
-Greeting is a configurable Dashboard component, not a hard-coded FocusOS identity.
-
-A user may choose a custom greeting such as:
-
-> **Assalamualaikum warahmatullahi wabarkatahu**
-
-Other users may choose another greeting or disable the greeting entirely.
-
-## 9. Sidebar
-
-The Sidebar is a presentation/navigation surface, not a source of product assumptions.
-
-Users decide what user-created nodes or system capabilities should appear there.
-
-Creating a node must not automatically mean that it appears in the Sidebar.
-
-## 10. Calendar
-
-Calendar is one of the fixed system areas, but its behavior and presentation are configurable.
-
-It must support:
-
-- standalone events not attached to nodes
-- events associated with nodes/capabilities
-- multiple calendar views
-- user-selected calendar systems where supported
-- primary and secondary calendar display
-- language/localization
-- date format
-- time format
-- time zone
-- first day of week
-
-Example configuration:
-
-```text
-Primary calendar: Hijri
-Secondary calendar: Gregorian
-Language: English
-Time zone: Asia/Kolkata
-Time format: 12-hour
-```
-
-Another user may choose a different calendar system, language, time zone or format.
-
-## 11. Localization and regional settings
-
-FocusOS must not assume English, Gregorian dates, a particular time zone, or a particular regional convention.
-
-Settings should eventually control:
-
-- application language
-- calendar system
-- primary/secondary calendar
-- date format
-- time format
-- time zone
-- week-start preference
-- regional formatting
-
-The selected language should apply to the application interface, not only Calendar.
-
-## 12. Accessibility
-
-Accessibility is a first-class system configuration area.
-
-The long-term accessibility system should cover:
-
-**Visual**
-- font/UI scale
-- contrast preferences
-- theme
-- density/readability options
-
-**Motion**
-- reduced motion
-- reduced transitions/effects
-
-**Interaction**
-- keyboard navigation
-- visible focus indicators
-- larger interaction targets
-- shortcut customization
-
-**Reading**
-- readable typography options where technically supported
-- line/text spacing
-- screen-reader-friendly structure
-
-Accessibility settings should be understandable to ordinary users and not require technical knowledge.
-
-## 13. Settings as the system builder
-
-Settings is not merely a preferences page. It is the configuration center through which users construct their FocusOS.
-
-Conceptual areas:
-
-```text
-Settings
-├── General
-├── Appearance
-├── Language & Region
-├── Calendar & Time
-├── Accessibility
-├── Dashboard
-├── Sidebar
-├── Capabilities
-├── Nodes / Builder
-├── Notifications
-├── Data & Privacy
-└── Account
-```
-
-Workspace/hierarchy management and system configuration must remain conceptually separate:
-
-- **Workspace:** organize the node hierarchy.
-- **Settings:** configure the system, capabilities and node behavior.
-
-## 14. Builder model
-
-The long-term Node Builder should allow a user to:
-
-1. Create a node.
-2. Define identity.
-3. Build its hierarchy.
-4. Add custom fields.
-5. Add built-in capabilities.
-6. Configure each capability.
-7. Configure views/presentation.
-8. Configure visibility.
-9. Configure Dashboard exposure.
-10. Save and continue editing later.
-
-This should eventually become an editable configuration environment rather than a rigid one-time wizard.
-
-## 15. Separation of concerns
-
-FocusOS should maintain these distinctions:
-
-```text
-Node
-  = what the user organizes
-
-Capability
-  = what a node can do
-
-Configuration
-  = how the user wants it to behave
-
-View / Component
-  = how information is presented
-
-System Module
-  = what FocusOS itself exposes as navigation/system infrastructure
-```
-
-These concepts must not be collapsed into one model.
-
-## 16. What must not be hard-coded
-
-The following must not become mandatory product assumptions:
-
-- Study
-- Health
-- Finance
-- Work
-- College
-- Personal
-- Fitness
-- Timetable
-- Quran
-- Business
-- Any other life category
-- English language
-- Gregorian calendar
-- A particular time zone
-- A particular greeting
-- A fixed Dashboard layout
-- A fixed Sidebar layout
-- A fixed set of user-created nodes
-
-These may exist as built-in examples/templates later, but they must never be required by the core architecture.
-
-## 17. Data philosophy
-
-FocusOS must preserve real persistent user history.
-
-Principles:
-
-- User-created configuration is data.
-- User activity is persistent data.
-- History should not disappear because a UI component is removed.
-- Destructive migrations require explicit consent.
-- Domain rules should remain testable and separated from UI.
-- The data model must be extensible rather than optimized around today's features.
-
-## 18. Current implementation vs target direction
-
-The existing repository already contains a useful foundation: a generic node hierarchy, node capabilities, configurable modules, Settings-based node capability assignment, a Workspace route, and Firestore user-scoped persistence. The README currently describes the generic node foundation and configuration direction. fileciteturn171file0
-
-The current capability registry already separates node capabilities from navigation modules and includes reusable capabilities such as Tasks, Habits, Notes, Calendar, Reminders, Tracking, Timetables, Pomodoro, Exercise, Study/Work and Files. fileciteturn172file0
-
-However, the target architecture is broader than the current implementation. Future work must progressively move from a feature-specific application toward the universal builder model described in this document.
-
-## 19. Development rule from this blueprint
-
-Before implementing a major feature, ask:
-
-1. Is this truly a fixed FocusOS system feature?
-2. If not, should it be a Node?
-3. If it is behavior attached to a Node, should it be a Capability?
-4. If it changes how something behaves, is it Configuration?
-5. If it only changes presentation, is it a View/Component?
-6. Can another user configure the same system differently without code changes?
-7. Does the design accidentally assume a life category, language, calendar, culture or workflow?
-
-If the answer to the last two questions is no, the design should be reconsidered before implementation.
-
-## 20. Roadmap direction
-
-The roadmap should proceed in architectural layers rather than isolated feature additions:
-
-### Foundation
-- stabilize universal Node model
-- define extensible configuration contracts
-- separate system modules from node capabilities
-- define custom fields
-- define reusable view/component contracts
-
-### Builder
-- full Node Builder
-- capability configuration
-- custom fields
-- visibility configuration
-- node-level views
-
-### Dashboard
-- dashboard data model
-- multiple dashboards
-- component library
-- drag/reorder/resize/configure
-- source-driven components
-
-### Calendar and localization
-- standalone events
-- node-linked events
-- calendar abstraction
-- locale/language system
-- time zone/date/time preferences
-
-### Accessibility
-- system accessibility preferences
-- keyboard navigation
-- reduced motion
-- scaling/contrast/readability
-
-### Extensibility
-- user-created capabilities
-- user-created views/components
-- formulas/calculations
-- workflows/automation
-- integrations
-
-### AI layer later
-- Awwab can eventually operate over the stable FocusOS data/configuration model.
-
-## 21. Product north star
-
-> **FocusOS is not a collection of predefined productivity apps. It is a configurable operating environment in which users build their own system from nodes, capabilities, data, views and rules.**
-
-The product should become more flexible as it grows, not more opinionated.
+- The UX authority is `design.md`; route and user-flow inventory is `docs/FOCUSOS_SITE_MAP.md`.
+- The visual authority is `docs/UI_DESIGN_SYSTEM.md`.
+- Pages is the only Page Builder. Settings must not duplicate Page editing or Trash management.
+- Use consistent terminology and progressive disclosure; avoid exposing internal schema concepts.
+- Every async surface must distinguish loading, empty, failure and retry.
+- Destructive actions must explain scope, consequences and reversibility.
+- Support keyboard operation, visible focus, semantic labels, screen readers, touch targets, responsive layouts and reduced motion.
+- WCAG 2.2 AA is the target; full conformance is not claimed without testing.
+- Do not claim visual verification unless the application was actually run and inspected.
+
+## 9. Delivery dependencies and acceptance
+
+The active phase order is defined only by `docs/MASTER_DEVELOPMENT_ROADMAP.md`:
+
+- Phases 0–3: accepted and complete.
+- Phase 4: parked by product-owner direction; not complete and not a prerequisite.
+- Phase 5: accepted and verified.
+- Phase 6: next — database/backend foundation.
+- Phase 7: core platform and data integrity.
+- Phase 8: product feature completion.
+- Phase 9: Dashboard and cross-feature integration.
+- Phase 10: remaining frontend, accessibility and quality hardening, including deferred Phase 4 presentation work.
+- Phase 11: release and production readiness.
+
+A phase passes only when its exact acceptance criteria are verified on the intended commit and its documentation is reconciled. A passing build, code presence, unmerged PR or partial CI suite is not sufficient.
+
+## 10. Source-of-truth map
+
+| Topic | Canonical document |
+|---|---|
+| Product vision, scope, requirements, acceptance | `prd.md` |
+| User-facing behavior and feature direction | `PRODUCT_DIRECTION.md` |
+| Domain, data, system layers and invariants | `architecture.md` |
+| UX, navigation, interactions and accessibility | `design.md` |
+| Routes and end-to-end surface inventory | `docs/FOCUSOS_SITE_MAP.md` |
+| UI tokens and components | `docs/UI_DESIGN_SYSTEM.md` |
+| Durable decisions | `docs/DECISIONS.md` |
+| Stack and runtime constraints | `TECH_STACK.md` |
+| Phase order and exit gates | `docs/MASTER_DEVELOPMENT_ROADMAP.md` |
+| File ownership and freeze policy | `docs/FILE_OWNERSHIP_MATRIX.md` |
+| Audit findings and traceability | `docs/CONTINUOUS_PRODUCT_AUDIT.md` |
+| Current state and next task | `PROJECT_STATUS.md`, `tasks.md` |
+| Actual verification evidence | `CURRENT_VERIFICATION.md` |
+
+If these documents conflict, resolve the conflict against accepted owner decisions and current verified behavior before implementation.
