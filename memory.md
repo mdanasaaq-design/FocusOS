@@ -156,6 +156,6 @@ D-015–D-024 are accepted and reflected in the active product, PRD, architectur
 - Phases 0–3 and Phase 5 are accepted and complete.
 - Phase 4 remains parked by explicit product-owner direction. PR #97 and PR #99 are open/unmerged and must not be merged or continued unless the owner reopens Phase 4.
 - Phase 6 — Database and backend foundation is next; its source/caller/test preflight is recorded in PROJECT_STATUS.md. No Phase 6 application implementation has started on current main.
-- Current main is `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; see CURRENT_VERIFICATION.md for exact CI evidence.
+- The audited main source baseline at the start of this reconciliation is `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; see CURRENT_VERIFICATION.md for exact CI evidence.
 - AUD-086 remains active for primary-Hijri selector gating; AUD-111 is withdrawn as a duplicate.
 - Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart accepted work or revive historical phase plans.
