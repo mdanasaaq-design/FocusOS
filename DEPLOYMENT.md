@@ -84,7 +84,7 @@ Published Firebase no-cost allowances checked 2026-12-26:
 - Hosting: 10 GB storage and 10 GB/month data transfer at no cost; quotas are project-level.
 - Firebase Authentication Spark: 3,000 DAUs/day for most sign-in providers and 150 password-reset emails/day; account creation is limited to 100/hour per IP.
 
-These published quotas do not establish the current billing plan or consumption of `focusos-7cd08`. Verify the project plan, region, usage dashboard and budget alerts before release. Firestore managed backup/PITR/restore features can require billing; the in-app JSON backup is a separate mechanism.
+These published quotas do not establish the current billing plan or consumption of `focusos-7cd08`. Verify the project plan, region, usage dashboard and budget alerts before release. Firestore managed export/import requires Blaze and a Cloud Storage bucket and incurs one read per exported document. A normal managed export is not an exact snapshot; PITR export can target a whole-minute timestamp within the retention window, but PITR/backup/restore features require billing. The current repository does not configure or verify a Cloud Storage backup bucket. The in-app JSON backup is a separate mechanism.
 
 Official references:
 - [Firestore quotas](https://firebase.google.com/docs/firestore/quotas)
