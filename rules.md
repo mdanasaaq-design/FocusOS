@@ -9,9 +9,9 @@
 - If documents disagree, stop and reconcile them in the same change rather than choosing the easiest interpretation. Preserve user-approved decisions and data safety.
 
 
-## Current phase rule — 2026-12-24
+## Current phase rule — 2026-12-26
 
-Phase 4 is parked; Phase 5 authentication is active. Follow the master roadmap and do not revive superseded plans.
+Phases 0–3 and Phase 5 are complete. Phase 4 is parked by product-owner direction and is not a dependency gate. Phase 6 — Database and backend is next. Do not merge or continue PR #97 or PR #99 unless the owner explicitly reopens Phase 4. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and PROJECT_STATUS.md.
 
 ## 1. Product Rules
 
