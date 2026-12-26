@@ -14,7 +14,7 @@
 
 **Current reconciliation overlay — 2026-12-26**
 
-- Current main CI #51945479421 passed on exact SHA `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`.
+- Mainline CI #51945479421 passed on the audited source baseline SHA `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`.
 - Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction. Phase 6 is the next active phase.
 - Phase 5 exact-head evidence is recorded in CURRENT_VERIFICATION.md: CI #51607950411 passed five Firestore emulator suites and authenticated Playwright 30/30. Historical authentication findings below predate those fixes and must not be read as current Auth status.
 - PR #97 and PR #99 are open/unmerged Phase 4 candidates. PR #99's inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify and E2E in CI #51770012365, but its branch is 37 commits ahead and 2 commits behind current main and is not accepted. Do not merge or continue it unless the owner reopens Phase 4.
