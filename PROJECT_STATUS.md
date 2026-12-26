@@ -61,6 +61,15 @@ Initial current-main source inspection confirms these Phase 6 risks; this is not
 - `firestore.rules` enforces owner UID path isolation; schema validation remains application-layer responsibility. `firestore.indexes.json` currently contains one Activity composite index and requires query/index reconciliation as Phase 6 callers are bounded.
 - The existing emulator/unit tests cover owner-only rules, additive backup/restore and manifest inventory, but the six findings above still require focused regression tests. No claim of Phase 6 acceptance is made.
 
+### Phase 6 caller and test mapping
+
+- `subscribeCollection` is consumed by Dashboard (deadlines/reminders/timetables/exercise logs), Calendar (reminders), Tasks, Exercise and Timetables. Its current implementation builds an unbounded collection query, optionally ordered by a field.
+- `subscribeHabitLogs` is consumed by Dashboard and Habits and downloads all date documents; `subscribeTimetableCompletions` is consumed by Dashboard and Timetables and downloads all completion dates.
+- `subscribePomodoroSessions` is consumed by Dashboard and the legacy Pomodoro screen. `subscribeConfig` is used by Dashboard, Calendar, Settings, SystemPreferences and PreferenceRuntime; profile subscriptions are used by App/Gate, Dashboard, Exercise and Settings.
+- Backup export/restore and legacy migration are exposed through SettingsHub; legacy count/import helpers are also called by PageCapabilityRuntime. `setPageValues` is called by the Page runtime in UserPage.
+- Standard `npm test` includes the manifest contract and pure backup/restore checks. CI separately runs Firestore owner rules, emulator backup/restore, Node path repair, Page lifecycle and shared-record emulator regressions, then authenticated Playwright. Existing coverage does not yet establish per-document size preflight, concurrent snapshot consistency, Timestamp revival, bounded Dashboard/Timetable reads or long Page daily-value history.
+- Remaining pre-implementation work: map every query and caller to a bounded contract; confirm required composite indexes; design backward-compatible migration for Page daily values; specify backup version compatibility for Timestamp encoding; add failure-injection and emulator test cases before changing repositories.
+
 ## Verification and quality debt
 
 - Latest main CI for `c902d0c7ccc6bd89410f7fdfddca53ab865f8923` passed (run #51945479421). This is CI evidence for that exact main commit, not production verification.
