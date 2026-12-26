@@ -121,7 +121,7 @@ Phase 6 must inventory every query before adding indexes or changing read contra
 
 Firestore rules currently enforce owner-path access, not per-field schema validation. Domain/application validation must reject malformed data before writes. Distinguish a missing document from a failed read; never translate permission/network failure into an empty collection.
 
-The Firestore Standard document limit is **1 MiB minus 4 bytes**, not a nominal 1 MiB. A transaction request is limited to **10 MiB** and transactions have a 270-second maximum duration, a 60-second idle expiration and a 20-second lock deadline. These platform limits are why restore must preflight every serialized target document as well as its transaction chunk. See [Firestore quotas](https://firebase.google.com/docs/firestore/quotas), [document resource limits](https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents) and [transaction limits](https://firebase.google.com/docs/firestore/manage-data/transactions).
+The Firestore Standard maximum document size is **1 MiB (1,048,576 bytes)**. A transaction request is limited to **10 MiB** and transactions have a 270-second maximum duration, a 60-second idle expiration and a 20-second lock deadline. These platform limits are why restore must preflight every serialized target document as well as its transaction chunk. See [Firestore quotas](https://firebase.google.com/docs/firestore/quotas), [document resource limits](https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents) and [transaction limits](https://firebase.google.com/docs/firestore/manage-data/transactions).
 
 ## 6. Backup and restore contract
 
@@ -130,7 +130,7 @@ The Firestore Standard document limit is **1 MiB minus 4 bytes**, not a nominal 
 - Node values and Node activity subcollections are included.
 - Restore is additive: existing target documents are skipped, not overwritten.
 - Restore work is split into transactions, with a maximum of 100 records per transaction and an approximate 6 MiB application budget. This is below Firestore's 10 MiB transaction request ceiling but does not replace the individual-document 1 MiB-minus-4-bytes validation.
-- Current gaps: no per-document 1 MiB-minus-4-bytes preflight before writes (AUD-056); export reads collections/documents/Node subcollections independently and is not a consistent cross-collection snapshot (AUD-061); Firestore Timestamp values are not revived after JSON parse (AUD-064).
+- Current gaps: no per-document 1 MiB preflight before writes (AUD-056); export reads collections/documents/Node subcollections independently and is not a consistent cross-collection snapshot (AUD-061); Firestore Timestamp values are not revived after JSON parse (AUD-064).
 - Firestore's managed export/import documentation also states that a managed export is not an exact snapshot at export start and may include changes made while it runs. Do not assume switching to managed export alone solves AUD-061. Define and disclose a realistic consistency contract before implementation. See [Firestore managed export/import](https://firebase.google.com/docs/firestore/manage-data/export-import), including [PITR export](https://firebase.google.com/docs/firestore/manage-data/export-import#export_from_a_pitr_timestamp).
 - Do not claim point-in-time backup, full Timestamp fidelity or safe oversized-record rejection until the relevant tests pass.
 
@@ -158,7 +158,7 @@ Phase 6 must define compatibility adapters and read/write boundaries before expa
 
 | Finding | Required acceptance evidence before closure |
 |---|---|
-| AUD-056 — oversized restore document | Build a backup containing one document just below and one above the Firestore 1 MiB-minus-4-bytes limit. The oversized document is rejected during a complete preflight before the first write; no earlier restore chunk is committed. Report the exact offending path and keep restore retry-safe. |
+| AUD-056 — oversized restore document | Build a backup containing one document just below and one above the Firestore 1 MiB limit. The oversized document is rejected during a complete preflight before the first write; no earlier restore chunk is committed. Report the exact offending path and keep restore retry-safe. |
 | AUD-061 — export consistency | Simulate create/update/delete activity during export across separate collection families and Node subcollections. The product must either disclose and detect a best-effort export or provide a documented point-in-time mechanism. Do not claim a consistent snapshot based on sequential client reads. |
 | AUD-064 — Timestamp round-trip | Round-trip Timestamp values at top level and nested in arrays/maps; verify seconds/nanoseconds and Firestore Timestamp type after restore. Continue to accept existing v2/v3 backups and do not reinterpret arbitrary user maps as Timestamp markers. |
 | AUD-066 — Timetable completion reads | Seed many historical completion documents and verify Dashboard/Timetables read only the date-keyed current-day document for the current date/timezone. Verify date-key change when timezone changes. |
