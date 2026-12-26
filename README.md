@@ -4,7 +4,7 @@
 
 FocusOS is an existing React/Vite/Firebase Personal Operating System. The goal is to finish the existing product, preserve working behavior and user data, and avoid rebuilding stable modules.
 
-**Current main:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Latest inspected main CI passed on this exact SHA (run #51945479421).
+**Main source baseline at start of this reconciliation:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Its mainline CI passed on this exact SHA (run #51945479421).
 
 **Current execution:** Phases 0–3 and Phase 5 are complete and accepted. Phase 4 remains parked by product-owner direction; it is not complete and is not a dependency gate. Phase 6 — Database and backend foundation is next. PR #97 and PR #99 are unmerged Phase 4 candidates and are not active execution branches. See `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`. PR #92 is closed as superseded by PR #93.
 
