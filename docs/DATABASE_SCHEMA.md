@@ -100,8 +100,8 @@ Current `firestore.indexes.json` contains one Activity composite index:
 
 Phase 6 must inventory every query before adding indexes or changing read contracts. In particular:
 - `src/lib/data.js:subscribeCollection` builds a collection-wide listener, optionally ordered by one field.
-- `subscribeHabitLogs` and `subscribeTimetableCompletions` read their full collections.
-- Dashboard subscribes to full legacy deadlines, reminders, timetables, exercise logs and Timetable completion history.
+- `subscribeHabitLogs`, `subscribeTimetableCompletions` and `subscribeWeightLogs` read their full collections.
+- Dashboard subscribes to full legacy deadlines, reminders, timetables, Pomodoro sessions, exercise logs, Habit logs and Timetable completion history. Exercise also reads full weight history. `subscribePrayerLogs` is defined but no active caller was found in the inspected route components.
 - Timetables also reads the entire completion history although its current screen displays today's state.
 - `src/data/capabilityActivity.js` supports Page filters, optional date and limit constraints; callers must pass meaningful bounds where the UX permits.
 - Index additions must be derived from actual query shapes and verified in the Firestore emulator; do not guess index definitions. Use cursor pagination (`orderBy`, `startAfter(lastDocument)`, `limit`) rather than offsets; offsets still incur reads for skipped documents. See [Firestore query cursors](https://firebase.google.com/docs/firestore/query-data/query-cursors) and [Firestore pricing/query reads](https://firebase.google.com/docs/firestore/pricing).
