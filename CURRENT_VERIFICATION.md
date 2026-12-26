@@ -6,7 +6,7 @@
 **Current phase:** Phase 6 — Database and backend foundation  
 **Phase 4:** Parked; not complete and not a dependency gate.
 
-## Current mainline CI
+## Mainline CI at audited source baseline
 
 - Commit: `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`
 - Commit message: `docs: remove GPT project execution protocol`
