@@ -18,6 +18,8 @@
 
 The existing React/Vite/Firebase application, Page/Node model, Tool Registry, Firestore owner-scoped rules, backup/restore and product modules are the baseline. Preserve and complete them; do not rebuild.
 
+A current-main source inspection found AUD-111: Profile Setup still offers Hijri as a primary calendar despite D-023 requiring a Gregorian primary grid. This is a confirmed product/UI contract defect, assigned to Phase 10; it does not change the Phase 5 Auth acceptance evidence.
+
 ## Active execution
 
 **Phase 6 — Database and backend foundation is next.** It has not yet been started on the current mainline. Its source-level preflight is the next implementation task; do not edit application code until the pre-implementation documentation and blueprint gate is accepted.
