@@ -73,7 +73,7 @@ Initial current-main source inspection confirms these Phase 6 risks; this is not
 
 ## Verification and quality debt
 
-- Latest main CI for `c902d0c7ccc6bd89410f7fdfddca53ab865f8923` passed (run #51945479421). This is CI evidence for that exact main commit, not production verification.
+- Mainline CI at the audited source baseline `c902d0c7ccc6bd89410f7fdfddca53ab865f8923` passed (run #51945479421). This is CI evidence for that exact commit, not production verification.
 - Phase 5 acceptance remains evidenced by its exact PR head and CI run above; do not transfer that evidence to later commits.
 - Historical Phase 5 verification recorded 12 npm audit advisories, lint warnings and a Vite chunk-size warning. Recheck current results in Phase 6/10 rather than assuming they remain unchanged.
 - Production release remains blocked by tracked preflight/project-pinning/security-header and provenance work in Phase 11. No production deployment or Firestore rules deployment was performed.
