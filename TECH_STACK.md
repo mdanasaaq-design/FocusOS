@@ -9,19 +9,19 @@
 | Layer | Approved technology | Repository evidence |
 |---|---|---|
 | Language/module format | JavaScript, ECMAScript modules | `package.json` |
-| UI | React 19 | `react`, `react-dom` |
-| Build/dev server | Vite 8 | `vite`, `@vitejs/plugin-react` |
-| Routing | React Router 7 | `react-router-dom` |
-| Styling | Tailwind CSS 3 + existing CSS conventions | `tailwindcss`, `src/index.css` |
-| Icons | lucide-react | `lucide-react` |
-| Date utilities | date-fns 4 plus FocusOS date contracts | `date-fns`, `src/lib/dates.js` |
+| UI | React `^19.2.8` | `react`, `react-dom` |
+| Build/dev server | Vite `^8.2.2`; React plugin `^6.1.0` | `vite`, `@vitejs/plugin-react` |
+| Routing | React Router `^7.18.2` | `react-router-dom` |
+| Styling | Tailwind CSS `^3.4.19` + existing CSS conventions | `tailwindcss`, `src/index.css` |
+| Icons | lucide-react `^1.35.0` | `lucide-react` |
+| Date utilities | date-fns `^4.4.0` plus FocusOS date contracts | `date-fns`, `src/lib/dates.js` |
 
 ## 2. Backend and hosting
 
 | Concern | Approved technology | Contract |
 |---|---|---|
-| Authentication | Firebase Authentication | Email/password; owner identity is the Firebase UID |
-| Persistence | Cloud Firestore | All user documents remain under `users/{uid}/...` |
+| Authentication | Firebase `^12.18.0` Authentication | Email/password; owner identity is the Firebase UID |
+| Persistence | Firebase `^12.18.0` Cloud Firestore SDK | All user documents remain under `users/{uid}/...` |
 | Authorization | Firestore Security Rules | Authenticated UID must equal the path UID; no client-only authorization |
 | Hosting | Firebase Hosting | Project `focusos-7cd08`; configured site in `firebase.json` |
 | Local integration testing | Firebase Auth and Firestore emulators | Demo project only; explicit emulator flag |
