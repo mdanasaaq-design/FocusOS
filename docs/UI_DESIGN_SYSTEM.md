@@ -1,5 +1,8 @@
 # FocusOS — UI Design System
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 **Status:** Phase 3 implementation contract — exit gate verified in exact-head CI #51079631267 and merged through PR #95 (`24c8b1f0a15dfd80d059338811bfe74b323168bd`)  
 **Owner:** Phase 3 — UI and design system  
 **Depends on:** Phase 2 UX and information architecture  
@@ -241,6 +244,92 @@ Phase 3 is complete only when:
 
 
 
-## Current execution direction — 2026-12-24
+## Current execution direction — 2026-12-30
 
-Phases 0–3 are complete. Phase 4 is parked; Phase 5 authentication is active. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md for pending work. This document retains its specific purpose and is not a substitute for current project status.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+
+
+Phase 3 is accepted and merged with exact-head evidence recorded in CURRENT_VERIFICATION.md. Phase 4 remains parked by product-owner direction; Phase 5 is complete; Phase 6 is next. Remaining application-wide responsive/accessibility and shell adoption work is assigned to Phase 10. This document remains the visual/token contract, not proof that every screen has adopted or passed it.
+
+## Motion and guided-media extension (planned Phase 12)
+
+Interface motion inherits the existing token system, is short and functional, respects prefers-reduced-motion and never substitutes for labels or focus. For animated instructions, require user-initiated controlled playback, pause/replay, silent default, captions/text/static alternative, no strobing or essential motion-only meaning, bounded optimized assets and accessibility testing. Progress animations display actual verified values and do not manipulate users into engagement. Awwab's later UI uses existing accessible input, dialog, alert, preview, confirmation, error and undo primitives.
+
+## 10. Final-product visual contract — approved direction, planned adoption
+
+This is the target design, not a claim that all current routes implement it. Adopt in the owning phases; V1 only fixes blocking usability or consistency defects within the accepted scope.
+
+### Art direction: a calm personal instrument panel
+
+Choose an editorial, warm, slightly tactile interface: real information hierarchy, typographic headings, disciplined alignment, compact but breathable lists, clear numbers and deliberately sparse accent. A day should look planned, not like a wall of equal-size cards. Use one dominant action per view, intentional whitespace, sentence-case labels and meaningful icons. Avoid generic AI hero gradients, glass backgrounds, decorative neon, random colored tiles, oversized dashboard cards, needless shadows, simulated data, stock chatbot imagery, excessive roundness, or whimsical emojis in navigation. Preserve the existing orbital mark; no unauthorized rebrand. Show genuine data and natural, precise copy such as "Start focus", "Add task", "Save routine", "Workout logged". Friendly and motivating does not mean infantilizing or manipulating.
+
+### Exact semantic palette and pairing
+
+| Role | Token | Hex | Use |
+|---|---|---|---|
+| Canvas | Ink 950 | #0E1013 | base |
+| Inset surface | Ink 900 | #14171C | input, compact sections |
+| Raised section | Ink 800 | #1B1F26 | panels |
+| Secondary surface | Ink 700 | #242932 | selected controls |
+| Divider | Ink 600 | #31373F | nonessential separator |
+| Strong border | Ink 500 | #454C56 | outline when sufficient; strengthen when contrast requires |
+| Text | Parchment 100 | #EDEAE2 | primary |
+| Secondary | Parchment 200 | #D9D4C7 | supporting |
+| Quiet text | Parchment 300 | #B7B0A0 | metadata |
+| Accent light | Brass 400 | #D9B968 | focus, hover, links |
+| Accent base | Brass 500 | #C9A24B | primary action fill |
+| Accent dark | Brass 600 | #A8823A | decorative tone; test any text pair |
+| Positive light/base/dark | Teal 400/500/600 | #69BEA6 / #3E7C6B / #2E5F52 | progress, positive |
+| Warning/danger light/base/dark | Clay 400/500/600 | #E1917D / #B85C4A / #96473A | caution/destruction |
+
+Use primary dark text on Brass 500 (approx. 7.94:1) / Brass 400 (10.06:1), Parchment 300 on Ink 700 (6.77:1), Teal 400 on Ink 700 (6.62:1). Normal text contrast at least 4.5:1, large text 3:1, essential graphical boundaries 3:1; verify calculated colors including alpha, hover and high contrast. The observed current danger hover white on Clay 400 is only ~2.46:1; planned correction: white on Clay 600 (~6.44:1) as default with Ink 950 on Clay 400 (~7.76:1) on hover, or a tested dark hover equivalent. This is a source-level design defect to verify and resolve in the owning phase, not a claim it has been fixed. Keep dark as default; a later light theme requires a full semantic token proposal and contrast tests, not an inverted stylesheet. Use accessible text/icons, not hue alone.
+
+### Type and composition
+
+Source Serif 4 (400/600/700) for editorial display headings only, Inter (400/500/600/700) for body, labels, numbers and controls. Use the installed CSS font declarations and fallback Georgia/system UI; licensed self-hosted/subset fonts may be evaluated later for privacy/performance. Target scale in CSS px (size/line-height): desktop H1 32/40, mobile H1 26/34; H2 24/32; H3 20/28; body 16/24; compact supporting 14/20; metadata 12/16; display metric 32/40 tabular. Essential instructions never below 14. Inter 600 buttons/labels, 400 body; align numerical columns and avoid oversized titles. Use heading semantics, not styling to define levels.
+
+4 px grid: 4/8/12/16/20/24/32/40/48. Desktop content max ~1440 px, reading/editor column ~720 px; desktop sidebar target 240–264 px, main grid 12 columns with 24 px gaps, medium 8 and mobile 4 virtual columns with 16 px gaps. Target margins 16 px phone, 24 tablet, 32 desktop. One section can have rows without cards; use card only when grouping serves meaning. Standard radius control 10, card 14, overlay 16, tag pill; no arbitrary shapes. Mobile use 44 px minimum primary touch target (48 preferred for key actions) and keep target spacing. Existing density preferences remain; desktop compact controls are not an excuse to shrink mobile touch targets.
+
+### Button component contract
+
+The shared native Button in `src/components/ui.jsx` remains the starting implementation (variant, size, type, loading, disabled, leadingIcon, trailingIcon; reuse class names and existing API). The following is target adoption, not a second component library.
+
+| Variant | Target normal | Hover / pressed | Semantics |
+|---|---|---|---|
+| Primary | Brass 500 fill, Ink 950 text, 10 px radius | Brass 400; pressed short opacity/surface feedback | One prominent next action |
+| Secondary | Ink 700, Parchment 100, strong outline | Ink 600; pressed distinct surface | Alternative / cancel |
+| Ghost | transparent, Parchment 100 | subtle Ink 600 surface; pressed stronger | Low-risk inline action |
+| Danger | Clay 600, white, contrast verified | Clay 400 + Ink 950; pressed distinct | Confirm destructive operation with scope |
+| Icon | Ink 700 or ghost; 18–20 px icon | Ink 600, focus outline | Required visible tooltip or adjacent label and accessible name |
+
+Small 32 px desktop-only where appropriate, medium current 40 px desktop, large 48 px; phone touch minimum 44 px; inline padding 10/12/18 px target by size, 8 px icon gap; font 13/14/16 px weight 600. Use native button not clickable div; default type button, explicit submit for form. All variants require keyboard/focus (2 px visible accent outline, ~3 px offset, test not clipped), hover, pressed, disabled (native disabled, clear reason if needed), loading (spinner 16 px, accessible busy state, same width, blocked re-submit), failed (owning form displays actionable error), confirmed success (status feedback only after save). Wrap long labels or expand instead of truncating essential text; logical start/end in RTL. Avoid ambiguous text such as "Go"; destructive button label says what is lost, user gets scope/confirmation and undo only if supported. Navigation links remain links, not button-in-link nesting.
+
+### Component inventory and interaction contract
+
+| Component / pattern | Layout and states | Interaction and accessibility |
+|---|---|---|
+| Field/Input/Select/TextArea | Ink 900, semantic border, visible 14 px label; hint, optional/required, error, read-only, disabled; multiline min 96 px | native inputs, correct input type, label/description association, preserve draft on failure, validate on submit/blur where useful |
+| Checkbox/radio/switch | compact visual control + at least 44 px clickable label on touch, selected/indeterminate where appropriate | checkbox for multi-select, radio for exclusive values, switch for immediate settings with visible meaning, keyboard/checked semantics |
+| Tabs/segmented control | quiet background, active accent underline/pill, horizontal overflow contained | correct tab/tabpanel keyboard model if tabs; otherwise native buttons; no hidden current state |
+| Select/menu/search | field with clear button, matching list, empty state, loading/error | native select for simple lists; keyboard navigation and focus-return for custom popovers; search clear labelled, no auto-executed action |
+| Nav row/breadcrumb | 44 px default row, label + icon, current marker; logical breadcrumb | route link aria-current, drawer Escape/focus, avoid nested controls |
+| Card/list row | Ink 800 surface or neutral rows, 16 px padding; title, main value, supporting details, action | use real section/heading; avoid entire card click if nested controls; use unique labels |
+| Badge/status | 12–14 px text, neutral or teal/clay role, icon when meaningful | meaning in text not color, not actionable unless real button |
+| Routine/task row | check control, title, time or cadence, optional detail/overflow; checked, skipped, overdue, pending, error | preserve completion history, no shame; confirm optimistic writes, undo when supported |
+| Calendar/event | day label, real event start/end, selected/today state distinct, event detail sheet | keyboard navigable date controls; timezone visible when relevant, no drag-only scheduling, conflict feedback |
+| Progress/chart | exact value + unit + range, labeled axis/legend, current vs goal | text summary/table, no misleading axis, accessible series names; animate verified value only |
+| Timer | stable tabular digits, time, clear start/pause/end, session context | no rapid live announcements; visible paused/active state, explicit save result; no promise of background accuracy until verified |
+| Dialog/sheet | 16 px radius, title, concise summary, primary and cancel, mobile content scroll | native dialog, focus trapping and restoration, Escape, safe dismiss/draft protection and destructive confirmation |
+| Toast/alert | short status + detail/retry, persistent for blocking problems | polite status for success; alert only urgent; no essential information disappears |
+| Skeleton/empty/error/offline | reserve layout during loading; meaningful empty message and next action; failed with retry and last-known context | no fake success, duplicate writes, stale-as-fresh or inaccessible spinner; distinguish offline vs syncing |
+| Table | readable headers, tabular digits, row actions, contained horizontal scroll | semantic table, keyboard accessible sort if supported, compact phone alternative with same facts |
+| Guided exercise media | poster, play/pause/replay, elapsed/total, movement cue, reps/time/alternatives | optional user-start media, captions/text/static sequence, stop/skip; no autoplay or pressure |
+| Awwab panel | explicit context scope, suggestion card with change preview, confirm/cancel, pending/error and history | no ambient personal-data sharing, no auto-execution, clear AI limitations, show proposed changes before approval |
+
+### Motion rules
+
+Use 140 ms feedback, 200 ms change, 280 ms panel transition; easing cubic-bezier(.2,0,0,1). Animate transform/opacity sparingly; no perpetual decorative motion, parallax, aggressive bouncing, progress that fabricates outcomes, or layout jumps. Under reduced motion use immediate state changes, static alternatives and no smooth scrolling; instructional playback remains explicitly optional. Charts and completion feedback should celebrate factual progress with subtle local transitions, not gambling-like rewards or streak punishment. The guided exercise/yoga sequence uses purposeful teaching animation, not this UI timing scale; see its spec.
+
+### Quality review
+
+Test at 360, 390, 768, 1024, 1440 CSS px and 200% zoom; keyboard-only sign-in, create, edit, save, cancel, complete, date selection, modal and touch equivalents. Validate high contrast, reduced motion, long labels, RTL readiness, focus return, disabled/pending/retry, screen reader labels, loading/empty/error. Compare actual screenshots with agreed type, palette, alignment and component hierarchy; human reviewer must reject generic template artifacts and verify copy/real content. Use shared primitive tests for every variant/state, plus route-level Playwright cases and visual captures. No giant component rewrite for tomorrow; address only critical consistency/access failures within the active scope. Future component coverage belongs in owning phases and Phase 10 review.

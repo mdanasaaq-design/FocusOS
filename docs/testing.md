@@ -1,5 +1,8 @@
 ## 2026-12-24 — Phase 5 exact-head verification passed
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 - `npm test` now includes `tests/onboarding.test.js`, covering write ordering, incomplete state after a failed config write, recovery after a Page write committed but its acknowledgement was lost, stable first-Page identity, and the optional blank first Page.
 - Authenticated Playwright coverage includes sign-in/out and protected routes, direct account A-to-B switching without protected data leakage, password reset with identical user-facing responses for existing and unknown email addresses, and first-Page onboarding persistence across reload.
 - `tests/profileAccess.test.js` covers permission-denied, unauthenticated, unavailable, network-request-failed and fallback profile-read messages. The Gate's Firestore subscription error/retry UI passed authenticated browser coverage.
@@ -68,13 +71,21 @@ The browser E2E scripts are CI-first and are not runnable from npm ci alone: @pl
 ## Historical audit status — 2026-12-13 (superseded by the 2026-12-24 roadmap reset)
 
 - At that time, the exact verification baseline was CI run #47894059378 on source commit e6acb1d. This is historical evidence and is superseded by the Phase 5 verification above.
-- The Phase 0 source audit has continued as documentation-only work. It records 106 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn and retained for traceability.
+- The Phase 0 source audit is retained as traceability and records 95 active findings through AUD-110; AUD-068 and AUD-109 are withdrawn. AUD-111 was later withdrawn as a duplicate of AUD-086.
 - The audit added AUD-104 (root-first multi-batch Page deletion recovery), AUD-105/AUD-106 (PRD ownership and capability-scope corrections), and AUD-107 (Claude architecture/navigation documentation drift), and AUD-108 (Page runtime field-draft loss on snapshot hydration). AUD-109 was withdrawn as a duplicate of AUD-086 after its onboarding/Settings selector and E2E coverage evidence was merged into AUD-086. AUD-110 records missing explicit least-privilege permissions in both GitHub Actions workflows. An initial 16-area requirements-to-code-to-test matrix and detailed first-pass domain mappings for Pages, Nodes, Tools, Calendar/Timetables, Study/Work, Dashboard, Settings, backup, release and authentication/account isolation are recorded in docs/CONTINUOUS_PRODUCT_AUDIT.md; acceptance-level traceability remains incomplete.
 - Full-file line-by-line review is complete for the nine unit/domain test files. The 57 E2E declarations, test/emulator scripts, workflows, Playwright configs and primary build/deployment configuration have been inventoried and coverage-reviewed; final line-by-line review of remaining E2E bodies/helpers and script/configuration ranges remains open. Six @phase3 tests remain excluded from standard CI.
 - The latest audit-only commits did not run tests, lint, build, emulator checks or browser tests. Do not interpret audit progress as new verification evidence.
 - Use docs/CONTINUOUS_PRODUCT_AUDIT.md for the authoritative finding list, evidence, file-review coverage and remaining Phase 0 gaps. Use CURRENT_VERIFICATION.md only for observed test/CI/deployment evidence.
 
 
-## Current execution boundary — 2026-12-24
+## Current execution boundary — 2026-12-26
 
-Phase 5 is complete on the exact head recorded in CURRENT_VERIFICATION.md. Phase 4 remains parked; unrelated shell/navigation work is deferred to Phase 10. Phase 6 database/backend is queued.
+Phase 5 is complete on the exact head recorded in CURRENT_VERIFICATION.md. Phase 4 remains parked by product-owner direction; its unrelated shell/navigation work is deferred to Phase 10. Phase 6 database/backend is next. The current Phase 6 source reconnaissance is not runtime verification; no application changes or local test runs have been made in this documentation transition.
+
+## V1 and later acceptance — 2026-12-30
+
+The V1 personal-beta checklist in `docs/RELEASE_V1_2026-12-31.md` is the scoped release gate; complete user journeys on mobile/desktop, test account switching, negative owner access, persistence, retry and no duplicates. Record current SHA, commands, logs and known failures. CI-only evidence does not establish fresh local or production verifications. Future guided experience tests cover optional template setup, source content/license records, playback controls and text/reduced-motion fallbacks; AI tests cover auth, minimal context, output schema/prompt injection, owner isolation, confirmed proposals, idempotency/undo, quotas and deterministic fallback. Future offline/PWA tests cover cached vs sync state, account-switch isolation, conflict and recovery. Never test destructive paths with real user data or claim new tests already run.
+
+## Design QA checklist (planned owning phases)
+
+Capture representative real-data screens at 360/390/768/1024/1440 px; inspect 200% zoom and accessible high contrast/reduced motion. Test Button variants with normal, hover, pressed, visible focus, disabled, pending, success/failed retry, long labels and danger confirmation; verify text contrast in effective colors (including alpha and hover), touch sizing and duplicate-submit prevention. Test input/field errors, keyboard and dialog focus, tab/route selection, date navigation, empty/loading/offline states, data table scrolling and textual chart summaries. Guided content needs poster, pause/replay, text/static alternative, reviewed technique and asset license. Awwab needs permission/context preview, cancel, error and no unauthorized mutation. Use automated Playwright/token tests plus a manual human visual review; accepted phase evidence, not screenshots alone, determines readiness.

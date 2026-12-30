@@ -1,5 +1,8 @@
 # FocusOS — Rules
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 ## Rule Authority
 
 - Follow `AGENTS.md` for repository workflow, documentation maintenance, verification, and completion reporting.
@@ -9,9 +12,9 @@
 - If documents disagree, stop and reconcile them in the same change rather than choosing the easiest interpretation. Preserve user-approved decisions and data safety.
 
 
-## Current phase rule — 2026-12-24
+## Current execution direction — 2026-12-30
 
-Phase 4 is parked; Phase 5 authentication is active. Follow the master roadmap and do not revive superseded plans.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product Rules
 
@@ -91,7 +94,7 @@ Phase 4 is parked; Phase 5 authentication is active. Follow the master roadmap a
 4. The user is the product owner and final approver for product-direction changes, production deployment, production-data operations, and irreversible/security-sensitive decisions.
 5. Do not use Antigravity in the FocusOS workflow.
 6. Record approved scope and durable decisions in the task and decision documents.
-7. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active sequential phase order; use `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze rules. The old `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` are historical only.
+7. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active sequential phase order; use `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze rules. The old [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [docs/PHASE_EXECUTION_CHECKLIST.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md) are historical only.
 8. Do not have agents edit the same files concurrently; ChatGPT owns integration and the final GitHub diff.
 
 ## 8. Deployment Rules
@@ -113,3 +116,14 @@ Phase 4 is parked; Phase 5 authentication is active. Follow the master roadmap a
 - Do not edit shared files merely because a feature needs a quick change. First use the stable contract or add a feature-specific module owned by the active phase.
 - Each feature must pass Engineering, Product and Experience acceptance. Code presence, a passing build or a green partial test suite is not sufficient.
 - Keep old phase documents as historical records; do not revive their percentages or execution order.
+
+## 10. Guided content, assistant and costs
+
+- Guided experiences are opt-in; never force life domains, prescriptions, social mechanics or gamification. Use reviewed original/licensed instructional media and accessible text/reduced-motion fallbacks.
+- Awwab is optional; read minimal explicitly approved data, treat outputs as untrusted, validate commands, preview/write only confirmed actions; history, undo and quota-safe fallback are required. No direct privileged database access; no AI provider secrets in browser.
+- Keep the base app functional without any external AI. No billing/account upgrade, new paid infrastructure or production operation without separate owner authorization.
+- V1 is a private, scoped beta target conditional on tests. Do not represent planned features, animation, alerts, AI, native support or full release as implemented.
+
+## Visual and documentation quality
+
+Every user-facing feature inherits the shared component contract, semantic palette, type scale, restrained motion and accessible states in `docs/UI_DESIGN_SYSTEM.md`. Distinctive editorial design is intentional, not decoration. Do not invent local buttons, AI-dashboard gradients, duplicate pages, or silent loading/success states. Instructional animation must teach a real action and offer static/text alternatives. Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance.

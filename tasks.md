@@ -1,12 +1,23 @@
 # FocusOS — Active Execution Backlog
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current phase:** Phase 5 complete; Phase 6 — Database and backend queued  
+**Current phase:** Phase 6 — Database and backend foundation (next)  
 **Phase 4:** Parked by product-owner direction; not complete and not a dependency gate.  
-**Last reconciled:** 2026-12-24
+**Last reconciled:** 2026-12-30
 
 Do not restart completed phases or calculate overall completion percentages. Historical audit/package plans are traceability only.
+
+## V1 personal beta — conditional target Dec 31
+
+- [ ] Owner accepts the reconciled docs PR and selects AUD-061 backup consistency guarantee (recommend free best-effort with disclosure; no implicit approval).
+- [ ] Inspect exact main, branch/worktree, CI, relevant source/callers and emulator test environment; complete Phase 6 preflight before code.
+- [ ] Verify scoped V1 identity, Pages, tasks/calendar, habits, focus and fitness flows on isolated accounts and mobile/desktop; document exact evidence and failures.
+- [ ] Scope/fix reproduced critical blockers only within permitted phases/owner decisions; run regression checks and full suites; if gates fail, report private preview/fallback, not completed release.
+- [ ] No production deploy/Firestore rules/billing change without separate explicit approval and applicable gates. See docs/RELEASE_V1_2026-12-31.md.
 
 ## Completed
 - [x] Phase 0 — Product definition and repository audit; exit gate accepted 2026-12-21.
@@ -16,9 +27,9 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Preserve the existing React/Vite/Firebase application and working Page, Node, Tool and feature implementations.
 
 ## Phase 4 — Frontend application foundation
-**Status: Parked — not accepted as complete.** PR #97 remains open/unmerged. Do not continue its former scope or make its exit gate a prerequisite. The previous browser failure is recorded in CURRENT_VERIFICATION.md.
+**Status: Parked by product-owner direction — not accepted as complete and not a dependency gate.** PR #97 remains an older open/unmerged candidate. PR #99 is a newer open/unmerged candidate with passing branch-specific CI on head `b2dde9fba5bfeeee2922b70a14057d31cc69d989`, but its base is stale and it remains deferred. Do not merge or continue either Phase 4 branch unless the owner reopens this scope. Keep remaining presentation work in Phase 10; only fix a reproduced security/data-loss defect earlier.
 
-## Phase 5 — Authentication and user identity (ACTIVE)
+## Phase 5 — Authentication and user identity (COMPLETE)
 **Status: Complete and verified.** Exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed all required checks including 30 authenticated browser tests.
 - [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes and all callers/tests.
 - [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
@@ -30,6 +41,7 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Pass Phase 5 exit gate with exact-head evidence in CURRENT_VERIFICATION.md.
 
 ## Phase 6 — Database and backend (QUEUED)
+**Initial source reconnaissance — 2026-12-26 (full caller/test preflight still outstanding):** confirmed legacy unbounded collection listeners in `src/lib/data.js`, Dashboard legacy subscriptions, all-history Timetable completion reads, additive restore without a 1 MiB per-document preflight, non-snapshot export, Timestamp JSON round-trip loss and Page daily values stored in a growing Page document. See PROJECT_STATUS.md and AUD-056/AUD-061/AUD-064/AUD-066/AUD-072/AUD-082. Caller mapping: `subscribeCollection` → Dashboard, Calendar, Tasks, Exercise and Timetables; `subscribeHabitLogs` → Dashboard and Habits; `subscribeTimetableCompletions` → Dashboard and Timetables; `subscribePomodoroSessions` → Dashboard and Pomodoro; backup/restore and legacy import → SettingsHub (legacy counts/import also PageCapabilityRuntime); `setPageValues` → UserPage. Standard `npm test` covers the manifest and pure backup/restore; CI separately runs owner-rule, backup/restore, Node path-repair, Page lifecycle, shared-record emulator and authenticated browser suites. Missing regression areas are per-document size preflight, concurrent snapshot consistency, Timestamp revival, bounded Dashboard/Timetable reads and long Page daily-value history. This is source/caller/test mapping, not runtime verification; no application code has been changed.
 - [ ] Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
 - [ ] Verify unauthenticated/cross-owner access denial and migration safety.
 - [ ] Isolate legacy data access behind compatibility adapters.
@@ -72,6 +84,7 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Page/Tool View navigation context, search and hidden-parent visibility (AUD-032/AUD-048).
 - [ ] Shared preference readiness, dirty draft merge, date/time/locale/RTL application (AUD-030/AUD-051/AUD-054/AUD-073/AUD-083/AUD-085/AUD-087).
 - [ ] Consolidate global preferences; Pages remains sole Page Builder (AUD-008/AUD-033).
+- [ ] Primary-calendar selector gating remains AUD-086 in Phase 8; AUD-111 withdrawn as duplicate. Phase 10 verifies presentation only.
 - [ ] Accessible chart alternatives, responsive/browser QA (AUD-075).
 - [ ] Full tests, dependency/security, lint, performance and CI permission review (AUD-013/AUD-041/AUD-078/AUD-110).
 - [ ] Resolve P0/P1; disposition P2; pass quality gate.
@@ -83,5 +96,26 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Verify source provenance, rules/indexes, backup/recovery and rollback.
 - [ ] Obtain explicit approval; deploy approved artifacts and record sign-off.
 
+## Phase 12 — Guided experiences (PLANNED)
+- [ ] Confirm optional template catalog and stable configuration/record initialization, no predefined system areas.
+- [ ] Implement guided career/study/time/routine/workout/yoga/wellness/personal care experiences and editable, reviewed content.
+- [ ] Original/licensed instructional assets, accessibility, playback and reduced-motion fallback; preserve editable history and optional use.
+- [ ] Verify real daily workflow and no duplicate records; pass guided experience acceptance.
+
+## Phase 13 — Awwab (PLANNED)
+- [ ] Define minimal context and deterministic planner, typed provider/command contracts, privacy and free-quota policy.
+- [ ] Isolated synthetic-data prototype only if separately authorized; verify Cloudflare free model and limits; no frontend secrets or billing change.
+- [ ] Read-only assistant, then selected proposal/confirmation/application/undo once stable; test auth, scope, schema, prompt injection, quotas and disabled-AI fallback.
+- [ ] Accept each behavior before enabling it.
+
+## Phase 14 — Ownership/mobility/extensions (PLANNED)
+- [ ] Evaluate installable PWA, trusted-device cached/pending/sync states and conflict recovery without native rewrite.
+- [ ] Improve export/import portability and optional read-only integrations; evaluate voice and more AI only with approval.
+- [ ] Verify device support, privacy, resource use and regressions.
+
 ## Immediate next action
-Start Phase 5 with a source/caller/test inspection of AuthProvider, Firebase initialization, Gate/protected routes and onboarding. Reproduce UID-switch and partial-write failures before editing. Do not repair unrelated Phase 4 shell navigation.
+Review and accept PR #100 documentation; resolve AUD-061 owner decision; complete Phase 6 source/caller/test preflight before changing application code. Inspect Firestore schema and indexes, every repository and `src/lib/data.js` caller, owner-scoped rules, export manifest/restore paths, legacy migration, query volume, and existing emulator/unit/browser coverage. Reproduce or add focused tests for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Do not merge or continue Phase 4. Do not implement AUD-061 until the owner selects the backup consistency guarantee.
+
+## Professional design requirement and ownership
+
+The final FocusOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.

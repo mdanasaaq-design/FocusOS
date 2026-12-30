@@ -1,5 +1,8 @@
 # FocusOS — UX and Interaction Specification
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 **Status:** Phase 2 specification — authoritative target UX for implementation phases  
 **Phase owner:** Phase 2 — UX and information architecture  
 **Scope:** Information architecture, navigation, terminology, user journeys, interaction contracts and responsive behavior. Visual tokens and shared component implementation belong to Phase 3; application-shell and feature implementation belong to their matrix owner phases.
@@ -649,6 +652,29 @@ These are observations from source review, not Phase 2 fixes or verified browser
 Do not duplicate these documents' responsibilities. When a later phase implements a contract, update implementation status and verification evidence in its owner documents without silently rewriting the target UX.
 
 
-## Current execution direction — 2026-12-24
+## Current execution direction — 2026-12-30
 
-Phases 0–3 are complete and merged. Phase 4 is parked by explicit product-owner direction; it is not marked complete and is not a dependency gate. Phase 5 — Authentication and user identity is active. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed phases, repeat planning or rebuild existing functionality. Update affected active Markdown documents with each implementation batch; retain historical evidence in docs/archive/ and CHANGELOG.md.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+
+## 19. Everyday command center, guided content and purposeful motion
+
+Within the fixed Dashboard, today's priorities, actual schedule, routines/habits, focus status and next action are quickly discoverable. Dashboard stays a viewer; Settings configures widgets; Pages remains sole Page Builder. Mobile prioritizes legibility, quick capture, one primary action per surface and a clear back/close path. Layer advanced configuration progressively, preserve blank Page, optional user-selected presets later, and present empty/error/retry separately. Calendar timeline and planned vs actual are future UX improvements within existing data contracts. Maintain shared typography, tokens, spacing, accessibility and responsive behavior.
+
+Distinguish functional UI motion from instructional motion. Use small meaningful transitions and confirmation/progress feedback; respect user reduced-motion preferences and allow media play/pause/replay, text/static alternative, no autoplay sound and no required visual-only instruction. Exercise/yoga demonstrations require sourced/reviewed and original/licensed assets, not unreviewed generated advice. Use supportive feedback, not guilt/punishment for missed routines. Optional Awwab can provide read-only explanations, context/limitations, exact proposed actions with review, edit/reject/confirm and visible outcomes, plus accessible alternatives when offline or quota unavailable. No AI overlay obscures core actions. Future plans belong in Phase 12–14, not mandatory V1.
+
+## Final visual composition and screen-by-screen target
+
+Use the detailed tokens, primitive states, responsive grid and motion in `docs/UI_DESIGN_SYSTEM.md`. This is planned target UX, not proof of implementation. Keep existing route/navigation ownership.
+
+| Surface | Desktop composition | Phone composition |
+|---|---|---|
+| Sign-in/onboarding | compact editorial title and focused form; optional introduction beside it | one column, visible fields, privacy/recovery links; optional template selection, blank start |
+| Dashboard / Today | date + one next action; timeline and priorities lead, optional progress/habits beside; only configured widgets | greeting/date, next action, schedule, priorities, habits; user-configured order, short rows, no giant hero |
+| Pages | navigation/tree and page title/summary, purposeful section and tool views, contextual create/edit | stack sections, compact page action bar, contextual editor with visible save/cancel |
+| Calendar | date header + navigation, month/week/day as supported, selected-day detail | compact date navigation and chronological agenda; touch-friendly add, clear timezone |
+| Tools | grouped real tool catalogue, favorites if supported, shared history | grouped list, search and concise names; no separate duplicate records |
+| Settings | categorized list and form pane, account/privacy/data separate; clear save state | categorized lists, focused edit screen, confirmation only for consequential changes |
+| Guided routines (future) | instruction panel, step/media and plan/history, optional details | step card with poster/play and rep/time cue, next/skip/pause, static alternative |
+| Awwab (future) | contextual side panel or focused view with proposal/preview; no omnipresent modal | full-width focused conversation/preview, explicit personal-data scope and approve/cancel |
+
+First-use and review flows: allow a blank personal system, offer optional career/student/timetable/fitness/skincare/communication templates without mandatory categories, explain one next action. Each template composes existing shared Planner, Task, Habit, Calendar, Focus and relevant tools rather than copying data. Each area supports plan → action → evidence → review; new areas follow same interaction language. Use progress based on real data, calm encouraging copy, no shaming missed days. Each view includes independently defined loading, empty, error, offline and successful states; primary action and useful information remain visible. No mock numbers or misleading completion. Surface changes are implemented only in their owning phase; tomorrow uses verified existing UI and targeted corrections.

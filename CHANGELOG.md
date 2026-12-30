@@ -1,3 +1,19 @@
+## 2026-12-30 — Product vision and release plan reconciliation (documentation only)
+
+- Product owner approved a richer cross-life personal operating system vision: optional career, study, time-management, wellness, fitness, routines and other user-defined Pages; instructional motion and guided experiences; permission-controlled Awwab.
+- Retained React, Vite, Tailwind, Firebase and the current Page/Node/Tool/record contracts. Planned additive TypeScript, PWA, licensed instruction assets and free-tier AI only when appropriate.
+- Revised the sole active roadmap and introduced a bounded December 31 personal-beta release definition. Added Awwab and guided-experience specifications; historical audit/checklist documents carry explicit superseded markers.
+- Reconciled active documentation, benchmark sources, backlog, ownership and verification policies. No application implementation, dependency change, billing change, production data operation or deployment. Phase 4 stays parked, Phase 6 remains next; release acceptance remains evidence-based.
+
+## 2026-12-26 — Pre-implementation audit and documentation reconciliation
+
+- Re-read the complete GPT Project Execution Protocol and applied it as a supplemental workflow, preserving FocusOS owner decisions and roadmap.
+- Reconciled current main baseline, Phase 0–3/5 evidence, parked Phase 4 candidates, Phase 6 next action and exact CI references.
+- Corrected stale Phase 5 execution labels and immediate-next-action text in active status/backlog documents.
+- Reconciled the product/architecture blueprint to the accepted Page, Node, Capability, Tool, Tool View and record boundaries; documented the existing approved stack in `TECH_STACK.md`.
+- Reconfirmed existing AUD-086: Profile Setup and SystemPreferences allow primary Hijri while Calendar renders Gregorian month boundaries; retained Phase 8 ownership and withdrew duplicate AUD-111.
+- Documentation-only work. No application source, dependencies, Firestore rules, production data or deployment changed.
+
 ## 2026-12-24 — Phase 5 authentication and identity (complete)
 
 - Hardened AuthProvider against stale token-validation callbacks and account A-to-B switching; profile snapshots are bound to their owning UID.
@@ -1880,3 +1896,10 @@ This is the foundational commit all subsequent batches build on.
 - AUD-109 was withdrawn as a duplicate of AUD-086 after merging the onboarding/Settings primary-Hijri selector evidence and the missing E2E grid assertion into the existing finding. Active count is 106 through AUD-110 (AUD-068 and AUD-109 withdrawn).
 
 - Added AUD-110: CI and production-smoke workflows omit explicit least-privilege GITHUB_TOKEN permissions. Phase 1 defines the least-privilege policy; Phase 10 applies it to ci.yml and Phase 11 applies it to production-smoke.yml.
+
+## 2026-12-30 — Consolidated product/design planning (documentation candidate)
+
+- Removed eight superseded historical Markdown snapshots from the active tree, preserving their original contents at the pinned Git commit in README.
+- Kept 28 distinct-purpose maintained documents, with a single sequential roadmap, a scoped personal beta and detailed guided experiences/Awwab contracts.
+- Expanded the existing design and UX specifications with component-level states, screen composition, typography, palette, motion, responsive and design acceptance criteria.
+- No application, dependency, environment or deployment changes; exact-head CI and owner approval remain required.

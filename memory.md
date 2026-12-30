@@ -1,11 +1,14 @@
 # FocusOS — Durable Project Memory
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 ## Authority and working rules
 
 - Repository: `mdanasaaq-design/FocusOS` — GitHub is the source of truth.
-- Stack is fixed: React + Vite + JavaScript, Firebase Authentication, Cloud Firestore and Firebase Hosting.
+- Core stack retained: React + Vite + JavaScript, Tailwind, Firebase Authentication, Cloud Firestore and Firebase Hosting. Incremental TypeScript at new boundaries, optional media/PWA and AI are future planned additions; no mass migration.
 - Firebase project: `focusos-7cd08`.
-- Active phase order: `docs/MASTER_DEVELOPMENT_ROADMAP.md` (Phases 0–11, strictly sequential).
+- Active phase order: `docs/MASTER_DEVELOPMENT_ROADMAP.md` (Phases 0–14, dependent implementation strictly sequential).
 - File ownership/freeze policy: `docs/FILE_OWNERSHIP_MATRIX.md`.
 - Current audit evidence: `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
 - Repository rules: `AGENTS.md`, `rules.md`, `CLAUDE.md`.
@@ -14,27 +17,25 @@
 - The user is product owner. ChatGPT owns architecture, implementation, integration and GitHub changes; Claude reviews/documentation; Perplexity researches when needed. Do not use Antigravity.
 - Execute one phase at a time. Do not implement later phases in parallel. Preserve existing user data and contracts; ask before destructive production operations, migrations, security-sensitive Firebase changes or deployment.
 
-## Current repository state — 2026-12-21
+## Current repository state — 2026-12-26
 
-- `main`: 147 tracked files, 72 under src; includes Phase 1 PR #93 squash merge `76702e2dd81e6131cbee55fe5a2f7102f616907e`. The audited e6acb1d baseline has 150 tracked files, 77 under src; five domain modules are only on the unmerged PR #91 branch and are not assumed present in the Phase 1 branch.
-- Source integration branch: `work/phase-2-3-mainline-integration`, exact head `e6acb1df01c7a9d723b5040d23787901aede66b3`.
-- PR #91 is open, draft, unmerged, 70 changed files spanning nine owner phases. It contains mixed implementation scope and must not be merged as-is under the new roadmap.
-- PR #92 is closed as superseded by PR #93, which carries its Phase 0 documentation forward with Phase 1 implementation. PR #93 is merged into `main` as squash commit `76702e2dd81e6131cbee55fe5a2f7102f616907e`; final exact-head verify and E2E passed on branch head `5d4dd258e557bdb3950c9f42c64c789e39aab2ac` (run #50821937323); main now contains squash merge `76702e2dd81e6131cbee55fe5a2f7102f616907e`.
-- Phase 0 exit gate passed on 2026-12-21. Phase 1 completed on phase/1-architecture-contracts; Phase 2 is queued and has not started. D-015–D-031 are accepted; D-019's universal core Node migration remains owned by Phase 7. Phase 1 source changes and tests are complete. CI run #50821937323 passed verify, all five emulator regressions and the authenticated Playwright suite on exact PR head 5d4dd258. npm audit reported 12 vulnerabilities (3 moderate, 7 high, 2 critical); lint has 23 warnings; auth chunk is 553.60 KB minified. The final exact PR head was verified; subsequent verification-record changes are documentation-only.
-- The 150-file ownership matrix is validated: 150 assigned exactly once, no duplicates or unassigned files. All 77 tracked src/ files have now been reviewed line by line on baseline e6acb1d. Full-file line-by-line review is complete for all nine unit/domain test files. Full-file line-by-line review is complete for the 57 E2E declarations and test bodies, 16 test/support/config scripts, both workflows, Playwright configs, production smoke test and primary runtime/build configuration. The generated package-lock was assessed through npm audit and dependency-version evidence, not manually line by line. All 14 PRD §14 acceptance criteria are now mapped to requirement IDs, source areas, evidence and owner phases in the continuous audit. The PR #91 70-file allocation was independently matched to the ownership matrix (70/70, no missing paths). All 95 active implementation findings have owner/impact/verification/correction coverage; seven Phase 0 and three Phase 1 findings are verified/closed; AUD-030 is transferred to Phase 4 and three duplicates are withdrawn. The active-document and internal-link consistency scans passed. No new test commands were run during the Phase 0 audit. Phase 1 CI later verified the date/timezone and preference contracts. Shared Firebase initialization, preferences and date/timezone contracts are owned by Phase 1 (P1=15 baseline files plus the new Phase 1 date-contract test). The audit records 95 active implementation findings through AUD-110; AUD-001, AUD-002, AUD-003, AUD-021, AUD-105, AUD-106 and AUD-107 are verified/closed; AUD-022, AUD-068 and AUD-109 are withdrawn. AUD-104 confirms a root-first, multi-batch Page deletion failure can strand descendants after a later 400-Page batch fails. AUD-105 records and corrects the PRD/rules.md conflict over whether Settings or Pages owns Page Builder behavior. AUD-106 aligns PRD capability examples with Product Direction; D-018 now records Timetables as a non-primary compatibility surface. AUD-107 corrects stale Claude architecture/navigation/file-map claims about registries, obsolete enabledModules toggles, Analytics storage, Calendar Hijri support, duplicate Settings Page controls and unreferenced Academics/ComingSoon routes. AUD-108 confirms Page runtime snapshots can discard unsaved field-value drafts. AUD-109 was a duplicate of AUD-086; its onboarding/Settings selector and E2E coverage evidence was merged into AUD-086 before withdrawing the duplicate. AUD-110 records that CI and production-smoke workflows lack explicit least-privilege token permissions. AUD-022 was withdrawn as a duplicate of AUD-007/AUD-033; 95 active implementation findings remain.
-- No application source, dependencies, Firestore rules, production data or deployment changed in the documentation transition.
+- Current default branch `main` is at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; latest inspected main CI #51945479421 passed on that exact SHA.
+- Current tree: 156 tracked files, 76 under `src/`. The ownership matrix's 150-file / 77-source-file count is its 2026-12-08 baseline, not current inventory.
+- Phases 0–3 are complete and accepted. Phase 5 Authentication/identity is complete and verified on exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 (five Firestore emulator suites and authenticated Playwright 30/30).
+- Phase 4 remains parked by explicit product-owner direction. PR #97 and PR #99 are open/unmerged; PR #99 latest inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify/E2E CI #51770012365 but is 37 commits ahead and 2 behind current main. Do not merge or continue Phase 4 unless the owner reopens it.
+- Phase 6 — Database and backend is the next active phase. Its pre-implementation source/caller/test audit must precede code edits.
+- Open old PRs #91, #88, #51 and #21 are not approved execution branches; inspect/reconcile before considering any content.
+- Current source inspection reconfirmed AUD-086: Profile Setup and SystemPreferences still allow primary Hijri while Calendar renders Gregorian month boundaries. Phase 8 owns the D-023 correction; AUD-111 was withdrawn as a duplicate.
+- A documentation-only reconciliation branch `docs/pre-implementation-readiness-2026-12-26` records the updated project status, blueprint, stack and findings. It contains no application source, dependency, Firestore rules or deployment changes.
+- GitHub cannot reveal the user's local Windows working-tree state. Do not assume it is clean. No local Windows tests or production deployment were performed in this transition.
 
 ## Latest exact-head verification
 
-CI run #47894059378 on source head e6acb1d:
-- Verify job passed; emulator regressions passed.
-- Authenticated Playwright: 50 passed, 1 failed. The Goals progress failure is a timezone/date-boundary mismatch: progress persisted on 2026-12-07 while Goal start date was 2026-12-08 after timezone preference hydration. See AUD-011.
-- Lint: 20 warnings, 0 errors. Production build passed; App chunk 647.96 KB minified / 196.04 KB gzip, above Vite's 500 KB warning.
-- Six `@phase3` E2E tests are excluded from the standard CI run.
-- The integration branch's `package.json` now defines `npm run test:e2e`, `test:e2e:phase2` and `test:e2e:phase3`; the earlier local missing-script observation predates this branch head.
-- CI verify mutates the lockfile with an audit-fix preview; E2E uses the committed lockfile. Verify used Firebase 12.19.0 / Firestore 4.17.2, E2E used 12.18.0 / 4.17.1; both retain `@grpc/grpc-js@1.9.16`. Four high production advisories remain. See AUD-013.
-- This run is not one coherent dependency-baseline verification until AUD-013 is fixed. It does not prove a production deployment.
-- Local Windows environment previously verified on 2026-12-06: Node 24.22.3, npm 11.19.1, Temurin Java 21.0.13; Vite dev server and Auth/Firestore emulators started successfully. The current local working tree has not been inspected in this audit.
+- Main CI #51945479421 passed for `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`.
+- Phase 5 CI #51607950411 passed for exact PR head `6c81a6d5ea135334f05d665eeac769925dab7028`: verify, five Firestore emulator suites and authenticated Playwright 30/30.
+- PR #99 CI #51770012365 passed for exact Phase 4 candidate head `b2dde9fba5bfeeee2922b70a14057d31cc69d989`; this is deferred branch evidence, not mainline acceptance.
+- Historical Phase 5 CI reported 12 npm audit advisories, 23 lint warnings and a Vite chunk-size warning. Recheck current counts; do not assume historical counts are current.
+- No local test run, production deployment, Firestore rules deployment or production-data operation was performed for this transition.
 
 ## Product and architecture contract
 
@@ -125,13 +126,13 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-102 local E2E scripts require a transient undeclared Playwright dependency and undocumented emulator setup.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
-## Pending owner / architecture decisions
+## Historical December 21 decision list (accepted; not pending)
 
-Proposals are recorded in `docs/DECISIONS.md`; none has been accepted on the user's behalf:
+D-015–D-024 were accepted during Phase 0 decision closeout; this list remains context, not a new request for approval:
 
-- D-015: Node archive-only versus Trash/permanent-delete lifecycle.
-- D-016: Task/Habit reminder semantics and whether notifications are required.
-- D-017: child Page visibility when an ancestor is hidden.
+- D-015: Node archive/restore only for first release; no Node Trash/permanent deletion.
+- D-016: repeat recurrence and reminder preference metadata; no notification delivery claim until verified.
+- D-017: visible child of hidden ancestor remains discoverable without reparenting.
 - D-018: accepted per-route compatibility policy; preserve data until replacement verification.
 - D-019: accepted universal core Node namespace for Study/Work; Phase 7 owns the preservation-first idempotent migration.
 - D-020: accepted device-timezone default with Asia/Kolkata fallback.
@@ -153,9 +154,16 @@ D-015–D-024 are accepted and reflected in the active product, PRD, architectur
 - D-024: password recovery is required for first release; email verification is not mandatory for the initial single-owner product.
 
 
-## Current execution state — 2026-12-24
+## Current execution state — 2026-12-26
 
-- Phases 0–3 are complete and merged.
-- Phase 4 is parked by explicit product-owner direction; PR #97 remains open/unmerged and is not a prerequisite.
-- Phase 5 — Authentication and user identity is active.
-- Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart completed work or repeat planning.
+- Phases 0–3 and Phase 5 are accepted and complete.
+- Phase 4 remains parked by explicit product-owner direction. PR #97 and PR #99 are open/unmerged and must not be merged or continued unless the owner reopens Phase 4.
+- Phase 6 — Database and backend foundation is next; its source/caller/test preflight is recorded in PROJECT_STATUS.md. No Phase 6 application implementation has started on current main.
+- The audited main source baseline at the start of this reconciliation is `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; see CURRENT_VERIFICATION.md for exact CI evidence.
+- AUD-086 remains active for primary-Hijri selector gating; AUD-111 is withdrawn as a duplicate.
+- Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart accepted work or revive historical phase plans.
+
+
+## Current execution decision — 2026-12-30
+
+The product owner wants an engaging, functional, customizable life operating system spanning user-selected career/learning/time/routines, fitness/yoga/wellness and personal care, with instructional animation and accessible fallbacks later. Keep existing architecture and stack, focus on actual improvement and low friction. Persona and routine examples are optional; do not put real user data in repository docs or tests. The Dec 31 target is V1 personal beta, conditional on scoped acceptance; longer full versions are planned after. Awwab is a delayed, optional validated assistant with a proposed no-cost provider and deterministic fallback. Official research/benchmarks are in APP_BENCHMARK.md. New specs are in docs/GUIDED_EXPERIENCES_SPEC.md and docs/AWWAB_ASSISTANT_SPEC.md. Next is documentation approval/merge then Phase 6 source/caller/test preflight; pending owner decision **AUD-061** on backup consistency (recommend honest best-effort non-atomic export instead of paid/managed snapshot; not yet approved). Phase 4 remains parked. No code or deployment done by this plan.
