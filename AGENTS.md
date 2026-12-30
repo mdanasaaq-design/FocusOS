@@ -34,7 +34,7 @@ Use each document for one purpose:
 - `APP_BENCHMARK.md`: research evidence, not implementation authority.
 - `docs/FILE_OWNERSHIP_MATRIX.md`: one primary owner phase per file and the freeze/reopen policy.
 - `docs/CONTINUOUS_PRODUCT_AUDIT.md`: repository audit evidence, findings and review coverage.
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md`: historical plans only; not active execution authorities.
+- [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [docs/PHASE_EXECUTION_CHECKLIST.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md): historical plans only; not active execution authorities.
 - `CLAUDE.md`: Claude-specific instructions that supplement this contract. Treat stale project names, Firebase references, or architecture statements as documentation defects to reconcile, not as permission to violate current source-of-truth documents.
 
 If a file is absent, create it only when it serves one of these purposes or fills a concrete documentation gap. Avoid duplicate documents that compete to define the same thing.
@@ -139,3 +139,7 @@ Use status labels consistently: **Implemented**, **Partial**, **Planned**, **Ver
 ## 9. December 31 delivery guard
 
 The master roadmap and personal-beta definition govern every agent regardless of model. Scope the next task to Phase 6 preflight and the accepted batch. A separate agent may research, inspect or design tests without touching overlapping files; no dependent implementation phases or competing edits. Report exact source/evidence; do not claim Friday's deadline waives any release safety gate. Historical AUDIT and package/checklist files are reference only. Before moving forward, accept the documentation PR and resolve the explicit owner decision on AUD-061. Do not expose private user data to AI or commit provider credentials.
+
+## Documentation and quality control (owner direction, 2026-12-30)
+
+Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance. Do not recreate retired manuals, follow archived phase ordering or treat historical audit evidence as current acceptance. The README indexes the eight retired paths. Keep documentation lean, updating the relevant canonical contract rather than adding duplicate plans. For all UI changes read `docs/UI_DESIGN_SYSTEM.md` and `design.md`: component states, responsive touch behavior, typography, palette, accessibility and motion are explicit product requirements. No cosmetic rewrite ahead of accepted dependent engineering phases; narrow beta fixes follow the active phase and release gates.

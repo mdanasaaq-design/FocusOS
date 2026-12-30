@@ -94,7 +94,7 @@ Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unme
 4. The user is the product owner and final approver for product-direction changes, production deployment, production-data operations, and irreversible/security-sensitive decisions.
 5. Do not use Antigravity in the FocusOS workflow.
 6. Record approved scope and durable decisions in the task and decision documents.
-7. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active sequential phase order; use `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze rules. The old `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` are historical only.
+7. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active sequential phase order; use `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze rules. The old [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [docs/PHASE_EXECUTION_CHECKLIST.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md) are historical only.
 8. Do not have agents edit the same files concurrently; ChatGPT owns integration and the final GitHub diff.
 
 ## 8. Deployment Rules
@@ -123,3 +123,7 @@ Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unme
 - Awwab is optional; read minimal explicitly approved data, treat outputs as untrusted, validate commands, preview/write only confirmed actions; history, undo and quota-safe fallback are required. No direct privileged database access; no AI provider secrets in browser.
 - Keep the base app functional without any external AI. No billing/account upgrade, new paid infrastructure or production operation without separate owner authorization.
 - V1 is a private, scoped beta target conditional on tests. Do not represent planned features, animation, alerts, AI, native support or full release as implemented.
+
+## Visual and documentation quality
+
+Every user-facing feature inherits the shared component contract, semantic palette, type scale, restrained motion and accessible states in `docs/UI_DESIGN_SYSTEM.md`. Distinctive editorial design is intentional, not decoration. Do not invent local buttons, AI-dashboard gradients, duplicate pages, or silent loading/success states. Instructional animation must teach a real action and offer static/text alternatives. Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance.

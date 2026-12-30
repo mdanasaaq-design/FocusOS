@@ -69,3 +69,7 @@ No Phase 6 application changes or local tests have been performed in this pre-im
 ## Evidence rules
 
 CI evidence applies only to the exact SHA and jobs recorded above. A passing build, merge or push is not production verification. Record local, CI, emulator, staging and production evidence separately.
+
+## Documentation candidate follow-up (2026-12-30)
+
+Documentation-only candidate removes eight retired Markdown paths and expands design/interaction acceptance. Earlier planning commit: `bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0`. Verify the exact latest PR #100 head and its CI; prior green CI is not proof of a new head. No local application tests or new authenticated production verification are claimed by this documentation revision.

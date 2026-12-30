@@ -53,7 +53,7 @@ Read and reconcile these sources before deciding that code is correct:
 7. `rules.md`, `AGENTS.md`, and `CLAUDE.md` for project constraints and workflow.
 8. `docs/MASTER_DEVELOPMENT_ROADMAP.md` for the active delivery order and exit gates.
 9. `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze status.
-10. `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` are historical traceability only.
+10. [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [docs/PHASE_EXECUTION_CHECKLIST.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md) are historical traceability only.
 11. Actual code, callers, tests, Firestore rules and observed behavior for implementation evidence.
 12. `CURRENT_VERIFICATION.md` for checks actually run; it is never proof of requirements by itself.
 
@@ -2258,3 +2258,7 @@ The 2026-12-26 source inspection reconfirmed that both `src/pages/ProfileSetup.j
 ## 19. 2026-12-30 product/release planning reconciliation
 
 This is a documentation and research supplement, not a new application audit closure. All main 156 files (including 30 Markdown) were inventoried and fetched in the review; prior PR #100 added/reconciled 24 Markdown documents. Current main exact-head CI #51945479421 and hosted smoke #51945479376 passed their configured scopes; dependencies/lint and release limitations documented in CURRENT_VERIFICATION.md. No fresh local or authenticated production test. Keep every existing audit finding's disposition until actual implementation and verification. Phase 6 preflight and AUD-061 owner decision remain outstanding. AUD-111 stays withdrawn as duplicate AUD-086. New product requirements are assigned to roadmap Phases 12–14 with separate specs; they are planned, not claimed defects fixed or implemented. V1 target is a scoped conditional personal beta, not audit closure; record evidence/limitations in PROJECT_STATUS.md/CURRENT_VERIFICATION.md. APP_BENCHMARK.md records updated research sources and links. Historical audits/old package plans are explicitly non-authoritative.
+
+## Historical evidence retention
+
+Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance. Historical coverage tables above intentionally retain filenames from the audited snapshots, even when those files were subsequently retired. The README has all eight pinned links; current evidence and phase status remain in this audit and CURRENT_VERIFICATION.md.

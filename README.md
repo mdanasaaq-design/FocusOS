@@ -24,7 +24,7 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - [Competitive and academic research](APP_BENCHMARK.md).
 - File ownership and freeze matrix: docs/FILE_OWNERSHIP_MATRIX.md
 - Audit findings and coverage: docs/CONTINUOUS_PRODUCT_AUDIT.md
-- Historical package plan/checklist: docs/PROJECT_AUDIT_AND_PHASE_PLAN.md and docs/PHASE_EXECUTION_CHECKLIST.md (not active)
+- Historical package plan/checklist: [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [docs/PHASE_EXECUTION_CHECKLIST.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md) (archived; not active)
 
 - [UX and interaction specification](design.md) — authoritative user journeys, navigation and interaction contracts.
 - [UI design system](docs/UI_DESIGN_SYSTEM.md) — semantic tokens, shared primitives, responsive rules and accessibility baseline.
@@ -32,8 +32,8 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - [Master development roadmap](docs/MASTER_DEVELOPMENT_ROADMAP.md) — active sequential phases, dependencies and exit gates.
 - [File ownership matrix](docs/FILE_OWNERSHIP_MATRIX.md) — primary phase owner and freeze rules for every audited file.
 - [Continuous product audit](docs/CONTINUOUS_PRODUCT_AUDIT.md) — audit coverage, findings and requirements traceability.
-- [Historical package plan](docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [historical checklist](docs/PHASE_EXECUTION_CHECKLIST.md) — retained for traceability, not active execution.
-- [Historical Phase 0 source-audit snapshot](docs/PHASE0_SOURCE_AUDIT.md) — 2026-12-03 baseline only; use the continuous audit for current evidence.
+- [Archived package plan](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [archived checklist](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md) — archived in Git history for traceability, not active execution.
+- [Archived Phase 0 snapshot](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE0_SOURCE_AUDIT.md) — 2026-12-03 baseline only; use the continuous audit for current evidence.
 - [Project status](PROJECT_STATUS.md) — current baseline, active phase, and next priority.
 - [Tasks and roadmap](tasks.md) — traceable task inventory; the phased plan controls execution order.
 - [Current verification](CURRENT_VERIFICATION.md) — observed test/CI evidence and deployment status.
@@ -181,7 +181,7 @@ firebase deploy --only firestore:rules --project focusos-7cd08
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md` — sole active sequential phase plan and exit gates
 - `docs/FILE_OWNERSHIP_MATRIX.md` — primary file ownership and freeze/reopen policy
 - `docs/CONTINUOUS_PRODUCT_AUDIT.md` — current audit findings and requirements traceability
-- `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md` — historical plans only
+- [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [docs/PHASE_EXECUTION_CHECKLIST.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md) — historical plans only
 - `tasks.md` — detailed task inventory
 - `PROJECT_STATUS.md` — current project state and next priority
 - `CURRENT_VERIFICATION.md` — observed verification and release evidence
@@ -221,3 +221,20 @@ For any future authorized manual deployment, always specify `--project focusos-7
 ## Release target and next action
 
 The next source work is Phase 6 database/backend preflight and the pending owner decision on backup consistency (AUD-061). The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences, Awwab and later mobility/ownership milestones.
+
+## Documentation index and retired material
+
+28 maintained Markdown files: 19 original essential contracts, six supporting references, and three new detailed specifications. Keep the roadmap, PRD, architecture, design system and release plan authoritative; the research and evidence files provide context, not competing instructions. 
+
+Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance. Eight superseded snapshots were removed from the active tree; restore or read them only to investigate a historical decision:
+
+- [AUDIT/APPENDIX_A_NARRATIVE_AND_SECTIONS.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/AUDIT/APPENDIX_A_NARRATIVE_AND_SECTIONS.md)
+- [AUDIT/APPENDIX_B_FULL_BACKLOG_FOS-001_to_038.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/AUDIT/APPENDIX_B_FULL_BACKLOG_FOS-001_to_038.md)
+- [AUDIT/CLAUDE_AUDIT_STATE.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/AUDIT/CLAUDE_AUDIT_STATE.md)
+- [AUDIT/FINAL_CLAUDE_AUDIT.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/AUDIT/FINAL_CLAUDE_AUDIT.md)
+- [AUDIT/FINAL_REMEDIATION_STATUS.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/AUDIT/FINAL_REMEDIATION_STATUS.md)
+- [docs/PHASE0_SOURCE_AUDIT.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE0_SOURCE_AUDIT.md)
+- [docs/PHASE_EXECUTION_CHECKLIST.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md)
+- [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)
+
+No application source, configuration, database or deployment is changed by this documentation consolidation.

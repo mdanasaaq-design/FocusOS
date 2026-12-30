@@ -304,3 +304,9 @@ Phases 0–3 and Phase 5 are accepted and complete. Phase 4 remains parked by ex
 
 ## Open owner decision — AUD-061 backup consistency
 Recommend free best-effort, non-atomic export with explicit warning and retry/verification contract for the single-owner product. Stronger server-backed/PITR approaches may introduce billing and operational work. Not yet accepted; resolve before implementing AUD-061. Retain current manifest/data semantics and do not mislabel export as point-in-time.
+
+## Documentation retention and human-crafted product design — 2026-12-30
+
+- **Owner decision:** maintain only essential and useful active documents; consolidate detail into canonical references. Retire eight superseded historical snapshots, with immutable links in README. No Git history is rewritten. Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance.
+- **Owner decision:** FocusOS must feel like a professionally crafted, coherent human-designed product, with a complete component system, purposeful motion, and instructional guidance rather than templated AI aesthetics. The existing warm-neutral identity stays the starting point. `docs/UI_DESIGN_SYSTEM.md` defines exact target tokens and interaction states; `design.md` defines the screen composition; the guided specification defines instructional assets. Material rebranding, new dependencies or major architecture changes require an explicit proposal and approval.
+- **Consequence:** phase boundaries remain intact; V1 checks the existing UI consistency, critical journeys and accessibility, and does not require building every future component.

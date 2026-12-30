@@ -99,3 +99,7 @@ Explore installable PWA, trusted-device offline cache plus conflict/reconciliati
 ## Current facts and decisions
 
 Main baseline `c902d0c7ccc6bd89410f7fdfddca53ab865f8923` verified by CI #51945479421 on Dec 26; production smoke #51945479376 passed within its narrow scope. Prior docs candidate PR #100 head `953beed1ef42f4c709f597613221a9fef180ef07` passed #51949278284 before this documentation update. See `CURRENT_VERIFICATION.md` for precise evidence, `docs/DECISIONS.md` for approved constraints D-001 onward, `tasks.md` for active work, and `PROJECT_STATUS.md` for next actions. Do not use older phase percentages or historical checklists as execution authority.
+
+## Professional design requirement and ownership
+
+The final FocusOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.

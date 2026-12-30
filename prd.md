@@ -356,3 +356,7 @@ Read an explicitly selected bounded context; calculations use deterministic reco
 
 ### Measurable acceptance
 The December 31 V1 beta focuses on verified authentication, Pages, tasks/calendar, habits, focus and fitness persistence, mobile/desktop usability and documented recovery limits. V1 criteria are defined in `docs/RELEASE_V1_2026-12-31.md`. After the core phases, test optional guided workflows and their accessible media, AI consent/authorization/validation/failure handling, and finally offline/installable experiences with trusted-device controls. Progress claims require exact tests and actual user-visible outcomes; no feature or deployment is complete merely because it appears in requirements.
+
+## Professional design requirement and ownership
+
+The final FocusOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.
