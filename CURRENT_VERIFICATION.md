@@ -93,3 +93,5 @@ Documentation-only candidate removes eight retired Markdown paths and expands de
 ## Phase 6 local results after fixes
 
 The standard tests passed with the new size and collision cases. Emulator assertions passed for v4 JSON timestamps, repeat restore, concurrent timetable activation, date windows, recurring reminders, streak continuation and Page field preservation. Three focused Chromium cases passed for Dashboard, Timetables and Settings restore. These results are local. No production verification or migration.
+
+The compatible security lockfile refresh reduced the audit from 12 findings to four high entries in the Firebase / gRPC chain. No critical findings remained. The Vite production output module inventory contained zero @grpc/grpc-js modules. This supports a browser-only preview disposition. Avoid using the Node dependency to serve requests. Reassess before production and before any server integration. A forced Firebase major upgrade was excluded. Locked install, lint (23 warnings), npm test and build passed locally with the updated lockfile.
