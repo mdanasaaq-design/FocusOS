@@ -189,3 +189,6 @@ export function writeBatch() {
     },
   };
 }
+
+// Use the SDK's real timestamp type in backup codec tests.
+export { Timestamp } from "@firebase/firestore";

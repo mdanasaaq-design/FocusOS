@@ -44,7 +44,7 @@ export default function SettingsHub() {
     if (!file) return;
     try {
       const payload = JSON.parse(await file.text());
-      const preview = inspectFocusOSBackup(payload);
+      const preview = inspectFocusOSBackup(payload, user.uid);
       setBackupPayload(payload);
       setBackupPreview(preview);
       setBackupFileName(file.name);
@@ -122,8 +122,8 @@ export default function SettingsHub() {
         })}</div>}
       </section>
       <section className="card p-6 space-y-4">
-        <div><h3 className="font-semibold text-lg">Data ownership</h3><p className="text-sm text-parchment-300/70 mt-1">Download a portable JSON backup of your Pages, activity, Nodes and configuration.</p></div>
-        <button type="button" disabled={exporting} onClick={async () => { setExporting(true); setError(""); try { await exportFocusOSData(user.uid); setMessage("Backup downloaded ✓"); } catch (error) { setError(error.message || "Unable to export FocusOS data."); } finally { setExporting(false); } }} className="inline-flex w-fit bg-ink-700 hover:bg-ink-600 disabled:opacity-40 rounded-lg px-4 py-2 text-sm">{exporting ? "Preparing backup…" : "Download JSON backup"}</button>
+        <div><h3 className="font-semibold text-lg">Data ownership</h3><p className="text-sm text-parchment-300/70 mt-1">This best-effort JSON export reads records at different times. Pause edits on all devices and wait for sync. If anything changes during export, download again. Keep the file private.</p></div>
+        <button type="button" disabled={exporting} onClick={async () => { setExporting(true); setError(""); try { await exportFocusOSData(user.uid); setMessage("Backup download started"); } catch (error) { setError(error.message || "Unable to export FocusOS data."); } finally { setExporting(false); } }} className="inline-flex w-fit bg-ink-700 hover:bg-ink-600 disabled:opacity-40 rounded-lg px-4 py-2 text-sm">{exporting ? "Preparing backup…" : "Download JSON backup"}</button>
         <div className="border-t border-ink-700 pt-4 space-y-3">
           <div>
             <h4 className="font-medium text-sm">Restore from JSON backup</h4>

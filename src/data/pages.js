@@ -1,4 +1,6 @@
 import { addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, runTransaction, updateDoc, where, writeBatch } from "firebase/firestore";
+import { documentBytes } from "./backupCodec.js";
+import { isValidDateKey } from "../lib/dates.js";
 import { db } from "../lib/firebase";
 import { collectPageSubtreeIds, getExpiredTrashPlan } from "../domain/pageLifecycle";
 import { deletePageWorkspace } from "../application/pageLifecycle";
@@ -231,7 +233,17 @@ export function subscribePage(uid, pageId, cb, onError) {
 }
 
 export async function setPageValues(uid, pageId, dateKey, values) {
-  if (dateKey) return updateDoc(doc(db, ...pagesPath(uid, pageId)), { [`values.${dateKey}`]: values, updatedAt: serverTimestamp() });
-  return updateDoc(doc(db, ...pagesPath(uid, pageId)), { fieldValues: values, updatedAt: serverTimestamp() });
+  // Current forms write a single fieldValues map. Only the compatibility
+  // path accepts dated keys. Validate the merged size against a fresh read.
+  const ref = doc(db, ...pagesPath(uid, pageId));
+  if (!dateKey) return updateDoc(ref, { fieldValues: values, updatedAt: serverTimestamp() });
+  if (!isValidDateKey(dateKey)) throw new Error("Invalid Page date.");
+  return runTransaction(db, async (tx) => {
+    const snapshot = await tx.get(ref);
+    if (!snapshot.exists()) throw new Error("Page no longer exists.");
+    const page = snapshot.data();
+    const history = { ...page.values, [dateKey]: values };
+    documentBytes(uid, ["pages", pageId], { ...page, values: history, updatedAt: Date.now() });
+    tx.update(ref, { [`values.${dateKey}`]: values, updatedAt: serverTimestamp() });
+  });
 }
-

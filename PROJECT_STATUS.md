@@ -9,9 +9,13 @@
 **Main source baseline at start of pre-implementation audit:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
 **Current execution phase:** Phase 6 — Database and backend foundation  
 **Phase 4:** Parked by explicit product-owner direction; not complete and not a dependency gate.  
-**Local working tree:** Not accessible through the GitHub connection; cleanliness is unknown.
+**Cloud checkout:** Started clean at PR #100 merge `7b074a1` on `work/v1-phase6`. The owner's Windows tree is separate.
 
-## December 30 planning transition
+## December 31 Phase 6 preflight
+
+V1 work requested. PR #100 merged. AUD-061 resolved under delegated authority. Best-effort export is selected. Local regression tests demonstrate oversized preview acceptance and Timestamp loss after a JSON round trip. See CURRENT_VERIFICATION.md for baseline and query probes. Phase 6 remains open. Keep Phase 4 parked. No production operations authorized.
+
+## Historical December 30 planning transition
 
 - Product owner approved a comprehensive life OS direction, optional guided experiences/instructional media, and Awwab on top of the current stack. The authoritative roadmap now defines V1–V4 and phases through 14; `docs/RELEASE_V1_2026-12-31.md` defines the deadline-bound personal beta and go/no-go. This is a documentation change, not a new code phase acceptance or release.
 - Main source remains `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Prior PR #100 documentation head `953beed1ef42f4c709f597613221a9fef180ef07` passed CI #51949278284 before this revision. PR #100 is the documentation review branch, not merged main until a confirmed merge. New exact-head CI evidence for this revision must be checked separately.

@@ -84,6 +84,14 @@ try {
   const pageSeed = writeBatch(db);
   for (const [id, data] of pages) pageSeed.set(pageRef(db, uid, id), data);
   await pageSeed.commit();
+  const fields = doc(db, "users", uid, "pages", "legacy-fields");
+  await setDoc(fields, { values: { "2025-01-01": { score: 1 } } });
+  await pagesApi.setPageValues(uid, "legacy-fields", null, { score: 2 });
+  await pagesApi.setPageValues(uid, "legacy-fields", "2026-12-31", { score: 3 });
+  await assert.rejects(pagesApi.setPageValues(uid, "legacy-fields", "2026-12-30", { note: "界".repeat(350000) }), /too large/);
+  const saved = (await getDoc(fields)).data();
+  assert.deepEqual(saved.fieldValues, { score: 2 });
+  assert.deepEqual(saved.values, { "2025-01-01": { score: 1 }, "2026-12-31": { score: 3 } });
 
   const nodeData = {
     moduleKey: "core",

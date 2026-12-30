@@ -11,7 +11,8 @@ import {
   subscribeTimetableCompletions,
   setTimetableCompletion,
 } from "../lib/data";
-import { todayKey } from "../lib/dates";
+import { useToday } from "../lib/useToday";
+import { usePreferences } from "../components/PreferenceRuntime";
 import {
   formatTime12,
   formatDuration,
@@ -36,6 +37,7 @@ const emptyTimetable = {
 
 export default function Timetables() {
   const { user } = useAuth();
+  const today = useToday(usePreferences().timeZone);
   const [timetables, setTimetables] = useState([]);
   const [completions, setCompletions] = useState({});
   const [editingId, setEditingId] = useState(null);
@@ -52,15 +54,15 @@ export default function Timetables() {
       setError(err?.message || "Unable to load timetable data. Check your connection and try again.");
     };
     const u1 = subscribeCollection(user.uid, "timetables", setTimetables, undefined, onSubscriptionError);
-    const u2 = subscribeTimetableCompletions(user.uid, setCompletions, onSubscriptionError);
+    const u2 = subscribeTimetableCompletions(user.uid, setCompletions, onSubscriptionError, today);
     return () => {
       u1();
       u2();
     };
-  }, [user]);
+  }, [user, today]);
 
   const activeTimetable = timetables.find((t) => t.active);
-  const today = todayKey();
+
   const todayCompletions = completions[today] || {};
 
   function openNew() {

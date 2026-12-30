@@ -302,8 +302,9 @@ Phases 0–3 and Phase 5 are accepted and complete. Phase 4 remains parked by ex
 - **Decision:** Target useful private daily workflow by Dec 31; define must-haves, conditional acceptance and fallback in V1 spec. Continue core phases to a fully hardened production candidate, then guided experiences, assistant and future mobility/ownership. Date does not override acceptance, dependency order or deployment safety.
 - **Consequences:** No restart of accepted phases 0–3/5; Phase 4 remains parked; Phase 6 is next. Main and old branches are not auto-merged. Owner must explicitly approve production operations. No unsupported percentage/feature-count claims.
 
-## Open owner decision — AUD-061 backup consistency
-Recommend free best-effort, non-atomic export with explicit warning and retry/verification contract for the single-owner product. Stronger server-backed/PITR approaches may introduce billing and operational work. Not yet accepted; resolve before implementing AUD-061. Retain current manifest/data semantics and do not mislabel export as point-in-time.
+## AUD-061 — Personal beta backup consistency (2026-12-31)
+
+Under the owner's delegated decision authority, use free, best-effort client JSON export. Record start and finish, reject observed pending or cached reads, and ask users to pause editing across devices and repeat an export if records change. Independent reads cannot guarantee a common snapshot. Restore missing records only and allow safe retries. No billing, managed snapshot, PITR or production migration is authorized.
 
 ## Documentation retention and human-crafted product design — 2026-12-30
 

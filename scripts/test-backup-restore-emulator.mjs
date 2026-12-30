@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, setDoc, Timestamp, writeBatch } from "firebase/firestore";
 import { createServer } from "vite";
 
 const projectId = "demo-focusos";
@@ -49,6 +49,7 @@ try {
   for (const collectionName of BACKUP_COLLECTIONS) {
     const id = collectionName === "nodes" ? "node-fixture" : collectionName + "-fixture";
     let data = {
+      createdAt: new Timestamp(1700000000, 123456000),
       marker: "fixture:" + collectionName,
       payload: { stable: true, source: collectionName },
       pageId: "pages-fixture",
@@ -65,6 +66,7 @@ try {
   }
   seed.set(doc(db, "users", sourceUid, "nodes", "node-fixture", "values", "value-fixture"), {
     field: "colour", value: "blue", marker: "fixture:node-value",
+    history: [{ at: new Timestamp(1700000000, 123456000), plain: { seconds: 12, nanoseconds: 0 } }],
   });
   seed.set(doc(db, "users", sourceUid, "nodes", "node-fixture", "activity", "activity-fixture"), {
     type: "note", value: "Nested Node history", marker: "fixture:node-activity",
@@ -74,10 +76,10 @@ try {
   seed.set(doc(db, "users", sourceUid, "config", "tools"), { defaults: { tasks: "list" } });
   await seed.commit();
 
-  const backup = await createFocusOSBackup(sourceUid);
+  const backup = JSON.parse(JSON.stringify(await createFocusOSBackup(sourceUid)));
   const preview = inspectFocusOSBackup(backup);
   const expectedTotal = BACKUP_COLLECTIONS.length + 2 + BACKUP_DOCUMENTS.length;
-  assert.equal(backup.version, 3, "export must create a v3 backup");
+  assert.equal(backup.version, 4, "export must create a v4 backup");
   assert.equal(preview.totalRecords, expectedTotal, "preview must count all manifest records and nested Node records");
   assert.equal(preview.nodeValues, 1);
   assert.equal(preview.nodeActivity, 1);
@@ -118,6 +120,8 @@ try {
     assert.equal(snapshot.data().marker, "fixture:" + collectionName, "clean restore data mismatch: " + collectionName);
     if (!["pages", "nodes"].includes(collectionName)) {
       assert.equal(snapshot.data().pageId, "pages-fixture", "clean restore lost Page association: " + collectionName);
+      assert.ok(snapshot.data().createdAt instanceof Timestamp, "JSON restore must preserve top-level timestamps");
+      assert.ok(snapshot.data().createdAt.isEqual(new Timestamp(1700000000, 123456000)));
     }
   }
   assert.equal((await getDoc(doc(db, "users", cleanUid, "nodes", "node-fixture", "values", "value-fixture"))).data().value, "blue");
@@ -125,6 +129,11 @@ try {
   assert.equal((await getDoc(doc(db, "users", cleanUid, "profile", "main"))).data().displayName, "Backup source");
   assert.equal((await getDoc(doc(db, "users", cleanUid, "config", "main"))).data().timezone, "Asia/Kolkata");
   assert.deepEqual((await getDoc(doc(db, "users", cleanUid, "config", "tools"))).data().defaults, { tasks: "list" });
+
+  const history = (await getDoc(doc(db, "users", cleanUid, "nodes", "node-fixture", "values", "value-fixture"))).data().history;
+  assert.ok(history[0].at instanceof Timestamp, "JSON restore must preserve Firestore timestamps");
+  assert.ok(history[0].at.isEqual(new Timestamp(1700000000, 123456000)));
+  assert.deepEqual(history[0].plain, { seconds: 12, nanoseconds: 0 });
 
   // Then restore into a separate account with an existing same-ID Page to
   // prove additive restore does not overwrite user-owned destination data.
@@ -177,6 +186,46 @@ try {
   }
   assert.equal((await getDoc(doc(db, "users", sourceUid, "nodes", "node-fixture", "values", "value-fixture"))).exists(), true);
   assert.equal((await getDoc(doc(db, "users", sourceUid, "nodes", "node-fixture", "activity", "activity-fixture"))).exists(), true);
+
+  // Test concurrent activation on a disposable owner after restore checks.
+  const api = await vite.ssrLoadModule("/src/lib/data.js");
+  const owner = sourceUid;
+  const fixtures = writeBatch(db);
+  for (const id of ["first", "second", "legacy"]) {
+    fixtures.set(doc(db, "users", owner, "timetables", id), { active: id === "legacy" });
+  }
+  for (const date of ["2020-01-01", "2026-12-30", "2026-12-31"]) {
+    fixtures.set(doc(db, "users", owner, "timetableCompletions", date), { done: true });
+    fixtures.set(doc(db, "users", owner, "exerciseLogs", date), { date });
+  }
+  for (let day = 1; day <= 31; day++) {
+    const key = "2026-12-" + String(day).padStart(2, "0");
+    fixtures.set(doc(db, "users", owner, "habitLogs", key), { habit: true });
+  }
+  for (const repeat of ["never", "weekly"]) {
+    fixtures.set(doc(db, "users", owner, "reminders", repeat), { date: "2020-01-01", repeat });
+  }
+  await fixtures.commit();
+  await Promise.all(["first", "second"].map((id) => api.setActiveTimetable(owner, id)));
+  const all = await getDocs(collection(db, "users", owner, "timetables"));
+  const enabled = all.docs.filter((row) => row.data().active);
+  assert.equal(enabled.length, 1);
+  assert.ok(["first", "second"].includes(enabled[0].id));
+  async function observe(subscribe) {
+    return new Promise((resolve, reject) => {
+      const stop = subscribe((value) => { stop(); resolve(value); }, reject);
+    });
+  }
+  const habits = await observe((cb, fail) => api.subscribeStreakHistory(owner, "2026-12-31", cb, fail));
+  assert.equal(Object.keys(habits).length, 31);
+  const upcoming = await observe((cb, fail) => api.subscribeUpcomingReminders(owner, "2026-12-31", cb, fail));
+  assert.deepEqual(upcoming.map((row) => row.id), ["weekly"]);
+  const daily = await observe((cb, fail) => api.subscribeTimetableCompletions(owner, cb, fail, "2026-12-31"));
+  assert.deepEqual(Object.keys(daily), ["2026-12-31"]);
+  const chart = await observe((cb, fail) => api.subscribeTimetableCompletions(owner, cb, fail, "2026-12-02", "2026-12-31"));
+  assert.deepEqual(Object.keys(chart), ["2026-12-30", "2026-12-31"]);
+  const exercise = await observe((cb, fail) => api.subscribeDashboardRows(owner, "exerciseLogs", "2026-12-02", "2026-12-31", cb, fail));
+  assert.deepEqual(exercise.map((row) => row.date), ["2026-12-30", "2026-12-31"]);
 
   console.log("PASS emulator backup/restore rehearsal: all " + BACKUP_COLLECTIONS.length + " collection families, singleton documents, nested Node data, additive restore and repeat restore.");
 } finally {

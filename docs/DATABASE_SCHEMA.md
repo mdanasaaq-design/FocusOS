@@ -23,7 +23,7 @@ Do not move private records outside this owner subtree or weaken these rules wit
 
 ## 2. Current export-manifest inventory
 
-The v3 backup manifest in `src/data/exportManifest.js` currently covers 21 collection families and three singleton documents. This is the current explicit export inventory, not a declaration that every collection is still a primary product surface.
+The v4 backup manifest in `src/data/exportManifest.js` currently covers 21 collection families and three singleton documents. This is the current explicit export inventory, not a declaration that every collection is still a primary product surface.
 
 | Collection | Current observed purpose / data family | Notes |
 |---|---|---|
@@ -128,14 +128,19 @@ The Firestore Standard maximum document size is **1 MiB (1,048,576 bytes)**. A t
 
 ## 6. Backup and restore contract
 
-- Current portable backup version: v3; legacy v2 remains accepted.
+- Current portable backup version is v4. Versions 2 and 3 remain readable. Older clients require an upgrade to read v4.
 - The manifest explicitly enumerates 21 collection families and three singleton documents.
 - Node values and Node activity subcollections are included.
 - Restore is additive: existing target documents are skipped, not overwritten.
 - Restore work is split into transactions, with a maximum of 100 records per transaction and an approximate 6 MiB application budget. This is below Firestore's 10 MiB transaction request ceiling but does not replace the individual-document 1 MiB validation.
-- Current gaps: no per-document 1 MiB preflight before writes (AUD-056); export reads collections/documents/Node subcollections independently and is not a consistent cross-collection snapshot (AUD-061); Firestore Timestamp values are not revived after JSON parse (AUD-064).
-- Firestore's managed export/import documentation also states that a managed export is not an exact snapshot at export start and may include changes made while it runs. Do not assume switching to managed export alone solves AUD-061. Define and disclose a realistic consistency contract before implementation. See [Firestore managed export/import](https://firebase.google.com/docs/firestore/manage-data/export-import), including [PITR export](https://firebase.google.com/docs/firestore/manage-data/export-import#export_from_a_pitr_timestamp).
-- Do not claim point-in-time backup, full Timestamp fidelity or safe oversized-record rejection until the relevant tests pass.
+- V4 records startedAt, exportedAt and best-effort consistency. The codec escapes dollar-prefixed user keys and encodes SDK Timestamps as $timestamp pairs of seconds and nanoseconds. Reserved document fields are stored separately under escaped $fields. Old JSON maps are never guessed to be timestamps.
+- Preview and restore check all target paths, UTF-8 document IDs and estimated Firestore document sizes before any transaction. Firestore remains authoritative for wire and index limits. An interrupted restore can leave earlier chunks committed. Retry the same file to add missing records.
+
+### Personal beta query and compatibility contract
+
+Timetable activation reads up to 101 active flags and rejects more than 100 without writing. A transaction reads the target and previous pointer at users/{uid}/meta/activeTimetable, deactivates old flags and updates the pointer. Legacy readers continue using active flags. The meta family already participates in export. The Timetables screen subscribes to one date. Dashboard reads 30 days of completion and exercise data, today's Pomodoro sessions, active schedules, deadlines since the chart window, and future or repeating reminders. Legacy habit history expands in 30-day windows only while a streak crosses the boundary. Existing single-field indexes cover these new query shapes in emulator tests. Production index state remains unverified.
+
+Current Page saves use fieldValues. Compatibility writes to values[date] validate the resulting document inside a transaction. This bounds size without moving or removing old dates. The separate per-date migration remains deferred until needed and rehearsed. Rollback retains the existing document format. No bulk writes or live migrations.
 
 ## 7. Legacy migration contract
 
@@ -143,7 +148,7 @@ The Firestore Standard maximum document size is **1 MiB (1,048,576 bytes)**. A t
 
 Phase 6 must define compatibility adapters and read/write boundaries before expanding or changing legacy access. Phase 7 owns the Study namespace migration into universal core Nodes under D-019. Do not delete legacy sources as part of a migration shortcut.
 
-## 8. Known schema/data risks to address
+## 8. Original schema/data risks and acceptance references
 
 | Finding | Risk | Required Phase |
 |---|---|---|
@@ -168,15 +173,9 @@ Phase 6 must define compatibility adapters and read/write boundaries before expa
 | AUD-072 — Dashboard legacy reads | Seed historical records outside the current widget windows. Verify server-side date/status bounds for deadlines, reminders, Timetable, Pomodoro and Exercise; separately specify the Habit streak/history strategy and paginate any historical view. Verify indexes in emulator. |
 | AUD-082 — Page daily values | Migrate a Page with long date-keyed values to the bounded per-date storage model; verify dual-read/backward compatibility, idempotent retry, backup/restore inclusion, timezone/date-key semantics and no loss before old embedded values are retired. |
 
-### AUD-061 consistency decision — owner approval required
+### AUD-061 consistency decision
 
-The current client exporter reads collections and Node subcollections sequentially. Official Firestore documentation states that even managed export is not an exact snapshot at export start and can include changes made while the export runs. A true point-in-time guarantee is therefore not a safe assumption for either the existing client exporter or a simple switch to managed export.
-
-**Low-cost default:** retain the existing client-side export, explicitly label it best-effort/non-atomic, record export start/completion metadata, detect obvious in-progress changes where feasible, and warn the user that edits made during export may not be represented consistently. This avoids adding a paid server or managed-backup dependency, but does not provide a strict snapshot guarantee.
-
-**Stronger alternative:** enable Firestore Point-in-Time Recovery (PITR) and export from a selected PITR timestamp, or design a server-backed versioned snapshot. PITR export is supported at whole-minute granularity within the previous seven days, but PITR/backup/restore features require billing. Managed export/import requires a Blaze project and Cloud Storage bucket and incurs one document read per exported document; a normal managed export is still not an exact snapshot. **Managed import overwrites documents with matching IDs**, so it is not a drop-in replacement for the application's additive restore; a separate restore-target/staging and recovery procedure would be required. This requires a separate architecture, budget and operational approval; no paid Firebase feature or server runtime is authorized by this document.
-
-Do not implement AUD-061 until the product owner selects the required backup consistency guarantee. Existing additive restore behavior and v2/v3 compatibility must be preserved whichever option is selected.
+See docs/DECISIONS.md. The accepted personal beta contract is best-effort export with a visible warning. Writes on a second client may go undetected.
 
 ## 9. Phase 6 schema gate
 

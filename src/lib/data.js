@@ -11,9 +11,10 @@ import {
   query,
   orderBy,
   serverTimestamp,
-  writeBatch,
+  where, limit, runTransaction, documentId, or,
 } from "firebase/firestore";
 import { db } from "./firebase";
+import { shiftDateKey } from "./dates.js";
 
 // Every piece of data lives under users/{uid}/... so the Firestore
 // security rules (see firestore.rules) can lock each user to their own tree.
@@ -68,11 +69,11 @@ export async function getHabitList(uid) {
   return snap.exists() ? snap.data().habits || [] : [];
 }
 
-export function subscribeHabitList(uid, cb) {
+export function subscribeHabitList(uid, cb, onError) {
   const ref = doc(db, ...userPath(uid, "meta", "habitList"));
   return onSnapshot(ref, (snap) => {
     cb(snap.exists() ? snap.data().habits || [] : []);
-  });
+  }, onError);
 }
 
 export const setHabitList = (uid, habits) =>
@@ -93,6 +94,39 @@ export function subscribeHabitLogs(uid, cb) {
     snap.docs.forEach((d) => (logs[d.id] = d.data()));
     cb(logs);
   });
+}
+
+// Keep the chart window live. Extend only for habits whose uninterrupted
+// streak reaches the oldest day, including yesterday when today is pending.
+export function subscribeStreakHistory(uid, today, cb, onError) {
+  const ref = collection(db, ...userPath(uid, "habitLogs"));
+  function listen(end, newer, continuing) {
+    const start = shiftDateKey(end, -29);
+    const window = query(ref, where(documentId(), ">=", start), where(documentId(), "<=", end));
+    let stopOlder;
+    const stop = onSnapshot(window, (snap) => {
+      stopOlder?.();
+      const logs = { ...newer };
+      snap.docs.forEach((entry) => { logs[entry.id] = entry.data(); });
+      let ids = continuing ?? Object.keys(logs[shiftDateKey(today, -1)] || {});
+      for (let i = continuing ? 0 : 1; i < 30 && ids.length; i++) {
+        const day = logs[shiftDateKey(end, -i)];
+        ids = ids.filter((id) => day?.[id]);
+      }
+      if (ids.length) stopOlder = listen(shiftDateKey(start, -1), logs, ids);
+      else cb(logs);
+    }, onError);
+    return () => { stop(); stopOlder?.(); };
+  }
+  return listen(today, {}, null);
+}
+
+export function subscribeUpcomingReminders(uid, today, cb, onError) {
+  const ref = collection(db, ...userPath(uid, "reminders"));
+  const upcoming = or(where("date", ">=", today), where("repeat", "in", ["daily", "weekly", "monthly", "yearly"]));
+  return onSnapshot(query(ref, upcoming), (snap) => {
+    cb(snap.docs.map((entry) => ({ ...entry.data(), id: entry.id })));
+  }, onError);
 }
 
 // ---------- Deadlines ----------
@@ -296,18 +330,25 @@ export const deleteTimetable = (uid, id) =>
 // "only one active at a time" rule can never be violated by a partial write.
 export async function setActiveTimetable(uid, timetableId) {
   const ref = collection(db, ...userPath(uid, "timetables"));
-  const snap = await getDocs(ref);
-  if (!snap.docs.some((timetable) => timetable.id === timetableId)) {
-    throw new Error("The selected timetable no longer exists. Refresh and try again.");
-  }
-  const batch = writeBatch(db);
-  // Write every document in the same atomic batch. Skipping apparently unchanged
-  // documents can leave two active timetables if concurrent activations read the
-  // same earlier snapshot and then commit out of order.
-  snap.docs.forEach((d) => {
-    batch.update(d.ref, { active: d.id === timetableId });
+  // Discover legacy active flags once per activation. The shared pointer
+  // serializes concurrent activations even when both read the same flags.
+  const active = await getDocs(query(ref, where("active", "==", true), limit(101)));
+  if (active.size > 100) throw new Error("Too many active timetables. Review them before switching.");
+  const pointer = doc(db, ...userPath(uid, "meta", "activeTimetable"));
+  const target = doc(ref, timetableId);
+  await runTransaction(db, async (tx) => {
+    const previous = (await tx.get(pointer)).data()?.timetableId;
+    if (!(await tx.get(target)).exists()) throw new Error("The selected timetable no longer exists. Refresh and try again.");
+    const ids = new Set(active.docs.map((entry) => entry.id));
+    if (previous) ids.add(previous);
+    ids.delete(timetableId);
+    const others = await Promise.all([...ids].map((id) => tx.get(doc(ref, id))));
+    for (const entry of others) {
+      if (entry.data()?.active) tx.update(entry.ref, { active: false });
+    }
+    tx.update(target, { active: true });
+    tx.set(pointer, { timetableId }, { merge: true });
   });
-  await batch.commit();
 }
 
 // Completion is date-based history, never stored on the timetable itself —
@@ -320,12 +361,22 @@ export const setTimetableCompletion = (uid, dateKey, entryKey, value) =>
     { merge: true }
   );
 
-export function subscribeTimetableCompletions(uid, cb, onError) {
+export function subscribeTimetableCompletions(uid, cb, onError, from, through = from) {
   const ref = collection(db, ...userPath(uid, "timetableCompletions"));
-  return onSnapshot(ref, (snap) => {
-    const out = {};
-    snap.docs.forEach((d) => (out[d.id] = d.data()));
-    cb(out);
+  if (!from) throw new Error("A timetable date is required.");
+  if (from === through) {
+    return onSnapshot(doc(ref, from), (snap) => cb(snap.exists() ? { [from]: snap.data() } : {}), onError);
+  }
+  const window = query(ref, where(documentId(), ">=", from), where(documentId(), "<=", through));
+  return onSnapshot(window, (snap) => cb(Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]))), onError);
+}
+
+export function subscribeDashboardRows(uid, name, from, through, cb, onError) {
+  const ref = collection(db, ...userPath(uid, name));
+  const filters = name === "timetables" ? [where("active", "==", true)] : [where("date", ">=", from)];
+  if (through) filters.push(where("date", "<=", through));
+  return onSnapshot(query(ref, ...filters), (snap) => {
+    cb(snap.docs.map((d) => ({ ...d.data(), id: d.id })));
   }, onError);
 }
 
@@ -369,9 +420,9 @@ export async function getConfig(uid) {
   return snap.exists() ? snap.data() : null;
 }
 
-export function subscribeConfig(uid, cb) {
+export function subscribeConfig(uid, cb, onError) {
   const ref = doc(db, ...userPath(uid, "config", "main"));
-  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null));
+  return onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data() : null), onError);
 }
 
 export const setConfig = (uid, data) =>

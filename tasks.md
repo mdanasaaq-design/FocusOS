@@ -5,7 +5,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current phase:** Phase 6 — Database and backend foundation (next)  
+**Current phase:** Phase 6 — Database and backend foundation (in progress)
 **Phase 4:** Parked by product-owner direction; not complete and not a dependency gate.  
 **Last reconciled:** 2026-12-30
 
@@ -13,8 +13,9 @@ Do not restart completed phases or calculate overall completion percentages. His
 
 ## V1 personal beta — conditional target Dec 31
 
-- [ ] Owner accepts the reconciled docs PR and selects AUD-061 backup consistency guarantee (recommend free best-effort with disclosure; no implicit approval).
-- [ ] Inspect exact main, branch/worktree, CI, relevant source/callers and emulator test environment; complete Phase 6 preflight before code.
+- [x] Documentation PR #100 merged.
+- [x] AUD-061 resolved under delegated authority. Best-effort export and additive restore.
+- [x] Inspect exact main, branch/worktree, CI, relevant source/callers and emulator test environment; complete Phase 6 preflight before code.
 - [ ] Verify scoped V1 identity, Pages, tasks/calendar, habits, focus and fitness flows on isolated accounts and mobile/desktop; document exact evidence and failures.
 - [ ] Scope/fix reproduced critical blockers only within permitted phases/owner decisions; run regression checks and full suites; if gates fail, report private preview/fallback, not completed release.
 - [ ] No production deploy/Firestore rules/billing change without separate explicit approval and applicable gates. See docs/RELEASE_V1_2026-12-31.md.
@@ -40,13 +41,13 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Verify Auth network errors; implement Firestore profile permission/network error callbacks, retry and sign-out recovery; unit and browser tests passed.
 - [x] Pass Phase 5 exit gate with exact-head evidence in CURRENT_VERIFICATION.md.
 
-## Phase 6 — Database and backend (QUEUED)
+## Phase 6 — Database and backend (IN PROGRESS)
 **Initial source reconnaissance — 2026-12-26 (full caller/test preflight still outstanding):** confirmed legacy unbounded collection listeners in `src/lib/data.js`, Dashboard legacy subscriptions, all-history Timetable completion reads, additive restore without a 1 MiB per-document preflight, non-snapshot export, Timestamp JSON round-trip loss and Page daily values stored in a growing Page document. See PROJECT_STATUS.md and AUD-056/AUD-061/AUD-064/AUD-066/AUD-072/AUD-082. Caller mapping: `subscribeCollection` → Dashboard, Calendar, Tasks, Exercise and Timetables; `subscribeHabitLogs` → Dashboard and Habits; `subscribeTimetableCompletions` → Dashboard and Timetables; `subscribePomodoroSessions` → Dashboard and Pomodoro; backup/restore and legacy import → SettingsHub (legacy counts/import also PageCapabilityRuntime); `setPageValues` → UserPage. Standard `npm test` covers the manifest and pure backup/restore; CI separately runs owner-rule, backup/restore, Node path-repair, Page lifecycle, shared-record emulator and authenticated browser suites. Missing regression areas are per-document size preflight, concurrent snapshot consistency, Timestamp revival, bounded Dashboard/Timetable reads and long Page daily-value history. This is source/caller/test mapping, not runtime verification; no application code has been changed.
 - [ ] Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
 - [ ] Verify unauthenticated/cross-owner access denial and migration safety.
 - [ ] Isolate legacy data access behind compatibility adapters.
-- [ ] Verify backup manifest, export, additive restore and retry.
-- [ ] Preflight oversized documents before restore writes (AUD-056); establish concurrent-write export consistency (AUD-061); preserve Firestore Timestamp values (AUD-064).
+- [x] Verify backup manifest, export, additive restore and retry.
+- [x] Preflight oversized documents before restore writes (AUD-056); establish concurrent-write export consistency (AUD-061); preserve Firestore Timestamp values (AUD-064).
 - [ ] Bound Timetable activation/completion reads (AUD-065/AUD-066), Dashboard legacy reads (AUD-072), and Page daily values storage (AUD-082).
 - [ ] Pass Phase 6 gate.
 
@@ -114,7 +115,7 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Verify device support, privacy, resource use and regressions.
 
 ## Immediate next action
-Review and accept PR #100 documentation; resolve AUD-061 owner decision; complete Phase 6 source/caller/test preflight before changing application code. Inspect Firestore schema and indexes, every repository and `src/lib/data.js` caller, owner-scoped rules, export manifest/restore paths, legacy migration, query volume, and existing emulator/unit/browser coverage. Reproduce or add focused tests for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Do not merge or continue Phase 4. Do not implement AUD-061 until the owner selects the backup consistency guarantee.
+PR #100 merged at `7b074a1`. See CURRENT_VERIFICATION.md for local Phase 6 reproductions. AUD-061 resolved. Complete Phase 6 release verification. Inspect Firestore schema and indexes, every repository and `src/lib/data.js` caller, owner-scoped rules, export manifest/restore paths, legacy migration, query volume, and existing emulator/unit/browser coverage. Reproduce or add focused tests for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Do not merge or continue Phase 4.
 
 ## Professional design requirement and ownership
 

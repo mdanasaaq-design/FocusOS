@@ -596,3 +596,7 @@ Keep the existing layered architecture: presentation → application use cases �
 The Awwab adapter uses a small typed provider interface, a deterministic bounded context builder and typed action proposal/approval/application pipeline. The signed-in UID—not client text—is the authority. Model output and stored user text are untrusted; validate action whitelist, target ownership, parameters, preconditions and operation identity before execution through the same application services as human interactions. No privileged or arbitrary database access and no frontend secrets. Additional plan/history data requires versioned backup schema, privacy/retention and recovery decisions. See `docs/AWWAB_ASSISTANT_SPEC.md` and `docs/GUIDED_EXPERIENCES_SPEC.md`; these are late-phase contracts, not permission to start code before Phase 6.
 
 For future installable/offline operation, distinguish cached, pending and server-confirmed state. Require trusted-device consent, account-switch isolation, cache clearing policy, explicit conflict outcomes and verified recovery. Do not claim local-first encryption from a basic Firestore cache.
+
+## Personal beta persistence update
+
+Use the v4 backup codec and bounded Dashboard adapters specified in docs/DATABASE_SCHEMA.md §6. Keep v2/v3 restore compatibility. Serialize timetable activation through the owner meta pointer while retaining legacy flags.

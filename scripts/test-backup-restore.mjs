@@ -41,9 +41,13 @@ try {
   fake.seed("users/source/config/main", { language: "en" });
   fake.seed("users/source/config/tools", { defaults: { tasks: "list" } });
 
+  fake.seed("users/reserved-owner/nodes/reserved", { id: "stored", values: { v: 1 }, activity: "original", $fields: "user", nested: { $timestamp: [1, 2] } });
+  const collisionBackup = JSON.parse(JSON.stringify(await createFocusOSBackup("reserved-owner")));
+  await restoreFocusOSData("collision", collisionBackup);
+  assert.deepEqual(fake.read("users/collision/nodes/reserved"), fake.read("users/reserved-owner/nodes/reserved"));
   const backup = await createFocusOSBackup("source");
   const preview = inspectFocusOSBackup(backup);
-  assert.equal(backup.version, 3);
+  assert.equal(backup.version, 4);
   assert.equal(preview.totalRecords, BACKUP_COLLECTIONS.length + 2 + 3);
   assert.equal(preview.collectionCounts.pages, 1);
   assert.equal(preview.nodeValues, 1);
@@ -117,6 +121,16 @@ try {
     toolSettings: null,
     activity: Array.from({ length: 101 }, (_, index) => ({ id: `activity-${index}`, title: `Activity ${index}` })),
   });
+  // A bad final document must fail before the first transaction commits.
+  const nearLimit = { ...partialBackup, toolSettings: { data: "a".repeat(1024 * 1024 - 2048) } };
+  assert.equal(inspectFocusOSBackup(nearLimit).totalRecords, 102);
+  const oversized = { ...partialBackup, toolSettings: { data: "界".repeat(350000) } };
+  assert.throws(() => inspectFocusOSBackup(oversized), /config\/tools.*too large/i);
+  await assert.rejects(() => restoreFocusOSData("size-owner", oversized), /config\/tools.*too large/i);
+  assert.equal(fake.list("users/size-owner/activity").length, 0);
+  const nested = { ...backup, nodes: [{ id: "n", values: [{ id: "v", data: Array(140000).fill(0) }], activity: [] }] };
+  assert.throws(() => inspectFocusOSBackup(nested), /nodes\/n\/values\/v.*too large/i);
+  assert.throws(() => inspectFocusOSBackup({ ...backup, pages: [{ id: "界".repeat(501) }] }), /document ID/);
   fake.failCommit(2);
   await assert.rejects(() => restoreFocusOSData("retry-owner", partialBackup), /Injected batch commit failure/);
   assert.equal(fake.list("users/retry-owner/activity").length, 100);

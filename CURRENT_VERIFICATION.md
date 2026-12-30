@@ -9,7 +9,23 @@
 **Current phase:** Phase 6 — Database and backend foundation  
 **Phase 4:** Parked; not complete and not a dependency gate.
 
-## Mainline CI at audited source baseline
+## Phase 6 preflight — December 31, 2026 IST
+
+PR #100 merged at `7b074a1e39b7b1416df7ba080dc4aeb07a23e663`. The final PR head `5714e00` passed [CI](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52753883186). The exact merge passed [CI](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52820251513) including 30 browser tests and [limited smoke](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52820251411). No deployment provenance established.
+
+Cloud baseline checks used Node 24.22.3, Java 21 and demo-focusos. Locked install, original npm test, lint (23 warnings), production build (large chunk warning) and all five emulator suites passed. Concurrent Vite test servers reported a development WebSocket port collision during the baseline backup test, whose assertions completed. npm audit reported 3 moderate, 7 high and 2 critical findings. Critical ratings concern Vite and websocket-driver via Firebase Database. Reachability and remediation remain open.
+
+The original 30 Playwright cases passed locally on the baseline emulator build with Playwright 1.55.0 and system Chromium. Five supplemental browser probes at 360, 390, 430, 768 and 1366 CSS pixels saved and reloaded an integer measurement without horizontal page overflow or uncaught page errors. All five also reported invalid native input validity for 65.5. The measurement number input in src/components/PageCapabilityRuntime.jsx has no decimal step. These checks used synthetic records, direct tool navigation and simulated viewport widths. Full A–D mobile and physical device acceptance remain open.
+
+Local regression cases on `work/v1-phase6` against unchanged application code:
+
+- AUD-056 reproduced in `scripts/test-backup-restore.mjs`. Preview accepted oversized config/tools after 101 valid activity records. The new test requires rejection before any write.
+- AUD-064 reproduced in `scripts/test-backup-restore-emulator.mjs`. After actual JSON serialization, the restored top-level timestamp failed the SDK type assertion. The old direct in-memory test missed this.
+- AUD-061 reproduced with an isolated fake Firestore probe. Updating a Node and both history families between independent reads returned revision 1 for the Node and revision 2 for values and activity.
+- AUD-066/072 reproduced with 120 historical dates per family on the emulator. Each legacy schedule, exercise, Pomodoro and habit listener delivered all 120. Timetables needs today. Dashboard also needs 7/14/30-day chart windows and complete streak semantics. A today-only replacement across both callers would regress charts.
+- AUD-082 scope correction. `UserPage.saveFields` currently passes a null date. In the fake data layer, 100 such writes preserved 3,000 existing dates without growing the embedded map. The dated helper branch remains unbounded. No migration was run.
+
+## Historical mainline CI before PR #100
 
 - Commit: `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`
 - Commit message: `docs: remove GPT project execution protocol`
@@ -73,3 +89,7 @@ CI evidence applies only to the exact SHA and jobs recorded above. A passing bui
 ## Documentation candidate follow-up (2026-12-30)
 
 Documentation-only candidate removes eight retired Markdown paths and expands design/interaction acceptance. Earlier planning commit: `bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0`. Verify the exact latest PR #100 head and its CI; prior green CI is not proof of a new head. No local application tests or new authenticated production verification are claimed by this documentation revision.
+
+## Phase 6 local results after fixes
+
+The standard tests passed with the new size and collision cases. Emulator assertions passed for v4 JSON timestamps, repeat restore, concurrent timetable activation, date windows, recurring reminders, streak continuation and Page field preservation. Three focused Chromium cases passed for Dashboard, Timetables and Settings restore. These results are local. No production verification or migration.

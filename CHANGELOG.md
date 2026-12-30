@@ -1903,3 +1903,7 @@ This is the foundational commit all subsequent batches build on.
 - Kept 28 distinct-purpose maintained documents, with a single sequential roadmap, a scoped personal beta and detailed guided experiences/Awwab contracts.
 - Expanded the existing design and UX specifications with component-level states, screen composition, typography, palette, motion, responsive and design acceptance criteria.
 - No application, dependency, environment or deployment changes; exact-head CI and owner approval remain required.
+
+## 2026-12-31 — V1 reliability
+
+JSON backups now preserve timestamps and check document sizes before restore. Timetable switching uses a transaction. Dashboard reads use date windows and show a retry for failed subscriptions.
