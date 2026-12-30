@@ -382,11 +382,14 @@ export function subscribeDashboardRows(uid, name, from, through, cb, onError) {
 
 // ---------- Reminders ----------
 // users/{uid}/reminders/{id} -> { title, description, date, time, type, repeat }
-export const addReminder = (uid, data) =>
-  addDoc(collection(db, ...userPath(uid, "reminders")), {
-    ...data,
-    createdAt: serverTimestamp(),
+export async function addReminder(uid, data, id) {
+  const reminders = collection(db, ...userPath(uid, "reminders"));
+  const ref = id ? doc(reminders, id) : doc(reminders);
+  await runTransaction(db, async (tx) => {
+    if (!(await tx.get(ref)).exists()) tx.set(ref, { ...data, createdAt: serverTimestamp() });
   });
+  return ref;
+}
 
 export const updateReminder = (uid, reminderId, data) =>
   updateDoc(doc(db, ...userPath(uid, "reminders", reminderId)), data);

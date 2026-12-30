@@ -1907,3 +1907,10 @@ This is the foundational commit all subsequent batches build on.
 ## 2026-12-31 — V1 reliability
 
 JSON backups now preserve timestamps and check document sizes before restore. Timetable switching uses a transaction. Dashboard reads use date windows and show a retry for failed subscriptions.
+
+## V1 personal loop — December 31
+
+- Task dates follow the configured day. Calendar finds records by due date in the displayed grid and shows their priority.
+- Task, Habit, measurement and workout submissions reuse the same attempt ID after an uncertain save. Editable drafts remain available after errors.
+- Focus countdowns use elapsed wall time and check duration bounds. Habit streaks continue beyond 520 completed periods.
+- Measurements support decimal values, like-unit comparisons and saved history. Workout entries validate quantities and record new loads in kg.

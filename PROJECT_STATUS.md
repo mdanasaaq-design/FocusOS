@@ -13,7 +13,7 @@
 
 ## December 31 Phase 6 preflight
 
-V1 work requested. PR #100 merged. AUD-061 resolved under delegated authority. Best-effort export is selected. Local regression tests demonstrate oversized preview acceptance and Timestamp loss after a JSON round trip. See CURRENT_VERIFICATION.md for baseline and query probes. Phase 6 remains open. Keep Phase 4 parked. No production operations authorized.
+V1 work requested. PR #100 merged. AUD-061 resolved under delegated authority. Best-effort export is selected. Local regression tests reproduced oversized preview acceptance and Timestamp loss. Both now pass with the v4 codec. See CURRENT_VERIFICATION.md for baseline and query probes. Phase 6 remains open. Keep Phase 4 parked. No production operations authorized.
 
 ## Historical December 30 planning transition
 
@@ -156,3 +156,7 @@ No separate `PROJECT_OVERVIEW.md`, `REQUIREMENTS.md`, `RESEARCH.md`, `ARCHITECTU
 ## Documentation consolidation and next handoff (2026-12-30)
 
 The docs-only candidate now targets 28 active Markdown documents and archives eight retired snapshots via pinned Git links. The preceding comprehensive plan commit is bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0. Review the latest PR #100 head, exact-head checks and owner acceptance before Phase 6 code changes. No application implementation or release was performed by this documentation work.
+
+## V1 candidate handoff
+
+Draft PR #101 contains the scoped database reliability batch and personal journey regressions. See CURRENT_VERIFICATION.md for exact evidence. Phase 4 remains parked. Separate V1.1 lifecycle, legacy migration and full Phase 6/7 acceptance work remains. Keep the hosted application unchanged. The current target is an isolated private preview.

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Pause, RotateCcw } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { addPomodoroSession, createPomodoroSessionId, subscribePomodoroSessions } from "../lib/data";
-import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
+import { claimTimerCompletion, secondsUntil, validDurations, resetTimerCompletion } from "../application/focusTimer.js";
 import { subscribeNodes } from "../data/nodes";
 import { todayKey } from "../lib/dates";
 
@@ -27,6 +27,7 @@ export default function Pomodoro() {
   const [running, setRunning] = useState(false);
   const [remaining, setRemaining] = useState(25 * 60);
   const intervalRef = useRef(null);
+  const deadline = useRef(0);
   const completionGuardRef = useRef(false);
   const sessionIdRef = useRef(null);
   const [completing, setCompleting] = useState(false);
@@ -57,7 +58,7 @@ export default function Pomodoro() {
       return undefined;
     }
     intervalRef.current = setInterval(() => {
-      setRemaining((current) => decrementTimer(current));
+      setRemaining(secondsUntil(deadline.current));
     }, 1000);
     return () => clearInterval(intervalRef.current);
   }, [running]);
@@ -99,6 +100,12 @@ export default function Pomodoro() {
 
   function toggleRunning() {
     if (!running) {
+      if (!validDurations(Number(focusMin), Number(breakMin))) {
+        setError("Enter whole minutes. Focus supports 1–240 and breaks support 1–120.");
+        return;
+      }
+      setError("");
+      deadline.current = Date.now() + remaining * 1000;
       if (remaining > 0) resetTimerCompletion(completionGuardRef);
       if (phase === "focus" && !sessionIdRef.current) {
         sessionIdRef.current = createPomodoroSessionId(user.uid);

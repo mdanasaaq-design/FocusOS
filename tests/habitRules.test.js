@@ -8,7 +8,7 @@ import {
   normalizeHabitTargetCount,
   shiftHabitPeriodKey,
 } from "../src/data/habitRules.js";
-import { currentStreak, last30Days } from "../src/lib/dates.js";
+import { currentStreak, last30Days, shiftDateKey } from "../src/lib/dates.js";
 
 assert.equal(getHabitPeriodKey("2026-12-04", "daily"), "2026-12-04");
 assert.equal(getHabitPeriodKey("2026-12-04", "weekly"), "2026-11-29");
@@ -66,3 +66,8 @@ assert.equal(februaryHistory[0], "2024-02-01");
 assert.equal(februaryHistory.at(-1), "2024-03-01");
 
 console.log("Habit cadence, target, check-in identity and streak tests passed.");
+
+const longHistory = Array.from({ length: 550 }, (_, index) => ({
+  date: shiftDateKey("2026-12-31", -index), metadata: { habitId },
+}));
+assert.equal(calculateHabitStreak(longHistory, habitId, "daily", "2026-12-31"), 550);

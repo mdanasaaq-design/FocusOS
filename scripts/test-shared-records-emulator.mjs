@@ -160,6 +160,18 @@ try {
   assert.equal(preservedNode.pageId, pageA.id);
 
   stops.forEach((stop) => stop());
+
+  // Losing the success acknowledgement must not create a second record
+  // or roll back a subsequent edit when the original request is retried.
+  for (const type of ["task", "habit", "measurement", "workout"]) {
+    const id = activityApi.createCapabilityActivityId(uid);
+    const payload = { type, title: "Original", date: "2026-12-31" };
+    await activityApi.createActivityOnce(uid, id, payload);
+    await updateCapabilityActivity(uid, id, { title: "Updated" });
+    await activityApi.createActivityOnce(uid, id, payload);
+    const saved = await getDoc(doc(db, "users", uid, "activity", id));
+    assert.equal(saved.data().title, "Updated");
+  }
   console.log("PASS shared-record emulator contract: one stable task ID across two Page views and standalone, edits propagate, unassociated records stay general, placement config remains isolated, and Page/Node trees remain independent.");
 } finally {
   if (firebaseAuth) await deleteApp(firebaseAuth.app);

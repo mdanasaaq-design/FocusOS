@@ -678,3 +678,7 @@ Use the detailed tokens, primitive states, responsive grid and motion in `docs/U
 | Awwab (future) | contextual side panel or focused view with proposal/preview; no omnipresent modal | full-width focused conversation/preview, explicit personal-data scope and approve/cancel |
 
 First-use and review flows: allow a blank personal system, offer optional career/student/timetable/fitness/skincare/communication templates without mandatory categories, explain one next action. Each template composes existing shared Planner, Task, Habit, Calendar, Focus and relevant tools rather than copying data. Each area supports plan → action → evidence → review; new areas follow same interaction language. Use progress based on real data, calm encouraging copy, no shaming missed days. Each view includes independently defined loading, empty, error, offline and successful states; primary action and useful information remain visible. No mock numbers or misleading completion. Surface changes are implemented only in their owning phase; tomorrow uses verified existing UI and targeted corrections.
+
+### Personal beta forms
+
+Measurement history shows the saved date, value and unit with like-unit change. The workout form names the load unit. Failed saves retain editable fields and show an inline alert. Calendar event editing uses a scrollable dialog on short screens.

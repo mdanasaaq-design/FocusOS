@@ -600,3 +600,7 @@ For future installable/offline operation, distinguish cached, pending and server
 ## Personal beta persistence update
 
 Use the v4 backup codec and bounded Dashboard adapters specified in docs/DATABASE_SCHEMA.md §6. Keep v2/v3 restore compatibility. Serialize timetable activation through the owner meta pointer while retaining legacy flags.
+
+## V1 attempt and date contracts
+
+A mounted creation form holds an attempt ID through failed saves for unchanged input. The Firestore transaction creates a missing record and leaves an existing record untouched. A confirmed success releases the ID for another intentional entry. This does not persist unsaved drafts across closing a tab. Calendar uses the visible date-key range for task deadlines independent of creation date. Grid keys are civil dates. Focus display recomputes from a wall-clock deadline while running. Closing the tab ends the live timer.

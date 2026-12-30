@@ -238,3 +238,7 @@ Archived documentation is pinned in [Git history at bc3f50b](https://github.com/
 - [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)
 
 No application source, configuration, database or deployment is changed by this documentation consolidation.
+
+### Personal beta candidate
+
+PR #101 is for isolated verification. See docs/RELEASE_V1_2026-12-31.md and docs/testing.md for the supported daily loop and its limitations. V4 exports preserve Firestore timestamps. Export while other devices are idle and check the downloaded file before relying on it. Imports remain additive.

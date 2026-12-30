@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, limit as firestoreLimit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, limit as firestoreLimit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { db } from "../lib/firebase";
 
 const path = (uid) => ["users", uid, "activity"];
@@ -35,6 +35,18 @@ export function createCapabilityActivityId(uid) {
   return doc(collection(db, ...path(uid))).id;
 }
 
+// A repeated create after an unknown commit result must never overwrite
+// edits made between the first write and the retry.
+export async function createActivityOnce(uid, id, activity) {
+  if (!uid || !id || !activity?.type) throw new Error("Missing activity identity.");
+  const ref = doc(db, ...path(uid), id);
+  await runTransaction(db, async (transaction) => {
+    if ((await transaction.get(ref)).exists()) return;
+    transaction.set(ref, { ...normalizeActivity(activity), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  });
+  return ref;
+}
+
 export async function addCapabilityActivity(uid, activity = {}) {
   if (!uid) throw new Error("uid is required.");
   if (!activity.type) throw new Error("activity.type is required.");
@@ -64,6 +76,13 @@ export async function setCapabilityActivity(uid, activityId, activity = {}) {
   const data = { ...normalizeActivity(activity), updatedAt: serverTimestamp() };
   if (!existing.exists()) data.createdAt = serverTimestamp();
   return setDoc(ref, data, { merge: true });
+}
+
+// A deadline belongs to its due date even if the task was created years ago.
+export function subscribeDueTasks(uid, first, last, cb, onError) {
+  const window = query(collection(db, ...path(uid)), where("dueDate", ">=", first), where("dueDate", "<=", last));
+  return onSnapshot(window, (snapshot) => cb(snapshot.docs.map((entry) =>
+    ({ ...entry.data(), id: entry.id })).filter((item) => !item.deletedAt && item.type === "task")), onError);
 }
 
 export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit = 0, sinceDate = null, onError } = {}, cb) {

@@ -364,3 +364,5 @@ The final FocusOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and scree
 ## V1 backup acceptance
 
 Describe JSON export as best effort. Warn the owner before download, retain old backup compatibility, and reject oversized records before restoring any part of the file. Preserve timestamp type in new backups.
+
+The personal preview checks both measurements and workouts. New workout loads use kg. Compare measurements only with earlier records of the same name and unit. Retries of an unchanged form must preserve the draft until confirmed. Timer acceptance covers start, pause, resume, completion and saved history in an open browser.

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
-import { claimTimerCompletion, decrementTimer, resetTimerCompletion } from "../application/focusTimer.js";
+import { createActivityWriter } from "../application/activityAttempt.js";
+import { useToday } from "../lib/useToday.js";
+import { createActivityOnce, addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
+import { claimTimerCompletion, secondsUntil, validDurations, resetTimerCompletion } from "../application/focusTimer.js";
 import { getLegacyCounts, migrateHabits } from "../data/legacyMigration.js";
 import { usePreferences } from "./PreferenceRuntime.jsx";
 import { calculateHabitStreak, getHabitCheckinId, getHabitHistoryPeriods, getHabitPeriodProgress, normalizeHabitCadence, normalizeHabitTargetCount } from "../data/habitRules.js";
@@ -11,7 +13,12 @@ import { getPageRuntimeToolKeys, getToolDefinition, resolveToolViewConfig } from
 
 const card = "rounded-xl border border-ink-700 bg-ink-800/40 p-4";
 const input = "w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500";
-const getConfiguredTimeZone = () => document.documentElement.dataset.timeZone || "Asia/Kolkata";
+const getConfiguredTimeZone = () => document.documentElement.dataset.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+function useActivityWriter() {
+  const [write] = useState(() => createActivityWriter(createCapabilityActivityId, createActivityOnce));
+  return write;
+}
 
 const Button = ({ children, onClick, disabled = false, secondary = false, type = "button" }) => (
   <button type={type} onClick={onClick} disabled={disabled} className={secondary ? "px-3 py-2 rounded-lg border border-ink-600 text-sm disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70" : "px-3 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70"}>{children}</button>
@@ -27,6 +34,7 @@ function Focus({ user, pageId, config, items }) {
   const [error, setError] = useState("");
   const [completing, setCompleting] = useState(false);
   const timer = useRef(null);
+  const deadline = useRef(0);
   const completionGuardRef = useRef(false);
   const sessionIdRef = useRef(null);
 
@@ -82,7 +90,7 @@ function Focus({ user, pageId, config, items }) {
   useEffect(() => {
     if (!run) return undefined;
     timer.current = setInterval(() => {
-      setLeft((value) => decrementTimer(value));
+      setLeft(secondsUntil(deadline.current));
     }, 1000);
     return () => clearInterval(timer.current);
   }, [run]);
@@ -94,6 +102,12 @@ function Focus({ user, pageId, config, items }) {
 
   function toggleRun() {
     if (!run) {
+      if (!validDurations(Number(focus), Number(breakMin))) {
+        setError("Enter whole minutes. Focus supports 1–240 and breaks support 1–120.");
+        return;
+      }
+      setError("");
+      deadline.current = Date.now() + left * 1000;
       if (left > 0) resetTimerCompletion(completionGuardRef);
       if (phase === "focus" && !sessionIdRef.current) {
         sessionIdRef.current = createCapabilityActivityId(user.uid);
@@ -121,8 +135,8 @@ function Focus({ user, pageId, config, items }) {
       <span className="text-xs text-brass-400">{completed.length} sessions</span>
     </div>
     {error && <p role="alert" className="mt-2 text-xs text-clay-300">{error}</p>}
-    {!run && !completing && phase === "focus" && left > 0 && <div className="grid grid-cols-3 gap-2 mt-3">
-      <label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(event) => setFocus(event.target.value)} className={input}/></label>
+    {!run && !completing && phase === "focus" && (left > 0 || !validDurations(Number(focus), Number(breakMin))) && <div className="grid grid-cols-3 gap-2 mt-3">
+      <label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(event) => { setFocus(event.target.value); setLeft(Number(event.target.value) * 60); }} className={input}/></label>
       <label className="text-xs">Break<input type="number" min="1" value={breakMin} onChange={(event) => setBreakMin(event.target.value)} className={input}/></label>
       <label className="text-xs">Task / context<input value={label} onChange={(event) => setLabel(event.target.value)} className={input}/></label>
     </div>}
@@ -140,7 +154,10 @@ function Focus({ user, pageId, config, items }) {
 
 function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
   const [title, setTitle] = useState("");
-  const [due, setDue] = useState(todayKey(new Date(), getConfiguredTimeZone()));
+  const write = useActivityWriter();
+  const [chosenDue, setDue] = useState(null);
+  const today = useToday(usePreferences().timeZone);
+  const due = chosenDue ?? today;
   const [priority, setPriority] = useState("");
   const [reminder, setReminder] = useState("none");
   const [estimate, setEstimate] = useState("");
@@ -194,7 +211,7 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
     });
     return [...groups.entries()];
   }, [visibleTasks, config.groupBy]);
-  async function add(e) { e.preventDefault(); if (!title.trim() || saving) return; if (!priority) { setError("Choose a priority before adding the task."); return; } if (estimate && (!Number.isFinite(Number(estimate)) || Number(estimate) < 1)) { setError("Estimate must be at least one minute."); return; } setSaving(true); setError(""); try { const associatedPageIds = [...new Set(selectedPageIds)]; const primaryPageId = associatedPageIds.includes(pageId) ? pageId : associatedPageIds[0] || null; await addCapabilityActivity(user.uid, { pageId: primaryPageId, pageIds: associatedPageIds, capability: "tasks", type: "task", title: title.trim(), date: todayKey(new Date(), getConfiguredTimeZone()), dueDate: due, priority, status: "open", durationMinutes: null, metadata: { ...createSchedule({ recurrence: reminder, startDate: due, timezone: getConfiguredTimeZone() }), estimateMinutes: estimate ? Number(estimate) : null } }); setTitle(""); setPriority(""); setReminder("none"); setEstimate(""); } catch (err) { setError(err.message || "Unable to create task."); } finally { setSaving(false); } }
+  async function add(e) { e.preventDefault(); if (!title.trim() || saving) return; if (!priority) { setError("Choose a priority before adding the task."); return; } if (estimate && (!Number.isFinite(Number(estimate)) || Number(estimate) < 1)) { setError("Estimate must be at least one minute."); return; } setSaving(true); setError(""); try { const associatedPageIds = [...new Set(selectedPageIds)]; const primaryPageId = associatedPageIds.includes(pageId) ? pageId : associatedPageIds[0] || null; await write(user.uid, { pageId: primaryPageId, pageIds: associatedPageIds, capability: "tasks", type: "task", title: title.trim(), date: todayKey(new Date(), getConfiguredTimeZone()), dueDate: due, priority, status: "open", durationMinutes: null, metadata: { ...createSchedule({ recurrence: reminder, startDate: due, timezone: getConfiguredTimeZone() }), estimateMinutes: estimate ? Number(estimate) : null } }); setTitle(""); setPriority(""); setReminder("none"); setEstimate(""); } catch (err) { setError(err.message || "Unable to create task."); } finally { setSaving(false); } }
   function taskPageIds(task) {
     return associationDrafts[task.id] ?? (Array.isArray(task.pageIds) ? task.pageIds : (task.pageId ? [task.pageId] : []));
   }
@@ -288,7 +305,7 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
       setSavingStatusId(null);
     }
   }
-  return <div className={card}><p className="text-sm font-semibold">Tasks</p><p className="text-xs text-parchment-300/50">{visibleTasks.length} {config.statusFilter === "completed" ? "completed" : config.statusFilter === "all" ? "tasks shown" : "open"} · deadline, priority and reminders.</p>{error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}<form onSubmit={add} className="grid grid-cols-1 md:grid-cols-5 gap-2 mt-3"><input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Task name" className={input}/><label className="text-[11px] text-parchment-300/60">Deadline<input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={input}/></label><label className="text-[11px] text-parchment-300/60">Priority<select required value={priority} onChange={(e) => setPriority(e.target.value)} className={input}><option value="">Choose priority</option><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label><label className="text-[11px] text-parchment-300/60">Reminder<select value={reminder} onChange={(e) => setReminder(e.target.value)} className={input}><option value="none">No reminder</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label className="text-[11px] text-parchment-300/60">Estimate (minutes)<input type="number" min="1" step="1" value={estimate} onChange={(e) => setEstimate(e.target.value)} placeholder="Optional" className={input}/></label><details className="md:col-span-5 rounded-lg border border-ink-700 px-3 py-2"><summary className="cursor-pointer text-xs text-parchment-300">Page associations ({selectedPageIds.length})</summary><div role="group" aria-label="Task Page associations" className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">{availablePages.map((page) => <label key={page.id} className="flex items-center gap-2 text-xs"><input type="checkbox" aria-label={`Associate task with ${page.name}`} checked={selectedPageIds.includes(page.id)} onChange={(event) => setSelectedPageIds((current) => event.target.checked ? [...new Set([...current, page.id])] : current.filter((id) => id !== page.id))} className="accent-brass-500"/>{page.name}</label>)}</div><p className="text-[10px] text-parchment-300/50 mt-2">A task can appear in multiple associated Pages. Showing all records in a view does not add an association. Unchecking every Page creates an unassociated task, which will not appear in associated-only views.</p></details><div className="md:col-span-5"><Button type="submit" disabled={saving}>{saving ? "Adding…" : "Add task"}</Button></div></form><div className="space-y-3 mt-4">{grouped.map(([group, groupTasks]) => <div key={group || "all"} className="space-y-1">{group && <p className="text-[10px] uppercase tracking-wider text-parchment-300/50">{config.groupBy === "dueDate" && group !== "No deadline" ? formatDate(group) : group}</p>}{groupTasks.map((t) => <div key={t.id} data-testid="task-record" data-record-id={t.id} className={`flex items-center gap-2 border-b border-ink-700 ${config.layout === "compact" ? "py-1" : "py-2"}`}>{t.status === "completed" ? <><span role="img" aria-label={`Completed task: ${t.title}`} className="h-4 w-4 shrink-0 text-brass-400">✓</span><button type="button" disabled={Boolean(savingStatusId)} onClick={() => reopen(t)} aria-label={`Reopen task: ${t.title}`} className="text-[10px] text-brass-400 disabled:opacity-40">{savingStatusId === t.id ? "Reopening…" : "Reopen"}</button></> : <button type="button" disabled={Boolean(savingStatusId)} onClick={() => done(t)} aria-label={savingStatusId === t.id ? `Completing task: ${t.title}` : `Complete task: ${t.title}`} className="h-4 w-4 shrink-0 rounded border border-ink-500 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70"/>}<span className={`flex-1 min-w-0 text-sm ${t.status === "completed" ? "line-through opacity-60" : ""}`}>{t.title}</span>{config.showDueDate !== false && <span className="text-[11px] text-parchment-300/50">{t.dueDate ? formatDate(t.dueDate) : "Today"}</span>}{config.showPriority !== false && <span className="text-[10px] uppercase text-brass-400">{t.priority}</span>}{t.metadata?.estimateMinutes > 0 && <span className="text-[10px] text-parchment-300/50">{t.metadata.estimateMinutes} min</span>}<details className="relative"><summary className="cursor-pointer text-[10px] text-parchment-300/50">Edit task</summary><div role="group" aria-label={`Edit task ${t.title}`} className="absolute right-0 z-20 mt-1 w-64 rounded-lg border border-ink-600 bg-ink-900 p-3 shadow-xl space-y-2"><label className="block text-[10px] text-parchment-300/60">Title<input aria-label={`Task title for ${t.title}`} value={taskEditDraft(t).title} onChange={(event) => updateTaskDraft(t, "title", event.target.value)} className={input}/></label><label className="block text-[10px] text-parchment-300/60">Due date<input type="date" aria-label={`Due date for ${t.title}`} value={taskEditDraft(t).dueDate} onChange={(event) => updateTaskDraft(t, "dueDate", event.target.value)} className={input}/></label><label className="block text-[10px] text-parchment-300/60">Priority<select aria-label={`Priority for ${t.title}`} value={taskEditDraft(t).priority} onChange={(event) => updateTaskDraft(t, "priority", event.target.value)} className={input}><option value="">Unassigned</option><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label><div className="flex gap-2"><Button type="button" disabled={savingEditId === t.id} onClick={() => saveTaskEdit(t)}>{savingEditId === t.id ? "Saving…" : savedEditId === t.id ? "Saved" : "Save task"}</Button><Button type="button" secondary onClick={() => setEditDrafts((current) => { const next = { ...current }; delete next[t.id]; return next; })}>Cancel</Button></div></div></details><details className="relative"><summary className="cursor-pointer text-[10px] text-parchment-300/50">Page links ({taskPageIds(t).length})</summary><div role="group" aria-label={`Page links for ${t.title}`} className="absolute right-0 z-10 mt-1 w-56 rounded-lg border border-ink-600 bg-ink-900 p-3 shadow-xl space-y-2">{availablePages.map((page) => <label key={page.id} className="flex items-center gap-2 text-xs"><input type="checkbox" aria-label={`Associate ${t.title} with ${page.name}`} checked={taskPageIds(t).includes(page.id)} onChange={(event) => toggleTaskAssociation(t, page.id, event.target.checked)} className="accent-brass-500"/>{page.name}</label>)}<div className="flex gap-2 pt-1"><Button type="button" disabled={savingAssociationId === t.id} onClick={() => saveTaskAssociations(t)}>{savingAssociationId === t.id ? "Saving…" : savedAssociationId === t.id ? "Saved" : "Save links"}</Button><Button type="button" secondary onClick={() => setAssociationDrafts((current) => { const next = { ...current }; delete next[t.id]; return next; })}>Cancel</Button></div></div></details></div>)}</div>)}</div></div>;
+  return <div className={card}><p className="text-sm font-semibold">Tasks</p><p className="text-xs text-parchment-300/50">{visibleTasks.length} {config.statusFilter === "completed" ? "completed" : config.statusFilter === "all" ? "tasks shown" : "open"} · deadline, priority and reminders.</p>{error && <p role="alert" className="text-xs text-clay-300 mt-2">{error}</p>}<form onSubmit={add} className="grid grid-cols-1 md:grid-cols-5 gap-2 mt-3"><input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Task name" className={input}/><label className="text-[11px] text-parchment-300/60">Deadline<input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={input}/></label><label className="text-[11px] text-parchment-300/60">Priority<select required value={priority} onChange={(e) => setPriority(e.target.value)} className={input}><option value="">Choose priority</option><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label><label className="text-[11px] text-parchment-300/60">Repeat<select value={reminder} onChange={(e) => setReminder(e.target.value)} className={input}><option value="none">No reminder</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label className="text-[11px] text-parchment-300/60">Estimate (minutes)<input type="number" min="1" step="1" value={estimate} onChange={(e) => setEstimate(e.target.value)} placeholder="Optional" className={input}/></label><details className="md:col-span-5 rounded-lg border border-ink-700 px-3 py-2"><summary className="cursor-pointer text-xs text-parchment-300">Page associations ({selectedPageIds.length})</summary><div role="group" aria-label="Task Page associations" className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">{availablePages.map((page) => <label key={page.id} className="flex items-center gap-2 text-xs"><input type="checkbox" aria-label={`Associate task with ${page.name}`} checked={selectedPageIds.includes(page.id)} onChange={(event) => setSelectedPageIds((current) => event.target.checked ? [...new Set([...current, page.id])] : current.filter((id) => id !== page.id))} className="accent-brass-500"/>{page.name}</label>)}</div><p className="text-[10px] text-parchment-300/50 mt-2">A task can appear in multiple associated Pages. Showing all records in a view does not add an association. Unchecking every Page creates an unassociated task, which will not appear in associated-only views.</p></details><div className="md:col-span-5"><Button type="submit" disabled={saving}>{saving ? "Adding…" : "Add task"}</Button></div></form><div className="space-y-3 mt-4">{grouped.map(([group, groupTasks]) => <div key={group || "all"} className="space-y-1">{group && <p className="text-[10px] uppercase tracking-wider text-parchment-300/50">{config.groupBy === "dueDate" && group !== "No deadline" ? formatDate(group) : group}</p>}{groupTasks.map((t) => <div key={t.id} data-testid="task-record" data-record-id={t.id} className={`flex items-center gap-2 border-b border-ink-700 ${config.layout === "compact" ? "py-1" : "py-2"}`}>{t.status === "completed" ? <><span role="img" aria-label={`Completed task: ${t.title}`} className="h-4 w-4 shrink-0 text-brass-400">✓</span><button type="button" disabled={Boolean(savingStatusId)} onClick={() => reopen(t)} aria-label={`Reopen task: ${t.title}`} className="text-[10px] text-brass-400 disabled:opacity-40">{savingStatusId === t.id ? "Reopening…" : "Reopen"}</button></> : <button type="button" disabled={Boolean(savingStatusId)} onClick={() => done(t)} aria-label={savingStatusId === t.id ? `Completing task: ${t.title}` : `Complete task: ${t.title}`} className="h-4 w-4 shrink-0 rounded border border-ink-500 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70"/>}<span className={`flex-1 min-w-0 text-sm ${t.status === "completed" ? "line-through opacity-60" : ""}`}>{t.title}</span>{config.showDueDate !== false && <span className="text-[11px] text-parchment-300/50">{t.dueDate ? formatDate(t.dueDate) : "Today"}</span>}{config.showPriority !== false && <span className="text-[10px] uppercase text-brass-400">{t.priority}</span>}{t.metadata?.estimateMinutes > 0 && <span className="text-[10px] text-parchment-300/50">{t.metadata.estimateMinutes} min</span>}<details className="relative"><summary className="cursor-pointer text-[10px] text-parchment-300/50">Edit task</summary><div role="group" aria-label={`Edit task ${t.title}`} className="absolute right-0 z-20 mt-1 w-64 rounded-lg border border-ink-600 bg-ink-900 p-3 shadow-xl space-y-2"><label className="block text-[10px] text-parchment-300/60">Title<input aria-label={`Task title for ${t.title}`} value={taskEditDraft(t).title} onChange={(event) => updateTaskDraft(t, "title", event.target.value)} className={input}/></label><label className="block text-[10px] text-parchment-300/60">Due date<input type="date" aria-label={`Due date for ${t.title}`} value={taskEditDraft(t).dueDate} onChange={(event) => updateTaskDraft(t, "dueDate", event.target.value)} className={input}/></label><label className="block text-[10px] text-parchment-300/60">Priority<select aria-label={`Priority for ${t.title}`} value={taskEditDraft(t).priority} onChange={(event) => updateTaskDraft(t, "priority", event.target.value)} className={input}><option value="">Unassigned</option><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label><div className="flex gap-2"><Button type="button" disabled={savingEditId === t.id} onClick={() => saveTaskEdit(t)}>{savingEditId === t.id ? "Saving…" : savedEditId === t.id ? "Saved" : "Save task"}</Button><Button type="button" secondary onClick={() => setEditDrafts((current) => { const next = { ...current }; delete next[t.id]; return next; })}>Cancel</Button></div></div></details><details className="relative"><summary className="cursor-pointer text-[10px] text-parchment-300/50">Page links ({taskPageIds(t).length})</summary><div role="group" aria-label={`Page links for ${t.title}`} className="absolute right-0 z-10 mt-1 w-56 rounded-lg border border-ink-600 bg-ink-900 p-3 shadow-xl space-y-2">{availablePages.map((page) => <label key={page.id} className="flex items-center gap-2 text-xs"><input type="checkbox" aria-label={`Associate ${t.title} with ${page.name}`} checked={taskPageIds(t).includes(page.id)} onChange={(event) => toggleTaskAssociation(t, page.id, event.target.checked)} className="accent-brass-500"/>{page.name}</label>)}<div className="flex gap-2 pt-1"><Button type="button" disabled={savingAssociationId === t.id} onClick={() => saveTaskAssociations(t)}>{savingAssociationId === t.id ? "Saving…" : savedAssociationId === t.id ? "Saved" : "Save links"}</Button><Button type="button" secondary onClick={() => setAssociationDrafts((current) => { const next = { ...current }; delete next[t.id]; return next; })}>Cancel</Button></div></div></details></div>)}</div>)}</div></div>;
 }
 
 function Timer({ user, pageId, items }) {
@@ -314,8 +331,9 @@ function Habits({ user, pageId, items, config }) {
   const [legacyCounts, setLegacyCounts] = useState(null);
   const [legacyImporting, setLegacyImporting] = useState(false);
   const busyRef = useRef(false);
-  const today = todayKey(new Date(), getConfiguredTimeZone());
+  const write = useActivityWriter();
   const preferences = usePreferences();
+  const today = useToday(preferences.timeZone);
   const weekStartsOn = Number.isInteger(preferences.weekStartsOn) ? preferences.weekStartsOn : 0;
 
   useEffect(() => {
@@ -365,8 +383,7 @@ function Habits({ user, pageId, items, config }) {
     setError("");
     setMessage("");
     try {
-      const habitId = createCapabilityActivityId(user.uid);
-      await setCapabilityActivity(user.uid, habitId, {
+      await write(user.uid, {
         pageId: pageId || null,
         capability: "habits",
         type: "habit",
@@ -601,19 +618,113 @@ function Goals({ user, pageId, items }) {
 }
 
 function Workout({ user, pageId, items }) {
+  const write = useActivityWriter();
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [exercise, setExercise] = useState(""), [sets, setSets] = useState(""), [reps, setReps] = useState(""), [load, setLoad] = useState(""), [duration, setDuration] = useState("");
   const logs = items.filter((i) => i.capability === "workout" && i.type === "workout");
   const sessions = new Set(logs.slice(0, 20).map((entry) => entry.date)).size;
   const volume = logs.slice(0, 20).reduce((sum, entry) => sum + Number(entry.metadata?.sets || 0) * Number(entry.metadata?.reps || 0) * Number(entry.metadata?.load || 0), 0);
-  async function add(e) { e.preventDefault(); if (!exercise.trim()) return; await addCapabilityActivity(user.uid, { pageId, capability: "workout", type: "workout", title: exercise, date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", durationMinutes: Number(duration) || null, metadata: { sets: Number(sets) || null, reps: Number(reps) || null, load: Number(load) || null } }); setExercise(""); setSets(""); setReps(""); setLoad(""); setDuration(""); }
-  return <div className={card}><p className="text-sm font-semibold">Workouts</p><p className="text-xs text-parchment-300/50 mt-1">Log exercises and use sets × reps × load to see recent training volume.</p><div className="grid grid-cols-2 gap-2 mt-3"><div className="rounded bg-ink-700/50 p-2"><b>{sessions}</b><p className="text-[10px] text-parchment-300/50">Recent sessions</p></div><div className="rounded bg-ink-700/50 p-2"><b>{volume}</b><p className="text-[10px] text-parchment-300/50">Recent volume</p></div></div><form onSubmit={add} className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3"><input value={exercise} onChange={(e) => setExercise(e.target.value)} placeholder="Exercise" className={input}/><input type="number" value={sets} onChange={(e) => setSets(e.target.value)} placeholder="Sets" className={input}/><input type="number" value={reps} onChange={(e) => setReps(e.target.value)} placeholder="Reps" className={input}/><input type="number" value={load} onChange={(e) => setLoad(e.target.value)} placeholder="Load" className={input}/><input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="Minutes" className={input}/><div className="col-span-2 md:col-span-5"><Button type="submit">Add workout</Button></div></form><div className="space-y-2 mt-4">{logs.slice(0,8).map((l) => <div key={l.id} className="flex gap-3 text-sm border-b border-ink-700 pb-2"><span className="flex-1">{l.title}</span><span className="text-xs text-parchment-300/50">{l.metadata?.sets || "—"}×{l.metadata?.reps || "—"}{l.metadata?.load ? " · " + l.metadata.load : ""}{l.durationMinutes ? " · " + l.durationMinutes + "m" : ""}</span><span className="text-xs text-parchment-300/40">{formatDate(l.date)}</span></div>)}</div></div>;
+  async function add(event) {
+    event.preventDefault();
+    if (saving) return;
+    const counts = [sets, reps].map(Number);
+    const counted = counts.every((n) => Number.isSafeInteger(n) && n > 0);
+    const timed = Number.isFinite(Number(duration)) && Number(duration) > 0;
+    if (!exercise.trim() || (!counted && !timed) || ((sets || reps) && !counted) ||
+        (duration && !timed) || !Number.isFinite(Number(load)) || Number(load) < 0) {
+      setError("Enter an exercise and either minutes or whole sets and reps. Load must be zero or greater.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      await write(user.uid, {
+        pageId, capability: "workout", type: "workout", title: exercise.trim(),
+        date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed",
+        durationMinutes: timed ? Number(duration) : null,
+        metadata: { sets: counts[0] || null, reps: counts[1] || null, load: load ? Number(load) : null, loadUnit: "kg" },
+      });
+      setExercise(""); setSets(""); setReps(""); setLoad(""); setDuration("");
+    } catch {
+      setError("Unable to save the workout. Check your connection and retry.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return <div className={card}><p className="text-sm font-semibold">Workouts</p><p className="text-xs text-parchment-300/50 mt-1">Log exercises and use sets × reps × load to see recent training volume.</p><div className="grid grid-cols-2 gap-2 mt-3"><div className="rounded bg-ink-700/50 p-2"><b>{sessions}</b><p className="text-[10px] text-parchment-300/50">Recent sessions</p></div><div className="rounded bg-ink-700/50 p-2"><b>{volume}</b><p className="text-[10px] text-parchment-300/50">Recent volume</p></div></div>{error && <p role="alert" className="mt-2 text-sm text-clay-300">{error}</p>}
+    <form onSubmit={add}><fieldset disabled={saving} className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3"><input value={exercise} onChange={(e) => setExercise(e.target.value)} aria-label="Exercise" placeholder="Exercise" className={input}/><input type="number" value={sets} onChange={(e) => setSets(e.target.value)} aria-label="Sets" placeholder="Sets" className={input}/><input type="number" value={reps} onChange={(e) => setReps(e.target.value)} aria-label="Reps" placeholder="Reps" className={input}/><input type="number" value={load} onChange={(e) => setLoad(e.target.value)} aria-label="Load in kg" step="any" placeholder="Load (kg)" className={input}/><input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} aria-label="Minutes" step="any" placeholder="Minutes" className={input}/><div className="col-span-2 md:col-span-5"><Button type="submit">Add workout</Button></div></fieldset></form><div className="space-y-2 mt-4">{logs.slice(0,8).map((l) => <div key={l.id} className="flex gap-3 text-sm border-b border-ink-700 pb-2"><span className="flex-1">{l.title}</span><span className="text-xs text-parchment-300/50">{l.metadata?.sets || "—"}×{l.metadata?.reps || "—"}{l.metadata?.load ? " · " + l.metadata.load + (l.metadata.loadUnit || "") : ""}{l.durationMinutes ? " · " + l.durationMinutes + "m" : ""}</span><span className="text-xs text-parchment-300/40">{formatDate(l.date)}</span></div>)}</div></div>;
 }
 function Measurements({ user, pageId, items }) {
+  const write = useActivityWriter();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [name, setName] = useState("Weight"), [value, setValue] = useState(""), [unit, setUnit] = useState("kg");
-  const logs = items.filter((i) => i.capability === "measurements" && i.type === "measurement");
-  const latestByName = useMemo(() => { const map = new Map(); logs.forEach((entry) => { if (!map.has(entry.title)) map.set(entry.title, entry); }); return [...map.values()]; }, [logs]);
-  async function add(e) { e.preventDefault(); if (!value) return; await addCapabilityActivity(user.uid, { pageId, capability: "measurements", type: "measurement", title: name, date: todayKey(new Date(), getConfiguredTimeZone()), value: Number(value), unit, status: "completed" }); setValue(""); }
-  return <div className={card}><p className="text-sm font-semibold">Measurements</p><p className="text-xs text-parchment-300/50 mt-1">Record a value over time and compare the latest entry with the previous one.</p><form onSubmit={add} className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Measurement name" className={input}/><input type="number" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Value" className={input}/><input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="Unit" className={input}/><Button type="submit">Log</Button></form><div className="mt-4 space-y-2">{latestByName.map((latest) => { const previous = logs.filter((entry) => entry.title === latest.title && entry.id !== latest.id)[0]; const delta = previous ? Number(latest.value) - Number(previous.value) : null; return <div key={latest.id} className="rounded-lg bg-ink-700/40 p-3"><div className="flex justify-between gap-3 text-sm"><span>{latest.title}</span><span>{latest.value} {latest.unit}</span></div><p className="text-[10px] text-parchment-300/50 mt-1">{delta === null ? "First measurement" : `${delta > 0 ? "+" : ""}${delta} ${latest.unit || ""} since previous`} · {formatDate(latest.date)}</p></div>; })}</div></div>;
+  const logs = items.filter((i) => i.capability === "measurements" && i.type === "measurement")
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) ||
+      (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+  // Compare only like units and leave legacy values untouched.
+  const previous = new Map();
+  const changes = new Map();
+  for (const entry of [...logs].reverse()) {
+    const key = JSON.stringify([entry.title, entry.unit]);
+    const before = previous.get(key);
+    if (Number.isFinite(before) && Number.isFinite(entry.value)) {
+      changes.set(entry.id, Number((entry.value - before).toFixed(6)));
+    }
+    previous.set(key, entry.value);
+  }
+  async function add(event) {
+    event.preventDefault();
+    if (saving) return;
+    const amount = Number(value);
+    const title = name.trim();
+    const units = unit.trim();
+    if (!title || !units || !value || !Number.isFinite(amount) || (/^(weight|body weight)$/i.test(title) && amount <= 0)) {
+      setError("Enter a name, number and unit. Weight must be positive.");
+      return;
+    }
+    if (/^(weight|body weight)$/i.test(title) && !/^(kg|g|lb|lbs|st)$/i.test(units)) {
+      setError("Choose kg, g, lb, lbs or st for weight.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      await write(user.uid, {
+        pageId, capability: "measurements", type: "measurement", title,
+        date: todayKey(new Date(), getConfiguredTimeZone()), value: amount, unit: units, status: "completed",
+      });
+      setValue("");
+    } catch {
+      setError("Unable to save. Check your connection and retry with the same details.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return <div className={card}>
+    <h2 className="text-sm font-semibold">Measurements</h2>
+    <form onSubmit={add} className="mt-3">
+      <fieldset disabled={saving} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+        <label className="text-xs">Measurement name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Measurement name" className={input}/></label>
+        <label className="text-xs">Value<input type="number" inputMode="decimal" step="any" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Value" className={input}/></label>
+        <label className="text-xs">Unit<input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="Unit" className={input}/></label>
+        <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Log"}</Button>
+      </fieldset>
+      {error && <p className="text-sm text-clay-300 mt-2" role="alert">{error}</p>}
+    </form>
+    <h3 className="text-sm font-medium mt-5">History</h3>
+    {!logs.length && <p className="text-sm mt-2">No measurements yet.</p>}
+    <ul className="mt-2 space-y-2">{logs.map((entry) => (
+      <li key={entry.id} className="rounded-lg bg-ink-700/40 p-3">
+        <div className="flex flex-wrap justify-between gap-2 text-sm break-words">
+          <span>{entry.title}</span><span>{entry.value} {entry.unit}</span>
+        </div>
+        {changes.has(entry.id) && <p className="text-xs text-parchment-300">{changes.get(entry.id) > 0 ? "+" : ""}{changes.get(entry.id)} {entry.unit} since previous</p>}
+        <time className="text-xs text-parchment-300" dateTime={entry.date}>{formatDate(entry.date)}</time>
+      </li>
+    ))}</ul>
+  </div>;
 }
 function Analytics({ items }) {
   const [range, setRange] = useState(7);
