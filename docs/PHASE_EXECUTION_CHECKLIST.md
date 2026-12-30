@@ -1,5 +1,8 @@
 > **Historical checklist — superseded 2026-12-08.** Use docs/MASTER_DEVELOPMENT_ROADMAP.md for active phases and tasks.md for the current backlog. This checklist is retained as historical evidence only; its old phase order and percentages are not current.
 
+> **HISTORICAL — not an execution authority (2026-12-30).** This file records an earlier audit/plan as it existed at the time. Its phase numbers, completion estimates, action items and any 'source of truth' or 'next actions' wording are historical and must not be executed. Use `docs/MASTER_DEVELOPMENT_ROADMAP.md`, `docs/RELEASE_V1_2026-12-31.md`, `PROJECT_STATUS.md`, `tasks.md` and the current audit register instead. Findings must be reconciled against current source before action. Original evidence below is intentionally preserved.
+
+
 ---
 
 # FocusOS — Phase Execution Checklist

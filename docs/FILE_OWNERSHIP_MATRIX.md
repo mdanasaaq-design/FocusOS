@@ -1,5 +1,8 @@
 # FocusOS — File Ownership and Phase Allocation Matrix
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
 **Baseline inventory:** 150 tracked files; 77 files under src/  
 **Rule:** Every baseline file appears exactly once and has one primary owner phase. This is a primary responsibility assignment, not a claim that the file is complete or verified.
@@ -213,7 +216,7 @@
 - docs/MASTER_DEVELOPMENT_ROADMAP.md — Phase 0, product definition and audit authority.
 - docs/FILE_OWNERSHIP_MATRIX.md — Phase 1, architecture and engineering ownership contract.
 - docs/FOCUSOS_PRODUCT_ARCHITECTURE_BLUEPRINT.md — Phase 0 product/architecture blueprint; reconciled to accepted Page/Node/Capability/Tool boundaries.
-- TECH_STACK.md — Phase 0/1 record of the existing approved stack and runtime constraints; no stack replacement.
+- TECH_STACK.md — Phase 1 record of the existing approved stack and runtime constraints; no stack replacement.
 - docs/DATABASE_SCHEMA.md — Phase 6; observed Firestore collection/document inventory, ownership, relationships, indexes, backup and migration contracts.
 - DEPLOYMENT.md — Phase 11; environment, release preflight, deployment authorization and rollback boundaries.
 
@@ -303,3 +306,13 @@ If the repository tree changes, update this matrix in the same commit that adds,
 Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction; PR #97 and PR #99 are open/unmerged and are not active execution branches. For current execution, former Phase 4 tasks remain redistributed: Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts and lifecycle; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns deferred shell/navigation/preferences presentation, responsive behavior, accessibility and other deferred presentation work. Phase 8 owns AUD-086. Phase 5 Auth/UID isolation/onboarding recovery is accepted and verified on exact head `6c81a6d5ea135334f05d665eeac769925dab7028`. Phase 6 is next. The master roadmap is authoritative for task-level allocation.
 
 The 150-file / 77-source-file inventory above is the 2026-12-08 ownership baseline, not the current tree. Current main contains 156 tracked files, including 76 under `src/`. New files must be assigned as they are added; update this matrix with future file additions/removals rather than treating the historical baseline counts as current.
+
+
+## December 30 ownership additions
+
+These are new planning files (not application code):
+- `docs/RELEASE_V1_2026-12-31.md` — P0 roadmap/release-scope contract; Phase 11 owns its production acceptance evidence through CURRENT_VERIFICATION.md, not a duplicate plan.
+- `docs/GUIDED_EXPERIENCES_SPEC.md` — P12 guided content/template/media contract.
+- `docs/AWWAB_ASSISTANT_SPEC.md` — P13 assistant/provider/approval boundary contract.
+
+The 2026-12-08 150-file mapping and Dec 26 main 156-file baseline are historical inventories. Prior docs-only PR #100 added TECH_STACK.md, docs/DATABASE_SCHEMA.md and DEPLOYMENT.md; this docs revision adds three Markdown files, no application files. New future implementation files must each receive one primary ownership phase before adding them; P12 owns guided content/template/media code, P13 owns assistant contracts/adapters/UI, P14 owns trusted-device offline/PWA and interoperability extensions. Existing stable contracts are consumed without reopening frozen files except documented regression or approved change. Phases 0–3 and 5 remain verified; Phase 4 parked. This update reconciles documentation, not implementation acceptance.

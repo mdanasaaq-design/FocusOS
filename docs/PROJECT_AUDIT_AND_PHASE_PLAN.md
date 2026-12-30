@@ -1,5 +1,8 @@
 > **Historical plan — superseded 2026-12-08.** Active phase order, dependencies and acceptance gates now live in docs/MASTER_DEVELOPMENT_ROADMAP.md. Do not use this document's old phase percentages or package order for current execution. Retained for historical traceability.
 
+> **HISTORICAL — not an execution authority (2026-12-30).** This file records an earlier audit/plan as it existed at the time. Its phase numbers, completion estimates, action items and any 'source of truth' or 'next actions' wording are historical and must not be executed. Use `docs/MASTER_DEVELOPMENT_ROADMAP.md`, `docs/RELEASE_V1_2026-12-31.md`, `PROJECT_STATUS.md`, `tasks.md` and the current audit register instead. Findings must be reconciled against current source before action. Original evidence below is intentionally preserved.
+
+
 ---
 
 # FocusOS — Accelerated Completion Plan

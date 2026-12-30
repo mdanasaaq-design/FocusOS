@@ -1,12 +1,23 @@
 # FocusOS — Active Execution Backlog
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
 **Current phase:** Phase 6 — Database and backend foundation (next)  
 **Phase 4:** Parked by product-owner direction; not complete and not a dependency gate.  
-**Last reconciled:** 2026-12-26
+**Last reconciled:** 2026-12-30
 
 Do not restart completed phases or calculate overall completion percentages. Historical audit/package plans are traceability only.
+
+## V1 personal beta — conditional target Dec 31
+
+- [ ] Owner accepts the reconciled docs PR and selects AUD-061 backup consistency guarantee (recommend free best-effort with disclosure; no implicit approval).
+- [ ] Inspect exact main, branch/worktree, CI, relevant source/callers and emulator test environment; complete Phase 6 preflight before code.
+- [ ] Verify scoped V1 identity, Pages, tasks/calendar, habits, focus and fitness flows on isolated accounts and mobile/desktop; document exact evidence and failures.
+- [ ] Scope/fix reproduced critical blockers only within permitted phases/owner decisions; run regression checks and full suites; if gates fail, report private preview/fallback, not completed release.
+- [ ] No production deploy/Firestore rules/billing change without separate explicit approval and applicable gates. See docs/RELEASE_V1_2026-12-31.md.
 
 ## Completed
 - [x] Phase 0 — Product definition and repository audit; exit gate accepted 2026-12-21.
@@ -73,7 +84,7 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Page/Tool View navigation context, search and hidden-parent visibility (AUD-032/AUD-048).
 - [ ] Shared preference readiness, dirty draft merge, date/time/locale/RTL application (AUD-030/AUD-051/AUD-054/AUD-073/AUD-083/AUD-085/AUD-087).
 - [ ] Consolidate global preferences; Pages remains sole Page Builder (AUD-008/AUD-033).
-- [ ] Correct Profile Setup primary-calendar selector to honor D-023 (AUD-111).
+- [ ] Primary-calendar selector gating remains AUD-086 in Phase 8; AUD-111 withdrawn as duplicate. Phase 10 verifies presentation only.
 - [ ] Accessible chart alternatives, responsive/browser QA (AUD-075).
 - [ ] Full tests, dependency/security, lint, performance and CI permission review (AUD-013/AUD-041/AUD-078/AUD-110).
 - [ ] Resolve P0/P1; disposition P2; pass quality gate.
@@ -85,5 +96,22 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Verify source provenance, rules/indexes, backup/recovery and rollback.
 - [ ] Obtain explicit approval; deploy approved artifacts and record sign-off.
 
+## Phase 12 — Guided experiences (PLANNED)
+- [ ] Confirm optional template catalog and stable configuration/record initialization, no predefined system areas.
+- [ ] Implement guided career/study/time/routine/workout/yoga/wellness/personal care experiences and editable, reviewed content.
+- [ ] Original/licensed instructional assets, accessibility, playback and reduced-motion fallback; preserve editable history and optional use.
+- [ ] Verify real daily workflow and no duplicate records; pass guided experience acceptance.
+
+## Phase 13 — Awwab (PLANNED)
+- [ ] Define minimal context and deterministic planner, typed provider/command contracts, privacy and free-quota policy.
+- [ ] Isolated synthetic-data prototype only if separately authorized; verify Cloudflare free model and limits; no frontend secrets or billing change.
+- [ ] Read-only assistant, then selected proposal/confirmation/application/undo once stable; test auth, scope, schema, prompt injection, quotas and disabled-AI fallback.
+- [ ] Accept each behavior before enabling it.
+
+## Phase 14 — Ownership/mobility/extensions (PLANNED)
+- [ ] Evaluate installable PWA, trusted-device cached/pending/sync states and conflict recovery without native rewrite.
+- [ ] Improve export/import portability and optional read-only integrations; evaluate voice and more AI only with approval.
+- [ ] Verify device support, privacy, resource use and regressions.
+
 ## Immediate next action
-Complete the Phase 6 source/caller/test preflight before changing application code. Inspect Firestore schema and indexes, every repository and `src/lib/data.js` caller, owner-scoped rules, export manifest/restore paths, legacy migration, query volume, and existing emulator/unit/browser coverage. Reproduce or add focused tests for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Do not merge or continue Phase 4. Do not implement AUD-061 until the owner selects the backup consistency guarantee.
+Review and accept PR #100 documentation; resolve AUD-061 owner decision; complete Phase 6 source/caller/test preflight before changing application code. Inspect Firestore schema and indexes, every repository and `src/lib/data.js` caller, owner-scoped rules, export manifest/restore paths, legacy migration, query volume, and existing emulator/unit/browser coverage. Reproduce or add focused tests for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Do not merge or continue Phase 4. Do not implement AUD-061 until the owner selects the backup consistency guarantee.

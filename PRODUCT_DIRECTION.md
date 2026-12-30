@@ -1,14 +1,17 @@
 # FocusOS — Product Direction & Current Alignment
 
-**Updated:** 2026-12-26
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
+**Updated:** 2026-12-30
 
 **Purpose:** Durable user-facing behavior contract. A requirement listed here is not proof that the implementation or production deployment has been verified. Track observed implementation and test evidence in `PROJECT_STATUS.md` and `CURRENT_VERIFICATION.md`.
 
 
 
-## Current execution direction — 2026-12-26
+## Current execution direction — 2026-12-30
 
-Phases 0–3 and Phase 5 are accepted and complete. Phase 4 remains parked by explicit product-owner direction; it is not complete and is not a dependency gate. Phase 6 — Database and backend foundation is next. PR #97 and PR #99 remain unmerged Phase 4 candidates and must not be merged or continued unless the owner reopens that scope. Current branch/CI evidence is recorded in PROJECT_STATUS.md and CURRENT_VERIFICATION.md.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## Core product model
 FocusOS is a configurable personal operating system. Dashboard, Pages, Calendar and Settings are the primary system surfaces. User-created Pages are first-class navigation items; Workspace is not a product concept. Dashboard customization belongs in Settings.
@@ -84,3 +87,7 @@ Current work includes greeting/clock separation from the grid, leading-zero cloc
 
 - Study/Work is a capability/surface over universal core Nodes. The legacy study namespace is compatibility data and must be migrated idempotently with IDs, hierarchy, fields, values, activity and references preserved (D-019).
 - Password recovery is required for the first production release. Email verification is not mandatory for the initial single-owner product; password-reset UI must not disclose whether an email is registered (D-024).
+
+## Expanded product vision — 2026-12-30
+
+FocusOS is a personal command center for planning, action, learning, tracking and reflection. Make a Today-oriented Dashboard useful at a glance; Pages may be used for career, studies, projects, time management, sleep, fitness, yoga, personal/skincare routines, habits and other areas the owner chooses. These are optional examples, not required product domains. One record appears across relevant views and metrics without duplication. Phase 12 adds guided experiences, including reviewed original/licensed instructional animations with accessible text alternatives and user-controlled playback. Phase 13 adds Awwab: bounded context, deterministic planning, free-compatible AI, proposal/preview/approval and undo. Phase 14 investigates installability, offline and deeper ownership. Motivation comes from real progress, clear next actions and the ability to resume after missed days. Do not replace useful interactions with flashy decoration. V1 remains a conditional personal beta; scope in `docs/RELEASE_V1_2026-12-31.md`. Future feature contracts do not assert implementation.

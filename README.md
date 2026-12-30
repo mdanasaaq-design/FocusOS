@@ -1,6 +1,9 @@
 # FocusOS
 
-## Current development status — 2026-12-26
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
+## Current development status — 2026-12-30
 
 FocusOS is an existing React/Vite/Firebase Personal Operating System. The goal is to finish the existing product, preserve working behavior and user data, and avoid rebuilding stable modules.
 
@@ -16,6 +19,9 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 ## Project documentation and execution plan
 
 - Active sequential roadmap: docs/MASTER_DEVELOPMENT_ROADMAP.md
+- December 31 scope: [Version 1 personal beta](docs/RELEASE_V1_2026-12-31.md).
+- Future contracts: [Guided experiences](docs/GUIDED_EXPERIENCES_SPEC.md) and [Awwab](docs/AWWAB_ASSISTANT_SPEC.md).
+- [Competitive and academic research](APP_BENCHMARK.md).
 - File ownership and freeze matrix: docs/FILE_OWNERSHIP_MATRIX.md
 - Audit findings and coverage: docs/CONTINUOUS_PRODUCT_AUDIT.md
 - Historical package plan/checklist: docs/PROJECT_AUDIT_AND_PHASE_PLAN.md and docs/PHASE_EXECUTION_CHECKLIST.md (not active)
@@ -46,7 +52,7 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - **Production:** `https://focusos-7cd08.web.app`
 - **Default branch:** `main`
 
-The long-term direction includes **Awwab**, an intelligent assistant layer for planning, memory, voice and automation. Awwab is intentionally separate from the current FocusOS implementation.
+The approved long-term direction includes optional guided life experiences (career, study, time/routine, exercise/yoga, wellness and other user-defined areas), accessible instructional motion, and **Awwab**, an optional assistant that makes proposals through validated Tools and explicit user approval. These are future-phase requirements, not existing functionality. See the roadmap, guided experiences and Awwab specs.
 
 ## Product philosophy
 
@@ -211,3 +217,7 @@ The Firebase Web configuration is embedded into the Vite bundle at build time. B
 **Deployment is currently blocked by open release-gate findings.** The preflight does not mirror Vite's production environment-file precedence (AUD-060), and the Hosting script does not explicitly pin the Firebase project (AUD-079). Do not run `npm run deploy:hosting` or change Firestore rules until these findings are corrected and the owner explicitly approves the operation.
 
 For any future authorized manual deployment, always specify `--project focusos-7cd08` explicitly as shown above. After the deployment workflow is corrected and approved, verify the deployed app with the production smoke workflow. A successful HTTP response is not sufficient: the smoke test must confirm that the sign-in screen or authenticated navigation actually renders.
+
+## Release target and next action
+
+The next source work is Phase 6 database/backend preflight and the pending owner decision on backup consistency (AUD-061). The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences, Awwab and later mobility/ownership milestones.

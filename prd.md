@@ -1,12 +1,15 @@
 # FocusOS — Product Requirements Document
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 **Execution note:** Product requirements are defined here; implementation order and current phase status are governed by docs/MASTER_DEVELOPMENT_ROADMAP.md and PROJECT_STATUS.md. A requirement is not complete merely because a corresponding screen or code module exists.
 
 
 
-## Current execution direction — 2026-12-26
+## Current execution direction — 2026-12-30
 
-Phases 0–3 and Phase 5 are complete and accepted; Phase 4 remains parked by explicit product-owner direction and is not a dependency gate. Phase 6 — Database and backend foundation is next. The current main baseline and exact verification evidence are recorded in PROJECT_STATUS.md and CURRENT_VERIFICATION.md. This PRD defines product requirements; it does not establish implementation or production acceptance. Preserve existing architecture and data, and do not resume Phase 4 unless the owner explicitly reopens it.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product Vision
 
@@ -14,7 +17,7 @@ FocusOS is a configurable personal operating system. It provides the tools, whil
 
 > FocusOS provides the tools; the user builds their own FocusOS.
 
-FocusOS is designed for a single owner initially. The long-term direction may include Awwab, an intelligent assistant layer, but Awwab is not part of the current foundation scope.
+FocusOS is designed for a single owner initially. The approved long-term direction includes Awwab, an optional intelligent assistant layer after the verified foundation, and optional guided experiences with reviewed instructional content. Awwab and advanced guided modules are not required for the first personal beta.
 
 ## 2. Product Principles
 
@@ -337,3 +340,19 @@ The following decisions close the Phase 0 product-definition questions and gover
 10. **Account recovery (D-024):** password recovery is required for first release; email verification is not mandatory for the initial single-owner product.
 
 D-019 is accepted: Study/Work converges on universal core Nodes, with migration owned by Phase 7 and all IDs/history/relationships preserved. D-024 makes password recovery mandatory and email verification optional for the first single-owner release. No decision authorizes destructive migration, legacy-data deletion, Firestore rules deployment or production deployment.
+
+## 16. Multi-release north star and acceptance requirements — 2026-12-30
+
+**Goals:** make daily use genuinely simple while honoring user-defined organization and strong data ownership. The existing product and architecture remain the baseline; the master roadmap controls implementation sequence.
+
+### Everyday experience
+A first-run user may start blank or choose an editable opt-in template after the template feature is accepted. On the Dashboard they see today's schedule, priorities, relevant habit/focus/goal progress and next actions derived from actual canonical records. Quick capture and routine check-ins reduce manual entry. Pages can cover career, learning/student life, timetable and time management, exercise/yoga/fitness, sleep and personal care/skincare, personal goals or any chosen area. Do not make these categories mandatory or implement them as duplicate specialist databases.
+
+### Guided experience requirements
+Use reusable Tools and optional template definitions. Instructional exercise/yoga animations must illustrate actual technique, sourced and reviewed with rights to use; provide text/static mode, playback controls, accessibility and safe content boundaries. Routine guidance remains optional, configurable and non-diagnostic. Positive feedback uses meaningful progress and recovery rather than guilt or engagement traps. See `docs/GUIDED_EXPERIENCES_SPEC.md`.
+
+### Awwab requirements
+Read an explicitly selected bounded context; calculations use deterministic records. Suggest plans and drafts; show exact validated action proposals, let user edit/approve/reject, and execute via stable application services with audit/undo where supported. Protect secrets, ownership, privacy and free limits. No direct arbitrary writes, external actions or sensitive-data inference by default. Non-AI flows must remain functional. See `docs/AWWAB_ASSISTANT_SPEC.md`.
+
+### Measurable acceptance
+The December 31 V1 beta focuses on verified authentication, Pages, tasks/calendar, habits, focus and fitness persistence, mobile/desktop usability and documented recovery limits. V1 criteria are defined in `docs/RELEASE_V1_2026-12-31.md`. After the core phases, test optional guided workflows and their accessible media, AI consent/authorization/validation/failure handling, and finally offline/installable experiences with trusted-device controls. Progress claims require exact tests and actual user-visible outcomes; no feature or deployment is complete merely because it appears in requirements.

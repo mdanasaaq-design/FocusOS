@@ -1,5 +1,8 @@
 # CLAUDE_AUDIT_STATE (source of truth for resuming)
 
+> **HISTORICAL — not an execution authority (2026-12-30).** This file records an earlier audit/plan as it existed at the time. Its phase numbers, completion estimates, action items and any 'source of truth' or 'next actions' wording are historical and must not be executed. Use `docs/MASTER_DEVELOPMENT_ROADMAP.md`, `docs/RELEASE_V1_2026-12-31.md`, `PROJECT_STATUS.md`, `tasks.md` and the current audit register instead. Findings must be reconciled against current source before action. Original evidence below is intentionally preserved.
+
+
 > **Historical state — 2026-10-03, main @ 07cd4e3.** This is not the source of truth for resuming work. It predates the current repository baseline and roadmap; its referenced section files 01–11 are not part of the current tracked inventory. Use PROJECT_STATUS.md, tasks.md and docs/CONTINUOUS_PRODUCT_AUDIT.md instead.
 
 

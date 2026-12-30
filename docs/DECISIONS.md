@@ -1,5 +1,8 @@
 # FocusOS — Architecture and Product Decisions
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 This log records durable decisions that affect product behavior, architecture, data, or engineering workflow. It complements `prd.md`, `architecture.md`, and `design.md`; it does not replace them.
 
 ## How to maintain this log
@@ -267,6 +270,37 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Source:** architecture.md §7.17–7.19; D-010; D-011.
 
 
-## Current execution direction — 2026-12-26
+## Current execution direction — 2026-12-30
+
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+
 
 Phases 0–3 and Phase 5 are accepted and complete. Phase 4 remains parked by explicit product-owner direction; Phase 6 — Database and backend is next. This decision log retains durable decisions and does not replace PROJECT_STATUS.md, tasks.md or CURRENT_VERIFICATION.md.
+
+## D-032 — Cross-life guided experiences without mandatory product categories (2026-12-30)
+- **Status:** Accepted long-term product direction; implementation planned after stable foundation.
+- **Decision:** Support career, education/learning, time management, fitness/yoga/exercise, sleep/wellness/personal care, routines and other owner-chosen use cases via configurable Pages, Tools and optional templates. Keep a blank Page option. Meaningful progress, supportive recovery, guided instruction and real daily value take precedence over forced gamification.
+- **Consequences:** D-001/D-002/D-003/D-006 remain binding. Do not create duplicate specialist data models, mandatory domain routes or health diagnosis. Phase 12 owns guided implementation; see its spec.
+
+## D-033 — Instructional media and purposeful UI motion (2026-12-30)
+- **Status:** Accepted product direction; implementation planned.
+- **Decision:** Use functional motion for UI; exercise, yoga and optional activity guides may use reviewed original/licensed instructional SVG/vector or optimized video assets. Support text/static fallback, playback controls, no autoplay audio, reduced-motion and accessible controls.
+- **Consequences:** No unreviewed/generated exercise claims, unsafe/diagnostic personal recommendations, copyrighted content misuse, mandatory motion, manipulative engagement or new asset service/billing without review. Phase 12.
+
+## D-034 — Retain core stack, add supporting pieces incrementally (2026-12-30)
+- **Status:** Accepted direction.
+- **Decision:** Preserve React/Vite/Tailwind/Firebase/Playwright and existing data/contracts. Evaluate gradual TypeScript for new typed boundaries, purposeful lightweight visuals and later PWA; no mass rewrite or paid infrastructure. Verify any new dependency/version/security/license and support with owner-phase tests.
+- **Consequences:** TECH_STACK.md differentiates observed installed packages from proposed tools. Cloudflare Workers AI is the preferred free-tier candidate, not an activated service or guaranteed unlimited resource.
+
+## D-035 — Awwab as optional permission-controlled assistant (2026-12-30)
+- **Status:** Accepted long-term direction; planned Phase 13.
+- **Decision:** Opt-in assistant above the validated domain/application layer, starting deterministic/read-only; later typed, previewed, user-approved proposals and reversible history. Bounded selected context, privacy, validated outputs, auth and quota fallback. No unrestricted database access or autonomous destructive action.
+- **Consequences:** Isolated synthetic prototype requires explicit scope; no live inference, billing, account, or deployment change authorized. Follow Awwab spec. Core app remains fully useful without AI.
+
+## D-036 — December 31 scoped personal beta and release chronology (2026-12-30)
+- **Status:** Accepted target and planning direction; release itself not authorized or complete.
+- **Decision:** Target useful private daily workflow by Dec 31; define must-haves, conditional acceptance and fallback in V1 spec. Continue core phases to a fully hardened production candidate, then guided experiences, assistant and future mobility/ownership. Date does not override acceptance, dependency order or deployment safety.
+- **Consequences:** No restart of accepted phases 0–3/5; Phase 4 remains parked; Phase 6 is next. Main and old branches are not auto-merged. Owner must explicitly approve production operations. No unsupported percentage/feature-count claims.
+
+## Open owner decision — AUD-061 backup consistency
+Recommend free best-effort, non-atomic export with explicit warning and retry/verification contract for the single-owner product. Stronger server-backed/PITR approaches may introduce billing and operational work. Not yet accepted; resolve before implementing AUD-061. Retain current manifest/data semantics and do not mislabel export as point-in-time.

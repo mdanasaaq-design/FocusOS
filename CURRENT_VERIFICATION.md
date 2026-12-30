@@ -1,6 +1,9 @@
 # FocusOS — Current Verification
 
-**Last reconciled:** 2026-12-26  
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
+**Last reconciled:** 2026-12-30  
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Main source baseline audited before PR #100:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
 **Current phase:** Phase 6 — Database and backend foundation  
@@ -14,6 +17,10 @@
 - Result: **Passed**.
 - Scope: the repository's configured CI workflow on this exact main SHA.
 - This result does not establish production deployment correctness or local Windows working-tree state.
+
+## December 30 independent read-only review
+
+The existing main CI #51945479421 on c902d0c included successful verify and e2e jobs. Actual logs: 30 browser tests passed, five Firestore emulator suites passed, lint 23 warnings / 0 errors, npm install 12 advisories (3 moderate, 7 high, 2 critical), and production build passed with a chunk-size warning. These findings require later dependency/reachability triage; do not equate advisories with confirmed exploitability. Main production smoke #51945479376 passed its limited signed-out/ready-render check. PR #99 exact head passed CI #51770012365 but is parked; prior PR #100 exact head 953beed passed #51949278284 before this document revision. No new local or authenticated production test was run during the Dec 30 review, and no application source/dependencies, Firestore rules, data, billing or deployment were changed. The new documentation commit's CI is separate and must be verified on its exact SHA. V1 acceptance checklist is pending implementation/verification.
 
 ## Completed phase evidence
 

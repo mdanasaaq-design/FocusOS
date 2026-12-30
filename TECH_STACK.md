@@ -1,5 +1,8 @@
 # FocusOS — Approved Technology Stack
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 **Last reconciled:** 2026-12-26  
 **Repository baseline:** `main` at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
 **Decision status:** Existing stack retained; no replacement proposed.
@@ -86,3 +89,7 @@ Official Firebase pricing/quota documentation was checked on 2026-12-26. These a
 ## 8. Source of truth
 
 The actual dependency versions and scripts are in `package.json` and `package-lock.json`. Runtime configuration is in `vite.config.js`, `firebase.json`, `.firebaserc`, `firestore.rules` and the CI workflows. This document records the accepted direction; it does not override those files.
+
+## Planned additive supporting stack — 2026-12-30
+
+Existing React/Vite/Tailwind/Firebase remains approved; package.json and lockfile remain the observed installed dependencies. Future TypeScript is an incremental choice for typed domain/action contracts and testable new modules, not a migration requirement. Prefer CSS and native SVG/WebM for instructional and interface motion; use original/licensed static or optimized assets and accessible text fallback. For graphs use accessible existing rendering first, then evaluate a lightweight chart solution if needed. No new media service or library is installed by this document. PWA (manifest/service worker, trusted-device caching) is planned after core; offline conflict and cache privacy are explicit responsibilities. Awwab: optional Cloudflare Workers AI Free-compatible model and verified token/rate controls behind provider adapter, WebLLM possible local alternative; no paid service or direct frontend provider secret. The Free allocation is bounded, not unlimited; verify actual plan/limits before activation: https://developers.cloudflare.com/workers-ai/platform/pricing/. Firebase AI Logic with unpaid Gemini only for synthetic nonpersonal data under applicable terms: https://ai.google.dev/gemini-api/terms. Playwright/emulator checks remain authoritative; no planned dependency is claimed installed.

@@ -1,131 +1,101 @@
 # FocusOS — Master Development Roadmap
 
-**Owner-approved strategy:** finish the existing product; do not rebuild it.  
-**Last reconciled:** 2026-12-26  
-**Current phase:** Phase 6 — Database and backend foundation (next)  
-**Phase 4:** Parked by explicit product-owner instruction; not complete and not a prerequisite.
+**Last reconciled:** 2026-12-30  
+**Execution authority:** this document is the sole active phase sequence.  
+**Product goal:** a configurable, motivating personal operating system that lets a person plan, act, learn, track and reflect across their life.  
+**Next engineering phase:** Phase 6 — database/backend foundation. Phases 0–3 and 5 are accepted; Phase 4 remains parked.  
+**Near-term release target:** December 31, 2026 personal beta, defined in [RELEASE_V1_2026-12-31.md](RELEASE_V1_2026-12-31.md). The target is conditional on acceptance tests, not a promise of a complete public product.
 
-## Quality standard
-Every phase is assessed against:
-- **Engineering:** reliability, security, persistence, data integrity, recovery, performance and maintainability.
-- **Product:** real user problems, coherent workflows, meaningful integration and no duplicate features/records.
-- **Experience:** intuitive navigation, consistent interaction, responsive design, accessibility and useful feedback.
+## Product north star
 
-## Execution rules
-1. Inspect live repository, branch, commit, callers, tests and diff before editing.
-2. Reuse and repair existing code; preserve user data and compatibility.
-3. One active phase at a time. Phases 0–3 are complete; do not restart them.
-4. Phase 4 is parked. Do not continue its former shell/navigation/preferences work or make its exit gate a dependency. Reassign unfinished work below.
-5. Every file has one primary owner in docs/FILE_OWNERSHIP_MATRIX.md. Reopen frozen files only for reproduced defects or required contract changes.
-6. Update affected current Markdown documents with each implementation batch. Current documents contain current status; historical evidence stays in docs/archive/ and CHANGELOG.md.
-7. Preserve Page/Node hierarchy, associations, lifecycle, owner scope, backup compatibility, locale/timezone and Auth boundaries.
-8. No production deployment, rules deployment or destructive data operation without explicit approval.
-9. Report verified, implemented-unverified, partial, defective and blocked accurately.
+FocusOS combines the organization of flexible Pages, Nodes and typed fields with operational Tools for daily planning, routines, focus, career/learning, goals, exercise, wellness and personal care. Every area is optional and user-defined; templates are helpful starting points, not required categories. The default experience makes today's commitments and next action easy to see; deeper configuration stays in Pages and Settings. Guidance includes useful visuals, original or licensed instructional animations for exercises and routines, encouraging feedback and meaningful progress; no guilt-based mechanics or dark patterns. Later Awwab interprets intentions, uses limited user-approved record context, and proposes validated actions with preview, confirmation, history and undo.
 
-## Completed phases
-- **Phase 0 — Product definition and repository audit:** exit gate accepted 2026-12-21.
-- **Phase 1 — Architecture and engineering contracts:** complete and merged.
-- **Phase 2 — UX and information architecture:** complete; PR #94 merged.
-- **Phase 3 — UI and design system:** complete; PR #95 merged, PR #96 correction merged.
+Product requirements: `prd.md`, `PRODUCT_DIRECTION.md`; architecture: `architecture.md`; UX/UI: `design.md`, `docs/UI_DESIGN_SYSTEM.md`; benchmark: `APP_BENCHMARK.md`; guided experiences: `docs/GUIDED_EXPERIENCES_SPEC.md`; AI: `docs/AWWAB_ASSISTANT_SPEC.md`.
 
-## Phase 4 — Frontend application foundation
-**Status: PARKED by product-owner direction.** Phase 4 is not complete and is not a dependency gate. PR #97 is an older open/unmerged candidate with a failed authenticated browser run (13 passed, 20 failed). PR #99 is a newer open/unmerged candidate; its latest inspected head `b2dde9fba5bfeeee2922b70a14057d31cc69d989` passed verify and E2E in CI #51770012365, but its branch is 37 commits ahead and 2 behind current main and its PR base is stale. Do not merge or continue either candidate unless the owner explicitly reopens Phase 4. Treat its candidate changes as deferred evidence, not accepted mainline behavior.
+## Quality and release discipline
 
-Redistribution:
-- Auth/session/UID isolation/onboarding → Phase 5.
-- Persistence/security/backup/query contracts → Phase 6.
-- Page/Node/Tool lifecycle, dirty drafts and shared runtime → Phase 7.
-- Feature-specific workflows → Phase 8.
-- Dashboard integration → Phase 9.
-- Remaining shell/navigation/preferences presentation, responsive behavior and accessibility → Phase 10.
-Only fix a parked issue earlier if it directly blocks a scoped task or creates a proven security/data-loss defect.
+- **Engineering:** owner isolation, validated input, reliable persistence, recovery, bounded resource use, security, regression tests, accessible and maintainable code.
+- **Product:** a coherent daily loop, meaningful jobs-to-be-done, optional configuration, accurate shared records and no duplicate workflows.
+- **Experience:** intuitive mobile and desktop flows, clear loading/empty/error/retry states, purposeful motion, accessible navigation and performance.
+- Preserve Phase 1 architecture contracts, data and histories; do not rebuild stable modules. React/Vite/Tailwind/Firebase remains the foundation. Adopt TypeScript incrementally at new boundaries; avoid repo-wide migration. No unapproved paid infrastructure.
+- One active implementation phase at a time. Parallelize independent read-only research, review, and test design; do not have two workers edit the same file or dependent phases simultaneously. Use small scoped branches and exact-head verification. Update affected canonical docs with each implementation batch. Read `AGENTS.md` and the ownership matrix before editing.
+- Label accurately: planned, implemented-unverified, verified, partial and blocked. Do not use overall completion percentages. A feature is done only when its actual entry point and acceptance criteria pass. No production deployment, production rules/indexes change, destructive migration or billing change without explicit owner authorization.
 
-## Phase 5 — Authentication and user identity (COMPLETE)
-**Dependency:** accepted Phase 1 contracts and existing Firebase/Auth baseline; Phase 4 is not a prerequisite.
+## Release sequence
 
-**Acceptance — 2026-12-24:** PR #98 exact head `6c81a6d5ea135334f05d665eeac769925dab7028`, CI #51607950411 passed verify, five Firestore emulator suites and authenticated Playwright (30/30). Sign-in/out, session restore, protected routes, direct UID A-to-B isolation, expired-session handling, profile permission-error retry, onboarding failure/retry/idempotency and non-enumerating password reset are verified. No unresolved P0 authentication/security issue was found. Phase 5 is accepted; Phase 6 is next and remains queued.
-- [x] Inspect AuthProvider, Firebase initialization, protected routes, profile/onboarding writes, callers and tests.
-- [x] Verify sign-in, account creation, sign-out, remembered sessions and protected routes.
-- [x] Clear old protected state before changed UID is published; prove A-to-B switching cannot leak data (AUD-049).
-- [x] Make onboarding partial-write recovery and retries safe; stable attempt identity prevents duplicate first Pages (AUD-028/AUD-031).
-- [x] Implement password reset with non-enumerating behavior (AUD-040/D-024).
-- [x] Verify loading, permission/network errors and retry.
-**Exit:** auth emulator/browser flows pass; UID switching is isolated; onboarding is idempotent; password recovery is verified; no unresolved P0 auth/security issue.
+| Milestone | Outcome | Required gate |
+| --- | --- | --- |
+| V1 / January personal beta (target Dec 31) | Verified minimum personal daily loop using existing functionality: authenticated entry, optional Pages, daily tasks, calendar, habit check-ins, focus and fitness tracking; no claims about unverified delivery | Scoped beta acceptance in the V1 document. No bypass of phase or production gates. |
+| V1.1 / reliable foundation | Complete Phase 6 and 7; protect persistent data, schema, backup/restore, lifecycle and shared records | Owner isolation, retry-safe mutations, data recovery, bounded queries, focused tests. |
+| V1.2 / integrated everyday tools | Phases 8 and 9: dependable calendar/tasks, focus, habits, goals, workouts/measurements, coherent Today and Dashboard | Verified cross-screen workflows, correct recurrence/timezone, nonduplicate progress data. |
+| V1.3 / polished release candidate | Phase 10 and 11: mobile, UI and accessibility, dependency review, performance, verified deployment | Exact-candidate security, usability and release gates; explicit approval. |
+| V2 / guided life experiences | Phase 12: optional career/study, schedules, wellbeing and fitness templates; evidence-reviewed instructional animations/media; reflection and intentional personalization | Tested guided workflows, licensed media, safe instructions, accessible reduced-motion fallback. |
+| V3 / Awwab | Phase 13: deterministic day planning plus opt-in read-only AI; subsequently approved proposals/actions and reversible history | Privacy, quotas, structured output validation, auth, confirmation/undo, failure tests. |
+| V4 / advanced ownership and extensibility | Phase 14: PWA/offline and sync improvements, export/import interoperability, bounded integrations, optional richer AI/voice | Evidence of user demand and compatibility; no expansion into multi-user sharing or paid services without a separate decision. |
 
-## Phase 6 — Database and backend foundation (QUEUED)
-**Dependency:** Phase 5 accepted.
-- Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
-- Verify unauthenticated/cross-owner denial and migration compatibility.
-- Isolate legacy data access behind adapters.
-- Verify backup manifest/export/additive restore/retry.
-- Preflight oversized restore documents (AUD-056); define concurrent-write export consistency (AUD-061); preserve Firestore Timestamp types (AUD-064).
-- Bound Timetable activation/completion reads (AUD-065/AUD-066), Dashboard collection reads (AUD-072), and Page daily values storage (AUD-082).
-**Exit:** owner isolation, validated data boundaries, retry-safe backup/restore/migration and no known data-loss defect.
+Milestone numbering is product planning, not a change to `package.json` or tags. Only the first date is a target; later dates depend on test evidence and capacity. No roadmap item creates a release or authorizes implementation outside its phase.
 
-## Phase 7 — Core platform and data integrity (QUEUED)
-**Dependency:** Phase 6 accepted.
-- Page restore preserves independently trashed descendants (AUD-043).
-- Node mutations/history are atomic or explicitly best-effort with stable operation IDs (AUD-055).
-- Page/Node/Goal/custom Activity/capability creation is retry-idempotent (AUD-031/AUD-046).
-- Universal Node archive/restore and preservation-first Study migration (D-019/AUD-036/AUD-038).
-- Typed custom fields, validation, dirty draft preservation and explicit conflict handling (AUD-047/AUD-059/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090/AUD-094/AUD-108).
-- Stable Tool Registry, Tool Views, shared record identity and settings readiness (AUD-069/AUD-070).
-- Resumable Page subtree deletion across 400-document chunks (AUD-104).
-**Exit:** hierarchy/associations preserved; mutations retry safely; drafts never silently lost; no orphaned records.
+## Accepted phases 0–3
 
-## Phase 8 — Product feature completion (QUEUED)
-**Dependency:** Phase 7 accepted. Deliver vertical slices:
-1. Calendar/events/deadlines/reminders, timezone/locale, recurrence boundaries, Gregorian primary and optional secondary Hijri (AUD-030/AUD-084/AUD-086).
-2. Tasks recurrence/reminder semantics (AUD-034).
-3. Focus/Timer persistence, deadline countdown, background resume, long-break cycles and duration validation (AUD-035/AUD-039/AUD-096/AUD-099).
-4. Habits exact long-term streaks and retry-safe creation (AUD-062/AUD-063).
-5. Goals/progress history.
-6. Workouts/Measurements.
-7. Study/Work universal Node compatibility and legacy migration (AUD-037/AUD-038).
-Timetables remain non-primary compatibility under D-018.
-**Exit:** each retained module passes domain, persistence, failure/retry and browser acceptance with consistent UX.
+0 product definition/audit; 1 engineering contracts; 2 UX/information architecture (PR #94); 3 UI/design system (PR #95, correction #96). Accepted and merged; reopen frozen files only for reproduced defects or approved contract changes with regression coverage.
+
+## Phase 4 — frontend foundation (PARKED)
+
+Not complete, not a prerequisite. PR #97 failed historical browser acceptance (13 passed, 20 failed). PR #99 passed branch-specific CI #51770012365, but was not merged; its base is stale. Do not merge or continue either without owner reopening. Redistribute unfinished scope: authentication into Phase 5, persistence into 6, lifecycle/dirty drafts into 7, features into 8, Dashboard into 9, remaining shell/preference/accessibility into 10. Only repair an earlier reproduced blocker or security/data-loss defect narrowly.
+
+## Phase 5 — authentication and user identity (COMPLETE)
+
+PR #98 exact application head `6c81a6d5ea135334f05d665eeac769925dab7028` passed CI #51607950411. Final branch head `3212463b770d5686d77b46efe6a9f3eb701fd5a0` passed #51609053949. Sign-in/out, signup, remembered/expired sessions, UID switching, recovery, retry-safe onboarding and password recovery verified; 30 browser tests passed. Preserve the existing UID-bound behavior and first-release single-owner model.
+
+## Phase 6 — database/backend (NEXT)
+
+Preflight first: reconcile candidate documentation, inventory callers, query/index/legacy adapter contracts, reproduce failures on emulators and map tests. Owner decision AUD-061: recommend clearly labeled best-effort non-atomic export at no added cost; do not change its guarantee or introduce billing/PITR without explicit decision. Then:
+- Validate every restore record's Firestore document-size limit (AUD-056), preserve Timestamp semantics and versioned backwards compatibility (AUD-064), acceptance of export consistency (AUD-061).
+- Bound Timetable activation/completion/listener reads and writes (AUD-065/066), Dashboard legacy reads (AUD-072), and Page daily values growth (AUD-082); use cursor/date bounds where semantics allow, no silent truncation.
+- Reconcile indexes, authorization, validated fields, migration compatibility, recovery and all existing backup manifest families. No loss or silent rewrite of existing data.
+**Exit:** owner-only rules, safe input and migration/backup/restore behavior, bounded queries and focused unit/emulator/browser regressions pass; no known release-blocking data-loss issue.
+
+## Phase 7 — core platform and integrity (QUEUED)
+
+- Restore only descendants affected by the same Page trash action (AUD-043); resumable subtree deletion (AUD-104).
+- Retry-safe, stable IDs for Node/Page/goal/activity/custom capability, atomic or explicitly best-effort history (AUD-031/046/055).
+- Preserve universal Node archive/restore and Study/Work legacy migration (D-019/AUD-036/038).
+- Validate typed fields, preserve dirty drafts, explicit conflict handling and tool/global/view settings readiness (AUD-047/059/067/069/070/080/081/089/090/094/108).
+**Exit:** hierarchy, records, associations, data history and settings survive recovery, failed writes, retries and navigation; no duplicate or orphan records.
+
+## Phase 8 — core product workflows (QUEUED)
+
+Deliver vertical slices in dependency order: Calendar/events/tasks, recurrence and date/time semantics (AUD-030/084/086, D-023); Tasks deadlines/priorities/estimates/Repeat (AUD-034); timer/focus persistence with deadline timestamps, long breaks and validated durations (AUD-035/039/096/099); habits and exact streak/check-in history (AUD-062/063); goals and measurable progress; workouts and measurements; Study/Work legacy compatibility. Timetables remain a compatibility surface under D-018 pending explicit UX decision. Distinguish stored reminder time from verified notification delivery. Use accessible and consistent views; no mandatory specialist categories.
+**Exit:** retained workflows pass domain, persistence, failure/retry and browser acceptance using common records.
 
 ## Phase 9 — Dashboard and integration (QUEUED)
-**Dependency:** Phase 8 accepted.
-- Complete Dashboard configuration/persistence and safely clean stale Page references (AUD-024).
-- Canonical Task deadline model across Dashboard/Calendar.
-- Integrate features without duplicate records/metrics.
-- Distinguish empty data from failed reads and provide retry (AUD-044).
-- Separate active Tasks/full streaks from bounded recent Activity (AUD-050).
-**Exit:** accurate deduplicated metrics, persisted configuration, reliable deep links and useful action-oriented Dashboard.
 
-## Phase 10 — Frontend completion, accessibility and quality hardening (QUEUED)
-**Dependency:** stable auth/data/feature workflows from Phases 5–9. This phase owns the remaining former Phase 4 presentation scope.
-- Reassess shell/routes against actual workflows; fix evidenced issues only.
-- Mobile Sidebar focus/inert/Escape/backdrop and storage fallback (AUD-074/AUD-076).
-- Page/Tool View context, search ancestor expansion and visible-child behavior (AUD-032/AUD-048).
-- Shared preference readiness, dirty draft merge, date/time/locale/RTL (AUD-030/AUD-051/AUD-054/AUD-073/AUD-083/AUD-085/AUD-087).
-- Consolidate global preferences; Pages remains sole Page Builder (AUD-008/AUD-033).
-- Correct Profile Setup primary-calendar selector to honor D-023 (AUD-111).
-- Accessible chart alternatives, responsive and keyboard/screen-reader review (AUD-075).
-- Full unit/integration/emulator/authenticated E2E, dependency/security, lint, performance and least-privilege CI review (AUD-013/AUD-041/AUD-078/AUD-110).
-- Resolve P0/P1; disposition P2.
-**Exit:** exact-candidate suites pass; no release-blocking accessibility, responsiveness, security, performance or data-integrity issue.
+Today-oriented Dashboard within existing fixed area, not a second builder. Display current schedule, focus, priorities, habits, goal progress and accurate links to relevant Pages; optional widget configuration in Settings. Canonical deadline identity across Calendar/Dashboard, deduplicated calculations, failed versus empty reads and bounded activity inputs (AUD-024/044/050 and Phase 6 query contracts). 
+**Exit:** accurate metrics, persisted configuration, valid links, no duplicate views/records and successful mobile and desktop daily flow.
 
-## Phase 11 — Release and production readiness (QUEUED)
-**Dependency:** Phase 10 accepted.
-- Validate effective production Firebase config and reject emulator/E2E flags (AUD-060).
-- Pin Hosting target to focusos-7cd08 (AUD-079).
-- Harden production smoke, align Node runtime and verify Hosting security headers/CSP (AUD-057/AUD-101/AUD-103).
-- Verify provenance, rules/indexes, backup/recovery and rollback.
-- Obtain explicit approval before production operations; deploy only approved artifacts and record sign-off.
-**Exit:** exact deployed source/config known, smoke passes, recovery/rollback documented and owner signs off.
+## Phase 10 — presentation, accessibility, performance and hardening (QUEUED)
 
-## Current transition facts — 2026-12-26
-- Main source baseline at the start of this reconciliation: `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; main CI #51945479421 passed on this exact SHA.
-- Phases 0–3 and Phase 5 are complete and merged/accepted with exact-head evidence in CURRENT_VERIFICATION.md.
-- Phase 4 remains parked by product-owner direction. PR #97 and PR #99 remain open/unmerged; PR #99 branch CI passed but its base is stale and it is not accepted.
-- Phase 6 is the next active dependency-ready phase. Its source/caller/test audit must precede code edits.
-- Current main contains 156 tracked files, including 76 under `src/`; the ownership matrix's 150-file/77-source-file inventory is its historical 2026-12-08 baseline and must be extended/reconciled as new files are assigned.
-- Local working-tree state is not visible through GitHub; do not assume it is clean. No local Windows verification or production deployment was performed in this transition.
+Remaining Phase 4 shell/navigation/preference, responsive and accessibility work (AUD-074/076/032/048/030/051/054/073/083/085/087/008/033/075). Respect D-023 primary Gregorian, optional secondary Hijri; align owner-scope prefs, clear failure states, keyboard focus, screen-reader names, reduced motion, text alternative charts. Recheck npm vulnerabilities, reachability and mitigation, lint, bundle and performance, CI permissions and runtime alignment (AUD-013/041/078/110). Maintain real device and isolated browser acceptance.
+**Exit:** exact-candidate unit/integration/emulator/browser checks green; no unresolved critical security, integrity or accessibility issue in supported flow; known lesser gaps explicitly dispositioned.
 
-## Accepted product decisions
-D-015 Node archive/restore only for first release. D-016 Repeat is recurrence; reminder time is metadata until delivery is verified. D-017 visible children remain discoverable under hidden parents without changing parentId. D-018 preserve legacy routes/data; Timetables non-primary. D-019 Study/Work converges on universal Nodes via preservation-first migration. D-020 device timezone for new accounts; Asia/Kolkata fallback only if unavailable; preserve saved preference. D-021 English fully supported first; partial translations disclosed. D-022 no duplicate same-key capability/Tool View. D-023 Gregorian primary Calendar; optional secondary Hijri. D-024 password recovery required; email verification not mandatory for initial single-owner release.
+## Phase 11 — production release (QUEUED)
 
-## Reporting
-Report phase, scope, files, behavior, exact test evidence, open findings, commit/branch and pull/deploy requirements. Never report code presence as acceptance or use overall completion percentages.
+Fix effective Vite production configuration precedence and reject test/emulator flags (AUD-060), explicitly pin Firebase project (AUD-079), verify Hosting security headers and smoke and runtime alignment (AUD-057/101/103). Confirm exact deployment provenance, rules/indexes, backup/recovery and rollback. Obtain explicit owner approval for hosting and separately any rules/indexes operations. **Exit:** production smoke and approved non-destructive authenticated verification pass, source/target/rollback recorded, owner signs off.
+
+## Phase 12 — guided experiences and engaged daily life (PLANNED AFTER CORE)
+
+Implement opt-in, editable template experiences using reusable tools for career, learning, time management, fitness, yoga, sleep, personal care/skincare, personal goals and other user-defined areas. Add a guided activity/exercise library and clear instruction/animation UX with original or licensed content, transparent provenance, text alternatives, play/pause and reduced-motion support. Verified instructional content is required; no unreviewed medical or exercise prescriptions, no coercive engagement. Introduce weekly reflection and positive progress feedback as views on actual records, not duplicate databases. See `docs/GUIDED_EXPERIENCES_SPEC.md`.
+**Exit:** each opted-in guide is independently useful, entries persist, its media and accessible fallback function on supported mobile/desktop devices, no data is silently sent or rewritten, tests pass.
+
+## Phase 13 — Awwab (PLANNED AFTER VERIFIED TOOLS)
+
+Start with deterministic planning and read-only AI that answers from bounded user-approved summaries. Prototype free-tier Cloudflare Workers AI using synthetic data first; verify model eligibility, limits and terms; no bills/keys in frontend. Later propose typed actions through common application services, preview and confirmation, journal/undo. Validate outputs rather than trust the model, verify Firebase tokens, apply least privilege, quota, redaction, opt-in and graceful no-AI fallback. No health inference, arbitrary code, direct database-admin access or autonomous destructive changes. See `docs/AWWAB_ASSISTANT_SPEC.md`.
+**Exit:** privacy/auth/isolation, prompt injection and invalid-output tests, confirmation/idempotency, provider errors, quotas and disabled-AI fallback pass.
+
+## Phase 14 — ownership, mobility and long-term improvement (PLANNED)
+
+Explore installable PWA, trusted-device offline cache plus conflict/reconciliation behavior, portable exports, read-only calendar/approved integrations, richer relationships and optional AI voice only when justified by real use. No native rewrite, multi-user sharing, background push, unverified clinical feature or paid service until a separately approved decision and test plan. Keep user control and an accessible, fully functional base when optional features are off.
+
+## Current facts and decisions
+
+Main baseline `c902d0c7ccc6bd89410f7fdfddca53ab865f8923` verified by CI #51945479421 on Dec 26; production smoke #51945479376 passed within its narrow scope. Prior docs candidate PR #100 head `953beed1ef42f4c709f597613221a9fef180ef07` passed #51949278284 before this documentation update. See `CURRENT_VERIFICATION.md` for precise evidence, `docs/DECISIONS.md` for approved constraints D-001 onward, `tasks.md` for active work, and `PROJECT_STATUS.md` for next actions. Do not use older phase percentages or historical checklists as execution authority.

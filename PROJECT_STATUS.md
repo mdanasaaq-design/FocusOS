@@ -1,12 +1,21 @@
 # FocusOS — Current Project Status
 
-**Last reconciled:** 2026-12-26  
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
+**Last reconciled:** 2026-12-30  
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Default branch:** `main`  
 **Main source baseline at start of pre-implementation audit:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
 **Current execution phase:** Phase 6 — Database and backend foundation  
 **Phase 4:** Parked by explicit product-owner direction; not complete and not a dependency gate.  
 **Local working tree:** Not accessible through the GitHub connection; cleanliness is unknown.
+
+## December 30 planning transition
+
+- Product owner approved a comprehensive life OS direction, optional guided experiences/instructional media, and Awwab on top of the current stack. The authoritative roadmap now defines V1–V4 and phases through 14; `docs/RELEASE_V1_2026-12-31.md` defines the deadline-bound personal beta and go/no-go. This is a documentation change, not a new code phase acceptance or release.
+- Main source remains `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Prior PR #100 documentation head `953beed1ef42f4c709f597613221a9fef180ef07` passed CI #51949278284 before this revision. PR #100 is the documentation review branch, not merged main until a confirmed merge. New exact-head CI evidence for this revision must be checked separately.
+- Next: approve documentation and the specific AUD-061 backup consistency guarantee; finish Phase 6 source/caller/test preflight before code. Phase 4 remains parked. No production configuration, rules, data or billing changes. Version one is not completed just because the plan exists.
 
 ## Verified completed work
 
@@ -22,7 +31,7 @@ Current-main source inspection reconfirmed existing AUD-086: both Profile Setup 
 
 ## Active execution
 
-**Phase 6 — Database and backend foundation is next.** It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
+**Phase 6 — Database and backend foundation is next.** The V1 target must not bypass that prerequisite for new implementation; validate the existing baseline in an isolated personal preview and release only when its stated gates are met. It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
 
 Phase 6 scope:
 - Reconcile Firestore schema, indexes, repositories, legacy gateway callers and owner-scoped rules.

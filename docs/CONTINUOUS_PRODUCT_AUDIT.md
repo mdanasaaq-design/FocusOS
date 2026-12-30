@@ -1,5 +1,8 @@
 # FocusOS — Continuous Product, Architecture and Release Audit
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 **Status:** Phase 0 baseline audit exit passed; current findings and ownership are governed by the active roadmap.  
 **Started:** 2026-12-08  
 **Repository:** `mdanasaaq-design/FocusOS`  
@@ -2251,3 +2254,7 @@ This closes the product-decision portion of Phase 0. It does not close the imple
 **Status:** Withdrawn — duplicate of AUD-086; not counted as an active finding.
 
 The 2026-12-26 source inspection reconfirmed that both `src/pages/ProfileSetup.jsx` and `src/components/SystemPreferences.jsx` allow Hijri as a primary-calendar preference while `src/pages/Calendar.jsx` still renders Gregorian month boundaries. This evidence is merged into AUD-086. Phase 8 owns the correction under D-023; Phase 4 remains parked.
+
+## 19. 2026-12-30 product/release planning reconciliation
+
+This is a documentation and research supplement, not a new application audit closure. All main 156 files (including 30 Markdown) were inventoried and fetched in the review; prior PR #100 added/reconciled 24 Markdown documents. Current main exact-head CI #51945479421 and hosted smoke #51945479376 passed their configured scopes; dependencies/lint and release limitations documented in CURRENT_VERIFICATION.md. No fresh local or authenticated production test. Keep every existing audit finding's disposition until actual implementation and verification. Phase 6 preflight and AUD-061 owner decision remain outstanding. AUD-111 stays withdrawn as duplicate AUD-086. New product requirements are assigned to roadmap Phases 12–14 with separate specs; they are planned, not claimed defects fixed or implemented. V1 target is a scoped conditional personal beta, not audit closure; record evidence/limitations in PROJECT_STATUS.md/CURRENT_VERIFICATION.md. APP_BENCHMARK.md records updated research sources and links. Historical audits/old package plans are explicitly non-authoritative.

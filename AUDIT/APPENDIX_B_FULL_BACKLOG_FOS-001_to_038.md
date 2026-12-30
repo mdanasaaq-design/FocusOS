@@ -1,5 +1,8 @@
 ---
 
+> **HISTORICAL — not an execution authority (2026-12-30).** This file records an earlier audit/plan as it existed at the time. Its phase numbers, completion estimates, action items and any 'source of truth' or 'next actions' wording are historical and must not be executed. Use `docs/MASTER_DEVELOPMENT_ROADMAP.md`, `docs/RELEASE_V1_2026-12-31.md`, `PROJECT_STATUS.md`, `tasks.md` and the current audit register instead. Findings must be reconciled against current source before action. Original evidence below is intentionally preserved.
+
+
 > **Historical backlog snapshot — 2026-10-03.** FOS-001–FOS-038 are identifiers from the earlier Claude audit, not the current AUD-001–AUD-103 ledger. Findings may have been corrected, superseded or reclassified. Use docs/CONTINUOUS_PRODUCT_AUDIT.md for current evidence and status.
 ---
 

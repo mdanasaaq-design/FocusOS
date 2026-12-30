@@ -1,11 +1,14 @@
 # FocusOS — Durable Project Memory
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 ## Authority and working rules
 
 - Repository: `mdanasaaq-design/FocusOS` — GitHub is the source of truth.
-- Stack is fixed: React + Vite + JavaScript, Firebase Authentication, Cloud Firestore and Firebase Hosting.
+- Core stack retained: React + Vite + JavaScript, Tailwind, Firebase Authentication, Cloud Firestore and Firebase Hosting. Incremental TypeScript at new boundaries, optional media/PWA and AI are future planned additions; no mass migration.
 - Firebase project: `focusos-7cd08`.
-- Active phase order: `docs/MASTER_DEVELOPMENT_ROADMAP.md` (Phases 0–11, strictly sequential).
+- Active phase order: `docs/MASTER_DEVELOPMENT_ROADMAP.md` (Phases 0–14, dependent implementation strictly sequential).
 - File ownership/freeze policy: `docs/FILE_OWNERSHIP_MATRIX.md`.
 - Current audit evidence: `docs/CONTINUOUS_PRODUCT_AUDIT.md`.
 - Repository rules: `AGENTS.md`, `rules.md`, `CLAUDE.md`.
@@ -123,13 +126,13 @@ See the continuous audit for full evidence and acceptance criteria. Key current 
 - AUD-102 local E2E scripts require a transient undeclared Playwright dependency and undocumented emulator setup.
 - AUD-030 also covers device-local `daysUntil`/`formatDate`/Calendar/Hijri/reminder recurrence and Dashboard locale/timezone behavior; configured timezone/locale must be a shared Phase 1 contract.
 
-## Pending owner / architecture decisions
+## Historical December 21 decision list (accepted; not pending)
 
-Proposals are recorded in `docs/DECISIONS.md`; none has been accepted on the user's behalf:
+D-015–D-024 were accepted during Phase 0 decision closeout; this list remains context, not a new request for approval:
 
-- D-015: Node archive-only versus Trash/permanent-delete lifecycle.
-- D-016: Task/Habit reminder semantics and whether notifications are required.
-- D-017: child Page visibility when an ancestor is hidden.
+- D-015: Node archive/restore only for first release; no Node Trash/permanent deletion.
+- D-016: repeat recurrence and reminder preference metadata; no notification delivery claim until verified.
+- D-017: visible child of hidden ancestor remains discoverable without reparenting.
 - D-018: accepted per-route compatibility policy; preserve data until replacement verification.
 - D-019: accepted universal core Node namespace for Study/Work; Phase 7 owns the preservation-first idempotent migration.
 - D-020: accepted device-timezone default with Asia/Kolkata fallback.
@@ -159,3 +162,8 @@ D-015–D-024 are accepted and reflected in the active product, PRD, architectur
 - The audited main source baseline at the start of this reconciliation is `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; see CURRENT_VERIFICATION.md for exact CI evidence.
 - AUD-086 remains active for primary-Hijri selector gating; AUD-111 is withdrawn as a duplicate.
 - Follow docs/MASTER_DEVELOPMENT_ROADMAP.md and tasks.md. Do not restart accepted work or revive historical phase plans.
+
+
+## Current execution decision — 2026-12-30
+
+The product owner wants an engaging, functional, customizable life operating system spanning user-selected career/learning/time/routines, fitness/yoga/wellness and personal care, with instructional animation and accessible fallbacks later. Keep existing architecture and stack, focus on actual improvement and low friction. Persona and routine examples are optional; do not put real user data in repository docs or tests. The Dec 31 target is V1 personal beta, conditional on scoped acceptance; longer full versions are planned after. Awwab is a delayed, optional validated assistant with a proposed no-cost provider and deterministic fallback. Official research/benchmarks are in APP_BENCHMARK.md. New specs are in docs/GUIDED_EXPERIENCES_SPEC.md and docs/AWWAB_ASSISTANT_SPEC.md. Next is documentation approval/merge then Phase 6 source/caller/test preflight; pending owner decision **AUD-061** on backup consistency (recommend honest best-effort non-atomic export instead of paid/managed snapshot; not yet approved). Phase 4 remains parked. No code or deployment done by this plan.

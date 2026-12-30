@@ -1,5 +1,8 @@
 # FocusOS — UX and Interaction Specification
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 **Status:** Phase 2 specification — authoritative target UX for implementation phases  
 **Phase owner:** Phase 2 — UX and information architecture  
 **Scope:** Information architecture, navigation, terminology, user journeys, interaction contracts and responsive behavior. Visual tokens and shared component implementation belong to Phase 3; application-shell and feature implementation belong to their matrix owner phases.
@@ -649,6 +652,12 @@ These are observations from source review, not Phase 2 fixes or verified browser
 Do not duplicate these documents' responsibilities. When a later phase implements a contract, update implementation status and verification evidence in its owner documents without silently rewriting the target UX.
 
 
-## Current execution direction — 2026-12-26
+## Current execution direction — 2026-12-30
 
-Phases 0–3 and Phase 5 are accepted and complete. Phase 4 remains parked by explicit product-owner direction and is not a dependency gate. Phase 6 — Database and backend foundation is next. Follow docs/MASTER_DEVELOPMENT_ROADMAP.md, PROJECT_STATUS.md and tasks.md for current work. This UX specification remains the accepted target; its completion does not imply that every route or interaction has been implemented or verified.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+
+## 19. Everyday command center, guided content and purposeful motion
+
+Within the fixed Dashboard, today's priorities, actual schedule, routines/habits, focus status and next action are quickly discoverable. Dashboard stays a viewer; Settings configures widgets; Pages remains sole Page Builder. Mobile prioritizes legibility, quick capture, one primary action per surface and a clear back/close path. Layer advanced configuration progressively, preserve blank Page, optional user-selected presets later, and present empty/error/retry separately. Calendar timeline and planned vs actual are future UX improvements within existing data contracts. Maintain shared typography, tokens, spacing, accessibility and responsive behavior.
+
+Distinguish functional UI motion from instructional motion. Use small meaningful transitions and confirmation/progress feedback; respect user reduced-motion preferences and allow media play/pause/replay, text/static alternative, no autoplay sound and no required visual-only instruction. Exercise/yoga demonstrations require sourced/reviewed and original/licensed assets, not unreviewed generated advice. Use supportive feedback, not guilt/punishment for missed routines. Optional Awwab can provide read-only explanations, context/limitations, exact proposed actions with review, edit/reject/confirm and visible outcomes, plus accessible alternatives when offline or quota unavailable. No AI overlay obscures core actions. Future plans belong in Phase 12–14, not mandatory V1.

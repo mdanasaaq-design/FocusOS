@@ -1,10 +1,13 @@
 # FocusOS — Repository Working Rules
 
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+
+
 These rules apply to every person or agent making changes in this repository. Follow them before planning, editing, testing, committing, or reporting work.
 
-## Current execution directive — 2026-12-26
+## Current execution direction — 2026-12-30
 
-Phases 0–3 and Phase 5 are accepted and complete. Phase 4 is parked by explicit product-owner direction; do not merge or continue PR #97 or PR #99, and do not make Phase 4 a dependency. Phase 6 — Database and backend is next. Current main is `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`; see PROJECT_STATUS.md and CURRENT_VERIFICATION.md for exact evidence. Complete the pre-implementation source/caller/test audit and reconcile documentation before Phase 6 code edits. Do not restart accepted phases or rebuild working modules.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product and technical sources of truth
 
@@ -26,6 +29,9 @@ Use each document for one purpose:
 - `memory.md`: concise durable project context and approved decisions; reconcile it when product decisions change.
 - `PROJECT_STATUS.md`: current work state and next priorities; update it before handing off work.
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md`: sole active sequential phase order, dependencies and exit gates.
+- `docs/RELEASE_V1_2026-12-31.md`: scoped personal-beta milestone, deadline, go/no-go criteria and fallback.
+- `docs/GUIDED_EXPERIENCES_SPEC.md` / `docs/AWWAB_ASSISTANT_SPEC.md`: future feature contracts, only implemented in their owner phases.
+- `APP_BENCHMARK.md`: research evidence, not implementation authority.
 - `docs/FILE_OWNERSHIP_MATRIX.md`: one primary owner phase per file and the freeze/reopen policy.
 - `docs/CONTINUOUS_PRODUCT_AUDIT.md`: repository audit evidence, findings and review coverage.
 - `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md` and `docs/PHASE_EXECUTION_CHECKLIST.md`: historical plans only; not active execution authorities.
@@ -129,3 +135,7 @@ Use status labels consistently: **Implemented**, **Partial**, **Planned**, **Ver
 - Give each file one primary owner phase. Freeze it after that phase passes its exit gate; reopen only for a reproduced defect, security/data-integrity issue or approved contract change, with regression coverage and a recorded reason.
 - Work in large, coherent phases, but keep changes reviewable and preserve a reliable rollback path.
 - Provide concise, evidence-based progress updates. Do not claim background work continues after a response unless an actual supported process has been started.
+
+## 9. December 31 delivery guard
+
+The master roadmap and personal-beta definition govern every agent regardless of model. Scope the next task to Phase 6 preflight and the accepted batch. A separate agent may research, inspect or design tests without touching overlapping files; no dependent implementation phases or competing edits. Report exact source/evidence; do not claim Friday's deadline waives any release safety gate. Historical AUDIT and package/checklist files are reference only. Before moving forward, accept the documentation PR and resolve the explicit owner decision on AUD-061. Do not expose private user data to AI or commit provider credentials.
