@@ -310,6 +310,7 @@ test.describe("FocusOS core regression", () => {
     await page.goto("/settings");
 
     const pageId = "backup-restore-page-" + Date.now();
+    const restoredName = "Restored from JSON backup " + pageId;
     const collectionNames = [
       "pages", "activity", "nodes", "capabilities", "reminders", "timetables",
       "timetableCompletions", "deadlines", "habits", "habitLogs", "pomodoroSessions",
@@ -318,7 +319,7 @@ test.describe("FocusOS core regression", () => {
     ];
     const backup = Object.fromEntries(collectionNames.map((name) => [name, []]));
     Object.assign(backup, { version: 3, exportedAt: new Date().toISOString(), profile: null, config: null, toolSettings: null });
-    backup.pages = [{ id: pageId, name: "Restored from JSON backup", parentId: null, order: 0, config: {} }];
+    backup.pages = [{ id: pageId, name: restoredName, parentId: null, order: 0, config: {} }];
     const backupFile = {
       name: "focusos-restore-test.json",
       mimeType: "application/json",
@@ -331,7 +332,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Restore missing records" }).click();
     await expect(page.getByText("Backup restore complete: 1 added, 0 existing records skipped.")).toBeVisible();
     await page.getByRole("link", { name: "Pages", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Restored from JSON backup", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: restoredName, exact: true })).toBeVisible();
 
     await page.goto("/settings");
     await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);
@@ -857,7 +858,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("link", { name: "Tools", exact: true }).click();
     await page.locator('a[href="/tools/tasks"]').click();
     const taskName = "Unassociated Scope Task " + Date.now();
-    await page.locator("label").filter({ hasText: /^Reminder/ }).locator("select").selectOption("daily");
+    await page.getByRole("combobox", { name: "Repeat", exact: true }).selectOption("daily");
     await page.getByPlaceholder("Task name").fill(taskName);
     await submitTaskForm(page);
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
