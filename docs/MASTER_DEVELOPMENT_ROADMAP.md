@@ -1,4 +1,4 @@
-# FocusOS — Master Development Roadmap
+# ClarityOS — Master Development Roadmap
 
 **Last reconciled:** 2026-12-30  
 **Execution authority:** this document is the sole active phase sequence.  
@@ -8,7 +8,7 @@
 
 ## Product north star
 
-FocusOS combines the organization of flexible Pages, Nodes and typed fields with operational Tools for daily planning, routines, focus, career/learning, goals, exercise, wellness and personal care. Every area is optional and user-defined; templates are helpful starting points, not required categories. The default experience makes today's commitments and next action easy to see; deeper configuration stays in Pages and Settings. Guidance includes useful visuals, original or licensed instructional animations for exercises and routines, encouraging feedback and meaningful progress; no guilt-based mechanics or dark patterns.
+ClarityOS combines the organization of flexible Pages, Nodes and typed fields with operational Tools for daily planning, routines, focus, career/learning, goals, exercise, wellness and personal care. Every area is optional and user-defined; templates are helpful starting points, not required categories. The default experience makes today's commitments and next action easy to see; deeper configuration stays in Pages and Settings. Guidance includes useful visuals, original or licensed instructional animations for exercises and routines, encouraging feedback and meaningful progress; no guilt-based mechanics or dark patterns.
 
 Product requirements: `prd.md`, `PRODUCT_DIRECTION.md`; architecture: `architecture.md`; UX/UI: `design.md`, `docs/UI_DESIGN_SYSTEM.md`; benchmark: `APP_BENCHMARK.md`; guided experiences: `docs/GUIDED_EXPERIENCES_SPEC.md`.
 
@@ -98,4 +98,4 @@ Main baseline `c902d0c7ccc6bd89410f7fdfddca53ab865f8923` verified by CI #5194547
 
 ## Professional design requirement and ownership
 
-The final FocusOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.
+The final ClarityOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.

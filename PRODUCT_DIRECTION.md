@@ -1,4 +1,4 @@
-# FocusOS — Product Direction & Current Alignment
+# ClarityOS — Product Direction & Current Alignment
 
 > **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
@@ -14,10 +14,10 @@
 Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## Core product model
-FocusOS is a configurable personal operating system. Dashboard, Pages, Calendar and Settings are the primary system surfaces. User-created Pages are first-class navigation items; Workspace is not a product concept. Dashboard customization belongs in Settings.
+ClarityOS is a configurable personal operating system. Dashboard, Pages, Calendar and Settings are the primary system surfaces. User-created Pages are first-class navigation items; Workspace is not a product concept. Dashboard customization belongs in Settings.
 
 ## Dashboard rules
-The top area is reserved for the optional greeting prefix, time-based greeting, and live clock. These are not grid widgets. The grid must not contain standalone FocusOS branding. A 24-hour digital clock uses leading zeroes, for example `01:24:45`.
+The top area is reserved for the optional greeting prefix, time-based greeting, and live clock. These are not grid widgets. The grid must not contain standalone ClarityOS branding. A 24-hour digital clock uses leading zeroes, for example `01:24:45`.
 
 ## Navigation rules
 Fixed navigation: Dashboard, Pages, Calendar, Settings. User-created Pages may be promoted to primary navigation and appear as first-class siblings of the fixed areas.
@@ -65,7 +65,7 @@ Calendar must visibly combine month navigation, today, scheduled events, open ta
 - Preserve legacy records and backup coverage until any replacement/migration is verified. Do not remove data as a shortcut for removing a screen.
 
 ## Design principle
-FocusOS should feel simpler and more aligned than the earlier fixed productivity app while retaining the generic Page/capability architecture underneath. Do not add abstractions that do not solve a visible user problem.
+ClarityOS should feel simpler and more aligned than the earlier fixed productivity app while retaining the generic Page/capability architecture underneath. Do not add abstractions that do not solve a visible user problem.
 
 ## Alignment pass
 Current work includes greeting/clock separation from the grid, leading-zero clock handling, capability language cleanup, explicit task priority and estimate, clearer Timer language, required habit reminder, visible Calendar day details, and repaired preference/settings source formatting.
@@ -90,8 +90,8 @@ Current work includes greeting/clock separation from the grid, leading-zero cloc
 
 ## Expanded product vision — 2026-12-30
 
-FocusOS is a personal command center for planning, action, learning, tracking and reflection. Make a Today-oriented Dashboard useful at a glance; Pages may be used for career, studies, projects, time management, sleep, fitness, yoga, personal/skincare routines, habits and other areas the owner chooses. These are optional examples, not required product domains. One record appears across relevant views and metrics without duplication. Phase 12 adds guided experiences, including reviewed original/licensed instructional animations with accessible text alternatives and user-controlled playback. Phase 14 investigates installability, offline and deeper ownership. Motivation comes from real progress, clear next actions and the ability to resume after missed days. Do not replace useful interactions with flashy decoration. V1 remains a conditional personal beta; scope in `docs/RELEASE_V1_2026-12-31.md`. Future feature contracts do not assert implementation.
+ClarityOS is a personal command center for planning, action, learning, tracking and reflection. Make a Today-oriented Dashboard useful at a glance; Pages may be used for career, studies, projects, time management, sleep, fitness, yoga, personal/skincare routines, habits and other areas the owner chooses. These are optional examples, not required product domains. One record appears across relevant views and metrics without duplication. Phase 12 adds guided experiences, including reviewed original/licensed instructional animations with accessible text alternatives and user-controlled playback. Phase 14 investigates installability, offline and deeper ownership. Motivation comes from real progress, clear next actions and the ability to resume after missed days. Do not replace useful interactions with flashy decoration. V1 remains a conditional personal beta; scope in `docs/RELEASE_V1_2026-12-31.md`. Future feature contracts do not assert implementation.
 
 ## Professional design requirement and ownership
 
-The final FocusOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.
+The final ClarityOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.

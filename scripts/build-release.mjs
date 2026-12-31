@@ -26,6 +26,7 @@ if (cleanCommit() !== commit) throw new Error("Source changed during build.");
 const digest = path => createHash("sha256").update(readFileSync(path)).digest("hex");
 const release = {
   commit,
+  site: demo ? "localhost" : "clarity-os",
   project: demo ? "demo-focusos" : "focusos-7cd08",
   indexSha256: digest("dist/index.html"),
 };

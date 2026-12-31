@@ -20,10 +20,10 @@ for (const width of [390, 1366]) {
     await credentials();
     await button("Create account").click();
     await button("Continue").click();
-    await page.getByPlaceholder("What should FocusOS call you?").fill("Demo");
+    await page.getByPlaceholder("What should ClarityOS call you?").fill("Demo");
     for (let i = 0; i < 4; i++) await button("Continue").click();
     await page.getByPlaceholder(/Personal, Work, Project/).fill("Preview plan");
-    await button("Enter FocusOS").click();
+    await button("Enter ClarityOS").click();
     await page.getByRole("link", { name: "Pages", exact: true }).last().click();
     await expect(page.getByText("Preview plan", { exact: true }).last()).toBeVisible();
     await page.goto("/tools");

@@ -85,5 +85,5 @@ export async function createFocusOSBackup(uid) {
 /** Export every registered user-owned collection/document family. */
 export async function exportFocusOSData(uid) {
   const backup = await createFocusOSBackup(uid);
-  downloadJson(`focusos-backup-${backup.exportedAt.slice(0, 10)}.json`, backup);
+  downloadJson(`clarityos-backup-${backup.exportedAt.slice(0, 10)}.json`, backup);
 }

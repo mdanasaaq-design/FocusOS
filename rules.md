@@ -1,4 +1,4 @@
-# FocusOS — Rules
+# ClarityOS — Rules
 
 > **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
@@ -6,7 +6,7 @@
 ## Rule Authority
 
 - Follow `AGENTS.md` for repository workflow, documentation maintenance, verification, and completion reporting.
-- This file defines FocusOS-specific product, data, capability, UI, and deployment rules.
+- This file defines ClarityOS-specific product, data, capability, UI, and deployment rules.
 - `architecture.md` governs technical contracts; `prd.md` governs intended behavior; `design.md` governs UI/UX rules.
 - `PROJECT_STATUS.md` records current priorities, and `CURRENT_VERIFICATION.md` records observed evidence.
 - If documents disagree, stop and reconcile them in the same change rather than choosing the easiest interpretation. Preserve user-approved decisions and data safety.
@@ -18,7 +18,7 @@ Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unme
 
 ## 1. Product Rules
 
-1. FocusOS is a universal configurable operating system.
+1. ClarityOS is a universal configurable operating system.
 2. Do not add hard-coded student, college, work, health, finance, or religious categories as mandatory product structure.
 3. User-created workspaces use the Page model; general-purpose organizational entities use the Node model. Do not assume every user-created object is a Node or conflate Page and Node hierarchies.
 4. The fixed system areas are Dashboard, Pages, Calendar, and Settings in the current product UI.
@@ -88,11 +88,11 @@ Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unme
 
 ## 7. Collaboration Rules
 
-1. ChatGPT is the primary FocusOS product, architecture, engineering, and GitHub owner. It inspects, implements, tests, reviews, documents, and publishes changes through authorized repository tools.
+1. ChatGPT is the primary ClarityOS product, architecture, engineering, and GitHub owner. It inspects, implements, tests, reviews, documents, and publishes changes through authorized repository tools.
 2. Claude provides documentation, suggestions, and independent reviews; Claude is not the implementation owner in the current workflow.
 3. Perplexity provides technical research when external evidence materially improves a decision.
 4. The user is the product owner and final approver for product-direction changes, production deployment, production-data operations, and irreversible/security-sensitive decisions.
-5. Do not use Antigravity in the FocusOS workflow.
+5. Do not use Antigravity in the ClarityOS workflow.
 6. Record approved scope and durable decisions in the task and decision documents.
 7. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active sequential phase order; use `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze rules. The old [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [docs/PHASE_EXECUTION_CHECKLIST.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md) are historical only.
 8. Do not have agents edit the same files concurrently; ChatGPT owns integration and the final GitHub diff.

@@ -1,4 +1,4 @@
-# FocusOS — Repository Working Rules
+# ClarityOS — Repository Working Rules
 
 > **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
@@ -25,7 +25,7 @@ Use each document for one purpose:
 - `CHANGELOG.md`: meaningful user-visible or developer-relevant changes by release or change set.
 - `docs/DECISIONS.md`: durable decisions, rationale, consequences, and superseded decisions.
 - `AGENTS.md`: repository-wide working rules.
-- `rules.md`: FocusOS-specific product, data, capability, UI, and deployment rules; read and follow alongside this file.
+- `rules.md`: ClarityOS-specific product, data, capability, UI, and deployment rules; read and follow alongside this file.
 - `memory.md`: concise durable project context and approved decisions; reconcile it when product decisions change.
 - `PROJECT_STATUS.md`: current work state and next priorities; update it before handing off work.
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md`: sole active sequential phase order, dependencies and exit gates.
@@ -76,7 +76,7 @@ Update documentation whenever the change affects its subject:
 - Current handoff, next task, or working-state changes → `PROJECT_STATUS.md`.
 - Durable context or an approved product decision changes → `memory.md`.
 - A session handoff or implementation-agent protocol changes → reconcile `CLAUDE.md` with these rules.
-- FocusOS-specific safety or product rules change → `rules.md`.
+- ClarityOS-specific safety or product rules change → `rules.md`.
 
 Keep updates narrow and factual. Do not update verification with intended or assumed results. Do not mark a task complete until its stated scope and verification requirement are satisfied. If no document needs changing, that should be an intentional judgment, not an omission.
 

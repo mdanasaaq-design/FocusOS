@@ -1,26 +1,26 @@
-# FocusOS — Deployment and Environment Operations
+# ClarityOS — Deployment and Environment Operations
 
 > **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 **Last reconciled:** 2026-12-26  
 **Production Firebase project:** `focusos-7cd08`  
-**Hosting site:** `focusos-7cd08`  
-**Hosting URL:** `https://focusos-7cd08.web.app`  
+**Hosting site:** `clarity-os`
+**Hosting URL:** `https://clarity-os.web.app`
 **Status:** Production deployment is gated; this document is not deployment authorization.
 
 ## 1. Environment configuration
 
 - Repository: `mdanasaaq-design/FocusOS`.
 - Firebase project alias `default` maps to `focusos-7cd08` in `.firebaserc`.
-- `firebase.json` configures Firestore rules/indexes, Auth/Firestore emulator ports and Hosting site `focusos-7cd08`.
+- `firebase.json` configures Firestore rules/indexes, Auth/Firestore emulator ports and Hosting site `clarity-os`.
 - Browser build configuration uses only public `VITE_FIREBASE_*` Firebase Web configuration values. Never commit service-account keys, private keys or server credentials.
 - `.env.example` lists the required variable names without values. Check presence/configuration without printing secret values.
 - CI uses Node 24 on Ubuntu 24.04; package engines require Node `>=22.12.0 <25`.
 
 ## 2. Local development
 
-Run from the FocusOS repository root in Windows PowerShell:
+Run from the ClarityOS repository root in Windows PowerShell:
 
 ```powershell
 npm ci
@@ -52,11 +52,11 @@ A green build or CI run is not proof of deployed production behavior. Verify the
 Do not deploy until these tracked issues are corrected and verified:
 
 - **AUD-060** uses Vite production mode. Verify the effective Web app values against the Firebase Console in the approved release environment. The local check validates format and consistency only. Leave VITE_FOCUSOS_E2E_TESTS unset and disable emulators. Never publish a demo build.
-- **AUD-079** pins the CLI and Hosting site to focusos-7cd08. Verify the release commit and clean build before approval.
+- **AUD-079** pins the CLI project to focusos-7cd08 and Hosting site to clarity-os. Verify the release commit and clean build before approval.
 - **AUD-103** requires the deployed headers, SPA fallback and browser smoke to pass. The stricter smoke can fail against the previous hosted release until rollout. Treat that as an open gate.
 - Verify rules/index provenance, source SHA, backup/recovery and rollback behavior under Phase 11.
 
-The Firebase project alias and Hosting site are currently set to `focusos-7cd08`, but that does not remove the explicit project-pinning requirement. Do not rely on a developer's active Firebase CLI alias as the production target.
+The Firebase project and Hosting site have distinct identifiers. Do not rely on a developer's active Firebase CLI alias as the production target.
 
 ## 5. Authorized deployment commands
 
@@ -73,6 +73,8 @@ firebase deploy --only firestore:rules,firestore:indexes --project focusos-7cd08
 Use the checked script only after sign-off. Never bypass preflight with a raw Hosting command. Do not deploy Firestore rules or indexes as a side effect of a Hosting release.
 
 ## 6. Rollback and recovery
+
+For the first clarity-os release there may be no previous version on that site. Keep both older sites intact. Record the verified working fallback URL before rollout. If validation fails, pause the cutover and direct users to that URL. Hosting release history is site-specific. Verify the new hostname in Authentication authorized domains, check redirect flows and expect a fresh browser sign-in. The project, registered Web app and Firestore data stay unchanged.
 
 - Preserve the previously deployed Hosting release until the new release passes smoke checks.
 - Confirm the Firebase Hosting rollback procedure and previous release identity in the Firebase console before any production release; a tested automated rollback command is not currently recorded.
@@ -109,4 +111,4 @@ Start from a clean checkout of the approved commit with npm ci. Record the previ
 
 The Hosting script invokes scripts/build-release.mjs. It checks the effective environment, builds from a clean commit and writes release.json with the Git SHA, project and index.html SHA-256. Record the build output, including rules and index source digests, with the Hosting release ID. The index digest covers the HTML entry point referencing Vite assets. It does not independently attest every asset.
 
-After authorized rollout, dispatch FocusOS Cloud Smoke Tests with the full approved release_sha. Compare the printed index digest with the served release.json. Scheduled and push checks only assess health. In PR CI the expected SHA is the GitHub merge test commit used by checkout. If the release identity, headers, startup, sign-in or non-destructive persistence checks fail, stop rollout. With rollback authorization, open Hosting release history, select the recorded previous version, roll back and verify that version again. Keep data and rules untouched. Record both release IDs, times, outcomes and any recovery actions.
+After authorized rollout, dispatch ClarityOS Cloud Smoke Tests with the full approved release_sha. Compare the printed index digest with the served release.json. Scheduled and push checks only assess health. In PR CI the expected SHA is the GitHub merge test commit used by checkout. If the release identity, headers, startup, sign-in or non-destructive persistence checks fail, stop rollout. With rollback authorization, open Hosting release history, select the recorded previous version if available on this site, roll back and verify that version again. Keep data and rules untouched. Record both release IDs, times, outcomes and any recovery actions.

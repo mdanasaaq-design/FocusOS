@@ -93,7 +93,7 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 
 ## Phase 11 — Release (QUEUED)
 - [x] Validate effective Vite/Firebase production configuration; reject emulator flags (AUD-060).
-- [x] Pin Hosting to focusos-7cd08 (AUD-079).
+- [x] Pin Hosting to site clarity-os in project focusos-7cd08 (AUD-079).
 - [ ] Verify hardened smoke and security headers on approved Hosting release after local Node 24 checks (AUD-057/AUD-101/AUD-103).
 - [ ] Verify source provenance, rules/indexes, backup/recovery and rollback.
 - [ ] Obtain explicit approval; deploy approved artifacts and record sign-off.

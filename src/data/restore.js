@@ -31,7 +31,7 @@ function validateDocumentId(id, label) {
 function buildRestoreRecords(backup, uid = "") {
   assertObject(backup, "payload");
   if (![2, 3, 4].includes(backup.version)) {
-    throw new Error("Unsupported backup version. Select a FocusOS version 2, 3 or 4 JSON backup.");
+    throw new Error("Unsupported backup version. Select a ClarityOS version 2, 3 or 4 JSON backup.");
   }
   if (typeof backup.exportedAt !== "string" || !backup.exportedAt) throw new Error("Backup is missing its export timestamp.");
 

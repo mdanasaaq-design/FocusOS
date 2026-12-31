@@ -65,7 +65,7 @@ export default function Login() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <Logo size={44} className="mx-auto mb-4" />
-          <h1 className="text-2xl font-display font-semibold">FocusOS</h1>
+          <h1 className="text-2xl font-display font-semibold">ClarityOS</h1>
           <p className="text-sm text-parchment-300/60 mt-2">
             {isReset ? "Reset your password." : isCreate ? "Create your personal system." : "Welcome back."}
           </p>
@@ -135,7 +135,7 @@ export default function Login() {
         </form>
 
         <p className="text-center text-[11px] text-parchment-300/45 mt-4">
-          Your account and FocusOS data are protected by your Firebase user account.
+          Your account and ClarityOS data are protected by your Firebase user account.
         </p>
       </div>
     </div>

@@ -1,4 +1,4 @@
-# FocusOS — Product Requirements Document
+# ClarityOS — Product Requirements Document
 
 > **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
@@ -13,16 +13,16 @@ Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unme
 
 ## 1. Product Vision
 
-FocusOS is a configurable personal operating system. It provides the tools, while the user builds their own system according to their needs, structure, workflows, and preferences.
+ClarityOS is a configurable personal operating system. It provides the tools, while the user builds their own system according to their needs, structure, workflows, and preferences.
 
-> FocusOS provides the tools; the user builds their own FocusOS.
+> ClarityOS provides the tools; the user builds their own ClarityOS.
 
-FocusOS is designed for a single owner initially. The approved long-term direction includes optional guided experiences with reviewed instructional content. Advanced guided modules are not required for the first personal beta.
+ClarityOS is designed for a single owner initially. The approved long-term direction includes optional guided experiences with reviewed instructional content. Advanced guided modules are not required for the first personal beta.
 
 ## 2. Product Principles
 
 - The user defines their own structure and workflows.
-- FocusOS must not assume a student identity, profession, or lifestyle.
+- ClarityOS must not assume a student identity, profession, or lifestyle.
 - Users must not be forced into predefined life categories.
 - User-created workspaces use the Page model; general-purpose organizational entities use the Node model. These concepts and hierarchies are distinct.
 - Pages and Nodes support nested parent-child relationships within their own hierarchies.
@@ -35,7 +35,7 @@ FocusOS is designed for a single owner initially. The approved long-term directi
 
 ### 2.1 First-release success measures
 
-FocusOS is initially a single-owner product and does not currently require product analytics or third-party behavioral tracking. Measure first-release success through automated acceptance evidence and moderated/manual workflow checks; do not add telemetry or collect behavioral data without an explicit privacy/product decision.
+ClarityOS is initially a single-owner product and does not currently require product analytics or third-party behavioral tracking. Measure first-release success through automated acceptance evidence and moderated/manual workflow checks; do not add telemetry or collect behavioral data without an explicit privacy/product decision.
 
 | Outcome | First-release success measure | Evidence |
 |---|---|---|
@@ -77,11 +77,11 @@ A **View** is a presentation of information, such as a list, table, calendar, ti
 
 ### 3.5 System Module
 
-A **System Module** is a fixed part of the FocusOS environment that provides core navigation or infrastructure. Specialist features should generally be capabilities rather than permanent system modules.
+A **System Module** is a fixed part of the ClarityOS environment that provides core navigation or infrastructure. Specialist features should generally be capabilities rather than permanent system modules.
 
 ## 4. Fixed System Areas
 
-FocusOS exposes four fixed system areas:
+ClarityOS exposes four fixed system areas:
 
 1. **Dashboard** — displays the user's configured overview.
 2. **Pages** — creates, manages, and navigates user-configured Pages.
@@ -158,7 +158,7 @@ For applicable mature tracking capabilities:
 - Keep raw records inspectable or exportable before adding advanced analytics.
 - Ensure missed days or incomplete periods do not erase prior history or permanently invalidate records.
 
-FocusOS should not copy gamification, blocking, social features, billing, or device-specific integrations unless they serve a clear personal operating-system need.
+ClarityOS should not copy gamification, blocking, social features, billing, or device-specific integrations unless they serve a clear personal operating-system need.
 
 ## 7. Dashboard Requirements
 
@@ -217,7 +217,7 @@ The default greeting may combine a configured greeting prefix, a time-based gree
 
 **Status: Planned / Partial.** Requirements are defined; comprehensive accessibility and localization verification remains outstanding.
 
-FocusOS must not assume English, Gregorian dates, a specific region, or a single time format.
+ClarityOS must not assume English, Gregorian dates, a specific region, or a single time format.
 
 Settings should support, as implemented and expanded over time:
 
@@ -298,7 +298,7 @@ The current foundation focuses on:
 - Multi-user collaboration.
 - Uncontrolled runtime plugin execution.
 
-These may be considered after the FocusOS foundation is stable and its domain interfaces, permissions, and data contracts are reliable.
+These may be considered after the ClarityOS foundation is stable and its domain interfaces, permissions, and data contracts are reliable.
 
 ## 14. Acceptance Criteria
 
@@ -354,7 +354,7 @@ The December 31 V1 beta focuses on verified authentication, Pages, tasks/calenda
 
 ## Professional design requirement and ownership
 
-The final FocusOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.
+The final ClarityOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.
 
 ## V1 backup acceptance
 

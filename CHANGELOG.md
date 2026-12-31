@@ -1938,3 +1938,8 @@ The closed mobile menu no longer receives keyboard focus. Escape closes the draw
 
 - Preserve user edits and shared Page associations during concurrent legacy imports. Stop on destination conflicts.
 - Avoid loading unrelated activity and full legacy collections to display counts.
+
+## ClarityOS branding and Hosting target
+
+- Rename the application to ClarityOS and target clarity-os.web.app within the existing focusos-7cd08 project. Preserve existing sign-in accounts, record paths, backup formats and repository identifiers.
+- Verify the new title, sign-in heading and release site in smoke tests. The Hosting preflight rejects the previous default site.

@@ -22,7 +22,7 @@ export default function SystemPreferences() {
     catch (e) { setError(e.message || "Unable to save preferences."); }
   }
   return <section className="card p-6 space-y-6">
-    <div><h3 className="font-semibold text-lg">Language & Region</h3><p className="text-xs text-parchment-300/70 mt-1">These settings control how FocusOS presents dates, times, language direction, greetings and accessibility.</p></div>
+    <div><h3 className="font-semibold text-lg">Language & Region</h3><p className="text-xs text-parchment-300/70 mt-1">These settings control how ClarityOS presents dates, times, language direction, greetings and accessibility.</p></div>
     <div className="grid md:grid-cols-2 gap-4">
       <label className="text-xs text-parchment-300">Application language<select value={preferences.language} onChange={(e) => update({ language: e.target.value })} className={`${inputClass} mt-1`}><option value="en">English</option><option value="ur">Urdu</option><option value="hi">Hindi</option><option value="ar">Arabic</option><option value="te">Telugu</option><option value="bn">Bengali</option></select></label>
       <label className="text-xs text-parchment-300">Locale<input value={preferences.locale} onChange={(e) => update({ locale: e.target.value })} className={`${inputClass} mt-1`} placeholder="en-IN" /></label>

@@ -14,6 +14,7 @@ const check = (success, env = {}) => {
 };
 try {
   const { hosting } = JSON.parse(readFileSync("firebase.json"));
+  assert.equal(hosting.site, "clarity-os");
   write("firebase.json", JSON.stringify({ hosting }));
   check(false);
   write(".env", [
@@ -36,7 +37,7 @@ try {
     check(false, { ...clean, ["VITE_FIREBASE_" + key]: "synthetic-private-value" });
   }
   check(false, { ...clean, VITE_FIREBASE_MESSAGING_SENDER_ID: "124" });
-  write("firebase.json", JSON.stringify({ hosting: { ...hosting, site: "wrong" } }));
+  write("firebase.json", JSON.stringify({ hosting: { ...hosting, site: "focusos-7cd08" } }));
   check(false, clean);
   const command = JSON.parse(readFileSync("package.json")).scripts["deploy:hosting"];
   assert.equal(command, "node scripts/build-release.mjs && firebase deploy --only hosting --project focusos-7cd08");

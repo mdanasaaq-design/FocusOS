@@ -1,7 +1,7 @@
 import { loadEnv } from "vite";
 import { readFileSync } from "node:fs";
 
-const project = "focusos-7cd08";
+const site = "clarity-os";
 const env = loadEnv("production", process.cwd(), "VITE_");
 const { hosting } = JSON.parse(readFileSync("firebase.json", "utf8"));
 const checks = {
@@ -21,7 +21,7 @@ if (env.VITE_FIREBASE_APP_ID?.split(":")[1] !== env.VITE_FIREBASE_MESSAGING_SEND
   invalid.push("app/sender mismatch");
 }
 if (env.VITE_FOCUSOS_E2E_TESTS) invalid.push("VITE_FOCUSOS_E2E_TESTS");
-if (hosting?.site !== project || hosting.public !== "dist") invalid.push("Hosting target");
+if (hosting?.site !== site || hosting.public !== "dist") invalid.push("Hosting target");
 if (invalid.length) {
   console.error("Production deployment blocked. Check", invalid.join(", "));
   process.exit(1);

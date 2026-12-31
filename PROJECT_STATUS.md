@@ -164,3 +164,7 @@ Draft PR #101 contains the scoped database reliability batch and personal journe
 The mobile navigation regression also covers keyboard focus, dismissal and a desktop round trip. Check the latest PR #101 run before using the candidate.
 
 PR #101 also includes legacy import integrity and release tooling. Verify the latest PR job results independently of earlier commits. Live configuration, rules/index provenance, Hosting rollback, release authorization and post-deployment acceptance are outstanding.
+
+## ClarityOS release target
+
+The owner confirmed clarity-os in the Firebase Hosting site list for focusos-7cd08. The new hostname requires a separate first-release fallback check. Preserve both previous sites. No deployment is implied.

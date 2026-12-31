@@ -1,4 +1,4 @@
-# FocusOS — UI Design System
+# ClarityOS — UI Design System
 
 > **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
@@ -10,7 +10,7 @@
 
 ## 1. Design principles
 
-The visual system preserves FocusOS's established dark, warm-neutral identity. It is deliberately restrained: clear hierarchy, readable content, purposeful accent colour and consistent interaction feedback. It must not drift toward decorative dashboards, gratuitous gradients or excessive card containers.
+The visual system preserves ClarityOS's established dark, warm-neutral identity. It is deliberately restrained: clear hierarchy, readable content, purposeful accent colour and consistent interaction feedback. It must not drift toward decorative dashboards, gratuitous gradients or excessive card containers.
 
 The system has five requirements:
 
@@ -24,7 +24,7 @@ The system has five requirements:
 
 ### 2.1 Colour roles
 
-The default palette is the existing FocusOS identity, now expressed as CSS custom properties and consumed by Tailwind semantic colour utilities.
+The default palette is the existing ClarityOS identity, now expressed as CSS custom properties and consumed by Tailwind semantic colour utilities.
 
 | Token family | Role | Default value |
 |---|---|---|
@@ -190,7 +190,7 @@ Use `MenuDisclosure` only for simple disclosure content. Do not add `role="menu"
 - Keep stroke weight consistent (approximately 1.75–2 px).
 - Decorative icons are hidden from assistive technology; icon-only controls require an accessible name.
 - Do not use emoji as a substitute for interface icons.
-- Preserve the FocusOS mark and established brand palette. The favicon uses the same orbital mark as the application Logo.
+- Preserve the ClarityOS mark and established brand palette. The favicon uses the same orbital mark as the application Logo.
 - `public/icons.svg` contains third-party brand/social marks; it is not the general UI icon catalogue.
 
 ## 7. Accessibility baseline

@@ -20,7 +20,7 @@ async function submitTaskForm(page, form = null) {
   await taskForm.getByRole("button", { name: "Add task", exact: true }).click();
 }
 
-test.describe("FocusOS core regression", () => {
+test.describe("ClarityOS core regression", () => {
   test("protected routes require authentication and survive logout/re-login", async ({ page }) => {
     await page.goto("/settings/configuration");
 
@@ -80,16 +80,16 @@ test.describe("FocusOS core regression", () => {
       await helper.createAccount(credentials.email, credentials.password);
     }, accountB);
 
-    await expect(page.getByRole("heading", { name: "Let's make FocusOS yours" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Let's make ClarityOS yours" })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
 
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByPlaceholder("What should FocusOS call you?").fill("Account B");
+    await page.getByPlaceholder("What should ClarityOS call you?").fill("Account B");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
+    await page.getByRole("button", { name: "Enter ClarityOS", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: "Pages", exact: true }).click();
     await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
@@ -142,15 +142,15 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="password"]').fill(password);
     await page.getByRole("button", { name: "Create account", exact: true }).click();
 
-    await expect(page.getByRole("heading", { name: "Let's make FocusOS yours" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Let's make ClarityOS yours" })).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByPlaceholder("What should FocusOS call you?").fill("Profile Test");
+    await page.getByPlaceholder("What should ClarityOS call you?").fill("Profile Test");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByPlaceholder(/Personal, Work, Project/).fill("Onboarding First Page");
-    await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
+    await page.getByRole("button", { name: "Enter ClarityOS", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: "Pages", exact: true }).click();
     await expect(page.getByText("Onboarding First Page", { exact: true })).toBeVisible();
@@ -325,7 +325,7 @@ test.describe("FocusOS core regression", () => {
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(backup)),
     };
-    await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);
+    await page.getByLabel("Select ClarityOS JSON backup").setInputFiles(backupFile);
     await expect(page.getByText(/1 record detected in version 3 backup/)).toBeVisible();
 
     page.once("dialog", (dialog) => dialog.accept());
@@ -335,7 +335,7 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("button", { name: restoredName, exact: true })).toBeVisible();
 
     await page.goto("/settings");
-    await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);
+    await page.getByLabel("Select ClarityOS JSON backup").setInputFiles(backupFile);
     await expect(page.getByText(/1 record detected in version 3 backup/)).toBeVisible();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Restore missing records" }).click();
@@ -364,7 +364,7 @@ test.describe("FocusOS core regression", () => {
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(legacyBackup)),
     };
-    await page.getByLabel("Select FocusOS JSON backup").setInputFiles(legacyFile);
+    await page.getByLabel("Select ClarityOS JSON backup").setInputFiles(legacyFile);
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 

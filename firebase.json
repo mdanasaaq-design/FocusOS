@@ -9,7 +9,7 @@
     "ui": { "enabled": true, "port": 4000 }
   },
   "hosting": {
-    "site": "focusos-7cd08",
+    "site": "clarity-os",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "headers": [{

@@ -482,7 +482,7 @@ export default function Pages() {
             <button type="button" onClick={handleArchive} disabled={saving} className="px-4 py-2 rounded-lg border border-ink-600 text-sm">{selectedPage.archived ? "Restore Page" : "Archive Page"}</button>
             <button type="button" onClick={handleTrash} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-ink-600 text-clay-400 text-sm"><Trash2 size={15} /> Move to Trash</button>
           </div>
-        </section> : <section className="card p-10 text-center text-sm text-parchment-300/60">{pagesLoading ? "Loading your Pages…" : pagesLoadError ? "Unable to load your Pages." : "Create a Page to start building FocusOS."}</section>}
+        </section> : <section className="card p-10 text-center text-sm text-parchment-300/60">{pagesLoading ? "Loading your Pages…" : pagesLoadError ? "Unable to load your Pages." : "Create a Page to start building ClarityOS."}</section>}
       </div>
     </div>
   );

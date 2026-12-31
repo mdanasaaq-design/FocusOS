@@ -1,4 +1,4 @@
-# FocusOS — UX and Interaction Specification
+# ClarityOS — UX and Interaction Specification
 
 > **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
@@ -9,7 +9,7 @@
 
 ## 1. Product experience principles
 
-FocusOS is a configurable Personal Operating System. It must help a person organise their own life and work without assuming a student, profession, household structure, productivity method or predefined category.
+ClarityOS is a configurable Personal Operating System. It must help a person organise their own life and work without assuming a student, profession, household structure, productivity method or predefined category.
 
 The experience must be:
 
@@ -28,7 +28,7 @@ The product should feel like one coherent operating environment, not a collectio
 
 ### 2.1 Primary system areas
 
-FocusOS has four fixed system areas:
+ClarityOS has four fixed system areas:
 
 1. **Dashboard** — a personalised overview of information the user chooses to see.
 2. **Pages** — the canonical place to create, organise, configure and manage user Pages.

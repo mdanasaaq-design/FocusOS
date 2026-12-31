@@ -1,4 +1,4 @@
-name: FocusOS CI
+name: ClarityOS CI
 
 on:
   push:

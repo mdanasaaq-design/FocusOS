@@ -1,19 +1,21 @@
-# FocusOS
+# ClarityOS
+
+Previously FocusOS. The GitHub repository remains `mdanasaaq-design/FocusOS`. Existing backups and Firebase accounts remain compatible. The Hosting target is `clarity-os` in project `focusos-7cd08`.
 
 > **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 ## Current development status — 2026-12-30
 
-FocusOS is an existing React/Vite/Firebase Personal Operating System. The goal is to finish the existing product, preserve working behavior and user data, and avoid rebuilding stable modules.
+ClarityOS is an existing React/Vite/Firebase Personal Operating System. The goal is to finish the existing product, preserve working behavior and user data, and avoid rebuilding stable modules.
 
 **Main source baseline at start of this reconciliation:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Its mainline CI passed on this exact SHA (run #51945479421).
 
 **Current execution:** Phases 0–3 and Phase 5 are complete and accepted. Phase 4 remains parked by product-owner direction; it is not complete and is not a dependency gate. Phase 6 — Database and backend foundation is next. PR #97 and PR #99 are unmerged Phase 4 candidates and are not active execution branches. See `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`. PR #92 is closed as superseded by PR #93.
 
-FocusOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
+ClarityOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
 
-> **FocusOS provides the tools; the user builds their own FocusOS.**
+> **ClarityOS provides the tools; the user builds their own ClarityOS.**
 
 
 ## Project documentation and execution plan
@@ -45,18 +47,18 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 
 ## Project identity
 
-- **Name:** FocusOS
+- **Name:** ClarityOS
 - **Repository:** `mdanasaaq-design/FocusOS`
 - **Stack:** React + Vite + Tailwind CSS + Firebase
 - **Firebase:** Authentication, Cloud Firestore, Hosting
-- **Production:** `https://focusos-7cd08.web.app`
+- **Planned Hosting URL:** `https://clarity-os.web.app`
 - **Default branch:** `main`
 
 The approved long-term direction includes optional guided life experiences (career, study, time/routine, exercise/yoga, wellness and other user-defined areas) and accessible instructional motion. These are future-phase requirements, not existing functionality. See the roadmap and guided experiences specification.
 
 ## Product philosophy
 
-FocusOS is not a fixed student-only productivity app. It is a personal OS where users decide what their Pages contain and which capabilities they need.
+ClarityOS is not a fixed student-only productivity app. It is a personal OS where users decide what their Pages contain and which capabilities they need.
 
 The core rule is:
 
@@ -95,7 +97,7 @@ These areas exist in the repository, but implementation and verification status 
 
 ## Architecture
 
-FocusOS follows a **Pages + Nodes + Tools + Records** model:
+ClarityOS follows a **Pages + Nodes + Tools + Records** model:
 
 1. **Pages** are configurable user-created workspaces and may contain multiple tool views.
 2. **Nodes** are universal user-defined objects with an independent hierarchy and preserved value/history data.
@@ -156,7 +158,7 @@ node scripts/test-progress.mjs
 
 ```bash
 npm run build
-firebase deploy --only hosting --project focusos-7cd08
+npm run deploy:hosting
 ```
 
 Rules only:
@@ -169,7 +171,7 @@ firebase deploy --only firestore:rules --project focusos-7cd08
 
 - `AGENTS.md` — repository-wide workflow, safety, and completion rules
 - `CLAUDE.md` — Claude's documentation and independent-review brief
-- `rules.md` — FocusOS-specific product, data, capability, UI, and deployment rules
+- `rules.md` — ClarityOS-specific product, data, capability, UI, and deployment rules
 - `prd.md` — intended product behavior and acceptance criteria
 - `architecture.md` — technical contracts, domain boundaries, and data-integrity rules
 - `TECH_STACK.md` — approved technology stack and runtime constraints
@@ -223,7 +225,7 @@ The next source work is Phase 6 database/backend preflight and the pending owner
 
 ## Documentation index and retired material
 
-FocusOS maintains 27 Markdown files. Keep the roadmap, PRD, architecture, design system and release plan authoritative; the research and evidence files provide context, not competing instructions.
+ClarityOS maintains 27 Markdown files. Keep the roadmap, PRD, architecture, design system and release plan authoritative; the research and evidence files provide context, not competing instructions.
 
 Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance. Eight superseded snapshots were removed from the active tree; restore or read them only to investigate a historical decision:
 

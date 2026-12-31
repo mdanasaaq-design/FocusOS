@@ -1,4 +1,4 @@
-# FocusOS — Guided Life Experiences
+# ClarityOS — Guided Life Experiences
 
 **Status:** owner-approved future direction, implementation assigned to Phase 12 after stable core release. Not required for December 31 V1 beta.  
 **Authority:** PRD, architecture, product direction, design and roadmap; this is a specific contract for optional guided experiences.

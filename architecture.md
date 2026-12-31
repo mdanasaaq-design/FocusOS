@@ -1,4 +1,4 @@
-# FocusOS — Architecture
+# ClarityOS — Architecture
 
 > **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
@@ -7,13 +7,13 @@
 
 ## 1. Purpose and Status
 
-This document defines the technical architecture FocusOS is moving toward: the main concepts, their boundaries, their relationships, the responsibilities of each system layer, and the rules that protect data integrity.
+This document defines the technical architecture ClarityOS is moving toward: the main concepts, their boundaries, their relationships, the responsibilities of each system layer, and the rules that protect data integrity.
 
 It is an architectural target and implementation record, not a claim that every described capability is complete. The current application contains separate Page and Node data models, a central Tool Registry, a standalone launcher/runtime, Page-embedded tool views, and Firebase/Firestore persistence. Coverage varies by tool; remaining gaps are tracked in the phase plan and verification record.
 
 Use these documents for their distinct purposes:
 
-- `AGENTS.md` and `rules.md` — repository workflow and FocusOS-specific rules.
+- `AGENTS.md` and `rules.md` — repository workflow and ClarityOS-specific rules.
 - `prd.md` — product requirements and intended user experience.
 - `architecture.md` — technical concepts, boundaries, contracts, and rules.
 - `TECH_STACK.md` — approved runtime/dependency stack and operational constraints.
@@ -30,7 +30,7 @@ When implementation differs from the target, record the difference as implementa
 
 ## 2. Architectural Principles
 
-1. **User-defined structure:** FocusOS must not force users into predefined life categories or workflows.
+1. **User-defined structure:** ClarityOS must not force users into predefined life categories or workflows.
 2. **Distinct concepts:** Pages organize workspaces; Nodes represent general-purpose organizational entities; tools provide functionality; specialized records store operational data; views present data.
 3. **One source of truth:** A record displayed in multiple places remains one record. A view or Page must not create an accidental duplicate.
 4. **Separate hierarchies:** Page parent-child relationships and Node parent-child relationships serve different purposes and remain separate.
@@ -107,7 +107,7 @@ The target architecture uses a controlled registry for built-in tools and capabi
 
 ### 3.7 Fixed System Areas
 
-FocusOS has four fixed system areas:
+ClarityOS has four fixed system areas:
 - **Dashboard** — renders the user's configured overview.
 - **Pages** — creates, organizes, and navigates workspaces.
 - **Calendar** — provides calendar and scheduling surfaces.
@@ -474,7 +474,7 @@ Analytics date windows must be derived from the configured timezone's local date
 
 ## 16. Layered implementation and file ownership
 
-FocusOS is developed in dependency order: product/audit → architecture contracts → UX → UI system → frontend shell → authentication → database/backend → core Pages/Nodes/Tools platform → feature modules → Dashboard integration → product-wide hardening → release.
+ClarityOS is developed in dependency order: product/audit → architecture contracts → UX → UI system → frontend shell → authentication → database/backend → core Pages/Nodes/Tools platform → feature modules → Dashboard integration → product-wide hardening → release.
 
 The active sequence and phase exit gates live only in docs/MASTER_DEVELOPMENT_ROADMAP.md. The primary owner of each current file is recorded in docs/FILE_OWNERSHIP_MATRIX.md. A file is frozen after its owner phase passes acceptance. Later phases consume its stable interface rather than repeatedly redesigning it. Reopening a frozen file is permitted only for a reproduced defect, security/data-integrity issue or approved contract change, with a recorded reason and regression coverage.
 
