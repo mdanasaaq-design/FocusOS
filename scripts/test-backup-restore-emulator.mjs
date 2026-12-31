@@ -187,6 +187,19 @@ try {
   assert.equal((await getDoc(doc(db, "users", sourceUid, "nodes", "node-fixture", "values", "value-fixture"))).exists(), true);
   assert.equal((await getDoc(doc(db, "users", sourceUid, "nodes", "node-fixture", "activity", "activity-fixture"))).exists(), true);
 
+  const large = writeBatch(db);
+  for (let i = 0; i < 100; i++) {
+    large.set(doc(db, "users", sourceUid, "tasks", "task-" + i), { number: i });
+    large.set(doc(db, "users", sourceUid, "nodes", "node-fixture", "activity", "entry-" + i), { number: i });
+  }
+  await large.commit();
+  const paged = await createFocusOSBackup(sourceUid);
+  for (const rows of [paged.tasks, paged.nodes[0].activity]) {
+    assert.equal(rows.length, 101);
+    assert.equal(new Set(rows.map(row => row.id)).size, 101);
+  }
+  console.log("PASS Firestore pagination across task and nested history boundaries");
+
   // Test concurrent activation on a disposable owner after restore checks.
   const api = await vite.ssrLoadModule("/src/lib/data.js");
   const owner = sourceUid;

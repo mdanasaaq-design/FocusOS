@@ -1,5 +1,7 @@
 # ClarityOS — Guided Life Experiences
 
+**[Expanded V1](../prd.md#expanded-v1-planner)** — V1 visualizes logged sets and trained areas with accessible labels. Phase 12 adds reviewed teaching content, movement instruction and optional coaching. Keep tracking usable without guides.
+
 **Status:** owner-approved future direction, implementation assigned to Phase 12 after stable core release. Not required for December 31 V1 beta.  
 **Authority:** PRD, architecture, product direction, design and roadmap; this is a specific contract for optional guided experiences.
 

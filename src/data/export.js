@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import { collection, doc, documentId, getDoc, getDocs, limit, orderBy, query, startAfter } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { BACKUP_COLLECTIONS, BACKUP_DOCUMENTS } from "./exportManifest.js";
 
@@ -24,10 +24,20 @@ function readRecord(snapshot, isNode = false) {
   return { ...data, id: snapshot.id, ...(Object.keys(fields).length ? { $fields: fields } : {}) };
 }
 
-async function getUserCollection(uid, name) {
-  const snapshot = await getDocs(collection(db, "users", uid, name));
-  requireSynced(snapshot);
-  return snapshot.docs.map((item) => readRecord(item, name === "nodes"));
+const PAGE_SIZE = 100;
+const NODE_BATCH_SIZE = 4;
+
+async function readCollection(ref, isNode = false) {
+  const records = [];
+  let cursor;
+  while (true) {
+    const page = await getDocs(query(ref, orderBy(documentId()),
+      ...(cursor ? [startAfter(cursor)] : []), limit(PAGE_SIZE)));
+    requireSynced(page);
+    for (const item of page.docs) records.push(readRecord(item, isNode));
+    if (page.size < PAGE_SIZE) return records;
+    cursor = page.docs.at(-1);
+  }
 }
 
 async function getUserDoc(uid, name, id = "main") {
@@ -36,10 +46,20 @@ async function getUserDoc(uid, name, id = "main") {
   return snapshot.exists() ? readRecord(snapshot) : null;
 }
 
-async function getNodeSubcollection(uid, nodeId, name) {
-  const snapshot = await getDocs(collection(db, "users", uid, "nodes", nodeId, name));
-  requireSynced(snapshot);
-  return snapshot.docs.map((item) => readRecord(item, name === "nodes"));
+async function readNodeHistory(uid, nodes) {
+  const result = [];
+  for (let i = 0; i < nodes.length; i += NODE_BATCH_SIZE) {
+    const batch = nodes.slice(i, i + NODE_BATCH_SIZE);
+    result.push(...await Promise.all(batch.map(async node => {
+      const path = ["users", uid, "nodes", node.id];
+      const [values, activity] = await Promise.all([
+        readCollection(collection(db, ...path, "values")),
+        readCollection(collection(db, ...path, "activity")),
+      ]);
+      return { ...node, values, activity };
+    })));
+  }
+  return result;
 }
 
 function downloadJson(filename, data) {
@@ -57,20 +77,12 @@ export async function createFocusOSBackup(uid) {
   if (!uid) throw new Error("uid is required.");
   const startedAt = new Date().toISOString();
   const [collectionEntries, documentEntries] = await Promise.all([
-    Promise.all(BACKUP_COLLECTIONS.map(async (name) => [name, await getUserCollection(uid, name)])),
+    Promise.all(BACKUP_COLLECTIONS.map(async (name) => [name, await readCollection(collection(db, "users", uid, name), name === "nodes")])),
     Promise.all(BACKUP_DOCUMENTS.map(async ({ key, collectionName, id }) => [key, await getUserDoc(uid, collectionName, id)])),
   ]);
   const collections = Object.fromEntries(collectionEntries);
   const documents = Object.fromEntries(documentEntries);
-  const nodesWithHistory = await Promise.all(
-    (collections.nodes || []).map(async (node) => {
-      const [values, nodeActivity] = await Promise.all([
-        getNodeSubcollection(uid, node.id, "values"),
-        getNodeSubcollection(uid, node.id, "activity"),
-      ]);
-      return { ...node, values, activity: nodeActivity };
-    }),
-  );
+  const nodesWithHistory = await readNodeHistory(uid, collections.nodes);
   return encodeValue({
     startedAt,
     consistency: "best-effort",

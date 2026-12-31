@@ -3,8 +3,23 @@
 **Last reconciled:** 2026-12-30  
 **Execution authority:** this document is the sole active phase sequence.  
 **Product goal:** a configurable, motivating personal operating system that lets a person plan, act, learn, track and reflect across their life.  
-**Next engineering phase:** Phase 6 — database/backend foundation. Phases 0–3 and 5 are accepted; Phase 4 remains parked.  
-**Near-term release target:** December 31, 2026 personal beta, defined in [RELEASE_V1_2026-12-31.md](RELEASE_V1_2026-12-31.md). The target is conditional on acceptance tests, not a promise of a complete public product.
+**Active engineering phase:** Phase 6 — database/backend foundation. Phases 0–3 and 5 are accepted; Phase 4 remains parked.
+**Original beta target:** December 31, 2026 personal beta, defined in [RELEASE_V1_2026-12-31.md](RELEASE_V1_2026-12-31.md). The target is conditional on acceptance tests, not a promise of a complete public product.
+
+## Expanded V1 delivery order
+
+Use the [planner acceptance scenarios](../prd.md#expanded-v1-planner) for full V1. The milestone table below tracks increments within that release. Earlier December gates apply to the beta only.
+
+| Phase | Deliver in order | Exit evidence in addition to existing gates |
+| --- | --- | --- |
+| 6 | Bound backup reads, test recovery, address growing daily Page values and audit remaining queries | Round-trip large histories, reject stale exports and prove owner isolation |
+| 7 | Stable record identities, retry safety, lifecycle and trusted-device draft reconciliation | Interrupted saves, account switch and conflict tests preserve records |
+| 8 | Capture and Top 3, timeline, recurrence and rollover, linked goals and workout logs, optional Page templates | Confirm a plan, move it, undo it, complete it and reload without duplicates |
+| 9 | Today cards, responsive layout editor and cross-view progress | Save and cancel on phone and desktop, verify shared totals and independent layouts |
+| 10 | Accessibility, motion, offline recovery, performance and visual review | Touch and keyboard parity, reduced motion, reconnect and device coverage |
+| 11 | Review the same release candidate through CI, recovery rehearsal and owner approval | Verify deployment identity, smoke tests and fallback before acceptance |
+
+Deliver one tested journey at a time. Reuse the same fixture from capture through recovery. Keep Phase 4 parked. Phase 12 retains instructional experiences. Phase 14 retains installability and advanced sync.
 
 ## Product north star
 
@@ -30,7 +45,7 @@ Product requirements: `prd.md`, `PRODUCT_DIRECTION.md`; architecture: `architect
 | V1.2 / integrated everyday tools | Phases 8 and 9: dependable calendar/tasks, focus, habits, goals, workouts/measurements, coherent Today and Dashboard | Verified cross-screen workflows, correct recurrence/timezone, nonduplicate progress data. |
 | V1.3 / polished release candidate | Phase 10 and 11: mobile, UI and accessibility, dependency review, performance, verified deployment | Exact-candidate security, usability and release gates; explicit approval. |
 | V2 / guided life experiences | Phase 12: optional career/study, schedules, wellbeing and fitness templates; evidence-reviewed instructional animations/media; reflection and intentional personalization | Tested guided workflows, licensed media, safe instructions, accessible reduced-motion fallback. |
-| V4 / advanced ownership and extensibility | Phase 14: PWA/offline and sync improvements, export/import interoperability, bounded integrations | Evidence of user demand and compatibility; no expansion into multi-user sharing or paid services without a separate decision. |
+| V4 / advanced ownership and extensibility | Phase 14: PWA and advanced sync improvements, export/import interoperability, bounded integrations | Evidence of user demand and compatibility; no expansion into multi-user sharing or paid services without a separate decision. |
 
 V3 and Phase 13 are retired identifiers. Phase 14 follows Phase 12 directly. Keep the existing numbering for traceability.
 
@@ -48,9 +63,9 @@ Not complete, not a prerequisite. PR #97 failed historical browser acceptance (1
 
 PR #98 exact application head `6c81a6d5ea135334f05d665eeac769925dab7028` passed CI #51607950411. Final branch head `3212463b770d5686d77b46efe6a9f3eb701fd5a0` passed #51609053949. Sign-in/out, signup, remembered/expired sessions, UID switching, recovery, retry-safe onboarding and password recovery verified; 30 browser tests passed. Preserve the existing UID-bound behavior and first-release single-owner model.
 
-## Phase 6 — database/backend (NEXT)
+## Phase 6 — database/backend (ACTIVE)
 
-Preflight first: reconcile candidate documentation, inventory callers, query/index/legacy adapter contracts, reproduce failures on emulators and map tests. Owner decision AUD-061: recommend clearly labeled best-effort non-atomic export at no added cost; do not change its guarantee or introduce billing/PITR without explicit decision. Then:
+Preflight first: reconcile candidate documentation, inventory callers, query/index/legacy adapter contracts, reproduce failures on emulators and map tests. AUD-061 resolved. Keep clearly labeled best-effort non-atomic export at no added cost; do not change its guarantee or introduce billing/PITR without explicit decision. Then:
 - Validate every restore record's Firestore document-size limit (AUD-056), preserve Timestamp semantics and versioned backwards compatibility (AUD-064), acceptance of export consistency (AUD-061).
 - Bound Timetable activation/completion/listener reads and writes (AUD-065/066), Dashboard legacy reads (AUD-072), and Page daily values growth (AUD-082); use cursor/date bounds where semantics allow, no silent truncation.
 - Reconcile indexes, authorization, validated fields, migration compatibility, recovery and all existing backup manifest families. No loss or silent rewrite of existing data.
@@ -90,7 +105,7 @@ Implement opt-in, editable template experiences using reusable tools for career,
 
 ## Phase 14 — ownership, mobility and long-term improvement (PLANNED)
 
-Explore installable PWA, trusted-device offline cache plus conflict/reconciliation behavior, portable exports, read-only calendar/approved integrations and richer relationships only when justified by real use. No native rewrite, multi-user sharing, background push, unverified clinical feature or paid service until a separately approved decision and test plan. Keep user control and an accessible, fully functional base when optional features are off.
+Explore installable PWA, advanced sync beyond V1 trusted-device recovery, portable exports, read-only calendar/approved integrations and richer relationships only when justified by real use. No native rewrite, multi-user sharing, background push, unverified clinical feature or paid service until a separately approved decision and test plan. Keep user control and an accessible, fully functional base when optional features are off.
 
 ## Current facts and decisions
 

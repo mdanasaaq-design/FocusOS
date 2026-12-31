@@ -1,7 +1,6 @@
-# FocusOS — File Ownership and Phase Allocation Matrix
+# ClarityOS — File Ownership and Phase Allocation Matrix
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
+**[Expanded V1](../prd.md#expanded-v1-planner)** — P6 owns src/data/backupCodec.js and export pagination. The shared scripts/support/fakeFirestore.mjs fixture gains document-ID pagination solely for P6 regression coverage. P7 owns retry integrity, P8 planner behavior and P9 dashboard layout.
 
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
 **Baseline inventory:** 150 tracked files; 77 files under src/  
@@ -303,7 +302,7 @@ If the repository tree changes, update this matrix in the same commit that adds,
 
 ## Current execution ownership — 2026-12-26
 
-Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction; PR #97 and PR #99 are open/unmerged and are not active execution branches. For current execution, former Phase 4 tasks remain redistributed: Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts and lifecycle; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns deferred shell/navigation/preferences presentation, responsive behavior, accessibility and other deferred presentation work. Phase 8 owns AUD-086. Phase 5 Auth/UID isolation/onboarding recovery is accepted and verified on exact head `6c81a6d5ea135334f05d665eeac769925dab7028`. Phase 6 is next. The master roadmap is authoritative for task-level allocation.
+Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction; PR #97 and PR #99 are open/unmerged and are not active execution branches. For current execution, former Phase 4 tasks remain redistributed: Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts and lifecycle; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns deferred shell/navigation/preferences presentation, responsive behavior, accessibility and other deferred presentation work. Phase 8 owns AUD-086. Phase 5 Auth/UID isolation/onboarding recovery is accepted and verified on exact head `6c81a6d5ea135334f05d665eeac769925dab7028`. Phase 6 is active. The master roadmap is authoritative for task-level allocation.
 
 The 150-file / 77-source-file inventory above is the 2026-12-08 ownership baseline, not the current tree. Current main contains 156 tracked files, including 76 under `src/`. New files must be assigned as they are added; update this matrix with future file additions/removals rather than treating the historical baseline counts as current.
 

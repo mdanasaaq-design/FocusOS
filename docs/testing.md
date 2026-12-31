@@ -1,7 +1,6 @@
+**[Expanded V1](../prd.md#expanded-v1-planner)** — Cover exact and partial backup pages, dropped connectivity and duplicate confirmation. Exercise touch, keyboard and reduced motion. Move Gym onto a meeting, resolve the conflict, undo, reload and verify the same ID. Test offline account isolation and conflicting edits.
+
 ## 2026-12-24 — Phase 5 exact-head verification passed
-
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
 
 - `npm test` now includes `tests/onboarding.test.js`, covering write ordering, incomplete state after a failed config write, recovery after a Page write committed but its acknowledgement was lost, stable first-Page identity, and the optional blank first Page.
 - Authenticated Playwright coverage includes sign-in/out and protected routes, direct account A-to-B switching without protected data leakage, password reset with identical user-facing responses for existing and unknown email addresses, and first-Page onboarding persistence across reload.

@@ -1,9 +1,8 @@
 # ClarityOS
 
+**[Expanded V1](prd.md#expanded-v1-planner)** — Plan the day in plain words, select three priorities, adjust time blocks and review progress from a personal Today dashboard. These are expanded V1 targets. The hosted personal beta covers a smaller daily loop.
+
 Previously FocusOS. The GitHub repository remains `mdanasaaq-design/FocusOS`. Existing backups and Firebase accounts remain compatible. The Hosting target is `clarity-os` in project `focusos-7cd08`.
-
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
 
 ## Current development status — 2026-12-30
 
@@ -11,7 +10,7 @@ ClarityOS is an existing React/Vite/Firebase Personal Operating System. The goal
 
 **Main source baseline at start of this reconciliation:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Its mainline CI passed on this exact SHA (run #51945479421).
 
-**Current execution:** Phases 0–3 and Phase 5 are complete and accepted. Phase 4 remains parked by product-owner direction; it is not complete and is not a dependency gate. Phase 6 — Database and backend foundation is next. PR #97 and PR #99 are unmerged Phase 4 candidates and are not active execution branches. See `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`. PR #92 is closed as superseded by PR #93.
+**Current execution:** Phases 0–3 and Phase 5 are complete and accepted. Phase 4 remains parked by product-owner direction; it is not complete and is not a dependency gate. Phase 6 — Database and backend foundation is active. PR #97 and PR #99 are unmerged Phase 4 candidates and are not active execution branches. See `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`. PR #92 is closed as superseded by PR #93.
 
 ClarityOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
 
@@ -215,13 +214,13 @@ firebase.json         Firebase configuration
 
 The Firebase Web configuration is embedded into the Vite bundle at build time. Before building for production, populate the local `.env` file with the six `VITE_FIREBASE_*` values from **Firebase Console → Project settings → General → Your apps → Web app configuration**. In particular, `VITE_FIREBASE_API_KEY` must be the valid Web API key for project `focusos-7cd08`; do not use emulator/demo values in a production build.
 
-**Deployment is currently blocked by open release-gate findings.** The preflight does not mirror Vite's production environment-file precedence (AUD-060), and the Hosting script does not explicitly pin the Firebase project (AUD-079). Do not run `npm run deploy:hosting` or change Firestore rules until these findings are corrected and the owner explicitly approves the operation.
+**Deployment requires fresh approval.** The current preflight uses Vite production environment loading and the Hosting script pins the project. Recheck Web app ownership, rules, indexes, rollback and the candidate before any new release.
 
-For any future authorized manual deployment, always specify `--project focusos-7cd08` explicitly as shown above. After the deployment workflow is corrected and approved, verify the deployed app with the production smoke workflow. A successful HTTP response is not sufficient: the smoke test must confirm that the sign-in screen or authenticated navigation actually renders.
+For any future authorized manual deployment, always specify `--project focusos-7cd08` explicitly as shown above. After an approved release, verify the deployed app with the production smoke workflow. A successful HTTP response is not sufficient: the smoke test must confirm that the sign-in screen or authenticated navigation actually renders.
 
 ## Release target and next action
 
-The next source work is Phase 6 database/backend preflight and the pending owner decision on backup consistency (AUD-061). The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences and later mobility/ownership milestones.
+Continue Phase 6 recovery and query checks. AUD-061 selected best-effort exports. The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences and later mobility/ownership milestones.
 
 ## Documentation index and retired material
 

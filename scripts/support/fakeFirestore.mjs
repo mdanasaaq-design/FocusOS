@@ -8,10 +8,12 @@
 //   a missing document) nothing in that batch is applied.
 // - "in" and "array-contains-any" reject more than 10 values, which is the
 //   chunk size the data layer assumes. Firestore's real limit may be higher.
-// - Ordering, limits, listeners and security rules are NOT modelled. Rules are
+// - Only ascending document ID pagination models ordering and limits. Listeners and security rules are omitted. Rules are
 //   covered by scripts/test-firestore-rules.mjs against the real emulator.
 
 const state = {
+  reads: [],
+  pageMetadata: null,
   docs: new Map(), // "users/u/pages/p1" -> plain object
   commitCount: 0,
   failCommitAt: null, // 1-based commit number that should throw
@@ -26,6 +28,8 @@ const state = {
 
 export const fake = {
   reset() {
+    state.reads = [];
+    state.pageMetadata = null;
     state.docs.clear();
     state.commitCount = 0;
     state.failCommitAt = null;
@@ -54,6 +58,8 @@ export const fake = {
     state.failWriteError = error;
   },
   clearWriteFailure() { state.failWriteAt = null; state.failWriteError = null; },
+  setPageMetadata(callback) { state.pageMetadata = callback; },
+  get reads() { return state.reads.slice(); },
   get commitCount() { return state.commitCount; },
   get writeLog() { return state.writeLog.map((entry) => ({ ...entry })); },
   clearWriteLog() { state.writeLog = []; },
@@ -101,6 +107,7 @@ export const doc = (first, ...segments) => {
 export const where = (field, op, value) => ({ type: "where", field, op, value });
 export const orderBy = (field, dir) => ({ type: "orderBy", field, dir });
 export const limit = (n) => ({ type: "limit", n });
+export const startAfter = (snapshot) => ({ type: "startAfter", path: snapshot.ref.path });
 export const documentId = () => "__name__";
 export const query = (source, ...constraints) => ({ type: "query", source, constraints });
 
@@ -122,10 +129,20 @@ function matches(data, { field, op, value }) {
 export async function getDocs(source) {
   const colPath = source.type === "query" ? source.source.path : source.path;
   const wheres = source.type === "query" ? source.constraints.filter((c) => c.type === "where") : [];
-  const docs = fake.list(colPath)
+  let docs = fake.list(colPath)
     .filter((path) => wheres.every((w) => w.field === "__name__" ? true : matches(state.docs.get(path), w)))
     .map(snapshotOf);
-  return { docs, size: docs.length, empty: docs.length === 0 };
+  const constraints = source.constraints || [];
+  if (constraints.some(c => c.type === "orderBy" && c.field === "__name__")) {
+    docs.sort((a, b) => Buffer.compare(Buffer.from(a.id), Buffer.from(b.id)));
+    const after = constraints.find(c => c.type === "startAfter");
+    if (after) docs = docs.filter(d => Buffer.compare(Buffer.from(d.ref.path), Buffer.from(after.path)) > 0);
+    const cap = constraints.find(c => c.type === "limit");
+    if (cap) docs = docs.slice(0, cap.n);
+  }
+  state.reads.push({ colPath, count: docs.length });
+  const metadata = state.pageMetadata?.(colPath, constraints.some(c => c.type === "startAfter"));
+  return { docs, size: docs.length, empty: docs.length === 0, metadata };
 }
 export async function getDoc(ref) { return snapshotOf(ref.path); }
 

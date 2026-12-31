@@ -1,15 +1,28 @@
 # ClarityOS — Product Requirements Document
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+## Expanded V1 planner
 
+A person can describe tomorrow, choose three priorities, adjust the day with one hand and see progress across their life. The following outcomes define the expanded release. The December personal beta remains a historical subset.
+
+| Reference and interaction | Acceptance scenario |
+| --- | --- |
+| Ten Things, 00:07–00:16 · Capture | Enter “Gym tomorrow at 7 am, study for two hours, call Ahmed at 4 pm”. Preview three editable entries with local dates. Ask about the missing study start. Cancel writes nothing. Confirm twice creates one set. Rank three tasks, complete one and retain the order on reload. |
+| MOTIV, 00:00–00:20 · Plan | Switch day, week and month. Drag Gym into a gap or change its duration. Preview start, end and priority. A collision names the blocking event and prevents a silent overwrite. Show available minutes, offer an alternative, and support undo. Review unfinished items before carrying them forward. |
+| Bhojon, 00:00–00:04 · Personalize | Add, hide, move and resize Today cards in edit mode. Other cards make room and snap into place. Cancel restores the prior arrangement. Save and reload phone and desktop layouts independently. |
+| 2027 Planner, 00:03–00:29 · Act | Schedule a workout from a routine. Log sets, reps and weights. Show trained areas on front/back views with text equivalents. Review today, seven and thirty days. Completing a linked step once updates Today, weekly totals and the goal. Undo reverses that contribution. |
+| Ten Things, 00:17–00:45 · Reflect | Check in on mood and energy, record gratitude, review habits and explain why a goal matters. Break yearly goals into monthly and weekly steps. Show completed versus total steps or measured progress. Reopen Today offline on an opted-in device and reconcile changes safely. |
+
+Optional V1 modules include manual income, expenses and savings summaries, books, trips, meal plans, visual boards, sleep, hydration, nutrition and body measurements. Build on Pages and typed fields. Each module can be disabled without losing records. Test creation, editing, history, recovery and removal from Today independently. Instructional coaching and advanced integrations stay later.
+
+Use original ClarityOS visuals. The references describe interaction quality. External AI, bank connections and paid services have no authorization here.
 
 **Execution note:** Product requirements are defined here; implementation order and current phase status are governed by docs/MASTER_DEVELOPMENT_ROADMAP.md and PROJECT_STATUS.md. A requirement is not complete merely because a corresponding screen or code module exists.
 
 
 
-## Current execution direction — 2026-12-30
+## Current execution direction
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product Vision
 
@@ -350,7 +363,7 @@ A first-run user may start blank or choose an editable opt-in template after the
 Use reusable Tools and optional template definitions. Instructional exercise/yoga animations must illustrate actual technique, sourced and reviewed with rights to use; provide text/static mode, playback controls, accessibility and safe content boundaries. Routine guidance remains optional, configurable and non-diagnostic. Positive feedback uses meaningful progress and recovery rather than guilt or engagement traps. See `docs/GUIDED_EXPERIENCES_SPEC.md`.
 
 ### Measurable acceptance
-The December 31 V1 beta focuses on verified authentication, Pages, tasks/calendar, habits, focus and fitness persistence, mobile/desktop usability and documented recovery limits. V1 criteria are defined in `docs/RELEASE_V1_2026-12-31.md`. After the core phases, test optional guided workflows and their accessible media, then offline/installable experiences with trusted-device controls. Progress claims require exact tests and actual user-visible outcomes; no feature or deployment is complete merely because it appears in requirements.
+The December 31 V1 beta focuses on verified authentication, Pages, tasks/calendar, habits, focus and fitness persistence, mobile/desktop usability and documented recovery limits. V1 criteria are defined in `docs/RELEASE_V1_2026-12-31.md`. Full V1 includes trusted-device offline recovery. Guided instruction and installability follow later. Progress claims require exact tests and actual user-visible outcomes; no feature or deployment is complete merely because it appears in requirements.
 
 ## Professional design requirement and ownership
 

@@ -1,7 +1,14 @@
-# FocusOS — Active Execution Backlog
+# ClarityOS — Active Execution Backlog
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+## Expanded V1 queue
 
+- [x] P6 local implementation — page collection and nested history exports, bound concurrent node reads and test large additive recovery.
+- [x] P6 reject cached and pending history pages and verify clean retry.
+- [ ] P6 verify interrupted exports, AUD-082 daily growth, remaining query bounds and rules on the candidate. Record exit review.
+- [ ] P7 prove stable IDs, retry and conflict handling for shared tasks and offline drafts.
+- [ ] P8 ship editable capture and Top 3 first. Then deliver conflict-aware scheduling, linked goals, workout feedback and optional life modules.
+- [ ] P9 enable an explicit Today edit mode, collision handling, per-device layouts and shared totals.
+- [ ] P10–11 exercise accessibility, offline recovery, performance, CI, rollback and release approval in sequence.
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  

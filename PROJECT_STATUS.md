@@ -1,7 +1,6 @@
-# FocusOS — Current Project Status
+# ClarityOS — Current Project Status
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
+**[Expanded V1](prd.md#expanded-v1-planner)** — The owner reported a Hosting release at 5004f54 with matching release metadata and HTTP 200. The expanded planner is planned. Phase 6 backup pagination is implemented locally. Calendar still uses a month grid and Dashboard passes editable={false}. Next review daily Page growth and remaining recovery gates.
 
 **Last reconciled:** 2026-12-30  
 **Repository:** `mdanasaaq-design/FocusOS`  
@@ -35,7 +34,7 @@ Current-main source inspection reconfirmed existing AUD-086: both Profile Setup 
 
 ## Active execution
 
-**Phase 6 — Database and backend foundation is next.** The V1 target must not bypass that prerequisite for new implementation; validate the existing baseline in an isolated personal preview and release only when its stated gates are met. It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
+**Phase 6 — Database and backend foundation is active.** The V1 target must not bypass that prerequisite for new implementation; validate the existing baseline in an isolated personal preview and release only when its stated gates are met. It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
 
 Phase 6 scope:
 - Reconcile Firestore schema, indexes, repositories, legacy gateway callers and owner-scoped rules.
@@ -157,7 +156,7 @@ No separate `PROJECT_OVERVIEW.md`, `REQUIREMENTS.md`, `RESEARCH.md`, `ARCHITECTU
 
 The original docs-only candidate targeted 28 Markdown documents and archived eight retired snapshots via pinned Git links. The preceding comprehensive plan commit is bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0. Review the latest PR #100 head, exact-head checks and owner acceptance before Phase 6 code changes. No application implementation or release was performed by this documentation work.
 
-## V1 candidate handoff
+## Historical pre-deployment candidate handoff
 
 Draft PR #101 contains the scoped database reliability batch and personal journey regressions. See CURRENT_VERIFICATION.md for exact evidence. Phase 4 remains parked. Separate V1.1 lifecycle, legacy migration and full Phase 6/7 acceptance work remains. Keep the hosted application unchanged. The current target is an isolated private preview.
 
@@ -165,6 +164,6 @@ The mobile navigation regression also covers keyboard focus, dismissal and a des
 
 PR #101 also includes legacy import integrity and release tooling. Verify the latest PR job results independently of earlier commits. Live configuration, rules/index provenance, Hosting rollback, release authorization and post-deployment acceptance are outstanding.
 
-## ClarityOS release target
+## Historical ClarityOS release target
 
 The owner confirmed clarity-os in the Firebase Hosting site list for focusos-7cd08. The new hostname requires a separate first-release fallback check. Preserve both previous sites. No deployment is implied.

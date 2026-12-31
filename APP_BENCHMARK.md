@@ -1,4 +1,6 @@
-# FocusOS — Product and Engineering Benchmark
+# ClarityOS — Product and Engineering Benchmark
+
+**[Expanded V1](prd.md#expanded-v1-planner)** — Benchmark the time and corrections needed to capture three tasks, move a block around a conflict and rearrange Today. Record phone and keyboard results, accidental writes and whether undo restored the initial state.
 
 **Research refresh:** 2026-12-30. **Role:** public evidence and design hypotheses, not an execution plan. `PRODUCT_DIRECTION.md`, `prd.md`, the master roadmap and V1 release definition are authoritative. Earlier research below is archived for traceability.
 

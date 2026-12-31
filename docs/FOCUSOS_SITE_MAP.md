@@ -1,7 +1,6 @@
-# FocusOS — Canonical Site Map and User-Flow Inventory
+# ClarityOS — Canonical Site Map and User-Flow Inventory
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
+**[Expanded V1](../prd.md#expanded-v1-planner)** — Dashboard → Today → capture or Top 3 → Calendar day/week/month → task detail → focus or workout → progress. Pages hosts optional life modules. Settings controls layout, privacy and recovery. Preserve existing entry points.
 
 **Status:** Phase 2 UX and information architecture baseline  
 **Authority:** This document is the canonical route, product-surface and user-flow inventory. `design.md` defines detailed interaction contracts; `prd.md` defines product requirements; `architecture.md` defines data and technical contracts.  

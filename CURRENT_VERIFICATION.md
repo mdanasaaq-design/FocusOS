@@ -1,7 +1,8 @@
-# FocusOS — Current Verification
+# ClarityOS — Current Verification
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+**[Expanded V1](prd.md#expanded-v1-planner)** — Local Phase 6 regression on work/v1-phase6 — the initial fixture returned 201 tasks in one read. After pagination the test observed 100, 100 and 1. The 412-record round trip passed. The fake also rejected cached and pending history pages and accepted a clean retry.
 
+The demo-focusos Auth and Firestore rehearsal passed pagination across 101 tasks and 101 nested events plus additive and repeated restore across all 21 families. Local npm test, lint (22 warnings) and build (chunk warning) passed. Browser coverage, remote CI and production verification remain outstanding for this change.
 
 **Last reconciled:** 2026-12-30  
 **Repository:** `mdanasaaq-design/FocusOS`  
