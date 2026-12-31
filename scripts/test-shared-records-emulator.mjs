@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, getDocs, collection, query, where } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
@@ -160,6 +160,22 @@ try {
   assert.equal(preservedNode.pageId, pageA.id);
 
   stops.forEach((stop) => stop());
+
+  const recurring = await addCapabilityActivity(uid, {
+    title: "Daily", type: "task", capability: "tasks", status: "open",
+    dueDate: "2026-12-31", metadata: { recurrence: "daily" }, pageIds: [pageA.id, pageB.id],
+  });
+  const complete = () => activityApi.setTaskCompletion(uid, recurring.id, "2026-12-31", "America/New_York");
+  await Promise.all([complete(), complete()]);
+  await activityApi.setTaskCompletion(uid, recurring.id, null, "America/New_York");
+  await complete();
+  const successors = await getDocs(query(collection(db, "users", uid, "activity"), where("scheduleId", "==", recurring.id)));
+  assert.equal(successors.size, 1);
+  const parent = (await getDoc(recurring)).data();
+  assert.equal(parent.status, "completed");
+  assert.equal(parent.nextOccurrenceId, successors.docs[0].id);
+  assert.equal(successors.docs[0].data().dueDate, "2027-01-01");
+  assert.deepEqual(successors.docs[0].data().pageIds, [pageA.id, pageB.id]);
 
   // Losing the success acknowledgement must not create a second record
   // or roll back a subsequent edit when the original request is retried.

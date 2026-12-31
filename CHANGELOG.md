@@ -1927,3 +1927,5 @@ The closed mobile menu no longer receives keyboard focus. Escape closes the draw
 - Bind release builds to a clean Git commit and verify the served entry point and project during release smoke checks.
 
 - Save daily habit check-ins transactionally and distinguish pending writes from confirmed history.
+
+- Commit task status and recurrence together. Clamp monthly dates and retain successor identity after reopening.

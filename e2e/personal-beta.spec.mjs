@@ -49,6 +49,7 @@ for (const width of [390, 1366]) {
     await button("Event").click();
     await page.getByPlaceholder("Event name").fill("Practice");
     await button("Save event").click();
+    await expect(button("Save event")).toBeHidden();
     await expect(selected).toContainText("Practice");
     await page.reload();
     await expect(selected).toContainText("Practice");

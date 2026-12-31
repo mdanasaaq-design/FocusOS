@@ -1,4 +1,5 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, limit as firestoreLimit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit as firestoreLimit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+import { nextScheduledDate } from "./planning.js";
 import { db } from "../lib/firebase";
 
 const path = (uid) => ["users", uid, "activity"];
@@ -149,4 +150,39 @@ export async function softDeleteCapabilityActivity(uid, activityId) {
 export async function deleteCapabilityActivity(uid, activityId) {
   if (!uid || !activityId) throw new Error("deleteCapabilityActivity: uid and activityId are required.");
   return deleteDoc(doc(db, ...path(uid), activityId));
+}
+
+// A transaction publishes the completed state only after the successor, if
+// required, has also been committed. Keep its ID through reopen/retry cycles.
+export async function setTaskCompletion(uid, id, completedAt, timeZone) {
+  if (!uid || !id) throw new Error("Missing task identity.");
+  const records = collection(db, ...path(uid));
+  const ref = doc(records, id);
+  const successor = doc(records);
+  // Older recurring tasks linked only from child to parent. Look up that
+  // link before reopening, without modifying any existing successor.
+  const legacy = completedAt ? null : await getDocs(query(records, where("scheduleId", "==", id), firestoreLimit(2)));
+  await runTransaction(db, async tx => {
+    const task = (await tx.get(ref)).data();
+    if (task?.type !== "task" || task.deletedAt) throw new Error("Task no longer available.");
+    const status = completedAt ? "completed" : "open";
+    if (task.status === status) return;
+    const patch = { status, completedAt, updatedAt: serverTimestamp() };
+    if (legacy && !task.nextOccurrenceId) {
+      const previous = legacy.docs.find(entry => entry.data().metadata?.generatedFrom === id);
+      if (previous) patch.nextOccurrenceId = previous.id;
+    }
+    const recurrence = task.metadata?.recurrence;
+    if (completedAt && recurrence && recurrence !== "none" && !task.nextOccurrenceId) {
+      const dueDate = nextScheduledDate(task.dueDate || completedAt, recurrence, timeZone);
+      if (!dueDate) throw new Error("Unknown task recurrence.");
+      const next = normalizeActivity({
+        ...task, date: completedAt, dueDate, status: "open", scheduleId: id,
+        metadata: { ...task.metadata, generatedFrom: id },
+      });
+      tx.set(successor, { ...next, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      patch.nextOccurrenceId = successor.id;
+    }
+    tx.update(ref, patch);
+  });
 }

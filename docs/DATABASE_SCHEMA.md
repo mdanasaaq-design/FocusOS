@@ -194,3 +194,7 @@ Do not weaken `firestore.rules`, change production data or deploy indexes/rules 
 ## Future data families and release scope
 
 The 21 collection families, three singleton documents and Node subcollections above are observed current schema. V1 uses this existing inventory, not new specialized life-domain collections. Future templates, guide catalog metadata, shared user-configured activity records, Awwab typed proposals/history and optional memory may require additional owner-scoped documents only after versioned contracts, query/index and backup manifests, lifecycle, reconciliation, privacy/retention and tests are approved in their phases. Template applications and AI-approved actions must be stable-ID/idempotent, previewed and written through application use cases. No arbitrary model output or media stored in a user record; no silent schema migration. AUD-061 remains a pending owner decision; recommend explicitly labeled best-effort non-atomic export within Spark, not a claim of point-in-time recovery.
+
+### V1 recurring task completion
+
+A recurring task may store nextOccurrenceId on the parent activity. A transaction updates the parent and creates one open successor with scheduleId and metadata.generatedFrom linking back to the parent. Reopening retains the link. Legacy reopening checks up to two scheduleId matches for a generated successor. No historic duplicates are rewritten. Reopening does not restore or replace an independently deleted successor. No new collection or composite index is introduced.

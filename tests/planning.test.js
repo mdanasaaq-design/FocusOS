@@ -5,6 +5,8 @@ assert.equal(createTarget({ title: "Study", target: 10, unit: "hours", period: "
 assert.equal(createSchedule({ recurrence: "daily", startDate: "2026-10-03" }).recurrence, "daily");
 assert.equal(nextScheduledDate("2026-10-03", "daily"), "2026-10-04");
 assert.equal(nextScheduledDate("2026-10-03", "weekly"), "2026-10-10");
+assert.equal(nextScheduledDate("2026-12-31", "daily", "America/New_York"), "2027-01-01");
+assert.equal(nextScheduledDate("2028-01-31", "monthly", "Pacific/Auckland"), "2028-02-29");
 
 const insights = summarizeInsights([
   { date: "2026-10-02", value: 3, durationMinutes: 20 },
