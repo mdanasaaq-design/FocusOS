@@ -163,7 +163,7 @@ try {
 
   // Losing the success acknowledgement must not create a second record
   // or roll back a subsequent edit when the original request is retried.
-  for (const type of ["task", "habit", "measurement", "workout"]) {
+  for (const type of ["task", "habit", "habit_checkin", "measurement", "workout"]) {
     const id = activityApi.createCapabilityActivityId(uid);
     const payload = { type, title: "Original", date: "2026-12-31" };
     await activityApi.createActivityOnce(uid, id, payload);

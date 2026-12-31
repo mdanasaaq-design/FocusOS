@@ -1925,3 +1925,5 @@ The closed mobile menu no longer receives keyboard focus. Escape closes the draw
 - Add Hosting security headers and check startup errors, failed requests and response headers. Align smoke with Node 24.
 - Pin Firestore's Node gRPC dependency to 1.13.7 pending an upstream fix.
 - Bind release builds to a clean Git commit and verify the served entry point and project during release smoke checks.
+
+- Save daily habit check-ins transactionally and distinguish pending writes from confirmed history.

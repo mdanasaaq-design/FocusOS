@@ -72,6 +72,7 @@ for (const width of [390, 1366]) {
     await page.getByPlaceholder("Habit name").fill("Stretch");
     await button("Add habit").click();
     await button("Check in").click();
+    await expect(page.getByText("Check-in saved.", { exact: true })).toBeVisible();
     await expect(page.getByText("History (1 check-ins)", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByText("History (1 check-ins)", { exact: true })).toBeVisible();

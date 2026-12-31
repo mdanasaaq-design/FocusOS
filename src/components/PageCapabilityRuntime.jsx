@@ -473,9 +473,9 @@ function Habits({ user, pageId, items, config }) {
     busyRef.current = true;
     setBusy(true);
     setError("");
-    setMessage("");
+    setMessage("Saving check-in…");
     try {
-      await setCapabilityActivity(user.uid, getHabitCheckinId(habit.id, today), {
+      await createActivityOnce(user.uid, getHabitCheckinId(habit.id, today), {
         pageId: habit.pageId || pageId || null,
         pageIds: [...new Set([...(Array.isArray(habit.pageIds) ? habit.pageIds : []), ...(habit.pageId ? [habit.pageId] : []), ...(pageId ? [pageId] : [])])],
         capability: "habits",
@@ -487,6 +487,7 @@ function Habits({ user, pageId, items, config }) {
       });
       setMessage("Check-in saved.");
     } catch (err) {
+      setMessage("");
       setError(err.message || "Unable to save habit check-in.");
     } finally {
       busyRef.current = false;
