@@ -102,3 +102,11 @@ As of 2026-12-26, no production Hosting deployment, Firestore rules/index deploy
 ## December 31 beta versus future production
 
 V1 is a conditional personal candidate with current verified daily-use workflows. Follow `docs/RELEASE_V1_2026-12-31.md`: isolated emulators/staging, test accounts, exact candidate CI, feature limitations, no release if a must-have safety gate fails. The date is not deployment permission. Production AUD-060/079/103 and applicable Phase 11 release gates remain; no hosting/rules/indexes upload, production data or billing change without explicit owner approval and recorded target/rollback. Guided media/AI/PWA later require separate scope, origin/privacy/asset quotas and a verified fallback; do not create a new storage bucket, Worker or paid plan as part of this docs update.
+
+## Release identity and rollback evidence
+
+Start from a clean checkout of the approved commit with npm ci. Record the previous Hosting release ID and confirm rollback access in Firebase Console. Save the approved Web app ID reference and compare the deployed rules and index definitions with the reviewed sources. A source digest alone cannot prove the deployed state.
+
+The Hosting script invokes scripts/build-release.mjs. It checks the effective environment, builds from a clean commit and writes release.json with the Git SHA, project and index.html SHA-256. Record the build output, including rules and index source digests, with the Hosting release ID. The index digest covers the HTML entry point referencing Vite assets. It does not independently attest every asset.
+
+After authorized rollout, dispatch FocusOS Cloud Smoke Tests with the full approved release_sha. Compare the printed index digest with the served release.json. Scheduled and push checks only assess health. In PR CI the expected SHA is the GitHub merge test commit used by checkout. If the release identity, headers, startup, sign-in or non-destructive persistence checks fail, stop rollout. With rollback authorization, open Hosting release history, select the recorded previous version, roll back and verify that version again. Keep data and rules untouched. Record both release IDs, times, outcomes and any recovery actions.

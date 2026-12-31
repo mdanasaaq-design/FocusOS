@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { assertHostingHeaders } from "../scripts/support/hostingHeaders.mjs";
 import { test, expect } from "@playwright/test";
 
@@ -35,4 +36,14 @@ test("production homepage responds and renders the FocusOS application", async (
   expect(failedRequests).toEqual([]);
   expect(badResponses).toEqual([]);
   assertHostingHeaders(new Headers(response.headers()));
+  const expected = process.env.EXPECTED_RELEASE_SHA;
+  if (expected) {
+    expect(expected).toMatch(/^[a-f0-9]{40}$/);
+    const metadata = await page.request.get(new URL("/release.json", baseUrl).href, { maxRedirects: 0 });
+    expect(metadata.status()).toBe(200);
+    const release = await metadata.json();
+    expect(release.commit).toBe(expected);
+    expect(release.project).toBe(new URL(baseUrl).hostname === "127.0.0.1" ? "demo-focusos" : "focusos-7cd08");
+    expect(release.indexSha256).toBe(createHash("sha256").update(await response.body()).digest("hex"));
+  }
 });

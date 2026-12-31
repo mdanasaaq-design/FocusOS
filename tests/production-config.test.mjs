@@ -39,7 +39,7 @@ try {
   write("firebase.json", JSON.stringify({ hosting: { ...hosting, site: "wrong" } }));
   check(false, clean);
   const command = JSON.parse(readFileSync("package.json")).scripts["deploy:hosting"];
-  assert.equal(command, "node scripts/check-production-firebase-config.mjs && npm run build && firebase deploy --only hosting --project focusos-7cd08");
+  assert.equal(command, "node scripts/build-release.mjs && firebase deploy --only hosting --project focusos-7cd08");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }
