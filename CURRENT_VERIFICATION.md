@@ -1,5 +1,13 @@
 # ClarityOS — Current Verification
 
+## Phase 6 incremental results
+
+- At 68e8dc1, all five demo Firebase suites passed, including simultaneous timetable activation with 510 inactive schedules. The long Page and Tool View case passed in 34 seconds. The Trash case reached the 30-second overall timeout at standalone task navigation. Its scenario budget was adjusted independently of assertion limits.
+- AUD-029 reproduced two legacy tasks becoming four across two Pages. Local tests now verify preserved edits, 101 source rows across two batches, ambiguous matches and two shared tasks. Demo concurrency covered tasks, Pomodoro, workouts and weights.
+- The Calendar emulator fixture included grid edges, historical weekly and future daily anchors. It passed the six-week bounds and rejected a 43-day request.
+- AUD-080 pure checks cover blank strings and tags, zero, false and prefixed custom capability fields. See scripts/test-nodeValidation.mjs.
+- Cache testing exposed a 514-row first snapshot after deleting two schedules. Waiting for server confirmation produced the expected 512. The first fix dropped metadata-only confirmations after deletion. Processing confirmed snapshots restored correct counts on delete and reinsert across 205 entries with primary, associated and standalone listeners in the emulator.
+
 ## Phase 6 daily history and scheduling
 
 Local Auth/Firestore emulator tests verified dated reads, legacy fallback, repeat writes, a 368-day fixture over 1 MiB in aggregate, cleanup of 101 days on a deleted child, sibling preservation and owner-only access. The first listener implementation returned stale embedded data on a cache miss. Wait for the server before choosing a day. Version 5 export, clean and additive restore, and repeat restore passed in the emulator.

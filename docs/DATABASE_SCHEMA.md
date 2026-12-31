@@ -100,13 +100,20 @@ Current `firestore.indexes.json` contains one Activity composite index:
 - Collection group: `activity`
 - Fields: `pageId ASC`, `date ASC`
 
-Phase 6 must inventory every query before adding indexes or changing read contracts. In particular:
-- `src/lib/data.js:subscribeCollection` builds a collection-wide listener, optionally ordered by one field.
-- `subscribeHabitLogs`, `subscribeTimetableCompletions` and `subscribeWeightLogs` read their full collections.
-- Dashboard subscribes to full legacy deadlines, reminders, timetables, Pomodoro sessions, exercise logs, Habit logs and Timetable completion history. Exercise also reads full weight history. `subscribePrayerLogs` is defined but no active caller was found in the inspected route components.
-- Timetables also reads the entire completion history although its current screen displays today's state.
-- `src/data/capabilityActivity.js` supports Page filters, optional date and limit constraints; callers must pass meaningful bounds where the UX permits.
-- Index additions must be derived from actual query shapes and verified in the Firestore emulator; do not guess index definitions. Use cursor pagination (`orderBy`, `startAfter(lastDocument)`, `limit`) rather than offsets; offsets still incur reads for skipped documents. See [Firestore query cursors](https://firebase.google.com/docs/firestore/query-data/query-cursors) and [Firestore pricing/query reads](https://firebase.google.com/docs/firestore/pricing).
+### Phase 6 read inventory
+
+| Caller | Query and limits | Compatibility |
+| --- | --- | --- |
+| Calendar | Visible 42-day grid for due dates. One-off reminders use the same interval, unioned with daily, weekly, monthly and yearly anchors. | Future repeats and completed, deleted or unrelated tasks are filtered locally. Older anchors still recur. |
+| Dashboard | Active timetables, today’s Pomodoro sessions, 30-day exercise and completion windows, deadlines from chart start, upcoming or repeating reminders. Activity is limited to the latest 2,000 dated records within 90 days. | Habit history advances in 30-day windows while a streak continues. Do not infer lifetime totals from the dashboard window. |
+| Timetables | Complete schedule list in ID pages of 100. One completion document per selected date. | Active selection, deletion and completion bounds are specified below. |
+| Page and associated Tool Views | Separate primary Page and array membership queries, each ordered by document ID, 100 per page. Merge by actual document ID. | Keep legacy primary-only and shared links. A moved boundary replaces downstream listeners. |
+| Standalone Tool Views | Capability filter for up to 30 keys. All-history and analytics views page by ID. | No implicit record cap. A complete history still costs reads proportional to matching records. |
+| Legacy Tasks, Subjects, Exercise, Pomodoro, Habits and Weight | Unordered generic lists and date maps use ID pages of 100. | The Pages and Nodes navigation trees still require complete hierarchy snapshots. Study subscribes once to its module and reads no per-leaf values on tree changes. |
+| Settings and migration | Four server counts plus Habit definitions and marker. Explicit imports page source rows and matching Activity metadata by ID. | Existing records are indexed locally by source identity. No migration runs while reading counts. |
+| Backup | Page every registered collection and nested history by ID, 100 per request. Read four child histories at a time. | Preserve v2–v4 input and v5 recovery. Export still materializes the complete JSON. |
+
+The shared pagination adapter waits for server-confirmed snapshots. It cannot guarantee fresh results offline. Each full-history listener adds a target per batch, including a final empty target at exact multiples. Check server costs before large-scale publication. No index change is included. Emulator success cannot certify production index availability.
 
 ## 5. Validation and lifecycle ownership
 
@@ -143,7 +150,7 @@ Current forms continue to save `fieldValues`. Where that map is absent, resolve 
 
 ## 7. Legacy migration contract
 
-`src/data/legacyMigration.js` migrates legacy Tasks, Habits, Pomodoro and Fitness records into Activity. It uses deterministic target IDs and migration markers; existing source collections are retained. Imports are additive and may associate one record with a Page or shared Page set.
+`src/data/legacyMigration.js` migrates legacy Tasks, Habits, Pomodoro and Fitness records into Activity. Tasks, Pomodoro, workout and weight IDs derive from source family and record identity. Habit logs also include the habit identity. Per-Page markers track completed linking. Reuse older IDs and preserve edits. Ambiguous previous duplicates stop the import for review. No old copies are deleted. All existing source collections are retained. Imports are additive and may associate one record with a Page or shared Page set.
 
 Phase 6 must define compatibility adapters and read/write boundaries before expanding or changing legacy access. Phase 7 owns the Study namespace migration into universal core Nodes under D-019. Do not delete legacy sources as part of a migration shortcut.
 

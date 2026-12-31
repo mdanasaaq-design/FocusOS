@@ -1,4 +1,5 @@
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit as firestoreLimit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+import { subscribeById } from "./livePages.js";
 import { nextScheduledDate } from "./planning.js";
 import { db } from "../lib/firebase";
 
@@ -98,10 +99,11 @@ export function subscribeDueTasks(uid, first, last, cb, onError) {
 
 export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit = 0, sinceDate = null, onError } = {}, cb) {
   if (!uid) return () => {};
-  let primaryItems = [];
-  let associatedItems = [];
+  let primaryItems = null;
+  let associatedItems = pageId ? null : [];
 
   const emit = () => {
+    if (!primaryItems || !associatedItems) return;
     const merged = new Map();
     [...primaryItems, ...associatedItems].forEach((item) => merged.set(item.id, item));
     let items = [...merged.values()];
@@ -116,18 +118,33 @@ export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit =
 
   if (pageId) {
     const base = collection(db, ...path(uid));
-    const stopPrimary = onSnapshot(query(base, where("pageId", "==", pageId)), (snap) => {
-      primaryItems = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
-      emit();
-    }, onError);
-    const stopAssociated = onSnapshot(query(base, where("pageIds", "array-contains", pageId)), (snap) => {
-      associatedItems = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
-      emit();
-    }, onError);
-    return () => {
+    function stop() {
       stopPrimary();
       stopAssociated();
-    };
+    }
+    function failed(error) {
+      stop();
+      onError?.(error);
+    }
+    const stopPrimary = subscribeById(query(base, where("pageId", "==", pageId)), rows => {
+      primaryItems = rows;
+      emit();
+    }, failed);
+    const stopAssociated = subscribeById(query(base, where("pageIds", "array-contains", pageId)), rows => {
+      associatedItems = rows;
+      emit();
+    }, failed);
+    return stop;
+  }
+
+  if (!sinceDate && !limit) {
+    const base = collection(db, ...path(uid));
+    const keys = Array.isArray(capabilities) ? [...new Set(capabilities)] : [];
+    const source = keys.length && keys.length <= 30 ? query(base, where("capability", "in", keys)) : base;
+    return subscribeById(source, rows => {
+      primaryItems = rows;
+      emit();
+    }, onError);
   }
 
   const constraints = [];

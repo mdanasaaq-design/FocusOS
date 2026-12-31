@@ -1,3 +1,4 @@
+import { getMissingRequiredFields } from "../data/nodeValidation.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import { Settings2, Plus, LayoutDashboard, ListTodo, Timer, Clock3, Repeat2, Target, Dumbbell, Scale, BarChart3, StickyNote, CalendarDays, Bell, Table2, FolderKanban, FileText, Trash2, Folder } from "lucide-react";
@@ -113,11 +114,8 @@ export default function UserPage() {
 
   async function saveFields() {
     const nextErrors = {};
-    for (const field of fields) {
-      if (!field.required) continue;
-      const value = values[field.id];
-      const empty = value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
-      if (empty) nextErrors[field.id] = "This field is required.";
+    for (const field of getMissingRequiredFields(fields, values)) {
+      nextErrors[field.id] = "This field is required.";
     }
     setFieldErrors(nextErrors);
     setFieldSaved(false);

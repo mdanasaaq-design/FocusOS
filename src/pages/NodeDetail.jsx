@@ -1,3 +1,4 @@
+import { assertRequiredFields } from "../data/nodeValidation.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ChevronRight, Database, FolderTree, Palette, Settings2 } from "lucide-react";
@@ -94,6 +95,7 @@ export default function NodeDetail() {
   async function saveValues() {
     setSavingValues(true); setMessage("");
     try {
+      assertRequiredFields(node.fields || [], values);
       await setNodeFieldValues(user.uid, node.id, values, dateKey);
       setMessage("Node data saved ✓");
     } catch (error) { setMessage(error.message || "Unable to save node data."); }

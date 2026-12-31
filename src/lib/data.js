@@ -12,9 +12,10 @@ import {
   query,
   orderBy,
   serverTimestamp,
-  where, limit, runTransaction, documentId, or,
+  where, limit, runTransaction, documentId, or, and,
 } from "firebase/firestore";
 import { db } from "./firebase";
+import { subscribeById } from "../data/livePages.js";
 import { daysBetweenDateKeys, shiftDateKey } from "./dates.js";
 
 // Every piece of data lives under users/{uid}/... so the Firestore
@@ -25,7 +26,8 @@ const userPath = (uid, ...segments) => ["users", uid, ...segments];
 // ---------- Generic collection subscription ----------
 export function subscribeCollection(uid, collectionName, cb, orderField, onError) {
   const ref = collection(db, ...userPath(uid, collectionName));
-  const q = orderField ? query(ref, orderBy(orderField)) : ref;
+  if (!orderField) return subscribeById(ref, cb, onError);
+  const q = query(ref, orderBy(orderField));
   return onSnapshot(q, (snap) => {
     const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     cb(items);
@@ -90,11 +92,8 @@ export const setHabitLog = (uid, dateKey, habitId, value) =>
 
 export function subscribeHabitLogs(uid, cb) {
   const ref = collection(db, ...userPath(uid, "habitLogs"));
-  return onSnapshot(ref, (snap) => {
-    const logs = {};
-    snap.docs.forEach((d) => (logs[d.id] = d.data()));
-    cb(logs);
-  });
+  return subscribeById(ref, rows => cb(Object.fromEntries(rows)), undefined,
+    row => [row.id, row.data()]);
 }
 
 // Keep the chart window live. Extend only for habits whose uninterrupted
@@ -120,6 +119,21 @@ export function subscribeStreakHistory(uid, today, cb, onError) {
     return () => { stop(); stopOlder?.(); };
   }
   return listen(today, {}, null);
+}
+
+// A repeating reminder can start before the visible calendar. Keep those
+// anchors while excluding unrelated one-offs outside the six-week grid.
+export function subscribeCalendarReminders(uid, first, last, cb, onError) {
+  const distance = daysBetweenDateKeys(first, last);
+  if (distance === null || distance < 0 || distance >= 42) throw new Error("Invalid calendar window.");
+  const ref = collection(db, ...userPath(uid, "reminders"));
+  const visible = or(
+    and(where("date", ">=", first), where("date", "<=", last)),
+    where("repeat", "in", ["daily", "weekly", "monthly", "yearly"])
+  );
+  return onSnapshot(query(ref, visible), snap => {
+    cb(snap.docs.map(row => ({ ...row.data(), id: row.id })).filter(row => row.date <= last));
+  }, onError);
 }
 
 export function subscribeUpcomingReminders(uid, today, cb, onError) {
@@ -285,11 +299,8 @@ export const setWeightLog = (uid, dateKey, weightKg) =>
 
 export function subscribeWeightLogs(uid, cb) {
   const ref = collection(db, ...userPath(uid, "weightLogs"));
-  return onSnapshot(ref, (snap) => {
-    const out = {};
-    snap.docs.forEach((d) => (out[d.id] = d.data().weightKg));
-    cb(out);
-  });
+  return subscribeById(ref, rows => cb(Object.fromEntries(rows)), undefined,
+    row => [row.id, row.data().weightKg]);
 }
 
 // ---------- Namaz (5 daily prayers) ----------
@@ -305,11 +316,8 @@ export const setPrayerLog = (uid, dateKey, prayer, value) =>
 
 export function subscribePrayerLogs(uid, cb) {
   const ref = collection(db, ...userPath(uid, "prayerLogs"));
-  return onSnapshot(ref, (snap) => {
-    const out = {};
-    snap.docs.forEach((d) => (out[d.id] = d.data()));
-    cb(out);
-  });
+  return subscribeById(ref, rows => cb(Object.fromEntries(rows)), undefined,
+    row => [row.id, row.data()]);
 }
 
 // ---------- Timetables ----------

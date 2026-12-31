@@ -1,4 +1,4 @@
-**[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. The backup format remains v4.
+**[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
 **Unreleased** — Dated Page storage and backup v5 with older imports, plus schedule activation and deletion safeguards. The current hosted build cannot import v5. Keep earlier backups.
 

@@ -248,10 +248,25 @@ try {
       const stop = subscribe((value) => { stop(); resolve(value); }, reject);
     });
   }
+  const schedules = await observe((cb, fail) => api.subscribeCollection(owner, "timetables", cb, undefined, fail));
+  assert.equal(schedules.length, all.size - 2);
+  assert.equal(new Set(schedules.map(row => row.id)).size, schedules.length);
   const habits = await observe((cb, fail) => api.subscribeStreakHistory(owner, "2026-12-31", cb, fail));
   assert.equal(Object.keys(habits).length, 31);
   const upcoming = await observe((cb, fail) => api.subscribeUpcomingReminders(owner, "2026-12-31", cb, fail));
   assert.deepEqual(upcoming.map((row) => row.id), ["weekly"]);
+  const calendarSeed = writeBatch(db);
+  for (const [id, date, repeat] of [
+    ["first-day", "2026-12-01", "never"], ["last-day", "2027-01-11", "never"],
+    ["later", "2027-01-12", "never"], ["future-cycle", "2028-01-01", "daily"],
+    ["within", "2026-12-04", "monthly"],
+  ]) calendarSeed.set(doc(db, "users", owner, "reminders", id), { date, repeat });
+  await calendarSeed.commit();
+  const visible = await observe((cb, fail) =>
+    api.subscribeCalendarReminders(owner, "2026-12-01", "2027-01-11", cb, fail));
+  assert.deepEqual(visible.map(row => row.id).sort(), ["first-day", "last-day", "weekly", "within"]);
+  assert.throws(() => api.subscribeCalendarReminders(owner, "2026-12-01", "2027-01-12", () => {}), /window/);
+  console.log("PASS six-week reminder bounds and recurring anchors");
   const daily = await observe((cb, fail) => api.subscribeTimetableCompletions(owner, cb, fail, "2026-12-31"));
   assert.deepEqual(Object.keys(daily), ["2026-12-31"]);
   const chart = await observe((cb, fail) => api.subscribeTimetableCompletions(owner, cb, fail, "2026-12-02", "2026-12-31"));

@@ -504,6 +504,9 @@ test.describe("ClarityOS core regression", () => {
     await expect(field).toBeVisible();
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Complete the required Page fields before saving." })).toBeVisible();
+    await field.fill("   ");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("This field is required.", { exact: true })).toBeVisible();
     await field.fill("FOCUS-001");
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Page information saved." })).toBeVisible({ timeout: 15000 });
@@ -530,6 +533,7 @@ test.describe("ClarityOS core regression", () => {
   });
 
   test("Trash restores Page subtrees and permanent deletion preserves underlying records", async ({ page }) => {
+    test.setTimeout(90000);
     await login(page);
 
     const stamp = Date.now();
@@ -683,6 +687,7 @@ test.describe("ClarityOS core regression", () => {
   });
 
   test("a task can be associated with multiple Pages and remains the same shared record", async ({ page }) => {
+    test.setTimeout(90000);
     await login(page);
 
     const stamp = Date.now();

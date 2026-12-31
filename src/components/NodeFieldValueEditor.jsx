@@ -1,3 +1,4 @@
+import { assertRequiredFields } from "../data/nodeValidation.js";
 import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
@@ -64,6 +65,7 @@ export default function NodeFieldValueEditor({ node, user }) {
     setSaved(false);
     setError("");
     try {
+      assertRequiredFields(node.fields || [], values);
       await setNodeFieldValues(user.uid, node.id, values, dateKey);
       setSaved(true);
     } catch (err) {
@@ -82,7 +84,7 @@ export default function NodeFieldValueEditor({ node, user }) {
       {loading ? <p className="text-xs text-parchment-300/60">Loading values…</p> : node.fields?.length ? (
         <div className="space-y-3">
           {node.fields.map((field) => <label key={field.id} className="block text-xs text-parchment-300">{field.name}{field.required && <span className="text-clay-400"> *</span>}<FieldInput field={field} value={values[field.id]} onChange={(value) => changeValue(field.id, value)} /></label>)}
-          <div className="flex items-center justify-end gap-3 pt-2"><span className="text-xs text-emerald-400">{saved ? "Saved ✓" : error}</span><button type="button" onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-brass-500 hover:bg-brass-400 disabled:opacity-50 text-ink-950 font-semibold px-3 py-2 text-xs"><Save size={14} />{saving ? "Saving…" : "Save values"}</button></div>
+          <div className="flex items-center justify-end gap-3 pt-2"><span role={error ? "alert" : "status"} className={error ? "text-xs text-clay-300" : "text-xs text-emerald-400"}>{saved ? "Saved ✓" : error}</span><button type="button" onClick={save} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-brass-500 hover:bg-brass-400 disabled:opacity-50 text-ink-950 font-semibold px-3 py-2 text-xs"><Save size={14} />{saving ? "Saving…" : "Save values"}</button></div>
         </div>
       ) : <p className="text-xs text-parchment-300/60">This node has no custom fields yet. Configure fields first.</p>}
     </div>

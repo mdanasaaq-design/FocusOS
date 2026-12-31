@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
-import { doc, getDoc, getDocs, setDoc, collection, query, where } from "firebase/firestore";
+import { writeBatch, deleteDoc, doc, getDoc, getDocs, setDoc, collection, query, where } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
@@ -98,7 +98,7 @@ try {
     throw new Error(`Timed out waiting for ${label}.`);
   }
 
-  await waitFor(() => initial.pageA >= 2 && initial.pageB >= 2 && initial.standalone >= 1, "five initial activity snapshots");
+  await waitFor(() => initial.pageA >= 1 && initial.pageB >= 1 && initial.standalone >= 1, "three complete activity views");
   const sharedTask = await addCapabilityActivity(uid, {
     pageId: pageA.id,
     pageIds: [pageA.id, pageB.id],
@@ -181,6 +181,18 @@ try {
   assert.equal(edited.pageIds.length, 3);
   assert.equal((await migration.getLegacyCounts(uid, pageA.id)).habitsImported, true);
 
+  for (const family of ["tasks", "pomodoroSessions", "exerciseLogs", "weightLogs"]) {
+    await setDoc(doc(db, "users", uid, family, "2027-01-01"), { title: "Legacy", weightKg: 63 });
+  }
+  for (const migrate of [migration.migrateTasks, migration.migratePomodoro, migration.migrateExerciseAndWeight]) {
+    await Promise.all([pageA.id, pageB.id].map(id => migrate(uid, id)));
+  }
+  const migrated = await getDocs(query(collection(db, "users", uid, "activity"),
+    where("metadata.migratedFrom", "in", ["tasks", "pomodoroSessions", "exerciseLogs", "weightLogs"])));
+  assert.equal(migrated.size, 4);
+  for (const record of migrated.docs) assert.deepEqual(record.data().pageIds.sort(), [pageA.id, pageB.id].sort());
+  console.log("PASS concurrent imports share task, Pomodoro, workout and weight records");
+
   const recurring = await addCapabilityActivity(uid, {
     title: "Daily", type: "task", capability: "tasks", status: "open",
     dueDate: "2026-12-31", metadata: { recurrence: "daily" }, pageIds: [pageA.id, pageB.id],
@@ -208,6 +220,34 @@ try {
     const saved = await getDoc(doc(db, "users", uid, "activity", id));
     assert.equal(saved.data().title, "Updated");
   }
+  const seedHistory = writeBatch(db);
+  const activity = collection(db, "users", uid, "activity");
+  for (let i = 0; i < 205; i++) {
+    seedHistory.set(doc(activity, "paged-" + i), {
+      pageId: "history", pageIds: ["history", "secondary"], capability: "tasks", type: "task",
+      title: "History " + i, date: "2027-01-01",
+    });
+  }
+  await seedHistory.commit();
+  let rows = [];
+  let secondary = [];
+  let standaloneHistory = [];
+  const stopAll = subscribeCapabilityActivity(uid, { capabilities: ["tasks"] }, items => {
+    standaloneHistory = items.filter(item => item.id.startsWith("paged-"));
+  });
+  const stop = subscribeCapabilityActivity(uid, { pageId: "history" }, items => { rows = items; });
+  const secondStop = subscribeCapabilityActivity(uid, { pageId: "secondary" }, items => { secondary = items; });
+  await waitFor(() => rows.length === 205 && secondary.length === 205 && standaloneHistory.length === 205, "all activity pages");
+  assert.equal(new Set(rows.map(item => item.id)).size, 205);
+  await deleteDoc(doc(activity, "paged-0"));
+  await waitFor(() => rows.length === 204 && secondary.length === 204, "shifted cursor after delete");
+  await setDoc(doc(activity, "paged-0"), { pageId: "history", title: "Restored" });
+  await waitFor(() => rows.length === 205 && rows.some(item => item.title === "Restored"), "shifted cursor after insert");
+  assert.equal(secondary.length, 204);
+  stop();
+  secondStop();
+  stopAll();
+  console.log("PASS 205 records, legacy links, shared links and live cursor shifts");
   console.log("PASS shared-record emulator contract: one stable task ID across two Page views and standalone, edits propagate, unassociated records stay general, placement config remains isolated, and Page/Node trees remain independent.");
 } finally {
   if (firebaseAuth) await deleteApp(firebaseAuth.app);

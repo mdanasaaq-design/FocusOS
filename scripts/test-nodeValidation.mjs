@@ -9,6 +9,8 @@
 // checks remain separate CI gates.
 
 import {
+  assertRequiredFields,
+  getMissingRequiredFields,
   assertValidModuleKey,
   assertValidTracking,
   normalizeTracking,
@@ -97,6 +99,16 @@ check("isValidNodeName false for whitespace-only string", isValidNodeName("   ")
 check("isValidNodeName false for null", isValidNodeName(null), false);
 check("isValidNodeName false for undefined", isValidNodeName(undefined), false);
 check("isValidNodeName false for a number", isValidNodeName(42), false);
+
+const required = [{ id: "key", name: "Reference", required: true }, { id: "optional" }];
+for (const blank of [null, undefined, "", " ", "\t\n", [], [" ", ""]]) {
+  checkThrows("reject blank " + JSON.stringify(blank), () => assertRequiredFields(required, { key: blank }));
+}
+for (const value of [0, false, true, "  hello ", ["tag"]]) {
+  check("accept " + JSON.stringify(value), getMissingRequiredFields(required, { key: value }), []);
+}
+checkThrows("ignore another capability's key", () => assertRequiredFields(required, { key: "other" }, "meal."));
+checkNoThrow("use capability prefix", () => assertRequiredFields(required, { "meal.key": 0 }, "meal."));
 
 console.log(`\n${failures === 0 ? "ALL PASS" : `${failures} FAILURE(S)`}`);
 process.exit(failures === 0 ? 0 : 1);

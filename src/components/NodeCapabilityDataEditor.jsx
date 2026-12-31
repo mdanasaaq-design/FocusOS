@@ -1,3 +1,4 @@
+import { assertRequiredFields } from "../data/nodeValidation.js";
 import { useEffect, useMemo, useState } from "react";
 import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
 import { subscribeUserCapabilities, userCapabilityKey } from "../data/userCapabilities";
@@ -70,6 +71,9 @@ export default function NodeCapabilityDataEditor({ node, user, dateKey }) {
     setSaving(true);
     setMessage("");
     try {
+      for (const capability of capabilities) {
+        assertRequiredFields(capability.fields || [], values, capability.id + ".");
+      }
       await setNodeFieldValues(user.uid, node.id, values, dateKey);
       setMessage("Capability data saved ✓");
     } catch (error) {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribeConfig, subscribeCollection, addReminder, updateReminder, deleteReminder } from "../lib/data";
+import { subscribeConfig, subscribeCalendarReminders, addReminder, updateReminder, deleteReminder } from "../lib/data";
 import { subscribePages } from "../data/pages";
 import { subscribeDueTasks } from "../data/capabilityActivity";
 import { useToday } from "../lib/useToday";
@@ -19,8 +19,7 @@ export default function CalendarPage() {
   const { user } = useAuth();
   const [preferences, setPreferences] = useState({});
   const [pages, setPages] = useState([]);
-  const [events, setEvents] = useState([]);
-  const [activity, setActivity] = useState([]);
+  const [windowData, setWindowData] = useState(null);
   const today = useToday(preferences.timeZone);
   const [chosenMonth, setCursor] = useState(null);
   const [chosenDay, setSelected] = useState(null);
@@ -32,7 +31,6 @@ export default function CalendarPage() {
   const [editingId, setEditingId] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [newId, setNewId] = useState(null);
 
@@ -40,24 +38,35 @@ export default function CalendarPage() {
     if (!user) return;
     const u1 = subscribeConfig(user.uid, (config) => setPreferences(config?.preferences || {}));
     const u2 = subscribePages(user.uid, setPages);
-    const u3 = subscribeCollection(user.uid, "reminders", setEvents);
-    return () => { u1(); u2(); u3(); };
+    return () => { u1(); u2(); };
   }, [user]);
 
   const calendarSystem = preferences?.calendar?.primary || "gregorian";
   const adjustment = Number(preferences?.hijriAdjustmentDays || 0);
   const activePages = useMemo(() => pages.filter((page) => !page.archived && !page.trashedAt), [pages]);
-  const visibleEvents = useMemo(() => pageFilter === "all" ? events : events.filter((event) => (event.pageId || "") === pageFilter), [events, pageFilter]);
-  const tasks = useMemo(() => activity.filter((item) => item.capability === "tasks" && item.type === "task" && item.status !== "completed" && (pageFilter === "all" || item.pageId === pageFilter || item.pageIds?.includes(pageFilter))), [activity, pageFilter]);
   const weekStartsOn = preferences?.weekStartsOn ?? 0;
   const weekdays = useMemo(() => getWeekdayLabels(preferences?.locale || "en-IN", weekStartsOn), [preferences?.locale, weekStartsOn]);
   const cells = useMemo(() => getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn), [cursor, weekStartsOn]);
   const first = cells[0].key;
   const last = cells.at(-1).key;
+  const windowKey = JSON.stringify([user?.uid, first, last]);
   useEffect(() => {
     if (!user) return;
-    return subscribeDueTasks(user.uid, first, last, setActivity, () => setLoadError(true));
-  }, [user, first, last]);
+    let active = true;
+    const update = patch => {
+      if (active) setWindowData(previous => ({
+        ...(previous?.key === windowKey ? previous : { key: windowKey }), ...patch,
+      }));
+    };
+    const failed = () => update({ failed: true });
+    const stopEvents = subscribeCalendarReminders(user.uid, first, last, events => update({ events }), failed);
+    const stopTasks = subscribeDueTasks(user.uid, first, last, activity => update({ activity }), failed);
+    return () => { active = false; stopEvents(); stopTasks(); };
+  }, [user, first, last, windowKey]);
+  const current = windowData?.key === windowKey ? windowData : null;
+  const { events = [], activity = [], failed: loadError } = current ?? {};
+  const visibleEvents = useMemo(() => pageFilter === "all" ? events : events.filter((event) => (event.pageId || "") === pageFilter), [events, pageFilter]);
+  const tasks = useMemo(() => activity.filter((item) => item.capability === "tasks" && item.type === "task" && item.status !== "completed" && (pageFilter === "all" || item.pageId === pageFilter || item.pageIds?.includes(pageFilter))), [activity, pageFilter]);
   const selectedEvents = visibleEvents.filter((event) => occursOnDateKey(event, selectedKey));
   const selectedTasks = tasks.filter((task) => task.dueDate === selectedKey);
 
@@ -106,7 +115,7 @@ export default function CalendarPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
-      {loadError && <p role="alert">Unable to load deadlines. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>}
+      {loadError && <p role="alert">Unable to load calendar records. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>}
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
         <div>
           <h1 className="text-2xl font-display font-semibold">Calendar</h1>

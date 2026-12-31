@@ -241,4 +241,4 @@ No application source, configuration, database or deployment is changed by this 
 
 ### Personal beta candidate
 
-PR #101 is for isolated verification. See docs/RELEASE_V1_2026-12-31.md and docs/testing.md for the supported daily loop and its limitations. V4 exports preserve Firestore timestamps. Export while other devices are idle and check the downloaded file before relying on it. Imports remain additive.
+PR #101 is for isolated verification. See docs/RELEASE_V1_2026-12-31.md and docs/testing.md for the supported daily loop and its limitations. Branch exports use v5 to preserve Page days and Firestore timestamps. Versions 2 through 4 remain readable. Export while other devices are idle and check the downloaded file before relying on it. Imports remain additive.

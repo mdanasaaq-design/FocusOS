@@ -1,5 +1,9 @@
 **[Expanded V1](../prd.md#expanded-v1-planner)** — Cover exact and partial backup pages, dropped connectivity and duplicate confirmation. Exercise touch, keyboard and reduced motion. Move Gym onto a meeting, resolve the conflict, undo, reload and verify the same ID. Test offline account isolation and conflicting edits.
 
+## Live records
+
+Use scripts/test-shared-records-emulator.mjs for the primary, associated and standalone views across 205 entries. Test insertion and deletion on the first batch while later batches remain visible. scripts/test-legacyMigration.mjs covers reimport through another Page and ambiguity in earlier data. Browser checks exercise Page required text and a linked task through Trash and permanent deletion.
+
 ## Phase 6 recovery checks
 
 Run scripts/test-pageLifecycle-emulator.mjs with isolated Auth and Firestore. Test an empty local cache, legacy fallback, repeated dates, invalid dates, large aggregate history and cleanup. Use scripts/test-backup-restore-emulator.mjs for v5 clean and additive recovery, concurrent activation above 500 schedules and pointer deletion. scripts/test-firestore-rules.mjs covers nested Page history isolation.

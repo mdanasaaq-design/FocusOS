@@ -1,6 +1,6 @@
 # ClarityOS — File Ownership and Phase Allocation Matrix
 
-**[Expanded V1](../prd.md#expanded-v1-planner)** — P6 owns src/data/backupCodec.js and export pagination. The shared scripts/support/fakeFirestore.mjs fixture gains document-ID pagination solely for P6 regression coverage. P7 owns retry integrity, P8 planner behavior and P9 dashboard layout.
+**[Expanded V1](../prd.md#expanded-v1-planner)** — P6 owns src/data/backupCodec.js, export pagination and src/data/livePages.js. AUD-016 and AUD-092 require scoped subscription changes in Activity and Calendar. Their owning phases retain UI and workflow responsibility. The shared scripts/support/fakeFirestore.mjs fixture gains document-ID pagination solely for P6 regression coverage. P7 owns retry integrity, P8 planner behavior and P9 dashboard layout.
 
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
 **Baseline inventory:** 150 tracked files; 77 files under src/  

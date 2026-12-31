@@ -1,3 +1,4 @@
+import { assertRequiredFields, isEmptyFieldValue } from "../data/nodeValidation.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createActivityWriter } from "../application/activityAttempt.js";
 import { useToday } from "../lib/useToday.js";
@@ -717,12 +718,36 @@ function Analytics({ items }) {
 function CustomCapability({ user, pageId, definition }) {
   const fields = Array.isArray(definition?.fields) ? definition.fields : [];
   const [values, setValues] = useState({});
-  async function save(e) { e.preventDefault(); if (!Object.values(values).some((v) => v !== "" && v !== undefined)) return; await addCapabilityActivity(user.uid, { pageId, capability: "custom:" + definition.id, type: "custom_record", title: definition.name, date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", metadata: { values } }); setValues({}); }
-  return <div className={card}><p className="text-sm font-semibold">{definition?.name || "Custom capability"}</p><p className="text-xs text-parchment-300/50">{definition?.description || "Reusable user-defined records."}</p>{fields.length ? <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">{fields.map((f) => <label key={f.id} className="text-xs">{f.name}<input value={values[f.id] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))} className={input} placeholder={f.unit || ""}/></label>)}<div className="md:col-span-2"><Button type="submit">Record</Button></div></form> : <p className="text-xs text-parchment-300/50 mt-3">Configure fields for this capability in Settings.</p>}</div>;
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  async function save(e) {
+    e.preventDefault();
+    if (saving) return;
+    setError("");
+    try {
+      assertRequiredFields(fields, values);
+      if (Object.values(values).every(isEmptyFieldValue)) {
+        setError("Enter at least one value.");
+        return;
+      }
+      setSaving(true);
+      await addCapabilityActivity(user.uid, {
+        pageId, capability: "custom:" + definition.id, type: "custom_record", title: definition.name,
+        date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", metadata: { values },
+      });
+      setValues({});
+    } catch (err) {
+      setError(err.message || "Unable to save this record.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return <div className={card}><p className="text-sm font-semibold">{definition?.name || "Custom capability"}</p><p className="text-xs text-parchment-300/50">{definition?.description || "Reusable user-defined records."}</p>{fields.length ? <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">{fields.map((f) => <label key={f.id} className="text-xs">{f.name}{f.required ? " *" : ""}<input disabled={saving} aria-required={Boolean(f.required)} value={values[f.id] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))} className={input} placeholder={f.unit || ""}/></label>)}<div className="md:col-span-2">{error && <p role="alert" className="text-clay-300">{error}</p>}<Button type="submit" disabled={saving}>{saving ? "Saving…" : "Record"}</Button></div></form> : <p className="text-xs text-parchment-300/50 mt-3">Configure fields for this capability in Settings.</p>}</div>;
 }
 
 export default function PageCapabilityRuntime({ user, pageId, capabilities, capabilityConfig = {}, globalToolConfig = {}, userCapabilities = [], onlyCapability = null, viewKey = "default", pageOptions = null }) {
   const [items, setItems] = useState([]);
+  const [readFailed, setReadFailed] = useState(false);
   const [subscribedPages, setSubscribedPages] = useState([]);
   const hasPageOptions = Array.isArray(pageOptions);
   const availablePages = hasPageOptions ? pageOptions : subscribedPages;
@@ -741,8 +766,9 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
   }, [user.uid, needsPages, hasPageOptions]);
   useEffect(() => subscribeCapabilityActivity(
     user.uid,
-    { pageId: needsAllRecords ? null : pageId, capabilities: active.includes("analytics") ? [] : active, limit: 0 },
-    setItems
+    { pageId: needsAllRecords ? null : pageId, capabilities: active.includes("analytics") ? [] : active, limit: 0,
+      onError: () => setReadFailed(true) },
+    rows => { setReadFailed(false); setItems(rows); }
   ), [user, pageId, active, needsAllRecords]);
   const itemsFor = (key) => {
     if (toolConfigs[key]?.recordScope === "all") return items;
@@ -757,6 +783,7 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
   const implemented = new Set(getPageRuntimeToolKeys());
   const unsupported = built.filter((key) => !implemented.has(key));
   if (!active.length) return null;
+  if (readFailed) return <p role="alert">Unable to load activity. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>;
   return <section className="space-y-4">
     {has("tasks") && <Tasks user={user} pageId={pageId} items={itemsFor("tasks")} config={toolConfigs.tasks} availablePages={availablePages}/>}
     {has("focus") && <Focus user={user} pageId={pageId} items={itemsFor("focus")} config={toolConfigs.focus}/>}

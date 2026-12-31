@@ -85,6 +85,29 @@ try {
   assert.equal(fake.has(sourcePath("task-a")), true);
   assert.equal(fake.has(sourcePath("task-b")), true);
 
+  // Importing through a second Page must keep an edited, pre-deterministic ID.
+  fake.seed(activityPath + "/old-auto-id", { ...fake.read(activityPath + "/old-auto-id"), title: "Edited" });
+  await migrateTasks(uid, "second");
+  assert.equal(fake.list(activityPath).length, 2, "a second Page must only attach existing tasks");
+  assert.equal(fake.read(activityPath + "/old-auto-id").title, "Edited");
+  assert.deepEqual(fake.read(activityPath + "/old-auto-id").pageIds, [pageId, "second"]);
+
+  fake.reset();
+  fake.seed(sourcePath("task-a"), { title: "Original" });
+  for (const id of ["earlier", "later"]) {
+    fake.seed(activityPath + "/" + id, { pageId: id, type: "task", metadata: { migratedFrom: "tasks", sourceId: "task-a" } });
+  }
+  await assert.rejects(() => migrateTasks(uid, "another"), /Several records/);
+  assert.equal(fake.list(activityPath).length, 2);
+  assert.equal(fake.has("users/" + uid + "/migrations/tasks-to-another"), false);
+
+  fake.reset();
+  for (let i = 0; i < 101; i++) fake.seed(sourcePath("task-" + i), { title: "Task " + i });
+  await migrateTasks(uid, pageId);
+  assert.deepEqual(fake.reads.filter(r => r.colPath === "users/" + uid + "/tasks").map(r => r.count), [100, 1]);
+  await migrateTasks(uid, "second");
+  assert.equal(fake.list(activityPath).length, 101);
+
   // Standalone legacy Habits import is additive, deterministic and retry-safe.
   fake.reset();
   const habitListPath = `users/${uid}/meta/habitList`;

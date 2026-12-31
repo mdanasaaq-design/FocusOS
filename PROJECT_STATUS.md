@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 6 query and import review
+
+Calendar reads visible dates and recurring anchors. Full history views use paged listeners. Legacy imports link a single shared record for each source. Required Page, Node and custom fields use one emptiness rule. Continue browser checks and review the complete candidate before accepting the phase. See docs/DATABASE_SCHEMA.md for the current query inventory and cost limits.
+
 ## Active Phase 6 work
 
 New dated Page writes use independent records. Embedded dates are retained for reads and current form saves still use fieldValues. Version 5 includes Page day history. The older hosted client needs a compatible reader to open v5 files. No live migration has run. Timetable activation now requires a server read and deletion clears the matching active pointer transactionally. Remaining review covers browser results and scoped Activity and Calendar queries.

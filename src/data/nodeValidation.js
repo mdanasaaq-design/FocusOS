@@ -92,3 +92,18 @@ export function normalizeFields(fields) {
   if (!Array.isArray(fields)) return [];
   return fields.map(normalizeField);
 }
+
+// Required means present. Numeric zero and an explicit false are valid values.
+export function isEmptyFieldValue(value) {
+  return value == null || (typeof value === "string" && !value.trim()) ||
+    (Array.isArray(value) && value.every(isEmptyFieldValue));
+}
+
+export function getMissingRequiredFields(fields = [], values = {}, prefix = "") {
+  return fields.filter(field => field.required && isEmptyFieldValue(values[prefix + field.id]));
+}
+
+export function assertRequiredFields(fields, values, prefix) {
+  const missing = getMissingRequiredFields(fields, values, prefix);
+  if (missing.length) throw new Error("Complete required fields: " + missing.map(field => field.name).join(", "));
+}
