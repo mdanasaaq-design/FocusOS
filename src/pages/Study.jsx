@@ -1,3 +1,4 @@
+import { useCreateAttempt } from "../application/useCreateAttempt.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Archive, RotateCcw, FolderTree } from "lucide-react";
@@ -18,6 +19,7 @@ function Tree({ nodes, parentId, selectedId, onSelect, level = 0 }) {
 }
 
 export default function Study() {
+  const writeNode = useCreateAttempt(addNode, "nodeId");
   const { user } = useAuth();
   const [nodes, setNodes] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
@@ -29,7 +31,7 @@ export default function Study() {
   const selected = nodes.find(n => n.id === selectedId) || null;
   async function createNode(e) {
     e.preventDefault(); if (!name.trim()) return; setError("");
-    try { const ref = await addNode(user.uid, { moduleKey: "study", parentId: parentId || null, name: name.trim(), tracking: { type: "derived", period: "daily" } }); setName(""); setSelectedId(ref.id); }
+    try { const ref = await writeNode(user.uid, { moduleKey: "study", parentId: parentId || null, name: name.trim(), tracking: { type: "derived", period: "daily" } }); setName(""); setSelectedId(ref.id); }
     catch (err) { setError(err.message || "Unable to create node."); }
   }
   async function moveSelected(nextParent) {

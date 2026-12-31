@@ -1,3 +1,4 @@
+import { useCreateAttempt } from "../application/useCreateAttempt.js";
 import { getMissingRequiredFields } from "../data/nodeValidation.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
@@ -38,6 +39,8 @@ function capabilityPath(pageId, key) {
 }
 
 export default function UserPage() {
+  const writeNode = useCreateAttempt(addNode, "nodeId");
+  const writePage = useCreateAttempt(addPage, "pageId");
   const { pageId, viewKey } = useParams();
   const { user } = useAuth();
   const [page, setPage] = useState(undefined);
@@ -145,7 +148,7 @@ export default function UserPage() {
     if (!name) return;
     setError("");
     try {
-      await addNode(user.uid, { moduleKey: "core", pageId: page.id, name, parentId: null, fields: [] });
+      await writeNode(user.uid, { moduleKey: "core", pageId: page.id, name, parentId: null, fields: [] });
       setNewChild("");
     } catch (err) {
       setError(err.message || "Unable to create item.");
@@ -157,7 +160,7 @@ export default function UserPage() {
     if (!childName.trim()) return;
     setError("");
     try {
-      await addPage(user.uid, { name: childName.trim(), parentId: page.id });
+      await writePage(user.uid, { name: childName.trim(), parentId: page.id });
       setChildName("");
     } catch (err) {
       setError(err.message || "Unable to create sub-page.");

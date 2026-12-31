@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Retry and history checks
+
+The local Phase 6 integrated Chromium run completed 33/33, including 390 px and 1366 px daily workflows. For Phase 7, lint completed with 22 warnings and the Vite build reported the existing chunk warning. The fake Firestore test rejected a failed history write without creating a Node. Local emulator suites passed concurrent Node and capability creation, later-edit preservation, one creation event, archive, move, path repair, Trash and deletion retry. These results do not certify all Phase 7 forms in a browser.
+
 ## Phase 7 · Page recovery
 
 The Phase 6 engineering candidate [12099f4](https://github.com/mdanasaaq-design/FocusOS/commit/12099f4944854bfe3d47e77661b9fb5a1755dfe5) passed verify and e2e in [GitHub Actions run 52998154767](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52998154767). The local pre-sync commit acac559 has the identical Git tree. Draft PR #101 remains open. No production acceptance is implied.

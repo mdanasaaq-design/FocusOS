@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 7 · retry safety
+
+Mounted forms reuse IDs for Page, Node, custom capability, goal, progress, manual time and custom records. Timers retain a session ID. Node updates now commit history alongside the mutation. A mounted retry does not protect an unsaved form across a browser restart. Next verify editor conflicts, typed values, settings readiness and legacy Study compatibility.
+
 ## Phase 7 · Page recovery
 
 The Phase 6 engineering candidate [12099f4](https://github.com/mdanasaaq-design/FocusOS/commit/12099f4944854bfe3d47e77661b9fb5a1755dfe5) passed verify and e2e in [GitHub Actions run 52998154767](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52998154767). The local pre-sync commit acac559 has the identical Git tree. Draft PR #101 remains open. No production acceptance is implied.

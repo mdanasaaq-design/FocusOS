@@ -1,3 +1,4 @@
+import { useCreateAttempt } from "../application/useCreateAttempt.js";
 import { useEffect, useMemo, useState } from "react";
 
 import { Plus, Archive, Save } from "lucide-react";
@@ -16,6 +17,8 @@ const LANGUAGE_OPTIONS = [["en","English"],["ar","العربية"],["bn","বা
 const CALENDAR_OPTIONS = [["gregorian","Gregorian"],["hijri","Islamic Hijri"],["ummalqura","Islamic Umm al-Qura"],["persian","Persian"],["hebrew","Hebrew"],["buddhist","Buddhist"],["japanese","Japanese"],["indian","Indian National"],["chinese","Chinese"]];
 
 export default function Settings() {
+  const writeUserCapability = useCreateAttempt(addUserCapability, "capabilityId");
+  const writePage = useCreateAttempt(addPage, "pageId");
   const { user } = useAuth();
 
   const [name, setName] = useState("");
@@ -101,7 +104,7 @@ export default function Settings() {
     event.preventDefault();
     setPageError("");
     try {
-      const ref = await addPage(user.uid, { name: newPageName });
+      const ref = await writePage(user.uid, { name: newPageName });
       setSelectedPageId(ref.id);
       setNewPageName("");
     } catch (error) {
@@ -157,7 +160,7 @@ export default function Settings() {
     setCapabilitySaving(true);
     setCapabilityError("");
     try {
-      await addUserCapability(user.uid, { name: capabilityName, description: capabilityDescription, fields: capabilityFields });
+      await writeUserCapability(user.uid, { name: capabilityName, description: capabilityDescription, fields: capabilityFields });
       setCapabilityName("");
       setCapabilityDescription("");
       setCapabilityFields([]);

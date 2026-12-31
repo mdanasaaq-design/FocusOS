@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
@@ -94,6 +95,22 @@ try {
 
   // Exercise the real Node data layer with an authenticated emulator user:
   // CRUD, archive/restore, recursive reparenting, and nested data preservation.
+  const { addUserCapability } = await vite.ssrLoadModule("/src/data/userCapabilities.js");
+  const nodeAttempt = { nodeId: "repeatable", name: "Before retry" };
+  await Promise.all([addNode(uid, nodeAttempt), addNode(uid, nodeAttempt)]);
+  await updateNode(uid, nodeAttempt.nodeId, { name: "Edited" });
+  await addNode(uid, nodeAttempt);
+  assert.equal((await getNode(uid, nodeAttempt.nodeId)).name, "Edited");
+  const history = await getDocs(collection(db, "users", uid, "nodes", nodeAttempt.nodeId, "activity"));
+  assert.deepEqual(history.docs.map(row => row.data().type).sort(), ["created", "updated"]);
+  const capability = { capabilityId: "custom-retry", name: "First name" };
+  await Promise.all([addUserCapability(uid, capability), addUserCapability(uid, capability)]);
+  await addUserCapability(uid, { ...capability, name: "Should not replace" });
+  const capabilities = await getDocs(collection(db, "users", uid, "capabilities"));
+  assert.equal(capabilities.size, 1);
+  assert.equal(capabilities.docs[0].data().name, "First name");
+  console.log("PASS concurrent Node and capability creation, edits and history");
+
   const rootA = await addNode(uid, { name: "Node root A", order: 500 });
   const rootB = await addNode(uid, { name: "Node root B", order: 501 });
   const moving = await addNode(uid, { name: "Moving node", parentId: rootA.id, order: 1 });

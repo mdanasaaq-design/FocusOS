@@ -76,6 +76,20 @@ try {
   const nonAssociationFields = ({ pageId, pageIds, updatedAt, ...rest }) => rest; // eslint-disable-line no-unused-vars
   const referencing = (collection, pageId) => fake.list(`users/${uid}/${collection}`).filter((p) => refsOf(fake.read(p)).has(pageId));
 
+  fake.reset();
+  const attempt = { nodeId: "atomic", name: "Initial" };
+  fake.failWrite(2);
+  check("history failure rejects creation", Boolean(await rejects(() => nodesApi.addNode(uid, attempt))), true);
+  check("failed history leaves no partial node", fake.list("users/owner/nodes"), []);
+  fake.clearWriteFailure();
+  await nodesApi.addNode(uid, attempt);
+  await nodesApi.addNode(uid, attempt);
+  check("repeated Node creation records one event", fake.list("users/owner/nodes/atomic/activity").length, 1);
+  fake.failCommit(1);
+  check("reject archive batch failure", Boolean(await rejects(() => nodesApi.archiveNode(uid, "atomic", true))), true);
+  check("failed archive preserves node and history",
+    [fake.read(R("nodes", "atomic")).archived, fake.list("users/owner/nodes/atomic/activity").length], [false, 1]);
+
   // ---- New Pages default to opt-in navigation; saved choices are preserved ----
   fake.reset();
   const newPageRef = await addPage(uid, { name: "Hidden until configured" });

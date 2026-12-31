@@ -2,7 +2,7 @@ import { assertRequiredFields, isEmptyFieldValue } from "../data/nodeValidation.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createActivityWriter } from "../application/activityAttempt.js";
 import { useToday } from "../lib/useToday.js";
-import { setTaskCompletion, createActivityOnce, addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
+import { setTaskCompletion, createActivityOnce, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
 import { claimTimerCompletion, secondsUntil, validDurations, resetTimerCompletion } from "../application/focusTimer.js";
 import { getLegacyHabitCounts, migrateHabits } from "../data/legacyMigration.js";
 import { usePreferences } from "./PreferenceRuntime.jsx";
@@ -281,10 +281,48 @@ function Tasks({ user, pageId, items, config = {}, availablePages = [] }) {
 function Timer({ user, pageId, items }) {
   const [run, setRun] = useState(false), [started, setStarted] = useState(null), [elapsed, setElapsed] = useState(0), [title, setTitle] = useState(""), [manual, setManual] = useState("");
   useEffect(() => { if (!run) return undefined; const id = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000); return () => clearInterval(id); }, [run, started]);
-  async function stop() { await save(Math.max(1, Math.round(elapsed / 60)), started); setRun(false); setElapsed(0); setStarted(null); setTitle(""); }
-  async function save(minutes, startedAt = null) { await addCapabilityActivity(user.uid, { pageId, capability: "timeTracking", type: "time_entry", title: title || "Time entry", date: todayKey(new Date(), getConfiguredTimeZone()), durationMinutes: Number(minutes), status: "completed", metadata: { startedAt, source: startedAt ? "timer" : "manual" } }); setManual(""); }
+  const manualWrite = useActivityWriter();
+  const sessionId = useRef(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  function start() {
+    sessionId.current = createCapabilityActivityId(user.uid);
+    setStarted(Date.now());
+    setRun(true);
+    setError("");
+  }
+  async function save(minutes, startedAt = null) {
+    if (saving) return;
+    if (!Number.isFinite(Number(minutes)) || Number(minutes) <= 0) {
+      setError("Enter a duration greater than zero.");
+      return;
+    }
+    const record = {
+      pageId, capability: "timeTracking", type: "time_entry", title: title.trim() || "Time entry",
+      date: todayKey(new Date(), getConfiguredTimeZone()), durationMinutes: Number(minutes),
+      status: "completed", metadata: { startedAt, source: startedAt ? "timer" : "manual" },
+    };
+    setSaving(true);
+    setError("");
+    try {
+      if (startedAt) {
+        await createActivityOnce(user.uid, sessionId.current, record);
+        setRun(false);
+        setElapsed(0);
+        setStarted(null);
+        setTitle("");
+      } else {
+        await manualWrite(user.uid, record);
+        setManual("");
+      }
+    } catch {
+      setError("Could not confirm this time entry. Retry to check the same entry.");
+    } finally {
+      setSaving(false);
+    }
+  }
   const total = items.filter((i) => i.capability === "timeTracking").reduce((s, i) => s + (i.durationMinutes || 0), 0);
-  return <div className={card}><div className="flex justify-between"><div><p className="text-sm font-semibold">Timer</p><p className="text-xs text-parchment-300/50">{total} minutes recorded.</p></div><span className="text-2xl tabular-nums">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span></div><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Activity" className={input}/><div className="flex gap-2 mt-2"><Button onClick={() => run ? stop() : (setStarted(Date.now()), setRun(true))}>{run ? "Stop & save" : "Start timer"}</Button><input type="number" min="1" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Manual min" className={input}/><Button secondary disabled={!manual} onClick={() => save(manual)}>Add manual</Button></div></div>;
+  return <div className={card}><div className="flex justify-between"><div><p className="text-sm font-semibold">Timer</p><p className="text-xs text-parchment-300/50">{total} minutes recorded.</p></div><span className="text-2xl tabular-nums">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span></div><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Activity" className={input}/><div className="flex gap-2 mt-2"><Button disabled={saving} onClick={() => run ? save(Math.max(1, Math.round(elapsed / 60)), started) : start()}>{run ? "Stop & save" : "Start timer"}</Button><input type="number" min="1" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Manual min" className={input}/><Button secondary disabled={saving || !manual} onClick={() => save(manual)}>Add manual</Button></div>{error && <p role="alert">{error}</p>}</div>;
 }
 
 function Habits({ user, pageId, items, config }) {
@@ -582,10 +620,56 @@ function Goals({ user, pageId, items }) {
   const [title, setTitle] = useState(""), [target, setTarget] = useState(""), [unit, setUnit] = useState(""), [period, setPeriod] = useState("open"), [progress, setProgress] = useState({});
   const goals = items.filter((i) => i.capability === "goals" && i.type === "goal");
   const updates = items.filter((i) => i.capability === "goals" && i.type === "goal_progress");
-  async function add(e) { e.preventDefault(); if (!title.trim() || !target) return; await addCapabilityActivity(user.uid, { pageId, capability: "goals", type: "goal", title, date: todayKey(new Date(), getConfiguredTimeZone()), status: "active", value: Number(target), unit, metadata: { period, target: createTarget({ title, target, unit, period, type: "value" }) } }); setTitle(""); setTarget(""); setUnit(""); }
-  async function log(g) { const value = Number(progress[g.id]); if (!Number.isFinite(value)) return; await addCapabilityActivity(user.uid, { pageId, capability: "goals", type: "goal_progress", title: g.title, date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", value, unit: g.unit, metadata: { goalId: g.id }, targetId: g.id }); setProgress((p) => ({ ...p, [g.id]: "" })); }
+  const writeGoal = useActivityWriter();
+  const writeProgress = useActivityWriter();
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  async function add(e) {
+    e.preventDefault();
+    if (saving) return;
+    if (!title.trim() || !Number.isFinite(Number(target)) || Number(target) <= 0) {
+      setError("Give the goal a name and a target greater than zero.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      await writeGoal(user.uid, {
+        pageId, capability: "goals", type: "goal", title, date: todayKey(new Date(), getConfiguredTimeZone()),
+        status: "active", value: Number(target), unit,
+        metadata: { period, target: createTarget({ title, target, unit, period, type: "value" }) },
+      });
+      setTitle(""); setTarget(""); setUnit("");
+    } catch {
+      setError("Unable to confirm this goal. Retry with the same details.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function log(g) {
+    if (saving) return;
+    const value = Number(progress[g.id]);
+    if (!progress[g.id]?.trim() || !Number.isFinite(value)) {
+      setError("Enter a progress amount.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      await writeProgress(user.uid, {
+        pageId, capability: "goals", type: "goal_progress", title: g.title,
+        date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", value,
+        unit: g.unit, metadata: { goalId: g.id }, targetId: g.id,
+      });
+      setProgress(p => ({ ...p, [g.id]: "" }));
+    } catch {
+      setError("Unable to confirm progress. Retry with the same amount.");
+    } finally {
+      setSaving(false);
+    }
+  }
   function current(g) { return updates.filter((u) => u.metadata?.goalId === g.id).reduce((sum, u) => sum + Number(u.value || 0), 0); }
-  return <div className={card}><p className="text-sm font-semibold">Goals</p><p className="text-xs text-parchment-300/50 mt-1">Use this when you have a measurable outcome. The target is the destination; each progress entry moves the goal toward it.</p><form onSubmit={add} className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3"><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Goal" className={input}/><input type="number" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Target" className={input}/><input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="Unit" className={input}/><select value={period} onChange={(e) => setPeriod(e.target.value)} className={input}><option value="open">Open</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select><div className="md:col-span-4"><Button type="submit">Add goal</Button></div></form><div className="mt-4 space-y-3">{goals.map((g) => { const currentValue = current(g); const pct = Math.min(100, Math.round((currentValue / Math.max(1, Number(g.value))) * 100)); return <div key={g.id} className="border-b border-ink-700 pb-3"><div className="flex justify-between text-sm"><span>{g.title}</span><span>{currentValue} / {g.value} {g.unit}</span></div><div className="h-2 bg-ink-700 rounded mt-2"><div className="h-full bg-brass-500 rounded" style={{ width: pct + "%" }}/></div><div className="flex gap-2 mt-2"><input type="number" value={progress[g.id] || ""} onChange={(e) => setProgress((p) => ({ ...p, [g.id]: e.target.value }))} placeholder="Add progress" className={input}/><Button secondary onClick={() => log(g)}>Log</Button></div></div>; })}</div></div>;
+  return <div className={card}><p className="text-sm font-semibold">Goals</p><p className="text-xs text-parchment-300/50 mt-1">Use this when you have a measurable outcome. The target is the destination; each progress entry moves the goal toward it.</p><form onSubmit={add} className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3"><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Goal" className={input}/><input type="number" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Target" className={input}/><input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="Unit" className={input}/><select value={period} onChange={(e) => setPeriod(e.target.value)} className={input}><option value="open">Open</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select><div className="md:col-span-4"><Button type="submit" disabled={saving}>Add goal</Button></div></form>{error && <p role="alert">{error}</p>}<div className="mt-4 space-y-3">{goals.map((g) => { const currentValue = current(g); const pct = Math.min(100, Math.round((currentValue / Math.max(1, Number(g.value))) * 100)); return <div key={g.id} className="border-b border-ink-700 pb-3"><div className="flex justify-between text-sm"><span>{g.title}</span><span>{currentValue} / {g.value} {g.unit}</span></div><div className="h-2 bg-ink-700 rounded mt-2"><div className="h-full bg-brass-500 rounded" style={{ width: pct + "%" }}/></div><div className="flex gap-2 mt-2"><input type="number" value={progress[g.id] || ""} onChange={(e) => setProgress((p) => ({ ...p, [g.id]: e.target.value }))} placeholder="Add progress" className={input}/><Button secondary disabled={saving} onClick={() => log(g)}>Log</Button></div></div>; })}</div></div>;
 }
 
 function Workout({ user, pageId, items }) {
@@ -716,6 +800,7 @@ function Analytics({ items }) {
   </div>;
 }
 function CustomCapability({ user, pageId, definition }) {
+  const write = useActivityWriter();
   const fields = Array.isArray(definition?.fields) ? definition.fields : [];
   const [values, setValues] = useState({});
   const [error, setError] = useState("");
@@ -731,7 +816,7 @@ function CustomCapability({ user, pageId, definition }) {
         return;
       }
       setSaving(true);
-      await addCapabilityActivity(user.uid, {
+      await write(user.uid, {
         pageId, capability: "custom:" + definition.id, type: "custom_record", title: definition.name,
         date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", metadata: { values },
       });

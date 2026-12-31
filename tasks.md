@@ -65,8 +65,9 @@ Do not restart completed phases or calculate overall completion percentages. His
 
 ## Phase 7 — Core platform and data integrity (ACTIVE)
 - [x] Preserve independent child Trash state during parent restore (AUD-043).
-- [ ] Make Node mutation/history writes atomic or explicitly best-effort with stable operation IDs (AUD-055).
-- [ ] Make Page/Node/Goal/custom Activity/capability creation retry-idempotent (AUD-031/AUD-046).
+- [x] Commit Node history with creation, update, archive and authoritative move (AUD-055).
+- [x] Reuse per-form IDs for Page, Node, goal, custom Activity and capability creation (AUD-031/AUD-046).
+- [ ] Verify edited and retried forms through the browser and cover draft recovery on navigation.
 - [ ] Universal Node archive/restore and idempotent Study migration (D-019/AUD-036/AUD-038).
 - [ ] Shared typed custom-field rendering/validation; preserve dirty drafts and define conflict/reload behavior (AUD-047/AUD-059/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090/AUD-094/AUD-108).
 - [ ] Stabilise Tool Registry, Tool Views, shared records and settings readiness (AUD-069/AUD-070).

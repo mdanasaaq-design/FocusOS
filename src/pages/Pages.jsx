@@ -1,3 +1,4 @@
+import { useCreateAttempt } from "../application/useCreateAttempt.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Plus, Save, Trash2, Home, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Circle, CircleDot, Diamond, Triangle, Cloud, Zap, Coffee, BookOpen, Briefcase, House, Target, Dumbbell, FileText, CalendarDays, Lightbulb, Wrench, Palette, Music, Wallet, Sprout, Rocket, Brain, BadgeCheck, Folder, ChevronDown, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -32,6 +33,8 @@ function pageHasChildren(pages, pageId) {
 }
 
 export default function Pages() {
+  const writeSubpage = useCreateAttempt(addPage, "pageId");
+  const writePage = useCreateAttempt(addPage, "pageId");
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const requestedPageId = searchParams.get("edit") || "";
@@ -204,7 +207,7 @@ export default function Pages() {
     if (!user || !newPageName.trim()) return;
     setSaving(true); setMessage(""); setError("");
     try {
-      const ref = await addPage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null });
+      const ref = await writePage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null });
       pendingSelectedPageId.current = ref.id;
       setNewPageName(""); setNewPageIcon("home"); setSelectedPageId(ref.id); setMessage("Page created.");
     } catch (err) { setError(err.message || "Unable to create Page."); }
@@ -223,7 +226,7 @@ export default function Pages() {
       if (selectedPage.config?.showChildren !== true) {
         await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
       }
-      const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
+      const ref = await writeSubpage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
       pendingSelectedPageId.current = ref.id;
       setChildName(""); setChildIcon("folder"); setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
       setSelectedPageId(ref.id); setMessage("Child Page created.");

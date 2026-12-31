@@ -7,8 +7,7 @@
 import {
   collection,
   doc,
-  addDoc,
-  updateDoc,
+  runTransaction,
   setDoc,
   getDoc,
   getDocs,
@@ -37,7 +36,7 @@ import {
   normalizeNodePresentation,
 } from "./nodeValidation";
 import { normalizeCapabilities } from "../modules/capabilities";
-import { logNodeActivity } from "./nodeActivity";
+import { stageNodeActivity } from "./nodeActivity";
 import { commitNodePathWriteChunks } from "../application/nodePathWrites";
 
 const UNIVERSAL_NODE_MODULE_KEY = "core";
@@ -47,6 +46,7 @@ const nodesPath = (uid, ...segments) => userPath(uid, "nodes", ...segments);
 export async function addNode(
   uid,
   {
+    nodeId = crypto.randomUUID(),
     moduleKey = UNIVERSAL_NODE_MODULE_KEY,
     parentId = null,
     name,
@@ -87,7 +87,9 @@ export async function addNode(
     throw new Error("addNode: cannot create a child beneath an archived ancestor.");
   }
 
-  const ref = await addDoc(collection(db, ...nodesPath(uid)), {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(nodeId)) throw new Error("Invalid Node ID.");
+  const ref = doc(db, ...nodesPath(uid, nodeId));
+  const payload = {
     moduleKey,
     pageId,
     parentId,
@@ -103,8 +105,12 @@ export async function addNode(
     fields: normalizeFields(fields),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
+  };
+  await runTransaction(db, async tx => {
+    if ((await tx.get(ref)).exists()) return;
+    tx.set(ref, payload);
+    stageNodeActivity(tx, uid, ref.id, { type: "created", message: `Created node “${name}”.` });
   });
-  await logNodeActivity(uid, ref.id, { type: "created", message: `Created node “${name}”.` });
   return ref;
 }
 
@@ -134,15 +140,17 @@ export async function updateNode(uid, nodeId, data) {
   if (data.capabilityConfig !== undefined) patch.capabilityConfig = data.capabilityConfig && typeof data.capabilityConfig === "object" && !Array.isArray(data.capabilityConfig) ? data.capabilityConfig : {};
   if (data.presentation !== undefined) patch.presentation = normalizeNodePresentation(data);
   if (data.fields !== undefined) patch.fields = normalizeFields(data.fields);
-  const result = await updateDoc(doc(db, ...nodesPath(uid, nodeId)), patch);
-  if (changes.length) await logNodeActivity(uid, nodeId, { type: "updated", message: `Updated node settings.`, changes });
-  return result;
+  const batch = writeBatch(db);
+  batch.update(doc(db, ...nodesPath(uid, nodeId)), patch);
+  if (changes.length) stageNodeActivity(batch, uid, nodeId, { type: "updated", message: `Updated node settings.`, changes });
+  return batch.commit();
 }
 
 export async function archiveNode(uid, nodeId, archived) {
-  const result = await updateDoc(doc(db, ...nodesPath(uid, nodeId)), { archived, updatedAt: serverTimestamp() });
-  await logNodeActivity(uid, nodeId, { type: archived ? "archived" : "restored", message: `${archived ? "Archived" : "Restored"} node.` });
-  return result;
+  const batch = writeBatch(db);
+  batch.update(doc(db, ...nodesPath(uid, nodeId)), { archived, updatedAt: serverTimestamp() });
+  stageNodeActivity(batch, uid, nodeId, { type: archived ? "archived" : "restored", message: `${archived ? "Archived" : "Restored"} node.` });
+  return batch.commit();
 }
 
 export async function getNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, { includeArchived = false } = {}) {
@@ -217,11 +225,11 @@ export async function reparentNode(uid, nodeId, newParentId = null) {
     for (const write of chunk) {
       batch.update(doc(db, ...nodesPath(uid, write.id)), write.data);
     }
+    if (parentChanged && chunk.some(write => write.id === nodeId)) {
+      stageNodeActivity(batch, uid, nodeId, { type: "moved", message: parentId ? "Moved node to a new parent." : "Moved node to the root." });
+    }
     await batch.commit();
   });
-  if (parentChanged) {
-    await logNodeActivity(uid, nodeId, { type: "moved", message: parentId ? "Moved node to a new parent." : "Moved node to the root." });
-  }
 }
 
 /**

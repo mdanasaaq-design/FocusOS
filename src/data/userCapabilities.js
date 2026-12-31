@@ -4,7 +4,7 @@
 // remain in modules/capabilities.js; these definitions extend the same
 // capability concept without becoming hard-coded product features.
 
-import { collection, addDoc, doc, getDoc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { collection, runTransaction, doc, getDoc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from "firebase/firestore";
 import { db } from "../lib/firebase";
 
 export const USER_CAPABILITY_PREFIX = "custom:";
@@ -19,11 +19,13 @@ export const userCapabilityIdFromKey = (key) =>
 
 const capabilitiesPath = (uid, ...segments) => ["users", uid, "capabilities", ...segments];
 
-export async function addUserCapability(uid, { name, description = "", fields = [], config = {} }) {
+export async function addUserCapability(uid, { capabilityId = crypto.randomUUID(), name, description = "", fields = [], config = {} }) {
   if (!uid) throw new Error("addUserCapability: uid is required.");
   if (typeof name !== "string" || !name.trim()) throw new Error("addUserCapability: name is required.");
 
-  return addDoc(collection(db, ...capabilitiesPath(uid)), {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(capabilityId)) throw new Error("Invalid capability ID.");
+  const ref = doc(db, ...capabilitiesPath(uid, capabilityId));
+  const payload = {
     name: name.trim(),
     description: typeof description === "string" ? description.trim() : "",
     fields: Array.isArray(fields) ? fields : [],
@@ -31,7 +33,11 @@ export async function addUserCapability(uid, { name, description = "", fields = 
     archived: false,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
+  };
+  await runTransaction(db, async tx => {
+    if (!(await tx.get(ref)).exists()) tx.set(ref, payload);
   });
+  return ref;
 }
 
 export async function getUserCapability(uid, capabilityId) {
