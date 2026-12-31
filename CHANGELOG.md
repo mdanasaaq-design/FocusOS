@@ -1914,3 +1914,7 @@ JSON backups now preserve timestamps and check document sizes before restore. Ti
 - Task, Habit, measurement and workout submissions reuse the same attempt ID after an uncertain save. Editable drafts remain available after errors.
 - Focus countdowns use elapsed wall time and check duration bounds. Habit streaks continue beyond 520 completed periods.
 - Measurements support decimal values, like-unit comparisons and saved history. Workout entries validate quantities and record new loads in kg.
+
+### V1 mobile keyboard navigation
+
+The closed mobile menu no longer receives keyboard focus. Escape closes the drawer, and the desktop sidebar retains its own width preference.

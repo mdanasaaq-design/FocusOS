@@ -17,6 +17,7 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] AUD-061 resolved under delegated authority. Best-effort export and additive restore.
 - [x] Inspect exact main, branch/worktree, CI, relevant source/callers and emulator test environment; complete Phase 6 preflight before code.
 - [x] Local Chromium personal loop on isolated accounts at 390px and 1366px. See CURRENT_VERIFICATION.md. Exact candidate CI is tracked separately.
+- [x] Verify keyboard navigation, dismissal and mobile/desktop resize with the Chromium drawer regression locally.
 - [ ] Scope/fix reproduced critical blockers only within permitted phases/owner decisions; run regression checks and full suites; if gates fail, report private preview/fallback, not completed release.
 - [ ] No production deploy/Firestore rules/billing change without separate explicit approval and applicable gates. See docs/RELEASE_V1_2026-12-31.md.
 

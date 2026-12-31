@@ -682,3 +682,7 @@ First-use and review flows: allow a blank personal system, offer optional career
 ### Personal beta forms
 
 Measurement history shows the saved date, value and unit with like-unit change. The workout form names the load unit. Failed saves retain editable fields and show an inline alert. Calendar event editing uses a scrollable dialog on short screens.
+
+### V1 mobile navigation correction
+
+Below the desktop breakpoint, the closed navigation drawer must leave the tab order and accessibility tree. Opening the modal moves focus to Close menu. Escape, the close button and a backdrop click dismiss it. The browser returns focus to the trigger. Resizing to desktop dismisses the modal and restores the saved desktop width. The skip link remains available outside the drawer.

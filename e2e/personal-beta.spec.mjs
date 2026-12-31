@@ -127,3 +127,39 @@ for (const width of [390, 1366]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("mobile drawer keeps keyboard focus visible and returns it on dismissal", async ({ page, baseURL }) => {
+  expect(baseURL).toBe("http://127.0.0.1:4173");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(() => Boolean(window.__FOCUSOS_E2E_AUTH__));
+  await page.locator('input[type="email"]').fill("e2e@focusos.test");
+  await page.locator('input[type="password"]').fill("FocusOS-e2e-2026!");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  const menu = page.getByRole("button", { name: "Open menu" });
+  const drawer = page.getByRole("dialog", { name: "Main navigation" });
+  await menu.focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(":focus")).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Tools", exact: true })).toHaveCount(0);
+  await menu.focus();
+  await page.keyboard.press("Enter");
+  await expect(drawer.getByRole("button", { name: "Close menu" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(drawer.locator(":focus")).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await menu.click();
+  await page.mouse.click(350, 300);
+  await expect(drawer).toHaveCount(0);
+  await menu.click();
+  await drawer.getByRole("link", { name: "Tools", exact: true }).click();
+  await expect(page).toHaveURL(/\/tools$/);
+  await expect(drawer).toHaveCount(0);
+  await menu.click();
+  await page.setViewportSize({ width: 1366, height: 844 });
+  await expect(page.getByRole("complementary", { name: "Main navigation" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+});
