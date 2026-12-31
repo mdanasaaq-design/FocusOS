@@ -1,6 +1,6 @@
 # FocusOS
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 ## Current development status — 2026-12-30
@@ -20,7 +20,7 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 
 - Active sequential roadmap: docs/MASTER_DEVELOPMENT_ROADMAP.md
 - December 31 scope: [Version 1 personal beta](docs/RELEASE_V1_2026-12-31.md).
-- Future contracts: [Guided experiences](docs/GUIDED_EXPERIENCES_SPEC.md) and [Awwab](docs/AWWAB_ASSISTANT_SPEC.md).
+- Future contract for [guided experiences](docs/GUIDED_EXPERIENCES_SPEC.md).
 - [Competitive and academic research](APP_BENCHMARK.md).
 - File ownership and freeze matrix: docs/FILE_OWNERSHIP_MATRIX.md
 - Audit findings and coverage: docs/CONTINUOUS_PRODUCT_AUDIT.md
@@ -52,7 +52,7 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 - **Production:** `https://focusos-7cd08.web.app`
 - **Default branch:** `main`
 
-The approved long-term direction includes optional guided life experiences (career, study, time/routine, exercise/yoga, wellness and other user-defined areas), accessible instructional motion, and **Awwab**, an optional assistant that makes proposals through validated Tools and explicit user approval. These are future-phase requirements, not existing functionality. See the roadmap, guided experiences and Awwab specs.
+The approved long-term direction includes optional guided life experiences (career, study, time/routine, exercise/yoga, wellness and other user-defined areas) and accessible instructional motion. These are future-phase requirements, not existing functionality. See the roadmap and guided experiences specification.
 
 ## Product philosophy
 
@@ -104,7 +104,6 @@ FocusOS follows a **Pages + Nodes + Tools + Records** model:
 5. **Dashboard, Pages, Calendar, and Settings** are the fixed system areas. Tools have a separate launcher.
 6. **Configuration** controls preferences, regional settings, dashboard layout, tool defaults, and per-view overrides.
 7. **Legacy specialist modules** remain only for compatibility while data is migrated through explicit, reversible workflows.
-8. **Awwab** is deferred until the FocusOS foundation is stable.
 
 ## Data and safety principles
 
@@ -220,11 +219,11 @@ For any future authorized manual deployment, always specify `--project focusos-7
 
 ## Release target and next action
 
-The next source work is Phase 6 database/backend preflight and the pending owner decision on backup consistency (AUD-061). The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences, Awwab and later mobility/ownership milestones.
+The next source work is Phase 6 database/backend preflight and the pending owner decision on backup consistency (AUD-061). The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences and later mobility/ownership milestones.
 
 ## Documentation index and retired material
 
-28 maintained Markdown files: 19 original essential contracts, six supporting references, and three new detailed specifications. Keep the roadmap, PRD, architecture, design system and release plan authoritative; the research and evidence files provide context, not competing instructions. 
+FocusOS maintains 27 Markdown files. Keep the roadmap, PRD, architecture, design system and release plan authoritative; the research and evidence files provide context, not competing instructions.
 
 Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance. Eight superseded snapshots were removed from the active tree; restore or read them only to investigate a historical decision:
 

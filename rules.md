@@ -1,6 +1,6 @@
 # FocusOS — Rules
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 ## Rule Authority
@@ -14,7 +14,7 @@
 
 ## Current execution direction — 2026-12-30
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product Rules
 
@@ -117,12 +117,11 @@ Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unme
 - Each feature must pass Engineering, Product and Experience acceptance. Code presence, a passing build or a green partial test suite is not sufficient.
 - Keep old phase documents as historical records; do not revive their percentages or execution order.
 
-## 10. Guided content, assistant and costs
+## 10. Guided content and costs
 
 - Guided experiences are opt-in; never force life domains, prescriptions, social mechanics or gamification. Use reviewed original/licensed instructional media and accessible text/reduced-motion fallbacks.
-- Awwab is optional; read minimal explicitly approved data, treat outputs as untrusted, validate commands, preview/write only confirmed actions; history, undo and quota-safe fallback are required. No direct privileged database access; no AI provider secrets in browser.
-- Keep the base app functional without any external AI. No billing/account upgrade, new paid infrastructure or production operation without separate owner authorization.
-- V1 is a private, scoped beta target conditional on tests. Do not represent planned features, animation, alerts, AI, native support or full release as implemented.
+- No billing/account upgrade, new paid infrastructure or production operation without separate owner authorization.
+- V1 is a private, scoped beta target conditional on tests. Do not represent planned features, animation, alerts, native support or full release as implemented.
 
 ## Visual and documentation quality
 

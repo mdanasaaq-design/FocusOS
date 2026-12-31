@@ -1,6 +1,6 @@
 # FocusOS — Current Firestore Schema and Data Contracts
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 **Last reconciled:** 2026-12-26  
@@ -193,7 +193,7 @@ Do not weaken `firestore.rules`, change production data or deploy indexes/rules 
 
 ## Future data families and release scope
 
-The 21 collection families, three singleton documents and Node subcollections above are observed current schema. V1 uses this existing inventory, not new specialized life-domain collections. Future templates, guide catalog metadata, shared user-configured activity records, Awwab typed proposals/history and optional memory may require additional owner-scoped documents only after versioned contracts, query/index and backup manifests, lifecycle, reconciliation, privacy/retention and tests are approved in their phases. Template applications and AI-approved actions must be stable-ID/idempotent, previewed and written through application use cases. No arbitrary model output or media stored in a user record; no silent schema migration. AUD-061 remains a pending owner decision; recommend explicitly labeled best-effort non-atomic export within Spark, not a claim of point-in-time recovery.
+The 21 collection families, three singleton documents and Node subcollections above are observed current schema. V1 uses this existing inventory, not new specialized life-domain collections. Future templates, guide catalog metadata, and shared user-configured activity records may require additional owner-scoped documents only after versioned contracts, query/index and backup manifests, lifecycle, reconciliation, privacy/retention and tests are approved in their phases. Template applications must be stable-ID/idempotent, previewed and written through application use cases. No media stored in a user record; no silent schema migration. AUD-061 remains a pending owner decision; recommend explicitly labeled best-effort non-atomic export within Spark, not a claim of point-in-time recovery.
 
 ### V1 recurring task completion
 

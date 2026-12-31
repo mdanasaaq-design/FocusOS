@@ -1,6 +1,6 @@
 # FocusOS — Architecture and Product Decisions
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 This log records durable decisions that affect product behavior, architecture, data, or engineering workflow. It complements `prd.md`, `architecture.md`, and `design.md`; it does not replace them.
@@ -68,7 +68,7 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Status:** Superseded by D-008 for execution ordering; retained as historical rationale.
 - **Decision:** Use evidence-driven phases and explicit exit gates. The current sequence and authoritative paths are defined by D-008 and its linked documents.
 - **Rationale:** Merged code and green CI do not independently prove live deployment, complete workflows, data preservation across every record family, or mobile/accessibility readiness.
-- **Consequences:** Keep implementation, verification, and deployment status distinct. Compare stale PRs against current main before merging. Use reversible, user-triggered, additive migrations. Close phases only with evidence, residual risks, recovery plans, and synchronized documentation. Awwab remains deferred until stable permission-checked domain APIs exist.
+- **Consequences:** Keep implementation, verification, and deployment status distinct. Compare stale PRs against current main before merging. Use reversible, user-triggered, additive migrations. Close phases only with evidence, residual risks, recovery plans, and synchronized documentation.
 
 
 ## D-008 — Outcome-based accelerated completion phases (2026-12-03)
@@ -76,7 +76,7 @@ This log records durable decisions that affect product behavior, architecture, d
 - **Status:** Superseded by D-013 on 2026-12-08; retained for historical traceability
 - **Decision:** Organize remaining FocusOS work into five outcome-based phases: (0) current-state audit and scope lock, (1) secure foundation and core data workflows, (2) complete product workflows, (3) product quality/settings/compatibility, and (4) release candidate and production verification.
 - **Rationale:** The previous package portfolio mixed architecture, product features, governance, cleanup, and release tasks into many separate units. Grouping work by user-visible outcomes and dependencies reduces sequencing overhead while preserving data-safety and verification gates.
-- **Consequences:** The phase plan and checklist become the authoritative execution sequence. Historical package IDs remain traceability references, not mandatory standalone work packages. Revalidate old findings against current source; close work already satisfied; defer speculative cleanup. Reforecast timing only after the Phase 0 audit. Awwab remains deferred.
+- **Consequences:** The phase plan and checklist become the authoritative execution sequence. Historical package IDs remain traceability references, not mandatory standalone work packages. Revalidate old findings against current source; close work already satisfied; defer speculative cleanup. Reforecast timing only after the Phase 0 audit.
 - **Source:** `docs/PROJECT_AUDIT_AND_PHASE_PLAN.md`, `docs/PHASE_EXECUTION_CHECKLIST.md`
 
 
@@ -272,7 +272,7 @@ This log records durable decisions that affect product behavior, architecture, d
 
 ## Current execution direction — 2026-12-30
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 
 Phases 0–3 and Phase 5 are accepted and complete. Phase 4 remains parked by explicit product-owner direction; Phase 6 — Database and backend is next. This decision log retains durable decisions and does not replace PROJECT_STATUS.md, tasks.md or CURRENT_VERIFICATION.md.
@@ -290,16 +290,15 @@ Phases 0–3 and Phase 5 are accepted and complete. Phase 4 remains parked by ex
 ## D-034 — Retain core stack, add supporting pieces incrementally (2026-12-30)
 - **Status:** Accepted direction.
 - **Decision:** Preserve React/Vite/Tailwind/Firebase/Playwright and existing data/contracts. Evaluate gradual TypeScript for new typed boundaries, purposeful lightweight visuals and later PWA; no mass rewrite or paid infrastructure. Verify any new dependency/version/security/license and support with owner-phase tests.
-- **Consequences:** TECH_STACK.md differentiates observed installed packages from proposed tools. Cloudflare Workers AI is the preferred free-tier candidate, not an activated service or guaranteed unlimited resource.
+- **Consequences:** TECH_STACK.md differentiates observed installed packages from proposed tools.
 
-## D-035 — Awwab as optional permission-controlled assistant (2026-12-30)
-- **Status:** Accepted long-term direction; planned Phase 13.
-- **Decision:** Opt-in assistant above the validated domain/application layer, starting deterministic/read-only; later typed, previewed, user-approved proposals and reversible history. Bounded selected context, privacy, validated outputs, auth and quota fallback. No unrestricted database access or autonomous destructive action.
-- **Consequences:** Isolated synthetic prototype requires explicit scope; no live inference, billing, account, or deployment change authorized. Follow Awwab spec. Core app remains fully useful without AI.
+## D-035 — Withdrawn after owner clarification
+
+The proposed assistant belongs to a separate project. It creates no FocusOS requirements, dependencies, milestones or release gates.
 
 ## D-036 — December 31 scoped personal beta and release chronology (2026-12-30)
 - **Status:** Accepted target and planning direction; release itself not authorized or complete.
-- **Decision:** Target useful private daily workflow by Dec 31; define must-haves, conditional acceptance and fallback in V1 spec. Continue core phases to a fully hardened production candidate, then guided experiences, assistant and future mobility/ownership. Date does not override acceptance, dependency order or deployment safety.
+- **Decision:** Target useful private daily workflow by Dec 31; define must-haves, conditional acceptance and fallback in V1 spec. Continue core phases to a fully hardened production candidate, then guided experiences and future mobility/ownership. Date does not override acceptance, dependency order or deployment safety.
 - **Consequences:** No restart of accepted phases 0–3/5; Phase 4 remains parked; Phase 6 is next. Main and old branches are not auto-merged. Owner must explicitly approve production operations. No unsupported percentage/feature-count claims.
 
 ## AUD-061 — Personal beta backup consistency (2026-12-31)

@@ -1,6 +1,6 @@
 # FocusOS — Product Requirements Document
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 **Execution note:** Product requirements are defined here; implementation order and current phase status are governed by docs/MASTER_DEVELOPMENT_ROADMAP.md and PROJECT_STATUS.md. A requirement is not complete merely because a corresponding screen or code module exists.
@@ -9,7 +9,7 @@
 
 ## Current execution direction — 2026-12-30
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product Vision
 
@@ -17,7 +17,7 @@ FocusOS is a configurable personal operating system. It provides the tools, whil
 
 > FocusOS provides the tools; the user builds their own FocusOS.
 
-FocusOS is designed for a single owner initially. The approved long-term direction includes Awwab, an optional intelligent assistant layer after the verified foundation, and optional guided experiences with reviewed instructional content. Awwab and advanced guided modules are not required for the first personal beta.
+FocusOS is designed for a single owner initially. The approved long-term direction includes optional guided experiences with reviewed instructional content. Advanced guided modules are not required for the first personal beta.
 
 ## 2. Product Principles
 
@@ -132,7 +132,7 @@ Capabilities represent reusable behavior supported by tools or Nodes. Pages plac
 - **Tracking primitives:** Checkbox, counts, duration, percentage and progress values used within a defined Tool or Node workflow. Do not expose a generic Tracking tool as a primary capability; Habits and Measurements remain distinct purpose-built tools.
 - **Organization:** Tables, Lists, Tags, Categories, Files, Links.
 - **Analytics and presentation:** Progress Indicators, Counters, Statistics, Charts, Calendar Views, Timeline Views, Cards.
-- **Future capabilities:** Forms, Automations, Workflows, Dependencies, Calculations, Integrations, AI, and a user-facing capability builder.
+- **Future capabilities:** Forms, Automations, Workflows, Dependencies, Calculations, Integrations, and a user-facing capability builder.
 
 ### 6.2 Composition requirements
 
@@ -265,7 +265,6 @@ These labels summarize the current assessment of major capability groups. They a
 | Dashboard and cross-feature integration | Partial / unverified | Configurable widgets and metric helpers exist; live Page/Node widget bindings, subscription error recovery, long-history bounds and query cost remain open (AUD-044/AUD-050/AUD-071/AUD-072) |
 | Accessibility, responsiveness and localization | Partial | Some responsive, keyboard and regional preference checks exist; six-language support is currently partial and Phase 3 browser checks are not in the standard CI run |
 | Production release | Not verified | A scheduled Cloud Smoke run passed on main, but deployed source SHA/rules provenance, project-pinned deployment, environment preflight and Hosting security headers remain open (AUD-057/AUD-060/AUD-079/AUD-103) |
-| Awwab and advanced autonomous behavior | Planned / out of current scope | Consider only after the FocusOS foundation and its domain interfaces are stable |
 
 Status definitions:
 
@@ -293,7 +292,6 @@ The current foundation focuses on:
 
 ### Out of scope for the current foundation
 
-- Awwab assistant behavior.
 - AI chat and autonomous planning.
 - Voice assistant behavior.
 - A complex automation engine.
@@ -351,11 +349,8 @@ A first-run user may start blank or choose an editable opt-in template after the
 ### Guided experience requirements
 Use reusable Tools and optional template definitions. Instructional exercise/yoga animations must illustrate actual technique, sourced and reviewed with rights to use; provide text/static mode, playback controls, accessibility and safe content boundaries. Routine guidance remains optional, configurable and non-diagnostic. Positive feedback uses meaningful progress and recovery rather than guilt or engagement traps. See `docs/GUIDED_EXPERIENCES_SPEC.md`.
 
-### Awwab requirements
-Read an explicitly selected bounded context; calculations use deterministic records. Suggest plans and drafts; show exact validated action proposals, let user edit/approve/reject, and execute via stable application services with audit/undo where supported. Protect secrets, ownership, privacy and free limits. No direct arbitrary writes, external actions or sensitive-data inference by default. Non-AI flows must remain functional. See `docs/AWWAB_ASSISTANT_SPEC.md`.
-
 ### Measurable acceptance
-The December 31 V1 beta focuses on verified authentication, Pages, tasks/calendar, habits, focus and fitness persistence, mobile/desktop usability and documented recovery limits. V1 criteria are defined in `docs/RELEASE_V1_2026-12-31.md`. After the core phases, test optional guided workflows and their accessible media, AI consent/authorization/validation/failure handling, and finally offline/installable experiences with trusted-device controls. Progress claims require exact tests and actual user-visible outcomes; no feature or deployment is complete merely because it appears in requirements.
+The December 31 V1 beta focuses on verified authentication, Pages, tasks/calendar, habits, focus and fitness persistence, mobile/desktop usability and documented recovery limits. V1 criteria are defined in `docs/RELEASE_V1_2026-12-31.md`. After the core phases, test optional guided workflows and their accessible media, then offline/installable experiences with trusted-device controls. Progress claims require exact tests and actual user-visible outcomes; no feature or deployment is complete merely because it appears in requirements.
 
 ## Professional design requirement and ownership
 

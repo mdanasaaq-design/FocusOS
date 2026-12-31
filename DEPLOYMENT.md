@@ -1,6 +1,6 @@
 # FocusOS — Deployment and Environment Operations
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 **Last reconciled:** 2026-12-26  
@@ -101,7 +101,7 @@ As of 2026-12-26, no production Hosting deployment, Firestore rules/index deploy
 
 ## December 31 beta versus future production
 
-V1 is a conditional personal candidate with current verified daily-use workflows. Follow `docs/RELEASE_V1_2026-12-31.md`: isolated emulators/staging, test accounts, exact candidate CI, feature limitations, no release if a must-have safety gate fails. The date is not deployment permission. Production AUD-060/079/103 and applicable Phase 11 release gates remain; no hosting/rules/indexes upload, production data or billing change without explicit owner approval and recorded target/rollback. Guided media/AI/PWA later require separate scope, origin/privacy/asset quotas and a verified fallback; do not create a new storage bucket, Worker or paid plan as part of this docs update.
+V1 is a conditional personal candidate with current verified daily-use workflows. Follow `docs/RELEASE_V1_2026-12-31.md`: isolated emulators/staging, test accounts, exact candidate CI, feature limitations, no release if a must-have safety gate fails. The date is not deployment permission. Production AUD-060/079/103 and applicable Phase 11 release gates remain; no hosting/rules/indexes upload, production data or billing change without explicit owner approval and recorded target/rollback. Guided media and PWA later require separate scope, origin/privacy/asset quotas and a verified fallback; do not create a new storage bucket, Worker or paid plan as part of this docs update.
 
 ## Release identity and rollback evidence
 

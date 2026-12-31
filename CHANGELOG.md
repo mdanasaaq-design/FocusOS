@@ -1,8 +1,12 @@
+## FocusOS scope correction
+
+- Removed an unrelated project specification and its roadmap, interface, testing and release requirements. Guided experiences and mobility remain planned.
+
 ## 2026-12-30 — Product vision and release plan reconciliation (documentation only)
 
-- Product owner approved a richer cross-life personal operating system vision: optional career, study, time-management, wellness, fitness, routines and other user-defined Pages; instructional motion and guided experiences; permission-controlled Awwab.
-- Retained React, Vite, Tailwind, Firebase and the current Page/Node/Tool/record contracts. Planned additive TypeScript, PWA, licensed instruction assets and free-tier AI only when appropriate.
-- Revised the sole active roadmap and introduced a bounded December 31 personal-beta release definition. Added Awwab and guided-experience specifications; historical audit/checklist documents carry explicit superseded markers.
+- Product owner approved a richer cross-life personal operating system vision: optional career, study, time-management, wellness, fitness, routines and other user-defined Pages; instructional motion and guided experiences.
+- Retained React, Vite, Tailwind, Firebase and the current Page/Node/Tool/record contracts. Planned additive TypeScript, PWA and licensed instruction assets only when appropriate.
+- Revised the sole active roadmap and introduced a bounded December 31 personal-beta release definition. Added the guided-experience specification; historical audit/checklist documents carry explicit superseded markers.
 - Reconciled active documentation, benchmark sources, backlog, ownership and verification policies. No application implementation, dependency change, billing change, production data operation or deployment. Phase 4 stays parked, Phase 6 remains next; release acceptance remains evidence-based.
 
 ## 2026-12-26 — Pre-implementation audit and documentation reconciliation
@@ -1900,7 +1904,7 @@ This is the foundational commit all subsequent batches build on.
 ## 2026-12-30 — Consolidated product/design planning (documentation candidate)
 
 - Removed eight superseded historical Markdown snapshots from the active tree, preserving their original contents at the pinned Git commit in README.
-- Kept 28 distinct-purpose maintained documents, with a single sequential roadmap, a scoped personal beta and detailed guided experiences/Awwab contracts.
+- Kept 28 distinct-purpose maintained documents, with a single sequential roadmap, a scoped personal beta and a guided experiences contract.
 - Expanded the existing design and UX specifications with component-level states, screen composition, typography, palette, motion, responsive and design acceptance criteria.
 - No application, dependency, environment or deployment changes; exact-head CI and owner approval remain required.
 

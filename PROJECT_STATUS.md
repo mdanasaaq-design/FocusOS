@@ -1,6 +1,6 @@
 # FocusOS — Current Project Status
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 **Last reconciled:** 2026-12-30  
@@ -17,7 +17,7 @@ V1 work requested. PR #100 merged. AUD-061 resolved under delegated authority. B
 
 ## Historical December 30 planning transition
 
-- Product owner approved a comprehensive life OS direction, optional guided experiences/instructional media, and Awwab on top of the current stack. The authoritative roadmap now defines V1–V4 and phases through 14; `docs/RELEASE_V1_2026-12-31.md` defines the deadline-bound personal beta and go/no-go. This is a documentation change, not a new code phase acceptance or release.
+- Product owner approved a comprehensive life OS direction with optional guided experiences and instructional media on top of the current stack. The authoritative roadmap now covers V1, V2 and V4; `docs/RELEASE_V1_2026-12-31.md` defines the deadline-bound personal beta and go/no-go. This is a documentation change, not a new code phase acceptance or release.
 - Main source remains `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Prior PR #100 documentation head `953beed1ef42f4c709f597613221a9fef180ef07` passed CI #51949278284 before this revision. PR #100 is the documentation review branch, not merged main until a confirmed merge. New exact-head CI evidence for this revision must be checked separately.
 - Next: approve documentation and the specific AUD-061 backup consistency guarantee; finish Phase 6 source/caller/test preflight before code. Phase 4 remains parked. No production configuration, rules, data or billing changes. Version one is not completed just because the plan exists.
 
@@ -155,7 +155,7 @@ No separate `PROJECT_OVERVIEW.md`, `REQUIREMENTS.md`, `RESEARCH.md`, `ARCHITECTU
 
 ## Documentation consolidation and next handoff (2026-12-30)
 
-The docs-only candidate now targets 28 active Markdown documents and archives eight retired snapshots via pinned Git links. The preceding comprehensive plan commit is bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0. Review the latest PR #100 head, exact-head checks and owner acceptance before Phase 6 code changes. No application implementation or release was performed by this documentation work.
+The original docs-only candidate targeted 28 Markdown documents and archived eight retired snapshots via pinned Git links. The preceding comprehensive plan commit is bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0. Review the latest PR #100 head, exact-head checks and owner acceptance before Phase 6 code changes. No application implementation or release was performed by this documentation work.
 
 ## V1 candidate handoff
 

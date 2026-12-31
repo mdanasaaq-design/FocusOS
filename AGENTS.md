@@ -1,13 +1,13 @@
 # FocusOS — Repository Working Rules
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 These rules apply to every person or agent making changes in this repository. Follow them before planning, editing, testing, committing, or reporting work.
 
 ## Current execution direction — 2026-12-30
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product and technical sources of truth
 
@@ -30,7 +30,7 @@ Use each document for one purpose:
 - `PROJECT_STATUS.md`: current work state and next priorities; update it before handing off work.
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md`: sole active sequential phase order, dependencies and exit gates.
 - `docs/RELEASE_V1_2026-12-31.md`: scoped personal-beta milestone, deadline, go/no-go criteria and fallback.
-- `docs/GUIDED_EXPERIENCES_SPEC.md` / `docs/AWWAB_ASSISTANT_SPEC.md`: future feature contracts, only implemented in their owner phases.
+- `docs/GUIDED_EXPERIENCES_SPEC.md` defines the guided content planned for Phase 12.
 - `APP_BENCHMARK.md`: research evidence, not implementation authority.
 - `docs/FILE_OWNERSHIP_MATRIX.md`: one primary owner phase per file and the freeze/reopen policy.
 - `docs/CONTINUOUS_PRODUCT_AUDIT.md`: repository audit evidence, findings and review coverage.

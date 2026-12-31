@@ -8,9 +8,9 @@
 
 ## Product north star
 
-FocusOS combines the organization of flexible Pages, Nodes and typed fields with operational Tools for daily planning, routines, focus, career/learning, goals, exercise, wellness and personal care. Every area is optional and user-defined; templates are helpful starting points, not required categories. The default experience makes today's commitments and next action easy to see; deeper configuration stays in Pages and Settings. Guidance includes useful visuals, original or licensed instructional animations for exercises and routines, encouraging feedback and meaningful progress; no guilt-based mechanics or dark patterns. Later Awwab interprets intentions, uses limited user-approved record context, and proposes validated actions with preview, confirmation, history and undo.
+FocusOS combines the organization of flexible Pages, Nodes and typed fields with operational Tools for daily planning, routines, focus, career/learning, goals, exercise, wellness and personal care. Every area is optional and user-defined; templates are helpful starting points, not required categories. The default experience makes today's commitments and next action easy to see; deeper configuration stays in Pages and Settings. Guidance includes useful visuals, original or licensed instructional animations for exercises and routines, encouraging feedback and meaningful progress; no guilt-based mechanics or dark patterns.
 
-Product requirements: `prd.md`, `PRODUCT_DIRECTION.md`; architecture: `architecture.md`; UX/UI: `design.md`, `docs/UI_DESIGN_SYSTEM.md`; benchmark: `APP_BENCHMARK.md`; guided experiences: `docs/GUIDED_EXPERIENCES_SPEC.md`; AI: `docs/AWWAB_ASSISTANT_SPEC.md`.
+Product requirements: `prd.md`, `PRODUCT_DIRECTION.md`; architecture: `architecture.md`; UX/UI: `design.md`, `docs/UI_DESIGN_SYSTEM.md`; benchmark: `APP_BENCHMARK.md`; guided experiences: `docs/GUIDED_EXPERIENCES_SPEC.md`.
 
 ## Quality and release discipline
 
@@ -30,8 +30,9 @@ Product requirements: `prd.md`, `PRODUCT_DIRECTION.md`; architecture: `architect
 | V1.2 / integrated everyday tools | Phases 8 and 9: dependable calendar/tasks, focus, habits, goals, workouts/measurements, coherent Today and Dashboard | Verified cross-screen workflows, correct recurrence/timezone, nonduplicate progress data. |
 | V1.3 / polished release candidate | Phase 10 and 11: mobile, UI and accessibility, dependency review, performance, verified deployment | Exact-candidate security, usability and release gates; explicit approval. |
 | V2 / guided life experiences | Phase 12: optional career/study, schedules, wellbeing and fitness templates; evidence-reviewed instructional animations/media; reflection and intentional personalization | Tested guided workflows, licensed media, safe instructions, accessible reduced-motion fallback. |
-| V3 / Awwab | Phase 13: deterministic day planning plus opt-in read-only AI; subsequently approved proposals/actions and reversible history | Privacy, quotas, structured output validation, auth, confirmation/undo, failure tests. |
-| V4 / advanced ownership and extensibility | Phase 14: PWA/offline and sync improvements, export/import interoperability, bounded integrations, optional richer AI/voice | Evidence of user demand and compatibility; no expansion into multi-user sharing or paid services without a separate decision. |
+| V4 / advanced ownership and extensibility | Phase 14: PWA/offline and sync improvements, export/import interoperability, bounded integrations | Evidence of user demand and compatibility; no expansion into multi-user sharing or paid services without a separate decision. |
+
+V3 and Phase 13 are retired identifiers. Phase 14 follows Phase 12 directly. Keep the existing numbering for traceability.
 
 Milestone numbering is product planning, not a change to `package.json` or tags. Only the first date is a target; later dates depend on test evidence and capacity. No roadmap item creates a release or authorizes implementation outside its phase.
 
@@ -87,14 +88,9 @@ Fix effective Vite production configuration precedence and reject test/emulator 
 Implement opt-in, editable template experiences using reusable tools for career, learning, time management, fitness, yoga, sleep, personal care/skincare, personal goals and other user-defined areas. Add a guided activity/exercise library and clear instruction/animation UX with original or licensed content, transparent provenance, text alternatives, play/pause and reduced-motion support. Verified instructional content is required; no unreviewed medical or exercise prescriptions, no coercive engagement. Introduce weekly reflection and positive progress feedback as views on actual records, not duplicate databases. See `docs/GUIDED_EXPERIENCES_SPEC.md`.
 **Exit:** each opted-in guide is independently useful, entries persist, its media and accessible fallback function on supported mobile/desktop devices, no data is silently sent or rewritten, tests pass.
 
-## Phase 13 — Awwab (PLANNED AFTER VERIFIED TOOLS)
-
-Start with deterministic planning and read-only AI that answers from bounded user-approved summaries. Prototype free-tier Cloudflare Workers AI using synthetic data first; verify model eligibility, limits and terms; no bills/keys in frontend. Later propose typed actions through common application services, preview and confirmation, journal/undo. Validate outputs rather than trust the model, verify Firebase tokens, apply least privilege, quota, redaction, opt-in and graceful no-AI fallback. No health inference, arbitrary code, direct database-admin access or autonomous destructive changes. See `docs/AWWAB_ASSISTANT_SPEC.md`.
-**Exit:** privacy/auth/isolation, prompt injection and invalid-output tests, confirmation/idempotency, provider errors, quotas and disabled-AI fallback pass.
-
 ## Phase 14 — ownership, mobility and long-term improvement (PLANNED)
 
-Explore installable PWA, trusted-device offline cache plus conflict/reconciliation behavior, portable exports, read-only calendar/approved integrations, richer relationships and optional AI voice only when justified by real use. No native rewrite, multi-user sharing, background push, unverified clinical feature or paid service until a separately approved decision and test plan. Keep user control and an accessible, fully functional base when optional features are off.
+Explore installable PWA, trusted-device offline cache plus conflict/reconciliation behavior, portable exports, read-only calendar/approved integrations and richer relationships only when justified by real use. No native rewrite, multi-user sharing, background push, unverified clinical feature or paid service until a separately approved decision and test plan. Keep user control and an accessible, fully functional base when optional features are off.
 
 ## Current facts and decisions
 

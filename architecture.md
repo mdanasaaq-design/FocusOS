@@ -1,6 +1,6 @@
 # FocusOS — Architecture
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 **Development sequencing:** docs/MASTER_DEVELOPMENT_ROADMAP.md defines the active sequential phases; docs/FILE_OWNERSHIP_MATRIX.md assigns one primary owner phase to every audited file. This document defines system contracts, not proof that each contract is fully implemented or verified.
@@ -460,13 +460,6 @@ Pure domain rules should be testable without Firebase or React where practical. 
 - Avoid speculative collection fragmentation; choose storage from real query and security requirements.
 - Update this architecture when an intentional design decision changes, and update verification separately when implementation evidence changes.
 
-## 13. Future Awwab Layer
-
-Awwab is the approved future assistant layer above FocusOS (Phase 13), not the foundation of its data model. It should use validated application/domain interfaces for context retrieval, planning, memory, calendar interaction, notifications, automation, and voice.
-
-Awwab must respect user permissions, record ownership, domain validation, and the same data-integrity rules as the main application. It must not bypass those rules or mutate arbitrary Firestore documents directly.
-
-
 ## Node archive and restore ordering
 
 Archiving a Node is rejected while it has active descendants, so active descendants cannot become hidden beneath an archived ancestor. Restoring an archived Node is also rejected while any ancestor remains archived. Restore the hierarchy from the highest archived ancestor downward. Both checks derive ancestry from authoritative `parentId` links; missing ancestors and cycles fail closed. Node values, activity, and stable IDs remain untouched by archive/restore operations.
@@ -587,13 +580,13 @@ The current core domain modules (Page tree/lifecycle, Node tree and progress rul
 
 
 
-**Current execution checkpoint (2026-12-30):** Phases 0–3 and 5 accepted, Phase 4 parked, Phase 6 database/backend next. See the master roadmap and V1 beta plan; no phase or production gate is bypassed. The expanded user-approved vision is assigned to Phases 12–14.
+**Current execution checkpoint (2026-12-30):** Phases 0–3 and 5 accepted, Phase 4 parked, Phase 6 database/backend next. See the master roadmap and V1 beta plan; no phase or production gate is bypassed. The expanded user-approved vision is assigned to Phases 12 and 14.
 
-## 19. Future guided experience and assistant boundaries
+## 19. Future guided experiences and offline operation
 
 Keep the existing layered architecture: presentation → application use cases → pure domain contracts / data ports → Firebase or approved infrastructure. Preserve separate Page, Node, Capability, Tool, Tool View and Record identities. A template is versioned configuration, never executable code or a duplicate operational record. A guided catalog is distinct from owner-owned progress. Preview stable IDs before creating template-derived records; retries must not duplicate data. Asset metadata includes provenance/license, accessible fallback and review state. TypeScript may be adopted incrementally at new boundaries under owner-phase review, not through mass conversion.
 
-The Awwab adapter uses a small typed provider interface, a deterministic bounded context builder and typed action proposal/approval/application pipeline. The signed-in UID—not client text—is the authority. Model output and stored user text are untrusted; validate action whitelist, target ownership, parameters, preconditions and operation identity before execution through the same application services as human interactions. No privileged or arbitrary database access and no frontend secrets. Additional plan/history data requires versioned backup schema, privacy/retention and recovery decisions. See `docs/AWWAB_ASSISTANT_SPEC.md` and `docs/GUIDED_EXPERIENCES_SPEC.md`; these are late-phase contracts, not permission to start code before Phase 6.
+See `docs/GUIDED_EXPERIENCES_SPEC.md` for the Phase 12 content and accessibility requirements.
 
 For future installable/offline operation, distinguish cached, pending and server-confirmed state. Require trusted-device consent, account-switch isolation, cache clearing policy, explicit conflict outcomes and verified recovery. Do not claim local-first encryption from a basic Firestore cache.
 

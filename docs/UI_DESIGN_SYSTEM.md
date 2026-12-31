@@ -1,6 +1,6 @@
 # FocusOS — UI Design System
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 **Status:** Phase 3 implementation contract — exit gate verified in exact-head CI #51079631267 and merged through PR #95 (`24c8b1f0a15dfd80d059338811bfe74b323168bd`)  
@@ -246,14 +246,14 @@ Phase 3 is complete only when:
 
 ## Current execution direction — 2026-12-30
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 
 Phase 3 is accepted and merged with exact-head evidence recorded in CURRENT_VERIFICATION.md. Phase 4 remains parked by product-owner direction; Phase 5 is complete; Phase 6 is next. Remaining application-wide responsive/accessibility and shell adoption work is assigned to Phase 10. This document remains the visual/token contract, not proof that every screen has adopted or passed it.
 
 ## Motion and guided-media extension (planned Phase 12)
 
-Interface motion inherits the existing token system, is short and functional, respects prefers-reduced-motion and never substitutes for labels or focus. For animated instructions, require user-initiated controlled playback, pause/replay, silent default, captions/text/static alternative, no strobing or essential motion-only meaning, bounded optimized assets and accessibility testing. Progress animations display actual verified values and do not manipulate users into engagement. Awwab's later UI uses existing accessible input, dialog, alert, preview, confirmation, error and undo primitives.
+Interface motion inherits the existing token system, is short and functional, respects prefers-reduced-motion and never substitutes for labels or focus. For animated instructions, require user-initiated controlled playback, pause/replay, silent default, captions/text/static alternative, no strobing or essential motion-only meaning, bounded optimized assets and accessibility testing. Progress animations display actual verified values and do not manipulate users into engagement.
 
 ## 10. Final-product visual contract — approved direction, planned adoption
 
@@ -324,7 +324,6 @@ Small 32 px desktop-only where appropriate, medium current 40 px desktop, large 
 | Skeleton/empty/error/offline | reserve layout during loading; meaningful empty message and next action; failed with retry and last-known context | no fake success, duplicate writes, stale-as-fresh or inaccessible spinner; distinguish offline vs syncing |
 | Table | readable headers, tabular digits, row actions, contained horizontal scroll | semantic table, keyboard accessible sort if supported, compact phone alternative with same facts |
 | Guided exercise media | poster, play/pause/replay, elapsed/total, movement cue, reps/time/alternatives | optional user-start media, captions/text/static sequence, stop/skip; no autoplay or pressure |
-| Awwab panel | explicit context scope, suggestion card with change preview, confirm/cancel, pending/error and history | no ambient personal-data sharing, no auto-execution, clear AI limitations, show proposed changes before approval |
 
 ### Motion rules
 

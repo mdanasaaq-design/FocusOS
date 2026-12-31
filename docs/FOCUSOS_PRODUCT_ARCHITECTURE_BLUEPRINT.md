@@ -1,6 +1,6 @@
 # FocusOS — Product and Architecture Blueprint
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 **Status:** Reconciled to the accepted product, architecture and first-release decisions  
@@ -25,7 +25,7 @@ FocusOS is a configurable Personal Operating System. It provides reusable struct
 
 The initial product is designed for one account owner. The product must not assume a student, profession, lifestyle, culture, language, religion or fixed productivity method. User-defined organization must remain possible without hard-coded life categories.
 
-Awwab, AI chat, voice assistance, autonomous planning, multi-user collaboration and an unrestricted automation/plugin runtime are outside the current FocusOS foundation scope. They may be reconsidered only after stable, permission-checked domain interfaces exist.
+Multi-user collaboration and an unrestricted automation/plugin runtime are outside the current FocusOS foundation scope. They may be reconsidered only after stable, permission-checked domain interfaces exist.
 
 ## 2. Fixed system areas and navigation
 
@@ -170,4 +170,4 @@ If these documents conflict, resolve the conflict against accepted owner decisio
 
 ## 11. Approved expanded north star and versions
 
-The December 30 product direction extends the long-term vision beyond the original first-release boundary: optional career, study, time, fitness, yoga, care/wellbeing/health routines and any user-chosen Page, professionally designed instructional media and encouraging progress feedback, a unified Today loop, permission-controlled Awwab and later local/mobile ownership improvements. The earlier exclusions of AI, voice, guided media and sophisticated automation still apply to the foundation and V1; they are now explicitly planned after stable gates, not canceled. Keep Page/Node/Tool/record separation, four fixed system areas and configurable views. No scope change authorizes a rewrite or premature public deployment. See master roadmap V1–V4 and specialized specs.
+The December 30 product direction extends the long-term vision beyond the original first-release boundary: optional career, study, time, fitness, yoga, care/wellbeing/health routines and any user-chosen Page, professionally designed instructional media and encouraging progress feedback, a unified Today loop and later local/mobile ownership improvements. Guided media remains planned for Phase 12. Keep Page/Node/Tool/record separation, four fixed system areas and configurable views. No scope change authorizes a rewrite or premature public deployment. See the master roadmap and guided experiences specification.

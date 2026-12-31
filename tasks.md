@@ -1,6 +1,6 @@
 # FocusOS — Active Execution Backlog
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system with optional guided experiences. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
 
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
@@ -104,15 +104,9 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Original/licensed instructional assets, accessibility, playback and reduced-motion fallback; preserve editable history and optional use.
 - [ ] Verify real daily workflow and no duplicate records; pass guided experience acceptance.
 
-## Phase 13 — Awwab (PLANNED)
-- [ ] Define minimal context and deterministic planner, typed provider/command contracts, privacy and free-quota policy.
-- [ ] Isolated synthetic-data prototype only if separately authorized; verify Cloudflare free model and limits; no frontend secrets or billing change.
-- [ ] Read-only assistant, then selected proposal/confirmation/application/undo once stable; test auth, scope, schema, prompt injection, quotas and disabled-AI fallback.
-- [ ] Accept each behavior before enabling it.
-
 ## Phase 14 — Ownership/mobility/extensions (PLANNED)
 - [ ] Evaluate installable PWA, trusted-device cached/pending/sync states and conflict recovery without native rewrite.
-- [ ] Improve export/import portability and optional read-only integrations; evaluate voice and more AI only with approval.
+- [ ] Improve export/import portability and optional read-only integrations.
 - [ ] Verify device support, privacy, resource use and regressions.
 
 ## Immediate next action
