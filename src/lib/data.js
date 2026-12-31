@@ -7,6 +7,7 @@ import {
   setDoc,
   getDoc,
   getDocs,
+  getDocsFromServer,
   onSnapshot,
   query,
   orderBy,
@@ -14,7 +15,7 @@ import {
   where, limit, runTransaction, documentId, or,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { shiftDateKey } from "./dates.js";
+import { daysBetweenDateKeys, shiftDateKey } from "./dates.js";
 
 // Every piece of data lives under users/{uid}/... so the Firestore
 // security rules (see firestore.rules) can lock each user to their own tree.
@@ -320,11 +321,19 @@ export const addTimetable = (uid, data) =>
     createdAt: serverTimestamp(),
   });
 
-export const updateTimetable = (uid, id, data) =>
-  updateDoc(doc(db, ...userPath(uid, "timetables", id)), data);
+export async function updateTimetable(uid, id, data) {
+  if (Object.hasOwn(data, "active")) throw new Error("Use timetable activation to change the active schedule.");
+  return updateDoc(doc(db, ...userPath(uid, "timetables", id)), data);
+}
 
-export const deleteTimetable = (uid, id) =>
-  deleteDoc(doc(db, ...userPath(uid, "timetables", id)));
+export async function deleteTimetable(uid, id) {
+  const pointer = doc(db, ...userPath(uid, "meta", "activeTimetable"));
+  const target = doc(db, ...userPath(uid, "timetables", id));
+  await runTransaction(db, async tx => {
+    if ((await tx.get(pointer)).data()?.timetableId === id) tx.delete(pointer);
+    tx.delete(target);
+  });
+}
 
 // Atomically activates one timetable and deactivates all others, so the
 // "only one active at a time" rule can never be violated by a partial write.
@@ -332,7 +341,7 @@ export async function setActiveTimetable(uid, timetableId) {
   const ref = collection(db, ...userPath(uid, "timetables"));
   // Discover legacy active flags once per activation. The shared pointer
   // serializes concurrent activations even when both read the same flags.
-  const active = await getDocs(query(ref, where("active", "==", true), limit(101)));
+  const active = await getDocsFromServer(query(ref, where("active", "==", true), limit(101)));
   if (active.size > 100) throw new Error("Too many active timetables. Review them before switching.");
   const pointer = doc(db, ...userPath(uid, "meta", "activeTimetable"));
   const target = doc(ref, timetableId);
@@ -363,7 +372,10 @@ export const setTimetableCompletion = (uid, dateKey, entryKey, value) =>
 
 export function subscribeTimetableCompletions(uid, cb, onError, from, through = from) {
   const ref = collection(db, ...userPath(uid, "timetableCompletions"));
-  if (!from) throw new Error("A timetable date is required.");
+  const distance = daysBetweenDateKeys(from, through);
+  if (distance === null || distance < 0 || distance >= 30) {
+    throw new Error("Select a valid timetable range of up to 30 days.");
+  }
   if (from === through) {
     return onSnapshot(doc(ref, from), (snap) => cb(snap.exists() ? { [from]: snap.data() } : {}), onError);
   }

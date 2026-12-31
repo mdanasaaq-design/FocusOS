@@ -46,12 +46,15 @@ async function getUserDoc(uid, name, id = "main") {
   return snapshot.exists() ? readRecord(snapshot) : null;
 }
 
-async function readNodeHistory(uid, nodes) {
+async function readHistory(uid, family, nodes) {
   const result = [];
   for (let i = 0; i < nodes.length; i += NODE_BATCH_SIZE) {
     const batch = nodes.slice(i, i + NODE_BATCH_SIZE);
     result.push(...await Promise.all(batch.map(async node => {
-      const path = ["users", uid, "nodes", node.id];
+      const path = ["users", uid, family, node.id];
+      if (family === "pages") {
+        return { pageId: node.id, days: await readCollection(collection(db, ...path, "values")) };
+      }
       const [values, activity] = await Promise.all([
         readCollection(collection(db, ...path, "values")),
         readCollection(collection(db, ...path, "activity")),
@@ -72,7 +75,7 @@ function downloadJson(filename, data) {
   URL.revokeObjectURL(url);
 }
 
-/** Build the portable v4 backup payload without triggering a browser download. */
+/** Build the portable v5 backup payload without triggering a browser download. */
 export async function createFocusOSBackup(uid) {
   if (!uid) throw new Error("uid is required.");
   const startedAt = new Date().toISOString();
@@ -82,12 +85,13 @@ export async function createFocusOSBackup(uid) {
   ]);
   const collections = Object.fromEntries(collectionEntries);
   const documents = Object.fromEntries(documentEntries);
-  const nodesWithHistory = await readNodeHistory(uid, collections.nodes);
+  const nodesWithHistory = await readHistory(uid, "nodes", collections.nodes);
   return encodeValue({
     startedAt,
     consistency: "best-effort",
     exportedAt: new Date().toISOString(),
-    version: 4,
+    version: 5,
+    pageHistory: await readHistory(uid, "pages", collections.pages),
     ...collections,
     ...documents,
     nodes: nodesWithHistory,

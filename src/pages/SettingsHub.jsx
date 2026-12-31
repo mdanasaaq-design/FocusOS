@@ -152,6 +152,7 @@ export default function SettingsHub() {
               {backupPreview.warning && <p role="status" className="text-xs text-clay-300">{backupPreview.warning}</p>}
               <p className="text-[11px] text-parchment-300/70">
                 {Object.entries(backupPreview.collectionCounts).filter(([, count]) => count > 0).map(([name, count]) => `${name}: ${count}`).join(" · ") || "No collection records"}
+                {backupPreview.pageDays > 0 ? ` · Page days: ${backupPreview.pageDays}` : ""}
                 {backupPreview.nodeValues + backupPreview.nodeActivity > 0 ? ` · Node values: ${backupPreview.nodeValues} · Node activity: ${backupPreview.nodeActivity}` : ""}
                 {backupPreview.documentCount > 0 ? ` · Profile/config documents: ${backupPreview.documentCount}` : ""}
               </p>

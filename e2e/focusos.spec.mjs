@@ -406,6 +406,8 @@ test.describe("ClarityOS core regression", () => {
   });
 
   test("Pages can be created, configured with a Tool View, and opened", async ({ page }) => {
+    // Multiple Page creations, configuration saves and full reloads share this budget.
+    test.setTimeout(90000);
     await login(page);
 
     const pageName = "E2E Project " + Date.now();

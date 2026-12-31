@@ -47,7 +47,21 @@ try {
   assert.deepEqual(fake.read("users/collision/nodes/reserved"), fake.read("users/reserved-owner/nodes/reserved"));
   const backup = await createFocusOSBackup("source");
   const preview = inspectFocusOSBackup(backup);
-  assert.equal(backup.version, 4);
+  assert.equal(backup.version, 5);
+  const v4 = { ...backup, version: 4 };
+  delete v4.pageHistory;
+  assert.equal(inspectFocusOSBackup(v4).pageDays, 0);
+  assert.throws(() => inspectFocusOSBackup({ ...backup, pageHistory: [] }), /Missing Page history/);
+  const withDays = days => ({ ...backup, pageHistory: [{ pageId: "page-1", days }] });
+  const day = { id: "2024-02-29", values: { score: 1 } };
+  assert.throws(() => inspectFocusOSBackup(withDays([{ ...day, values: { $timestamp: [1, 0] } }])), /Invalid Page values/);
+  assert.throws(() => inspectFocusOSBackup(withDays([day, day])), /duplicate/);
+  assert.throws(() => inspectFocusOSBackup(withDays([{ ...day, id: "2025-02-29" }])), /Invalid Page date/);
+  assert.throws(() => inspectFocusOSBackup(withDays([{ ...day, values: { note: "界".repeat(350000) } }])), /too large/);
+  await restoreFocusOSData("daily", withDays([day]));
+  const again = await restoreFocusOSData("daily", withDays([{ ...day, values: { score: 2 } }]));
+  assert.equal(again.restored, 0);
+  assert.deepEqual(fake.read("users/daily/pages/page-1/values/2024-02-29"), { values: { score: 1 } });
   assert.equal(preview.totalRecords, BACKUP_COLLECTIONS.length + 2 + 3);
   assert.equal(preview.collectionCounts.pages, 1);
   assert.equal(preview.nodeValues, 1);
@@ -158,6 +172,10 @@ try {
       continued && path === "users/planner/nodes/n0/activity" ? { [flag]: true } : undefined);
     await assert.rejects(() => createFocusOSBackup("planner"), /wait for changes to sync/);
   }
+  fake.setPageMetadata((path, continued) => {
+    if (continued && path === "users/planner/tasks") throw new Error("Interrupted page read");
+  });
+  await assert.rejects(() => createFocusOSBackup("planner"), /Interrupted page read/);
   fake.setPageMetadata(null);
   assert.equal((await createFocusOSBackup("planner")).tasks.length, 201);
   console.log("PASS cached or pending history pages block export until retry");

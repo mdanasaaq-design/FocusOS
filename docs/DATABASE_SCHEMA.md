@@ -1,6 +1,6 @@
 # ClarityOS — Current Firestore Schema and Data Contracts
 
-**[Expanded V1](../prd.md#expanded-v1-planner)** — Backup v4 reads collections in document ID order, up to 100 documents per query. Each batch covers at most four nodes with two history queries each. The final JSON still occupies memory and reads remain best effort. No new collections or migration.
+**[Expanded V1](../prd.md#expanded-v1-planner)** — Backup v5 reads collections in document ID order, up to 100 documents per query. Each batch covers at most four nodes with two history queries each. The final JSON still occupies memory and reads remain best effort. Daily Page entries use an owner-scoped subcollection. No bulk migration runs.
 
 **Last reconciled:** 2026-12-26  
 **Repository baseline:** `main` at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
@@ -22,11 +22,11 @@ Do not move private records outside this owner subtree or weaken these rules wit
 
 ## 2. Current export-manifest inventory
 
-The v4 backup manifest in `src/data/exportManifest.js` currently covers 21 collection families and three singleton documents. This is the current explicit export inventory, not a declaration that every collection is still a primary product surface.
+The v5 backup manifest in `src/data/exportManifest.js` currently covers 21 collection families and three singleton documents. This is the current explicit export inventory, not a declaration that every collection is still a primary product surface.
 
 | Collection | Current observed purpose / data family | Notes |
 |---|---|---|
-| `pages` | User-created Page identity, hierarchy and configuration | Page hierarchy is independent from Nodes. Daily values are currently embedded in the Page document; see AUD-082. |
+| `pages` | User-created Page identity, hierarchy and configuration | Page hierarchy is independent from Nodes. New daily values use a dated child document. Embedded dates remain readable. |
 | `activity` | Current Page-capability operational records and shared activity history | Records may reference `pageId` and/or `pageIds`; preserve stable record identity across views. |
 | `nodes` | General-purpose hierarchical Nodes | `moduleKey` is controlled; `parentId` is authoritative and `path` is cached. |
 | `capabilities` | User-defined capability definitions | Managed through `src/data/userCapabilities.js`. |
@@ -70,7 +70,7 @@ The backup exporter includes both Node subcollections nested within each exporte
 - Path: `users/{uid}/pages/{pageId}`.
 - Page parentage is represented by `parentId`; Page lifecycle/configuration is separate from Node lifecycle.
 - Page-scoped presentation may reference Nodes, capabilities, Tool Views and Activity records; it does not implicitly own every displayed record.
-- Page daily field values currently use a date-keyed map on the Page document (`values.{dateKey}`). This is a confirmed unbounded document-growth risk (AUD-082). Do not delete or migrate existing values until a backward-compatible read/write and backup plan is tested.
+- `users/{uid}/pages/{pageId}/values/{YYYY-MM-DD}` holds one map named `values` per day. Verify the parent is live in a transaction before writing. Preserve legacy dates and avoid fan-out writes.
 
 ### Nodes
 
@@ -127,9 +127,9 @@ The Firestore Standard maximum document size is **1 MiB (1,048,576 bytes)**. A t
 
 ## 6. Backup and restore contract
 
-- Current portable backup version is v4. Versions 2 and 3 remain readable. Older clients require an upgrade to read v4.
+- Current portable backup version is v5. Versions 2, 3 and 4 remain readable. Older clients need a compatible reader before restoring v5.
 - The manifest explicitly enumerates 21 collection families and three singleton documents.
-- Node values and Node activity subcollections are included.
+- Node values and Node activity subcollections are included. Version 5 also requires one `pageHistory` group per Page with `pageId` and a `days` array. Validate dates, duplicate paths and size before writing. The v4 codec is unchanged.
 - Restore is additive: existing target documents are skipped, not overwritten.
 - Restore work is split into transactions, with a maximum of 100 records per transaction and an approximate 6 MiB application budget. This is below Firestore's 10 MiB transaction request ceiling but does not replace the individual-document 1 MiB validation.
 - V4 records startedAt, exportedAt and best-effort consistency. The codec escapes dollar-prefixed user keys and encodes SDK Timestamps as $timestamp pairs of seconds and nanoseconds. Reserved document fields are stored separately under escaped $fields. Old JSON maps are never guessed to be timestamps.
@@ -137,9 +137,9 @@ The Firestore Standard maximum document size is **1 MiB (1,048,576 bytes)**. A t
 
 ### Personal beta query and compatibility contract
 
-Timetable activation reads up to 101 active flags and rejects more than 100 without writing. A transaction reads the target and previous pointer at users/{uid}/meta/activeTimetable, deactivates old flags and updates the pointer. Legacy readers continue using active flags. The meta family already participates in export. The Timetables screen subscribes to one date. Dashboard reads 30 days of completion and exercise data, today's Pomodoro sessions, active schedules, deadlines since the chart window, and future or repeating reminders. Legacy habit history expands in 30-day windows only while a streak crosses the boundary. Existing single-field indexes cover these new query shapes in emulator tests. Production index state remains unverified.
+Timetable activation requires the server, reads up to 101 active flags and rejects more than 100 without writing. A transaction reads the target and previous pointer at users/{uid}/meta/activeTimetable, deactivates old flags and updates the pointer. Legacy readers continue using active flags. Editing cannot change the active flag. Deletion clears the matching pointer in the same transaction. Completion listeners accept one through 30 calendar days. The meta family already participates in export. The Timetables screen subscribes to one date. Dashboard reads 30 days of completion and exercise data, today's Pomodoro sessions, active schedules, deadlines since the chart window, and future or repeating reminders. Legacy habit history expands in 30-day windows only while a streak crosses the boundary. Existing single-field indexes cover these new query shapes in emulator tests. Production index state remains unverified.
 
-Current Page saves use fieldValues. Compatibility writes to values[date] validate the resulting document inside a transaction. This bounds size without moving or removing old dates. The separate per-date migration remains deferred until needed and rehearsed. Rollback retains the existing document format. No bulk writes or live migrations.
+Current forms continue to save `fieldValues`. Where that map is absent, resolve the selected day from its child document first. Only fall back to the embedded date after the server confirms absence. Cached misses wait for reconnect. Dated writes replace one day at its stable path. Repeating the write leaves one document. Older clients can only see the embedded history. Keep a compatible build available before rolling back. Permanent deletion drains Page-owned days in batches of 100. Separate tasks and activity survive.
 
 ## 7. Legacy migration contract
 
@@ -156,7 +156,7 @@ Phase 6 must define compatibility adapters and read/write boundaries before expa
 | AUD-064 | Timestamp fields may restore as plain maps | Phase 6 |
 | AUD-066 | Timetable completion history is downloaded unbounded | Phase 6 |
 | AUD-072 | Dashboard legacy reads are unbounded and can grow with history | Phase 6 |
-| AUD-082 | Page daily values grow inside one Page document | Phase 6 |
+| AUD-082 | Verify daily partitioning, fallback, export and deletion | Phase 6 |
 | AUD-029 | Legacy migration identity/marker behavior across Page scopes needs idempotency guarantees | Phase 6/7 as allocated in roadmap |
 | AUD-104 | Large Page subtree deletion may not be resumable after a later chunk failure | Phase 7 |
 

@@ -91,7 +91,31 @@ try {
   await assert.rejects(pagesApi.setPageValues(uid, "legacy-fields", "2026-12-30", { note: "界".repeat(350000) }), /too large/);
   const saved = (await getDoc(fields)).data();
   assert.deepEqual(saved.fieldValues, { score: 2 });
-  assert.deepEqual(saved.values, { "2025-01-01": { score: 1 }, "2026-12-31": { score: 3 } });
+  assert.deepEqual(saved.values, { "2025-01-01": { score: 1 } });
+  const readDay = key => new Promise((resolve, reject) => {
+    const stop = pagesApi.subscribePageDay(uid, "legacy-fields", key, saved.values, values => {
+      stop();
+      resolve(values);
+    }, reject);
+  });
+  assert.deepEqual(await readDay("2025-01-01"), { score: 1 });
+  assert.deepEqual(await readDay("2026-12-31"), { score: 3 });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await pagesApi.setPageValues(uid, "legacy-fields", "2025-01-01", { score: 4 });
+  }
+  assert.deepEqual(await readDay("2025-01-01"), { score: 4 });
+  await assert.rejects(pagesApi.setPageValues(uid, "legacy-fields", "2025-02-29", {}), /Invalid Page date/);
+  await assert.rejects(pagesApi.setPageValues(uid, "delete-root", "2026-01-01", {}), /Trash/);
+  const history = collection(fields, "values");
+  const entries = Array.from({ length: 366 }, (_, index) => ({
+    id: new Date(Date.UTC(2024, 0, index + 1)).toISOString().slice(0, 10),
+    data: { values: { text: "x".repeat(3100) } },
+  }));
+  await seedInBatches(db, history, entries);
+  assert.equal((await getDocs(history)).size, 368);
+  assert.deepEqual((await getDoc(fields)).data(), saved);
+  await seedInBatches(db, collection(pageRef(db, uid, "delete-child"), "values"), entries.slice(0, 101));
+  console.log("PASS Page daily history exceeds 1 MiB in aggregate without growing its parent");
 
   const nodeData = {
     moduleKey: "core",
@@ -220,6 +244,8 @@ try {
   // Retry with the default real Firestore batch factory. It must finish the
   // outstanding detach, preserve every record, then remove only Page documents.
   await permanentlyDeletePage(uid, "delete-root");
+  assert.equal((await getDocs(collection(pageRef(db, uid, "delete-child"), "values"))).size, 0);
+  assert.equal((await getDocs(history)).size, 368);
   assert.equal((await getDoc(pageRef(db, uid, "delete-root"))).exists(), false, "successful retry must delete the Page root");
   assert.equal((await getDoc(pageRef(db, uid, "delete-child"))).exists(), false, "successful retry must delete the Page child");
   assert.equal((await getDoc(pageRef(db, uid, "survivor"))).exists(), true, "successful retry must preserve the unrelated Page");

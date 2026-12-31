@@ -1,3 +1,4 @@
+import { isValidDateKey } from "../lib/dates.js";
 import { bytes, decodeValue, documentBytes } from "./backupCodec.js";
 import { doc, runTransaction } from "firebase/firestore";
 import { db } from "../lib/firebase";
@@ -30,8 +31,8 @@ function validateDocumentId(id, label) {
 
 function buildRestoreRecords(backup, uid = "") {
   assertObject(backup, "payload");
-  if (![2, 3, 4].includes(backup.version)) {
-    throw new Error("Unsupported backup version. Select a ClarityOS version 2, 3 or 4 JSON backup.");
+  if (![2, 3, 4, 5].includes(backup.version)) {
+    throw new Error("Unsupported backup version. Select a ClarityOS version 2, 3, 4 or 5 JSON backup.");
   }
   if (typeof backup.exportedAt !== "string" || !backup.exportedAt) throw new Error("Backup is missing its export timestamp.");
 
@@ -48,8 +49,8 @@ function buildRestoreRecords(backup, uid = "") {
     const pathKey = path.join("/");
     if (seenPaths.has(pathKey)) throw new Error(`Backup contains duplicate data for ${label}.`);
     seenPaths.add(pathKey);
-    const decoded = backup.version === 4 ? decodeValue(data) : data;
-    if (backup.version === 4 && Object.hasOwn(decoded, "$fields")) {
+    const decoded = backup.version >= 4 ? decodeValue(data) : data;
+    if (backup.version >= 4 && Object.hasOwn(decoded, "$fields")) {
       const fields = assertObject(decoded.$fields, "reserved fields");
       delete decoded.$fields;
       const allowed = path[0] === "nodes" && path.length === 2 ? ["id", "values", "activity", "$fields"] : ["id", "$fields"];
@@ -57,6 +58,9 @@ function buildRestoreRecords(backup, uid = "") {
         if (!allowed.includes(key)) throw new Error("Unexpected reserved field.");
         decoded[key] = value;
       }
+    }
+    if (path[0] === "pages" && path[2] === "values" && Object.getPrototypeOf(decoded.values) !== Object.prototype) {
+      throw new Error("Invalid Page values.");
     }
     records.push({ path, data: decoded, size: documentBytes(uid, path, decoded) });
   }
@@ -103,6 +107,25 @@ function buildRestoreRecords(backup, uid = "") {
     }
   }
 
+  let pageDays = 0;
+  if (backup.version === 5) {
+    const remaining = new Set(backup.pages.map(page => page.id));
+    if (!Array.isArray(backup.pageHistory)) throw new Error("Missing Page history.");
+    for (const group of backup.pageHistory) {
+      assertObject(group, "Page history");
+      if (!remaining.delete(group.pageId) || !Array.isArray(group.days)) throw new Error("Invalid Page history.");
+      for (const day of group.days) {
+        assertObject(day, "Page day");
+        const { id, ...data } = day;
+        if (!isValidDateKey(id)) throw new Error("Invalid Page date.");
+        assertObject(data.values, "Page values");
+        add(["pages", group.pageId, "values", id], data, "Page day");
+        pageDays += 1;
+      }
+    }
+    if (remaining.size) throw new Error("Missing Page history.");
+  }
+
   for (const definition of documentDefinitions) {
     if (!Object.prototype.hasOwnProperty.call(backup, definition.key)) {
       throw new Error(`Backup is missing the ${definition.key} document entry.`);
@@ -117,11 +140,11 @@ function buildRestoreRecords(backup, uid = "") {
     documentCount += 1;
   }
 
-  return { version: backup.version, records, collectionCounts, nodeValues, nodeActivity, documentCount };
+  return { version: backup.version, records, collectionCounts, pageDays, nodeValues, nodeActivity, documentCount };
 }
 
 export function inspectFocusOSBackup(backup, uid) {
-  const { version, records, collectionCounts, nodeValues, nodeActivity, documentCount } = buildRestoreRecords(backup, uid);
+  const { version, records, collectionCounts, pageDays, nodeValues, nodeActivity, documentCount } = buildRestoreRecords(backup, uid);
   return {
     version,
     legacy: version === 2,
@@ -130,6 +153,7 @@ export function inspectFocusOSBackup(backup, uid) {
       : null,
     totalRecords: records.length,
     collectionCounts,
+    pageDays,
     nodeValues,
     nodeActivity,
     documentCount,

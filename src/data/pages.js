@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, runTransaction, updateDoc, where, writeBatch } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, getDocs, getDocsFromServer, limit, onSnapshot, query, serverTimestamp, runTransaction, updateDoc, where, writeBatch } from "firebase/firestore";
 import { documentBytes } from "./backupCodec.js";
 import { isValidDateKey } from "../lib/dates.js";
 import { db } from "../lib/firebase";
@@ -180,6 +180,18 @@ async function detachPageReferences(uid, collectionName, pageIds, batchFactory) 
 
 async function deletePageDocuments(uid, pageIds, batchFactory) {
   for (let i = 0; i < pageIds.length; i += 400) {
+    // Firestore does not cascade deletes. Drain only Page-owned daily values.
+    for (const id of pageIds.slice(i, i + 400)) {
+      const days = collection(db, ...pagesPath(uid, id, "values"));
+      while (true) {
+        const snapshot = await getDocsFromServer(query(days, limit(100)));
+        if (snapshot.empty) break;
+        const cleanup = batchFactory();
+        for (const entry of snapshot.docs) cleanup.delete(entry.ref);
+        await cleanup.commit();
+        if (snapshot.size < 100) break;
+      }
+    }
     const batch = batchFactory();
     pageIds.slice(i, i + 400).forEach((id) => {
       batch.delete(doc(db, ...pagesPath(uid, id)));
@@ -232,18 +244,28 @@ export function subscribePage(uid, pageId, cb, onError) {
   }, onError);
 }
 
-export async function setPageValues(uid, pageId, dateKey, values) {
-  // Current forms write a single fieldValues map. Only the compatibility
-  // path accepts dated keys. Validate the merged size against a fresh read.
-  const ref = doc(db, ...pagesPath(uid, pageId));
-  if (!dateKey) return updateDoc(ref, { fieldValues: values, updatedAt: serverTimestamp() });
+function dailyRef(uid, pageId, dateKey) {
   if (!isValidDateKey(dateKey)) throw new Error("Invalid Page date.");
-  return runTransaction(db, async (tx) => {
+  return doc(db, ...pagesPath(uid, pageId, "values", dateKey));
+}
+
+export function subscribePageDay(uid, pageId, dateKey, legacyValues, cb, onError) {
+  return onSnapshot(dailyRef(uid, pageId, dateKey), { includeMetadataChanges: true }, snapshot => {
+    // An empty local cache cannot establish that only the embedded day exists.
+    if (snapshot.metadata.fromCache) return;
+    cb(snapshot.exists() ? snapshot.data().values : legacyValues?.[dateKey] ?? {});
+  }, onError);
+}
+
+export async function setPageValues(uid, pageId, dateKey, values) {
+  const ref = doc(db, ...pagesPath(uid, pageId));
+  if (dateKey == null) return updateDoc(ref, { fieldValues: values, updatedAt: serverTimestamp() });
+  const day = dailyRef(uid, pageId, dateKey);
+  if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("Invalid Page values.");
+  documentBytes(uid, ["pages", pageId, "values", dateKey], { values });
+  return runTransaction(db, async tx => {
     const snapshot = await tx.get(ref);
-    if (!snapshot.exists()) throw new Error("Page no longer exists.");
-    const page = snapshot.data();
-    const history = { ...page.values, [dateKey]: values };
-    documentBytes(uid, ["pages", pageId], { ...page, values: history, updatedAt: Date.now() });
-    tx.update(ref, { [`values.${dateKey}`]: values, updatedAt: serverTimestamp() });
+    if (!snapshot.exists() || snapshot.data().trashedAt) throw new Error("Page is missing or in Trash.");
+    tx.set(day, { values });
   });
 }

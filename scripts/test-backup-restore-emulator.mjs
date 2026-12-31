@@ -74,14 +74,16 @@ try {
   seed.set(doc(db, "users", sourceUid, "profile", "main"), { displayName: "Backup source", locale: "en-IN" });
   seed.set(doc(db, "users", sourceUid, "config", "main"), { language: "en", timezone: "Asia/Kolkata" });
   seed.set(doc(db, "users", sourceUid, "config", "tools"), { defaults: { tasks: "list" } });
+  seed.set(doc(db, "users", sourceUid, "pages", "pages-fixture", "values", "2026-12-31"), { values: { score: 8 } });
   await seed.commit();
 
   const backup = JSON.parse(JSON.stringify(await createFocusOSBackup(sourceUid)));
   const preview = inspectFocusOSBackup(backup);
-  const expectedTotal = BACKUP_COLLECTIONS.length + 2 + BACKUP_DOCUMENTS.length;
-  assert.equal(backup.version, 4, "export must create a v4 backup");
+  const expectedTotal = BACKUP_COLLECTIONS.length + 3 + BACKUP_DOCUMENTS.length;
+  assert.equal(backup.version, 5, "export must create a v5 backup");
   assert.equal(preview.totalRecords, expectedTotal, "preview must count all manifest records and nested Node records");
   assert.equal(preview.nodeValues, 1);
+  assert.equal(preview.pageDays, 1);
   assert.equal(preview.nodeActivity, 1);
   assert.equal(preview.documentCount, BACKUP_DOCUMENTS.length);
   for (const collectionName of BACKUP_COLLECTIONS) {
@@ -113,6 +115,7 @@ try {
   const cleanUid = cleanCredential.user.uid;
   const cleanRestore = await restoreFocusOSData(cleanUid, backup);
   assert.deepEqual(cleanRestore, { restored: expectedTotal, skipped: 0, total: expectedTotal });
+  assert.deepEqual((await getDoc(doc(db, "users", cleanUid, "pages", "pages-fixture", "values", "2026-12-31"))).data(), { values: { score: 8 } });
   for (const collectionName of BACKUP_COLLECTIONS) {
     const id = collectionName === "nodes" ? "node-fixture" : collectionName + "-fixture";
     const snapshot = await getDoc(doc(db, "users", cleanUid, collectionName, id));
@@ -219,11 +222,27 @@ try {
     fixtures.set(doc(db, "users", owner, "reminders", repeat), { date: "2020-01-01", repeat });
   }
   await fixtures.commit();
+  for (let offset = 0; offset < 510; offset += 255) {
+    const seedSchedules = writeBatch(db);
+    for (let i = offset; i < offset + 255; i++) {
+      seedSchedules.set(doc(db, "users", owner, "timetables", "idle-" + i), { active: false });
+    }
+    await seedSchedules.commit();
+  }
   await Promise.all(["first", "second"].map((id) => api.setActiveTimetable(owner, id)));
   const all = await getDocs(collection(db, "users", owner, "timetables"));
   const enabled = all.docs.filter((row) => row.data().active);
   assert.equal(enabled.length, 1);
   assert.ok(["first", "second"].includes(enabled[0].id));
+  const pointer = doc(db, "users", owner, "meta", "activeTimetable");
+  assert.equal((await getDoc(pointer)).data().timetableId, enabled[0].id);
+  await assert.rejects(api.updateTimetable(owner, "idle-0", { active: true }), /activation/);
+  await api.deleteTimetable(owner, "idle-1");
+  assert.equal((await getDoc(pointer)).data().timetableId, enabled[0].id);
+  await api.deleteTimetable(owner, enabled[0].id);
+  assert.equal((await getDoc(pointer)).exists(), false);
+  assert.throws(() => api.subscribeTimetableCompletions(owner, () => {}, null, "2026-12-01", "2026-12-31"), /30 days/);
+  console.log("PASS concurrent timetable activation and deletion with 510 inactive schedules");
   async function observe(subscribe) {
     return new Promise((resolve, reject) => {
       const stop = subscribe((value) => { stop(); resolve(value); }, reject);

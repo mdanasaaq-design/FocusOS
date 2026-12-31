@@ -1,5 +1,11 @@
 # ClarityOS — Current Verification
 
+## Phase 6 daily history and scheduling
+
+Local Auth/Firestore emulator tests verified dated reads, legacy fallback, repeat writes, a 368-day fixture over 1 MiB in aggregate, cleanup of 101 days on a deleted child, sibling preservation and owner-only access. The first listener implementation returned stale embedded data on a cache miss. Wait for the server before choosing a day. Version 5 export, clean and additive restore, and repeat restore passed in the emulator.
+
+The first browser pass completed 32/33 cases. The Page and Tool View journey reached its 30-second overall timeout during the assertion sequence. Its budget is now 90 seconds. Per-assertion limits remain unchanged. The rerun also includes a 510-inactive-schedule concurrency fixture.
+
 **[Expanded V1](prd.md#expanded-v1-planner)** — Local Phase 6 regression on work/v1-phase6 — the initial fixture returned 201 tasks in one read. After pagination the test observed 100, 100 and 1. The 412-record round trip passed. The fake also rejected cached and pending history pages and accepted a clean retry.
 
 The demo-focusos Auth and Firestore rehearsal passed pagination across 101 tasks and 101 nested events plus additive and repeated restore across all 21 families. Local npm test, lint (22 warnings) and build (chunk warning) passed. Browser coverage, remote CI and production verification remain outstanding for this change.

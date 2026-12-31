@@ -591,7 +591,7 @@ For future installable/offline operation, distinguish cached, pending and server
 
 ## Personal beta persistence update
 
-Use the v4 backup codec and bounded Dashboard adapters specified in docs/DATABASE_SCHEMA.md §6. Keep v2/v3 restore compatibility. Serialize timetable activation through the owner meta pointer while retaining legacy flags.
+Use the v5 envelope with the v4 codec and bounded Dashboard adapters in docs/DATABASE_SCHEMA.md §6. Retain v2–v4 imports. Page dates are independent children, with embedded fallback and no bulk migration. Serialize timetable activation through the owner meta pointer while retaining legacy flags.
 
 ## V1 attempt and date contracts
 

@@ -4,7 +4,8 @@
 
 - [x] P6 local implementation — page collection and nested history exports, bound concurrent node reads and test large additive recovery.
 - [x] P6 reject cached and pending history pages and verify clean retry.
-- [ ] P6 verify interrupted exports, AUD-082 daily growth, remaining query bounds and rules on the candidate. Record exit review.
+- [x] P6 exercise interrupted pagination and individual Page dates with additive recovery.
+- [ ] P6 finish Activity and Calendar query checks, then record candidate exit evidence.
 - [ ] P7 prove stable IDs, retry and conflict handling for shared tasks and offline drafts.
 - [ ] P8 ship editable capture and Top 3 first. Then deliver conflict-aware scheduling, linked goals, workout feedback and optional life modules.
 - [ ] P9 enable an explicit Today edit mode, collision handling, per-device layouts and shared totals.

@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import { Settings2, Plus, LayoutDashboard, ListTodo, Timer, Clock3, Repeat2, Target, Dumbbell, Scale, BarChart3, StickyNote, CalendarDays, Bell, Table2, FolderKanban, FileText, Trash2, Folder } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribePage, subscribePages, addPage, setPageValues } from "../data/pages";
+import { subscribePage, subscribePageDay, subscribePages, addPage, setPageValues } from "../data/pages";
 import { subscribeUserCapabilities } from "../data/userCapabilities";
 import { addCapabilityActivity, restoreCapabilityActivity, softDeleteCapabilityActivity, subscribeCapabilityActivity, updateCapabilityActivity } from "../data/capabilityActivity";
 import { subscribeNodes, addNode } from "../data/nodes";
+import { useToday } from "../lib/useToday";
 import { todayKey } from "../lib/dates";
 import { CAPABILITIES, normalizeCapabilities } from "../modules/capabilities";
 import PageCapabilityRuntime from "../components/PageCapabilityRuntime";
@@ -43,7 +44,7 @@ export default function UserPage() {
   const [nodes, setNodes] = useState([]);
   const [pages, setPages] = useState([]);
   const [childName, setChildName] = useState("");
-  const [values, setValues] = useState({});
+  const [values, setValues] = useState(null);
   const [newChild, setNewChild] = useState("");
   const [saving, setSaving] = useState(false);
   const [fieldSaved, setFieldSaved] = useState(false);
@@ -77,10 +78,17 @@ export default function UserPage() {
   }, [user, pageId]);
 
   const config = page?.config || {};
+  const today = useToday(configuredTimeZone());
   useEffect(() => {
-    if (!page) return;
-    setValues(page.fieldValues || page.values?.[todayKey(new Date(), configuredTimeZone())] || {});
-  }, [page]);
+    if (!user || !page || page.id !== pageId) return;
+    if (page.fieldValues || !page.config?.fields?.length) {
+      setValues(page.fieldValues ?? {});
+      return;
+    }
+    setValues(null);
+    return subscribePageDay(user.uid, pageId, today, page.values, setValues,
+      err => setError(err.message || "Unable to load daily fields."));
+  }, [user, page, pageId, today]);
   const fields = Array.isArray(config.fields) ? config.fields : [];
   const capabilities = normalizeCapabilities(config.capabilities);
   const children = useMemo(() => nodes.filter((node) => node.pageId === pageId && !node.archived && !node.trashedAt), [nodes, pageId]);
@@ -183,7 +191,8 @@ export default function UserPage() {
       <main className="py-6">{error && <p role="alert" className="mb-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
         {showOverview ? (
           <div className="space-y-6">
-            {fields.length > 0 && (
+            {fields.length > 0 && values === null && !error && <p role="status">Loading Page information…</p>}
+            {fields.length > 0 && values !== null && (
               <section className="card p-6">
                 <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_auto] gap-2 mb-4"><input value={historyQuery} onChange={(e) => setHistoryQuery(e.target.value)} placeholder="Search history…" aria-label="Search Page history" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><select value={historyCapability} onChange={(e) => setHistoryCapability(e.target.value)} aria-label="Filter history by capability" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All capabilities</option>{historyCapabilities.map((key) => <option key={key} value={key}>{key}</option>)}</select><select value={historyStatus} onChange={(e) => setHistoryStatus(e.target.value)} aria-label="Filter history by status" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All statuses</option>{historyStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</select><button type="button" onClick={() => { setHistoryQuery(""); setHistoryCapability("all"); setHistoryStatus("all"); }} className="rounded-lg border border-ink-600 px-3 py-2 text-xs hover:bg-ink-800">Reset</button></div><div className="flex items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold">Page information</h2><p className="text-xs text-parchment-300/50 mt-1">Your configured fields.</p></div><div className="flex items-center gap-3"><button type="button" onClick={saveFields} disabled={saving} className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">{saving ? "Saving…" : "Save"}</button>{fieldSaved && <span role="status" className="text-xs text-emerald-300">Page information saved.</span>}</div></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{fields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => { setValues((current) => ({ ...current, [field.id]: value })); setFieldSaved(false); setFieldErrors((current) => ({ ...current, [field.id]: "" })); }}/>{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">{field.unit}</span>}{fieldErrors[field.id] && <span className="block text-[11px] text-clay-300 mt-1" role="alert">{fieldErrors[field.id]}</span>}</label>)}</div>

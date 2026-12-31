@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Active Phase 6 work
+
+New dated Page writes use independent records. Embedded dates are retained for reads and current form saves still use fieldValues. Version 5 includes Page day history. The older hosted client needs a compatible reader to open v5 files. No live migration has run. Timetable activation now requires a server read and deletion clears the matching active pointer transactionally. Remaining review covers browser results and scoped Activity and Calendar queries.
+
 **[Expanded V1](prd.md#expanded-v1-planner)** — The owner reported a Hosting release at 5004f54 with matching release metadata and HTTP 200. The expanded planner is planned. Phase 6 backup pagination is implemented locally. Calendar still uses a month grid and Dashboard passes editable={false}. Next review daily Page growth and remaining recovery gates.
 
 **Last reconciled:** 2026-12-30  

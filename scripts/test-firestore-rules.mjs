@@ -84,6 +84,18 @@ await expectAllowed(
 await expectAllowed(await request("GET", otherDoc, other.token), "Second owner read in own subtree");
 await expectAllowed(await request("GET", collectionUrl(other.uid), other.token), "Second owner list in own subtree");
 
+const dayCollection = documentsUrl + "/users/" + owner.uid + "/pages/planner/values";
+const dayUrl = dayCollection + "/2026-12-31";
+const dayFields = { values: { mapValue: { fields: { score: { integerValue: "3" } } } } };
+await expectAllowed(await request("PATCH", dayUrl, owner.token, dayFields), "Owner Page day");
+for (const token of [other.token, null]) {
+  await expectDenied(await request("GET", dayUrl, token), "Private Page day");
+  await expectDenied(await request("GET", dayCollection, token), "Private Page history");
+  await expectDenied(await request("PATCH", dayUrl, token, dayFields), "Protected Page day");
+  await expectDenied(await request("DELETE", dayUrl, token), "Protected Page history");
+}
+await expectAllowed(await request("DELETE", dayUrl, owner.token), "Owner Page day removal");
+
 // A signed-in second user must not read, list, create, update or delete data
 // under the first user's UID, even when the target document already exists.
 await expectDenied(await request("GET", ownerDoc, other.token), "Cross-user read");

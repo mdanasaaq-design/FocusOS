@@ -1,5 +1,9 @@
 **[Expanded V1](../prd.md#expanded-v1-planner)** — Cover exact and partial backup pages, dropped connectivity and duplicate confirmation. Exercise touch, keyboard and reduced motion. Move Gym onto a meeting, resolve the conflict, undo, reload and verify the same ID. Test offline account isolation and conflicting edits.
 
+## Phase 6 recovery checks
+
+Run scripts/test-pageLifecycle-emulator.mjs with isolated Auth and Firestore. Test an empty local cache, legacy fallback, repeated dates, invalid dates, large aggregate history and cleanup. Use scripts/test-backup-restore-emulator.mjs for v5 clean and additive recovery, concurrent activation above 500 schedules and pointer deletion. scripts/test-firestore-rules.mjs covers nested Page history isolation.
+
 ## 2026-12-24 — Phase 5 exact-head verification passed
 
 - `npm test` now includes `tests/onboarding.test.js`, covering write ordering, incomplete state after a failed config write, recovery after a Page write committed but its acknowledgement was lost, stable first-Page identity, and the optional blank first Page.
