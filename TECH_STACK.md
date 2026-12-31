@@ -96,4 +96,4 @@ Existing React/Vite/Tailwind/Firebase remains approved; package.json and lockfil
 
 ## V1 security refresh
 
-The lockfile resolves Firebase 12.19.0, Vite 8.4.6 and React Router DOM 7.18.8 within the existing declared ranges. See CURRENT_VERIFICATION.md for the remaining Node gRPC audit findings.
+The lockfile resolves Firebase 12.19.0, Vite 8.4.6 and React Router DOM 7.18.8 within the existing declared ranges. Firestore has a scoped npm override to @grpc/grpc-js 1.13.7 to resolve the Node audit findings. This exceeds its declared ~1.9.0 range. Retest with every SDK update and remove the override once the upstream range includes a patched version. Both workflows target Node 24.

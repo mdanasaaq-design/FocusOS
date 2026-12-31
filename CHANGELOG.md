@@ -1918,3 +1918,9 @@ JSON backups now preserve timestamps and check document sizes before restore. Ti
 ### V1 mobile keyboard navigation
 
 The closed mobile menu no longer receives keyboard focus. Escape closes the drawer, and the desktop sidebar retains its own width preference.
+
+## V1 release safeguards
+
+- Validate Vite production configuration and pin the Firebase Hosting target. Reject test hooks and emulator builds.
+- Add Hosting security headers and check startup errors, failed requests and response headers. Align smoke with Node 24.
+- Pin Firestore's Node gRPC dependency to 1.13.7 pending an upstream fix.

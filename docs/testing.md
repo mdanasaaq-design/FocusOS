@@ -93,3 +93,7 @@ Capture representative real-data screens at 360/390/768/1024/1440 px; inspect 20
 ## Personal beta regression
 
 Run the existing emulator build and Playwright workflow with demo-focusos only. The new e2e/personal-beta.spec.mjs creates separate disposable accounts at 390 and 1366 CSS pixels. It checks onboarding, optional first Page, Tasks, Calendar, reload and sign-in recovery, Habits, focus pause and completion, measurements and workouts. The phone scenario interrupts the browser network during a measurement transaction and checks that a retry persists one entry. The timer uses a simulated clock. No test requires access to a live account. For manual testing, keep the emulator environment and omit VITE_FOCUSOS_E2E_TESTS.
+
+## V1 release safeguards
+
+`npm test` includes synthetic production environment precedence, invalid target, sender mismatch, test hook and deployment command checks. CI runs the Hosting emulator on port 5000 with demo Auth and Firestore. Use `node scripts/test-hosting-emulator.mjs` for headers and SPA fallback. Set BASE_URL explicitly to http://127.0.0.1:5000 before running the Playwright smoke configuration locally. Without that override the smoke targets the live site. The signed-out check cannot verify real credentials, authenticated persistence or rollback.

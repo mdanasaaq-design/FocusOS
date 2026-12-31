@@ -51,9 +51,9 @@ A green build or CI run is not proof of deployed production behavior. Verify the
 
 Do not deploy until these tracked issues are corrected and verified:
 
-- **AUD-060:** production configuration preflight does not yet mirror effective Vite production-mode environment precedence.
-- **AUD-079:** `npm run deploy:hosting` invokes `firebase deploy --only hosting` without explicitly pinning `--project focusos-7cd08`.
-- **AUD-103:** required Hosting security headers and production smoke assertions are incomplete.
+- **AUD-060** uses Vite production mode. Verify the effective Web app values against the Firebase Console in the approved release environment. The local check validates format and consistency only. Leave VITE_FOCUSOS_E2E_TESTS unset and disable emulators. Never publish a demo build.
+- **AUD-079** pins the CLI and Hosting site to focusos-7cd08. Verify the release commit and clean build before approval.
+- **AUD-103** requires the deployed headers, SPA fallback and browser smoke to pass. The stricter smoke can fail against the previous hosted release until rollout. Treat that as an open gate.
 - Verify rules/index provenance, source SHA, backup/recovery and rollback behavior under Phase 11.
 
 The Firebase project alias and Hosting site are currently set to `focusos-7cd08`, but that does not remove the explicit project-pinning requirement. Do not rely on a developer's active Firebase CLI alias as the production target.
@@ -64,13 +64,13 @@ The following commands describe the intended explicit target only. They must not
 
 ```powershell
 # Hosting only; use only after the production preflight and owner approval.
-firebase deploy --only hosting --project focusos-7cd08
+npm run deploy:hosting
 
 # Firestore rules/indexes are separate production changes and require their own review and explicit approval.
 firebase deploy --only firestore:rules,firestore:indexes --project focusos-7cd08
 ```
 
-Do not use `npm run deploy:hosting` until AUD-079 is corrected and its preflight behavior is verified. Do not deploy Firestore rules or indexes as a side effect of a Hosting release.
+Use the checked script only after sign-off. Never bypass preflight with a raw Hosting command. Do not deploy Firestore rules or indexes as a side effect of a Hosting release.
 
 ## 6. Rollback and recovery
 

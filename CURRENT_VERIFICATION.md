@@ -105,3 +105,7 @@ PR #101 revision 69b4c98 passed the two integrated journeys on GitHub. CI #52834
 ## Mobile keyboard follow-up — December 31
 
 [Run 52835028347](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52835028347) passed both jobs and 32 Chromium cases at 3ea8d3ea40249684dc4b82bccb46a43cfe81ed22. A separate 390px keyboard probe then found that Tab after Open menu focused Go to Dashboard with its right edge at −219px. This reproduced V1 accessibility defect justifies a narrow Sidebar correction while Phase 4 stays parked. The additional personal-beta regression covers focus visibility, keyboard and pointer dismissal, Tools navigation and resizing across the desktop breakpoint.
+
+## V1 production safeguards on PR #101
+
+The previous preview head 48d102c passed [CI](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52903799566) with 33 Chromium cases. Subsequent local checks on Node 24 passed npm test, lint (22 warnings), build (chunk warning), synthetic Vite precedence checks, demo Hosting headers on / and /calendar, and the signed-out Chromium smoke on localhost. npm audit returned zero findings with the scoped Firestore gRPC override. Verify the updated PR commit separately. Hosted headers, actual Firebase configuration, rules/index provenance, recovery, rollback and release approval remain open. No deployment occurred.

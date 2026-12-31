@@ -8,8 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node scripts/test-dateContracts.mjs && node tests/habitRules.test.js && node tests/focusTimer.test.js && node tests/core.test.js && node tests/onboarding.test.js && node tests/profileAccess.test.js && node scripts/test-nodeValidation.mjs && node scripts/test-nodeTree.mjs && node scripts/test-pageTree.mjs && node tests/planning.test.js && node tests/preferences.test.mjs && node tests/tool-registry.test.js && node tests/export-manifest.test.js && node scripts/test-legacyMigration.mjs && node scripts/test-pageLifecycle.mjs && node scripts/test-pageLifecycle-data.mjs && node tests/timetable.test.js && node tests/timePicker.test.js && node tests/uiTokens.test.js && node scripts/test-backup-restore.mjs",
-    "deploy:hosting": "node scripts/check-production-firebase-config.mjs && npm run build && firebase deploy --only hosting"
+    "test": "node tests/production-config.test.mjs && node scripts/test-dateContracts.mjs && node tests/habitRules.test.js && node tests/focusTimer.test.js && node tests/core.test.js && node tests/onboarding.test.js && node tests/profileAccess.test.js && node scripts/test-nodeValidation.mjs && node scripts/test-nodeTree.mjs && node scripts/test-pageTree.mjs && node tests/planning.test.js && node tests/preferences.test.mjs && node tests/tool-registry.test.js && node tests/export-manifest.test.js && node scripts/test-legacyMigration.mjs && node scripts/test-pageLifecycle.mjs && node scripts/test-pageLifecycle-data.mjs && node tests/timetable.test.js && node tests/timePicker.test.js && node tests/uiTokens.test.js && node scripts/test-backup-restore.mjs",
+    "deploy:hosting": "node scripts/check-production-firebase-config.mjs && npm run build && firebase deploy --only hosting --project focusos-7cd08"
   },
   "dependencies": {
     "date-fns": "^4.4.0",
@@ -31,5 +31,10 @@
   },
   "engines": {
     "node": ">=22.12.0 <25"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.13.7"
+    }
   }
 }
