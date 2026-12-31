@@ -1,5 +1,6 @@
+import FieldInput from "../components/FieldInput.jsx";
 import { useCreateAttempt } from "../application/useCreateAttempt.js";
-import { getMissingRequiredFields } from "../data/nodeValidation.js";
+import { normalizeFieldValues, getMissingRequiredFields } from "../data/nodeValidation.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import { Settings2, Plus, LayoutDashboard, ListTodo, Timer, Clock3, Repeat2, Target, Dumbbell, Scale, BarChart3, StickyNote, CalendarDays, Bell, Table2, FolderKanban, FileText, Trash2, Folder } from "lucide-react";
@@ -24,15 +25,6 @@ const ICONS = {
 
 const LABELS = Object.fromEntries(CAPABILITIES.map((item) => [item.key, item.label]));
 const configuredTimeZone = () => document.documentElement.dataset.timeZone || "Asia/Kolkata";
-
-function FieldInput({ field, value, onChange }) {
-  const common = "mt-1 w-full bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm text-parchment-100 outline-none focus:border-brass-500";
-  if (field.type === "checkbox") return <input type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} aria-label={field.name || "Checkbox"} className="mt-2 h-4 w-4 accent-brass-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70" />;
-  if (field.type === "select") return <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className={common}><option value="">Select…</option>{(field.options || []).map((o) => <option key={o} value={o}>{o}</option>)}</select>;
-  if (field.type === "tags") return <input value={Array.isArray(value) ? value.join(", ") : value ?? ""} onChange={(e) => onChange(e.target.value.split(",").map((v) => v.trim()).filter(Boolean))} className={common} placeholder="tag1, tag2" />;
-  const type = field.type === "number" || field.type === "percentage" ? "number" : field.type === "date" ? "date" : field.type === "time" ? "time" : field.type === "url" ? "url" : "text";
-  return <input type={type} value={value ?? ""} onChange={(e) => onChange(e.target.value)} className={common} />;
-}
 
 function capabilityPath(pageId, key) {
   return key.startsWith("custom:") ? `/page/${pageId}/custom_${key.slice(7)}` : `/page/${pageId}/${key}`;
@@ -129,11 +121,12 @@ export default function UserPage() {
     setSaving(true);
     setError("");
     try {
-      await setPageValues(user.uid, page.id, null, values);
+      const normalized = normalizeFieldValues(fields, values);
+      await setPageValues(user.uid, page.id, null, normalized);
       setError("");
       setFieldSaved(true);
       try {
-        await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values } });
+        await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values: normalized } });
       } catch (historyError) {
         setError(historyError.message || "Page information was saved, but its history entry could not be recorded.");
       }
@@ -196,7 +189,7 @@ export default function UserPage() {
             {fields.length > 0 && values !== null && (
               <section className="card p-6">
                 <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_auto] gap-2 mb-4"><input value={historyQuery} onChange={(e) => setHistoryQuery(e.target.value)} placeholder="Search history…" aria-label="Search Page history" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><select value={historyCapability} onChange={(e) => setHistoryCapability(e.target.value)} aria-label="Filter history by capability" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All capabilities</option>{historyCapabilities.map((key) => <option key={key} value={key}>{key}</option>)}</select><select value={historyStatus} onChange={(e) => setHistoryStatus(e.target.value)} aria-label="Filter history by status" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All statuses</option>{historyStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</select><button type="button" onClick={() => { setHistoryQuery(""); setHistoryCapability("all"); setHistoryStatus("all"); }} className="rounded-lg border border-ink-600 px-3 py-2 text-xs hover:bg-ink-800">Reset</button></div><div className="flex items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold">Page information</h2><p className="text-xs text-parchment-300/50 mt-1">Your configured fields.</p></div><div className="flex items-center gap-3"><button type="button" onClick={saveFields} disabled={saving} className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">{saving ? "Saving…" : "Save"}</button>{fieldSaved && <span role="status" className="text-xs text-emerald-300">Page information saved.</span>}</div></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{fields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => { setValues((current) => ({ ...current, [field.id]: value })); setFieldSaved(false); setFieldErrors((current) => ({ ...current, [field.id]: "" })); }}/>{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">{field.unit}</span>}{fieldErrors[field.id] && <span className="block text-[11px] text-clay-300 mt-1" role="alert">{fieldErrors[field.id]}</span>}</label>)}</div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{fields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput disabled={saving} field={field} value={values[field.id]} onChange={(value) => { setValues((current) => ({ ...current, [field.id]: value })); setFieldSaved(false); setFieldErrors((current) => ({ ...current, [field.id]: "" })); }}/>{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">{field.unit}</span>}{fieldErrors[field.id] && <span className="block text-[11px] text-clay-300 mt-1" role="alert">{fieldErrors[field.id]}</span>}</label>)}</div>
               </section>
             )}
 

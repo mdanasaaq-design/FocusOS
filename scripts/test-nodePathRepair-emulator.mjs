@@ -95,7 +95,7 @@ try {
 
   // Exercise the real Node data layer with an authenticated emulator user:
   // CRUD, archive/restore, recursive reparenting, and nested data preservation.
-  const { addUserCapability } = await vite.ssrLoadModule("/src/data/userCapabilities.js");
+  const { addUserCapability, updateUserCapability } = await vite.ssrLoadModule("/src/data/userCapabilities.js");
   const nodeAttempt = { nodeId: "repeatable", name: "Before retry" };
   await Promise.all([addNode(uid, nodeAttempt), addNode(uid, nodeAttempt)]);
   await updateNode(uid, nodeAttempt.nodeId, { name: "Edited" });
@@ -106,6 +106,20 @@ try {
   const capability = { capabilityId: "custom-retry", name: "First name" };
   await Promise.all([addUserCapability(uid, capability), addUserCapability(uid, capability)]);
   await addUserCapability(uid, { ...capability, name: "Should not replace" });
+  for (const name of [" ", null]) {
+    await assert.rejects(updateUserCapability(uid, capability.capabilityId, { name }), /name is required/);
+  }
+  const { setNodeFieldValues, getNodeFieldValues } = await vite.ssrLoadModule("/src/data/nodeValues.js");
+  const day = "2027-03-01";
+  const save = (patch, base = {}) => setNodeFieldValues(uid, nodeAttempt.nodeId, patch, day, base);
+  await Promise.all([save({ score: 0 }), save({ "meal.tags": ["fruit"] })]);
+  await save({ score: 0 });
+  const initial = await getNodeFieldValues(uid, nodeAttempt.nodeId, day);
+  assert.deepEqual(initial, { score: 0, "meal.tags": ["fruit"] });
+  await save({ score: 2 }, initial);
+  await assert.rejects(save({ score: 3, "meal.tags": [] }, initial), /changed elsewhere/);
+  assert.deepEqual(await getNodeFieldValues(uid, nodeAttempt.nodeId, day), { ...initial, score: 2 });
+  console.log("PASS concurrent dated values, replay and stale draft rejection");
   const capabilities = await getDocs(collection(db, "users", uid, "capabilities"));
   assert.equal(capabilities.size, 1);
   assert.equal(capabilities.docs[0].data().name, "First name");

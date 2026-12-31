@@ -9,6 +9,7 @@
 // checks remain separate CI gates.
 
 import {
+  normalizeFieldValues,
   assertRequiredFields,
   getMissingRequiredFields,
   assertValidModuleKey,
@@ -109,6 +110,20 @@ for (const value of [0, false, true, "  hello ", ["tag"]]) {
 }
 checkThrows("ignore another capability's key", () => assertRequiredFields(required, { key: "other" }, "meal."));
 checkNoThrow("use capability prefix", () => assertRequiredFields(required, { "meal.key": 0 }, "meal."));
+
+const typed = ["number", "percentage", "duration", "checkbox", "tags"].map(type => ({ id: type, type, required: true }));
+check("typed values preserve false, zero and scoped keys", normalizeFieldValues(typed, {
+  "a.number": "0", "a.percentage": "100", "a.duration": "1.5", "a.checkbox": false,
+  "a.tags": " a, b , ", unrelated: true,
+}, "a."), { "a.number": 0, "a.percentage": 100, "a.duration": 1.5, "a.checkbox": false, "a.tags": ["a", "b"] });
+for (const [type, value] of [
+  ["percentage", -1], ["percentage", "101"], ["number", "NaN"], ["number", Infinity],
+  ["duration", -1], ["time", "25:01"], ["date", "2027-02-29"], ["url", "javascript:void(0)"],
+  ["tags", " , "], ["select", "unknown"], ["checkbox", "false"],
+]) {
+  checkThrows("reject invalid " + type + " " + value, () =>
+    normalizeFieldValues([{ type, id: "key", required: true, options: ["ok"] }], { key: value }));
+}
 
 console.log(`\n${failures === 0 ? "ALL PASS" : `${failures} FAILURE(S)`}`);
 process.exit(failures === 0 ? 0 : 1);

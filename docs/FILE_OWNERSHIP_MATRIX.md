@@ -128,6 +128,7 @@
 - src/application/pageLifecycle.js
 - src/components/NodeCapabilityDataEditor.jsx
 - src/components/NodeFieldBuilder.jsx
+- src/components/FieldInput.jsx
 - src/components/NodeFieldValueEditor.jsx
 - src/components/PageCapabilityRuntime.jsx
 - src/data/capabilityActivity.js
@@ -245,7 +246,7 @@
 | src/pages/Settings.jsx and src/pages/SettingsHub.jsx | Page Builder and preference controls overlap across Settings surfaces | Phase 10 consolidates deferred presentation responsibilities; Pages remains the canonical Page Builder. Phase 4 is parked. |
 | src/components/SystemPreferences.jsx and src/pages/Settings.jsx | Both edit overlapping preferences stored in the same user config document; SystemPreferences also exposes primary Hijri contrary to D-023 (AUD-086) | Phase 8 corrects primary-calendar gating; Phase 10 owns deferred preference-editor consolidation. Preserve saved preference compatibility. Phase 4 is parked. |
 | src/modules/registry.js | Legacy app-module metadata coexists with active Node namespace validation | Phase 7 preserves NODE_MODULE_KEYS and retires obsolete navigation metadata only after full reference verification |
-| src/pages/Academics.jsx, src/pages/ComingSoon.jsx, src/pages/Tasks.jsx, src/components/ProgressRing.jsx, src/components/NodeFieldValueEditor.jsx, src/lib/study.js | No incoming imports were found in the reviewed source graph; /tasks redirects to the canonical Tools route | Candidate dead code only; verify route, compatibility, test and data responsibilities before removal |
+| src/pages/Academics.jsx, src/pages/ComingSoon.jsx, src/pages/Tasks.jsx, src/components/ProgressRing.jsx, src/lib/study.js | No incoming imports were found in the reviewed source graph; /tasks redirects to the canonical Tools route | Candidate dead code only; verify route, compatibility, test and data responsibilities before removal |
 | src/pages/Pomodoro.jsx, src/pages/Exercise.jsx, src/pages/Habits.jsx, src/pages/Study.jsx and src/pages/Timetables.jsx | Legacy/specialist routes remain in App.jsx while the sidebar uses the fixed system areas and Tool launcher | Phase 0 decides retained product purpose; later redirect or retire only after data preservation and replacement verification |
 | src/domain/nodeTree.js, src/domain/pageTree.js, src/domain/pageLifecycle.js, src/domain/progress.js | Pure domain contracts with existing test/CI evidence | Interim freeze; reuse and do not rewrite without a reproduced defect |
 | src/data/export.js, src/data/exportManifest.js, src/data/restore.js | Explicit backup inventory and additive restore contract with emulator/unit coverage | Interim freeze; preserve current recovery semantics |

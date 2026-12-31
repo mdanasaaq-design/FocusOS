@@ -2,6 +2,7 @@
 
 ## Expanded V1 queue
 
+- [x] P7 unify typed field controls and guard dated Node edits against stale writes.
 - [x] P6 local implementation — page collection and nested history exports, bound concurrent node reads and test large additive recovery.
 - [x] P6 reject cached and pending history pages and verify clean retry.
 - [x] P6 exercise interrupted pagination and individual Page dates with additive recovery.

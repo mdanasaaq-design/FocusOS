@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Phase 7 typed edits
+
+Local lint completed with 19 warnings. Unit tests, build (chunk warning), Node and Page emulator suites passed. Two concurrent saves preserved a literal dotted capability key and numeric zero. Retrying succeeded and a stale mixed edit was rejected atomically. Browser coverage pending.
+
 ## Retry and history checks
 
 The local Phase 6 integrated Chromium run completed 33/33, including 390 px and 1366 px daily workflows. For Phase 7, lint completed with 22 warnings and the Vite build reported the existing chunk warning. The fake Firestore test rejected a failed history write without creating a Node. Local emulator suites passed concurrent Node and capability creation, later-edit preservation, one creation event, archive, move, path repair, Trash and deletion retry. These results do not certify all Phase 7 forms in a browser.

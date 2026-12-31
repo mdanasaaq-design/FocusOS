@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 7 · field editing
+
+Page, Node and custom record editors share typed controls. Node editors retain mounted drafts across unrelated snapshots and report conflicting writes. Page drafts, tool settings readiness, Study compatibility and offline recovery remain open.
+
 ## Phase 7 · retry safety
 
 Mounted forms reuse IDs for Page, Node, custom capability, goal, progress, manual time and custom records. Timers retain a session ID. Node updates now commit history alongside the mutation. A mounted retry does not protect an unsaved form across a browser restart. Next verify editor conflicts, typed values, settings readiness and legacy Study compatibility.

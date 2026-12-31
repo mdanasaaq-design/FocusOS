@@ -1,4 +1,5 @@
-import { assertRequiredFields, isEmptyFieldValue } from "../data/nodeValidation.js";
+import FieldInput from "./FieldInput.jsx";
+import { normalizeFieldValues, isEmptyFieldValue } from "../data/nodeValidation.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createActivityWriter } from "../application/activityAttempt.js";
 import { useToday } from "../lib/useToday.js";
@@ -810,15 +811,15 @@ function CustomCapability({ user, pageId, definition }) {
     if (saving) return;
     setError("");
     try {
-      assertRequiredFields(fields, values);
-      if (Object.values(values).every(isEmptyFieldValue)) {
+      const normalized = normalizeFieldValues(fields, values);
+      if (Object.values(normalized).every(isEmptyFieldValue)) {
         setError("Enter at least one value.");
         return;
       }
       setSaving(true);
       await write(user.uid, {
         pageId, capability: "custom:" + definition.id, type: "custom_record", title: definition.name,
-        date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", metadata: { values },
+        date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", metadata: { values: normalized },
       });
       setValues({});
     } catch (err) {
@@ -827,7 +828,7 @@ function CustomCapability({ user, pageId, definition }) {
       setSaving(false);
     }
   }
-  return <div className={card}><p className="text-sm font-semibold">{definition?.name || "Custom capability"}</p><p className="text-xs text-parchment-300/50">{definition?.description || "Reusable user-defined records."}</p>{fields.length ? <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">{fields.map((f) => <label key={f.id} className="text-xs">{f.name}{f.required ? " *" : ""}<input disabled={saving} aria-required={Boolean(f.required)} value={values[f.id] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))} className={input} placeholder={f.unit || ""}/></label>)}<div className="md:col-span-2">{error && <p role="alert" className="text-clay-300">{error}</p>}<Button type="submit" disabled={saving}>{saving ? "Saving…" : "Record"}</Button></div></form> : <p className="text-xs text-parchment-300/50 mt-3">Configure fields for this capability in Settings.</p>}</div>;
+  return <div className={card}><p className="text-sm font-semibold">{definition?.name || "Custom capability"}</p><p className="text-xs text-parchment-300/50">{definition?.description || "Reusable user-defined records."}</p>{fields.length ? <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">{fields.map((f) => <label key={f.id} className="text-xs">{f.name}{f.required ? " *" : ""}<FieldInput disabled={saving} field={f} value={values[f.id]} onChange={value => setValues(v => ({ ...v, [f.id]: value }))}/></label>)}<div className="md:col-span-2">{error && <p role="alert" className="text-clay-300">{error}</p>}<Button type="submit" disabled={saving}>{saving ? "Saving…" : "Record"}</Button></div></form> : <p className="text-xs text-parchment-300/50 mt-3">Configure fields for this capability in Settings.</p>}</div>;
 }
 
 export default function PageCapabilityRuntime({ user, pageId, capabilities, capabilityConfig = {}, globalToolConfig = {}, userCapabilities = [], onlyCapability = null, viewKey = "default", pageOptions = null }) {

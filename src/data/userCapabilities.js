@@ -49,7 +49,10 @@ export async function getUserCapability(uid, capabilityId) {
 export async function updateUserCapability(uid, capabilityId, data) {
   if (!uid || !capabilityId) throw new Error("updateUserCapability: uid and capabilityId are required.");
   const patch = { updatedAt: serverTimestamp() };
-  if (data.name !== undefined) patch.name = String(data.name).trim();
+  if (data.name !== undefined) {
+    if (typeof data.name !== "string" || !data.name.trim()) throw new Error("Capability name is required.");
+    patch.name = data.name.trim();
+  }
   if (data.description !== undefined) patch.description = String(data.description).trim();
   if (data.fields !== undefined) patch.fields = Array.isArray(data.fields) ? data.fields : [];
   if (data.config !== undefined) patch.config = data.config && typeof data.config === "object" && !Array.isArray(data.config) ? data.config : {};
