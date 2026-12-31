@@ -1,12 +1,13 @@
-import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, doc, query, where, getDocFromServer, getDocsFromServer, getCountFromServer, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { setImportedCapabilityActivity } from "./capabilityActivity";
 
 const userPath = (uid, ...segments) => ["users", uid, ...segments];
 
-async function getCollection(uid, name) {
-  const snap = await getDocs(collection(db, ...userPath(uid, name)));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+async function getCollection(uid, name, sources) {
+  const ref = collection(db, ...userPath(uid, name));
+  const snap = await getDocsFromServer(sources ? query(ref, where("metadata.migratedFrom", "in", sources)) : ref);
+  return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
 }
 
 /**
@@ -23,7 +24,7 @@ export function legacyMigrationActivityId(...parts) {
 
 async function migrateOnce(uid, key, importer) {
   const ref = doc(db, ...userPath(uid, "migrations", key));
-  const existing = await getDoc(ref);
+  const existing = await getDocFromServer(ref);
   if (existing.exists() && existing.data()?.status === "completed") {
     return { skipped: true, count: existing.data()?.count || 0 };
   }
@@ -46,34 +47,19 @@ async function importActivity(uid, pageId, sourceCollection, sourceId, activity,
       && String(metadata.sourceId ?? "") === String(sourceId ?? "")
       && (relatedId === null || String(metadata.habitId ?? "") === String(relatedId));
   });
-  if (existing) {
-    if (pageId) {
-      const pageIds = [...new Set([
-        ...(Array.isArray(existing.pageIds) ? existing.pageIds : []),
-        ...(existing.pageId ? [existing.pageId] : []),
-        pageId,
-      ])];
-      const primaryPageId = existing.pageId || pageId;
-      if (primaryPageId !== existing.pageId || pageIds.length !== (existing.pageIds || []).length) {
-        await setImportedCapabilityActivity(uid, existing.id, { ...existing, pageId: primaryPageId, pageIds });
-        existing.pageId = primaryPageId;
-        existing.pageIds = pageIds;
-      }
-    }
-    return existing.id;
-  }
-
-  const id = legacyMigrationActivityId(sourceCollection, pageId, sourceId, relatedId ?? "");
-  await setImportedCapabilityActivity(uid, id, activity);
-  existingActivities.push({ id, ...activity });
+  // Shared habit definitions and logs have the same destination even when
+  // two Pages start their first import before either has committed.
+  const id = existing?.id ?? legacyMigrationActivityId(sourceCollection, shareAcrossPages ? null : pageId, sourceId, relatedId ?? "");
+  await setImportedCapabilityActivity(uid, id, activity, Boolean(existing));
+  if (!existing) existingActivities.push({ id, ...activity });
   return id;
 }
 
 export async function migratePomodoro(uid, pageId) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
-  const rows = await getCollection(uid, "pomodoroSessions");
   return migrateOnce(uid, `pomodoro-to-${pageId}`, async () => {
-    const existingActivities = await getCollection(uid, "activity");
+    const rows = await getCollection(uid, "pomodoroSessions");
+    const existingActivities = await getCollection(uid, "activity", ["pomodoroSessions"]);
     let count = 0;
     for (const row of rows) {
       await importActivity(uid, pageId, "pomodoroSessions", row.id, {
@@ -89,9 +75,9 @@ export async function migratePomodoro(uid, pageId) {
 
 export async function migrateTasks(uid, pageId) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
-  const rows = await getCollection(uid, "tasks");
   return migrateOnce(uid, `tasks-to-${pageId}`, async () => {
-    const existingActivities = await getCollection(uid, "activity");
+    const rows = await getCollection(uid, "tasks");
+    const existingActivities = await getCollection(uid, "activity", ["tasks"]);
     let count = 0;
     for (const row of rows) {
       await importActivity(uid, pageId, "tasks", row.id, {
@@ -109,12 +95,11 @@ export async function migrateTasks(uid, pageId) {
 export async function migrateHabits(uid, pageId = null) {
   if (!uid) throw new Error("uid is required.");
   const targetPageId = typeof pageId === "string" && pageId.trim() ? pageId : null;
-  const habits = await getCollection(uid, "meta");
-  const habitList = habits.find((row) => row.id === "habitList")?.habits || [];
-  const logs = await getCollection(uid, "habitLogs");
   const migrationKey = targetPageId ? `habits-to-${targetPageId}` : "habits-to-standalone";
   return migrateOnce(uid, migrationKey, async () => {
-    const existingActivities = await getCollection(uid, "activity");
+    const habitList = await readHabitList(uid);
+    const logs = await getCollection(uid, "habitLogs");
+    const existingActivities = await getCollection(uid, "activity", ["habitList", "habitLogs"]);
     const ids = new Map();
     for (const habit of habitList) {
       const id = await importActivity(uid, targetPageId, "habitList", habit.id, {
@@ -147,10 +132,10 @@ function todayFromHabitLogs(logs) {
 
 export async function migrateExerciseAndWeight(uid, pageId) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
-  const exercises = await getCollection(uid, "exerciseLogs");
-  const weights = await getCollection(uid, "weightLogs");
   return migrateOnce(uid, `fitness-to-${pageId}`, async () => {
-    const existingActivities = await getCollection(uid, "activity");
+    const exercises = await getCollection(uid, "exerciseLogs");
+    const weights = await getCollection(uid, "weightLogs");
+    const existingActivities = await getCollection(uid, "activity", ["exerciseLogs", "weightLogs"]);
     let count = 0;
     for (const row of exercises) {
       await importActivity(uid, pageId, "exerciseLogs", row.id, {
@@ -172,23 +157,27 @@ export async function migrateExerciseAndWeight(uid, pageId) {
   });
 }
 
+async function readHabitList(uid) {
+  const snapshot = await getDocFromServer(doc(db, ...userPath(uid, "meta", "habitList")));
+  return snapshot.data()?.habits || [];
+}
+
+export async function getLegacyHabitCounts(uid, pageId = null) {
+  if (!uid) throw new Error("uid is required.");
+  const key = pageId ? `habits-to-${pageId}` : "habits-to-standalone";
+  const [habits, marker] = await Promise.all([
+    readHabitList(uid),
+    getDocFromServer(doc(db, ...userPath(uid, "migrations", key))),
+  ]);
+  return { habits: habits.length, habitsImported: marker.data()?.status === "completed" };
+}
+
 export async function getLegacyCounts(uid, pageId = null) {
   if (!uid) throw new Error("uid is required.");
-  const migrationKey = pageId ? `habits-to-${pageId}` : "habits-to-standalone";
-  const [pomodoro, tasks, exercise, weights, habits, habitsMigration] = await Promise.all([
-    getCollection(uid, "pomodoroSessions"),
-    getCollection(uid, "tasks"),
-    getCollection(uid, "exerciseLogs"),
-    getCollection(uid, "weightLogs"),
-    getCollection(uid, "meta"),
-    getDoc(doc(db, ...userPath(uid, "migrations", migrationKey))),
+  const count = async name => (await getCountFromServer(collection(db, ...userPath(uid, name)))).data().count;
+  const [pomodoro, tasks, exercise, weights, habits] = await Promise.all([
+    count("pomodoroSessions"), count("tasks"), count("exerciseLogs"), count("weightLogs"),
+    getLegacyHabitCounts(uid, pageId),
   ]);
-  return {
-    pomodoro: pomodoro.length,
-    tasks: tasks.length,
-    exercise: exercise.length,
-    weights: weights.length,
-    habits: habits.find((row) => row.id === "habitList")?.habits?.length || 0,
-    habitsImported: habitsMigration.exists() && habitsMigration.data()?.status === "completed",
-  };
+  return { pomodoro, tasks, exercise, weights, ...habits };
 }

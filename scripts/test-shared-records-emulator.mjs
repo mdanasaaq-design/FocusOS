@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
-import { doc, getDoc, getDocs, collection, query, where } from "firebase/firestore";
+import { doc, getDoc, getDocs, setDoc, collection, query, where } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
@@ -81,10 +81,13 @@ try {
   assert.equal(resolvedA.recordScope, "associated");
 
   const observed = { pageA: [], pageB: [], standalone: [] };
+  // The Java emulator may fail framing a write while adding listen targets.
+  // Observe both Page queries and the standalone query before the first write.
+  const initial = { pageA: 0, pageB: 0, standalone: 0 };
   const stops = [
-    subscribeCapabilityActivity(uid, { pageId: pageA.id, capabilities: ["tasks"], limit: 0 }, (items) => { observed.pageA = items; }),
-    subscribeCapabilityActivity(uid, { pageId: pageB.id, capabilities: ["tasks"], limit: 0 }, (items) => { observed.pageB = items; }),
-    subscribeCapabilityActivity(uid, { capabilities: ["tasks"], limit: 0 }, (items) => { observed.standalone = items; }),
+    subscribeCapabilityActivity(uid, { pageId: pageA.id, capabilities: ["tasks"], limit: 0 }, (items) => { initial.pageA += 1; observed.pageA = items; }),
+    subscribeCapabilityActivity(uid, { pageId: pageB.id, capabilities: ["tasks"], limit: 0 }, (items) => { initial.pageB += 1; observed.pageB = items; }),
+    subscribeCapabilityActivity(uid, { capabilities: ["tasks"], limit: 0 }, (items) => { initial.standalone += 1; observed.standalone = items; }),
   ];
   async function waitFor(predicate, label) {
     const started = Date.now();
@@ -95,6 +98,7 @@ try {
     throw new Error(`Timed out waiting for ${label}.`);
   }
 
+  await waitFor(() => initial.pageA >= 2 && initial.pageB >= 2 && initial.standalone >= 1, "five initial activity snapshots");
   const sharedTask = await addCapabilityActivity(uid, {
     pageId: pageA.id,
     pageIds: [pageA.id, pageB.id],
@@ -160,6 +164,22 @@ try {
   assert.equal(preservedNode.pageId, pageA.id);
 
   stops.forEach((stop) => stop());
+
+  const migration = await vite.ssrLoadModule("/src/data/legacyMigration.js");
+  await setDoc(doc(db, "users", uid, "meta", "habitList"), { habits: [{ id: "walk", name: "Walk" }] });
+  await setDoc(doc(db, "users", uid, "habitLogs", "2026-12-01"), { walk: true });
+  await Promise.all([pageA.id, pageB.id].map(id => migration.migrateHabits(uid, id)));
+  const imported = await getDocs(query(collection(db, "users", uid, "activity"), where("capability", "==", "habits")));
+  assert.equal(imported.size, 2);
+  for (const record of imported.docs) assert.deepEqual(record.data().pageIds.sort(), [pageA.id, pageB.id].sort());
+  const habit = imported.docs.find(record => record.data().type === "habit");
+  await updateCapabilityActivity(uid, habit.id, { title: "Edited walk", status: "archived" });
+  await migration.migrateHabits(uid, containerPage.id);
+  const edited = (await getDoc(habit.ref)).data();
+  assert.equal(edited.title, "Edited walk");
+  assert.equal(edited.status, "archived");
+  assert.equal(edited.pageIds.length, 3);
+  assert.equal((await migration.getLegacyCounts(uid, pageA.id)).habitsImported, true);
 
   const recurring = await addCapabilityActivity(uid, {
     title: "Daily", type: "task", capability: "tasks", status: "open",

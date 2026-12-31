@@ -198,3 +198,9 @@ The 21 collection families, three singleton documents and Node subcollections ab
 ### V1 recurring task completion
 
 A recurring task may store nextOccurrenceId on the parent activity. A transaction updates the parent and creates one open successor with scheduleId and metadata.generatedFrom linking back to the parent. Reopening retains the link. Legacy reopening checks up to two scheduleId matches for a generated successor. No historic duplicates are rewritten. Reopening does not restore or replace an independently deleted successor. No new collection or composite index is introduced.
+
+### Legacy import integrity on the V1 candidate
+
+New shared habit and habit-log IDs use the standalone deterministic identity even when a Page starts the import. Existing Page-specific and auto-ID destinations are reused by source metadata. Each transaction reads the destination and only adds missing Page links on a matching record. An unrelated destination aborts the import without a completion marker. Existing soft-deleted records stay deleted. No old IDs are rewritten or duplicates automatically merged.
+
+Settings uses count aggregations and the habit screen reads only meta/habitList and the relevant migration marker. Imports require server reads. The matching query uses the default single-field index on metadata.migratedFrom. Explicit imports still read all source rows and matching migration records. Recovery is a retry of the same import after connectivity returns or the identity conflict is reviewed.

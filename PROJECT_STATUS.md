@@ -162,3 +162,5 @@ The docs-only candidate now targets 28 active Markdown documents and archives ei
 Draft PR #101 contains the scoped database reliability batch and personal journey regressions. See CURRENT_VERIFICATION.md for exact evidence. Phase 4 remains parked. Separate V1.1 lifecycle, legacy migration and full Phase 6/7 acceptance work remains. Keep the hosted application unchanged. The current target is an isolated private preview.
 
 The mobile navigation regression also covers keyboard focus, dismissal and a desktop round trip. Check the latest PR #101 run before using the candidate.
+
+PR #101 also includes legacy import integrity and release tooling. Verify the latest PR job results independently of earlier commits. Live configuration, rules/index provenance, Hosting rollback, release authorization and post-deployment acceptance are outstanding.

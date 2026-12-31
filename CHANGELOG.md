@@ -1929,3 +1929,8 @@ The closed mobile menu no longer receives keyboard focus. Escape closes the draw
 - Save daily habit check-ins transactionally and distinguish pending writes from confirmed history.
 
 - Commit task status and recurrence together. Clamp monthly dates and retain successor identity after reopening.
+
+## V1 legacy import integrity
+
+- Preserve user edits and shared Page associations during concurrent legacy imports. Stop on destination conflicts.
+- Avoid loading unrelated activity and full legacy collections to display counts.

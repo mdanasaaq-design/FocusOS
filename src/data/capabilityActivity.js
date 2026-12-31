@@ -54,20 +54,30 @@ export async function addCapabilityActivity(uid, activity = {}) {
   return addDoc(collection(db, ...path(uid)), { ...normalizeActivity(activity), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
 }
 
-/**
- * Upsert a migrated activity record under a deterministic source-derived ID.
- * Retrying a partially completed import therefore updates the same record
- * instead of creating another auto-ID record. Existing creation timestamps
- * and user edits are preserved.
- */
-export async function setImportedCapabilityActivity(uid, activityId, activity = {}) {
-  if (!uid || !activityId) throw new Error("uid and activityId are required.");
-  if (!activity.type) throw new Error("activity.type is required.");
+// Migration retries may attach a Page, never replace the user's current fields.
+export async function setImportedCapabilityActivity(uid, activityId, activity, expectedExisting = false) {
+  if (!uid || !activityId || !activity?.type) throw new Error("Missing import identity.");
   const ref = doc(db, ...path(uid), activityId);
-  const existing = await getDoc(ref);
-  const data = { ...normalizeActivity(activity), updatedAt: serverTimestamp() };
-  if (!existing.exists()) data.createdAt = serverTimestamp();
-  return setDoc(ref, data, { merge: true });
+  await runTransaction(db, async tx => {
+    const current = (await tx.get(ref)).data();
+    if (!current) {
+      if (expectedExisting) throw new Error("The imported record was removed. Refresh before retrying.");
+      tx.set(ref, { ...normalizeActivity(activity), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      return;
+    }
+    const source = activity.metadata;
+    if (current.type !== activity.type || current.metadata?.migratedFrom !== source.migratedFrom ||
+        String(current.metadata?.sourceId) !== String(source.sourceId) ||
+        (activity.type === "habit_checkin" && current.metadata?.habitId !== source.habitId)) {
+      throw new Error("Import stopped because a different record uses this ID.");
+    }
+    if (!activity.pageId || current.deletedAt) return;
+    const links = Array.isArray(current.pageIds) ? current.pageIds : [];
+    const pageIds = [...new Set([...links, current.pageId, activity.pageId].filter(Boolean))];
+    if (!current.pageId || pageIds.some(id => !links.includes(id))) {
+      tx.update(ref, { pageId: current.pageId || activity.pageId, pageIds, updatedAt: serverTimestamp() });
+    }
+  });
 }
 
 export async function setCapabilityActivity(uid, activityId, activity = {}) {
@@ -107,11 +117,11 @@ export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit =
   if (pageId) {
     const base = collection(db, ...path(uid));
     const stopPrimary = onSnapshot(query(base, where("pageId", "==", pageId)), (snap) => {
-      primaryItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      primaryItems = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
       emit();
     }, onError);
     const stopAssociated = onSnapshot(query(base, where("pageIds", "array-contains", pageId)), (snap) => {
-      associatedItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      associatedItems = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
       emit();
     }, onError);
     return () => {
@@ -125,7 +135,7 @@ export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit =
   constraints.push(orderBy("date", "desc"));
   if (limit > 0) constraints.push(firestoreLimit(limit));
   return onSnapshot(query(collection(db, ...path(uid)), ...constraints), (snap) => {
-    primaryItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    primaryItems = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
     associatedItems = [];
     emit();
   }, onError);

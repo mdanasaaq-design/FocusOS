@@ -105,7 +105,7 @@ export const documentId = () => "__name__";
 export const query = (source, ...constraints) => ({ type: "query", source, constraints });
 
 function matches(data, { field, op, value }) {
-  const actual = data[field];
+  const actual = field.split(".").reduce((value, key) => value?.[key], data);
   if (op === "==") return actual === value;
   if (op === "in") {
     if (!Array.isArray(value) || value.length > 10) throw new Error("fake Firestore: 'in' accepts at most 10 values");
@@ -129,15 +129,22 @@ export async function getDocs(source) {
 }
 export async function getDoc(ref) { return snapshotOf(ref.path); }
 
+export { getDoc as getDocFromServer, getDocs as getDocsFromServer };
+export async function getCountFromServer(ref) {
+  const { size } = await getDocs(ref);
+  return { data: () => ({ count: size }) };
+}
+
 export async function runTransaction(_db, callback) {
   const operations = [];
   const transaction = {
     get: (ref) => getDoc(ref),
-    set(ref, data) { operations.push({ ref, data }); },
+    set(ref, data) { operations.push({ ref, data, op: "set" }); },
+    update(ref, data) { operations.push({ ref, data, op: "update" }); },
   };
   const result = await callback(transaction);
   const batch = writeBatch(_db);
-  operations.forEach(({ ref, data }) => batch.set(ref, data));
+  operations.forEach(({ ref, data, op }) => { beforeDirectWrite(); batch[op](ref, data); });
   await batch.commit();
   return result;
 }

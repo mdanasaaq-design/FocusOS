@@ -3,7 +3,7 @@ import { createActivityWriter } from "../application/activityAttempt.js";
 import { useToday } from "../lib/useToday.js";
 import { setTaskCompletion, createActivityOnce, addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
 import { claimTimerCompletion, secondsUntil, validDurations, resetTimerCompletion } from "../application/focusTimer.js";
-import { getLegacyCounts, migrateHabits } from "../data/legacyMigration.js";
+import { getLegacyHabitCounts, migrateHabits } from "../data/legacyMigration.js";
 import { usePreferences } from "./PreferenceRuntime.jsx";
 import { calculateHabitStreak, getHabitCheckinId, getHabitHistoryPeriods, getHabitPeriodProgress, normalizeHabitCadence, normalizeHabitTargetCount } from "../data/habitRules.js";
 import { todayKey, formatDate } from "../lib/dates";
@@ -314,7 +314,7 @@ function Habits({ user, pageId, items, config }) {
   useEffect(() => {
     if (!user?.uid) return undefined;
     let active = true;
-    getLegacyCounts(user.uid, pageId || null)
+    getLegacyHabitCounts(user.uid, pageId || null)
       .then((counts) => { if (active) setLegacyCounts(counts); })
       .catch((err) => { if (active) setError(err.message || "Unable to inspect legacy habit data."); });
     return () => { active = false; };
@@ -473,7 +473,7 @@ function Habits({ user, pageId, items, config }) {
     setMessage("");
     try {
       const result = await migrateHabits(user.uid, pageId || null);
-      const counts = await getLegacyCounts(user.uid, pageId || null);
+      const counts = await getLegacyHabitCounts(user.uid, pageId || null);
       setLegacyCounts(counts);
       setMessage(result.skipped
         ? "Legacy habits were already imported. Existing source data remains intact."

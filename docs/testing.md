@@ -97,3 +97,5 @@ Run the existing emulator build and Playwright workflow with demo-focusos only. 
 ## V1 release safeguards
 
 `npm test` includes synthetic production environment precedence, invalid target, sender mismatch, test hook and deployment command checks. CI runs the Hosting emulator on port 5000 with demo Auth and Firestore. Use `node scripts/test-hosting-emulator.mjs` for headers and SPA fallback. Set BASE_URL explicitly to http://127.0.0.1:5000 before running the Playwright smoke configuration locally. Without that override the smoke targets the live site. The signed-out check cannot verify real credentials, authenticated persistence or rollback.
+
+The shared-record emulator regression waits for five initial listener callbacks before mutating data. It imports one habit and check-in concurrently into two Pages, then verifies that a third link preserves an intervening rename and archive. The fake Firestore migration suite covers interrupted writes and an unrelated record occupying the deterministic destination.

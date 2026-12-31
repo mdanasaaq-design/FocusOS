@@ -55,6 +55,14 @@ try {
   assert.equal(fake.has(sourcePath("task-a")), true, "migration must preserve source records");
   assert.equal(fake.has(sourcePath("task-b")), true, "migration must preserve source records");
 
+  fake.reset();
+  fake.seed(sourcePath("task-a"), { title: "Legacy task" });
+  const collision = activityPath + "/" + firstTargetId;
+  fake.seed(collision, { type: "task", title: "Unrelated user record" });
+  await assert.rejects(() => migrateTasks(uid, pageId), /different record/);
+  assert.deepEqual(fake.read(collision), { type: "task", title: "Unrelated user record" });
+  assert.equal(fake.has(`users/${uid}/migrations/tasks-to-${pageId}`), false);
+
   // A previous application version used auto IDs. Reuse an already-imported
   // matching record rather than creating another copy when a migration resumes.
   fake.reset();
