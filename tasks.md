@@ -8,7 +8,7 @@
 - [x] P6 scope reminders by calendar grid and verify repeating anchors.
 - [x] P6 verify legacy imports link records across Pages and retain existing edits.
 - [x] P6 verify paged Activity boundaries on deletion and reinsertion.
-- [ ] P6 run integrated checks and record the exit review.
+- [x] P6 run integrated checks and record the exit review.
 - [ ] P7 prove stable IDs, retry and conflict handling for shared tasks and offline drafts.
 - [ ] P8 ship editable capture and Top 3 first. Then deliver conflict-aware scheduling, linked goals, workout feedback and optional life modules.
 - [ ] P9 enable an explicit Today edit mode, collision handling, per-device layouts and shared totals.
@@ -16,7 +16,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current phase:** Phase 6 — Database and backend foundation (in progress)
+**Current phase:** Phase 7 — core platform and integrity
 **Phase 4:** Parked by product-owner direction; not complete and not a dependency gate.  
 **Last reconciled:** 2026-12-30
 
@@ -53,24 +53,24 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Verify Auth network errors; implement Firestore profile permission/network error callbacks, retry and sign-out recovery; unit and browser tests passed.
 - [x] Pass Phase 5 exit gate with exact-head evidence in CURRENT_VERIFICATION.md.
 
-## Phase 6 — Database and backend (IN PROGRESS)
-**Initial source reconnaissance — 2026-12-26 (full caller/test preflight still outstanding):** confirmed legacy unbounded collection listeners in `src/lib/data.js`, Dashboard legacy subscriptions, all-history Timetable completion reads, additive restore without a 1 MiB per-document preflight, non-snapshot export, Timestamp JSON round-trip loss and Page daily values stored in a growing Page document. See PROJECT_STATUS.md and AUD-056/AUD-061/AUD-064/AUD-066/AUD-072/AUD-082. Caller mapping: `subscribeCollection` → Dashboard, Calendar, Tasks, Exercise and Timetables; `subscribeHabitLogs` → Dashboard and Habits; `subscribeTimetableCompletions` → Dashboard and Timetables; `subscribePomodoroSessions` → Dashboard and Pomodoro; backup/restore and legacy import → SettingsHub (legacy counts/import also PageCapabilityRuntime); `setPageValues` → UserPage. Standard `npm test` covers the manifest and pure backup/restore; CI separately runs owner-rule, backup/restore, Node path-repair, Page lifecycle, shared-record emulator and authenticated browser suites. Missing regression areas are per-document size preflight, concurrent snapshot consistency, Timestamp revival, bounded Dashboard/Timetable reads and long Page daily-value history. This is source/caller/test mapping, not runtime verification; no application code has been changed.
-- [ ] Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
-- [ ] Verify unauthenticated/cross-owner access denial and migration safety.
-- [ ] Isolate legacy data access behind compatibility adapters.
+## Phase 6 — Database and backend (ENGINEERING GATE PASSED)
+**Initial source reconnaissance — 2026-12-26 (historical baseline):** confirmed legacy unbounded collection listeners in `src/lib/data.js`, Dashboard legacy subscriptions, all-history Timetable completion reads, additive restore without a 1 MiB per-document preflight, non-snapshot export, Timestamp JSON round-trip loss and Page daily values stored in a growing Page document. See PROJECT_STATUS.md and AUD-056/AUD-061/AUD-064/AUD-066/AUD-072/AUD-082. Caller mapping: `subscribeCollection` → Dashboard, Calendar, Tasks, Exercise and Timetables; `subscribeHabitLogs` → Dashboard and Habits; `subscribeTimetableCompletions` → Dashboard and Timetables; `subscribePomodoroSessions` → Dashboard and Pomodoro; backup/restore and legacy import → SettingsHub (legacy counts/import also PageCapabilityRuntime); `setPageValues` → UserPage. Standard `npm test` covers the manifest and pure backup/restore; CI separately runs owner-rule, backup/restore, Node path-repair, Page lifecycle, shared-record emulator and authenticated browser suites. Missing regression areas are per-document size preflight, concurrent snapshot consistency, Timestamp revival, bounded Dashboard/Timetable reads and long Page daily-value history. This is source/caller/test mapping, not runtime verification; no application code has been changed.
+- [x] Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
+- [x] Verify unauthenticated/cross-owner access denial and migration safety.
+- [x] Isolate legacy data access behind compatibility adapters.
 - [x] Verify backup manifest, export, additive restore and retry.
 - [x] Preflight oversized documents before restore writes (AUD-056); establish concurrent-write export consistency (AUD-061); preserve Firestore Timestamp values (AUD-064).
-- [ ] Bound Timetable activation/completion reads (AUD-065/AUD-066), Dashboard legacy reads (AUD-072), and Page daily values storage (AUD-082).
-- [ ] Pass Phase 6 gate.
+- [x] Bound Timetable activation/completion reads (AUD-065/AUD-066), Dashboard legacy reads (AUD-072), and Page daily values storage (AUD-082).
+- [x] Pass Phase 6 gate.
 
-## Phase 7 — Core platform and data integrity (QUEUED)
-- [ ] Preserve independent child Trash state during parent restore (AUD-043).
+## Phase 7 — Core platform and data integrity (ACTIVE)
+- [x] Preserve independent child Trash state during parent restore (AUD-043).
 - [ ] Make Node mutation/history writes atomic or explicitly best-effort with stable operation IDs (AUD-055).
 - [ ] Make Page/Node/Goal/custom Activity/capability creation retry-idempotent (AUD-031/AUD-046).
 - [ ] Universal Node archive/restore and idempotent Study migration (D-019/AUD-036/AUD-038).
 - [ ] Shared typed custom-field rendering/validation; preserve dirty drafts and define conflict/reload behavior (AUD-047/AUD-059/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090/AUD-094/AUD-108).
 - [ ] Stabilise Tool Registry, Tool Views, shared records and settings readiness (AUD-069/AUD-070).
-- [ ] Resumable Page subtree deletion across 400-document chunks (AUD-104).
+- [x] Resumable Page subtree deletion across 400-document chunks (AUD-104).
 - [ ] Pass Phase 7 gate.
 
 ## Phase 8 — Product feature completion (QUEUED)
@@ -121,7 +121,7 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Verify device support, privacy, resource use and regressions.
 
 ## Immediate next action
-PR #100 merged at `7b074a1`. See CURRENT_VERIFICATION.md for local Phase 6 reproductions. AUD-061 resolved. Complete Phase 6 release verification. Inspect Firestore schema and indexes, every repository and `src/lib/data.js` caller, owner-scoped rules, export manifest/restore paths, legacy migration, query volume, and existing emulator/unit/browser coverage. Reproduce or add focused tests for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Do not merge or continue Phase 4.
+Phase 6 verification is recorded in CURRENT_VERIFICATION.md. Continue Phase 7 on the draft branch. Keep Phase 4 parked.
 
 ## Professional design requirement and ownership
 

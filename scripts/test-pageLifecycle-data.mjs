@@ -244,6 +244,36 @@ try {
   const cycleError = await rejects(() => reparentPage(uid, "b", "a-child"));
   check("[REQ] an invalid Page move (cycle) is rejected without writes", [cycleError !== null, fake.writeLog], [true, []]);
 
+  fake.reset();
+  fake.seed(P("root"), livePage("root"));
+  fake.seed(P("previous"), livePage("previous", "root"));
+  fake.seed(P("archive"), livePage("archive", "root", { archived: true }));
+  await trashPage(uid, "previous");
+  const priorTime = fake.read(P("previous")).trashedAt.toMillis();
+  await trashPage(uid, "root");
+  check("a prior Trash timestamp survives parent trash", fake.read(P("previous")).trashedAt.toMillis(), priorTime);
+  check("a child cannot be restored through a trashed parent", Boolean(await rejects(() => restorePage(uid, "previous"))), true);
+  await restorePage(uid, "root");
+  check("restore preserves independent Trash and archive states",
+    [fake.read(P("previous")).trashedAt?.toMillis(), fake.read(P("archive")).archived], [priorTime, true]);
+
+  fake.reset();
+  fake.seed(P("root"), trashedPage("root"));
+  fake.seed(P("legacy"), trashedPage("legacy", "root"));
+  fake.seed(P("older"), trashedPage("older", "root", "2025-12-29T00:00:00.000Z"));
+  await restorePage(uid, "root");
+  check("legacy restore matches the original timestamp only",
+    [fake.read(P("legacy")).trashedAt, Boolean(fake.read(P("older")).trashedAt)], [null, true]);
+
+  fake.reset();
+  fake.seed(P("root"), trashedPage("root"));
+  for (let i = 1; i <= 401; i++) fake.seed(P("child" + i), trashedPage("child" + i, i === 1 ? "root" : "child" + (i - 1)));
+  fake.failCommit(2);
+  check("interrupt the second deletion chunk", Boolean(await rejects(() => permanentlyDeletePage(uid, "root"))), true);
+  check("the root and remaining ancestor are still reachable", [fake.has(P("root")), fake.has(P("child1")), fake.has(P("child401"))], [true, true, false]);
+  fake.clearFailure();
+  check("retry purges every remaining Page", [await rejects(() => permanentlyDeletePage(uid, "root")), fake.list("users/owner/pages").length], [null, 0]);
+
   // ---- Trash timestamps and the documented 30-day window ------------------
   fake.reset();
   fake.seed(P("root"), livePage("root"));

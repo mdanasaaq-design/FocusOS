@@ -1,12 +1,18 @@
 # ClarityOS — Current Project Status
 
+## Phase 7 · Page recovery
+
+The Phase 6 engineering candidate [12099f4](https://github.com/mdanasaaq-design/FocusOS/commit/12099f4944854bfe3d47e77661b9fb5a1755dfe5) passed verify and e2e in [GitHub Actions run 52998154767](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52998154767). The local pre-sync commit acac559 has the identical Git tree. Draft PR #101 remains open. No production acceptance is implied.
+
+AUD-043 and AUD-104 reproduced six failures in scripts/test-pageLifecycle-data.mjs. Local regression coverage now includes restoring a prior archive and preserving an earlier Trash date, legacy timestamp matching, a blocked child restore and retry after a failed second batch in a 402-Page chain.
+
 ## Phase 6 query and import review
 
 Calendar reads visible dates and recurring anchors. Full history views use paged listeners. Legacy imports link a single shared record for each source. Required Page, Node and custom fields use one emptiness rule. Continue browser checks and review the complete candidate before accepting the phase. See docs/DATABASE_SCHEMA.md for the current query inventory and cost limits.
 
-## Active Phase 6 work
+## Phase 6 engineering handoff
 
-New dated Page writes use independent records. Embedded dates are retained for reads and current form saves still use fieldValues. Version 5 includes Page day history. The older hosted client needs a compatible reader to open v5 files. No live migration has run. Timetable activation now requires a server read and deletion clears the matching active pointer transactionally. Remaining review covers browser results and scoped Activity and Calendar queries.
+New dated Page writes use independent records. Embedded dates are retained for reads and current form saves still use fieldValues. Version 5 includes Page day history. The older hosted client needs a compatible reader to open v5 files. No live migration has run. Timetable activation now requires a server read and deletion clears the matching active pointer transactionally. The engineering review passed on 12099f4.
 
 **[Expanded V1](prd.md#expanded-v1-planner)** — The owner reported a Hosting release at 5004f54 with matching release metadata and HTTP 200. The expanded planner is planned. Phase 6 backup pagination is implemented locally. Calendar still uses a month grid and Dashboard passes editable={false}. Next review daily Page growth and remaining recovery gates.
 
@@ -14,7 +20,7 @@ New dated Page writes use independent records. Embedded dates are retained for r
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Default branch:** `main`  
 **Main source baseline at start of pre-implementation audit:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
-**Current execution phase:** Phase 6 — Database and backend foundation  
+**Current phase:** Phase 7 — core platform and integrity
 **Phase 4:** Parked by explicit product-owner direction; not complete and not a dependency gate.  
 **Cloud checkout:** Started clean at PR #100 merge `7b074a1` on `work/v1-phase6`. The owner's Windows tree is separate.
 
@@ -42,7 +48,7 @@ Current-main source inspection reconfirmed existing AUD-086: both Profile Setup 
 
 ## Active execution
 
-**Phase 6 — Database and backend foundation is active.** The V1 target must not bypass that prerequisite for new implementation; validate the existing baseline in an isolated personal preview and release only when its stated gates are met. It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
+**Phase 7 — core platform and integrity is active.** The V1 target must not bypass that prerequisite for new implementation; validate the existing baseline in an isolated personal preview and release only when its stated gates are met. It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
 
 Phase 6 scope:
 - Reconcile Firestore schema, indexes, repositories, legacy gateway callers and owner-scoped rules.

@@ -4,6 +4,10 @@
 
 Use scripts/test-shared-records-emulator.mjs for the primary, associated and standalone views across 205 entries. Test insertion and deletion on the first batch while later batches remain visible. scripts/test-legacyMigration.mjs covers reimport through another Page and ambiguity in earlier data. Browser checks exercise Page required text and a linked task through Trash and permanent deletion.
 
+## Phase 7 lifecycle
+
+Run scripts/test-pageLifecycle-data.mjs for the 402-Page chain with a failed final batch. Run scripts/test-pageLifecycle-emulator.mjs for a three-level hierarchy with an independent Trash action, prior archive and a failed second chunk using a two-document batch. Confirm retry by original root ID succeeds.
+
 ## Phase 6 recovery checks
 
 Run scripts/test-pageLifecycle-emulator.mjs with isolated Auth and Firestore. Test an empty local cache, legacy fallback, repeated dates, invalid dates, large aggregate history and cleanup. Use scripts/test-backup-restore-emulator.mjs for v5 clean and additive recovery, concurrent activation above 500 schedules and pointer deletion. scripts/test-firestore-rules.mjs covers nested Page history isolation.

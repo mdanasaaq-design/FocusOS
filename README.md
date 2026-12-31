@@ -10,7 +10,7 @@ ClarityOS is an existing React/Vite/Firebase Personal Operating System. The goal
 
 **Main source baseline at start of this reconciliation:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Its mainline CI passed on this exact SHA (run #51945479421).
 
-**Current execution:** Phases 0–3 and Phase 5 are complete and accepted. Phase 4 remains parked by product-owner direction; it is not complete and is not a dependency gate. Phase 6 — Database and backend foundation is active. PR #97 and PR #99 are unmerged Phase 4 candidates and are not active execution branches. See `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`. PR #92 is closed as superseded by PR #93.
+**Current execution:** Phases 0–3 and Phase 5 are complete and accepted. Phase 4 remains parked by product-owner direction; it is not complete and is not a dependency gate. Phase 7 — core platform and integrity is active. PR #97 and PR #99 are unmerged Phase 4 candidates and are not active execution branches. See `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`. PR #92 is closed as superseded by PR #93.
 
 ClarityOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
 
@@ -220,7 +220,7 @@ For any future authorized manual deployment, always specify `--project focusos-7
 
 ## Release target and next action
 
-Continue Phase 6 recovery and query checks. AUD-061 selected best-effort exports. The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences and later mobility/ownership milestones.
+Continue Phase 7 recovery and retry checks. AUD-061 selected best-effort exports. The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences and later mobility/ownership milestones.
 
 ## Documentation index and retired material
 

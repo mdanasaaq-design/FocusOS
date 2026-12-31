@@ -80,6 +80,10 @@ The backup exporter includes both Node subcollections nested within each exporte
 - Node values and activity live in per-Node subcollections, not in the Page hierarchy.
 - First-release Node lifecycle is archive/restore only under D-015; do not add Node Trash or permanent deletion without a new owner decision.
 
+### Page Trash and recovery
+
+A new Trash operation assigns a common `trashActionId` and saves `archivedBeforeTrash` alongside `trashedAt` on newly affected Pages. Already trashed descendants retain their original timestamps and action. Restore matches that action and restores the archive flag. For legacy rows without an action ID, match the same stored timestamp conservatively. Restore the parent first. Restore and permanent deletion process descendants before ancestors to keep a retry path to any remaining branch. Records shown on Pages survive deletion with their unrelated associations intact.
+
 ### Activity and shared records
 
 - Path: `users/{uid}/activity/{activityId}`.

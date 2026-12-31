@@ -82,7 +82,7 @@ export async function addPage(uid, { name, description = "", icon = "◆", color
 export async function reparentPage(uid, pageId, newParentId = null) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
   const snapshot = await getDocs(collection(db, ...pagesPath(uid)));
-  const pages = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+  const pages = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
   const updatedTree = reparentPageInTree(pages, pageId, newParentId);
   const movedPage = updatedTree.find((item) => item.id === pageId);
   const currentPage = pages.find((item) => item.id === pageId);
@@ -105,37 +105,61 @@ export async function archivePage(uid, pageId, archived = true) {
   return updatePage(uid, pageId, { archived, ...(archived ? {} : { trashedAt: null }) });
 }
 
-async function getPageSubtree(uid, pageId) {
-  const snapshot = await getDocs(collection(db, ...pagesPath(uid)));
-  const allPages = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
-  const ids = new Set(collectPageSubtreeIds(allPages, pageId));
-  return allPages.filter((page) => ids.has(page.id));
+function sameTrashAction(root, page) {
+  if (!root.trashedAt || !page.trashedAt) return false;
+  if (root.trashActionId || page.trashActionId) return root.trashActionId === page.trashActionId;
+  // Legacy batches stored only a shared Firestore timestamp.
+  return root.trashedAt.isEqual?.(page.trashedAt) ??
+    (root.trashedAt === page.trashedAt || (root.trashedAt.toMillis?.() != null &&
+      root.trashedAt.toMillis() === page.trashedAt.toMillis?.()));
 }
 
-export async function trashPage(uid, pageId) {
+async function changeTrash(uid, pageId, restore) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
-  const subtree = await getPageSubtree(uid, pageId);
-  const trashedAt = serverTimestamp();
-  for (let i = 0; i < subtree.length; i += 400) {
-    const batch = writeBatch(db);
-    subtree.slice(i, i + 400).forEach((page) => {
-      batch.update(doc(db, ...pagesPath(uid, page.id)), { archived: true, trashedAt, updatedAt: trashedAt });
+  const snapshot = await getDocsFromServer(collection(db, ...pagesPath(uid)));
+  const pages = snapshot.docs.map(item => ({ ...item.data(), id: item.id }));
+  const ids = collectPageSubtreeIds(pages, pageId);
+  const root = pages.find(page => page.id === pageId);
+  if (restore && !root.trashedAt) return;
+  if (restore && pages.find(page => page.id === root.parentId)?.trashedAt) {
+    throw new Error("Restore the parent Page first.");
+  }
+  if (!restore && root.trashedAt && !root.trashActionId) return;
+  const action = root.trashActionId || crypto.randomUUID();
+  // Keep the root available for retry until the last restore chunk.
+  if (restore) ids.reverse();
+  const rootRef = doc(db, ...pagesPath(uid, pageId));
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    await runTransaction(db, async tx => {
+      const rootNow = (await tx.get(rootRef)).data();
+      if (!rootNow || (restore ? !sameTrashAction(root, rootNow)
+        : (rootNow.trashedAt ? rootNow.trashActionId !== action : i > 0))) {
+        throw new Error("The Page changed during this action. Refresh and retry.");
+      }
+      const children = await Promise.all(chunk.map(id => tx.get(doc(db, ...pagesPath(uid, id)))));
+      for (const child of children) {
+        const data = child.data();
+        if (!data) continue;
+        if (restore) {
+          if (!sameTrashAction(root, data)) continue;
+          tx.update(child.ref, {
+            archived: data.archivedBeforeTrash === true, trashedAt: null,
+            trashActionId: null, archivedBeforeTrash: null, updatedAt: serverTimestamp(),
+          });
+        } else if (!data.trashedAt) {
+          tx.update(child.ref, {
+            archivedBeforeTrash: data.archived === true, archived: true,
+            trashActionId: action, trashedAt: serverTimestamp(), updatedAt: serverTimestamp(),
+          });
+        }
+      }
     });
-    await batch.commit();
   }
 }
 
-export async function restorePage(uid, pageId) {
-  if (!uid || !pageId) throw new Error("uid and pageId are required.");
-  const subtree = await getPageSubtree(uid, pageId);
-  for (let i = 0; i < subtree.length; i += 400) {
-    const batch = writeBatch(db);
-    subtree.slice(i, i + 400).forEach((page) => {
-      batch.update(doc(db, ...pagesPath(uid, page.id)), { archived: false, trashedAt: null, updatedAt: serverTimestamp() });
-    });
-    await batch.commit();
-  }
-}
+export const trashPage = (uid, pageId) => changeTrash(uid, pageId, false);
+export const restorePage = (uid, pageId) => changeTrash(uid, pageId, true);
 
 export function trashExpiresAt(page) {
   const raw = page?.trashedAt;
@@ -153,8 +177,8 @@ async function detachPageReferences(uid, collectionName, pageIds, batchFactory) 
     const ids = pageIds.slice(i, i + 10);
     const source = collection(db, "users", uid, collectionName);
     const [primarySnapshot, associatedSnapshot] = await Promise.all([
-      getDocs(query(source, where("pageId", "in", ids))),
-      getDocs(query(source, where("pageIds", "array-contains-any", ids))),
+      getDocsFromServer(query(source, where("pageId", "in", ids))),
+      getDocsFromServer(query(source, where("pageIds", "array-contains-any", ids))),
     ]);
     const records = new Map();
     [...primarySnapshot.docs, ...associatedSnapshot.docs].forEach((item) => records.set(item.id, item));
@@ -178,10 +202,10 @@ async function detachPageReferences(uid, collectionName, pageIds, batchFactory) 
   }
 }
 
-async function deletePageDocuments(uid, pageIds, batchFactory) {
-  for (let i = 0; i < pageIds.length; i += 400) {
+async function deletePageDocuments(uid, pageIds, batchFactory, chunkSize) {
+  for (let i = 0; i < pageIds.length; i += chunkSize) {
     // Firestore does not cascade deletes. Drain only Page-owned daily values.
-    for (const id of pageIds.slice(i, i + 400)) {
+    for (const id of pageIds.slice(i, i + chunkSize)) {
       const days = collection(db, ...pagesPath(uid, id, "values"));
       while (true) {
         const snapshot = await getDocsFromServer(query(days, limit(100)));
@@ -193,31 +217,34 @@ async function deletePageDocuments(uid, pageIds, batchFactory) {
       }
     }
     const batch = batchFactory();
-    pageIds.slice(i, i + 400).forEach((id) => {
+    pageIds.slice(i, i + chunkSize).forEach((id) => {
       batch.delete(doc(db, ...pagesPath(uid, id)));
     });
     await batch.commit();
   }
 }
 
-// batchFactory is an optional failure-injection seam for emulator tests. Normal
+// batchFactory and chunkSize are optional failure-injection seams for emulator tests. Normal
 // callers omit it and use Firestore's real writeBatch implementation.
-export async function permanentlyDeletePage(uid, pageId, { batchFactory = () => writeBatch(db) } = {}) {
+export async function permanentlyDeletePage(uid, pageId, { batchFactory = () => writeBatch(db), chunkSize = 400 } = {}) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
-  const pagesSnapshot = await getDocs(collection(db, ...pagesPath(uid)));
-  const allPages = pagesSnapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+  if (!Number.isInteger(chunkSize) || chunkSize < 1 || chunkSize > 400) throw new Error("Invalid deletion batch size.");
+  const pagesSnapshot = await getDocsFromServer(collection(db, ...pagesPath(uid)));
+  const allPages = pagesSnapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
   await deletePageWorkspace({
     uid,
     pageId,
     pages: allPages,
     detachPageReferences: (ownerId, collectionName, pageIds) => detachPageReferences(ownerId, collectionName, pageIds, batchFactory),
-    deletePageDocuments: (ownerId, pageIds) => deletePageDocuments(ownerId, pageIds, batchFactory),
+    // collectPageSubtreeIds visits parents before children. Reversing keeps
+    // every surviving branch reachable by the same root after partial failure.
+    deletePageDocuments: (ownerId, pageIds) => deletePageDocuments(ownerId, [...pageIds].reverse(), batchFactory, chunkSize),
   });
 }
 
 export async function purgeExpiredTrash(uid, pages = null) {
   if (!uid) return 0;
-  const source = Array.isArray(pages) ? pages : (await getDocs(collection(db, ...pagesPath(uid)))).docs.map((item) => ({ id: item.id, ...item.data() }));
+  const source = Array.isArray(pages) ? pages : (await getDocs(collection(db, ...pagesPath(uid)))).docs.map((item) => ({ ...item.data(), id: item.id }));
   const plan = getExpiredTrashPlan(source, Date.now());
   const expiredRoots = new Set(plan.rootIds);
   for (const page of source) {
@@ -230,7 +257,7 @@ export async function purgeExpiredTrash(uid, pages = null) {
 export function subscribePages(uid, cb, { includeArchived = false, onError } = {}) {
   if (!uid) return () => {};
   return onSnapshot(collection(db, ...pagesPath(uid)), (snap) => {
-    let pages = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+    let pages = snap.docs.map((item) => ({ ...item.data(), id: item.id }));
     if (!includeArchived) pages = pages.filter((page) => !page.archived && !page.trashedAt);
     pages.sort((a, b) => (a.config?.navigationOrder ?? 0) - (b.config?.navigationOrder ?? 0) || a.name.localeCompare(b.name));
     cb(pages);
@@ -240,7 +267,7 @@ export function subscribePages(uid, cb, { includeArchived = false, onError } = {
 export function subscribePage(uid, pageId, cb, onError) {
   if (!uid || !pageId) return () => {};
   return onSnapshot(doc(db, ...pagesPath(uid, pageId)), (snap) => {
-    cb(snap.exists() ? { id: snap.id, ...snap.data() } : null);
+    cb(snap.exists() ? { ...snap.data(), id: snap.id } : null);
   }, onError);
 }
 

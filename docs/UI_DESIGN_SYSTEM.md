@@ -245,10 +245,10 @@ Phase 3 is complete only when:
 
 ## Current execution direction
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 passed its engineering gate on 12099f4. Phase 7 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 
-Phase 3 is accepted and merged with exact-head evidence recorded in CURRENT_VERIFICATION.md. Phase 4 remains parked by product-owner direction; Phase 5 is complete; Phase 6 is active. Remaining application-wide responsive/accessibility and shell adoption work is assigned to Phase 10. This document remains the visual/token contract, not proof that every screen has adopted or passed it.
+Phase 3 is accepted and merged with exact-head evidence recorded in CURRENT_VERIFICATION.md. Phase 4 remains parked by product-owner direction; Phase 5 is complete; Phase 6 passed its engineering gate on 12099f4. Phase 7 is active. Remaining application-wide responsive/accessibility and shell adoption work is assigned to Phase 10. This document remains the visual/token contract, not proof that every screen has adopted or passed it.
 
 ## Motion and guided-media extension (planned Phase 12)
 

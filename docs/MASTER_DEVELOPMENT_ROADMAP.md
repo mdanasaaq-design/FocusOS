@@ -3,7 +3,7 @@
 **Last reconciled:** 2026-12-30  
 **Execution authority:** this document is the sole active phase sequence.  
 **Product goal:** a configurable, motivating personal operating system that lets a person plan, act, learn, track and reflect across their life.  
-**Active engineering phase:** Phase 6 — database/backend foundation. Phases 0–3 and 5 are accepted; Phase 4 remains parked.
+**Active engineering phase:** Phase 7 — core platform and integrity. Phases 0–3 and 5 are accepted; Phase 4 remains parked.
 **Original beta target:** December 31, 2026 personal beta, defined in [RELEASE_V1_2026-12-31.md](RELEASE_V1_2026-12-31.md). The target is conditional on acceptance tests, not a promise of a complete public product.
 
 ## Expanded V1 delivery order
@@ -63,7 +63,9 @@ Not complete, not a prerequisite. PR #97 failed historical browser acceptance (1
 
 PR #98 exact application head `6c81a6d5ea135334f05d665eeac769925dab7028` passed CI #51607950411. Final branch head `3212463b770d5686d77b46efe6a9f3eb701fd5a0` passed #51609053949. Sign-in/out, signup, remembered/expired sessions, UID switching, recovery, retry-safe onboarding and password recovery verified; 30 browser tests passed. Preserve the existing UID-bound behavior and first-release single-owner model.
 
-## Phase 6 — database/backend (ACTIVE)
+## Phase 6 — database/backend (ENGINEERING GATE PASSED)
+
+Draft PR #101 head `12099f4` passed [CI 52998154767](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52998154767). The engineering gate covers the contracts below. Release approval and later phases remain separate.
 
 Preflight first: reconcile candidate documentation, inventory callers, query/index/legacy adapter contracts, reproduce failures on emulators and map tests. AUD-061 resolved. Keep clearly labeled best-effort non-atomic export at no added cost; do not change its guarantee or introduce billing/PITR without explicit decision. Then:
 - Validate every restore record's Firestore document-size limit (AUD-056), preserve Timestamp semantics and versioned backwards compatibility (AUD-064), acceptance of export consistency (AUD-061).
@@ -71,7 +73,7 @@ Preflight first: reconcile candidate documentation, inventory callers, query/ind
 - Reconcile indexes, authorization, validated fields, migration compatibility, recovery and all existing backup manifest families. No loss or silent rewrite of existing data.
 **Exit:** owner-only rules, safe input and migration/backup/restore behavior, bounded queries and focused unit/emulator/browser regressions pass; no known release-blocking data-loss issue.
 
-## Phase 7 — core platform and integrity (QUEUED)
+## Phase 7 — core platform and integrity (ACTIVE)
 
 - Restore only descendants affected by the same Page trash action (AUD-043); resumable subtree deletion (AUD-104).
 - Retry-safe, stable IDs for Node/Page/goal/activity/custom capability, atomic or explicitly best-effort history (AUD-031/046/055).

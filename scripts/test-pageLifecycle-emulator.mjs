@@ -331,6 +331,38 @@ try {
   assert.equal(restoredGrandchildData.trashedAt, null);
   assert.equal(restoredGrandchildData.parentId, trashChild.id);
 
+  await trashPage(uid, trashGrandchild.id);
+  const previousTrash = (await getDoc(pageRef(db, uid, trashGrandchild.id))).data();
+  await archivePage(uid, trashChild.id, true);
+  await trashPage(uid, trashRoot.id);
+  await assert.rejects(restorePage(uid, trashGrandchild.id), /parent Page first/);
+  await restorePage(uid, trashRoot.id);
+  const independent = (await getDoc(pageRef(db, uid, trashGrandchild.id))).data();
+  assert.equal(independent.trashActionId, previousTrash.trashActionId);
+  assert.ok(independent.trashedAt.isEqual(previousTrash.trashedAt));
+  assert.equal((await getDoc(pageRef(db, uid, trashChild.id))).data().archived, true);
+  await trashPage(uid, trashRoot.id);
+  let deletionChunks = 0;
+  await assert.rejects(permanentlyDeletePage(uid, trashRoot.id, {
+    chunkSize: 2,
+    batchFactory: () => {
+      const batch = writeBatch(db);
+      return {
+        delete: ref => batch.delete(ref),
+        commit: async () => {
+          if (++deletionChunks === 2) throw new Error("Interrupted final deletion");
+          return batch.commit();
+        },
+      };
+    },
+  }), /Interrupted final deletion/);
+  assert.ok((await getDoc(pageRef(db, uid, trashRoot.id))).exists());
+  assert.equal((await getDoc(pageRef(db, uid, trashChild.id))).exists(), false);
+  await permanentlyDeletePage(uid, trashRoot.id);
+  assert.equal((await getDoc(pageRef(db, uid, trashRoot.id))).exists(), false);
+  assert.equal((await getDoc(pageRef(db, uid, trashGrandchild.id))).exists(), false);
+  console.log("PASS independent Trash, prior archive and final deletion retry");
+
   // Expiry is subtree-safe: only wholly expired subtrees are purged. Missing,
   // malformed and newer descendant timestamps fail safe and retain the Pages.
   const retentionDay = 24 * 60 * 60 * 1000;

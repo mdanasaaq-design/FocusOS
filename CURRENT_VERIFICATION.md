@@ -1,5 +1,11 @@
 # ClarityOS — Current Verification
 
+## Phase 7 · Page recovery
+
+The Phase 6 engineering candidate [12099f4](https://github.com/mdanasaaq-design/FocusOS/commit/12099f4944854bfe3d47e77661b9fb5a1755dfe5) passed verify and e2e in [GitHub Actions run 52998154767](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52998154767). The local pre-sync commit acac559 has the identical Git tree. Draft PR #101 remains open. No production acceptance is implied.
+
+AUD-043 and AUD-104 reproduced six failures in scripts/test-pageLifecycle-data.mjs. Local regression coverage now includes restoring a prior archive and preserving an earlier Trash date, legacy timestamp matching, a blocked child restore and retry after a failed second batch in a 402-Page chain. The local demo Firestore rehearsal also passed independent Trash and archive preservation, an interrupted final Page deletion chunk and recovery by the original root ID.
+
 ## Phase 6 incremental results
 
 - At 68e8dc1, all five demo Firebase suites passed, including simultaneous timetable activation with 510 inactive schedules. The long Page and Tool View case passed in 34 seconds. The Trash case reached the 30-second overall timeout at standalone task navigation. Its scenario budget was adjusted independently of assertion limits.
@@ -21,7 +27,7 @@ The demo-focusos Auth and Firestore rehearsal passed pagination across 101 tasks
 **Last reconciled:** 2026-12-30  
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Main source baseline audited before PR #100:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
-**Current phase:** Phase 6 — Database and backend foundation  
+**Current phase:** Phase 7 — core platform and integrity
 **Phase 4:** Parked; not complete and not a dependency gate.
 
 ## Phase 6 preflight — December 31, 2026 IST

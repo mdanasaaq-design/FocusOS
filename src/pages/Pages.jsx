@@ -282,7 +282,7 @@ export default function Pages() {
     setSaving(true); setError(""); setMessage("");
     try {
       await restorePage(user.uid, page.id);
-      setMessage(`Restored ${page.name} and its child Pages.`);
+      setMessage(`Restored ${page.name} and the Pages moved to Trash with it.`);
     } catch (err) {
       setError(err.message || "Unable to restore Page from Trash.");
     } finally {

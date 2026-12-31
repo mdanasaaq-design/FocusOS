@@ -1,6 +1,6 @@
 # CLAUDE.md — ClarityOS Implementation Instructions
 
-**[Expanded V1](prd.md#expanded-v1-planner)** — Follow the active Phase 6 reliability batch. Check the planner scenarios before changing shared records. Keep Phase 4 parked and retain separate beta and full release evidence.
+**[Expanded V1](prd.md#expanded-v1-planner)** — Follow the active Phase 7 integrity batch. Check the planner scenarios before changing shared records. Keep Phase 4 parked and retain separate beta and full release evidence.
 
 Before working, read `AGENTS.md`, `rules.md`, this file, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/FILE_OWNERSHIP_MATRIX.md`. Then check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md` and the relevant source-of-truth documents. `AGENTS.md` defines repository workflow; `rules.md` defines ClarityOS-specific rules; the roadmap defines the only active phase order; the matrix defines file ownership. If this file conflicts with `architecture.md`, `prd.md`, `design.md` or current owner decisions, reconcile the stale instruction rather than following it blindly.
 
@@ -8,7 +8,7 @@ Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focus
 
 ## Current execution direction
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 passed its engineering gate on 12099f4. Phase 7 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## What this project is
 
@@ -58,7 +58,7 @@ sequentially, never simultaneously. Every session must:
 - The user is the product owner and final approver for product-direction changes, production deployments, production-data operations, and irreversible/security-sensitive decisions.
 - Antigravity is not used in this project workflow.
 - Work follows `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership and freeze rules are in `docs/FILE_OWNERSHIP_MATRIX.md`. The old Phase 0–4 plan/checklist are historical only.
-- Use PROJECT_STATUS.md, CURRENT_VERIFICATION.md and tasks.md to identify the current phase and exact evidence. Phases 0–3 and Phase 5 are accepted and complete; Phase 4 is parked by owner direction; Phase 6 is active. PR #97 and PR #99 remain open/unmerged Phase 4 candidates and must not be merged or continued unless the owner reopens that scope. The current main SHA is recorded in PROJECT_STATUS.md. Never rely on historical branch or PR status.
+- Use PROJECT_STATUS.md, CURRENT_VERIFICATION.md and tasks.md to identify the current phase and exact evidence. Phases 0–3 and Phase 5 are accepted and complete; Phase 4 is parked by owner direction; Phase 6 passed its engineering gate on 12099f4. Phase 7 is active. PR #97 and PR #99 remain open/unmerged Phase 4 candidates and must not be merged or continued unless the owner reopens that scope. The current main SHA is recorded in PROJECT_STATUS.md. Never rely on historical branch or PR status.
 - ChatGPT integrates feedback and decides what to implement. Do not have agents edit the same files concurrently.
 - Follow `AGENTS.md`. Do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
 
@@ -330,4 +330,4 @@ The Hosting script checks Vite production settings and pins the project. Verify 
 
 ## Current collaboration handoff — 2026-12-30
 
-Follow AGENTS.md, the sole master roadmap and V1 acceptance checklist. Use the product direction, Phase 12 guided experiences specification and Phase 14 roadmap only as planned contracts. Scope the next source review to Phase 6 and duplicate-free, owner-scoped data. Review current PR #100 and exact head; no direct main push, merging stale PRs, or deployment as a side effect of documentation work.
+Follow AGENTS.md, the sole master roadmap and V1 acceptance checklist. Use the product direction, Phase 12 guided experiences specification and Phase 14 roadmap only as planned contracts. Scope implementation to Phase 7 integrity and recovery. Review draft PR #101 and its exact head; no direct main push, merging stale PRs, or deployment as a side effect of documentation work.
