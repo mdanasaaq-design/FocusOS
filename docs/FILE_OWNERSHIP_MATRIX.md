@@ -129,6 +129,8 @@
 - src/application/nodePathWrites.js
 - src/application/pageLifecycle.js
 - src/application/usePageDraft.js
+- src/application/useTaskDraft.js
+- src/domain/taskDraft.js
 - src/application/toolRuntime.js
 - src/components/ToolControls.jsx
 - src/components/TaskRuntime.jsx

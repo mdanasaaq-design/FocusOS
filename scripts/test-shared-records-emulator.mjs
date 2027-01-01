@@ -129,6 +129,10 @@ try {
   }
 
   const { saveTaskRevision } = activityApi;
+  await assert.rejects(activityApi.createActivityOnce(uid, "detached-task", {
+    title: "Invalid link", type: "task", pageIds: ["missing"],
+  }), /unavailable/);
+  assert.equal((await getDoc(doc(db, "users", uid, "activity", "detached-task"))).exists(), false);
   const original = (await getDoc(sharedTask)).data();
   const taskEdit = { ...original, title: "Shared task edited", priority: "high" };
   await saveTaskRevision(uid, sharedTask.id, "details", original, taskEdit);

@@ -11,7 +11,9 @@ The latest verified GitHub revision is [ff8cba3](https://github.com/mdanasaaq-de
 - Task details and Page links have separate revisions. Editing one leaves the other intact. A stale save keeps the draft and offers cancel to reveal the current record.
 - Mounted creates reuse IDs for Page, Node, capability, goal, progress, time and custom records. Dated Node conflicts retain drafts. History commits with Node mutations.
 
-**Remaining before Phase 8** — navigation and trusted-device draft recovery, account isolation, integrated regression checks and the Phase 7 exit review. See [verification evidence](CURRENT_VERIFICATION.md).
+- New-task drafts can be stored on an opted-in private browser. Retry is explicit and owner-scoped. Cold offline Today and richer sync remain unverified.
+
+**Remaining before Phase 8** — account isolation, integrated regression checks and the Phase 7 exit review. See [verification evidence](CURRENT_VERIFICATION.md).
 
 ## Earlier engineering evidence
 

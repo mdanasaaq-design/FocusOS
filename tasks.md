@@ -17,7 +17,7 @@
 - [x] P6 verify legacy imports link records across Pages and retain existing edits.
 - [x] P6 verify paged Activity boundaries on deletion and reinsertion.
 - [x] P6 run integrated checks and record the exit review.
-- [ ] P7 prove stable IDs, retry and conflict handling for shared tasks and offline drafts.
+- [x] P7 prove stable IDs, retry and conflict handling for shared tasks and offline drafts.
 - [ ] P8 ship editable capture and Top 3 first. Then deliver conflict-aware scheduling, linked goals, workout feedback and optional life modules.
 - [ ] P9 enable an explicit Today edit mode, collision handling, per-device layouts and shared totals.
 - [ ] P10–11 exercise accessibility, offline recovery, performance, CI, rollback and release approval in sequence.
@@ -75,7 +75,7 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Preserve independent child Trash state during parent restore (AUD-043).
 - [x] Commit Node history with creation, update, archive and authoritative move (AUD-055).
 - [x] Reuse per-form IDs for Page, Node, goal, custom Activity and capability creation (AUD-031/AUD-046).
-- [ ] Verify edited and retried forms through the browser and cover draft recovery on navigation.
+- [x] Verify edited and retried forms through the browser and cover draft recovery on navigation.
 - [x] Universal Node archive/restore and idempotent Study migration (D-019/AUD-036/AUD-038).
 - [ ] Shared typed custom-field rendering/validation; preserve dirty drafts and define conflict/reload behavior (AUD-047/AUD-059/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090/AUD-094/AUD-108).
 - [x] Stabilise Tool Registry, Tool Views, shared records and settings readiness (AUD-069/AUD-070).

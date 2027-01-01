@@ -700,7 +700,7 @@ function CustomCapability({ user, pageId, definition }) {
   return <div className={card}><p className="text-sm font-semibold">{definition?.name || "Custom capability"}</p><p className="text-xs text-parchment-300/50">{definition?.description || "Reusable user-defined records."}</p>{fields.length ? <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">{fields.map((f) => <label key={f.id} className="text-xs">{f.name}{f.required ? " *" : ""}<FieldInput disabled={saving} field={f} value={values[f.id]} onChange={value => setValues(v => ({ ...v, [f.id]: value }))}/></label>)}<div className="md:col-span-2">{error && <p role="alert" className="text-clay-300">{error}</p>}<Button type="submit" disabled={saving}>{saving ? "Saving…" : "Record"}</Button></div></form> : <p className="text-xs text-parchment-300/50 mt-3">Configure fields for this capability in Settings.</p>}</div>;
 }
 
-export default function PageCapabilityRuntime({ user, pageId, capabilities, capabilityConfig = {}, globalToolConfig = {}, userCapabilities = [], onlyCapability = null, viewKey = "default", pageOptions = null }) {
+export default function PageCapabilityRuntime({ user, pageId, capabilities, capabilityConfig = {}, globalToolConfig = {}, userCapabilities = [], onlyCapability = null, placementId = null, viewKey = "default", pageOptions = null }) {
   const [items, setItems] = useState([]);
   const [readFailed, setReadFailed] = useState(false);
   const [subscribedPages, setSubscribedPages] = useState([]);
@@ -740,7 +740,7 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
   if (!active.length) return null;
   if (readFailed) return <p role="alert">Unable to load activity. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>;
   return <section className="space-y-4">
-    {has("tasks") && <Tasks user={user} pageId={pageId} items={itemsFor("tasks")} config={toolConfigs.tasks} availablePages={availablePages}/>}
+    {has("tasks") && <Tasks user={user} pageId={pageId} placementId={placementId} items={itemsFor("tasks")} config={toolConfigs.tasks} availablePages={availablePages}/>}
     {has("focus") && <Focus user={user} pageId={pageId} items={itemsFor("focus")} config={toolConfigs.focus}/>}
     {has("timeTracking") && <Timer user={user} pageId={pageId} items={itemsFor("timeTracking")}/>}
     {has("habits") && <Habits user={user} pageId={pageId} items={itemsFor("habits")} config={toolConfigs.habits}/>}

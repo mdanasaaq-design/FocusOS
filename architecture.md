@@ -2,6 +2,8 @@
 
 **Phase 7 write contract** — Each mounted create form keeps an attempt ID across retries for identical input and owner. Confirmed success releases it. Creation checks the target document transactionally. Node creation and its history event share one transaction. Node edits and archive changes write history in the same batch. A move records history alongside the authoritative parent update, leaving subsequent path repair retryable.
 
+**New-task draft storage** — Device recovery is off by default. With consent, store only unfinished new-task fields and an optional attempt ID, local date and time zone in browser local storage. Keys separate owner, Page and placement. A stale version blocks overwriting or deleting a newer saved draft. Explicit retry uses the original activity path. Page availability is checked before creation. Sign-out, account switch or revocation clears the previous owner’s drafts when storage is accessible. Drafts are plaintext on the device. Avoid shared browsers. No authenticated responses or credentials are cached here.
+
 **[Expanded V1](prd.md#expanded-v1-planner)** — Capture produces editable proposals. Confirmation assigns stable IDs. Calendar, Today and goals project the same records. Keep placement preferences separate. Store pending offline changes per owner, compare revisions on reconnect and preserve conflicting drafts for review.
 
 **Development sequencing:** docs/MASTER_DEVELOPMENT_ROADMAP.md defines the active sequential phases; docs/FILE_OWNERSHIP_MATRIX.md assigns one primary owner phase to every audited file. This document defines system contracts, not proof that each contract is fully implemented or verified.

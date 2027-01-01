@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Task recovery checks
+
+Local lint completed with 16 warnings. The unit suite, demo build, shared-record emulator and four Chromium journeys passed (40.9 s). Tests covered opt-in only, placement separation, stale-device revision rejection, account switch, offline submission followed by online reload and explicit retry, one visible record, logout clearing and Page association. Full offline boot remains untested.
+
 ## Shared task conflict checks
 
 Lint completed with 16 warnings. Unit and demo build passed. Authenticated shared-record tests verified idempotent detail edits, rejection of stale edits and refusal of missing Page links. Chromium passed task creation, multi-Page association and editing through completion and reopening (3/3, 41.3 s).

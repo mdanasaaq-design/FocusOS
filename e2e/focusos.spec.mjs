@@ -198,6 +198,43 @@ test.describe("ClarityOS core regression", () => {
     await expect(page.getByRole("link", { name: "Calendar", exact: true })).toBeVisible();
   });
 
+  test("trusted task draft survives offline submission and retries once after reload", async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page);
+    await page.goto("/tools/tasks");
+    const title = "Recover " + Date.now();
+    const task = page.getByPlaceholder("Task name");
+    await task.fill(title);
+    const keys = () => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith("clarity.task-draft.v1/")));
+    expect(await keys()).toHaveLength(0);
+    await page.getByText("Device recovery", { exact: true }).click();
+    await page.getByRole("button", { name: "Keep new task drafts on this device" }).click();
+    const form = page.locator("form").filter({ has: task });
+    await form.locator("select").first().selectOption("normal");
+    await form.getByPlaceholder("Optional").fill("25");
+    await page.context().setOffline(true);
+    try {
+      await form.getByRole("button", { name: "Add task", exact: true }).click();
+      await expect(page.getByText(/Offline. Reconnect and retry/)).toBeVisible();
+    } finally {
+      await page.context().setOffline(false);
+    }
+    await page.reload();
+    await expect(task).toHaveValue(title);
+    await expect(form.getByPlaceholder("Optional")).toHaveValue("25");
+    await form.getByRole("button", { name: "Retry save" }).click();
+    const record = page.getByTestId("task-record").filter({ hasText: title });
+    await expect(record).toHaveCount(1, { timeout: 15000 });
+    await expect(task).toHaveValue("");
+    await page.reload();
+    await expect(record).toHaveCount(1);
+    await task.fill("Clear at logout");
+    expect(await keys()).toHaveLength(2);
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    expect(await keys()).toHaveLength(0);
+  });
+
   test("Task creation requires priority and preserves an optional time estimate", async ({ page }) => {
     await login(page);
     await page.goto("/tools/tasks");

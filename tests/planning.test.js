@@ -1,3 +1,4 @@
+import { taskDraftStore } from "../src/domain/taskDraft.js";
 import assert from "node:assert/strict";
 import { createTarget, createSchedule, nextScheduledDate, summarizeInsights } from "../src/data/planning.js";
 
@@ -18,3 +19,33 @@ assert.equal(insights.minutes, 30);
 assert.equal(insights.percent, 50);
 
 console.log("Planning contract tests passed.");
+
+const entries = new Map();
+const storage = {
+  get length() { return entries.size; },
+  key: i => [...entries.keys()][i],
+  getItem: key => entries.get(key) ?? null,
+  setItem: (key, value) => entries.set(key, value),
+  removeItem: key => entries.delete(key),
+};
+const editor = taskDraftStore(storage, "a", "page", "first");
+const second = taskDraftStore(storage, "a", "page", "second");
+const other = taskDraftStore(storage, "ab", "page", "first");
+const fields = { title: "Review", priority: "normal", pageIds: ["page"], estimate: "10", reminder: "none" };
+const pending = { id: "abcdef01234567890123", date: "2027-01-01", zone: "Asia/Kolkata" };
+assert.throws(() => editor.save(null, { fields }), /disabled/);
+assert.equal(entries.size, 0);
+editor.enable();
+const first = editor.save(null, { fields });
+assert.equal(second.read(), null);
+assert.equal(other.read(), null);
+editor.save(first, { fields, pending });
+assert.deepEqual(taskDraftStore(storage, "a", "page", "first").read().pending, pending);
+assert.throws(() => editor.save(first, null), /Another tab/);
+other.enable();
+other.save(null, { fields });
+editor.clear();
+assert.equal(editor.read(), null);
+assert.equal(second.trusted(), false);
+assert.deepEqual(other.read().fields, fields);
+console.log("PASS trusted draft isolation, stale removal, stable retry and owner clearing");

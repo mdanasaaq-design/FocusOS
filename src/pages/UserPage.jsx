@@ -220,6 +220,7 @@ function PageView() {
                       capabilityConfig={{ [placement.toolKey]: placement.config }}
                       globalToolConfig={globalToolConfig}
                       pageOptions={pages}
+                      placementId={placement.id}
                       viewKey={placement.viewKey}
                     />
                   </div>;

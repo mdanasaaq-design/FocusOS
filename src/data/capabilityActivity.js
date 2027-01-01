@@ -44,7 +44,17 @@ export async function createActivityOnce(uid, id, activity) {
   if (!uid || !id || !activity?.type) throw new Error("Missing activity identity.");
   const ref = doc(db, ...path(uid), id);
   await runTransaction(db, async (transaction) => {
-    if ((await transaction.get(ref)).exists()) return;
+    const previous = (await transaction.get(ref)).data();
+    if (previous) {
+      if (previous.type !== activity.type) throw new Error("This save ID belongs to another record.");
+      return;
+    }
+    if (activity.type === "task") {
+      for (const pageId of normalizeActivity(activity).pageIds) {
+        const page = (await transaction.get(doc(db, "users", uid, "pages", pageId))).data();
+        if (!page || page.trashedAt || page.archived) throw new Error("A selected Page is unavailable. Check your links before retrying.");
+      }
+    }
     transaction.set(ref, { ...normalizeActivity(activity), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
   });
   return ref;
