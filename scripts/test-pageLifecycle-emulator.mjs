@@ -100,6 +100,10 @@ try {
   await assert.rejects(pagesApi.savePageFields(uid, {
     ...stale, fromDay: false, baseline: { score: 2 }, fields: [{ id: "score", type: "text" }], values: { score: "9" },
   }), /changed elsewhere/);
+  const revision = pagesApi.pageEditorData((await getDoc(fields)).data());
+  await updatePage(uid, "legacy-fields", { description: "Remote edit" }, revision);
+  await assert.rejects(updatePage(uid, "legacy-fields", { name: "Local draft" }, revision), /changed elsewhere/);
+  assert.equal((await getDoc(fields)).data().description, "Remote edit");
   await deleteDoc(event); // Isolate the exact-count detach fixture below.
   console.log("PASS Page field promotion, typed atomic history, replay and schema conflicts");
   await pagesApi.setPageValues(uid, "legacy-fields", "2026-12-31", { score: 3 });

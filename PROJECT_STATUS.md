@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 7 · Page configuration
+
+Page Builder and Settings now share an editor draft scoped to the current account and Page. A separate icon picker for new Pages prevents accidental edits to the selected Page. Tool controls now wait for confirmed owner settings and reject stale saves. Node archive ordering and legacy Study compatibility are next.
+
 ## Phase 7 · Page saves and archive recovery
 
 Page information now saves with its history entry in one transaction. Remote field or schema changes leave the mounted draft available for review. The archive control uses the archive operation, and stale archive actions reject trashed Pages. Page Builder configuration and settings still need conflict checks.

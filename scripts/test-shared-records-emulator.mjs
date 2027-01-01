@@ -41,6 +41,17 @@ try {
   const { addCapabilityActivity, updateCapabilityActivity, subscribeCapabilityActivity } = activityApi;
   const { createToolViewPlacement, resolveToolViewConfig } = toolRegistry;
 
+  const { updateToolGlobalConfig, normalizeUserToolSettings } = await vite.ssrLoadModule("/src/data/toolSettings.js");
+  const initialDefaults = normalizeUserToolSettings().focus;
+  const changedDefaults = { ...initialDefaults, focusMinutes: 44 };
+  await assert.rejects(updateToolGlobalConfig(uid, "focus", changedDefaults), /Wait for/);
+  await updateToolGlobalConfig(uid, "focus", changedDefaults, initialDefaults);
+  await updateToolGlobalConfig(uid, "focus", changedDefaults, initialDefaults);
+  await assert.rejects(updateToolGlobalConfig(uid, "focus", { ...initialDefaults, breakMinutes: 9 }, initialDefaults), /changed elsewhere/);
+  const savedDefaults = await getDoc(doc(db, "users", uid, "config", "tools"));
+  assert.equal(savedDefaults.data().global.focus.focusMinutes, 44);
+  console.log("PASS tool defaults require hydration and reject stale edits");
+
   const pageA = await addPage(uid, { name: "Shared view A" });
   const pageB = await addPage(uid, { name: "Shared view B" });
   const containerPage = await addPage(uid, { name: "Page container" });

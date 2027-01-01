@@ -13,7 +13,7 @@ import { useToday } from "../lib/useToday";
 import { CAPABILITIES, normalizeCapabilities } from "../modules/capabilities";
 import PageCapabilityRuntime from "../components/PageCapabilityRuntime";
 import { getToolDefinition } from "../tools/registry.js";
-import { subscribeToolSettings } from "../data/toolSettings.js";
+import { useToolSettings } from "../application/useToolSettings.jsx";
 
 const ICONS = {
   tasks: ListTodo, focus: Timer, timeTracking: Clock3, habits: Repeat2, routines: Repeat2,
@@ -52,7 +52,7 @@ function PageView() {
   const [saving, setSaving] = useState(false);
   const [fieldSaved, setFieldSaved] = useState(false);
   const [userCapabilities, setUserCapabilities] = useState([]);
-  const [globalToolConfig, setGlobalToolConfig] = useState({});
+  const { settings: globalToolConfig, status: toolStatus } = useToolSettings(user?.uid);
   const [activity, setActivity] = useState([]);
   const [error, setError] = useState("");
   const [deletedItem, setDeletedItem] = useState(null);
@@ -76,8 +76,7 @@ function PageView() {
     const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
     const unsubPages = subscribePages(user.uid, setPages, { onError: handleRelatedDataError });
     const unsubActivity = subscribeCapabilityActivity(user.uid, { pageId, limit: 0, onError: handleRelatedDataError }, setActivity);
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolConfig, handleRelatedDataError);
-    return () => { unsubPage(); unsubNodes(); unsubCapabilities(); unsubPages(); unsubActivity(); unsubToolSettings(); };
+    return () => { unsubPage(); unsubNodes(); unsubCapabilities(); unsubPages(); unsubActivity(); };
   }, [user, pageId]);
 
   const config = page?.config || {};
@@ -208,7 +207,7 @@ function PageView() {
             {(config.toolViews || []).length > 0 && (
               <section className="space-y-4">
                 <div><h2 className="text-lg font-display font-semibold">Tool views</h2><p className="text-xs text-parchment-300/50 mt-1">Each view has its own settings and uses shared records.</p></div>
-                {(config.toolViews || []).map((placement) => {
+                {!globalToolConfig ? toolStatus : (config.toolViews || []).map((placement) => {
                   const tool = getToolDefinition(placement.toolKey);
                   if (!tool) return null;
                   return <div key={placement.id} className="card p-4 space-y-3">
@@ -244,7 +243,7 @@ function PageView() {
         ) : (
           <section>
             <div className="flex items-center justify-between gap-3 mb-5"><div><h2 className="text-xl font-display font-semibold">{selectedNav.label}</h2></div><Link to={`/page/${page.id}`} className="text-sm text-parchment-300 hover:text-parchment-100">Back to Overview</Link></div>
-            <PageCapabilityRuntime user={user} pageId={page.id} capabilities={capabilities} capabilityConfig={config.capabilityConfig || {}} globalToolConfig={globalToolConfig} pageOptions={pages} userCapabilities={userCapabilities} trackers={config.trackers || []} onlyCapability={selectedCapability} />
+            {!globalToolConfig ? toolStatus : <PageCapabilityRuntime user={user} pageId={page.id} capabilities={capabilities} capabilityConfig={config.capabilityConfig || {}} globalToolConfig={globalToolConfig} pageOptions={pages} userCapabilities={userCapabilities} trackers={config.trackers || []} onlyCapability={selectedCapability} />}
           </section>
         )}
       </main>

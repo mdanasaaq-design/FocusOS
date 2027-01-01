@@ -3,7 +3,8 @@
 ## Expanded V1 queue
 
 - [x] P7 protect Page information drafts and commit typed history with the edit.
-- [ ] P7 protect Page configuration and global tool settings across snapshots.
+- [x] P7 protect Page configuration across snapshots.
+- [x] P7 guard tool defaults and runtime until settings load.
 - [x] P7 unify typed field controls and guard dated Node edits against stale writes.
 - [x] P6 local implementation — page collection and nested history exports, bound concurrent node reads and test large additive recovery.
 - [x] P6 reject cached and pending history pages and verify clean retry.

@@ -554,6 +554,20 @@ test.describe("ClarityOS core regression", () => {
     await expect(field).toHaveValue("LOCAL-DRAFT");
     await page.getByRole("button", { name: "Discard draft and reload" }).click();
     await expect(field).toHaveValue("REMOTE-EDIT");
+
+    await page.goto("/pages?edit=" + pageId);
+    await expect(page.getByRole("heading", { name: "Page: " + pageName })).toBeVisible();
+    const description = page.getByPlaceholder("Optional Page description");
+    await description.fill("Unfinished local configuration");
+    const remote = await fetch(ref + "?updateMask.fieldPaths=description", {
+      method: "PATCH", headers, body: JSON.stringify({ fields: { description: { stringValue: "Updated elsewhere" } } }),
+    });
+    expect(remote.ok).toBeTruthy();
+    await expect(page.getByText(/Page configuration changed elsewhere/)).toBeVisible();
+    await expect(description).toHaveValue("Unfinished local configuration");
+    await expect(page.getByRole("button", { name: "Save Page", exact: true })).toBeDisabled();
+    await page.getByRole("button", { name: "Discard configuration draft and reload" }).click();
+    await expect(description).toHaveValue("Updated elsewhere");
   });
 
   test("Trash restores Page subtrees and permanent deletion preserves underlying records", async ({ page }) => {

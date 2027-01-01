@@ -1,5 +1,9 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Page Builder edit safety
+
+A remote configuration change keeps the local draft visible and blocks stale saves. Explicit reload discards local edits. The same safeguard applies in Settings.
+
 ## Phase 7 Page recovery
 
 Separated restoring archived Pages from restoring Trash. Page fields and history now save together, with conflict detection and explicit discard.

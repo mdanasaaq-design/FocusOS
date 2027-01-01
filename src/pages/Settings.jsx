@@ -1,3 +1,4 @@
+import { usePageDraft } from "../application/usePageDraft.js";
 import { useCreateAttempt } from "../application/useCreateAttempt.js";
 import { useEffect, useMemo, useState } from "react";
 
@@ -34,12 +35,8 @@ export default function Settings() {
   const [pages, setPages] = useState([]);
   const [nodes, setNodes] = useState([]);
   const [selectedPageId, setSelectedPageId] = useState("");
-  const [pageName, setPageName] = useState("");
   const [newPageName, setNewPageName] = useState("");
-  const [pageDescription, setPageDescription] = useState("");
-  const [pageIcon, setPageIcon] = useState("◆");
-  const [pageColor, setPageColor] = useState("#428475");
-  const [pageConfig, setPageConfig] = useState(normalizePageConfig());
+  const [newPageIcon, setNewPageIcon] = useState("◆");
   const [pageSaving, setPageSaving] = useState(false);
   const [pageSaved, setPageSaved] = useState(false);
   const [pageError, setPageError] = useState("");
@@ -89,22 +86,24 @@ export default function Settings() {
 
   const selectedPage = useMemo(() => pages.find((page) => page.id === selectedPageId) || null, [pages, selectedPageId]);
 
+  const { draft, baseline, setField, conflict, discard, accept, isDirty } = usePageDraft(user?.uid, selectedPage);
+  const { name: pageName, description: pageDescription, color: pageColor, icon: pageIcon, config: pageConfig } = draft;
+  const setPageName = setField("name");
+  const setPageDescription = setField("description");
+  const setPageColor = setField("color");
+  const setPageIcon = setField("icon");
+  const setPageConfig = setField("config");
+
   useEffect(() => {
-    if (!selectedPage) return;
-    setPageName(selectedPage.name || "");
-    setPageDescription(selectedPage.description || "");
-    setPageIcon(selectedPage.icon || "◆");
-    setPageColor(selectedPage.color || "#428475");
-    setPageConfig(normalizePageConfig(selectedPage.config));
     setPageSaved(false);
     setPageError("");
-  }, [selectedPageId, selectedPage]);
+  }, [selectedPageId]);
 
   async function createNewPage(event) {
     event.preventDefault();
     setPageError("");
     try {
-      const ref = await writePage(user.uid, { name: newPageName });
+      const ref = await writePage(user.uid, { name: newPageName, icon: newPageIcon });
       setSelectedPageId(ref.id);
       setNewPageName("");
     } catch (error) {
@@ -124,7 +123,8 @@ export default function Settings() {
         icon: pageIcon,
         color: pageColor,
         config: normalizePageConfig(pageConfig),
-      });
+      }, baseline);
+      accept();
       setPageSaved(true);
       setTimeout(() => setPageSaved(false), 2000);
     } catch (error) {
@@ -218,8 +218,8 @@ export default function Settings() {
           <div><h3 className="font-semibold text-lg">Pages</h3><p className="text-xs text-parchment-300/70 mt-1">Pages are user-created areas of ClarityOS. A new Page starts empty; you decide exactly what it contains.</p></div>
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-3">
             <input value={newPageName} onChange={(event) => setNewPageName(event.target.value)} placeholder="New Page name" className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" />
-            <select value={pageIcon} onChange={(event) => setPageIcon(event.target.value)} className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-center text-lg" aria-label="Page icon">{["◆","⌂","✓","◷","★","♡","☀","✦","✧","●","○","◇","△","⬟","⬢","☁","⚡","☕","📚","💼","🏠","🎯","💪","📝","📅","💡","🔧","🎨","🎵","💰","🌱","🚀","🧠","❤️","⭐","🔥","🏆","🎓","🕌","🌙","🎮"].map((icon) => <option key={icon} value={icon}>{icon}</option>)}</select>
-            <button type="button" onClick={createNewPage} disabled={!newPageName.trim()} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Plus size={15}/> Create Page</button>
+            <select value={newPageIcon} onChange={(event) => setNewPageIcon(event.target.value)} className="w-20 bg-ink-700 border border-ink-600 rounded-lg px-2 py-2 text-center text-lg" aria-label="Page icon">{["◆","⌂","✓","◷","★","♡","☀","✦","✧","●","○","◇","△","⬟","⬢","☁","⚡","☕","📚","💼","🏠","🎯","💪","📝","📅","💡","🔧","🎨","🎵","💰","🌱","🚀","🧠","❤️","⭐","🔥","🏆","🎓","🕌","🌙","🎮"].map((icon) => <option key={icon} value={icon}>{icon}</option>)}</select>
+            <button type="button" onClick={createNewPage} disabled={isDirty || !newPageName.trim()} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Plus size={15}/> Create Page</button>
           </div>
 
           {pages.length === 0 ? (
@@ -227,7 +227,7 @@ export default function Settings() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-5">
               <div className="space-y-1">
-                {pages.map((page) => <button key={page.id} type="button" onClick={() => setSelectedPageId(page.id)} className={`w-full text-left px-3 py-2 rounded-lg text-sm ${selectedPageId === page.id ? "bg-brass-500/15 text-brass-400" : "text-parchment-300 hover:bg-ink-800"}`}><span className="mr-2" style={{color: page.color}}>{page.icon}</span>{page.name}</button>)}
+                {pages.map((page) => <button key={page.id} type="button" onClick={() => { if (!isDirty || window.confirm("Discard unsaved Page changes?")) setSelectedPageId(page.id); }} className={`w-full text-left px-3 py-2 rounded-lg text-sm ${selectedPageId === page.id ? "bg-brass-500/15 text-brass-400" : "text-parchment-300 hover:bg-ink-800"}`}><span className="mr-2" style={{color: page.color}}>{page.icon}</span>{page.name}</button>)}
               </div>
 
               {selectedPage && (
@@ -262,9 +262,13 @@ export default function Settings() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <button type="button" onClick={savePage} disabled={pageSaving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Save size={15}/>{pageSaving ? "Saving…" : pageSaved ? "Saved ✓" : "Save Page"}</button>
+                    <button type="button" onClick={savePage} disabled={pageSaving || conflict || !pageName.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Save size={15}/>{pageSaving ? "Saving…" : pageSaved ? "Saved ✓" : "Save Page"}</button>
                     <button type="button" onClick={() => archivePage(user.uid, selectedPage.id, true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-ink-600 text-sm text-clay-400"><Archive size={15}/> Archive</button>
                   </div>
+                  {conflict && !pageSaving && <div role="alert" className="text-sm text-clay-300">
+            Page configuration changed elsewhere. Copy your draft before reloading.
+            <button type="button" className="block underline py-2" onClick={() => { discard(); setPageError(""); }}>Discard configuration draft and reload</button>
+          </div>}
                   {pageError && <p className="text-sm text-red-400">{pageError}</p>}
                 </div>
               )}

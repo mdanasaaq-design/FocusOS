@@ -94,13 +94,30 @@ export async function reparentPage(uid, pageId, newParentId = null) {
     updatedAt: serverTimestamp(),
   });
 }
-export async function updatePage(uid, pageId, data = {}) {
+export function pageEditorData(page) {
+  return {
+    name: page?.name || "", description: page?.description || "",
+    icon: page?.icon || "home", color: page?.color || "#428475",
+    config: normalizePageConfig(page?.config),
+  };
+}
+
+export async function updatePage(uid, pageId, data = {}, baseline) {
   if (Object.prototype.hasOwnProperty.call(data, "parentId")) {
     throw new Error("updatePage: parentId changes must use reparentPage().");
   }
   const patch = { ...data, updatedAt: serverTimestamp() };
   if (patch.config) patch.config = normalizePageConfig(patch.config);
-  return updateDoc(doc(db, ...pagesPath(uid, pageId)), patch);
+  const ref = doc(db, ...pagesPath(uid, pageId));
+  if (!baseline) return updateDoc(ref, patch);
+  return runTransaction(db, async tx => {
+    const page = (await tx.get(ref)).data();
+    if (!page || page.trashedAt || page.archived) throw new Error("This Page is unavailable.");
+    if (!sameData(pageEditorData(page), baseline)) {
+      throw new Error("Page configuration changed elsewhere. Copy your draft before reloading.");
+    }
+    tx.update(ref, patch);
+  });
 }
 
 export async function archivePage(uid, pageId, archived = true) {
@@ -292,7 +309,7 @@ export function subscribePageDay(uid, pageId, dateKey, legacyValues, cb, onError
 }
 
 // Compare persisted maps without depending on Firestore's field ordering.
-function sameData(a, b) {
+export function sameData(a, b) {
   if (Object.is(a, b)) return true;
   if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
   const keys = Object.keys(a);

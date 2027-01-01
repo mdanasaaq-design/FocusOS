@@ -1,4 +1,4 @@
-import { doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, onSnapshot, serverTimestamp, runTransaction } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { TOOL_DEFINITIONS, normalizeToolGlobalConfig } from "../tools/registry.js";
 
@@ -15,16 +15,27 @@ export function normalizeUserToolSettings(value = {}) {
 
 export function subscribeToolSettings(uid, callback, onError) {
   if (!uid) return () => {};
-  return onSnapshot(doc(db, ...settingsPath(uid)), (snapshot) => {
+  return onSnapshot(doc(db, ...settingsPath(uid)), { includeMetadataChanges: true }, (snapshot) => {
+    if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
     callback(normalizeUserToolSettings(snapshot.exists() ? snapshot.data() : {}));
   }, onError);
 }
 
-export async function updateToolGlobalConfig(uid, toolKey, config = {}) {
+export async function updateToolGlobalConfig(uid, toolKey, config, baseline) {
   if (!uid) throw new Error("updateToolGlobalConfig: uid is required.");
   const normalized = normalizeToolGlobalConfig(toolKey, config);
-  return setDoc(doc(db, ...settingsPath(uid)), {
-    global: { [toolKey]: normalized },
-    updatedAt: serverTimestamp(),
-  }, { merge: true });
+  if (!baseline) throw new Error("Wait for tool settings to load.");
+  const ref = doc(db, ...settingsPath(uid));
+  return runTransaction(db, async tx => {
+    const snapshot = await tx.get(ref);
+    const current = normalizeUserToolSettings(snapshot.data())[toolKey];
+    if (!current) throw new Error("Unknown tool.");
+    const matches = expected => Object.keys(current).every(key => expected[key] === current[key]);
+    if (matches(normalized)) return;
+    if (!matches(baseline)) throw new Error("Defaults changed elsewhere. Discard your draft to load the new defaults.");
+    tx.set(ref, {
+      global: { [toolKey]: normalized },
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+  });
 }

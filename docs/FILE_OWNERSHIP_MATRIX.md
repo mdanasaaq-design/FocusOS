@@ -126,6 +126,8 @@
 - scripts/test-shared-records-emulator.mjs
 - src/application/nodePathWrites.js
 - src/application/pageLifecycle.js
+- src/application/usePageDraft.js
+- src/application/useToolSettings.jsx
 - src/components/NodeCapabilityDataEditor.jsx
 - src/components/NodeFieldBuilder.jsx
 - src/components/FieldInput.jsx

@@ -1,30 +1,27 @@
-import { useEffect, useRef, useState } from "react";
+import { useToolSettings } from "../application/useToolSettings.jsx";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../lib/auth";
-import { subscribeToolSettings, updateToolGlobalConfig } from "../data/toolSettings.js";
+import { updateToolGlobalConfig } from "../data/toolSettings.js";
 import { TOOL_DEFINITIONS } from "../tools/registry.js";
 
 export default function ToolLauncher() {
   const { user } = useAuth();
+  const { settings, status } = useToolSettings(user?.uid);
+  return settings ? <Launcher key={user.uid} user={user} settings={settings} /> : status;
+}
+
+function Launcher({ user, settings }) {
   const tools = TOOL_DEFINITIONS.filter((tool) => tool.surfaces.standalone === "implemented");
-  const [globalSettings, setGlobalSettings] = useState({});
+  const [drafts, setDrafts] = useState({});
   const [savingTool, setSavingTool] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const editedTools = useRef(new Set());
-
-  useEffect(() => {
-    if (!user) return undefined;
-    return subscribeToolSettings(user.uid, (nextSettings) => {
-      setGlobalSettings((current) => {
-        const merged = { ...current };
-        for (const tool of tools) {
-          if (!editedTools.current.has(tool.key)) merged[tool.key] = nextSettings[tool.key];
-        }
-        return merged;
-      });
-    }, (err) => setError(err.message || "Unable to load tool settings."));
-  }, [user]);
+  function discard(toolKey) {
+    setDrafts(current => ({ ...current, [toolKey]: undefined }));
+    setError("");
+    setMessage("");
+  }
 
   async function saveDefaults(toolKey) {
     if (!user || savingTool) return;
@@ -32,8 +29,8 @@ export default function ToolLauncher() {
     setMessage("");
     setError("");
     try {
-      await updateToolGlobalConfig(user.uid, toolKey, globalSettings[toolKey] || {});
-      editedTools.current.delete(toolKey);
+      await updateToolGlobalConfig(user.uid, toolKey, drafts[toolKey]?.values ?? settings[toolKey], drafts[toolKey]?.baseline ?? settings[toolKey]);
+      discard(toolKey);
       setMessage("Global defaults saved.");
     } catch (err) {
       setError(err.message || "Unable to save global tool defaults.");
@@ -43,10 +40,13 @@ export default function ToolLauncher() {
   }
 
   function updateDefault(toolKey, field, value) {
-    editedTools.current.add(toolKey);
-    setGlobalSettings((current) => ({
+    setMessage("");
+    setDrafts(current => ({
       ...current,
-      [toolKey]: { ...(current[toolKey] || {}), [field]: value },
+      [toolKey]: {
+        baseline: current[toolKey]?.baseline ?? settings[toolKey],
+        values: { ...(current[toolKey]?.values ?? settings[toolKey]), [field]: value },
+      },
     }));
   }
 
@@ -66,19 +66,20 @@ export default function ToolLauncher() {
       <section aria-label="Global tool defaults" className="space-y-3">
         <div><h2 className="text-lg font-semibold">Global tool defaults</h2><p className="text-xs text-parchment-300/55 mt-1">These settings are defaults for new and existing views unless a Page view overrides them.</p></div>
         {tools.filter((tool) => Object.keys(tool.globalConfig.schema).length > 0).map((tool) => (
-          <div key={tool.key} className="card p-4 space-y-3">
+          <fieldset key={tool.key} disabled={savingTool === tool.key} className="card p-4 space-y-3">
             <h3 className="text-sm font-semibold">{tool.label}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {Object.entries(tool.globalConfig.schema).map(([field, definition]) => {
                 const labels = { focusMinutes: "Focus minutes", breakMinutes: "Break minutes", reminderTime: "Reminder time", period: "Habit period", targetCount: "Habit target per period", statusFilter: "Task status", priorityFilter: "Priority filter", sortBy: "Sort tasks by", sortDirection: "Sort direction", groupBy: "Group tasks by", layout: "Task layout", showDueDate: "Show due date", showPriority: "Show priority" };
-                const value = globalSettings[tool.key]?.[field] ?? definition.default;
+                const value = (drafts[tool.key]?.values ?? settings[tool.key])[field] ?? definition.default;
                 return <label key={field} className="text-xs text-parchment-300">{labels[field] || field}
                   {definition.type === "boolean" ? <span className="mt-2 flex items-center gap-2"><input type="checkbox" checked={Boolean(value)} onChange={(event) => updateDefault(tool.key, field, event.target.checked)} className="accent-brass-500"/> Enabled</span> : definition.type === "enum" ? <select value={value} onChange={(event) => updateDefault(tool.key, field, event.target.value)} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm">{definition.values.map((option) => <option key={option} value={option}>{option === "none" ? "No grouping" : option === "createdAt" ? "Date created" : option.charAt(0).toUpperCase() + option.slice(1)}</option>)}</select> : <input type={definition.type === "time" ? "time" : "number"} min={definition.min} max={definition.max} value={value} onChange={(event) => updateDefault(tool.key, field, definition.type === "integer" ? Number(event.target.value) : event.target.value)} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm"/>}
                 </label>;
               })}
             </div>
             <button type="button" onClick={() => saveDefaults(tool.key)} disabled={Boolean(savingTool)} className="px-3 py-2 rounded-lg bg-brass-500 text-ink-950 text-sm font-semibold disabled:opacity-50">{savingTool === tool.key ? "Saving…" : "Save defaults"}</button>
-          </div>
+            {drafts[tool.key] && <button type="button" className="underline px-3" onClick={() => discard(tool.key)}>Discard draft</button>}
+          </fieldset>
         ))}
         {tools.every((tool) => Object.keys(tool.globalConfig.schema).length === 0) && <p className="text-xs text-parchment-300/50">No configurable global defaults are registered yet.</p>}
       </section>
