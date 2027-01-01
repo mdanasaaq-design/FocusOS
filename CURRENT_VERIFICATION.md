@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Page subtree archive checks
+
+A 202-Page fake tree survived injected second-chunk failures in archive and restore. The Page emulator preserved independent archives and Trash. Lint completed with 17 warnings. Unit suite, demo build and two Chromium journeys passed (33.8 s). A concurrent tree move across multiple chunks remains a separate risk.
+
 ## Node hierarchy checks
 
 Local lint completed with 17 warnings. Unit tests and a demo build passed. The Node emulator verified child-first archive, parent-first recovery, retry history and path preservation. Chromium passed Page item archive/reopen/restore and Page archive hierarchy (2/2, 33.7 s). The destination parent revision is the only allowed additional write on move. Old clients do not publish this revision.

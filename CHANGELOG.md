@@ -1,5 +1,9 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Page archive subtrees
+
+Archive now groups a Page and active descendants under a shared operation ID. Restoring a group skips independent archives and Trash. Archived Pages lists the highest archived parents.
+
 ## Node archive recovery
 
 Archive children before parents and restore parents first. Page items remain available under Archived items. Retrying a completed archive or restore leaves activity history unchanged.

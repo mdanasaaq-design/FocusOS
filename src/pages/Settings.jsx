@@ -263,7 +263,17 @@ export default function Settings() {
 
                   <div className="flex items-center gap-3">
                     <button type="button" onClick={savePage} disabled={pageSaving || conflict || !pageName.trim()} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Save size={15}/>{pageSaving ? "Saving…" : pageSaved ? "Saved ✓" : "Save Page"}</button>
-                    <button type="button" onClick={() => archivePage(user.uid, selectedPage.id, true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-ink-600 text-sm text-clay-400"><Archive size={15}/> Archive</button>
+                    <button type="button" disabled={pageSaving || isDirty} onClick={async () => {
+                      setPageSaving(true);
+                      try {
+                        await archivePage(user.uid, selectedPage.id, true);
+                        setSelectedPageId("");
+                      } catch (err) {
+                        setPageError(err.message || "Unable to archive Page.");
+                      } finally {
+                        setPageSaving(false);
+                      }
+                    }} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-ink-600 text-sm text-clay-400"><Archive size={15}/> Archive</button>
                   </div>
                   {conflict && !pageSaving && <div role="alert" className="text-sm text-clay-300">
             Page configuration changed elsewhere. Copy your draft before reloading.

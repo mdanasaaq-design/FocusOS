@@ -852,6 +852,8 @@ test.describe("ClarityOS core regression", () => {
     const archived = page.locator("section").filter({ hasText: "Archived Pages" });
     await expect(archived.getByText(rootName, { exact: true })).toBeVisible();
 
+    await expect(archived.getByText(childName, { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: new RegExp(childName) })).toHaveCount(0);
     await archived.getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(rootName) }).first()).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: new RegExp(rootName) }).first().click();

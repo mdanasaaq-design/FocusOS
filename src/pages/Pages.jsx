@@ -65,7 +65,10 @@ export default function Pages() {
     return () => { unsubPages(); unsubArchivedPages(); unsubCapabilities(); };
   }, [user]);
 
-  const activeArchivedPages = useMemo(() => archivedPages.filter((page) => !page.trashedAt), [archivedPages]);
+  const activeArchivedPages = useMemo(() => {
+    const hidden = new Set(archivedPages.map(page => page.id));
+    return archivedPages.filter(page => !page.trashedAt && !hidden.has(page.parentId));
+  }, [archivedPages]);
   const trashedPages = useMemo(() => {
     const trashed = archivedPages.filter((page) => Boolean(page.trashedAt));
     const trashedIds = new Set(trashed.map((page) => page.id));

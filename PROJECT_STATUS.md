@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 7 · Page subtrees
+
+Page archive now follows the subtree policy and preserves earlier independent actions. Interrupted archive can be reversed from the archived root. Study compatibility remains open.
+
 ## Phase 7 · Node recovery
 
 Item details expose archive and restore. Page overviews list archived items. The archive guard uses the parent graph, and the destination parent records a revision on child admission. Legacy Study integration and a dedicated readiness test remain open.

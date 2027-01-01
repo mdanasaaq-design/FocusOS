@@ -121,12 +121,43 @@ export async function updatePage(uid, pageId, data = {}, baseline) {
 }
 
 export async function archivePage(uid, pageId, archived = true) {
-  const ref = doc(db, ...pagesPath(uid, pageId));
-  return runTransaction(db, async tx => {
-    const snapshot = await tx.get(ref);
-    if (!snapshot.exists() || snapshot.data().trashedAt) throw new Error("Page is missing or in Trash.");
-    tx.update(ref, { archived, updatedAt: serverTimestamp() });
-  });
+  if (!uid || !pageId || typeof archived !== "boolean") throw new Error("Invalid Page archive request.");
+  const snapshot = await getDocsFromServer(collection(db, ...pagesPath(uid)));
+  const pages = snapshot.docs.map(row => ({ ...row.data(), id: row.id }));
+  const byId = new Map(pages.map(page => [page.id, page]));
+  const root = byId.get(pageId);
+  if (!root || root.trashedAt) throw new Error("Page is missing or in Trash.");
+  if (!archived && !root.archived) return;
+  if (byId.get(root.parentId)?.archived) throw new Error("Restore the parent Page first.");
+  const ids = collectPageSubtreeIds(pages, pageId);
+  // Each independent archive retains its own identity. A legacy archive
+  // without provenance can safely restore only the selected Page.
+  const action = root.archiveActionId || crypto.randomUUID();
+  const rootRef = doc(db, ...pagesPath(uid, pageId));
+  if (!archived) ids.reverse();
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    await runTransaction(db, async tx => {
+      const current = (await tx.get(rootRef)).data();
+      if (!current || current.trashedAt || current.parentId !== root.parentId ||
+          (current.archiveActionId ?? null) !== ((i > 0 && archived) ? action : root.archiveActionId ?? null) ||
+          Boolean(current.archived) !== (i > 0 && archived ? true : Boolean(root.archived))) {
+        throw new Error("Page changed during archive. Refresh and retry.");
+      }
+      if (root.parentId && (await tx.get(doc(db, ...pagesPath(uid, root.parentId)))).data()?.archived) {
+        throw new Error("Restore the parent Page first.");
+      }
+      const rows = await Promise.all(chunk.map(id => tx.get(doc(db, ...pagesPath(uid, id)))));
+      for (const row of rows) {
+        const page = row.data();
+        if (!page || page.trashedAt) continue;
+        if (page.parentId !== byId.get(row.id).parentId) throw new Error("Page moved. Refresh and retry.");
+        if (archived ? page.archived && row.id !== pageId
+          : !page.archived || (row.id !== pageId && page.archiveActionId !== action)) continue;
+        tx.update(row.ref, { archived, archiveActionId: archived ? action : null, updatedAt: serverTimestamp() });
+      }
+    });
+  }
 }
 
 function sameTrashAction(root, page) {

@@ -82,6 +82,8 @@ The backup exporter includes both Node subcollections nested within each exporte
 
 ### Page Trash and recovery
 
+A Page archive records a shared `archiveActionId` only on newly archived Pages. Restore processes descendants first, restores only the matching group and leaves trashed Pages alone. An archived legacy Page without an action ID is restored individually. The root remains archived until the last restore chunk.
+
 A new Trash operation assigns a common `trashActionId` and saves `archivedBeforeTrash` alongside `trashedAt` on newly affected Pages. Already trashed descendants retain their original timestamps and action. Restore matches that action and restores the archive flag. For legacy rows without an action ID, match the same stored timestamp conservatively. Restore the parent first. Restore and permanent deletion process descendants before ancestors to keep a retry path to any remaining branch. Records shown on Pages survive deletion with their unrelated associations intact.
 
 ### Activity and shared records

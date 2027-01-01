@@ -90,6 +90,20 @@ try {
   check("failed archive preserves node and history",
     [fake.read(R("nodes", "atomic")).archived, fake.list("users/owner/nodes/atomic/activity").length], [false, 1]);
 
+  fake.reset();
+  for (let i = 0; i < 202; i++) fake.seed(P("archive-" + i), livePage("archive-" + i, i ? "archive-0" : null));
+  fake.failCommit(2);
+  check("archive interruption is reported", Boolean(await rejects(() => pagesApi.archivePage(uid, "archive-0"))), true);
+  fake.clearFailure();
+  await pagesApi.archivePage(uid, "archive-0");
+  check("retry covers all descendants", fake.list("users/owner/pages").filter(path => fake.read(path).archived).length, 202);
+  fake.failCommit(2);
+  check("restore interruption is reported", Boolean(await rejects(() => pagesApi.archivePage(uid, "archive-0", false))), true);
+  check("root remains archived for retry", fake.read(P("archive-0")).archived, true);
+  fake.clearFailure();
+  await pagesApi.archivePage(uid, "archive-0", false);
+  check("archive recovery leaves no hidden children", fake.list("users/owner/pages").filter(path => fake.read(path).archived).length, 0);
+
   // ---- New Pages default to opt-in navigation; saved choices are preserved ----
   fake.reset();
   const newPageRef = await addPage(uid, { name: "Hidden until configured" });

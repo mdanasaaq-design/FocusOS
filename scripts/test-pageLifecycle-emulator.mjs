@@ -351,6 +351,17 @@ try {
   assert.equal(restoredGrandchildData.trashedAt, null);
   assert.equal(restoredGrandchildData.parentId, trashChild.id);
 
+  await archivePage(uid, trashChild.id);
+  const archiveState = async ref => (await getDoc(pageRef(db, uid, ref.id))).data().archived;
+  assert.equal(await archiveState(trashGrandchild), true);
+  await archivePage(uid, trashRoot.id);
+  await assert.rejects(archivePage(uid, trashChild.id, false), /parent Page first/);
+  await archivePage(uid, trashRoot.id, false);
+  assert.equal(await archiveState(trashChild), true);
+  assert.equal(await archiveState(trashGrandchild), true);
+  await archivePage(uid, trashChild.id, false);
+  assert.equal(await archiveState(trashGrandchild), false);
+  console.log("PASS Page archive retains independent subtree and supports ordered recovery");
   await trashPage(uid, trashGrandchild.id);
   const previousTrash = (await getDoc(pageRef(db, uid, trashGrandchild.id))).data();
   await archivePage(uid, trashChild.id, true);
