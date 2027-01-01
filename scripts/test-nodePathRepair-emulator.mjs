@@ -159,9 +159,18 @@ try {
     throw new Error("Invalid Node update was not rejected without changing the existing record.");
   }
 
+  await assert.rejects(archiveNode(uid, child.id, true), /active descendants/);
+  await archiveNode(uid, leaf.id, true);
   await archiveNode(uid, child.id, true);
+  await assert.rejects(archiveNode(uid, leaf.id, false), /archived ancestor/);
+  await assert.rejects(addNode(uid, { name: "Hidden", parentId: child.id }), /archived/);
   if (!(await getNode(uid, child.id)).archived) throw new Error("Node archive did not persist.");
   await archiveNode(uid, child.id, false);
+  await archiveNode(uid, leaf.id, false);
+  await archiveNode(uid, leaf.id, false);
+  const leafHistory = await getDocs(collection(db, "users", uid, "nodes", leaf.id, "activity"));
+  assert.equal(leafHistory.docs.filter(item => item.data().type === "restored").length, 1);
+  console.log("PASS leaf-first archive, ancestor-first restore and retry");
   if ((await getNode(uid, child.id)).archived) throw new Error("Node restore did not persist.");
 
   await reparentNode(uid, moving.id, rootB.id);

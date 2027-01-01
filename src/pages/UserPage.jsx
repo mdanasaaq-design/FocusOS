@@ -72,7 +72,7 @@ function PageView() {
       setPageLoadError(message);
       setError(message);
     });
-    const unsubNodes = subscribeNodes(user.uid, "core", setNodes, { onError: handleRelatedDataError });
+    const unsubNodes = subscribeNodes(user.uid, "core", setNodes, { includeArchived: true, onError: handleRelatedDataError });
     const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
     const unsubPages = subscribePages(user.uid, setPages, { onError: handleRelatedDataError });
     const unsubActivity = subscribeCapabilityActivity(user.uid, { pageId, limit: 0, onError: handleRelatedDataError }, setActivity);
@@ -94,6 +94,7 @@ function PageView() {
   const source = draft ?? { pageId, fields, baseline: current, date: today, fromDay: !page?.fieldValues };
   const capabilities = normalizeCapabilities(config.capabilities);
   const children = useMemo(() => nodes.filter((node) => node.pageId === pageId && !node.archived && !node.trashedAt), [nodes, pageId]);
+  const archivedItems = nodes.filter(item => item.pageId === pageId && item.archived && !item.trashedAt);
   const childPages = useMemo(() => pages.filter((item) => item.parentId === pageId && !item.archived && !item.trashedAt), [pages, pageId]);
 
   const customDefinitions = userCapabilities.filter((item) => capabilities.includes("custom:" + item.id));
@@ -226,11 +227,16 @@ function PageView() {
               </section>
             )}
 
-                        {(config.showChildren === true || childPages.length > 0) && (
+            {(config.showChildren === true || childPages.length > 0 || children.length > 0 || archivedItems.length > 0) && (
               <section className="card p-6">
                 <div className="flex items-center justify-between gap-3 mb-4"><div><h2 className="font-semibold">Sub-pages</h2><p className="text-xs text-parchment-300/50 mt-1">Build this Page into its own hierarchy.</p></div><span className="text-xs text-parchment-300/50">{childPages.length}</span></div>
                 {config.showChildren === true && <><form onSubmit={createChildPage} className="flex gap-2 mb-4"><input value={childName} onChange={(e) => setChildName(e.target.value)} aria-label="New sub-page name" placeholder="New sub-page" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 text-sm font-semibold">Add</button></form><form onSubmit={createChild} className="flex gap-2 mb-4"><input value={newChild} onChange={(e) => setNewChild(e.target.value)} aria-label="New item name" placeholder="New item" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-3 py-2 rounded-lg border border-ink-600"><Plus size={15}/></button></form></>}
                 <div className="space-y-2">{childPages.map((child) => <Link key={child.id} to={`/page/${child.id}`} className="flex items-center gap-3 rounded-lg bg-ink-800/50 border border-ink-700 px-3 py-3 text-sm hover:bg-ink-800"><span style={{ color: child.color || "#428475" }}>{child.icon || "◆"}</span><span className="flex-1">{child.name}</span><span className="text-xs text-parchment-300/40">Open</span></Link>)}{children.map((child) => <Link key={child.id} to={`/pages/node/${child.id}`} className="flex items-center justify-between rounded-lg bg-ink-800/50 border border-ink-700 px-3 py-2 text-sm"><span>{child.name}</span><span className="text-xs text-parchment-300/40">Open item</span></Link>)}</div>
+                {archivedItems.length > 0 && <details className="mt-4">
+                  <summary className="cursor-pointer text-sm">Archived items ({archivedItems.length})</summary>
+                  {archivedItems.map(item => <Link key={item.id} className="block py-3 text-sm underline"
+                    to={`/pages/node/${item.id}`}>{item.name}</Link>)}
+                </details>}
               </section>
             )}
           </div>

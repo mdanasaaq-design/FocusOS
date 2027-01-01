@@ -339,12 +339,19 @@ try {
   fake.seed(`users/${uid}/nodes/mid/activity/history-1`, { type: "created" });
   const subBefore = [`users/${uid}/nodes/mid/values/2026-10-18`, `users/${uid}/nodes/mid/activity/history-1`].map((p) => fake.read(p));
   fake.clearWriteLog();
+  const parentBefore = fake.read(R("nodes", "root-b"));
   await reparentNode(uid, "mid", "root-b");
   const movedMid = fake.read(R("nodes", "mid"));
   check("[REQ] reparentNode moves the Node and rebuilds its path", [movedMid.parentId, movedMid.path], ["root-b", ["root-b"]]);
   check("[REQ] descendants stay attached to their parent and get rebuilt paths, archived ones included", ["leaf1", "leaf2"].map((id) => [fake.read(R("nodes", id)).parentId, fake.read(R("nodes", id)).path]), [["mid", ["root-b", "mid"]], ["mid", ["root-b", "mid"]]]);
   check("[REQ] Node fields, values and existing history are preserved", [["mid", "leaf1", "leaf2"].map((id) => fake.read(R("nodes", id)).customData.keep), [`users/${uid}/nodes/mid/values/2026-10-18`, `users/${uid}/nodes/mid/activity/history-1`].map((p) => fake.read(p))], [["mid", "leaf1", "leaf2"], subBefore]);
-  check("[REQ] no write deletes anything, and every write stays inside the moved subtree or the moved Node's own history", [fake.writeLog.some((w) => w.op === "delete"), fake.writeLog.every((w) => /\/nodes\/(mid|leaf1|leaf2)(\/activity\/[^/]+)?$/.test(w.path))], [false, true]);
+  const { childRevision, ...parentAfter } = fake.read(R("nodes", "root-b"));
+  check("[REQ] destination parent changes only its child revision to guard concurrent archive",
+    [typeof childRevision, parentAfter], ["string", parentBefore]);
+  check("[REQ] no deletes or writes outside the subtree, move history and destination revision",
+    [fake.writeLog.some(w => w.op === "delete"), fake.writeLog.every(w =>
+      /^users\/owner\/nodes\/(mid|leaf1|leaf2|root-b|mid\/activity\/[^/]+)$/.test(w.path))], [false, true]);
+
   check("[REQ] unrelated Nodes and other namespaces are untouched", [fake.read(R("nodes", "root-a")).path, fake.read(R("nodes", "study-node")).path], [[], []]);
   fake.clearWriteLog();
   const nodeCycle = await rejects(() => reparentNode(uid, "root-b", "leaf1"));

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ChevronRight, Database, FolderTree, Palette, Settings2 } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribeNodes, updateNode } from "../data/nodes";
+import { subscribeNodes, updateNode, archiveNode } from "../data/nodes";
 import NodeFieldValueEditor from "../components/NodeFieldValueEditor.jsx";
 import { childrenOf } from "../domain/nodeTree";
 import { CAPABILITIES } from "../modules/capabilities";
@@ -33,11 +33,12 @@ function NodeView() {
   const [identity, setIdentity] = useState({ name: "", description: "", icon: "◆", color: "#428475" });
   const [capabilityDraft, setCapabilityDraft] = useState([]);
   const [savingIdentity, setSavingIdentity] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const [activity, setActivity] = useState([]);
 
   useEffect(() => {
     if (!user) return;
-    return subscribeNodes(user.uid, "core", setNodes);
+    return subscribeNodes(user.uid, "core", setNodes, { includeArchived: true, onError: err => setMessage(err.message) });
   }, [user]);
 
   useEffect(() => {
@@ -51,7 +52,7 @@ function NodeView() {
   }, [user, nodeId]);
 
   const node = useMemo(() => nodes.find((item) => item.id === nodeId) || null, [nodes, nodeId]);
-  const children = useMemo(() => node ? childrenOf(nodes, node.id) : [], [nodes, node]);
+  const children = useMemo(() => node ? childrenOf(nodes, node.id).filter(child => !child.archived) : [], [nodes, node]);
   const parent = useMemo(() => node?.parentId ? nodes.find((item) => item.id === node.parentId) : null, [nodes, node]);
 
   useEffect(() => {
@@ -78,6 +79,18 @@ function NodeView() {
     finally { setSavingIdentity(false); }
   }
 
+  async function changeArchive() {
+    setArchiving(true);
+    setMessage("");
+    try {
+      await archiveNode(user.uid, node.id, !node.archived);
+    } catch (error) {
+      setMessage(error.message || "Unable to change archive status.");
+    } finally {
+      setArchiving(false);
+    }
+  }
+
   if (!node) {
     return <div className="px-4 sm:px-6 lg:px-8 py-8 max-w-5xl"><Link to="/pages" className="inline-flex items-center gap-2 text-sm text-brass-400 hover:text-brass-300"><ArrowLeft size={15} /> Back to Pages</Link><section className="card p-8 mt-5 text-center"><FolderTree size={30} className="mx-auto text-parchment-300/40 mb-3" /><h2 className="font-semibold">Page not found</h2><p className="text-sm text-parchment-300/60 mt-1">It may have been archived or removed.</p></section></div>;
   }
@@ -92,9 +105,15 @@ function NodeView() {
             <div className="h-14 w-14 rounded-2xl bg-ink-800 border border-ink-600 flex items-center justify-center text-2xl" style={{ color: node.color || "#428475" }}>{node.icon || "◆"}</div>
             <div className="min-w-0"><p className="text-xs text-brass-500 uppercase tracking-wider">Page</p><h1 className="text-2xl font-display font-semibold truncate">{node.name}</h1>{node.description && <p className="text-sm text-parchment-300/65 mt-1 max-w-2xl">{node.description}</p>}<div className="flex flex-wrap gap-2 mt-3">{capabilityLabels.map((capability) => <CapabilityBadge key={capability.key} label={capability.label} />)}{capabilityLabels.length === 0 && <span className="text-xs text-parchment-300/50">No capabilities attached yet.</span>}</div></div>
           </div>
-          <div className="flex items-center gap-2"><button type="button" onClick={() => setEditingIdentity((current) => !current)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Palette size={14} /> Identity</button><button type="button" onClick={() => navigate(node.pageId ? `/pages?edit=${node.pageId}` : "/pages")} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Settings2 size={14} /> Configure page</button></div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" disabled={archiving || editingIdentity} onClick={changeArchive}
+              className="rounded-lg border border-ink-600 px-3 py-2 text-sm disabled:opacity-50">
+              {node.archived ? "Restore item" : "Archive item"}
+            </button>
+            <button type="button" disabled={node.archived} onClick={() => setEditingIdentity((current) => !current)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Palette size={14} /> Identity</button><button type="button" onClick={() => navigate(node.pageId ? `/pages?edit=${node.pageId}` : "/pages")} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Settings2 size={14} /> Configure page</button></div>
         </div>
 
+        {node.archived && <p role="status">Archived. Restore this item to edit its data.</p>}
         {message && <p role="status">{message}</p>}
         {editingIdentity && <div className="mt-5 pt-5 border-t border-ink-700 grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="text-xs text-parchment-300">Name<input value={identity.name} onChange={(event) => setIdentity((current) => ({ ...current, name: event.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></label>

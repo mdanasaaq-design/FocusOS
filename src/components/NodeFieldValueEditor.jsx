@@ -56,7 +56,7 @@ function DatedFields({ uid, node, dateKey, capabilities }) {
 
   return <div className="space-y-4">
     {!baseline && !error && <p role="status">Loading saved data…</p>}
-    {baseline && groups.map(group => <fieldset key={group.id} disabled={saving} className="space-y-3">
+    {baseline && groups.map(group => <fieldset key={group.id} disabled={saving || node.archived} className="space-y-3">
       {capabilities && <legend className="font-semibold">{group.name}</legend>}
       {capabilities && group.description && <p className="text-xs">{group.description}</p>}
       {(group.fields || []).map(field => {
@@ -78,7 +78,7 @@ function DatedFields({ uid, node, dateKey, capabilities }) {
       }}>{baseline ? "Discard draft and reload" : "Retry loading"}</button>
     </div>}
     {saved && <p role="status">{capabilities ? "Capability data saved ✓" : "Node data saved ✓"}</p>}
-    {baseline && <button type="button" onClick={save} disabled={saving}
+    {baseline && <button type="button" onClick={save} disabled={saving || node.archived}
       className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">
       {saving ? "Saving…" : capabilities ? "Save capability data" : "Save node data"}
     </button>}

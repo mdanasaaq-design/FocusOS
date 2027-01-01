@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Node hierarchy checks
+
+Local lint completed with 17 warnings. Unit tests and a demo build passed. The Node emulator verified child-first archive, parent-first recovery, retry history and path preservation. Chromium passed Page item archive/reopen/restore and Page archive hierarchy (2/2, 33.7 s). The destination parent revision is the only allowed additional write on move. Old clients do not publish this revision.
+
 ## Phase 7 · configuration and defaults
 
 PR #101 run [53122245270](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53122245270) passed on be42a80. The next local batch passed lint (17 warnings), unit tests, demo build, Page and shared-record emulators and three Chromium journeys (45.3s). Coverage includes competing configuration changes, restored archive visibility and independent Page overrides. The first browser attempt exposed a save button label regression, corrected before the rerun. Delayed settings and account switching still need dedicated browser coverage.

@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 7 · Node recovery
+
+Item details expose archive and restore. Page overviews list archived items. The archive guard uses the parent graph, and the destination parent records a revision on child admission. Legacy Study integration and a dedicated readiness test remain open.
+
 ## Phase 7 · Page configuration
 
 Page Builder and Settings now share an editor draft scoped to the current account and Page. A separate icon picker for new Pages prevents accidental edits to the selected Page. Tool controls now wait for confirmed owner settings and reject stale saves. Node archive ordering and legacy Study compatibility are next.

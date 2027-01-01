@@ -11,6 +11,8 @@ import {
   setDoc,
   getDoc,
   getDocs,
+  getDocsFromServer,
+  getDocFromServer,
   onSnapshot,
   query,
   where,
@@ -108,6 +110,10 @@ export async function addNode(
   };
   await runTransaction(db, async tx => {
     if ((await tx.get(ref)).exists()) return;
+    if (parentId) {
+      await checkLineage(tx, uid, moduleKey, path);
+      touchChildren(tx, uid, parentId);
+    }
     tx.set(ref, payload);
     stageNodeActivity(tx, uid, ref.id, { type: "created", message: `Created node “${name}”.` });
   });
@@ -146,11 +152,50 @@ export async function updateNode(uid, nodeId, data) {
   return batch.commit();
 }
 
+// A child entering the active tree changes its parent's revision. This
+// invalidates an archive check if the child appeared after the tree read.
+function touchChildren(tx, uid, parentId) {
+  tx.update(doc(db, ...nodesPath(uid, parentId)), { childRevision: crypto.randomUUID() });
+}
+
+async function checkLineage(tx, uid, moduleKey, path) {
+  const ancestors = await Promise.all(path.map(id => tx.get(doc(db, ...nodesPath(uid, id)))));
+  for (const [i, ancestor] of ancestors.entries()) {
+    const data = ancestor.data();
+    if (!data || data.moduleKey !== moduleKey || (data.parentId || null) !== (path[i - 1] || null)) {
+      throw new Error("Node ancestry changed. Refresh and try again.");
+    }
+    if (data.archived) throw new Error("Restore the archived ancestor first.");
+  }
+}
+
 export async function archiveNode(uid, nodeId, archived) {
-  const batch = writeBatch(db);
-  batch.update(doc(db, ...nodesPath(uid, nodeId)), { archived, updatedAt: serverTimestamp() });
-  stageNodeActivity(batch, uid, nodeId, { type: archived ? "archived" : "restored", message: `${archived ? "Archived" : "Restored"} node.` });
-  return batch.commit();
+  if (!uid || !nodeId || typeof archived !== "boolean") throw new Error("Invalid Node archive request.");
+  const ref = doc(db, ...nodesPath(uid, nodeId));
+  const original = (await getDocFromServer(ref)).data();
+  if (!original) throw new Error("Node unavailable.");
+  assertValidModuleKey(original.moduleKey);
+  const snapshot = await getDocsFromServer(query(collection(db, ...nodesPath(uid)), where("moduleKey", "==", original.moduleKey)));
+  const nodes = snapshot.docs.map(row => ({ ...row.data(), id: row.id }));
+  const paths = rebuildNodePaths(nodes);
+  const active = new Set(nodes.filter(node => !node.archived).map(node => node.id));
+  if (archived && paths.some(item => active.has(item.id) && item.path.includes(nodeId))) {
+    throw new Error("Archive or move active descendants first.");
+  }
+  const path = paths.find(item => item.id === nodeId)?.path;
+  if (!path) throw new Error("Node unavailable.");
+  return runTransaction(db, async tx => {
+    const node = (await tx.get(ref)).data();
+    if (!node || node.moduleKey !== original.moduleKey || node.childRevision !== original.childRevision ||
+        (node.parentId || null) !== (path.at(-1) || null)) throw new Error("Node changed. Refresh and try again.");
+    if (Boolean(node.archived) === archived) return;
+    if (!archived) {
+      await checkLineage(tx, uid, node.moduleKey, path);
+      if (node.parentId) touchChildren(tx, uid, node.parentId);
+    }
+    tx.update(ref, { archived, updatedAt: serverTimestamp() });
+    stageNodeActivity(tx, uid, nodeId, { type: archived ? "archived" : "restored", message: `${archived ? "Archived" : "Restored"} node.` });
+  });
 }
 
 export async function getNodes(uid, moduleKey = UNIVERSAL_NODE_MODULE_KEY, { includeArchived = false } = {}) {
@@ -221,14 +266,17 @@ export async function reparentNode(uid, nodeId, newParentId = null) {
   // 500-write limit. If a later chunk fails, repairNodePaths can reconcile
   // every cached path from the committed parent graph without guessing.
   await commitNodePathWriteChunks(writes, async (chunk) => {
-    const batch = writeBatch(db);
-    for (const write of chunk) {
-      batch.update(doc(db, ...nodesPath(uid, write.id)), write.data);
-    }
-    if (parentChanged && chunk.some(write => write.id === nodeId)) {
-      stageNodeActivity(batch, uid, nodeId, { type: "moved", message: parentId ? "Moved node to a new parent." : "Moved node to the root." });
-    }
-    await batch.commit();
+    await runTransaction(db, async tx => {
+      if (parentChanged && chunk.some(write => write.id === nodeId)) {
+        const source = (await tx.get(doc(db, ...nodesPath(uid, nodeId)))).data();
+        if (!source || source.archived || source.moduleKey !== node.moduleKey ||
+            source.parentId !== node.parentId) throw new Error("Node changed. Refresh and try again.");
+        await checkLineage(tx, uid, node.moduleKey, movedPath);
+        if (parentId) touchChildren(tx, uid, parentId);
+        stageNodeActivity(tx, uid, nodeId, { type: "moved", message: parentId ? "Moved node to a new parent." : "Moved node to the root." });
+      }
+      for (const write of chunk) tx.update(doc(db, ...nodesPath(uid, write.id)), write.data);
+    });
   });
 }
 

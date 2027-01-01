@@ -218,3 +218,7 @@ Settings uses count aggregations and the habit screen reads only meta/habitList 
 ### Phase 7 editor writes
 
 Page information saves compare the original fields and values in a transaction, preserving extra keys. When promoting a legacy day, read its dated document first and preserve both historical sources. Write the current map and the owner activity snapshot together using the mounted attempt ID. Dated Node edits compare changed keys against their original values. A capability key such as `meal.tags` is a single map key. A stale conflicting edit aborts the transaction. Neither path needs a bulk conversion of old numeric strings.
+
+### Node child admission
+
+An optional opaque `childRevision` changes on the direct parent in the same transaction as adding, moving in or restoring a child. Archive compares this revision across the server tree read and transaction to reject a concurrent admission. Older clients that omit the revision cannot supply this guarantee. Existing IDs, links and dated subcollections are unchanged. Archive currently reads the namespace to validate authoritative parent links.

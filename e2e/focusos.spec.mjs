@@ -531,6 +531,17 @@ test.describe("ClarityOS core regression", () => {
     await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
     await expect(page.getByPlaceholder("Task name")).toBeVisible({ timeout: 15000 });
 
+    await page.getByRole("link", { name: new RegExp(itemName) }).click();
+    await page.getByRole("button", { name: "Archive item" }).click();
+    await expect(page.getByRole("button", { name: "Restore item" })).toBeEnabled();
+    await page.goto("/page/" + pageId);
+    await page.getByText(/Archived items/).click();
+    await page.getByRole("link", { name: itemName, exact: true }).click();
+    await page.getByRole("button", { name: "Restore item" }).click();
+    await expect(page.getByRole("button", { name: "Archive item" })).toBeEnabled();
+    await page.goto("/page/" + pageId);
+    await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible();
+
     // Another client edits this Page after the local user begins typing.
     await field.fill("LOCAL-DRAFT");
     const auth = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key", {
