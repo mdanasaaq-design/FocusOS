@@ -128,7 +128,17 @@ try {
     assert.equal(observed[surface].filter((item) => item.id === sharedTask.id).length, 1, `${surface} must expose one stable record`);
   }
 
-  await updateCapabilityActivity(uid, sharedTask.id, { title: "Shared task edited", priority: "high" });
+  const { saveTaskRevision } = activityApi;
+  const original = (await getDoc(sharedTask)).data();
+  const taskEdit = { ...original, title: "Shared task edited", priority: "high" };
+  await saveTaskRevision(uid, sharedTask.id, "details", original, taskEdit);
+  await saveTaskRevision(uid, sharedTask.id, "details", original, taskEdit);
+  await assert.rejects(saveTaskRevision(uid, sharedTask.id, "details", original,
+    { ...original, title: "Conflicting draft" }), /changed elsewhere/);
+  await assert.rejects(saveTaskRevision(uid, sharedTask.id, "links", original,
+    { pageId: "missing", pageIds: ["missing"] }), /unavailable/);
+  assert.deepEqual((await getDoc(sharedTask)).data().pageIds, original.pageIds);
+  console.log("PASS shared task retry, competing edits and missing Page rejection");
   await waitFor(() => ["pageA", "pageB", "standalone"].every((surface) =>
     observed[surface].some((item) => item.id === sharedTask.id && item.title === "Shared task edited" && item.priority === "high")
   ), "edited shared task in all views");

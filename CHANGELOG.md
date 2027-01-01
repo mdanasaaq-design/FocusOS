@@ -1,5 +1,9 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Shared task edits
+
+Tasks use the same editor on Pages and in Tools. Conflicting detail or association edits are rejected. Repeating an acknowledged save leaves the record unchanged.
+
 ## Field definitions
 
 Custom definitions reject invalid types, duplicate IDs, empty names and malformed option lists. A required checkbox must be checked. File upload is unavailable and existing references remain read-only.

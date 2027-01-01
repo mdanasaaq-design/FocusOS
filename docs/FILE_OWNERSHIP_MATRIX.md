@@ -129,6 +129,9 @@
 - src/application/nodePathWrites.js
 - src/application/pageLifecycle.js
 - src/application/usePageDraft.js
+- src/application/toolRuntime.js
+- src/components/ToolControls.jsx
+- src/components/TaskRuntime.jsx
 - src/application/useToolSettings.jsx
 - src/components/NodeCapabilityDataEditor.jsx
 - src/components/NodeFieldBuilder.jsx

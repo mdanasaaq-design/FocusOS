@@ -2,6 +2,7 @@
 
 ## Expanded V1 queue
 
+- [x] P7 isolate Task editing and reject stale changes to details and Page links.
 - [x] P7 archive Page subtrees with independent recovery and interruption coverage.
 - [x] P7 expose Node archive and restore on Page items and enforce hierarchy ordering.
 - [x] P7 converge Study on core Nodes with recoverable legacy compatibility.

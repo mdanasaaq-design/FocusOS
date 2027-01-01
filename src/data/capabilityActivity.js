@@ -1,3 +1,4 @@
+import { isValidDateKey } from "../lib/dates.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit as firestoreLimit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { subscribeById } from "./livePages.js";
 import { nextScheduledDate } from "./planning.js";
@@ -211,5 +212,48 @@ export async function setTaskCompletion(uid, id, completedAt, timeZone) {
       patch.nextOccurrenceId = successor.id;
     }
     tx.update(ref, patch);
+  });
+}
+
+// Details and placement links have separate editors. Only compare the
+// editable projection captured on first input, never a later live snapshot.
+export function taskRevision(task, group) {
+  if (group === "links") {
+    const pageIds = Array.isArray(task.pageIds) ? task.pageIds : (task.pageId ? [task.pageId] : []);
+    return { pageId: task.pageId || null, pageIds: [...new Set(pageIds)].sort() };
+  }
+  if (group === "details") {
+    return { title: task.title || "", dueDate: task.dueDate || null, priority: task.priority || "" };
+  }
+  throw new Error("Unknown task editor.");
+}
+
+export function saveTaskRevision(uid, id, group, baseline, proposal) {
+  if (!uid || !id || !baseline) throw new Error("Missing original task.");
+  const ref = doc(db, ...path(uid), id);
+  const next = taskRevision(proposal, group);
+  if (group === "details") {
+    next.title = next.title.trim();
+    if (!next.title) throw new Error("Task title is required.");
+    if (next.dueDate && !isValidDateKey(next.dueDate)) throw new Error("Choose a valid due date.");
+    if (!["", "low", "normal", "high"].includes(next.priority)) throw new Error("Choose a valid priority.");
+  } else if ((next.pageIds.length && !next.pageIds.includes(next.pageId)) ||
+      (!next.pageIds.length && next.pageId)) throw new Error("Check the primary Page.");
+  return runTransaction(db, async tx => {
+    const task = (await tx.get(ref)).data();
+    if (!task || task.deletedAt || task.type !== "task") throw new Error("Task no longer available.");
+    const current = taskRevision(task, group);
+    if (JSON.stringify(current) === JSON.stringify(next)) return;
+    if (JSON.stringify(current) !== JSON.stringify(taskRevision(baseline, group))) {
+      throw new Error("Task changed elsewhere. Copy your draft, then cancel to see the saved version.");
+    }
+    if (group === "links") {
+      for (const pageId of next.pageIds) {
+        if (current.pageIds.includes(pageId)) continue;
+        const page = (await tx.get(doc(db, "users", uid, "pages", pageId))).data();
+        if (!page || page.trashedAt || page.archived) throw new Error("A selected Page is unavailable.");
+      }
+    }
+    tx.update(ref, { ...next, updatedAt: serverTimestamp() });
   });
 }

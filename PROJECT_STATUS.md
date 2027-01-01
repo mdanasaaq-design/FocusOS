@@ -8,9 +8,10 @@ The latest verified GitHub revision is [ff8cba3](https://github.com/mdanasaaq-de
 - Page information and history save together. Page Builder and Settings retain dirty drafts and compare revisions. Tool controls wait for the signed-in owner's confirmed defaults.
 - Node archive checks authoritative parent links. Page item details and Study expose recovery. Study creates core Nodes. Explicit migration after backup retains IDs, values and history. Connected trees over 400 items require review.
 - Page, Node and custom entries share typed controls. An optional checkbox preserves false. A required checkbox must be checked. File references are read-only.
+- Task details and Page links have separate revisions. Editing one leaves the other intact. A stale save keeps the draft and offers cancel to reveal the current record.
 - Mounted creates reuse IDs for Page, Node, capability, goal, progress, time and custom records. Dated Node conflicts retain drafts. History commits with Node mutations.
 
-**Remaining before Phase 8** — shared task conflicts, navigation and trusted-device draft recovery, account isolation, integrated regression checks and the Phase 7 exit review. See [verification evidence](CURRENT_VERIFICATION.md).
+**Remaining before Phase 8** — navigation and trusted-device draft recovery, account isolation, integrated regression checks and the Phase 7 exit review. See [verification evidence](CURRENT_VERIFICATION.md).
 
 ## Earlier engineering evidence
 
