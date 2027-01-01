@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Page recovery regression
+
+PR #101 run 52999801090 on 98a1c45 passed verify but failed browser archive recovery. The Archived Pages button called the Trash handler. After correcting it, local Chromium passed both the archive hierarchy and Page creation journeys (2/2), including a concurrent field edit and explicit reload. Lint completed with 18 warnings. Unit, demo build and Page emulator passed, including stale archive rejection, history replay and schema conflict. Full CI pending.
+
 ## Phase 7 typed edits
 
 Local lint completed with 19 warnings. Unit tests, build (chunk warning), Node and Page emulator suites passed. Two concurrent saves preserved a literal dotted capability key and numeric zero. Retrying succeeded and a stale mixed edit was rejected atomically. Browser coverage pending.

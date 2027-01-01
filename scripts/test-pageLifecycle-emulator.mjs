@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
-import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
@@ -85,8 +85,23 @@ try {
   for (const [id, data] of pages) pageSeed.set(pageRef(db, uid, id), data);
   await pageSeed.commit();
   const fields = doc(db, "users", uid, "pages", "legacy-fields");
-  await setDoc(fields, { values: { "2025-01-01": { score: 1 } } });
-  await pagesApi.setPageValues(uid, "legacy-fields", null, { score: 2 });
+  const schema = [{ id: "score", type: "number", required: true }];
+  await setDoc(fields, { config: { fields: schema }, values: { "2025-01-01": { score: 1 } } });
+  const draft = {
+    pageId: "legacy-fields", attemptId: "field-test", date: "2025-01-01", fromDay: true,
+    fields: schema, baseline: { score: 1 }, values: { score: "2" },
+  };
+  await Promise.all([pagesApi.savePageFields(uid, draft), pagesApi.savePageFields(uid, draft)]);
+  const event = doc(db, "users", uid, "activity", draft.attemptId);
+  assert.deepEqual((await getDoc(event)).data().metadata.values, { score: 2 });
+  const stale = { ...draft, attemptId: "field-conflict", values: { score: 9 } };
+  await assert.rejects(pagesApi.savePageFields(uid, stale), /changed elsewhere/);
+  assert.equal((await getDoc(doc(db, "users", uid, "activity", stale.attemptId))).exists(), false);
+  await assert.rejects(pagesApi.savePageFields(uid, {
+    ...stale, fromDay: false, baseline: { score: 2 }, fields: [{ id: "score", type: "text" }], values: { score: "9" },
+  }), /changed elsewhere/);
+  await deleteDoc(event); // Isolate the exact-count detach fixture below.
+  console.log("PASS Page field promotion, typed atomic history, replay and schema conflicts");
   await pagesApi.setPageValues(uid, "legacy-fields", "2026-12-31", { score: 3 });
   await assert.rejects(pagesApi.setPageValues(uid, "legacy-fields", "2026-12-30", { note: "界".repeat(350000) }), /too large/);
   const saved = (await getDoc(fields)).data();
@@ -105,6 +120,7 @@ try {
   }
   assert.deepEqual(await readDay("2025-01-01"), { score: 4 });
   await assert.rejects(pagesApi.setPageValues(uid, "legacy-fields", "2025-02-29", {}), /Invalid Page date/);
+  await assert.rejects(archivePage(uid, "delete-root", false), /Trash/);
   await assert.rejects(pagesApi.setPageValues(uid, "delete-root", "2026-01-01", {}), /Trash/);
   const history = collection(fields, "values");
   const entries = Array.from({ length: 366 }, (_, index) => ({

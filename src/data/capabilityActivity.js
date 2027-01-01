@@ -5,7 +5,7 @@ import { db } from "../lib/firebase";
 
 const path = (uid) => ["users", uid, "activity"];
 
-function normalizeActivity(activity = {}) {
+export function normalizeActivity(activity = {}) {
   const pageIds = [...new Set([
     ...(Array.isArray(activity.pageIds) ? activity.pageIds : []),
     ...(activity.pageId ? [activity.pageId] : []),

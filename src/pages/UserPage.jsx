@@ -1,16 +1,15 @@
 import FieldInput from "../components/FieldInput.jsx";
 import { useCreateAttempt } from "../application/useCreateAttempt.js";
-import { normalizeFieldValues, getMissingRequiredFields } from "../data/nodeValidation.js";
+import { getMissingRequiredFields } from "../data/nodeValidation.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import { Settings2, Plus, LayoutDashboard, ListTodo, Timer, Clock3, Repeat2, Target, Dumbbell, Scale, BarChart3, StickyNote, CalendarDays, Bell, Table2, FolderKanban, FileText, Trash2, Folder } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribePage, subscribePageDay, subscribePages, addPage, setPageValues } from "../data/pages";
+import { subscribePage, subscribePageDay, subscribePages, addPage, savePageFields } from "../data/pages";
 import { subscribeUserCapabilities } from "../data/userCapabilities";
-import { addCapabilityActivity, restoreCapabilityActivity, softDeleteCapabilityActivity, subscribeCapabilityActivity, updateCapabilityActivity } from "../data/capabilityActivity";
+import { restoreCapabilityActivity, softDeleteCapabilityActivity, subscribeCapabilityActivity, updateCapabilityActivity } from "../data/capabilityActivity";
 import { subscribeNodes, addNode } from "../data/nodes";
 import { useToday } from "../lib/useToday";
-import { todayKey } from "../lib/dates";
 import { CAPABILITIES, normalizeCapabilities } from "../modules/capabilities";
 import PageCapabilityRuntime from "../components/PageCapabilityRuntime";
 import { getToolDefinition } from "../tools/registry.js";
@@ -31,6 +30,13 @@ function capabilityPath(pageId, key) {
 }
 
 export default function UserPage() {
+  const { user } = useAuth();
+  const { pageId } = useParams();
+  return <PageView key={JSON.stringify([user?.uid, pageId])} />;
+}
+
+function PageView() {
+  const writeFields = useCreateAttempt(savePageFields, "attemptId");
   const writeNode = useCreateAttempt(addNode, "nodeId");
   const writePage = useCreateAttempt(addPage, "pageId");
   const { pageId, viewKey } = useParams();
@@ -40,7 +46,8 @@ export default function UserPage() {
   const [nodes, setNodes] = useState([]);
   const [pages, setPages] = useState([]);
   const [childName, setChildName] = useState("");
-  const [values, setValues] = useState(null);
+  const [daily, setDaily] = useState(null);
+  const [draft, setDraft] = useState(null);
   const [newChild, setNewChild] = useState("");
   const [saving, setSaving] = useState(false);
   const [fieldSaved, setFieldSaved] = useState(false);
@@ -77,15 +84,15 @@ export default function UserPage() {
   const today = useToday(configuredTimeZone());
   useEffect(() => {
     if (!user || !page || page.id !== pageId) return;
-    if (page.fieldValues || !page.config?.fields?.length) {
-      setValues(page.fieldValues ?? {});
-      return;
-    }
-    setValues(null);
-    return subscribePageDay(user.uid, pageId, today, page.values, setValues,
+    if (page.fieldValues || !page.config?.fields?.length) return;
+    return subscribePageDay(user.uid, pageId, today, page.values,
+      values => setDaily({ date: today, values }),
       err => setError(err.message || "Unable to load daily fields."));
   }, [user, page, pageId, today]);
-  const fields = Array.isArray(config.fields) ? config.fields : [];
+  const current = page?.fieldValues ?? (daily?.date === today ? daily.values : null);
+  const fields = draft?.fields ?? (Array.isArray(config.fields) ? config.fields : []);
+  const values = draft?.values ?? current;
+  const source = draft ?? { pageId, fields, baseline: current, date: today, fromDay: !page?.fieldValues };
   const capabilities = normalizeCapabilities(config.capabilities);
   const children = useMemo(() => nodes.filter((node) => node.pageId === pageId && !node.archived && !node.trashedAt), [nodes, pageId]);
   const childPages = useMemo(() => pages.filter((item) => item.parentId === pageId && !item.archived && !item.trashedAt), [pages, pageId]);
@@ -121,15 +128,10 @@ export default function UserPage() {
     setSaving(true);
     setError("");
     try {
-      const normalized = normalizeFieldValues(fields, values);
-      await setPageValues(user.uid, page.id, null, normalized);
+      await writeFields(user.uid, { ...source, values });
+      setDraft(null);
       setError("");
       setFieldSaved(true);
-      try {
-        await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values: normalized } });
-      } catch (historyError) {
-        setError(historyError.message || "Page information was saved, but its history entry could not be recorded.");
-      }
     } catch (err) {
       setError(err.message || "Unable to save Page fields.");
     } finally { setSaving(false); }
@@ -189,7 +191,12 @@ export default function UserPage() {
             {fields.length > 0 && values !== null && (
               <section className="card p-6">
                 <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_auto] gap-2 mb-4"><input value={historyQuery} onChange={(e) => setHistoryQuery(e.target.value)} placeholder="Search history…" aria-label="Search Page history" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><select value={historyCapability} onChange={(e) => setHistoryCapability(e.target.value)} aria-label="Filter history by capability" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All capabilities</option>{historyCapabilities.map((key) => <option key={key} value={key}>{key}</option>)}</select><select value={historyStatus} onChange={(e) => setHistoryStatus(e.target.value)} aria-label="Filter history by status" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All statuses</option>{historyStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</select><button type="button" onClick={() => { setHistoryQuery(""); setHistoryCapability("all"); setHistoryStatus("all"); }} className="rounded-lg border border-ink-600 px-3 py-2 text-xs hover:bg-ink-800">Reset</button></div><div className="flex items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold">Page information</h2><p className="text-xs text-parchment-300/50 mt-1">Your configured fields.</p></div><div className="flex items-center gap-3"><button type="button" onClick={saveFields} disabled={saving} className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">{saving ? "Saving…" : "Save"}</button>{fieldSaved && <span role="status" className="text-xs text-emerald-300">Page information saved.</span>}</div></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{fields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput disabled={saving} field={field} value={values[field.id]} onChange={(value) => { setValues((current) => ({ ...current, [field.id]: value })); setFieldSaved(false); setFieldErrors((current) => ({ ...current, [field.id]: "" })); }}/>{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">{field.unit}</span>}{fieldErrors[field.id] && <span className="block text-[11px] text-clay-300 mt-1" role="alert">{fieldErrors[field.id]}</span>}</label>)}</div>
+                {draft && <button type="button" disabled={saving} className="underline text-xs mb-3" onClick={() => {
+                  setDraft(null);
+                  setError("");
+                  setFieldErrors({});
+                }}>Discard draft and reload</button>}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{fields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput disabled={saving} field={field} value={values[field.id]} onChange={(value) => { setDraft({ ...source, values: { ...values, [field.id]: value } }); setFieldSaved(false); setFieldErrors((current) => ({ ...current, [field.id]: "" })); }}/>{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">{field.unit}</span>}{fieldErrors[field.id] && <span className="block text-[11px] text-clay-300 mt-1" role="alert">{fieldErrors[field.id]}</span>}</label>)}</div>
               </section>
             )}
 

@@ -214,3 +214,7 @@ A recurring task may store nextOccurrenceId on the parent activity. A transactio
 New shared habit and habit-log IDs use the standalone deterministic identity even when a Page starts the import. Existing Page-specific and auto-ID destinations are reused by source metadata. Each transaction reads the destination and only adds missing Page links on a matching record. An unrelated destination aborts the import without a completion marker. Existing soft-deleted records stay deleted. No old IDs are rewritten or duplicates automatically merged.
 
 Settings uses count aggregations and the habit screen reads only meta/habitList and the relevant migration marker. Imports require server reads. The matching query uses the default single-field index on metadata.migratedFrom. Explicit imports still read all source rows and matching migration records. Recovery is a retry of the same import after connectivity returns or the identity conflict is reviewed.
+
+### Phase 7 editor writes
+
+Page information saves compare the original fields and values in a transaction, preserving extra keys. When promoting a legacy day, read its dated document first and preserve both historical sources. Write the current map and the owner activity snapshot together using the mounted attempt ID. Dated Node edits compare changed keys against their original values. A capability key such as `meal.tags` is a single map key. A stale conflicting edit aborts the transaction. Neither path needs a bulk conversion of old numeric strings.

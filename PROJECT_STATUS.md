@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 7 · Page saves and archive recovery
+
+Page information now saves with its history entry in one transaction. Remote field or schema changes leave the mounted draft available for review. The archive control uses the archive operation, and stale archive actions reject trashed Pages. Page Builder configuration and settings still need conflict checks.
+
 ## Phase 7 · field editing
 
 Page, Node and custom record editors share typed controls. Node editors retain mounted drafts across unrelated snapshots and report conflicting writes. Page drafts, tool settings readiness, Study compatibility and offline recovery remain open.

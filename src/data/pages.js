@@ -1,4 +1,6 @@
 import { addDoc, collection, doc, getDoc, getDocs, getDocsFromServer, limit, onSnapshot, query, serverTimestamp, runTransaction, updateDoc, where, writeBatch } from "firebase/firestore";
+import { normalizeActivity } from "./capabilityActivity.js";
+import { normalizeFieldValues } from "./nodeValidation.js";
 import { documentBytes } from "./backupCodec.js";
 import { isValidDateKey } from "../lib/dates.js";
 import { db } from "../lib/firebase";
@@ -102,7 +104,12 @@ export async function updatePage(uid, pageId, data = {}) {
 }
 
 export async function archivePage(uid, pageId, archived = true) {
-  return updatePage(uid, pageId, { archived, ...(archived ? {} : { trashedAt: null }) });
+  const ref = doc(db, ...pagesPath(uid, pageId));
+  return runTransaction(db, async tx => {
+    const snapshot = await tx.get(ref);
+    if (!snapshot.exists() || snapshot.data().trashedAt) throw new Error("Page is missing or in Trash.");
+    tx.update(ref, { archived, updatedAt: serverTimestamp() });
+  });
 }
 
 function sameTrashAction(root, page) {
@@ -284,9 +291,47 @@ export function subscribePageDay(uid, pageId, dateKey, legacyValues, cb, onError
   }, onError);
 }
 
+// Compare persisted maps without depending on Firestore's field ordering.
+function sameData(a, b) {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && sameData(a[k], b[k]));
+}
+
+export async function savePageFields(uid, { pageId, attemptId, date, fields, baseline, values, fromDay }) {
+  if (!uid || !pageId || !attemptId || !isValidDateKey(date)) throw new Error("Invalid Page save.");
+  const ref = doc(db, ...pagesPath(uid, pageId));
+  const event = doc(db, "users", uid, "activity", attemptId);
+  const normalized = normalizeFieldValues(fields, values);
+  return runTransaction(db, async tx => {
+    const existing = (await tx.get(event)).data();
+    if (existing) {
+      if (existing.pageId !== pageId || existing.type !== "field_snapshot") throw new Error("Page save ID in use.");
+      return;
+    }
+    const page = (await tx.get(ref)).data();
+    if (!page || page.trashedAt || page.archived) throw new Error("This Page is unavailable.");
+    let current = page.fieldValues;
+    if (fromDay && current == null) {
+      const day = await tx.get(dailyRef(uid, pageId, date));
+      current = day.exists() ? day.data().values : page.values?.[date] ?? {};
+    }
+    if (!sameData(page.config?.fields ?? [], fields) || !sameData(current, baseline)) {
+      throw new Error("Page fields changed elsewhere. Copy your edits before discarding this draft.");
+    }
+    const fieldValues = { ...current, ...normalized };
+    const activity = normalizeActivity({
+      pageId, capability: "page", type: "field_snapshot", title: "Page fields saved",
+      date, status: "completed", metadata: { values: normalized },
+    });
+    tx.update(ref, { fieldValues, updatedAt: serverTimestamp() });
+    tx.set(event, { ...activity, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  });
+}
+
 export async function setPageValues(uid, pageId, dateKey, values) {
   const ref = doc(db, ...pagesPath(uid, pageId));
-  if (dateKey == null) return updateDoc(ref, { fieldValues: values, updatedAt: serverTimestamp() });
   const day = dailyRef(uid, pageId, dateKey);
   if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("Invalid Page values.");
   documentBytes(uid, ["pages", pageId, "values", dateKey], { values });

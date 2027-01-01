@@ -530,6 +530,30 @@ test.describe("ClarityOS core regression", () => {
     await expect(page.getByLabel(/Reference code/)).toHaveValue("FOCUS-001", { timeout: 15000 });
     await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
     await expect(page.getByPlaceholder("Task name")).toBeVisible({ timeout: 15000 });
+
+    // Another client edits this Page after the local user begins typing.
+    await field.fill("LOCAL-DRAFT");
+    const auth = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: EMAIL, password: PASSWORD, returnSecureToken: true }),
+    });
+    expect(auth.ok).toBeTruthy();
+    const identity = await auth.json();
+    const ref = "http://127.0.0.1:8080/v1/projects/demo-focusos/databases/(default)/documents/users/" + identity.localId + "/pages/" + pageId;
+    const headers = { Authorization: "Bearer " + identity.idToken, "Content-Type": "application/json" };
+    const snapshot = await (await fetch(ref, { headers })).json();
+    const fieldValues = snapshot.fields.fieldValues;
+    const reference = Object.values(fieldValues.mapValue.fields).find(entry => entry.stringValue === "FOCUS-001");
+    reference.stringValue = "REMOTE-EDIT";
+    const update = await fetch(ref + "?updateMask.fieldPaths=fieldValues", {
+      method: "PATCH", headers, body: JSON.stringify({ fields: { fieldValues } }),
+    });
+    expect(update.ok).toBeTruthy();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText(/Page fields changed elsewhere/)).toBeVisible();
+    await expect(field).toHaveValue("LOCAL-DRAFT");
+    await page.getByRole("button", { name: "Discard draft and reload" }).click();
+    await expect(field).toHaveValue("REMOTE-EDIT");
   });
 
   test("Trash restores Page subtrees and permanent deletion preserves underlying records", async ({ page }) => {

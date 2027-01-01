@@ -1,5 +1,9 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Phase 7 Page recovery
+
+Separated restoring archived Pages from restoring Trash. Page fields and history now save together, with conflict detection and explicit discard.
+
 ## Phase 7 field controls
 
 Tags remain editable until save. New numeric entries retain numeric types. Dated Node saves protect concurrent edits and offer explicit reload on conflicts. Existing file references remain read-only.
