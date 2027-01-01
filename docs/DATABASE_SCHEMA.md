@@ -224,3 +224,7 @@ Page information saves compare the original fields and values in a transaction, 
 ### Node child admission
 
 An optional opaque `childRevision` changes on the direct parent in the same transaction as adding, moving in or restoring a child. Archive compares this revision across the server tree read and transaction to reject a concurrent admission. Older clients that omit the revision cannot supply this guarantee. Existing IDs, links and dated subcollections are unchanged. Archive currently reads the namespace to validate authoritative parent links.
+
+### Study namespace compatibility
+
+The Study route creates core Nodes. For existing Nodes whose `moduleKey` equals `study`, the owner can explicitly move them after backup. The operation reads 100 at a time, verifies the source graph and updates a connected tree in one transaction. It keeps every document ID and subcollection in place. `studyOrigin` stores the original namespace, parent and cached path. The new path derives from parent IDs. No background migration runs. Trees larger than 400 items, missing parents, cycles and occupied origin metadata require review. Close older clients before migration to prevent concurrent legacy writes. This operation does not convert separate studyPrograms, studySubjects or studyContents collections.

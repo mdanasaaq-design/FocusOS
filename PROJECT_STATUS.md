@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 7 · Study compatibility
+
+Study creates shared Nodes and offers an explicit move for older Study Nodes after backup. Each tree keeps its identifiers and histories. Trees over 400 Nodes require review. No live migration has run.
+
 ## Phase 7 · Page subtrees
 
 Page archive now follows the subtree policy and preserves earlier independent actions. Interrupted archive can be reversed from the archived root. Study compatibility remains open.

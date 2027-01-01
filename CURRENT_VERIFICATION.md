@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Study compatibility checks
+
+Local lint completed with 17 warnings. Unit suite and demo build passed. The authenticated emulator rejected a missing ancestor before conversion, preserved original IDs, fields, links, values and activity and reported zero moves on replay. Chromium created a shared Study Node, archived it, reloaded, restored it and opened its original URL (1/1, 17.5 s). No production migration ran.
+
 ## Page subtree archive checks
 
 A 202-Page fake tree survived injected second-chunk failures in archive and restore. The Page emulator preserved independent archives and Trash. Lint completed with 17 warnings. Unit suite, demo build and two Chromium journeys passed (33.8 s). A concurrent tree move across multiple chunks remains a separate risk.

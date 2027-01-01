@@ -203,6 +203,31 @@ try {
     throw new Error("Reparent changed an unrelated root Node.");
   }
 
+  const { migrateStudyNodes } = await vite.ssrLoadModule("/src/data/studyMigration.js");
+  const legacy = id => doc(db, "users", uid, "nodes", id);
+  const sourceNode = { moduleKey: "study", name: "Notes", parentId: "old-root", path: ["bad-cache"],
+    fields: [{ id: "score", type: "number" }], pageId: "project", pageIds: ["project", "other"] };
+  await setDoc(legacy("old-child"), sourceNode);
+  await assert.rejects(migrateStudyNodes(uid), /does not exist/);
+  assert.deepEqual((await getDoc(legacy("old-child"))).data(), sourceNode);
+  await setDoc(legacy("old-root"), { moduleKey: "study", name: "Course", parentId: null, path: [] });
+  const valuesRef = doc(legacy("old-child"), "values", "2027-01-01");
+  const activityRef = doc(legacy("old-child"), "activity", "note");
+  const external = doc(db, "users", uid, "activity", "study-link");
+  await setDoc(valuesRef, { values: { score: 75 } });
+  await setDoc(activityRef, { message: "Earlier note" });
+  await setDoc(external, { nodeId: "old-child" });
+  assert.equal(await migrateStudyNodes(uid), 2);
+  assert.equal(await migrateStudyNodes(uid), 0);
+  assert.deepEqual((await getDoc(legacy("old-child"))).data(), {
+    ...sourceNode, moduleKey: "core", path: ["old-root"],
+    studyOrigin: { moduleKey: "study", path: ["bad-cache"], parentId: "old-root" },
+  });
+  assert.equal((await getDoc(valuesRef)).data().values.score, 75);
+  assert.equal((await getDoc(activityRef)).data().message, "Earlier note");
+  assert.equal((await getDoc(external)).data().nodeId, "old-child");
+  console.log("PASS Study migration preserves identities, links, history and values after retry");
+
   // A second authenticated owner cannot bind new Page or Node children
   // to parent IDs that exist only inside the first owner's private subtree.
   const { addPage } = await vite.ssrLoadModule("/src/data/pages.js");

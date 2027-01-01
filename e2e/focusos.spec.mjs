@@ -831,6 +831,27 @@ test.describe("ClarityOS core regression", () => {
     await expect(preservedRecord).toHaveAttribute("data-record-id", recordId);
   });
 
+  test("Study creates a shared Node and recovers it after reload", async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page);
+    await page.goto("/study");
+    const name = "Course " + Date.now();
+    await page.getByPlaceholder("e.g. Neural Networks").fill(name);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("link", { name: "Open node" }).click();
+    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    const path = new URL(page.url()).pathname;
+    await page.getByRole("button", { name: "Archive item" }).click();
+    await expect(page.getByRole("button", { name: "Restore item" })).toBeEnabled();
+    await page.goto("/study");
+    await page.reload();
+    await page.getByText("Archived items", { exact: true }).click();
+    const row = page.locator("details > div").filter({ hasText: name });
+    await row.getByRole("button", { name: "Restore" }).click();
+    await page.getByRole("button", { name: new RegExp(name) }).click();
+    await expect(page.getByRole("link", { name: "Open node" })).toHaveAttribute("href", path);
+  });
+
   test("Page archive and restore preserve the Page and its child hierarchy", async ({ page }) => {
     await login(page);
 

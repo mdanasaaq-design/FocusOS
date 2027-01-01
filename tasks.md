@@ -4,7 +4,7 @@
 
 - [x] P7 archive Page subtrees with independent recovery and interruption coverage.
 - [x] P7 expose Node archive and restore on Page items and enforce hierarchy ordering.
-- [ ] P7 converge Study on core Nodes with recoverable legacy compatibility.
+- [x] P7 converge Study on core Nodes with recoverable legacy compatibility.
 - [x] P7 protect Page information drafts and commit typed history with the edit.
 - [x] P7 protect Page configuration across snapshots.
 - [x] P7 guard tool defaults and runtime until settings load.
