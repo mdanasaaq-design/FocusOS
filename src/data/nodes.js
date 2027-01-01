@@ -125,7 +125,7 @@ export async function getNode(uid, nodeId) {
   return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
-export async function updateNode(uid, nodeId, data) {
+export async function updateNode(uid, nodeId, data, baseline) {
   if (data.parentId !== undefined || data.path !== undefined || data.moduleKey !== undefined) {
     throw new Error(
       "updateNode: cannot change parentId/path/moduleKey here — use reparentNode() for parent changes."
@@ -135,8 +135,7 @@ export async function updateNode(uid, nodeId, data) {
     throw new Error("updateNode: name is required and must be a non-empty string.");
   }
   const patch = { updatedAt: serverTimestamp() };
-  const changes = Object.keys(data).filter((key) => !["parentId", "path", "moduleKey"].includes(key));
-  if (data.name !== undefined) patch.name = data.name;
+  if (data.name !== undefined) patch.name = data.name.trim();
   if (data.description !== undefined || data.icon !== undefined || data.color !== undefined) {
     Object.assign(patch, normalizeNodeIdentity(data));
   }
@@ -146,10 +145,19 @@ export async function updateNode(uid, nodeId, data) {
   if (data.capabilityConfig !== undefined) patch.capabilityConfig = data.capabilityConfig && typeof data.capabilityConfig === "object" && !Array.isArray(data.capabilityConfig) ? data.capabilityConfig : {};
   if (data.presentation !== undefined) patch.presentation = normalizeNodePresentation(data);
   if (data.fields !== undefined) patch.fields = normalizeFields(data.fields);
-  const batch = writeBatch(db);
-  batch.update(doc(db, ...nodesPath(uid, nodeId)), patch);
-  if (changes.length) stageNodeActivity(batch, uid, nodeId, { type: "updated", message: `Updated node settings.`, changes });
-  return batch.commit();
+  const ref = doc(db, ...nodesPath(uid, nodeId));
+  return runTransaction(db, async tx => {
+    const current = (await tx.get(ref)).data();
+    if (!current || current.archived) throw new Error("Restore this Node before editing.");
+    const changedKeys = Object.keys(patch).filter(key =>
+      key !== "updatedAt" && JSON.stringify(current[key]) !== JSON.stringify(patch[key]));
+    if (!changedKeys.length) return;
+    if (baseline && changedKeys.some(key => JSON.stringify(current[key]) !== JSON.stringify(baseline[key]))) {
+      throw new Error("Identity changed elsewhere. Copy your draft before cancelling to load the new version.");
+    }
+    tx.update(ref, patch);
+    stageNodeActivity(tx, uid, nodeId, { type: "updated", message: "Updated node settings.", changes: changedKeys });
+  });
 }
 
 // A child entering the active tree changes its parent's revision. This

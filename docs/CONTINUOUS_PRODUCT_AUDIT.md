@@ -1,5 +1,9 @@
 # ClarityOS — Continuous Product, Architecture and Release Audit
 
+## Phase 7 review status
+
+The findings below describe the original audit baseline. For current implementation and test results see [current verification](../CURRENT_VERIFICATION.md). The draft covers action-scoped Page recovery, shared typed input, revision checks, task drafts, owner settings and explicit Study conversion. Device recovery is limited to opted-in new-task drafts. Full offline startup and the other planner acceptance scenarios remain open.
+
 **[Expanded V1](../prd.md#expanded-v1-planner)** — Track dropped or duplicated history at page boundaries, repeated capture, overlap, daylight-saving changes, stale layout saves and offline account leakage. Require reproducible evidence before closing each risk.
 
 **Status:** Phase 0 baseline audit exit passed; current findings and ownership are governed by the active roadmap.  

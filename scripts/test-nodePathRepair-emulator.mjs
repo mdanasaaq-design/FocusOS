@@ -98,7 +98,10 @@ try {
   const { addUserCapability, updateUserCapability } = await vite.ssrLoadModule("/src/data/userCapabilities.js");
   const nodeAttempt = { nodeId: "repeatable", name: "Before retry" };
   await Promise.all([addNode(uid, nodeAttempt), addNode(uid, nodeAttempt)]);
-  await updateNode(uid, nodeAttempt.nodeId, { name: "Edited" });
+  const revision = await getNode(uid, nodeAttempt.nodeId);
+  await updateNode(uid, nodeAttempt.nodeId, { name: " Edited " }, revision);
+  await updateNode(uid, nodeAttempt.nodeId, { name: "Edited" }, revision);
+  await assert.rejects(updateNode(uid, nodeAttempt.nodeId, { name: "Lost edit" }, revision), /changed elsewhere/);
   await addNode(uid, nodeAttempt);
   assert.equal((await getNode(uid, nodeAttempt.nodeId)).name, "Edited");
   const history = await getDocs(collection(db, "users", uid, "nodes", nodeAttempt.nodeId, "activity"));

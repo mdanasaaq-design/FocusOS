@@ -868,7 +868,71 @@ test.describe("ClarityOS core regression", () => {
     await expect(preservedRecord).toHaveAttribute("data-record-id", recordId);
   });
 
-  test("Study creates a shared Node and recovers it after reload", async ({ page }) => {
+  test("typed Node values preserve numeric zero and tags and reject stale saves", async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page);
+    const response = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: EMAIL, password: PASSWORD, returnSecureToken: true }),
+    });
+    expect(response.ok).toBeTruthy();
+    const identity = await response.json();
+    const headers = { Authorization: "Bearer " + identity.idToken, "Content-Type": "application/json" };
+    const id = "typed-" + Date.now();
+    const ref = "http://127.0.0.1:8080/v1/projects/demo-focusos/databases/(default)/documents/users/" + identity.localId + "/nodes/" + id;
+    const schema = [
+      ["duration", "Minutes"], ["number", "Score"], ["percentage", "Percent"], ["tags", "Topics"],
+      ["date", "Start date"], ["time", "Start time"], ["url", "Resource"], ["checkbox", "Confirmed"],
+    ].map(([type, name]) => ({ mapValue: { fields: {
+      id: { stringValue: type }, type: { stringValue: type }, name: { stringValue: name }, required: { booleanValue: true },
+    } } }));
+    const seed = await fetch(ref, { method: "PATCH", headers, body: JSON.stringify({ fields: {
+      name: { stringValue: id }, moduleKey: { stringValue: "core" }, parentId: { nullValue: null },
+      fields: { arrayValue: { values: schema } },
+    } }) });
+    expect(seed.ok).toBeTruthy();
+    await page.goto("/pages/node/" + id);
+    const field = name => page.getByLabel(name, { exact: true });
+    await field("Minutes").fill("20");
+    await field("Score").fill("0");
+    await field("Percent").fill("101");
+    await field("Topics").pressSequentially("Math, Review");
+    await field("Start date").fill("2028-02-29");
+    await field("Start time").fill("08:15");
+    await field("Resource").fill("https://example.org");
+    const save = page.getByRole("button", { name: "Save node data" });
+    await save.click();
+    await expect(page.getByRole("alert")).toContainText("Percent");
+    await field("Percent").fill("80");
+    await save.click();
+    await expect(page.getByRole("alert")).toContainText("Confirmed");
+    await field("Confirmed").check();
+    await save.click();
+    await expect(page.getByText("Node data saved ✓")).toBeVisible();
+    const day = await page.locator('input[type="date"]').first().inputValue();
+    const url = ref + "/values/" + day;
+    const record = await (await fetch(url, { headers })).json();
+    const stored = record.fields.values.mapValue.fields;
+    expect(stored.number.integerValue).toBe("0");
+    expect(stored.duration.integerValue).toBe("20");
+    expect(stored.tags.arrayValue.values.map(item => item.stringValue)).toEqual(["Math", "Review"]);
+    await page.reload();
+    await expect(field("Score")).toHaveValue("0");
+    await expect(field("Confirmed")).toBeChecked();
+    await field("Score").fill("12");
+    stored.number = { integerValue: "55" };
+    const changed = await fetch(url + "?updateMask.fieldPaths=values", {
+      method: "PATCH", headers, body: JSON.stringify({ fields: { values: record.fields.values } }),
+    });
+    expect(changed.ok).toBeTruthy();
+    await save.click();
+    await expect(page.getByRole("alert")).toContainText("changed elsewhere");
+    await expect(field("Score")).toHaveValue("12");
+    await page.getByRole("button", { name: "Discard draft and reload" }).click();
+    await expect(field("Score")).toHaveValue("55");
+  });
+
+  test("Study creates a shared Node and recovers it after reload", async ({ page, browser }) => {
     test.setTimeout(60000);
     await login(page);
     await page.goto("/study");
@@ -878,6 +942,24 @@ test.describe("ClarityOS core regression", () => {
     await page.getByRole("link", { name: "Open node" }).click();
     await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     const path = new URL(page.url()).pathname;
+    await page.getByRole("button", { name: "Identity", exact: true }).click();
+    await page.getByRole("textbox", { name: "Description", exact: true }).fill("Unfinished description");
+    const other = await browser.newPage({ baseURL: new URL(page.url()).origin });
+    try {
+      await login(other);
+      await other.goto(path);
+      await other.getByRole("button", { name: "Identity", exact: true }).click();
+      await other.getByRole("textbox", { name: "Description", exact: true }).fill("Edited on another device");
+      await other.getByRole("button", { name: "Save identity" }).click();
+      await expect(other.getByText("Node identity saved ✓")).toBeVisible();
+    } finally {
+      await other.close();
+    }
+    await expect(page.getByText("Edited on another device", { exact: true })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Description", exact: true })).toHaveValue("Unfinished description");
+    await page.getByRole("button", { name: "Save identity" }).click();
+    await expect(page.getByText(/Identity changed elsewhere/)).toBeVisible();
+    await page.getByRole("button", { name: "Cancel identity changes" }).click();
     await page.getByRole("button", { name: "Archive item" }).click();
     await expect(page.getByRole("button", { name: "Restore item" })).toBeEnabled();
     await page.goto("/study");

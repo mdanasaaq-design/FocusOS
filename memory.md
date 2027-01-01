@@ -41,7 +41,7 @@
 - FocusOS is a configurable Personal Operating System, not a student/timetable/Pomodoro app.
 - Fixed system areas: Dashboard, Pages, Calendar and Settings; Tools are discoverable through the Tool Launcher and can run standalone or as Page views.
 - Pages are user-facing workspaces; Nodes are general-purpose organizational entities. Page and Node hierarchies are distinct.
-- `core` is the accepted universal Node namespace for Study/Work. `study` remains a legacy namespace pending the preservation-first, idempotent Phase 7 migration under D-019.
+- `core` is the accepted universal Node namespace for Study/Work. `study` is a legacy namespace. Explicit Phase 7 migration retains original IDs, relationships and history.under D-019.
 - Capabilities define behavior; Tools are reusable applications; operational records remain separate from both. A record displayed in multiple views should remain the same underlying record.
 - Firestore data is owner-scoped under `users/{uid}`. Backup/restore is additive and preserves source data; no destructive migration without explicit approval.
 - Product defaults and behavior are governed by accepted D-020/D-021/D-023: device-detected timezone for new accounts with Asia/Kolkata fallback, English fully supported with other languages marked partial, and Gregorian primary calendar with optional secondary Hijri display.

@@ -2,7 +2,7 @@
 
 ## Phase 7 · active
 
-The latest verified GitHub revision is [ff8cba3](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53123112036). Later changes require their own CI. Current work stays on draft PR #101. Phase 4 is parked. No deployment, merge, live migration or billing change is authorized.
+The latest verified GitHub revision is [6bff79d](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124117799). Later changes require their own CI. Current work stays on draft PR #101. Phase 4 is parked. No deployment, merge, live migration or billing change is authorized.
 
 - Page archive and Trash use separate operation IDs. Child-first recovery keeps earlier actions intact. Local tests cover interrupted batches and independent descendants.
 - Page information and history save together. Page Builder and Settings retain dirty drafts and compare revisions. Tool controls wait for the signed-in owner's confirmed defaults.
@@ -13,7 +13,7 @@ The latest verified GitHub revision is [ff8cba3](https://github.com/mdanasaaq-de
 
 - New-task drafts can be stored on an opted-in private browser. Retry is explicit and owner-scoped. Cold offline Today and richer sync remain unverified.
 
-**Remaining before Phase 8** — account isolation, integrated regression checks and the Phase 7 exit review. See [verification evidence](CURRENT_VERIFICATION.md).
+**Remaining before Phase 8** — integrated regression checks and the Phase 7 exit review. See [verification evidence](CURRENT_VERIFICATION.md).
 
 ## Earlier engineering evidence
 

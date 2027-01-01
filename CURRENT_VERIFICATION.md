@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Node revision candidate
+
+PR #101 [run 53124117799](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124117799) passed on 6bff79d. Newer local lint completed with 15 warnings. Unit, demo build and Node emulator passed. Chromium validated typed values, numeric zero, tags and required checks, stale value rejection, competing identity edits, explicit cancellation and archive recovery (2/2, 39.9 s). The first identity assertion used label text that changed after input. The rerun used the accessible textbox name. Full Phase 7 CI pending.
+
 ## Task recovery checks
 
 Local lint completed with 16 warnings. The unit suite, demo build, shared-record emulator and four Chromium journeys passed (40.9 s). Tests covered opt-in only, placement separation, stale-device revision rejection, account switch, offline submission followed by online reload and explicit retry, one visible record, logout clearing and Page association. Full offline boot remains untested.

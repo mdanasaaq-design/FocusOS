@@ -29,7 +29,7 @@ function NodeView() {
   const [customCapabilities, setCustomCapabilities] = useState([]);
   const [dateKey, setDateKey] = useState(todayKey);
   const [message, setMessage] = useState("");
-  const [editingIdentity, setEditingIdentity] = useState(false);
+  const [editingIdentity, setEditingIdentity] = useState(null);
   const [identity, setIdentity] = useState({ name: "", description: "", icon: "◆", color: "#428475" });
   const [capabilityDraft, setCapabilityDraft] = useState([]);
   const [savingIdentity, setSavingIdentity] = useState(false);
@@ -55,11 +55,16 @@ function NodeView() {
   const children = useMemo(() => node ? childrenOf(nodes, node.id).filter(child => !child.archived) : [], [nodes, node]);
   const parent = useMemo(() => node?.parentId ? nodes.find((item) => item.id === node.parentId) : null, [nodes, node]);
 
-  useEffect(() => {
-    if (!node || editingIdentity) return;
+  function toggleIdentity() {
+    setMessage("");
+    if (editingIdentity) {
+      setEditingIdentity(null);
+      return;
+    }
     setIdentity({ name: node.name || "", description: node.description || "", icon: node.icon || "◆", color: node.color || "#428475" });
     setCapabilityDraft(Array.isArray(node.capabilities) ? node.capabilities : []);
-  }, [node, editingIdentity]);
+    setEditingIdentity(node);
+  }
 
   const capabilityLabels = useMemo(() => {
     const customMap = new Map(customCapabilities.map((capability) => [userCapabilityKey(capability.id), capability.name]));
@@ -70,11 +75,11 @@ function NodeView() {
   }, [node, customCapabilities]);
 
   async function saveIdentity() {
-    if (!identity.name.trim()) return;
+    if (!identity.name.trim()) { setMessage("Enter a name."); return; }
     setSavingIdentity(true); setMessage("");
     try {
-      await updateNode(user.uid, node.id, { ...identity, capabilities: capabilityDraft });
-      setEditingIdentity(false); setMessage("Node identity saved ✓");
+      await updateNode(user.uid, node.id, { ...identity, capabilities: capabilityDraft }, editingIdentity);
+      setEditingIdentity(null); setMessage("Node identity saved ✓");
     } catch (error) { setMessage(error.message || "Unable to save node identity."); }
     finally { setSavingIdentity(false); }
   }
@@ -106,11 +111,11 @@ function NodeView() {
             <div className="min-w-0"><p className="text-xs text-brass-500 uppercase tracking-wider">Page</p><h1 className="text-2xl font-display font-semibold truncate">{node.name}</h1>{node.description && <p className="text-sm text-parchment-300/65 mt-1 max-w-2xl">{node.description}</p>}<div className="flex flex-wrap gap-2 mt-3">{capabilityLabels.map((capability) => <CapabilityBadge key={capability.key} label={capability.label} />)}{capabilityLabels.length === 0 && <span className="text-xs text-parchment-300/50">No capabilities attached yet.</span>}</div></div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled={archiving || editingIdentity} onClick={changeArchive}
+            <button type="button" disabled={archiving || Boolean(editingIdentity)} onClick={changeArchive}
               className="rounded-lg border border-ink-600 px-3 py-2 text-sm disabled:opacity-50">
               {node.archived ? "Restore item" : "Archive item"}
             </button>
-            <button type="button" disabled={node.archived} onClick={() => setEditingIdentity((current) => !current)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Palette size={14} /> Identity</button><button type="button" onClick={() => navigate(node.pageId ? `/pages?edit=${node.pageId}` : "/pages")} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Settings2 size={14} /> Configure page</button></div>
+            <button type="button" disabled={savingIdentity || (node.archived && !editingIdentity)} onClick={toggleIdentity} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Palette size={14} /> {editingIdentity ? "Cancel identity changes" : "Identity"}</button><button type="button" onClick={() => navigate(node.pageId ? `/pages?edit=${node.pageId}` : "/pages")} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Settings2 size={14} /> Configure page</button></div>
         </div>
 
         {node.archived && <p role="status">Archived. Restore this item to edit its data.</p>}
@@ -136,7 +141,7 @@ function NodeView() {
               ))}
             </div>
           </div>
-          <div className="md:col-span-2 flex justify-end"><button type="button" onClick={saveIdentity} disabled={savingIdentity} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save identity"}</button></div>
+          <div className="md:col-span-2 flex justify-end"><button type="button" onClick={saveIdentity} disabled={savingIdentity || node.archived} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save identity"}</button></div>
         </div>}
       </header>
 
