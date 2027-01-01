@@ -75,9 +75,9 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Commit Node history with creation, update, archive and authoritative move (AUD-055).
 - [x] Reuse per-form IDs for Page, Node, goal, custom Activity and capability creation (AUD-031/AUD-046).
 - [ ] Verify edited and retried forms through the browser and cover draft recovery on navigation.
-- [ ] Universal Node archive/restore and idempotent Study migration (D-019/AUD-036/AUD-038).
+- [x] Universal Node archive/restore and idempotent Study migration (D-019/AUD-036/AUD-038).
 - [ ] Shared typed custom-field rendering/validation; preserve dirty drafts and define conflict/reload behavior (AUD-047/AUD-059/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090/AUD-094/AUD-108).
-- [ ] Stabilise Tool Registry, Tool Views, shared records and settings readiness (AUD-069/AUD-070).
+- [x] Stabilise Tool Registry, Tool Views, shared records and settings readiness (AUD-069/AUD-070).
 - [x] Resumable Page subtree deletion across 400-document chunks (AUD-104).
 - [ ] Pass Phase 7 gate.
 

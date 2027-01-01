@@ -1,5 +1,5 @@
 import FieldInput from "./FieldInput.jsx";
-import { normalizeFieldValues, isEmptyFieldValue } from "../data/nodeValidation.js";
+import { normalizeFieldValues, validateFieldSchema, isEmptyFieldValue } from "../data/nodeValidation.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createActivityWriter } from "../application/activityAttempt.js";
 import { useToday } from "../lib/useToday.js";
@@ -806,6 +806,11 @@ function CustomCapability({ user, pageId, definition }) {
   const [values, setValues] = useState({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  try {
+    validateFieldSchema(fields);
+  } catch (schemaError) {
+    return <p role="alert" className={card}>{definition?.name} — {schemaError.message}</p>;
+  }
   async function save(e) {
     e.preventDefault();
     if (saving) return;

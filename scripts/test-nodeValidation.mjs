@@ -10,6 +10,7 @@
 
 import {
   normalizeFieldValues,
+  validateFieldSchema,
   assertRequiredFields,
   getMissingRequiredFields,
   assertValidModuleKey,
@@ -111,7 +112,25 @@ for (const value of [0, false, true, "  hello ", ["tag"]]) {
 checkThrows("ignore another capability's key", () => assertRequiredFields(required, { key: "other" }, "meal."));
 checkNoThrow("use capability prefix", () => assertRequiredFields(required, { "meal.key": 0 }, "meal."));
 
-const typed = ["number", "percentage", "duration", "checkbox", "tags"].map(type => ({ id: type, type, required: true }));
+const checkbox = [{ id: "ok", name: "Confirm", type: "checkbox", required: true }];
+checkThrows("required checkbox must be checked", () => normalizeFieldValues(checkbox, { ok: false }));
+check("checked required checkbox", normalizeFieldValues(checkbox, { ok: true }), { ok: true });
+for (const schema of [null, [null], [...checkbox, ...checkbox],
+  ...[{ name: " " }, { id: "__proto__" }, { type: "unknown" }, { required: "no" },
+      { type: "select", options: [" ", "ok"] }, { type: "select", options: ["x", "x"] }]
+    .map(patch => [{ ...checkbox[0], ...patch }])]) {
+  checkThrows("malformed field definition", () => validateFieldSchema(schema));
+}
+const mapped = [
+  ["date", "2028-02-29"], ["time", "00:00"], ["url", "https://example.org/a"],
+  ["select", "valid"], ["text", "notes"], ["file", { reference: "legacy" }],
+];
+for (const [type, value] of mapped) {
+  const schema = validateFieldSchema([{ name: type, id: "a", type, options: ["valid"] }]);
+  check("round-trip " + type, normalizeFieldValues(schema, { a: value }), { a: value });
+}
+
+const typed = ["number", "percentage", "duration", "checkbox", "tags"].map(type => ({ id: type, type, required: type !== "checkbox" }));
 check("typed values preserve false, zero and scoped keys", normalizeFieldValues(typed, {
   "a.number": "0", "a.percentage": "100", "a.duration": "1.5", "a.checkbox": false,
   "a.tags": " a, b , ", unrelated: true,

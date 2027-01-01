@@ -94,19 +94,41 @@ export function normalizeFields(fields) {
   return fields.map(normalizeField);
 }
 
-// Required means present. Numeric zero and an explicit false are valid values.
+// Preserve optional false and numeric zero. Required checkboxes must be checked.
 export function isEmptyFieldValue(value) {
   return value == null || (typeof value === "string" && !value.trim()) ||
     (Array.isArray(value) && value.every(isEmptyFieldValue));
 }
 
 export function getMissingRequiredFields(fields = [], values = {}, prefix = "") {
-  return fields.filter(field => field.required && isEmptyFieldValue(values[prefix + field.id]));
+  return fields.filter(field => field.required && (field.type === "checkbox"
+    ? values[prefix + field.id] !== true : isEmptyFieldValue(values[prefix + field.id])));
 }
 
 export function assertRequiredFields(fields, values, prefix) {
   const missing = getMissingRequiredFields(fields, values, prefix);
   if (missing.length) throw new Error("Complete required fields: " + missing.map(field => field.name).join(", "));
+}
+
+export function validateFieldSchema(fields) {
+  if (!Array.isArray(fields)) throw new Error("Fields must be a list.");
+  const ids = new Set();
+  for (const field of fields) {
+    if (!field || typeof field.id !== "string" || !field.id.trim() || ids.has(field.id) ||
+        ["__proto__", "constructor", "prototype"].includes(field.id)) {
+      throw new Error("Fields need unique, stable IDs.");
+    }
+    ids.add(field.id);
+    if (typeof field.name !== "string" || !field.name.trim()) throw new Error("Give each field a name.");
+    if (!isValidFieldType(field.type)) throw new Error("Choose a supported field type.");
+    if (field.required !== undefined && typeof field.required !== "boolean") throw new Error("Invalid required field setting.");
+    if (field.type === "select" && (!Array.isArray(field.options) || !field.options.length ||
+        field.options.some(option => typeof option !== "string" || !option.trim()) ||
+        new Set(field.options.map(option => option.trim())).size !== field.options.length)) {
+      throw new Error("Provide unique, nonempty Select options.");
+    }
+  }
+  return fields;
 }
 
 // Keep incomplete input (including trailing commas) editable until save.

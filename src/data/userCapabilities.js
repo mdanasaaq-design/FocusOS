@@ -1,3 +1,4 @@
+import { validateFieldSchema } from "./nodeValidation.js";
 // FocusOS — User-created capability data layer
 // =====================================================================
 // Stores capability definitions created by the user. Built-in capabilities
@@ -28,7 +29,7 @@ export async function addUserCapability(uid, { capabilityId = crypto.randomUUID(
   const payload = {
     name: name.trim(),
     description: typeof description === "string" ? description.trim() : "",
-    fields: Array.isArray(fields) ? fields : [],
+    fields: validateFieldSchema(fields),
     config: config && typeof config === "object" && !Array.isArray(config) ? config : {},
     archived: false,
     createdAt: serverTimestamp(),
@@ -54,7 +55,7 @@ export async function updateUserCapability(uid, capabilityId, data) {
     patch.name = data.name.trim();
   }
   if (data.description !== undefined) patch.description = String(data.description).trim();
-  if (data.fields !== undefined) patch.fields = Array.isArray(data.fields) ? data.fields : [];
+  if (data.fields !== undefined) patch.fields = validateFieldSchema(data.fields);
   if (data.config !== undefined) patch.config = data.config && typeof data.config === "object" && !Array.isArray(data.config) ? data.config : {};
   if (data.archived !== undefined) patch.archived = data.archived === true;
   return updateDoc(doc(db, ...capabilitiesPath(uid, capabilityId)), patch);

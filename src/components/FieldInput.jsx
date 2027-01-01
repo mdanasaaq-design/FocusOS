@@ -13,7 +13,7 @@ export default function FieldInput({ field, value, onChange, disabled }) {
   );
   if (field.type === "select") return (
     <SelectInput {...props}><option value="">Select…</option>
-      {(field.options || []).map(option => <option key={option} value={option}>{option}</option>)}
+      {(Array.isArray(field.options) ? field.options.filter(option => typeof option === "string") : []).map(option => <option key={option} value={option}>{option}</option>)}
     </SelectInput>
   );
   if (field.type === "file") return <span className="block">File uploads unavailable. Existing references are preserved.</span>;

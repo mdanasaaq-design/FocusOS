@@ -109,6 +109,12 @@ try {
   for (const name of [" ", null]) {
     await assert.rejects(updateUserCapability(uid, capability.capabilityId, { name }), /name is required/);
   }
+  await assert.rejects(updateUserCapability(uid, capability.capabilityId, {
+    fields: [{ id: "empty", name: " ", type: "text" }],
+  }), /field a name/);
+  await assert.rejects(addUserCapability(uid, {
+    name: "Malformed", fields: [{ id: "invalid", name: "Test", type: "select", options: [] }],
+  }), /Select options/);
   const { setNodeFieldValues, getNodeFieldValues } = await vite.ssrLoadModule("/src/data/nodeValues.js");
   const day = "2027-03-01";
   const save = (patch, base = {}) => setNodeFieldValues(uid, nodeAttempt.nodeId, patch, day, base);

@@ -1,34 +1,18 @@
 # ClarityOS — Current Project Status
 
-## Phase 7 · Study compatibility
+## Phase 7 · active
 
-Study creates shared Nodes and offers an explicit move for older Study Nodes after backup. Each tree keeps its identifiers and histories. Trees over 400 Nodes require review. No live migration has run.
+The latest verified GitHub revision is [ff8cba3](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53123112036). Later changes require their own CI. Current work stays on draft PR #101. Phase 4 is parked. No deployment, merge, live migration or billing change is authorized.
 
-## Phase 7 · Page subtrees
+- Page archive and Trash use separate operation IDs. Child-first recovery keeps earlier actions intact. Local tests cover interrupted batches and independent descendants.
+- Page information and history save together. Page Builder and Settings retain dirty drafts and compare revisions. Tool controls wait for the signed-in owner's confirmed defaults.
+- Node archive checks authoritative parent links. Page item details and Study expose recovery. Study creates core Nodes. Explicit migration after backup retains IDs, values and history. Connected trees over 400 items require review.
+- Page, Node and custom entries share typed controls. An optional checkbox preserves false. A required checkbox must be checked. File references are read-only.
+- Mounted creates reuse IDs for Page, Node, capability, goal, progress, time and custom records. Dated Node conflicts retain drafts. History commits with Node mutations.
 
-Page archive now follows the subtree policy and preserves earlier independent actions. Interrupted archive can be reversed from the archived root. Study compatibility remains open.
+**Remaining before Phase 8** — shared task conflicts, navigation and trusted-device draft recovery, account isolation, integrated regression checks and the Phase 7 exit review. See [verification evidence](CURRENT_VERIFICATION.md).
 
-## Phase 7 · Node recovery
-
-Item details expose archive and restore. Page overviews list archived items. The archive guard uses the parent graph, and the destination parent records a revision on child admission. Legacy Study integration and a dedicated readiness test remain open.
-
-## Phase 7 · Page configuration
-
-Page Builder and Settings now share an editor draft scoped to the current account and Page. A separate icon picker for new Pages prevents accidental edits to the selected Page. Tool controls now wait for confirmed owner settings and reject stale saves. Node archive ordering and legacy Study compatibility are next.
-
-## Phase 7 · Page saves and archive recovery
-
-Page information now saves with its history entry in one transaction. Remote field or schema changes leave the mounted draft available for review. The archive control uses the archive operation, and stale archive actions reject trashed Pages. Page Builder configuration and settings still need conflict checks.
-
-## Phase 7 · field editing
-
-Page, Node and custom record editors share typed controls. Node editors retain mounted drafts across unrelated snapshots and report conflicting writes. Page drafts, tool settings readiness, Study compatibility and offline recovery remain open.
-
-## Phase 7 · retry safety
-
-Mounted forms reuse IDs for Page, Node, custom capability, goal, progress, manual time and custom records. Timers retain a session ID. Node updates now commit history alongside the mutation. A mounted retry does not protect an unsaved form across a browser restart. Next verify editor conflicts, typed values, settings readiness and legacy Study compatibility.
-
-## Phase 7 · Page recovery
+## Earlier engineering evidence
 
 The Phase 6 engineering candidate [12099f4](https://github.com/mdanasaaq-design/FocusOS/commit/12099f4944854bfe3d47e77661b9fb5a1755dfe5) passed verify and e2e in [GitHub Actions run 52998154767](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52998154767). The local pre-sync commit acac559 has the identical Git tree. Draft PR #101 remains open. No production acceptance is implied.
 

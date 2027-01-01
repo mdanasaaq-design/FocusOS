@@ -92,7 +92,7 @@ export default function NodeFieldBuilder({ fields, onChange, emptyMessage = "No 
                 className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm text-parchment-100 outline-none focus:border-brass-500"
               >
                 {FIELD_TYPES.map((type) => (
-                  <option key={type} value={type}>{TYPE_LABELS[type]}</option>
+                  <option key={type} value={type} disabled={type === "file"}>{type === "file" ? "File (unavailable)" : TYPE_LABELS[type]}</option>
                 ))}
               </select>
             </label>
@@ -126,7 +126,7 @@ export default function NodeFieldBuilder({ fields, onChange, emptyMessage = "No 
           <label className="inline-flex items-center gap-2 text-xs text-parchment-300 cursor-pointer">
             <input
               type="checkbox"
-              checked={field.required === true}
+              disabled={field.type === "file"} checked={field.required === true}
               onChange={(event) => updateField(index, { required: event.target.checked })}
               className="accent-brass-500"
             />

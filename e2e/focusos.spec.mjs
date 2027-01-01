@@ -1131,6 +1131,27 @@ test.describe("ClarityOS core regression", () => {
     await expect(page.getByText("1 min recorded.", { exact: true })).toBeVisible();
   });
 
+  test("tool settings wait for owner hydration before accepting input", async ({ page }) => {
+    await login(page);
+    const firestore = "http://127.0.0.1:8080/**";
+    let release;
+    const delayed = new Promise(resolve => { release = resolve; });
+    await page.route(firestore, async route => {
+      await delayed;
+      await route.continue();
+    });
+    try {
+      await page.getByRole("link", { name: "Tools", exact: true }).click();
+      await expect(page.getByText("Loading tool settings…")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Save defaults" })).toHaveCount(0);
+      await expect(page.getByLabel("Focus minutes")).toHaveCount(0);
+    } finally {
+      release();
+      await page.unrouteAll({ behavior: "wait" });
+    }
+    await expect(page.getByLabel("Focus minutes")).toBeEnabled({ timeout: 15000 });
+  });
+
   test("global tool defaults persist and Page views override them independently", async ({ page }) => {
     await login(page);
 

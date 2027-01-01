@@ -1,5 +1,9 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Field definitions
+
+Custom definitions reject invalid types, duplicate IDs, empty names and malformed option lists. A required checkbox must be checked. File upload is unavailable and existing references remain read-only.
+
 ## Study / Work
 
 New Study items open in the shared Node editor. Archived items can be restored after reload. Existing Study trees have a separate migration action after backup.
