@@ -1,19 +1,65 @@
-# FocusOS — Current Project Status
+# ClarityOS — Current Project Status
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+## Phase 8 workouts
 
+Workouts now include single-exercise routines, Calendar scheduling as an untimed task, editable log defaults and trained-area summaries. Logging exercise and completing the planned task are independent.
+
+## Phase 8 goals
+
+Weekly and monthly steps use task records. The Goals view aggregates them and manual entries for the selected period. Dashboard integration remains Phase 9.
+
+## Phase 8 timers
+
+Focus has configurable cycles and long rests. Timer and countdowns use tab-scoped recovery. Closing the tab can lose an active session. Compatibility Pomodoro uses its original collection. New saves with an existing ID leave history intact.
+
+## Phase 8 · active
+
+Calendar supports local sentence preview, confirmed shared tasks and per-day Top 3. Day and Week views preview time changes, block named conflicts, suggest gaps and offer undo for the last move while the day stays open. Carry unfinished tasks individually. Real-device touch and cross-client conflicts remain verification risks.
+
+The latest verified GitHub revision is [26ed08d](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53282539806). Later changes require their own CI. Current work stays on draft PR #101. Phase 4 is parked. No deployment, merge, live migration or billing change is authorized.
+
+- Page archive and Trash use separate operation IDs. Child-first recovery keeps earlier actions intact. Local tests cover interrupted batches and independent descendants.
+- Page information and history save together. Page Builder and Settings retain dirty drafts and compare revisions. Tool controls wait for the signed-in owner's confirmed defaults.
+- Node archive checks authoritative parent links. Page item details and Study expose recovery. Study creates core Nodes. Explicit migration after backup retains IDs, values and history. Connected trees over 400 items require review.
+- Page, Node and custom entries share typed controls. An optional checkbox preserves false. A required checkbox must be checked. File references are read-only.
+- Task details and Page links have separate revisions. Editing one leaves the other intact. A stale save keeps the draft and offers cancel to reveal the current record.
+- Mounted creates reuse IDs for Page, Node, capability, goal, progress, time and custom records. Dated Node conflicts retain drafts. History commits with Node mutations.
+
+- New-task drafts can be stored on an opted-in private browser. Retry is explicit and owner-scoped. Cold offline Today and richer sync remain unverified.
+
+**Next** — editable daily capture, Top 3, timeline and recurrence on shared records. See [verification evidence](CURRENT_VERIFICATION.md).
+
+## Earlier engineering evidence
+
+The Phase 6 engineering candidate [12099f4](https://github.com/mdanasaaq-design/FocusOS/commit/12099f4944854bfe3d47e77661b9fb5a1755dfe5) passed verify and e2e in [GitHub Actions run 52998154767](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52998154767). The local pre-sync commit acac559 has the identical Git tree. Draft PR #101 remains open. No production acceptance is implied.
+
+AUD-043 and AUD-104 reproduced six failures in scripts/test-pageLifecycle-data.mjs. Local regression coverage now includes restoring a prior archive and preserving an earlier Trash date, legacy timestamp matching, a blocked child restore and retry after a failed second batch in a 402-Page chain.
+
+## Phase 6 query and import review
+
+Calendar reads visible dates and recurring anchors. Full history views use paged listeners. Legacy imports link a single shared record for each source. Required Page, Node and custom fields use one emptiness rule. Continue browser checks and review the complete candidate before accepting the phase. See docs/DATABASE_SCHEMA.md for the current query inventory and cost limits.
+
+## Phase 6 engineering handoff
+
+New dated Page writes use independent records. Embedded dates are retained for reads and current form saves still use fieldValues. Version 5 includes Page day history. The older hosted client needs a compatible reader to open v5 files. No live migration has run. Timetable activation now requires a server read and deletion clears the matching active pointer transactionally. The engineering review passed on 12099f4.
+
+**[Expanded V1](prd.md#expanded-v1-planner)** — The owner reported a Hosting release at 5004f54 with matching release metadata and HTTP 200. The expanded planner is planned. Phase 6 backup pagination is implemented locally. Calendar still uses a month grid and Dashboard passes editable={false}. Next review daily Page growth and remaining recovery gates.
 
 **Last reconciled:** 2026-12-30  
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Default branch:** `main`  
 **Main source baseline at start of pre-implementation audit:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
-**Current execution phase:** Phase 6 — Database and backend foundation  
+**Current phase:** Phase 8 — core product workflows
 **Phase 4:** Parked by explicit product-owner direction; not complete and not a dependency gate.  
-**Local working tree:** Not accessible through the GitHub connection; cleanliness is unknown.
+**Cloud checkout:** Started clean at PR #100 merge `7b074a1` on `work/v1-phase6`. The owner's Windows tree is separate.
 
-## December 30 planning transition
+## December 31 Phase 6 preflight
 
-- Product owner approved a comprehensive life OS direction, optional guided experiences/instructional media, and Awwab on top of the current stack. The authoritative roadmap now defines V1–V4 and phases through 14; `docs/RELEASE_V1_2026-12-31.md` defines the deadline-bound personal beta and go/no-go. This is a documentation change, not a new code phase acceptance or release.
+V1 work requested. PR #100 merged. AUD-061 resolved under delegated authority. Best-effort export is selected. Local regression tests reproduced oversized preview acceptance and Timestamp loss. Both now pass with the v4 codec. See CURRENT_VERIFICATION.md for baseline and query probes. Phase 6 remains open. Keep Phase 4 parked. No production operations authorized.
+
+## Historical December 30 planning transition
+
+- Product owner approved a comprehensive life OS direction with optional guided experiences and instructional media on top of the current stack. The authoritative roadmap now covers V1, V2 and V4; `docs/RELEASE_V1_2026-12-31.md` defines the deadline-bound personal beta and go/no-go. This is a documentation change, not a new code phase acceptance or release.
 - Main source remains `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Prior PR #100 documentation head `953beed1ef42f4c709f597613221a9fef180ef07` passed CI #51949278284 before this revision. PR #100 is the documentation review branch, not merged main until a confirmed merge. New exact-head CI evidence for this revision must be checked separately.
 - Next: approve documentation and the specific AUD-061 backup consistency guarantee; finish Phase 6 source/caller/test preflight before code. Phase 4 remains parked. No production configuration, rules, data or billing changes. Version one is not completed just because the plan exists.
 
@@ -31,7 +77,7 @@ Current-main source inspection reconfirmed existing AUD-086: both Profile Setup 
 
 ## Active execution
 
-**Phase 6 — Database and backend foundation is next.** The V1 target must not bypass that prerequisite for new implementation; validate the existing baseline in an isolated personal preview and release only when its stated gates are met. It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
+**Phase 8 — core product workflows is active.** The V1 target must not bypass that prerequisite for new implementation; validate the existing baseline in an isolated personal preview and release only when its stated gates are met. It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
 
 Phase 6 scope:
 - Reconcile Firestore schema, indexes, repositories, legacy gateway callers and owner-scoped rules.
@@ -151,4 +197,16 @@ No separate `PROJECT_OVERVIEW.md`, `REQUIREMENTS.md`, `RESEARCH.md`, `ARCHITECTU
 
 ## Documentation consolidation and next handoff (2026-12-30)
 
-The docs-only candidate now targets 28 active Markdown documents and archives eight retired snapshots via pinned Git links. The preceding comprehensive plan commit is bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0. Review the latest PR #100 head, exact-head checks and owner acceptance before Phase 6 code changes. No application implementation or release was performed by this documentation work.
+The original docs-only candidate targeted 28 Markdown documents and archived eight retired snapshots via pinned Git links. The preceding comprehensive plan commit is bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0. Review the latest PR #100 head, exact-head checks and owner acceptance before Phase 6 code changes. No application implementation or release was performed by this documentation work.
+
+## Historical pre-deployment candidate handoff
+
+Draft PR #101 contains the scoped database reliability batch and personal journey regressions. See CURRENT_VERIFICATION.md for exact evidence. Phase 4 remains parked. Separate V1.1 lifecycle, legacy migration and full Phase 6/7 acceptance work remains. Keep the hosted application unchanged. The current target is an isolated private preview.
+
+The mobile navigation regression also covers keyboard focus, dismissal and a desktop round trip. Check the latest PR #101 run before using the candidate.
+
+PR #101 also includes legacy import integrity and release tooling. Verify the latest PR job results independently of earlier commits. Live configuration, rules/index provenance, Hosting rollback, release authorization and post-deployment acceptance are outstanding.
+
+## Historical ClarityOS release target
+
+The owner confirmed clarity-os in the Firebase Hosting site list for focusos-7cd08. The new hostname requires a separate first-release fallback check. Preserve both previous sites. No deployment is implied.

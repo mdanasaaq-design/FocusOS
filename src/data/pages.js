@@ -1,4 +1,8 @@
-import { addDoc, collection, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, runTransaction, updateDoc, where, writeBatch } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, getDocs, getDocsFromServer, limit, onSnapshot, query, serverTimestamp, runTransaction, updateDoc, where, writeBatch } from "firebase/firestore";
+import { normalizeActivity } from "./capabilityActivity.js";
+import { normalizeFieldValues } from "./nodeValidation.js";
+import { documentBytes } from "./backupCodec.js";
+import { isValidDateKey } from "../lib/dates.js";
 import { db } from "../lib/firebase";
 import { collectPageSubtreeIds, getExpiredTrashPlan } from "../domain/pageLifecycle";
 import { deletePageWorkspace } from "../application/pageLifecycle";
@@ -80,7 +84,7 @@ export async function addPage(uid, { name, description = "", icon = "◆", color
 export async function reparentPage(uid, pageId, newParentId = null) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
   const snapshot = await getDocs(collection(db, ...pagesPath(uid)));
-  const pages = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+  const pages = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
   const updatedTree = reparentPageInTree(pages, pageId, newParentId);
   const movedPage = updatedTree.find((item) => item.id === pageId);
   const currentPage = pages.find((item) => item.id === pageId);
@@ -90,50 +94,127 @@ export async function reparentPage(uid, pageId, newParentId = null) {
     updatedAt: serverTimestamp(),
   });
 }
-export async function updatePage(uid, pageId, data = {}) {
+export function pageEditorData(page) {
+  return {
+    name: page?.name || "", description: page?.description || "",
+    icon: page?.icon || "home", color: page?.color || "#428475",
+    config: normalizePageConfig(page?.config),
+  };
+}
+
+export async function updatePage(uid, pageId, data = {}, baseline) {
   if (Object.prototype.hasOwnProperty.call(data, "parentId")) {
     throw new Error("updatePage: parentId changes must use reparentPage().");
   }
   const patch = { ...data, updatedAt: serverTimestamp() };
   if (patch.config) patch.config = normalizePageConfig(patch.config);
-  return updateDoc(doc(db, ...pagesPath(uid, pageId)), patch);
+  const ref = doc(db, ...pagesPath(uid, pageId));
+  if (!baseline) return updateDoc(ref, patch);
+  return runTransaction(db, async tx => {
+    const page = (await tx.get(ref)).data();
+    if (!page || page.trashedAt || page.archived) throw new Error("This Page is unavailable.");
+    if (!sameData(pageEditorData(page), baseline)) {
+      throw new Error("Page configuration changed elsewhere. Copy your draft before reloading.");
+    }
+    tx.update(ref, patch);
+  });
 }
 
 export async function archivePage(uid, pageId, archived = true) {
-  return updatePage(uid, pageId, { archived, ...(archived ? {} : { trashedAt: null }) });
-}
-
-async function getPageSubtree(uid, pageId) {
-  const snapshot = await getDocs(collection(db, ...pagesPath(uid)));
-  const allPages = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
-  const ids = new Set(collectPageSubtreeIds(allPages, pageId));
-  return allPages.filter((page) => ids.has(page.id));
-}
-
-export async function trashPage(uid, pageId) {
-  if (!uid || !pageId) throw new Error("uid and pageId are required.");
-  const subtree = await getPageSubtree(uid, pageId);
-  const trashedAt = serverTimestamp();
-  for (let i = 0; i < subtree.length; i += 400) {
-    const batch = writeBatch(db);
-    subtree.slice(i, i + 400).forEach((page) => {
-      batch.update(doc(db, ...pagesPath(uid, page.id)), { archived: true, trashedAt, updatedAt: trashedAt });
+  if (!uid || !pageId || typeof archived !== "boolean") throw new Error("Invalid Page archive request.");
+  const snapshot = await getDocsFromServer(collection(db, ...pagesPath(uid)));
+  const pages = snapshot.docs.map(row => ({ ...row.data(), id: row.id }));
+  const byId = new Map(pages.map(page => [page.id, page]));
+  const root = byId.get(pageId);
+  if (!root || root.trashedAt) throw new Error("Page is missing or in Trash.");
+  if (!archived && !root.archived) return;
+  if (byId.get(root.parentId)?.archived) throw new Error("Restore the parent Page first.");
+  const ids = collectPageSubtreeIds(pages, pageId);
+  // Each independent archive retains its own identity. A legacy archive
+  // without provenance can safely restore only the selected Page.
+  const action = root.archiveActionId || crypto.randomUUID();
+  const rootRef = doc(db, ...pagesPath(uid, pageId));
+  if (!archived) ids.reverse();
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    await runTransaction(db, async tx => {
+      const current = (await tx.get(rootRef)).data();
+      if (!current || current.trashedAt || current.parentId !== root.parentId ||
+          (current.archiveActionId ?? null) !== ((i > 0 && archived) ? action : root.archiveActionId ?? null) ||
+          Boolean(current.archived) !== (i > 0 && archived ? true : Boolean(root.archived))) {
+        throw new Error("Page changed during archive. Refresh and retry.");
+      }
+      if (root.parentId && (await tx.get(doc(db, ...pagesPath(uid, root.parentId)))).data()?.archived) {
+        throw new Error("Restore the parent Page first.");
+      }
+      const rows = await Promise.all(chunk.map(id => tx.get(doc(db, ...pagesPath(uid, id)))));
+      for (const row of rows) {
+        const page = row.data();
+        if (!page || page.trashedAt) continue;
+        if (page.parentId !== byId.get(row.id).parentId) throw new Error("Page moved. Refresh and retry.");
+        if (archived ? page.archived && row.id !== pageId
+          : !page.archived || (row.id !== pageId && page.archiveActionId !== action)) continue;
+        tx.update(row.ref, { archived, archiveActionId: archived ? action : null, updatedAt: serverTimestamp() });
+      }
     });
-    await batch.commit();
   }
 }
 
-export async function restorePage(uid, pageId) {
+function sameTrashAction(root, page) {
+  if (!root.trashedAt || !page.trashedAt) return false;
+  if (root.trashActionId || page.trashActionId) return root.trashActionId === page.trashActionId;
+  // Legacy batches stored only a shared Firestore timestamp.
+  return root.trashedAt.isEqual?.(page.trashedAt) ??
+    (root.trashedAt === page.trashedAt || (root.trashedAt.toMillis?.() != null &&
+      root.trashedAt.toMillis() === page.trashedAt.toMillis?.()));
+}
+
+async function changeTrash(uid, pageId, restore) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
-  const subtree = await getPageSubtree(uid, pageId);
-  for (let i = 0; i < subtree.length; i += 400) {
-    const batch = writeBatch(db);
-    subtree.slice(i, i + 400).forEach((page) => {
-      batch.update(doc(db, ...pagesPath(uid, page.id)), { archived: false, trashedAt: null, updatedAt: serverTimestamp() });
+  const snapshot = await getDocsFromServer(collection(db, ...pagesPath(uid)));
+  const pages = snapshot.docs.map(item => ({ ...item.data(), id: item.id }));
+  const ids = collectPageSubtreeIds(pages, pageId);
+  const root = pages.find(page => page.id === pageId);
+  if (restore && !root.trashedAt) return;
+  if (restore && pages.find(page => page.id === root.parentId)?.trashedAt) {
+    throw new Error("Restore the parent Page first.");
+  }
+  if (!restore && root.trashedAt && !root.trashActionId) return;
+  const action = root.trashActionId || crypto.randomUUID();
+  // Keep the root available for retry until the last restore chunk.
+  if (restore) ids.reverse();
+  const rootRef = doc(db, ...pagesPath(uid, pageId));
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    await runTransaction(db, async tx => {
+      const rootNow = (await tx.get(rootRef)).data();
+      if (!rootNow || (restore ? !sameTrashAction(root, rootNow)
+        : (rootNow.trashedAt ? rootNow.trashActionId !== action : i > 0))) {
+        throw new Error("The Page changed during this action. Refresh and retry.");
+      }
+      const children = await Promise.all(chunk.map(id => tx.get(doc(db, ...pagesPath(uid, id)))));
+      for (const child of children) {
+        const data = child.data();
+        if (!data) continue;
+        if (restore) {
+          if (!sameTrashAction(root, data)) continue;
+          tx.update(child.ref, {
+            archived: data.archivedBeforeTrash === true, trashedAt: null,
+            trashActionId: null, archivedBeforeTrash: null, updatedAt: serverTimestamp(),
+          });
+        } else if (!data.trashedAt) {
+          tx.update(child.ref, {
+            archivedBeforeTrash: data.archived === true, archived: true,
+            trashActionId: action, trashedAt: serverTimestamp(), updatedAt: serverTimestamp(),
+          });
+        }
+      }
     });
-    await batch.commit();
   }
 }
+
+export const trashPage = (uid, pageId) => changeTrash(uid, pageId, false);
+export const restorePage = (uid, pageId) => changeTrash(uid, pageId, true);
 
 export function trashExpiresAt(page) {
   const raw = page?.trashedAt;
@@ -151,8 +232,8 @@ async function detachPageReferences(uid, collectionName, pageIds, batchFactory) 
     const ids = pageIds.slice(i, i + 10);
     const source = collection(db, "users", uid, collectionName);
     const [primarySnapshot, associatedSnapshot] = await Promise.all([
-      getDocs(query(source, where("pageId", "in", ids))),
-      getDocs(query(source, where("pageIds", "array-contains-any", ids))),
+      getDocsFromServer(query(source, where("pageId", "in", ids))),
+      getDocsFromServer(query(source, where("pageIds", "array-contains-any", ids))),
     ]);
     const records = new Map();
     [...primarySnapshot.docs, ...associatedSnapshot.docs].forEach((item) => records.set(item.id, item));
@@ -176,34 +257,49 @@ async function detachPageReferences(uid, collectionName, pageIds, batchFactory) 
   }
 }
 
-async function deletePageDocuments(uid, pageIds, batchFactory) {
-  for (let i = 0; i < pageIds.length; i += 400) {
+async function deletePageDocuments(uid, pageIds, batchFactory, chunkSize) {
+  for (let i = 0; i < pageIds.length; i += chunkSize) {
+    // Firestore does not cascade deletes. Drain only Page-owned daily values.
+    for (const id of pageIds.slice(i, i + chunkSize)) {
+      const days = collection(db, ...pagesPath(uid, id, "values"));
+      while (true) {
+        const snapshot = await getDocsFromServer(query(days, limit(100)));
+        if (snapshot.empty) break;
+        const cleanup = batchFactory();
+        for (const entry of snapshot.docs) cleanup.delete(entry.ref);
+        await cleanup.commit();
+        if (snapshot.size < 100) break;
+      }
+    }
     const batch = batchFactory();
-    pageIds.slice(i, i + 400).forEach((id) => {
+    pageIds.slice(i, i + chunkSize).forEach((id) => {
       batch.delete(doc(db, ...pagesPath(uid, id)));
     });
     await batch.commit();
   }
 }
 
-// batchFactory is an optional failure-injection seam for emulator tests. Normal
+// batchFactory and chunkSize are optional failure-injection seams for emulator tests. Normal
 // callers omit it and use Firestore's real writeBatch implementation.
-export async function permanentlyDeletePage(uid, pageId, { batchFactory = () => writeBatch(db) } = {}) {
+export async function permanentlyDeletePage(uid, pageId, { batchFactory = () => writeBatch(db), chunkSize = 400 } = {}) {
   if (!uid || !pageId) throw new Error("uid and pageId are required.");
-  const pagesSnapshot = await getDocs(collection(db, ...pagesPath(uid)));
-  const allPages = pagesSnapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+  if (!Number.isInteger(chunkSize) || chunkSize < 1 || chunkSize > 400) throw new Error("Invalid deletion batch size.");
+  const pagesSnapshot = await getDocsFromServer(collection(db, ...pagesPath(uid)));
+  const allPages = pagesSnapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
   await deletePageWorkspace({
     uid,
     pageId,
     pages: allPages,
     detachPageReferences: (ownerId, collectionName, pageIds) => detachPageReferences(ownerId, collectionName, pageIds, batchFactory),
-    deletePageDocuments: (ownerId, pageIds) => deletePageDocuments(ownerId, pageIds, batchFactory),
+    // collectPageSubtreeIds visits parents before children. Reversing keeps
+    // every surviving branch reachable by the same root after partial failure.
+    deletePageDocuments: (ownerId, pageIds) => deletePageDocuments(ownerId, [...pageIds].reverse(), batchFactory, chunkSize),
   });
 }
 
 export async function purgeExpiredTrash(uid, pages = null) {
   if (!uid) return 0;
-  const source = Array.isArray(pages) ? pages : (await getDocs(collection(db, ...pagesPath(uid)))).docs.map((item) => ({ id: item.id, ...item.data() }));
+  const source = Array.isArray(pages) ? pages : (await getDocs(collection(db, ...pagesPath(uid)))).docs.map((item) => ({ ...item.data(), id: item.id }));
   const plan = getExpiredTrashPlan(source, Date.now());
   const expiredRoots = new Set(plan.rootIds);
   for (const page of source) {
@@ -216,7 +312,7 @@ export async function purgeExpiredTrash(uid, pages = null) {
 export function subscribePages(uid, cb, { includeArchived = false, onError } = {}) {
   if (!uid) return () => {};
   return onSnapshot(collection(db, ...pagesPath(uid)), (snap) => {
-    let pages = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+    let pages = snap.docs.map((item) => ({ ...item.data(), id: item.id }));
     if (!includeArchived) pages = pages.filter((page) => !page.archived && !page.trashedAt);
     pages.sort((a, b) => (a.config?.navigationOrder ?? 0) - (b.config?.navigationOrder ?? 0) || a.name.localeCompare(b.name));
     cb(pages);
@@ -226,12 +322,70 @@ export function subscribePages(uid, cb, { includeArchived = false, onError } = {
 export function subscribePage(uid, pageId, cb, onError) {
   if (!uid || !pageId) return () => {};
   return onSnapshot(doc(db, ...pagesPath(uid, pageId)), (snap) => {
-    cb(snap.exists() ? { id: snap.id, ...snap.data() } : null);
+    cb(snap.exists() ? { ...snap.data(), id: snap.id } : null);
   }, onError);
 }
 
-export async function setPageValues(uid, pageId, dateKey, values) {
-  if (dateKey) return updateDoc(doc(db, ...pagesPath(uid, pageId)), { [`values.${dateKey}`]: values, updatedAt: serverTimestamp() });
-  return updateDoc(doc(db, ...pagesPath(uid, pageId)), { fieldValues: values, updatedAt: serverTimestamp() });
+function dailyRef(uid, pageId, dateKey) {
+  if (!isValidDateKey(dateKey)) throw new Error("Invalid Page date.");
+  return doc(db, ...pagesPath(uid, pageId, "values", dateKey));
 }
 
+export function subscribePageDay(uid, pageId, dateKey, legacyValues, cb, onError) {
+  return onSnapshot(dailyRef(uid, pageId, dateKey), { includeMetadataChanges: true }, snapshot => {
+    // An empty local cache cannot establish that only the embedded day exists.
+    if (snapshot.metadata.fromCache) return;
+    cb(snapshot.exists() ? snapshot.data().values : legacyValues?.[dateKey] ?? {});
+  }, onError);
+}
+
+// Compare persisted maps without depending on Firestore's field ordering.
+export function sameData(a, b) {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && sameData(a[k], b[k]));
+}
+
+export async function savePageFields(uid, { pageId, attemptId, date, fields, baseline, values, fromDay }) {
+  if (!uid || !pageId || !attemptId || !isValidDateKey(date)) throw new Error("Invalid Page save.");
+  const ref = doc(db, ...pagesPath(uid, pageId));
+  const event = doc(db, "users", uid, "activity", attemptId);
+  const normalized = normalizeFieldValues(fields, values);
+  return runTransaction(db, async tx => {
+    const existing = (await tx.get(event)).data();
+    if (existing) {
+      if (existing.pageId !== pageId || existing.type !== "field_snapshot") throw new Error("Page save ID in use.");
+      return;
+    }
+    const page = (await tx.get(ref)).data();
+    if (!page || page.trashedAt || page.archived) throw new Error("This Page is unavailable.");
+    let current = page.fieldValues;
+    if (fromDay && current == null) {
+      const day = await tx.get(dailyRef(uid, pageId, date));
+      current = day.exists() ? day.data().values : page.values?.[date] ?? {};
+    }
+    if (!sameData(page.config?.fields ?? [], fields) || !sameData(current, baseline)) {
+      throw new Error("Page fields changed elsewhere. Copy your edits before discarding this draft.");
+    }
+    const fieldValues = { ...current, ...normalized };
+    const activity = normalizeActivity({
+      pageId, capability: "page", type: "field_snapshot", title: "Page fields saved",
+      date, status: "completed", metadata: { values: normalized },
+    });
+    tx.update(ref, { fieldValues, updatedAt: serverTimestamp() });
+    tx.set(event, { ...activity, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  });
+}
+
+export async function setPageValues(uid, pageId, dateKey, values) {
+  const ref = doc(db, ...pagesPath(uid, pageId));
+  const day = dailyRef(uid, pageId, dateKey);
+  if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("Invalid Page values.");
+  documentBytes(uid, ["pages", pageId, "values", dateKey], { values });
+  return runTransaction(db, async tx => {
+    const snapshot = await tx.get(ref);
+    if (!snapshot.exists() || snapshot.data().trashedAt) throw new Error("Page is missing or in Trash.");
+    tx.set(day, { values });
+  });
+}

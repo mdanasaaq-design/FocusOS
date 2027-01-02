@@ -1,21 +1,15 @@
-import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PageCapabilityRuntime from "../components/PageCapabilityRuntime";
 import { useAuth } from "../lib/auth";
 import { getToolDefinition, getStandaloneToolKeys } from "../tools/registry.js";
-import { subscribeToolSettings } from "../data/toolSettings.js";
+import { useToolSettings } from "../application/useToolSettings.jsx";
 
 export default function StandaloneTool() {
   const { toolKey } = useParams();
   const { user } = useAuth();
-  const [globalToolConfig, setGlobalToolConfig] = useState({});
+  const { settings: globalToolConfig, status: toolStatus } = useToolSettings(user?.uid);
   const tool = getToolDefinition(toolKey);
   const available = getStandaloneToolKeys().includes(toolKey);
-
-  useEffect(() => {
-    if (!user) return undefined;
-    return subscribeToolSettings(user.uid, setGlobalToolConfig);
-  }, [user]);
 
   if (!tool || !available) {
     return (
@@ -27,6 +21,7 @@ export default function StandaloneTool() {
     );
   }
 
+  if (!globalToolConfig) return toolStatus;
   return (
     <div className="p-6 md:p-8 space-y-5">
       <header>

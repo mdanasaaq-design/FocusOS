@@ -14,12 +14,12 @@ const GREETING_PRESETS = [
 ];
 
 const STEPS = [
-  { title: "Let's make FocusOS yours", subtitle: "A few choices now will shape your everyday workspace." },
+  { title: "Let's make ClarityOS yours", subtitle: "A few choices now will shape your everyday workspace." },
   { title: "What should we call you?", subtitle: "This name can appear throughout your personal dashboard." },
-  { title: "How should FocusOS greet you?", subtitle: "Choose a fixed greeting or let FocusOS adapt it to the time of day." },
+  { title: "How should ClarityOS greet you?", subtitle: "Choose a fixed greeting or let ClarityOS adapt it to the time of day." },
   { title: "Make your clock yours", subtitle: "Choose how time should appear in your dashboard." },
   { title: "Choose your date system", subtitle: "Pick the calendar system and regional format you prefer." },
-  { title: "Your FocusOS is ready", subtitle: "You can keep it empty or create your first node and customize everything later." },
+  { title: "Your ClarityOS is ready", subtitle: "You can keep it empty or create your first node and customize everything later." },
 ];
 
 const inputClass = "w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-brass-500";
@@ -97,7 +97,7 @@ export default function ProfileSetup({ onComplete, profile = null }) {
         <div className="text-center mb-6">
           <Logo size={44} className="mx-auto mb-4" />
           <p className="text-xs tracking-[0.2em] text-brass-500 uppercase mb-2">Welcome to</p>
-          <h1 className="text-3xl font-display font-semibold">FocusOS</h1>
+          <h1 className="text-3xl font-display font-semibold">ClarityOS</h1>
           <div className="mt-5 h-1 rounded-full bg-ink-700 overflow-hidden">
             <div className="h-full bg-brass-500 transition-all" style={{ width: progress }} />
           </div>
@@ -113,11 +113,11 @@ export default function ProfileSetup({ onComplete, profile = null }) {
           {step === 0 && (
             <div className="space-y-4">
               {[
-                ["Your identity", "Tell FocusOS what to call you."],
+                ["Your identity", "Tell ClarityOS what to call you."],
                 ["Your greeting", "Choose a greeting such as Assalamualaikum, Namaste, or your own text."],
                 ["Your time", "Configure the clock, timezone and 12/24-hour format."],
-                ["Your calendar", "Choose Gregorian, Hijri, or the calendar options FocusOS supports."],
-                ["Your system", "Then FocusOS will show you where to create Pages, capabilities, dashboards and other settings."],
+                ["Your calendar", "Choose Gregorian, Hijri, or the calendar options ClarityOS supports."],
+                ["Your system", "Then ClarityOS will show you where to create Pages, capabilities, dashboards and other settings."],
               ].map(([title, text]) => (
                 <div key={title} className="rounded-xl bg-ink-800/50 border border-ink-700 p-4">
                   <p className="text-sm font-semibold">{title}</p>
@@ -130,7 +130,7 @@ export default function ProfileSetup({ onComplete, profile = null }) {
           {step === 1 && (
             <div>
               <label className="block text-xs text-parchment-300 mb-1">Your name</label>
-              <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="What should FocusOS call you?" className={inputClass} />
+              <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="What should ClarityOS call you?" className={inputClass} />
               <p className="text-xs text-parchment-300/50 mt-2">You can change this later from Settings.</p>
             </div>
           )}
@@ -144,7 +144,7 @@ export default function ProfileSetup({ onComplete, profile = null }) {
                 </button>
                 <button type="button" onClick={() => updateNested("greeting", { mode: "custom" })} className={`${optionClass} ${preferences.greeting.mode === "custom" ? "border-brass-500 ring-1 ring-brass-500/30" : ""}`}>
                   <p className="font-semibold text-sm">Custom greeting</p>
-                  <p className="text-xs text-parchment-300/60 mt-1">Use the same greeting whenever you open FocusOS.</p>
+                  <p className="text-xs text-parchment-300/60 mt-1">Use the same greeting whenever you open ClarityOS.</p>
                 </button>
               </div>
 
@@ -182,19 +182,19 @@ export default function ProfileSetup({ onComplete, profile = null }) {
           {step === 4 && (
             <div className="space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
-                <label className="text-xs text-parchment-300">Primary calendar<select value={preferences.calendar.primary} onChange={(e) => updateNested("calendar", { primary: e.target.value })} className={`${inputClass} mt-1`}><option value="gregorian">Gregorian</option><option value="hijri">Hijri</option></select></label>
-                <label className="text-xs text-parchment-300">Secondary calendar<select value={preferences.calendar.secondary} onChange={(e) => updateNested("calendar", { secondary: e.target.value, showSecondary: e.target.value !== "none" })} className={`${inputClass} mt-1`}><option value="none">None</option><option value="gregorian">Gregorian</option><option value="hijri">Hijri</option></select></label>
+      <p className="text-xs text-parchment-300">Primary calendar · Gregorian</p>
+                <label className="text-xs text-parchment-300">Secondary calendar<select value={preferences.calendar.secondary} onChange={(e) => updateNested("calendar", { secondary: e.target.value, showSecondary: e.target.value !== "none" })} className={`${inputClass} mt-1`}><option value="none">None</option><option value="hijri">Hijri</option></select></label>
                 <label className="text-xs text-parchment-300">Date format<select value={preferences.dateFormat} onChange={(e) => update({ dateFormat: e.target.value })} className={`${inputClass} mt-1`}><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="full">Full</option></select></label>
                 <label className="text-xs text-parchment-300">Week starts on<select value={preferences.weekStartsOn} onChange={(e) => update({ weekStartsOn: Number(e.target.value) })} className={`${inputClass} mt-1`}><option value={0}>Sunday</option><option value={1}>Monday</option></select></label>
               </div>
-              <p className="text-xs text-parchment-300/55">More calendar systems can be added to FocusOS later without changing the rest of your workspace.</p>
+              <p className="text-xs text-parchment-300/55">More calendar systems can be added to ClarityOS later without changing the rest of your workspace.</p>
             </div>
           )}
 
           {step === 5 && (
             <div className="space-y-5">
               <div className="rounded-xl border border-brass-500/30 bg-brass-500/5 p-4">
-                <p className="text-sm font-semibold">How FocusOS works</p>
+                <p className="text-sm font-semibold">How ClarityOS works</p>
                 <p className="text-xs text-parchment-300/65 mt-2">Dashboard, Calendar and Settings are the fixed system areas. Everything else is yours to build from Pages, capabilities, fields and views.</p>
               </div>
               <div>
@@ -217,7 +217,7 @@ export default function ProfileSetup({ onComplete, profile = null }) {
             {step < STEPS.length - 1 ? (
               <button type="button" onClick={next} disabled={saving} className="btn-primary text-sm px-5 py-2">Continue</button>
             ) : (
-              <button type="button" onClick={finish} disabled={saving || !name.trim()} className="btn-primary text-sm px-5 py-2 disabled:opacity-50">{saving ? "Setting up…" : "Enter FocusOS"}</button>
+              <button type="button" onClick={finish} disabled={saving || !name.trim()} className="btn-primary text-sm px-5 py-2 disabled:opacity-50">{saving ? "Setting up…" : "Enter ClarityOS"}</button>
             )}
           </div>
         </section>

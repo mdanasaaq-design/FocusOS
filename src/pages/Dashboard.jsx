@@ -2,17 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import {
-  subscribeCollection,
+  subscribeUpcomingReminders,
   subscribeHabitList,
-  subscribeHabitLogs,
+  subscribeStreakHistory,
   subscribeProfile,
   subscribeTimetableCompletions,
-  subscribePomodoroSessions,
+  subscribeDashboardRows,
   subscribeConfig,
-  getConfig,
 } from "../lib/data";
 import { subscribeNodes } from "../data/nodes";
-import { daysUntil, formatDate, todayKey, currentStreak } from "../lib/dates";
+import { useToday } from "../lib/useToday";
+import { shiftDateKey, daysUntil, formatDate, todayKey, currentStreak } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
 import { nextOccurrence } from "../lib/reminders";
 import LiveClock from "../components/LiveClock";
@@ -40,43 +40,37 @@ export default function Dashboard() {
   const [pages, setPages] = useState([]);
   const [activity, setActivity] = useState([]);
 
+  const today = useToday(preferences.timeZone);
+  const [readFailed, setReadFailed] = useState(false);
+
   useEffect(() => {
     if (!user) return;
-    let active = true;
-    getConfig(user.uid)
-      .then((config) => {
-        if (!active) return;
-        const layoutState = normalizeDashboardLayouts(config || {});
-        setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
-        setPreferences(normalizePreferences(config?.preferences));
-      })
-      .catch((error) => console.error("Failed to load dashboard configuration", error));
+    const from = shiftDateKey(today, -29);
+    const failed = () => setReadFailed(true);
     const subscriptions = [
-      subscribeCollection(user.uid, "deadlines", setDeadlines),
-      subscribeHabitList(user.uid, setHabits),
-      subscribeHabitLogs(user.uid, setLogs),
-      subscribeProfile(user.uid, setProfileState),
-      subscribeCollection(user.uid, "reminders", setReminders),
-      subscribeCollection(user.uid, "timetables", setTimetables),
-      subscribeTimetableCompletions(user.uid, setTtCompletions),
-      subscribePomodoroSessions(user.uid, setPomodoroSessions),
-      subscribeCollection(user.uid, "exerciseLogs", setExerciseLogs),
-      subscribePages(user.uid, setPages),
-      subscribeCapabilityActivity(user.uid, { limit: 2000, sinceDate: todayKey(new Date(Date.now() - 90 * 86400000)), onError: (err) => console.error("Dashboard activity listener failed", err) }, setActivity),
-      subscribeNodes(user.uid, "core", setNodes),
+      subscribeDashboardRows(user.uid, "deadlines", from, null, setDeadlines, failed),
+      subscribeHabitList(user.uid, setHabits, failed),
+      subscribeStreakHistory(user.uid, today, setLogs, failed),
+      subscribeProfile(user.uid, setProfileState, failed),
+      subscribeUpcomingReminders(user.uid, today, setReminders, failed),
+      subscribeDashboardRows(user.uid, "timetables", null, null, setTimetables, failed),
+      subscribeTimetableCompletions(user.uid, setTtCompletions, failed, from, today),
+      subscribeDashboardRows(user.uid, "pomodoroSessions", today, today, setPomodoroSessions, failed),
+      subscribeDashboardRows(user.uid, "exerciseLogs", from, today, setExerciseLogs, failed),
+      subscribePages(user.uid, setPages, { onError: failed }),
+      subscribeCapabilityActivity(user.uid, { limit: 2000, sinceDate: todayKey(new Date(Date.now() - 90 * 86400000)), onError: failed }, setActivity),
+      subscribeNodes(user.uid, "core", setNodes, { onError: failed }),
       subscribeConfig(user.uid, (config) => {
         const layoutState = normalizeDashboardLayouts(config || {});
         setDashboard(layoutState.layouts.find((layout) => layout.id === layoutState.activeDashboardId) || layoutState.layouts[0]);
         setPreferences(normalizePreferences(config?.preferences));
-      }),
+      }, failed),
     ];
     return () => {
-      active = false;
       subscriptions.forEach((unsubscribe) => unsubscribe());
     };
-  }, [user]);
+  }, [user, today]);
 
-  const today = todayKey(new Date(), preferences.timeZone);
   const todayLog = logs[today] || {};
   const habitsDoneToday = habits.filter((habit) => todayLog[habit.id]).length;
   const habitPercent = habits.length ? Math.round((habitsDoneToday / habits.length) * 100) : 0;
@@ -91,7 +85,7 @@ export default function Dashboard() {
   const exerciseDone = todayExercise.filter((entry) => entry.completed).length;
   const exercisePercent = todayExercise.length ? Math.round((exerciseDone / todayExercise.length) * 100) : 0;
   const upcoming = [...deadlines].filter((deadline) => daysUntil(deadline.date) >= 0).sort((a, b) => daysUntil(a.date) - daysUntil(b.date)).slice(0, 5);
-  const upcomingReminders = reminders.map((reminder) => ({ reminder, next: nextOccurrence(reminder) })).filter((item) => item.next).sort((a, b) => a.next - b.next).slice(0, 5);
+  const upcomingReminders = reminders.map((reminder) => ({ reminder, next: nextOccurrence(reminder, new Date(today + "T12:00:00")) })).filter((item) => item.next).sort((a, b) => a.next - b.next).slice(0, 5);
   const activePageIds = new Set(pages.filter((page) => !page.archived && !page.trashedAt).map((page) => page.id));
   const activePageActivity = activity.filter((item) => !item.pageId || activePageIds.has(item.pageId));
   const trackerEntries = activePageActivity.filter((item) => item.capability === "tracking" && item.type === "tracker_entry");
@@ -100,7 +94,7 @@ export default function Dashboard() {
   const openTasks = taskItems.filter((item) => item.status !== "completed");
   const completedTasks = taskItems.filter((item) => item.status === "completed");
   const noteItems = activePageActivity.filter((item) => item.capability === "notes" && item.type === "note");
-  const calendarCount = reminders.filter((item) => nextOccurrence(item)).length;
+  const calendarCount = reminders.filter((item) => nextOccurrence(item, new Date(today + "T12:00:00"))).length;
   const activePages = pages.filter((page) => !page.archived && !page.trashedAt);
   const visiblePages = activePages
     .filter((page) => page.config?.showOnDashboard === true)
@@ -113,8 +107,7 @@ export default function Dashboard() {
     .slice(0, 8);
 
   const analysisSeries = (source, trackerId = null, range = 7) => Array.from({ length: range }, (_, index) => {
-    const date = new Date(); date.setDate(date.getDate() - (range - 1 - index));
-    const key = todayKey(date, preferences.timeZone);
+    const key = shiftDateKey(today, index + 1 - range);
     const dayItems = activePageActivity.filter((item) => item.date === key);
     if (source === "focusMinutes") return dayItems.filter((item) => item.capability === "focus").reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
     if (source === "trackedMinutes") return dayItems.filter((item) => item.capability === "timeTracking").reduce((sum, item) => sum + (Number(item.durationMinutes) || 0), 0);
@@ -216,6 +209,7 @@ export default function Dashboard() {
 
   const timeGreeting = getConfiguredTimeGreeting(new Date(), { ...preferences, greeting: { ...preferences.greeting, prefixEnabled: false } });
   return <div className="max-w-7xl mx-auto px-2 py-4 sm:px-4 lg:px-6">
+    {readFailed && <div role="alert" className="card p-4 mb-4">Some records could not be loaded. Totals may be incomplete. <button className="underline" onClick={() => window.location.reload()}>Retry</button></div>}
     <header className="mb-7">
       {preferences.greeting.enabled && (
         <div className="space-y-1">

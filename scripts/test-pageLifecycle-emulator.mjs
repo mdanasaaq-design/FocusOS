@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
-import { collection, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 
 const projectId = "demo-focusos";
 process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
@@ -84,6 +84,58 @@ try {
   const pageSeed = writeBatch(db);
   for (const [id, data] of pages) pageSeed.set(pageRef(db, uid, id), data);
   await pageSeed.commit();
+  const fields = doc(db, "users", uid, "pages", "legacy-fields");
+  const schema = [{ id: "score", type: "number", required: true }];
+  await setDoc(fields, { config: { fields: schema }, values: { "2025-01-01": { score: 1 } } });
+  const draft = {
+    pageId: "legacy-fields", attemptId: "field-test", date: "2025-01-01", fromDay: true,
+    fields: schema, baseline: { score: 1 }, values: { score: "2" },
+  };
+  await Promise.all([pagesApi.savePageFields(uid, draft), pagesApi.savePageFields(uid, draft)]);
+  const event = doc(db, "users", uid, "activity", draft.attemptId);
+  assert.deepEqual((await getDoc(event)).data().metadata.values, { score: 2 });
+  const stale = { ...draft, attemptId: "field-conflict", values: { score: 9 } };
+  await assert.rejects(pagesApi.savePageFields(uid, stale), /changed elsewhere/);
+  assert.equal((await getDoc(doc(db, "users", uid, "activity", stale.attemptId))).exists(), false);
+  await assert.rejects(pagesApi.savePageFields(uid, {
+    ...stale, fromDay: false, baseline: { score: 2 }, fields: [{ id: "score", type: "text" }], values: { score: "9" },
+  }), /changed elsewhere/);
+  const revision = pagesApi.pageEditorData((await getDoc(fields)).data());
+  await updatePage(uid, "legacy-fields", { description: "Remote edit" }, revision);
+  await assert.rejects(updatePage(uid, "legacy-fields", { name: "Local draft" }, revision), /changed elsewhere/);
+  assert.equal((await getDoc(fields)).data().description, "Remote edit");
+  await deleteDoc(event); // Isolate the exact-count detach fixture below.
+  console.log("PASS Page field promotion, typed atomic history, replay and schema conflicts");
+  await pagesApi.setPageValues(uid, "legacy-fields", "2026-12-31", { score: 3 });
+  await assert.rejects(pagesApi.setPageValues(uid, "legacy-fields", "2026-12-30", { note: "界".repeat(350000) }), /too large/);
+  const saved = (await getDoc(fields)).data();
+  assert.deepEqual(saved.fieldValues, { score: 2 });
+  assert.deepEqual(saved.values, { "2025-01-01": { score: 1 } });
+  const readDay = key => new Promise((resolve, reject) => {
+    const stop = pagesApi.subscribePageDay(uid, "legacy-fields", key, saved.values, values => {
+      stop();
+      resolve(values);
+    }, reject);
+  });
+  assert.deepEqual(await readDay("2025-01-01"), { score: 1 });
+  assert.deepEqual(await readDay("2026-12-31"), { score: 3 });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await pagesApi.setPageValues(uid, "legacy-fields", "2025-01-01", { score: 4 });
+  }
+  assert.deepEqual(await readDay("2025-01-01"), { score: 4 });
+  await assert.rejects(pagesApi.setPageValues(uid, "legacy-fields", "2025-02-29", {}), /Invalid Page date/);
+  await assert.rejects(archivePage(uid, "delete-root", false), /Trash/);
+  await assert.rejects(pagesApi.setPageValues(uid, "delete-root", "2026-01-01", {}), /Trash/);
+  const history = collection(fields, "values");
+  const entries = Array.from({ length: 366 }, (_, index) => ({
+    id: new Date(Date.UTC(2024, 0, index + 1)).toISOString().slice(0, 10),
+    data: { values: { text: "x".repeat(3100) } },
+  }));
+  await seedInBatches(db, history, entries);
+  assert.equal((await getDocs(history)).size, 368);
+  assert.deepEqual((await getDoc(fields)).data(), saved);
+  await seedInBatches(db, collection(pageRef(db, uid, "delete-child"), "values"), entries.slice(0, 101));
+  console.log("PASS Page daily history exceeds 1 MiB in aggregate without growing its parent");
 
   const nodeData = {
     moduleKey: "core",
@@ -212,6 +264,8 @@ try {
   // Retry with the default real Firestore batch factory. It must finish the
   // outstanding detach, preserve every record, then remove only Page documents.
   await permanentlyDeletePage(uid, "delete-root");
+  assert.equal((await getDocs(collection(pageRef(db, uid, "delete-child"), "values"))).size, 0);
+  assert.equal((await getDocs(history)).size, 368);
   assert.equal((await getDoc(pageRef(db, uid, "delete-root"))).exists(), false, "successful retry must delete the Page root");
   assert.equal((await getDoc(pageRef(db, uid, "delete-child"))).exists(), false, "successful retry must delete the Page child");
   assert.equal((await getDoc(pageRef(db, uid, "survivor"))).exists(), true, "successful retry must preserve the unrelated Page");
@@ -296,6 +350,49 @@ try {
   assert.equal(restoredGrandchildData.archived, false);
   assert.equal(restoredGrandchildData.trashedAt, null);
   assert.equal(restoredGrandchildData.parentId, trashChild.id);
+
+  await archivePage(uid, trashChild.id);
+  const archiveState = async ref => (await getDoc(pageRef(db, uid, ref.id))).data().archived;
+  assert.equal(await archiveState(trashGrandchild), true);
+  await archivePage(uid, trashRoot.id);
+  await assert.rejects(archivePage(uid, trashChild.id, false), /parent Page first/);
+  await archivePage(uid, trashRoot.id, false);
+  assert.equal(await archiveState(trashChild), true);
+  assert.equal(await archiveState(trashGrandchild), true);
+  await archivePage(uid, trashChild.id, false);
+  assert.equal(await archiveState(trashGrandchild), false);
+  console.log("PASS Page archive retains independent subtree and supports ordered recovery");
+  await trashPage(uid, trashGrandchild.id);
+  const previousTrash = (await getDoc(pageRef(db, uid, trashGrandchild.id))).data();
+  await archivePage(uid, trashChild.id, true);
+  await trashPage(uid, trashRoot.id);
+  await assert.rejects(restorePage(uid, trashGrandchild.id), /parent Page first/);
+  await restorePage(uid, trashRoot.id);
+  const independent = (await getDoc(pageRef(db, uid, trashGrandchild.id))).data();
+  assert.equal(independent.trashActionId, previousTrash.trashActionId);
+  assert.ok(independent.trashedAt.isEqual(previousTrash.trashedAt));
+  assert.equal((await getDoc(pageRef(db, uid, trashChild.id))).data().archived, true);
+  await trashPage(uid, trashRoot.id);
+  let deletionChunks = 0;
+  await assert.rejects(permanentlyDeletePage(uid, trashRoot.id, {
+    chunkSize: 2,
+    batchFactory: () => {
+      const batch = writeBatch(db);
+      return {
+        delete: ref => batch.delete(ref),
+        commit: async () => {
+          if (++deletionChunks === 2) throw new Error("Interrupted final deletion");
+          return batch.commit();
+        },
+      };
+    },
+  }), /Interrupted final deletion/);
+  assert.ok((await getDoc(pageRef(db, uid, trashRoot.id))).exists());
+  assert.equal((await getDoc(pageRef(db, uid, trashChild.id))).exists(), false);
+  await permanentlyDeletePage(uid, trashRoot.id);
+  assert.equal((await getDoc(pageRef(db, uid, trashRoot.id))).exists(), false);
+  assert.equal((await getDoc(pageRef(db, uid, trashGrandchild.id))).exists(), false);
+  console.log("PASS independent Trash, prior archive and final deletion retry");
 
   // Expiry is subtree-safe: only wholly expired subtrees are purged. Missing,
   // malformed and newer descendant timestamps fail safe and retain the Pages.

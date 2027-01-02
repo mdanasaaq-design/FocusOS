@@ -1,7 +1,8 @@
-# FocusOS — File Ownership and Phase Allocation Matrix
+# ClarityOS — File Ownership and Phase Allocation Matrix
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+**Phase 7 cross-file scope** — D-019 requires the Study route to use core Nodes. Its compatibility switch and archive recovery are part of Phase 7. Phase 8 retains responsibility for feature workflows.
 
+**[Expanded V1](../prd.md#expanded-v1-planner)** — P6 owns src/data/backupCodec.js, export pagination and src/data/livePages.js. AUD-016 and AUD-092 require scoped subscription changes in Activity and Calendar. Their owning phases retain UI and workflow responsibility. The shared scripts/support/fakeFirestore.mjs fixture gains document-ID pagination solely for P6 regression coverage. P7 owns src/application/useCreateAttempt.js and retry integrity, P8 planner behavior and P9 dashboard layout.
 
 **Baseline:** 2026-12-08 repository tree at work/phase-2-3-mainline-integration, commit e6acb1df01c7a9d723b5040d23787901aede66b3  
 **Baseline inventory:** 150 tracked files; 77 files under src/  
@@ -127,8 +128,16 @@
 - scripts/test-shared-records-emulator.mjs
 - src/application/nodePathWrites.js
 - src/application/pageLifecycle.js
+- src/application/usePageDraft.js
+- src/application/useTaskDraft.js
+- src/domain/taskDraft.js
+- src/application/toolRuntime.js
+- src/components/ToolControls.jsx
+- src/components/TaskRuntime.jsx
+- src/application/useToolSettings.jsx
 - src/components/NodeCapabilityDataEditor.jsx
 - src/components/NodeFieldBuilder.jsx
+- src/components/FieldInput.jsx
 - src/components/NodeFieldValueEditor.jsx
 - src/components/PageCapabilityRuntime.jsx
 - src/data/capabilityActivity.js
@@ -137,6 +146,7 @@
 - src/data/nodeValues.js
 - src/data/nodes.js
 - src/data/pages.js
+- src/data/studyMigration.js
 - src/data/toolSettings.js
 - src/data/userCapabilities.js
 - src/domain/nodeTree.js
@@ -154,6 +164,15 @@
 - tests/tool-registry.test.js
 
 ### P8 — Product feature modules (24 files)
+
+- src/domain/dayPlan.js
+- src/data/dayPlan.js
+- src/components/DailyPlanner.jsx
+- src/components/DayTimeline.jsx
+- src/components/GoalRuntime.jsx
+- src/components/WorkoutRuntime.jsx
+- src/components/TrainingMap.jsx
+- src/domain/workout.js
 
 - src/application/focusTimer.js
 - src/data/habitRules.js
@@ -246,7 +265,7 @@
 | src/pages/Settings.jsx and src/pages/SettingsHub.jsx | Page Builder and preference controls overlap across Settings surfaces | Phase 10 consolidates deferred presentation responsibilities; Pages remains the canonical Page Builder. Phase 4 is parked. |
 | src/components/SystemPreferences.jsx and src/pages/Settings.jsx | Both edit overlapping preferences stored in the same user config document; SystemPreferences also exposes primary Hijri contrary to D-023 (AUD-086) | Phase 8 corrects primary-calendar gating; Phase 10 owns deferred preference-editor consolidation. Preserve saved preference compatibility. Phase 4 is parked. |
 | src/modules/registry.js | Legacy app-module metadata coexists with active Node namespace validation | Phase 7 preserves NODE_MODULE_KEYS and retires obsolete navigation metadata only after full reference verification |
-| src/pages/Academics.jsx, src/pages/ComingSoon.jsx, src/pages/Tasks.jsx, src/components/ProgressRing.jsx, src/components/NodeFieldValueEditor.jsx, src/lib/study.js | No incoming imports were found in the reviewed source graph; /tasks redirects to the canonical Tools route | Candidate dead code only; verify route, compatibility, test and data responsibilities before removal |
+| src/pages/Academics.jsx, src/pages/ComingSoon.jsx, src/pages/Tasks.jsx, src/components/ProgressRing.jsx, src/lib/study.js | No incoming imports were found in the reviewed source graph; /tasks redirects to the canonical Tools route | Candidate dead code only; verify route, compatibility, test and data responsibilities before removal |
 | src/pages/Pomodoro.jsx, src/pages/Exercise.jsx, src/pages/Habits.jsx, src/pages/Study.jsx and src/pages/Timetables.jsx | Legacy/specialist routes remain in App.jsx while the sidebar uses the fixed system areas and Tool launcher | Phase 0 decides retained product purpose; later redirect or retire only after data preservation and replacement verification |
 | src/domain/nodeTree.js, src/domain/pageTree.js, src/domain/pageLifecycle.js, src/domain/progress.js | Pure domain contracts with existing test/CI evidence | Interim freeze; reuse and do not rewrite without a reproduced defect |
 | src/data/export.js, src/data/exportManifest.js, src/data/restore.js | Explicit backup inventory and additive restore contract with emulator/unit coverage | Interim freeze; preserve current recovery semantics |
@@ -303,7 +322,7 @@ If the repository tree changes, update this matrix in the same commit that adds,
 
 ## Current execution ownership — 2026-12-26
 
-Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction; PR #97 and PR #99 are open/unmerged and are not active execution branches. For current execution, former Phase 4 tasks remain redistributed: Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts and lifecycle; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns deferred shell/navigation/preferences presentation, responsive behavior, accessibility and other deferred presentation work. Phase 8 owns AUD-086. Phase 5 Auth/UID isolation/onboarding recovery is accepted and verified on exact head `6c81a6d5ea135334f05d665eeac769925dab7028`. Phase 6 is next. The master roadmap is authoritative for task-level allocation.
+Phases 0–3 and Phase 5 are accepted. Phase 4 remains parked by explicit product-owner direction; PR #97 and PR #99 are open/unmerged and are not active execution branches. For current execution, former Phase 4 tasks remain redistributed: Phase 6 owns persistence/security/backup; Phase 7 owns Page/Node/Tool contracts and lifecycle; Phase 8 owns feature workflows; Phase 9 owns Dashboard integration; Phase 10 owns deferred shell/navigation/preferences presentation, responsive behavior, accessibility and other deferred presentation work. Phase 8 owns AUD-086. Phase 5 Auth/UID isolation/onboarding recovery is accepted and verified on exact head `6c81a6d5ea135334f05d665eeac769925dab7028`. Phase 6 passed its engineering gate on 12099f4. Phase 7 passed its engineering gate on 3948e23. Phase 8 is active. The master roadmap is authoritative for task-level allocation.
 
 The 150-file / 77-source-file inventory above is the 2026-12-08 ownership baseline, not the current tree. Current main contains 156 tracked files, including 76 under `src/`. New files must be assigned as they are added; update this matrix with future file additions/removals rather than treating the historical baseline counts as current.
 
@@ -313,10 +332,13 @@ The 150-file / 77-source-file inventory above is the 2026-12-08 ownership baseli
 These are new planning files (not application code):
 - `docs/RELEASE_V1_2026-12-31.md` — P0 roadmap/release-scope contract; Phase 11 owns its production acceptance evidence through CURRENT_VERIFICATION.md, not a duplicate plan.
 - `docs/GUIDED_EXPERIENCES_SPEC.md` — P12 guided content/template/media contract.
-- `docs/AWWAB_ASSISTANT_SPEC.md` — P13 assistant/provider/approval boundary contract.
 
-The 2026-12-08 150-file mapping and Dec 26 main 156-file baseline are historical inventories. Prior docs-only PR #100 added TECH_STACK.md, docs/DATABASE_SCHEMA.md and DEPLOYMENT.md; this docs revision adds three Markdown files, no application files. New future implementation files must each receive one primary ownership phase before adding them; P12 owns guided content/template/media code, P13 owns assistant contracts/adapters/UI, P14 owns trusted-device offline/PWA and interoperability extensions. Existing stable contracts are consumed without reopening frozen files except documented regression or approved change. Phases 0–3 and 5 remain verified; Phase 4 parked. This update reconciles documentation, not implementation acceptance.
+The 2026-12-08 150-file mapping and Dec 26 main 156-file baseline are historical inventories. Prior docs-only PR #100 added TECH_STACK.md, docs/DATABASE_SCHEMA.md and DEPLOYMENT.md; the two planning files above remain in scope. New future implementation files must each receive one primary ownership phase before adding them; P12 owns guided content/template/media code and P14 owns trusted-device offline/PWA and interoperability extensions. Existing stable contracts are consumed without reopening frozen files except documented regression or approved change. Phases 0–3 and 5 remain verified; Phase 4 parked. This update reconciles documentation, not implementation acceptance.
 
 ## Active documentation reconciliation (2026-12-30)
 
-The baseline inventory above records the paths at its original audited commit. The eight retired audit/phase-plan snapshots in the README are **absent from the current documentation candidate**, not absent from Git history. Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance. The active documentation candidate has 28 Markdown files. No source file ownership or accepted phase gate changes. Existing phase ownership governs all future component adoption; UI quality targets do not give another phase permission to edit the owning phase's code.
+The baseline inventory above records the paths at its original audited commit. The eight retired audit/phase-plan snapshots in the README are **absent from the current documentation candidate**, not absent from Git history. Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance. The active documentation candidate has 27 Markdown files. No source file ownership or accepted phase gate changes. Existing phase ownership governs all future component adoption; UI quality targets do not give another phase permission to edit the owning phase's code.
+
+### Phase 8 timer dependencies
+
+Reopen the registry, Page and global settings field labels, legacy capability descriptor and registry tests for the approved cycle options. Sign-out clears tab timer data to avoid leaking context across accounts. The existing Pomodoro save API needs create-only transaction semantics because recovered attempts reuse IDs. Re-freeze these interfaces after registry, account, timer and browser regression gates.

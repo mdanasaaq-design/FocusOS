@@ -1,3 +1,5 @@
+import { clearTimers } from "../application/focusTimer.js";
+import { clearTaskDrafts } from "../domain/taskDraft.js";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
   browserLocalPersistence,
@@ -24,6 +26,7 @@ const INVALID_SESSION_CODES = new Set([
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined); // undefined = loading, null = signed out
+  const draftOwner = useRef(null);
   const authEventVersion = useRef(0);
 
   useEffect(() => {
@@ -41,6 +44,12 @@ export function AuthProvider({ children }) {
       };
     }
     const unsub = onAuthStateChanged(auth, async (u) => {
+      if (draftOwner.current && draftOwner.current !== u?.uid) {
+        try { clearTimers(window.sessionStorage); } catch { /* Storage may be blocked. */ }
+        try { clearTaskDrafts(window.localStorage, draftOwner.current); }
+        catch { /* Sign-out must remain available if device storage is blocked. */ }
+      }
+      draftOwner.current = u?.uid ?? null;
       const eventVersion = ++authEventVersion.current;
       const isCurrentEvent = () =>
         authEventVersion.current === eventVersion &&

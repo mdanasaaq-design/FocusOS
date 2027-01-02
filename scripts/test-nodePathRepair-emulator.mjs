@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { createServer } from "vite";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { deleteApp } from "firebase/app";
@@ -94,6 +95,45 @@ try {
 
   // Exercise the real Node data layer with an authenticated emulator user:
   // CRUD, archive/restore, recursive reparenting, and nested data preservation.
+  const { addUserCapability, updateUserCapability } = await vite.ssrLoadModule("/src/data/userCapabilities.js");
+  const nodeAttempt = { nodeId: "repeatable", name: "Before retry" };
+  await Promise.all([addNode(uid, nodeAttempt), addNode(uid, nodeAttempt)]);
+  const revision = await getNode(uid, nodeAttempt.nodeId);
+  await updateNode(uid, nodeAttempt.nodeId, { name: " Edited " }, revision);
+  await updateNode(uid, nodeAttempt.nodeId, { name: "Edited" }, revision);
+  await assert.rejects(updateNode(uid, nodeAttempt.nodeId, { name: "Lost edit" }, revision), /changed elsewhere/);
+  await addNode(uid, nodeAttempt);
+  assert.equal((await getNode(uid, nodeAttempt.nodeId)).name, "Edited");
+  const history = await getDocs(collection(db, "users", uid, "nodes", nodeAttempt.nodeId, "activity"));
+  assert.deepEqual(history.docs.map(row => row.data().type).sort(), ["created", "updated"]);
+  const capability = { capabilityId: "custom-retry", name: "First name" };
+  await Promise.all([addUserCapability(uid, capability), addUserCapability(uid, capability)]);
+  await addUserCapability(uid, { ...capability, name: "Should not replace" });
+  for (const name of [" ", null]) {
+    await assert.rejects(updateUserCapability(uid, capability.capabilityId, { name }), /name is required/);
+  }
+  await assert.rejects(updateUserCapability(uid, capability.capabilityId, {
+    fields: [{ id: "empty", name: " ", type: "text" }],
+  }), /field a name/);
+  await assert.rejects(addUserCapability(uid, {
+    name: "Malformed", fields: [{ id: "invalid", name: "Test", type: "select", options: [] }],
+  }), /Select options/);
+  const { setNodeFieldValues, getNodeFieldValues } = await vite.ssrLoadModule("/src/data/nodeValues.js");
+  const day = "2027-03-01";
+  const save = (patch, base = {}) => setNodeFieldValues(uid, nodeAttempt.nodeId, patch, day, base);
+  await Promise.all([save({ score: 0 }), save({ "meal.tags": ["fruit"] })]);
+  await save({ score: 0 });
+  const initial = await getNodeFieldValues(uid, nodeAttempt.nodeId, day);
+  assert.deepEqual(initial, { score: 0, "meal.tags": ["fruit"] });
+  await save({ score: 2 }, initial);
+  await assert.rejects(save({ score: 3, "meal.tags": [] }, initial), /changed elsewhere/);
+  assert.deepEqual(await getNodeFieldValues(uid, nodeAttempt.nodeId, day), { ...initial, score: 2 });
+  console.log("PASS concurrent dated values, replay and stale draft rejection");
+  const capabilities = await getDocs(collection(db, "users", uid, "capabilities"));
+  assert.equal(capabilities.size, 1);
+  assert.equal(capabilities.docs[0].data().name, "First name");
+  console.log("PASS concurrent Node and capability creation, edits and history");
+
   const rootA = await addNode(uid, { name: "Node root A", order: 500 });
   const rootB = await addNode(uid, { name: "Node root B", order: 501 });
   const moving = await addNode(uid, { name: "Moving node", parentId: rootA.id, order: 1 });
@@ -128,9 +168,18 @@ try {
     throw new Error("Invalid Node update was not rejected without changing the existing record.");
   }
 
+  await assert.rejects(archiveNode(uid, child.id, true), /active descendants/);
+  await archiveNode(uid, leaf.id, true);
   await archiveNode(uid, child.id, true);
+  await assert.rejects(archiveNode(uid, leaf.id, false), /archived ancestor/);
+  await assert.rejects(addNode(uid, { name: "Hidden", parentId: child.id }), /archived/);
   if (!(await getNode(uid, child.id)).archived) throw new Error("Node archive did not persist.");
   await archiveNode(uid, child.id, false);
+  await archiveNode(uid, leaf.id, false);
+  await archiveNode(uid, leaf.id, false);
+  const leafHistory = await getDocs(collection(db, "users", uid, "nodes", leaf.id, "activity"));
+  assert.equal(leafHistory.docs.filter(item => item.data().type === "restored").length, 1);
+  console.log("PASS leaf-first archive, ancestor-first restore and retry");
   if ((await getNode(uid, child.id)).archived) throw new Error("Node restore did not persist.");
 
   await reparentNode(uid, moving.id, rootB.id);
@@ -162,6 +211,31 @@ try {
   if (byId.get(rootA.id).parentId !== null || byId.get(rootB.id).parentId !== null) {
     throw new Error("Reparent changed an unrelated root Node.");
   }
+
+  const { migrateStudyNodes } = await vite.ssrLoadModule("/src/data/studyMigration.js");
+  const legacy = id => doc(db, "users", uid, "nodes", id);
+  const sourceNode = { moduleKey: "study", name: "Notes", parentId: "old-root", path: ["bad-cache"],
+    fields: [{ id: "score", type: "number" }], pageId: "project", pageIds: ["project", "other"] };
+  await setDoc(legacy("old-child"), sourceNode);
+  await assert.rejects(migrateStudyNodes(uid), /does not exist/);
+  assert.deepEqual((await getDoc(legacy("old-child"))).data(), sourceNode);
+  await setDoc(legacy("old-root"), { moduleKey: "study", name: "Course", parentId: null, path: [] });
+  const valuesRef = doc(legacy("old-child"), "values", "2027-01-01");
+  const activityRef = doc(legacy("old-child"), "activity", "note");
+  const external = doc(db, "users", uid, "activity", "study-link");
+  await setDoc(valuesRef, { values: { score: 75 } });
+  await setDoc(activityRef, { message: "Earlier note" });
+  await setDoc(external, { nodeId: "old-child" });
+  assert.equal(await migrateStudyNodes(uid), 2);
+  assert.equal(await migrateStudyNodes(uid), 0);
+  assert.deepEqual((await getDoc(legacy("old-child"))).data(), {
+    ...sourceNode, moduleKey: "core", path: ["old-root"],
+    studyOrigin: { moduleKey: "study", path: ["bad-cache"], parentId: "old-root" },
+  });
+  assert.equal((await getDoc(valuesRef)).data().values.score, 75);
+  assert.equal((await getDoc(activityRef)).data().message, "Earlier note");
+  assert.equal((await getDoc(external)).data().nodeId, "old-child");
+  console.log("PASS Study migration preserves identities, links, history and values after retry");
 
   // A second authenticated owner cannot bind new Page or Node children
   // to parent IDs that exist only inside the first owner's private subtree.

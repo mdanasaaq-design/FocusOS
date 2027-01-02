@@ -1,29 +1,15 @@
+import { todayKey } from "../lib/dates.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ChevronRight, Database, FolderTree, Palette, Settings2 } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribeNodes, updateNode } from "../data/nodes";
-import { getNodeFieldValues, setNodeFieldValues } from "../data/nodeValues";
+import { subscribeNodes, updateNode, archiveNode } from "../data/nodes";
+import NodeFieldValueEditor from "../components/NodeFieldValueEditor.jsx";
 import { childrenOf } from "../domain/nodeTree";
 import { CAPABILITIES } from "../modules/capabilities";
 import { subscribeUserCapabilities, userCapabilityKey } from "../data/userCapabilities";
 import NodeCapabilityDataEditor from "../components/NodeCapabilityDataEditor";
 import { subscribeNodeActivity } from "../data/nodeActivity";
-
-function todayKey() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-function FieldInput({ field, value, onChange }) {
-  const common = "w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500";
-  if (field.type === "checkbox") return <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 accent-brass-500" /> {field.name}</label>;
-  if (field.type === "select") return <select value={value ?? ""} onChange={(event) => onChange(event.target.value)} className={common}><option value="">Select an option</option>{(field.options || []).map((option) => <option key={option} value={option}>{option}</option>)}</select>;
-  if (field.type === "tags") return <input value={Array.isArray(value) ? value.join(", ") : value ?? ""} onChange={(event) => onChange(event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean))} placeholder="tag1, tag2, tag3" className={common} />;
-  if (field.type === "file") return <p className="text-xs text-parchment-300/60 border border-dashed border-ink-600 rounded-lg px-3 py-3">File storage will be connected in a later step.</p>;
-  const inputType = field.type === "number" || field.type === "percentage" ? "number" : ["date", "time", "url"].includes(field.type) ? field.type : "text";
-  return <input type={inputType} value={value ?? ""} onChange={(event) => onChange(event.target.value)} className={common} />;
-}
 
 function CapabilityBadge({ label }) {
   return <span className="inline-flex items-center rounded-full border border-ink-600 bg-ink-800 px-2.5 py-1 text-[11px] text-parchment-300">{label}</span>;
@@ -32,23 +18,27 @@ function CapabilityBadge({ label }) {
 export default function NodeDetail() {
   const { nodeId } = useParams();
   const { user } = useAuth();
+  return <NodeView key={JSON.stringify([user?.uid, nodeId])} />;
+}
+
+function NodeView() {
+  const { nodeId } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [nodes, setNodes] = useState([]);
   const [customCapabilities, setCustomCapabilities] = useState([]);
   const [dateKey, setDateKey] = useState(todayKey);
-  const [values, setValues] = useState({});
-  const [loadingValues, setLoadingValues] = useState(true);
-  const [savingValues, setSavingValues] = useState(false);
   const [message, setMessage] = useState("");
-  const [editingIdentity, setEditingIdentity] = useState(false);
+  const [editingIdentity, setEditingIdentity] = useState(null);
   const [identity, setIdentity] = useState({ name: "", description: "", icon: "◆", color: "#428475" });
   const [capabilityDraft, setCapabilityDraft] = useState([]);
   const [savingIdentity, setSavingIdentity] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const [activity, setActivity] = useState([]);
 
   useEffect(() => {
     if (!user) return;
-    return subscribeNodes(user.uid, "core", setNodes);
+    return subscribeNodes(user.uid, "core", setNodes, { includeArchived: true, onError: err => setMessage(err.message) });
   }, [user]);
 
   useEffect(() => {
@@ -62,26 +52,19 @@ export default function NodeDetail() {
   }, [user, nodeId]);
 
   const node = useMemo(() => nodes.find((item) => item.id === nodeId) || null, [nodes, nodeId]);
-  const children = useMemo(() => node ? childrenOf(nodes, node.id) : [], [nodes, node]);
+  const children = useMemo(() => node ? childrenOf(nodes, node.id).filter(child => !child.archived) : [], [nodes, node]);
   const parent = useMemo(() => node?.parentId ? nodes.find((item) => item.id === node.parentId) : null, [nodes, node]);
 
-  useEffect(() => {
-    if (!node) return;
+  function toggleIdentity() {
+    setMessage("");
+    if (editingIdentity) {
+      setEditingIdentity(null);
+      return;
+    }
     setIdentity({ name: node.name || "", description: node.description || "", icon: node.icon || "◆", color: node.color || "#428475" });
     setCapabilityDraft(Array.isArray(node.capabilities) ? node.capabilities : []);
-  }, [node]);
-
-  useEffect(() => {
-    if (!user || !node) return;
-    let active = true;
-    setLoadingValues(true);
-    setMessage("");
-    getNodeFieldValues(user.uid, node.id, dateKey)
-      .then((nextValues) => { if (active) setValues(nextValues); })
-      .catch((error) => { if (active) setMessage(error.message || "Unable to load saved data."); })
-      .finally(() => { if (active) setLoadingValues(false); });
-    return () => { active = false; };
-  }, [user, node, dateKey]);
+    setEditingIdentity(node);
+  }
 
   const capabilityLabels = useMemo(() => {
     const customMap = new Map(customCapabilities.map((capability) => [userCapabilityKey(capability.id), capability.name]));
@@ -91,23 +74,26 @@ export default function NodeDetail() {
     });
   }, [node, customCapabilities]);
 
-  async function saveValues() {
-    setSavingValues(true); setMessage("");
-    try {
-      await setNodeFieldValues(user.uid, node.id, values, dateKey);
-      setMessage("Node data saved ✓");
-    } catch (error) { setMessage(error.message || "Unable to save node data."); }
-    finally { setSavingValues(false); }
-  }
-
   async function saveIdentity() {
-    if (!identity.name.trim()) return;
+    if (!identity.name.trim()) { setMessage("Enter a name."); return; }
     setSavingIdentity(true); setMessage("");
     try {
-      await updateNode(user.uid, node.id, { ...identity, capabilities: capabilityDraft });
-      setEditingIdentity(false); setMessage("Node identity saved ✓");
+      await updateNode(user.uid, node.id, { ...identity, capabilities: capabilityDraft }, editingIdentity);
+      setEditingIdentity(null); setMessage("Node identity saved ✓");
     } catch (error) { setMessage(error.message || "Unable to save node identity."); }
     finally { setSavingIdentity(false); }
+  }
+
+  async function changeArchive() {
+    setArchiving(true);
+    setMessage("");
+    try {
+      await archiveNode(user.uid, node.id, !node.archived);
+    } catch (error) {
+      setMessage(error.message || "Unable to change archive status.");
+    } finally {
+      setArchiving(false);
+    }
   }
 
   if (!node) {
@@ -124,9 +110,16 @@ export default function NodeDetail() {
             <div className="h-14 w-14 rounded-2xl bg-ink-800 border border-ink-600 flex items-center justify-center text-2xl" style={{ color: node.color || "#428475" }}>{node.icon || "◆"}</div>
             <div className="min-w-0"><p className="text-xs text-brass-500 uppercase tracking-wider">Page</p><h1 className="text-2xl font-display font-semibold truncate">{node.name}</h1>{node.description && <p className="text-sm text-parchment-300/65 mt-1 max-w-2xl">{node.description}</p>}<div className="flex flex-wrap gap-2 mt-3">{capabilityLabels.map((capability) => <CapabilityBadge key={capability.key} label={capability.label} />)}{capabilityLabels.length === 0 && <span className="text-xs text-parchment-300/50">No capabilities attached yet.</span>}</div></div>
           </div>
-          <div className="flex items-center gap-2"><button type="button" onClick={() => setEditingIdentity((current) => !current)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Palette size={14} /> Identity</button><button type="button" onClick={() => navigate(node.pageId ? `/pages?edit=${node.pageId}` : "/pages")} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Settings2 size={14} /> Configure page</button></div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" disabled={archiving || Boolean(editingIdentity)} onClick={changeArchive}
+              className="rounded-lg border border-ink-600 px-3 py-2 text-sm disabled:opacity-50">
+              {node.archived ? "Restore item" : "Archive item"}
+            </button>
+            <button type="button" disabled={savingIdentity || (node.archived && !editingIdentity)} onClick={toggleIdentity} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Palette size={14} /> {editingIdentity ? "Cancel identity changes" : "Identity"}</button><button type="button" onClick={() => navigate(node.pageId ? `/pages?edit=${node.pageId}` : "/pages")} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 hover:bg-ink-800 text-sm"><Settings2 size={14} /> Configure page</button></div>
         </div>
 
+        {node.archived && <p role="status">Archived. Restore this item to edit its data.</p>}
+        {message && <p role="status">{message}</p>}
         {editingIdentity && <div className="mt-5 pt-5 border-t border-ink-700 grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="text-xs text-parchment-300">Name<input value={identity.name} onChange={(event) => setIdentity((current) => ({ ...current, name: event.target.value }))} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500" /></label>
           <label className="text-xs text-parchment-300">Description<textarea value={identity.description} onChange={(event) => setIdentity((current) => ({ ...current, description: event.target.value }))} rows={2} className="mt-1 w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm outline-none focus:border-brass-500 resize-y" /></label>
@@ -148,7 +141,7 @@ export default function NodeDetail() {
               ))}
             </div>
           </div>
-          <div className="md:col-span-2 flex justify-end"><button type="button" onClick={saveIdentity} disabled={savingIdentity} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save identity"}</button></div>
+          <div className="md:col-span-2 flex justify-end"><button type="button" onClick={saveIdentity} disabled={savingIdentity || node.archived} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingIdentity ? "Saving…" : "Save identity"}</button></div>
         </div>}
       </header>
 
@@ -156,8 +149,8 @@ export default function NodeDetail() {
         <section className="lg:col-span-2 card p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold flex items-center gap-2"><Database size={16} className="text-brass-400" /> Page data</h2><p className="text-xs text-parchment-300/55 mt-1">Persistent values stored by this page and date.</p></div><input type="date" value={dateKey} onChange={(event) => setDateKey(event.target.value)} className="bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-xs outline-none" /></div>
 
-          {loadingValues ? <p className="text-sm text-parchment-300/60">Loading saved data…</p> : (node.fields || []).length === 0 ? <div className="rounded-xl border border-dashed border-ink-600 p-6 text-center"><p className="text-sm">This node has no custom fields yet.</p><p className="text-xs text-parchment-300/55 mt-1">Open Configure to define the data and behavior this page should use.</p></div> : (
-            <div className="space-y-4">{(node.fields || []).map((field) => <label key={field.id} className="block text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => setValues((current) => ({ ...current, [field.id]: value }))} />{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">Unit: {field.unit}</span>}</label>)}<div className="flex items-center justify-between gap-3 pt-2"><p className={message.includes("✓") ? "text-sm text-emerald-400" : "text-sm text-clay-400"}>{message}</p><button type="button" onClick={saveValues} disabled={savingValues} className="px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-ink-950 font-semibold text-sm">{savingValues ? "Saving…" : "Save node data"}</button></div></div>
+          {(node.fields || []).length === 0 ? <div className="rounded-xl border border-dashed border-ink-600 p-6 text-center"><p className="text-sm">This node has no custom fields yet.</p><p className="text-xs text-parchment-300/55 mt-1">Open Configure to define the data and behavior this page should use.</p></div> : (
+            <NodeFieldValueEditor uid={user.uid} node={node} dateKey={dateKey} />
           )}
           <NodeCapabilityDataEditor node={node} user={user} dateKey={dateKey} />
         </section>

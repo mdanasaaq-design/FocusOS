@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Home, Calendar, Settings, LayoutGrid, Wrench, PanelLeftClose, PanelLeft, Menu, X, Search, Plus, ChevronDown, ChevronRight, LogOut, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Folder, FileText } from "lucide-react";
 import { useAuth } from "../lib/auth";
@@ -43,7 +43,13 @@ export default function Sidebar() {
   const location = useLocation();
   const preferences = usePreferences();
   const tr = (key) => t(preferences.language, key);
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(LS_KEY) === "1");
+  const [desktopCollapsed, setCollapsed] = useState(() => localStorage.getItem(LS_KEY) === "1");
+  const [desktop] = useState(() => window.matchMedia("(min-width: 768px)"));
+  const [wide, setWide] = useState(desktop.matches);
+  const collapsed = wide && desktopCollapsed;
+  const panel = useRef(null);
+  const closeButton = useRef(null);
+  const Panel = wide ? "aside" : "dialog";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pages, setPages] = useState([]);
   const [query, setQuery] = useState("");
@@ -56,7 +62,15 @@ export default function Sidebar() {
     return subscribePages(user.uid, setPages);
   }, [user]);
 
-  useEffect(() => { localStorage.setItem(LS_KEY, collapsed ? "1" : "0"); }, [collapsed]);
+  useEffect(() => {
+    function resize() {
+      if (desktop.matches) closeMobile();
+      setWide(desktop.matches);
+    }
+    desktop.addEventListener("change", resize);
+    return () => desktop.removeEventListener("change", resize);
+  }, [desktop]);
+  useEffect(() => { localStorage.setItem(LS_KEY, desktopCollapsed ? "1" : "0"); }, [desktopCollapsed]);
   useEffect(() => { localStorage.setItem(EXPANDED_KEY, JSON.stringify(expanded)); }, [expanded]);
 
   const fixedLinks = [
@@ -82,17 +96,36 @@ export default function Sidebar() {
     return ids;
   }, [query, visiblePages]);
 
-  function closeMobile() { setMobileOpen(false); }
+  function closeMobile() {
+    if (panel.current?.open) panel.current.close();
+    setMobileOpen(false);
+  }
+
+  function openMobile() {
+    panel.current.showModal();
+    setMobileOpen(true);
+    closeButton.current?.focus();
+  }
 
   return (
     <>
-      <button onClick={() => setMobileOpen(true)} className="md:hidden fixed top-4 left-4 z-30 p-2 rounded-lg bg-ink-800 border border-ink-600 text-parchment-100" aria-label="Open menu"><Menu size={18}/></button>
-      {mobileOpen && <div className="md:hidden fixed inset-0 bg-black/60 z-40" onClick={closeMobile}/>}
-      <aside className={`${mobileOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 fixed md:static z-50 md:z-auto ${collapsed ? "w-16" : "w-64"} shrink-0 bg-ink-900 border-r border-ink-700/60 flex flex-col h-full transition-all duration-200`}>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:top-2 focus:left-2 focus:bg-brass-500 focus:text-ink-950 focus:px-3 focus:py-2 focus:rounded-lg">Skip to content</a>
+      <button type="button" onClick={openMobile} aria-controls="navigation-panel"
+        aria-expanded={mobileOpen} aria-haspopup="dialog" aria-label="Open menu"
+        className="md:hidden fixed top-4 left-4 z-30 p-3 rounded-lg bg-ink-800 border border-ink-600 text-parchment-100">
+        <Menu size={18}/>
+      </button>
+      <Panel ref={panel} id="navigation-panel" aria-label="Main navigation"
+        onClose={() => setMobileOpen(false)}
+        onClick={(event) => {
+          if (!wide && event.target === event.currentTarget &&
+              event.clientX >= event.currentTarget.getBoundingClientRect().right) closeMobile();
+        }}
+        className={`${wide ? "flex" : "open:flex fixed inset-y-0 left-0 m-0 max-h-none max-w-full p-0 text-inherit backdrop:bg-black/60"} ${collapsed ? "w-16" : "w-64"} shrink-0 bg-ink-900 border-r border-ink-700/60 flex-col h-full`}>
         <div className={`h-14 shrink-0 border-b border-ink-700/60 flex items-center ${collapsed ? "justify-center" : "justify-between px-3"}`}>
           <button type="button" onClick={() => { navigate("/"); window.location.reload(); }} className="flex items-center min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70" aria-label="Go to Dashboard" title="Go to Dashboard"><Logo size={25}/></button>
           <button onClick={() => setCollapsed((current) => !current)} className="hidden md:flex p-1.5 rounded-md text-parchment-300 hover:bg-ink-800" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeft size={17}/> : <PanelLeftClose size={17}/>}</button>
-          <button onClick={closeMobile} className="md:hidden p-1.5 text-parchment-300" aria-label="Close menu"><X size={17}/></button>
+          <button ref={closeButton} type="button" onClick={closeMobile} className="md:hidden p-3 text-parchment-300" aria-label="Close menu"><X size={17}/></button>
         </div>
 
         <div className="px-2.5 pt-3">
@@ -107,7 +140,6 @@ export default function Sidebar() {
           </div>
         )}
 
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:top-2 focus:left-2 focus:bg-brass-500 focus:text-ink-950 focus:px-3 focus:py-2 focus:rounded-lg">Skip to content</a>
         <nav className="flex-1 min-h-0 px-2.5 py-3 overflow-y-auto space-y-1 overscroll-contain">
           {fixedLinks.map((link) => { const Icon = link.icon; return <NavLink key={link.key} to={link.route} end={link.end} onClick={closeMobile} title={collapsed ? link.label : undefined} className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${collapsed ? "justify-center" : ""} ${isActive ? "bg-brass-500/15 text-brass-400" : "text-parchment-300 hover:bg-ink-800 hover:text-parchment-100"}`}><Icon size={17}/>{!collapsed && <span>{link.label}</span>}</NavLink>; })}
           <div className="pt-1 space-y-1">
@@ -122,7 +154,7 @@ export default function Sidebar() {
           <NavLink to="/settings" onClick={closeMobile} title={collapsed ? "Settings" : undefined} className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${collapsed ? "justify-center" : ""} ${isActive ? "bg-brass-500/15 text-brass-400" : "text-parchment-300 hover:bg-ink-800"}`}><Settings size={17}/>{!collapsed && tr("settings")}</NavLink>
           <button onClick={logout} title={collapsed ? "Sign out" : undefined} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-parchment-300 hover:bg-ink-800 hover:text-clay-400 ${collapsed ? "justify-center" : ""}`}><LogOut size={17}/>{!collapsed && "Sign out"}</button>
         </div>
-      </aside>
+      </Panel>
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-ink-700/70 bg-ink-900/95 backdrop-blur px-2 py-2 grid grid-cols-4 gap-1">
         <NavLink to="/" onClick={closeMobile} className={({ isActive }) => `flex flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] ${isActive ? "text-brass-400 bg-brass-500/10" : "text-parchment-300/70"}`}><Home size={16}/><span>{tr("dashboard")}</span></NavLink>
         <NavLink to="/pages" onClick={closeMobile} className="flex flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] text-parchment-300/70"><LayoutGrid size={16}/><span>{tr("pages")}</span></NavLink>

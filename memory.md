@@ -1,12 +1,11 @@
-# FocusOS — Durable Project Memory
+# ClarityOS — Durable Project Memory
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
+**[Expanded V1](prd.md#expanded-v1-planner)** — The expanded ClarityOS target follows four planner and dashboard references. The deployed beta is a baseline. Keep the owner’s existing Firebase project, previous sites and backups intact. AUD-061 is resolved with best-effort exports.
 
 ## Authority and working rules
 
 - Repository: `mdanasaaq-design/FocusOS` — GitHub is the source of truth.
-- Core stack retained: React + Vite + JavaScript, Tailwind, Firebase Authentication, Cloud Firestore and Firebase Hosting. Incremental TypeScript at new boundaries, optional media/PWA and AI are future planned additions; no mass migration.
+- Core stack retained: React + Vite + JavaScript, Tailwind, Firebase Authentication, Cloud Firestore and Firebase Hosting. Incremental TypeScript at new boundaries, optional media and PWA are future planned additions; no mass migration.
 - Firebase project: `focusos-7cd08`.
 - Active phase order: `docs/MASTER_DEVELOPMENT_ROADMAP.md` (Phases 0–14, dependent implementation strictly sequential).
 - File ownership/freeze policy: `docs/FILE_OWNERSHIP_MATRIX.md`.
@@ -42,7 +41,7 @@
 - FocusOS is a configurable Personal Operating System, not a student/timetable/Pomodoro app.
 - Fixed system areas: Dashboard, Pages, Calendar and Settings; Tools are discoverable through the Tool Launcher and can run standalone or as Page views.
 - Pages are user-facing workspaces; Nodes are general-purpose organizational entities. Page and Node hierarchies are distinct.
-- `core` is the accepted universal Node namespace for Study/Work. `study` remains a legacy namespace pending the preservation-first, idempotent Phase 7 migration under D-019.
+- `core` is the accepted universal Node namespace for Study/Work. `study` is a legacy namespace. Explicit Phase 7 migration retains original IDs, relationships and history.under D-019.
 - Capabilities define behavior; Tools are reusable applications; operational records remain separate from both. A record displayed in multiple views should remain the same underlying record.
 - Firestore data is owner-scoped under `users/{uid}`. Backup/restore is additive and preserves source data; no destructive migration without explicit approval.
 - Product defaults and behavior are governed by accepted D-020/D-021/D-023: device-detected timezone for new accounts with Asia/Kolkata fallback, English fully supported with other languages marked partial, and Gregorian primary calendar with optional secondary Hijri display.
@@ -166,4 +165,4 @@ D-015–D-024 are accepted and reflected in the active product, PRD, architectur
 
 ## Current execution decision — 2026-12-30
 
-The product owner wants an engaging, functional, customizable life operating system spanning user-selected career/learning/time/routines, fitness/yoga/wellness and personal care, with instructional animation and accessible fallbacks later. Keep existing architecture and stack, focus on actual improvement and low friction. Persona and routine examples are optional; do not put real user data in repository docs or tests. The Dec 31 target is V1 personal beta, conditional on scoped acceptance; longer full versions are planned after. Awwab is a delayed, optional validated assistant with a proposed no-cost provider and deterministic fallback. Official research/benchmarks are in APP_BENCHMARK.md. New specs are in docs/GUIDED_EXPERIENCES_SPEC.md and docs/AWWAB_ASSISTANT_SPEC.md. Next is documentation approval/merge then Phase 6 source/caller/test preflight; pending owner decision **AUD-061** on backup consistency (recommend honest best-effort non-atomic export instead of paid/managed snapshot; not yet approved). Phase 4 remains parked. No code or deployment done by this plan.
+The product owner wants an engaging, functional, customizable life operating system spanning user-selected career/learning/time/routines, fitness/yoga/wellness and personal care, with instructional animation and accessible fallbacks later. Keep existing architecture and stack, focus on actual improvement and low friction. Persona and routine examples are optional; do not put real user data in repository docs or tests. The Dec 31 target is V1 personal beta, conditional on scoped acceptance; longer full versions are planned after. Official research/benchmarks are in APP_BENCHMARK.md. See docs/GUIDED_EXPERIENCES_SPEC.md for the guided content contract. Next is documentation approval/merge then Phase 6 source/caller/test preflight; pending owner decision **AUD-061** on backup consistency (recommend honest best-effort non-atomic export instead of paid/managed snapshot; not yet approved). Phase 4 remains parked. No code or deployment done by this plan.

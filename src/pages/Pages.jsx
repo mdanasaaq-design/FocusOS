@@ -1,3 +1,5 @@
+import { usePageDraft } from "../application/usePageDraft.js";
+import { useCreateAttempt } from "../application/useCreateAttempt.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Plus, Save, Trash2, Home, CheckSquare, Clock3, Star, Heart, Sun, Sparkles, Circle, CircleDot, Diamond, Triangle, Cloud, Zap, Coffee, BookOpen, Briefcase, House, Target, Dumbbell, FileText, CalendarDays, Lightbulb, Wrench, Palette, Music, Wallet, Sprout, Rocket, Brain, BadgeCheck, Folder, ChevronDown, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -7,7 +9,7 @@ import { subscribeUserCapabilities } from "../data/userCapabilities";
 import { CAPABILITIES, USER_CAPABILITY_PREFIX } from "../modules/capabilities";
 import { collectPageSubtreeIds } from "../domain/pageLifecycle.js";
 import { TOOL_DEFINITIONS, createToolViewPlacement, getToolViewDefinition } from "../tools/registry.js";
-import { subscribeToolSettings } from "../data/toolSettings.js";
+import { useToolSettings } from "../application/useToolSettings.jsx";
 import NodeFieldBuilder from "../components/NodeFieldBuilder.jsx";
 
 const PAGE_ICONS = [
@@ -19,19 +21,13 @@ const PAGE_ICONS = [
   ["brain", Brain], ["badge", BadgeCheck], ["folder", Folder],
 ];
 
-const DEFAULT_DRAFT = {
-  name: "",
-  description: "",
-  icon: "home",
-  color: "#428475",
-  config: normalizePageConfig(),
-};
-
 function pageHasChildren(pages, pageId) {
   return pages.some((page) => page.parentId === pageId && !page.archived && !page.trashedAt);
 }
 
 export default function Pages() {
+  const writeSubpage = useCreateAttempt(addPage, "pageId");
+  const writePage = useCreateAttempt(addPage, "pageId");
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const requestedPageId = searchParams.get("edit") || "";
@@ -43,7 +39,6 @@ export default function Pages() {
   const [archivedPages, setArchivedPages] = useState([]);
   const [userCapabilities, setUserCapabilities] = useState([]);
   const [selectedPageId, setSelectedPageId] = useState("");
-  const [draft, setDraft] = useState(DEFAULT_DRAFT);
   const [newPageName, setNewPageName] = useState("");
   const [newPageIcon, setNewPageIcon] = useState("home");
   const [childName, setChildName] = useState("");
@@ -55,7 +50,7 @@ export default function Pages() {
   const [expanded, setExpanded] = useState({});
   const [toolToAdd, setToolToAdd] = useState("tasks");
   const [newParentId, setNewParentId] = useState("");
-  const [globalToolSettings, setGlobalToolSettings] = useState({});
+  const { settings: globalToolSettings, status: toolStatus } = useToolSettings(user?.uid);
 
   useEffect(() => {
     if (!user) return undefined;
@@ -67,11 +62,13 @@ export default function Pages() {
     const unsubPages = subscribePages(user.uid, (items) => { setPages(items); setPagesLoading(false); setPagesLoadError(""); }, { onError: handlePagesError });
     const unsubArchivedPages = subscribePages(user.uid, (items) => setArchivedPages(items.filter((page) => page.archived)), { includeArchived: true, onError: handleRelatedDataError });
     const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolSettings, handleRelatedDataError);
-    return () => { unsubPages(); unsubArchivedPages(); unsubCapabilities(); unsubToolSettings(); };
+    return () => { unsubPages(); unsubArchivedPages(); unsubCapabilities(); };
   }, [user]);
 
-  const activeArchivedPages = useMemo(() => archivedPages.filter((page) => !page.trashedAt), [archivedPages]);
+  const activeArchivedPages = useMemo(() => {
+    const hidden = new Set(archivedPages.map(page => page.id));
+    return archivedPages.filter(page => !page.trashedAt && !hidden.has(page.parentId));
+  }, [archivedPages]);
   const trashedPages = useMemo(() => {
     const trashed = archivedPages.filter((page) => Boolean(page.trashedAt));
     const trashedIds = new Set(trashed.map((page) => page.id));
@@ -105,15 +102,7 @@ export default function Pages() {
     [visiblePageList, selectedPageId, selectedPageSubtreeIds]
   );
 
-  const draftSignature = useMemo(() => JSON.stringify({
-    name: draft.name.trim(), description: draft.description.trim(), icon: draft.icon, color: draft.color,
-    config: normalizePageConfig(draft.config),
-  }), [draft]);
-  const selectedPageSignature = useMemo(() => selectedPage ? JSON.stringify({
-    name: String(selectedPage.name || "").trim(), description: String(selectedPage.description || "").trim(),
-    icon: selectedPage.icon || "home", color: selectedPage.color || "#428475", config: normalizePageConfig(selectedPage.config),
-  }) : "", [selectedPage]);
-  const isDirty = Boolean(selectedPage && draftSignature !== selectedPageSignature);
+  const { draft, setDraft, isDirty, baseline, conflict, discard, accept } = usePageDraft(user?.uid, selectedPage);
 
   useEffect(() => {
     if (!pages.length) { setSelectedPageId(""); return; }
@@ -135,16 +124,12 @@ export default function Pages() {
   }, [pages, selectedPageId, requestedPageId]);
 
   useEffect(() => {
-    if (!selectedPage) return;
-    setDraft({
-      name: selectedPage.name || "", description: selectedPage.description || "", icon: selectedPage.icon || "home",
-      color: selectedPage.color || "#428475", config: normalizePageConfig(selectedPage.config),
-    });
-    setNewParentId(selectedPage.parentId || "");
+    if (!selectedPage?.id) return;
+    setNewParentId(selectedPage?.parentId || "");
     setMessage("");
     setError("");
-    setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
-  }, [selectedPage]);
+    setExpanded((current) => ({ ...current, [selectedPage?.id]: true }));
+  }, [selectedPage?.id, selectedPage?.parentId]);
 
   useEffect(() => {
     if (!isDirty) return undefined;
@@ -202,9 +187,10 @@ export default function Pages() {
   async function createNewPage(event) {
     event.preventDefault();
     if (!user || !newPageName.trim()) return;
+    if (isDirty && !window.confirm("Discard the current Page draft and create a new Page?")) return;
     setSaving(true); setMessage(""); setError("");
     try {
-      const ref = await addPage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null });
+      const ref = await writePage(user.uid, { name: newPageName.trim(), icon: newPageIcon, parentId: null });
       pendingSelectedPageId.current = ref.id;
       setNewPageName(""); setNewPageIcon("home"); setSelectedPageId(ref.id); setMessage("Page created.");
     } catch (err) { setError(err.message || "Unable to create Page."); }
@@ -221,9 +207,9 @@ export default function Pages() {
     setSaving(true); setMessage(""); setError("");
     try {
       if (selectedPage.config?.showChildren !== true) {
-        await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) });
+        await updatePage(user.uid, selectedPage.id, { config: normalizePageConfig({ ...selectedPage.config, showChildren: true }) }, baseline);
       }
-      const ref = await addPage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
+      const ref = await writeSubpage(user.uid, { name: childName.trim(), icon: childIcon, parentId: selectedPage.id });
       pendingSelectedPageId.current = ref.id;
       setChildName(""); setChildIcon("folder"); setExpanded((current) => ({ ...current, [selectedPage.id]: true }));
       setSelectedPageId(ref.id); setMessage("Child Page created.");
@@ -254,7 +240,8 @@ export default function Pages() {
       await updatePage(user.uid, selectedPage.id, {
         name: draft.name.trim(), description: draft.description.trim(), icon: draft.icon, color: draft.color,
         config: normalizePageConfig(draft.config),
-      });
+      }, baseline);
+      accept();
       setMessage("Page saved ✓");
     } catch (err) { setError(err.message || "Unable to save Page."); }
     finally { setSaving(false); }
@@ -282,7 +269,7 @@ export default function Pages() {
     setSaving(true); setError(""); setMessage("");
     try {
       await restorePage(user.uid, page.id);
-      setMessage(`Restored ${page.name} and its child Pages.`);
+      setMessage(`Restored ${page.name} and the Pages moved to Trash with it.`);
     } catch (err) {
       setError(err.message || "Unable to restore Page from Trash.");
     } finally {
@@ -362,7 +349,7 @@ export default function Pages() {
       {pagesLoadError && <div role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300 flex items-center justify-between gap-3"><span>{pagesLoadError}</span><button type="button" onClick={() => window.location.reload()} className="shrink-0 underline underline-offset-2">Retry</button></div>}
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
 
-      {activeArchivedPages.length > 0 && <section className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Archived Pages</p><p className="text-xs text-parchment-300/50">Archive hides a Page without deleting its data.</p></div><span className="text-xs text-parchment-300/50">{activeArchivedPages.length}</span></div><div className="space-y-2">{activeArchivedPages.map((page) => <div key={page.id} className="flex items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm">{page.name}</span><button type="button" onClick={async () => { setSaving(true); try { await restorePage(user.uid, page.id); setMessage(`Restored ${page.name} ✓`); } catch (err) { setError(err.message || "Unable to restore Page."); } finally { setSaving(false); } }} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400">Restore</button></div>)}</div></section>}
+      {activeArchivedPages.length > 0 && <section className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Archived Pages</p><p className="text-xs text-parchment-300/50">Archive hides a Page without deleting its data.</p></div><span className="text-xs text-parchment-300/50">{activeArchivedPages.length}</span></div><div className="space-y-2">{activeArchivedPages.map((page) => <div key={page.id} className="flex items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm">{page.name}</span><button type="button" onClick={async () => { setSaving(true); try { await archivePage(user.uid, page.id, false); setMessage(`Restored ${page.name} ✓`); } catch (err) { setError(err.message || "Unable to restore Page."); } finally { setSaving(false); } }} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400">Restore</button></div>)}</div></section>}
 
       {trashedPages.length > 0 && <section aria-label="Trash" className="card p-4"><div className="flex items-center justify-between gap-3 mb-3"><div><p className="text-sm font-semibold">Trash</p><p className="text-xs text-parchment-300/50">Restore a Page subtree or permanently remove its workspace. Underlying records are preserved.</p></div><span className="text-xs text-parchment-300/50">{trashedPages.length}</span></div><div className="space-y-2">{trashedPages.map((page) => <div key={page.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-ink-800/50 px-3 py-2"><span className="text-sm min-w-0 flex-1">{page.name}</span><div className="flex gap-2"><button type="button" disabled={saving} onClick={() => handleRestoreTrash(page)} className="text-xs px-3 py-1.5 rounded-lg border border-ink-600 text-brass-400 disabled:opacity-40">Restore</button><button type="button" disabled={saving} onClick={() => handlePermanentDelete(page)} className="text-xs px-3 py-1.5 rounded-lg border border-clay-500/40 text-clay-300 disabled:opacity-40">Delete permanently</button></div></div>)}</div></section>}
 
@@ -379,6 +366,10 @@ export default function Pages() {
             <Link to={`/page/${selectedPage.id}`} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 text-sm hover:bg-ink-800">Open Page <ExternalLink size={14} /></Link>
           </div>
 
+          {conflict && !saving && <div role="alert" className="text-sm text-clay-300">
+            Page configuration changed elsewhere. Copy your draft before reloading.
+            <button type="button" className="block underline py-2" onClick={() => { discard(); setError(""); }}>Discard configuration draft and reload</button>
+          </div>}
           <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-3">
             <div><p className="text-[11px] text-parchment-300/50 mb-2">Icon</p><div className="flex flex-wrap gap-1.5">{PAGE_ICONS.map(([key, Icon]) => <button key={key} type="button" onClick={() => setDraft((current) => ({ ...current, icon: key }))} aria-label={key} title={key} className={`h-9 w-9 rounded-lg border flex items-center justify-center ${draft.icon === key ? "border-brass-500 bg-brass-500/15 text-brass-400" : "border-ink-600 bg-ink-700"}`}><Icon size={17} /></button>)}</div></div>
             <div className="space-y-3"><input value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /><textarea value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} rows={2} placeholder="Optional Page description" className="w-full bg-ink-700 border border-ink-600 rounded-lg px-3 py-2 text-sm" /></div>
@@ -438,7 +429,7 @@ export default function Pages() {
               <button type="button" onClick={addToolView} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-ink-600 text-sm hover:bg-ink-800"><Plus size={14}/> Add tool view</button>
             </div>
             {(draft.config.toolViews || []).length === 0 ? <p className="text-xs text-parchment-300/45">No tool views added. Existing capability configuration remains supported.</p> : <div className="space-y-3">
-              {(draft.config.toolViews || []).map((placement, index) => {
+              {!globalToolSettings ? toolStatus : (draft.config.toolViews || []).map((placement, index) => {
                 const tool = TOOL_DEFINITIONS.find((item) => item.key === placement.toolKey);
                 const view = getToolViewDefinition(placement.toolKey, placement.viewKey);
                 if (!tool || !view) return null;
@@ -449,7 +440,7 @@ export default function Pages() {
                   </div>
                   {Object.entries(view.configSchema).length > 0 && <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {Object.entries(view.configSchema).map(([key, definition]) => {
-                      const labels = { focusMinutes: "Focus minutes", breakMinutes: "Break minutes", reminderTime: "Reminder time", period: "Habit period", recordScope: "Record scope", statusFilter: "Task status", priorityFilter: "Priority filter", sortBy: "Sort tasks by", sortDirection: "Sort direction", groupBy: "Group tasks by", layout: "Task layout", showDueDate: "Show due date", showPriority: "Show priority" };
+                      const labels = { focusMinutes: "Focus minutes", breakMinutes: "Break minutes", longBreakMinutes: "Long rest minutes", sessionsPerCycle: "Sessions per cycle", reminderTime: "Reminder time", period: "Habit period", recordScope: "Record scope", statusFilter: "Task status", priorityFilter: "Priority filter", sortBy: "Sort tasks by", sortDirection: "Sort direction", groupBy: "Group tasks by", layout: "Task layout", showDueDate: "Show due date", showPriority: "Show priority" };
                       const value = placement.config[key] ?? globalToolSettings[placement.toolKey]?.[key] ?? definition.default;
                       return <label key={key} className="text-xs text-parchment-300">
                         {labels[key] || key}
@@ -478,11 +469,11 @@ export default function Pages() {
           </section>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={savePage} disabled={saving || !draft.name.trim() || !isDirty} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Save size={15} /> {saving ? "Saving…" : isDirty ? "Save Page" : message || "Saved"}</button>
+            <button type="button" onClick={savePage} disabled={saving || conflict || !draft.name.trim() || !isDirty} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm"><Save size={15} /> {saving ? "Saving…" : isDirty ? "Save Page" : "Saved"}</button>
             <button type="button" onClick={handleArchive} disabled={saving} className="px-4 py-2 rounded-lg border border-ink-600 text-sm">{selectedPage.archived ? "Restore Page" : "Archive Page"}</button>
             <button type="button" onClick={handleTrash} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-ink-600 text-clay-400 text-sm"><Trash2 size={15} /> Move to Trash</button>
           </div>
-        </section> : <section className="card p-10 text-center text-sm text-parchment-300/60">{pagesLoading ? "Loading your Pages…" : pagesLoadError ? "Unable to load your Pages." : "Create a Page to start building FocusOS."}</section>}
+        </section> : <section className="card p-10 text-center text-sm text-parchment-300/60">{pagesLoading ? "Loading your Pages…" : pagesLoadError ? "Unable to load your Pages." : "Create a Page to start building ClarityOS."}</section>}
       </div>
     </div>
   );

@@ -55,9 +55,9 @@ assert.deepEqual(normalizeToolViewConfig("tasks", "default", {
   showDueDate: true,
   showPriority: true,
 });
-assert.deepEqual(normalizeToolGlobalConfig("focus", { focusMinutes: "50", breakMinutes: 999 }), { focusMinutes: 50, breakMinutes: 5 });
+assert.deepEqual(normalizeToolGlobalConfig("focus", { focusMinutes: "50", breakMinutes: 999 }), { focusMinutes: 50, breakMinutes: 5, longBreakMinutes: 15, sessionsPerCycle: 4 });
 assert.deepEqual(normalizeToolViewOverrides("focus", "default", { breakMinutes: 15, unknown: true }), { breakMinutes: 15 });
-assert.deepEqual(resolveToolViewConfig("focus", "default", { focusMinutes: 50, breakMinutes: 10 }, { breakMinutes: 15 }), { recordScope: "associated", focusMinutes: 50, breakMinutes: 15 });
+assert.deepEqual(resolveToolViewConfig("focus", "default", { focusMinutes: 50, breakMinutes: 10 }, { breakMinutes: 15 }), { recordScope: "associated", focusMinutes: 50, breakMinutes: 15, longBreakMinutes: 15, sessionsPerCycle: 4 });
 assert.deepEqual(new Set(getStandaloneToolKeys()), new Set(getPageRuntimeToolKeys()));
 assert.equal(getToolViewDefinition("tasks", "standalone").surface, "standalone");
 assert.equal(getToolViewDefinition("tasks", "default").configSchema.recordScope.default, "associated");
@@ -77,11 +77,11 @@ assert.deepEqual(
     breakMinutes: 121,
     unrecognized: true,
   }),
-  { recordScope: "associated", focusMinutes: 50, breakMinutes: 5 }
+  { recordScope: "associated", focusMinutes: 50, breakMinutes: 5, longBreakMinutes: 15, sessionsPerCycle: 4 }
 );
 assert.deepEqual(
   normalizeToolViewConfig("focus", "standalone", { focusMinutes: -2, breakMinutes: "abc" }),
-  { recordScope: "all", focusMinutes: 25, breakMinutes: 5 }
+  { recordScope: "all", focusMinutes: 25, breakMinutes: 5, longBreakMinutes: 15, sessionsPerCycle: 4 }
 );
 assert.deepEqual(
   normalizeToolViewConfig("habits", "default", {

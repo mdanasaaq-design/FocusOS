@@ -1,19 +1,24 @@
-# FocusOS — Architecture
+# ClarityOS — Architecture
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+**Phase 8 capture** — Parse local text into editable proposals in the configured time zone. Require missing starts, use an editable 30-minute initial duration and reject overlapping entries in one preview. Confirm at most 12 entries together. Keep ranked IDs separate from completion status. See docs/DATABASE_SCHEMA.md for the owner record contract.
 
+**Phase 7 write contract** — Each mounted create form keeps an attempt ID across retries for identical input and owner. Confirmed success releases it. Creation checks the target document transactionally. Node creation and its history event share one transaction. Node edits and archive changes write history in the same batch. A move records history alongside the authoritative parent update, leaving subsequent path repair retryable.
+
+**New-task draft storage** — Device recovery is off by default. With consent, store only unfinished new-task fields and an optional attempt ID, local date and time zone in browser local storage. Keys separate owner, Page and placement. A stale version blocks overwriting or deleting a newer saved draft. Explicit retry uses the original activity path. Page availability is checked before creation. Sign-out, account switch or revocation clears the previous owner’s drafts when storage is accessible. Drafts are plaintext on the device. Avoid shared browsers. No authenticated responses or credentials are cached here.
+
+**[Expanded V1](prd.md#expanded-v1-planner)** — Capture produces editable proposals. Confirmation assigns stable IDs. Calendar, Today and goals project the same records. Keep placement preferences separate. Store pending offline changes per owner, compare revisions on reconnect and preserve conflicting drafts for review.
 
 **Development sequencing:** docs/MASTER_DEVELOPMENT_ROADMAP.md defines the active sequential phases; docs/FILE_OWNERSHIP_MATRIX.md assigns one primary owner phase to every audited file. This document defines system contracts, not proof that each contract is fully implemented or verified.
 
 ## 1. Purpose and Status
 
-This document defines the technical architecture FocusOS is moving toward: the main concepts, their boundaries, their relationships, the responsibilities of each system layer, and the rules that protect data integrity.
+This document defines the technical architecture ClarityOS is moving toward: the main concepts, their boundaries, their relationships, the responsibilities of each system layer, and the rules that protect data integrity.
 
 It is an architectural target and implementation record, not a claim that every described capability is complete. The current application contains separate Page and Node data models, a central Tool Registry, a standalone launcher/runtime, Page-embedded tool views, and Firebase/Firestore persistence. Coverage varies by tool; remaining gaps are tracked in the phase plan and verification record.
 
 Use these documents for their distinct purposes:
 
-- `AGENTS.md` and `rules.md` — repository workflow and FocusOS-specific rules.
+- `AGENTS.md` and `rules.md` — repository workflow and ClarityOS-specific rules.
 - `prd.md` — product requirements and intended user experience.
 - `architecture.md` — technical concepts, boundaries, contracts, and rules.
 - `TECH_STACK.md` — approved runtime/dependency stack and operational constraints.
@@ -30,7 +35,7 @@ When implementation differs from the target, record the difference as implementa
 
 ## 2. Architectural Principles
 
-1. **User-defined structure:** FocusOS must not force users into predefined life categories or workflows.
+1. **User-defined structure:** ClarityOS must not force users into predefined life categories or workflows.
 2. **Distinct concepts:** Pages organize workspaces; Nodes represent general-purpose organizational entities; tools provide functionality; specialized records store operational data; views present data.
 3. **One source of truth:** A record displayed in multiple places remains one record. A view or Page must not create an accidental duplicate.
 4. **Separate hierarchies:** Page parent-child relationships and Node parent-child relationships serve different purposes and remain separate.
@@ -107,7 +112,7 @@ The target architecture uses a controlled registry for built-in tools and capabi
 
 ### 3.7 Fixed System Areas
 
-FocusOS has four fixed system areas:
+ClarityOS has four fixed system areas:
 - **Dashboard** — renders the user's configured overview.
 - **Pages** — creates, organizes, and navigates workspaces.
 - **Calendar** — provides calendar and scheduling surfaces.
@@ -460,13 +465,6 @@ Pure domain rules should be testable without Firebase or React where practical. 
 - Avoid speculative collection fragmentation; choose storage from real query and security requirements.
 - Update this architecture when an intentional design decision changes, and update verification separately when implementation evidence changes.
 
-## 13. Future Awwab Layer
-
-Awwab is the approved future assistant layer above FocusOS (Phase 13), not the foundation of its data model. It should use validated application/domain interfaces for context retrieval, planning, memory, calendar interaction, notifications, automation, and voice.
-
-Awwab must respect user permissions, record ownership, domain validation, and the same data-integrity rules as the main application. It must not bypass those rules or mutate arbitrary Firestore documents directly.
-
-
 ## Node archive and restore ordering
 
 Archiving a Node is rejected while it has active descendants, so active descendants cannot become hidden beneath an archived ancestor. Restoring an archived Node is also rejected while any ancestor remains archived. Restore the hierarchy from the highest archived ancestor downward. Both checks derive ancestry from authoritative `parentId` links; missing ancestors and cycles fail closed. Node values, activity, and stable IDs remain untouched by archive/restore operations.
@@ -481,7 +479,7 @@ Analytics date windows must be derived from the configured timezone's local date
 
 ## 16. Layered implementation and file ownership
 
-FocusOS is developed in dependency order: product/audit → architecture contracts → UX → UI system → frontend shell → authentication → database/backend → core Pages/Nodes/Tools platform → feature modules → Dashboard integration → product-wide hardening → release.
+ClarityOS is developed in dependency order: product/audit → architecture contracts → UX → UI system → frontend shell → authentication → database/backend → core Pages/Nodes/Tools platform → feature modules → Dashboard integration → product-wide hardening → release.
 
 The active sequence and phase exit gates live only in docs/MASTER_DEVELOPMENT_ROADMAP.md. The primary owner of each current file is recorded in docs/FILE_OWNERSHIP_MATRIX.md. A file is frozen after its owner phase passes acceptance. Later phases consume its stable interface rather than repeatedly redesigning it. Reopening a frozen file is permitted only for a reproduced defect, security/data-integrity issue or approved contract change, with a recorded reason and regression coverage.
 
@@ -587,12 +585,38 @@ The current core domain modules (Page tree/lifecycle, Node tree and progress rul
 
 
 
-**Current execution checkpoint (2026-12-30):** Phases 0–3 and 5 accepted, Phase 4 parked, Phase 6 database/backend next. See the master roadmap and V1 beta plan; no phase or production gate is bypassed. The expanded user-approved vision is assigned to Phases 12–14.
+**Current execution checkpoint (2026-12-30):** Phases 0–3 and 5 accepted, Phase 4 parked, Phase 6 database/backend next. See the master roadmap and V1 beta plan; no phase or production gate is bypassed. The expanded user-approved vision is assigned to Phases 12 and 14.
 
-## 19. Future guided experience and assistant boundaries
+## 19. Future guided experiences and offline operation
 
 Keep the existing layered architecture: presentation → application use cases → pure domain contracts / data ports → Firebase or approved infrastructure. Preserve separate Page, Node, Capability, Tool, Tool View and Record identities. A template is versioned configuration, never executable code or a duplicate operational record. A guided catalog is distinct from owner-owned progress. Preview stable IDs before creating template-derived records; retries must not duplicate data. Asset metadata includes provenance/license, accessible fallback and review state. TypeScript may be adopted incrementally at new boundaries under owner-phase review, not through mass conversion.
 
-The Awwab adapter uses a small typed provider interface, a deterministic bounded context builder and typed action proposal/approval/application pipeline. The signed-in UID—not client text—is the authority. Model output and stored user text are untrusted; validate action whitelist, target ownership, parameters, preconditions and operation identity before execution through the same application services as human interactions. No privileged or arbitrary database access and no frontend secrets. Additional plan/history data requires versioned backup schema, privacy/retention and recovery decisions. See `docs/AWWAB_ASSISTANT_SPEC.md` and `docs/GUIDED_EXPERIENCES_SPEC.md`; these are late-phase contracts, not permission to start code before Phase 6.
+See `docs/GUIDED_EXPERIENCES_SPEC.md` for the Phase 12 content and accessibility requirements.
 
 For future installable/offline operation, distinguish cached, pending and server-confirmed state. Require trusted-device consent, account-switch isolation, cache clearing policy, explicit conflict outcomes and verified recovery. Do not claim local-first encryption from a basic Firestore cache.
+
+## Personal beta persistence update
+
+Use the v5 envelope with the v4 codec and bounded Dashboard adapters in docs/DATABASE_SCHEMA.md §6. Retain v2–v4 imports. Page dates are independent children, with embedded fallback and no bulk migration. Serialize timetable activation through the owner meta pointer while retaining legacy flags.
+
+## V1 attempt and date contracts
+
+A mounted creation form holds an attempt ID through failed saves for unchanged input. The Firestore transaction creates a missing record and leaves an existing record untouched. A confirmed success releases the ID for another intentional entry. This does not persist unsaved drafts across closing a tab. Calendar uses the visible date-key range for task deadlines independent of creation date. Grid keys are civil dates. Focus display recomputes from a wall-clock deadline while running. Closing the tab ends the live timer.
+
+Task completion and creation of the next recurring activity share one owner-scoped Firestore transaction. The parent retains nextOccurrenceId across reopen and retry. Daily and weekly intervals use calendar keys. Monthly advancement clamps to the last valid day of the target month. Habit check-ins use a deterministic date ID and create-once transaction. Offline transaction failures require retry.
+
+Legacy migration reads authoritative source documents from the server and uses document IDs as identity. Shared habit and check-in destinations are Page-independent for new imports. Transactions only extend existing links when source identity matches. See docs/DATABASE_SCHEMA.md for recovery and backward compatibility.
+
+### Calendar booking checks
+
+Calendar uses local civil minutes within a 24-hour planning grid. Timed events and tasks without estimates reserve 30 minutes. Completed sessions keep their slots. Free minutes subtract the union of booked intervals. Only unfinished tasks move. Moving keeps the task ID and filters stale rankings by due date, so immediate undo can restore the prior rank unless someone edited the order.
+
+Capture and move read each affected day revision before querying server-side tasks and reminders inside the transaction callback. A competing planner commit increments that revision and forces retry. Schedule changes and priority order updates merge different fields. This serializes planner writes only. Concurrent event edits, legacy clients and imports can still introduce overlaps. Cross-window moves check availability on save. No background rollover runs.
+
+Monthly reminders use the original day or the last day of a shorter month. Yearly February 29 reminders use February 28 in common years and resume February 29 in leap years. Monthly tasks use metadata.startDate as the anchor. A missing historical anchor falls back to the current due date. No historical occurrences are generated.
+
+### Timer recovery
+
+Focus and Timer use tab session storage scoped to owner, Page, placement and tool. Pomodoro uses its own key. Records include the activity ID, start time, context label or linked Node and, for countdowns, deadline, phase, durations, remaining seconds and cycle count. Session storage can contain personal labels. Account changes clear timers. Closing a tab or blocking storage can prevent recovery. There is no synchronization of active sessions between devices.
+
+On recovery, elapsed Timer continues from its start. Focus and Pomodoro calculate remaining seconds and pause for review. Expired countdowns require explicit completion after recovery. Reset discards the attempt and cycle. Focus advances the count only after saving, uses a long rest every configured cycle, and waits for Start between phases. A pause preserves the cycle. Presets restart it. Stable IDs and create-only transactions prevent a retry from rewriting previous history.

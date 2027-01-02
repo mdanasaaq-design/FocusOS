@@ -1,3 +1,5 @@
+import { isValidDateKey } from "../lib/dates.js";
+import { bytes, decodeValue, documentBytes } from "./backupCodec.js";
 import { doc, runTransaction } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { BACKUP_COLLECTIONS, BACKUP_DOCUMENTS } from "./exportManifest.js";
@@ -21,21 +23,21 @@ function assertObject(value, label) {
 }
 
 function validateDocumentId(id, label) {
-  if (typeof id !== "string" || !id || id !== id.trim() || id.length > 1500 || id.includes("/") || id === "." || id === "..") {
+  if (typeof id !== "string" || !id || id !== id.trim() || bytes(id) > 1500 || /^__.*__$/s.test(id) || id.includes("/") || id === "." || id === "..") {
     throw new Error(`Backup contains an invalid document ID for ${label}.`);
   }
   return id;
 }
 
-function buildRestoreRecords(backup) {
+function buildRestoreRecords(backup, uid = "") {
   assertObject(backup, "payload");
-  if (backup.version !== 2 && backup.version !== 3) {
-    throw new Error("Unsupported backup version. Select a FocusOS version 2 or 3 JSON backup.");
+  if (![2, 3, 4, 5].includes(backup.version)) {
+    throw new Error("Unsupported backup version. Select a ClarityOS version 2, 3, 4 or 5 JSON backup.");
   }
   if (typeof backup.exportedAt !== "string" || !backup.exportedAt) throw new Error("Backup is missing its export timestamp.");
 
-  const collectionNames = backup.version === 3 ? BACKUP_COLLECTIONS : LEGACY_V2_COLLECTIONS;
-  const documentDefinitions = backup.version === 3 ? BACKUP_DOCUMENTS : LEGACY_V2_DOCUMENTS;
+  const collectionNames = backup.version >= 3 ? BACKUP_COLLECTIONS : LEGACY_V2_COLLECTIONS;
+  const documentDefinitions = backup.version >= 3 ? BACKUP_DOCUMENTS : LEGACY_V2_DOCUMENTS;
   const records = [];
   const seenPaths = new Set();
   const collectionCounts = Object.fromEntries(collectionNames.map((name) => [name, 0]));
@@ -47,7 +49,20 @@ function buildRestoreRecords(backup) {
     const pathKey = path.join("/");
     if (seenPaths.has(pathKey)) throw new Error(`Backup contains duplicate data for ${label}.`);
     seenPaths.add(pathKey);
-    records.push({ path, data });
+    const decoded = backup.version >= 4 ? decodeValue(data) : data;
+    if (backup.version >= 4 && Object.hasOwn(decoded, "$fields")) {
+      const fields = assertObject(decoded.$fields, "reserved fields");
+      delete decoded.$fields;
+      const allowed = path[0] === "nodes" && path.length === 2 ? ["id", "values", "activity", "$fields"] : ["id", "$fields"];
+      for (const [key, value] of Object.entries(fields)) {
+        if (!allowed.includes(key)) throw new Error("Unexpected reserved field.");
+        decoded[key] = value;
+      }
+    }
+    if (path[0] === "pages" && path[2] === "values" && Object.getPrototypeOf(decoded.values) !== Object.prototype) {
+      throw new Error("Invalid Page values.");
+    }
+    records.push({ path, data: decoded, size: documentBytes(uid, path, decoded) });
   }
 
   for (const collectionName of collectionNames) {
@@ -92,6 +107,25 @@ function buildRestoreRecords(backup) {
     }
   }
 
+  let pageDays = 0;
+  if (backup.version === 5) {
+    const remaining = new Set(backup.pages.map(page => page.id));
+    if (!Array.isArray(backup.pageHistory)) throw new Error("Missing Page history.");
+    for (const group of backup.pageHistory) {
+      assertObject(group, "Page history");
+      if (!remaining.delete(group.pageId) || !Array.isArray(group.days)) throw new Error("Invalid Page history.");
+      for (const day of group.days) {
+        assertObject(day, "Page day");
+        const { id, ...data } = day;
+        if (!isValidDateKey(id)) throw new Error("Invalid Page date.");
+        assertObject(data.values, "Page values");
+        add(["pages", group.pageId, "values", id], data, "Page day");
+        pageDays += 1;
+      }
+    }
+    if (remaining.size) throw new Error("Missing Page history.");
+  }
+
   for (const definition of documentDefinitions) {
     if (!Object.prototype.hasOwnProperty.call(backup, definition.key)) {
       throw new Error(`Backup is missing the ${definition.key} document entry.`);
@@ -106,11 +140,11 @@ function buildRestoreRecords(backup) {
     documentCount += 1;
   }
 
-  return { version: backup.version, records, collectionCounts, nodeValues, nodeActivity, documentCount };
+  return { version: backup.version, records, collectionCounts, pageDays, nodeValues, nodeActivity, documentCount };
 }
 
-export function inspectFocusOSBackup(backup) {
-  const { version, records, collectionCounts, nodeValues, nodeActivity, documentCount } = buildRestoreRecords(backup);
+export function inspectFocusOSBackup(backup, uid) {
+  const { version, records, collectionCounts, pageDays, nodeValues, nodeActivity, documentCount } = buildRestoreRecords(backup, uid);
   return {
     version,
     legacy: version === 2,
@@ -119,6 +153,7 @@ export function inspectFocusOSBackup(backup) {
       : null,
     totalRecords: records.length,
     collectionCounts,
+    pageDays,
     nodeValues,
     nodeActivity,
     documentCount,
@@ -131,7 +166,7 @@ function chunkRecords(records) {
   let current = [];
   let currentBytes = 0;
   for (const record of records) {
-    const recordBytes = encoder.encode(JSON.stringify(record.data)).length + record.path.join("/").length + 64;
+    const recordBytes = Math.max(record.size, encoder.encode(JSON.stringify(record.data)).length) + bytes(record.path.join("/")) + 64;
     if (recordBytes > MAX_TRANSACTION_BYTES) throw new Error("A backup record is too large to restore safely.");
     if (current.length && (current.length >= MAX_RECORDS_PER_TRANSACTION || currentBytes + recordBytes > MAX_TRANSACTION_BYTES)) {
       chunks.push(current);
@@ -147,7 +182,7 @@ function chunkRecords(records) {
 
 export async function restoreFocusOSData(uid, backup) {
   if (!uid) throw new Error("uid is required.");
-  const { records } = buildRestoreRecords(backup);
+  const { records } = buildRestoreRecords(backup, uid);
   const chunks = chunkRecords(records);
   let restored = 0;
   let skipped = 0;

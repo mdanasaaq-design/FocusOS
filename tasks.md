@@ -1,11 +1,30 @@
-# FocusOS — Active Execution Backlog
+# ClarityOS — Active Execution Backlog
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+## Expanded V1 queue
 
+- [x] P7 isolate Task editing and reject stale changes to details and Page links.
+- [x] P7 archive Page subtrees with independent recovery and interruption coverage.
+- [x] P7 expose Node archive and restore on Page items and enforce hierarchy ordering.
+- [x] P7 converge Study on core Nodes with recoverable legacy compatibility.
+- [x] P7 protect Page information drafts and commit typed history with the edit.
+- [x] P7 protect Page configuration across snapshots.
+- [x] P7 guard tool defaults and runtime until settings load.
+- [x] P7 unify typed field controls and guard dated Node edits against stale writes.
+- [x] P6 local implementation — page collection and nested history exports, bound concurrent node reads and test large additive recovery.
+- [x] P6 reject cached and pending history pages and verify clean retry.
+- [x] P6 exercise interrupted pagination and individual Page dates with additive recovery.
+- [x] P6 scope reminders by calendar grid and verify repeating anchors.
+- [x] P6 verify legacy imports link records across Pages and retain existing edits.
+- [x] P6 verify paged Activity boundaries on deletion and reinsertion.
+- [x] P6 run integrated checks and record the exit review.
+- [x] P7 prove stable IDs, retry and conflict handling for shared tasks and offline drafts.
+- [ ] P8 ship editable capture and Top 3 first. Then deliver conflict-aware scheduling, linked goals, workout feedback and optional life modules.
+- [ ] P9 enable an explicit Today edit mode, collision handling, per-device layouts and shared totals.
+- [ ] P10–11 exercise accessibility, offline recovery, performance, CI, rollback and release approval in sequence.
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current phase:** Phase 6 — Database and backend foundation (next)  
+**Current phase:** Phase 8 — core product workflows
 **Phase 4:** Parked by product-owner direction; not complete and not a dependency gate.  
 **Last reconciled:** 2026-12-30
 
@@ -13,9 +32,11 @@ Do not restart completed phases or calculate overall completion percentages. His
 
 ## V1 personal beta — conditional target Dec 31
 
-- [ ] Owner accepts the reconciled docs PR and selects AUD-061 backup consistency guarantee (recommend free best-effort with disclosure; no implicit approval).
-- [ ] Inspect exact main, branch/worktree, CI, relevant source/callers and emulator test environment; complete Phase 6 preflight before code.
-- [ ] Verify scoped V1 identity, Pages, tasks/calendar, habits, focus and fitness flows on isolated accounts and mobile/desktop; document exact evidence and failures.
+- [x] Documentation PR #100 merged.
+- [x] AUD-061 resolved under delegated authority. Best-effort export and additive restore.
+- [x] Inspect exact main, branch/worktree, CI, relevant source/callers and emulator test environment; complete Phase 6 preflight before code.
+- [x] Local Chromium personal loop on isolated accounts at 390px and 1366px. See CURRENT_VERIFICATION.md. Exact candidate CI is tracked separately.
+- [x] Verify keyboard navigation, dismissal and mobile/desktop resize with the Chromium drawer regression locally.
 - [ ] Scope/fix reproduced critical blockers only within permitted phases/owner decisions; run regression checks and full suites; if gates fail, report private preview/fallback, not completed release.
 - [ ] No production deploy/Firestore rules/billing change without separate explicit approval and applicable gates. See docs/RELEASE_V1_2026-12-31.md.
 
@@ -40,31 +61,40 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Verify Auth network errors; implement Firestore profile permission/network error callbacks, retry and sign-out recovery; unit and browser tests passed.
 - [x] Pass Phase 5 exit gate with exact-head evidence in CURRENT_VERIFICATION.md.
 
-## Phase 6 — Database and backend (QUEUED)
-**Initial source reconnaissance — 2026-12-26 (full caller/test preflight still outstanding):** confirmed legacy unbounded collection listeners in `src/lib/data.js`, Dashboard legacy subscriptions, all-history Timetable completion reads, additive restore without a 1 MiB per-document preflight, non-snapshot export, Timestamp JSON round-trip loss and Page daily values stored in a growing Page document. See PROJECT_STATUS.md and AUD-056/AUD-061/AUD-064/AUD-066/AUD-072/AUD-082. Caller mapping: `subscribeCollection` → Dashboard, Calendar, Tasks, Exercise and Timetables; `subscribeHabitLogs` → Dashboard and Habits; `subscribeTimetableCompletions` → Dashboard and Timetables; `subscribePomodoroSessions` → Dashboard and Pomodoro; backup/restore and legacy import → SettingsHub (legacy counts/import also PageCapabilityRuntime); `setPageValues` → UserPage. Standard `npm test` covers the manifest and pure backup/restore; CI separately runs owner-rule, backup/restore, Node path-repair, Page lifecycle, shared-record emulator and authenticated browser suites. Missing regression areas are per-document size preflight, concurrent snapshot consistency, Timestamp revival, bounded Dashboard/Timetable reads and long Page daily-value history. This is source/caller/test mapping, not runtime verification; no application code has been changed.
-- [ ] Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
-- [ ] Verify unauthenticated/cross-owner access denial and migration safety.
-- [ ] Isolate legacy data access behind compatibility adapters.
-- [ ] Verify backup manifest, export, additive restore and retry.
-- [ ] Preflight oversized documents before restore writes (AUD-056); establish concurrent-write export consistency (AUD-061); preserve Firestore Timestamp values (AUD-064).
-- [ ] Bound Timetable activation/completion reads (AUD-065/AUD-066), Dashboard legacy reads (AUD-072), and Page daily values storage (AUD-082).
-- [ ] Pass Phase 6 gate.
+## Phase 6 — Database and backend (ENGINEERING GATE PASSED)
+**Initial source reconnaissance — 2026-12-26 (historical baseline):** confirmed legacy unbounded collection listeners in `src/lib/data.js`, Dashboard legacy subscriptions, all-history Timetable completion reads, additive restore without a 1 MiB per-document preflight, non-snapshot export, Timestamp JSON round-trip loss and Page daily values stored in a growing Page document. See PROJECT_STATUS.md and AUD-056/AUD-061/AUD-064/AUD-066/AUD-072/AUD-082. Caller mapping: `subscribeCollection` → Dashboard, Calendar, Tasks, Exercise and Timetables; `subscribeHabitLogs` → Dashboard and Habits; `subscribeTimetableCompletions` → Dashboard and Timetables; `subscribePomodoroSessions` → Dashboard and Pomodoro; backup/restore and legacy import → SettingsHub (legacy counts/import also PageCapabilityRuntime); `setPageValues` → UserPage. Standard `npm test` covers the manifest and pure backup/restore; CI separately runs owner-rule, backup/restore, Node path-repair, Page lifecycle, shared-record emulator and authenticated browser suites. Missing regression areas are per-document size preflight, concurrent snapshot consistency, Timestamp revival, bounded Dashboard/Timetable reads and long Page daily-value history. This is source/caller/test mapping, not runtime verification; no application code has been changed.
+- [x] Reconcile schema, indexes, repositories and owner-scoped rules; preserve working contracts.
+- [x] Verify unauthenticated/cross-owner access denial and migration safety.
+- [x] Isolate legacy data access behind compatibility adapters.
+- [x] Verify backup manifest, export, additive restore and retry.
+- [x] Preflight oversized documents before restore writes (AUD-056); establish concurrent-write export consistency (AUD-061); preserve Firestore Timestamp values (AUD-064).
+- [x] Bound Timetable activation/completion reads (AUD-065/AUD-066), Dashboard legacy reads (AUD-072), and Page daily values storage (AUD-082).
+- [x] Pass Phase 6 gate.
 
-## Phase 7 — Core platform and data integrity (QUEUED)
-- [ ] Preserve independent child Trash state during parent restore (AUD-043).
-- [ ] Make Node mutation/history writes atomic or explicitly best-effort with stable operation IDs (AUD-055).
-- [ ] Make Page/Node/Goal/custom Activity/capability creation retry-idempotent (AUD-031/AUD-046).
-- [ ] Universal Node archive/restore and idempotent Study migration (D-019/AUD-036/AUD-038).
-- [ ] Shared typed custom-field rendering/validation; preserve dirty drafts and define conflict/reload behavior (AUD-047/AUD-059/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090/AUD-094/AUD-108).
-- [ ] Stabilise Tool Registry, Tool Views, shared records and settings readiness (AUD-069/AUD-070).
-- [ ] Resumable Page subtree deletion across 400-document chunks (AUD-104).
-- [ ] Pass Phase 7 gate.
+## Phase 7 — Core platform and data integrity (ENGINEERING GATE PASSED)
+- [x] Preserve independent child Trash state during parent restore (AUD-043).
+- [x] Commit Node history with creation, update, archive and authoritative move (AUD-055).
+- [x] Reuse per-form IDs for Page, Node, goal, custom Activity and capability creation (AUD-031/AUD-046).
+- [x] Verify edited and retried forms through the browser and cover draft recovery on navigation.
+- [x] Universal Node archive/restore and idempotent Study migration (D-019/AUD-036/AUD-038).
+- [x] Shared typed custom-field rendering/validation; preserve dirty drafts and define conflict/reload behavior (AUD-047/AUD-059/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090/AUD-094/AUD-108).
+- [x] Stabilise Tool Registry, Tool Views, shared records and settings readiness (AUD-069/AUD-070).
+- [x] Resumable Page subtree deletion across 400-document chunks (AUD-104).
+- [x] Pass Phase 7 engineering gate on 3948e23.
 
-## Phase 8 — Product feature completion (QUEUED)
+## Phase 8 — Product feature completion (ACTIVE)
+- [x] Calendar sentence preview and daily Top 3 on shared tasks (local tests).
+- [x] Day and week scheduling, collision alternatives, undo and individual rollover in Calendar.
+- [x] Month-end recurrence, Gregorian primary and optional Hijri secondary.
+- [ ] Check physical touch behavior, recurring event edits and cross-client scheduling conflicts.
 - [ ] Calendar/reminders, timezone/locale, recurrence boundaries and Gregorian primary/secondary Hijri behavior (AUD-030/AUD-084/AUD-086).
 - [ ] Tasks recurrence and honest reminder scope (AUD-034).
+- [x] Implement Focus cycle settings and same-tab recovery for Focus, Timer and Pomodoro.
+- [x] Verify 550-day habit streak and identical-input retry writer in local tests.
 - [ ] Focus/Timer persistence, deadline countdown, background resume, long-break cycles and duration validation (AUD-035/AUD-039/AUD-096/AUD-099).
 - [ ] Habits exact long-term streaks and retry-safe creation (AUD-062/AUD-063).
+- [x] Derive goal progress and weekly totals from completed linked steps and manual entries.
+- [x] Single-exercise routine scheduling, area maps and rolling training summaries.
 - [ ] Goals/progress, Workouts/Measurements and Study/Work migration (AUD-037/AUD-038).
 - [ ] Timetables remain non-primary compatibility surface under D-018.
 - [ ] Pass per-feature acceptance.
@@ -90,9 +120,9 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Resolve P0/P1; disposition P2; pass quality gate.
 
 ## Phase 11 — Release (QUEUED)
-- [ ] Validate effective Vite/Firebase production configuration; reject emulator flags (AUD-060).
-- [ ] Pin Hosting to focusos-7cd08 (AUD-079).
-- [ ] Harden production smoke, Node runtime and Hosting security headers (AUD-057/AUD-101/AUD-103).
+- [x] Validate effective Vite/Firebase production configuration; reject emulator flags (AUD-060).
+- [x] Pin Hosting to site clarity-os in project focusos-7cd08 (AUD-079).
+- [ ] Verify hardened smoke and security headers on approved Hosting release after local Node 24 checks (AUD-057/AUD-101/AUD-103).
 - [ ] Verify source provenance, rules/indexes, backup/recovery and rollback.
 - [ ] Obtain explicit approval; deploy approved artifacts and record sign-off.
 
@@ -102,19 +132,13 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Original/licensed instructional assets, accessibility, playback and reduced-motion fallback; preserve editable history and optional use.
 - [ ] Verify real daily workflow and no duplicate records; pass guided experience acceptance.
 
-## Phase 13 — Awwab (PLANNED)
-- [ ] Define minimal context and deterministic planner, typed provider/command contracts, privacy and free-quota policy.
-- [ ] Isolated synthetic-data prototype only if separately authorized; verify Cloudflare free model and limits; no frontend secrets or billing change.
-- [ ] Read-only assistant, then selected proposal/confirmation/application/undo once stable; test auth, scope, schema, prompt injection, quotas and disabled-AI fallback.
-- [ ] Accept each behavior before enabling it.
-
 ## Phase 14 — Ownership/mobility/extensions (PLANNED)
 - [ ] Evaluate installable PWA, trusted-device cached/pending/sync states and conflict recovery without native rewrite.
-- [ ] Improve export/import portability and optional read-only integrations; evaluate voice and more AI only with approval.
+- [ ] Improve export/import portability and optional read-only integrations.
 - [ ] Verify device support, privacy, resource use and regressions.
 
 ## Immediate next action
-Review and accept PR #100 documentation; resolve AUD-061 owner decision; complete Phase 6 source/caller/test preflight before changing application code. Inspect Firestore schema and indexes, every repository and `src/lib/data.js` caller, owner-scoped rules, export manifest/restore paths, legacy migration, query volume, and existing emulator/unit/browser coverage. Reproduce or add focused tests for AUD-056, AUD-061, AUD-064, AUD-066, AUD-072 and AUD-082. Do not merge or continue Phase 4. Do not implement AUD-061 until the owner selects the backup consistency guarantee.
+Phase 6 verification is recorded in CURRENT_VERIFICATION.md. Continue Phase 8 on the draft branch. Keep Phase 4 parked.
 
 ## Professional design requirement and ownership
 

@@ -1,8 +1,80 @@
+**[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
+
+## Training history
+
+Save an exercise as a reusable routine, schedule it in Calendar and record sets, reps, kg or minutes. Review today, seven days or thirty days with front and back diagrams and a text list of trained areas.
+
+## Goals and habits
+
+Record why a goal matters, plan monthly and weekly steps and see completed steps alongside measured progress. Calendar and Goals share each task. Reopening it reverses its contribution. Habit reminder times are for reference only.
+
+## Focus cycles and timer recovery
+
+Focus defaults to a 15-minute long break after four sessions. Change the cycle and rest length globally or per Page. Reloading in the same tab lets you resume Focus or Pomodoro. Elapsed Timer time continues until you save.
+
+## Recurrence and calendar settings
+
+Monthly reminders and tasks use the last day of a short month and return to the original day afterward. Leap-day reminders use February 28 in common years. Gregorian stays primary and Hijri is optional. A prior Hijri primary preference displays Hijri alongside Gregorian. Calendar respects 12-hour and 24-hour display preferences.
+
+## Calendar scheduling
+
+Switch between month, week and day. Preview a move by dragging a task or editing its time, date, duration and priority. See named conflicts, choose a free slot, carry individual unfinished tasks forward and undo the latest move while the day remains open.
+
+## Daily capture and Top 3
+
+Calendar previews comma-separated tasks locally, asks for missing times and lets you edit the date, duration and priority before confirming. Rank up to three tasks for a selected date and complete or reopen the same records shown in Tools.
+
+## Node identity
+
+Conflicting edits keep the original draft visible. Cancel to see the current saved identity. A retry of an already saved identity creates no duplicate event.
+
+## New task draft recovery
+
+Tasks now offer optional private-device recovery. The same attempt ID survives an unconfirmed submission when recovery is enabled. Review and retry after reconnecting. New links to unavailable Pages are rejected.
+
+## Shared task edits
+
+Tasks use the same editor on Pages and in Tools. Conflicting detail or association edits are rejected. Repeating an acknowledged save leaves the record unchanged.
+
+## Field definitions
+
+Custom definitions reject invalid types, duplicate IDs, empty names and malformed option lists. A required checkbox must be checked. File upload is unavailable and existing references remain read-only.
+
+## Study / Work
+
+New Study items open in the shared Node editor. Archived items can be restored after reload. Existing Study trees have a separate migration action after backup.
+
+## Page archive subtrees
+
+Archive now groups a Page and active descendants under a shared operation ID. Restoring a group skips independent archives and Trash. Archived Pages lists the highest archived parents.
+
+## Node archive recovery
+
+Archive children before parents and restore parents first. Page items remain available under Archived items. Retrying a completed archive or restore leaves activity history unchanged.
+
+## Page Builder edit safety
+
+A remote configuration change keeps the local draft visible and blocks stale saves. Explicit reload discards local edits. The same safeguard applies in Settings.
+
+## Phase 7 Page recovery
+
+Separated restoring archived Pages from restoring Trash. Page fields and history now save together, with conflict detection and explicit discard.
+
+## Phase 7 field controls
+
+Tags remain editable until save. New numeric entries retain numeric types. Dated Node saves protect concurrent edits and offer explicit reload on conflicts. Existing file references remain read-only.
+
+**Unreleased** — Dated Page storage and backup v5 with older imports, plus schedule activation and deletion safeguards. The current hosted build cannot import v5. Keep earlier backups.
+
+## FocusOS scope correction
+
+- Removed an unrelated project specification and its roadmap, interface, testing and release requirements. Guided experiences and mobility remain planned.
+
 ## 2026-12-30 — Product vision and release plan reconciliation (documentation only)
 
-- Product owner approved a richer cross-life personal operating system vision: optional career, study, time-management, wellness, fitness, routines and other user-defined Pages; instructional motion and guided experiences; permission-controlled Awwab.
-- Retained React, Vite, Tailwind, Firebase and the current Page/Node/Tool/record contracts. Planned additive TypeScript, PWA, licensed instruction assets and free-tier AI only when appropriate.
-- Revised the sole active roadmap and introduced a bounded December 31 personal-beta release definition. Added Awwab and guided-experience specifications; historical audit/checklist documents carry explicit superseded markers.
+- Product owner approved a richer cross-life personal operating system vision: optional career, study, time-management, wellness, fitness, routines and other user-defined Pages; instructional motion and guided experiences.
+- Retained React, Vite, Tailwind, Firebase and the current Page/Node/Tool/record contracts. Planned additive TypeScript, PWA and licensed instruction assets only when appropriate.
+- Revised the sole active roadmap and introduced a bounded December 31 personal-beta release definition. Added the guided-experience specification; historical audit/checklist documents carry explicit superseded markers.
 - Reconciled active documentation, benchmark sources, backlog, ownership and verification policies. No application implementation, dependency change, billing change, production data operation or deployment. Phase 4 stays parked, Phase 6 remains next; release acceptance remains evidence-based.
 
 ## 2026-12-26 — Pre-implementation audit and documentation reconciliation
@@ -1900,6 +1972,42 @@ This is the foundational commit all subsequent batches build on.
 ## 2026-12-30 — Consolidated product/design planning (documentation candidate)
 
 - Removed eight superseded historical Markdown snapshots from the active tree, preserving their original contents at the pinned Git commit in README.
-- Kept 28 distinct-purpose maintained documents, with a single sequential roadmap, a scoped personal beta and detailed guided experiences/Awwab contracts.
+- Kept 28 distinct-purpose maintained documents, with a single sequential roadmap, a scoped personal beta and a guided experiences contract.
 - Expanded the existing design and UX specifications with component-level states, screen composition, typography, palette, motion, responsive and design acceptance criteria.
 - No application, dependency, environment or deployment changes; exact-head CI and owner approval remain required.
+
+## 2026-12-31 — V1 reliability
+
+JSON backups now preserve timestamps and check document sizes before restore. Timetable switching uses a transaction. Dashboard reads use date windows and show a retry for failed subscriptions.
+
+## V1 personal loop — December 31
+
+- Task dates follow the configured day. Calendar finds records by due date in the displayed grid and shows their priority.
+- Task, Habit, measurement and workout submissions reuse the same attempt ID after an uncertain save. Editable drafts remain available after errors.
+- Focus countdowns use elapsed wall time and check duration bounds. Habit streaks continue beyond 520 completed periods.
+- Measurements support decimal values, like-unit comparisons and saved history. Workout entries validate quantities and record new loads in kg.
+
+### V1 mobile keyboard navigation
+
+The closed mobile menu no longer receives keyboard focus. Escape closes the drawer, and the desktop sidebar retains its own width preference.
+
+## V1 release safeguards
+
+- Validate Vite production configuration and pin the Firebase Hosting target. Reject test hooks and emulator builds.
+- Add Hosting security headers and check startup errors, failed requests and response headers. Align smoke with Node 24.
+- Pin Firestore's Node gRPC dependency to 1.13.7 pending an upstream fix.
+- Bind release builds to a clean Git commit and verify the served entry point and project during release smoke checks.
+
+- Save daily habit check-ins transactionally and distinguish pending writes from confirmed history.
+
+- Commit task status and recurrence together. Clamp monthly dates and retain successor identity after reopening.
+
+## V1 legacy import integrity
+
+- Preserve user edits and shared Page associations during concurrent legacy imports. Stop on destination conflicts.
+- Avoid loading unrelated activity and full legacy collections to display counts.
+
+## ClarityOS branding and Hosting target
+
+- Rename the application to ClarityOS and target clarity-os.web.app within the existing focusos-7cd08 project. Preserve existing sign-in accounts, record paths, backup formats and repository identifiers.
+- Verify the new title, sign-in heading and release site in smoke tests. The Hosting preflight rejects the previous default site.

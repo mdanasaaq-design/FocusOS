@@ -1,27 +1,26 @@
-# CLAUDE.md — FocusOS Implementation Instructions
+# CLAUDE.md — ClarityOS Implementation Instructions
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+**[Expanded V1](prd.md#expanded-v1-planner)** — Follow the active Phase 8 workflow batch. Check the planner scenarios before changing shared records. Keep Phase 4 parked and retain separate beta and full release evidence.
 
+Before working, read `AGENTS.md`, `rules.md`, this file, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/FILE_OWNERSHIP_MATRIX.md`. Then check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md` and the relevant source-of-truth documents. `AGENTS.md` defines repository workflow; `rules.md` defines ClarityOS-specific rules; the roadmap defines the only active phase order; the matrix defines file ownership. If this file conflicts with `architecture.md`, `prd.md`, `design.md` or current owner decisions, reconcile the stale instruction rather than following it blindly.
 
-Before working, read `AGENTS.md`, `rules.md`, this file, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/FILE_OWNERSHIP_MATRIX.md`. Then check `PROJECT_STATUS.md`, `tasks.md`, `CURRENT_VERIFICATION.md` and the relevant source-of-truth documents. `AGENTS.md` defines repository workflow; `rules.md` defines FocusOS-specific rules; the roadmap defines the only active phase order; the matrix defines file ownership. If this file conflicts with `architecture.md`, `prd.md`, `design.md` or current owner decisions, reconcile the stale instruction rather than following it blindly.
+Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focusos-7cd08` (Hosting: `https://clarity-os.web.app`). Do not use historical repository or Firebase identifiers elsewhere in this file as active configuration.
 
-Current repository: `mdanasaaq-design/FocusOS`. Current Firebase project: `focusos-7cd08` (Hosting: `https://focusos-7cd08.web.app`). Do not use historical repository or Firebase identifiers elsewhere in this file as active configuration.
+## Current execution direction
 
-## Current execution direction — 2026-12-30
-
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 passed its engineering gate on 12099f4. Phase 7 passed its engineering gate on 3948e23. Phase 8 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## What this project is
 
 **Current execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md and docs/FILE_OWNERSHIP_MATRIX.md. Older phase instructions elsewhere in this file are superseded if they conflict with these documents.
 
-FocusOS — a single-user personal operating system. The current product is designed around one owner, while its architecture must preserve clear ownership boundaries and remain extensible around this principle:
+ClarityOS — a single-user personal operating system. The current product is designed around one owner, while its architecture must preserve clear ownership boundaries and remain extensible around this principle:
 
-> FocusOS provides the tools; the user builds their own FocusOS.
-> FocusOS should adapt to the user — the user should not have to adapt to
-> FocusOS.
+> ClarityOS provides the tools; the user builds their own ClarityOS.
+> ClarityOS should adapt to the user — the user should not have to adapt to
+> ClarityOS.
 
-FocusOS is not fundamentally a student productivity app, timetable app, habit tracker or Pomodoro app. It is a configurable Personal Operating System. Its fixed system areas are Dashboard, Pages, Calendar and Settings; Tools are discovered through a separate launcher and may run standalone or as Page views. The repository still contains legacy specialist routes and storage alongside the newer Pages/Nodes/Tools architecture. Do not treat a legacy route, module-registry entry or stored collection as approval to keep it as a primary product surface. Current product scope is governed by prd.md, PRODUCT_DIRECTION.md and docs/MASTER_DEVELOPMENT_ROADMAP.md.
+ClarityOS is not fundamentally a student productivity app, timetable app, habit tracker or Pomodoro app. It is a configurable Personal Operating System. Its fixed system areas are Dashboard, Pages, Calendar and Settings; Tools are discovered through a separate launcher and may run standalone or as Page views. The repository still contains legacy specialist routes and storage alongside the newer Pages/Nodes/Tools architecture. Do not treat a legacy route, module-registry entry or stored collection as approval to keep it as a primary product surface. Current product scope is governed by prd.md, PRODUCT_DIRECTION.md and docs/MASTER_DEVELOPMENT_ROADMAP.md.
 
 **Architecture read order for any new session working on this repo:**
 read this file in full, then read `docs/MASTER_DEVELOPMENT_ROADMAP.md`, `docs/FILE_OWNERSHIP_MATRIX.md`, `architecture.md` and `PROJECT_STATUS.md` before touching any code related to the product model, data, navigation, configuration or registries — those areas have gone
@@ -53,13 +52,13 @@ sequentially, never simultaneously. Every session must:
 
 ## Current delivery workflow (owner-approved)
 
-- ChatGPT is the primary FocusOS owner and direct implementation engineer. It inspects the repository and branch, implements and integrates code, runs verification, updates documentation, reviews diffs, and performs authorized GitHub commits/pushes.
+- ChatGPT is the primary ClarityOS owner and direct implementation engineer. It inspects the repository and branch, implements and integrates code, runs verification, updates documentation, reviews diffs, and performs authorized GitHub commits/pushes.
 - Claude's role is documentation, suggestions, and independent review. When asked to review, provide concrete findings, risks, and recommendations; do not modify the repository or assume implementation ownership.
 - Perplexity is used for technical research when current external evidence materially improves a decision.
 - The user is the product owner and final approver for product-direction changes, production deployments, production-data operations, and irreversible/security-sensitive decisions.
 - Antigravity is not used in this project workflow.
 - Work follows `docs/MASTER_DEVELOPMENT_ROADMAP.md`; file ownership and freeze rules are in `docs/FILE_OWNERSHIP_MATRIX.md`. The old Phase 0–4 plan/checklist are historical only.
-- Use PROJECT_STATUS.md, CURRENT_VERIFICATION.md and tasks.md to identify the current phase and exact evidence. Phases 0–3 and Phase 5 are accepted and complete; Phase 4 is parked by owner direction; Phase 6 — Database and backend is next. PR #97 and PR #99 remain open/unmerged Phase 4 candidates and must not be merged or continued unless the owner reopens that scope. The current main SHA is recorded in PROJECT_STATUS.md. Never rely on historical branch or PR status.
+- Use PROJECT_STATUS.md, CURRENT_VERIFICATION.md and tasks.md to identify the current phase and exact evidence. Phases 0–3 and Phase 5 are accepted and complete; Phase 4 is parked by owner direction; Phase 6 passed its engineering gate on 12099f4. Phase 7 passed its engineering gate on 3948e23. Phase 8 is active. PR #97 and PR #99 remain open/unmerged Phase 4 candidates and must not be merged or continued unless the owner reopens that scope. The current main SHA is recorded in PROJECT_STATUS.md. Never rely on historical branch or PR status.
 - ChatGPT integrates feedback and decides what to implement. Do not have agents edit the same files concurrently.
 - Follow `AGENTS.md`. Do not push directly to `main` unless the owner explicitly authorizes it and repository policy permits it.
 
@@ -91,7 +90,7 @@ git history. Small, precise diffs only.
   This is a locked architecture decision, not a style preference.
 - Do NOT hardcode a fixed list of "content types" (lecture/video/book/
   chapter/etc.) as a schema-level enum. A node's `name` is fully
-  user-defined; FocusOS does not need to know what a node "is" beyond its
+  user-defined; ClarityOS does not need to know what a node "is" beyond its
   `moduleKey` and `tracking.type`.
 - Do NOT add any automatic, unconditional data migration to the app's
   login/startup flow. Any import between collections (e.g. `subjects` into
@@ -102,7 +101,7 @@ git history. Small, precise diffs only.
   `migrateAcademicsToStudy_DISABLED_DO_NOT_CALL` for what NOT to do and
   why it was disabled.
 - Do NOT let a user invent an arbitrary `moduleKey` value on a generic
-  Node. Node namespaces are a FocusOS-controlled contract validated by
+  Node. Node namespaces are a ClarityOS-controlled contract validated by
   `NODE_MODULE_KEYS` in `src/modules/registry.js` (currently `core` and
   legacy `study`); do not add namespaces without an approved architecture
   and migration decision.
@@ -142,7 +141,7 @@ relations database — do not generalize it further than this.
 users/{uid}/nodes/{nodeId}
 {
   id
-  moduleKey: "core" | "study"   // closed set (NODE_MODULE_KEYS in src/modules/registry.js), FocusOS-controlled only
+  moduleKey: "core" | "study"   // closed set (NODE_MODULE_KEYS in src/modules/registry.js), ClarityOS-controlled only
   parentId: string | null
   path: [ancestorId, ...]       // ancestors only, excludes self, derived from parentId
   name: string                   // fully user-defined
@@ -317,18 +316,18 @@ or deployed Firestore rules.
 npm install
 npm run dev        # test locally first
 npm run build
-firebase deploy --only hosting --project focusos-7cd08
+npm run deploy:hosting
 git add .
 git commit -m "..."
 git push
 ```
 
-Firebase project alias: `default` -> `focusos-7cd08`. Live Hosting site:
-`https://focusos-7cd08.web.app`. Local project folder: environment-specific
+Firebase project alias: `default` -> `focusos-7cd08`. Target Hosting site:
+`https://clarity-os.web.app`. Local project folder: environment-specific
 (do not assume a fixed path). GitHub repo: `mdanasaaq-design/FocusOS`.
 
-The Hosting script currently does not pin --project (AUD-079), and its preflight does not yet mirror Vite production-mode env precedence (AUD-060). Do not deploy until those release-gate findings are corrected and the owner explicitly approves. Any authorized deployment must specify --project focusos-7cd08. Deploy Firestore rules separately (see rules.md, Deployment Rules).
+The Hosting script checks Vite production settings and pins the project. Verify the clarity-os site and obtain explicit release approval before deployment. Any authorized deployment must specify --project focusos-7cd08. Deploy Firestore rules separately (see rules.md, Deployment Rules).
 
 ## Current collaboration handoff — 2026-12-30
 
-Follow AGENTS.md, the sole master roadmap and V1 acceptance checklist. Use the expanded product direction and specialized Phase 12/13/14 specs only as planned contracts. Scope the next source review to Phase 6 and duplicate-free, owner-scoped data. Review current PR #100 and exact head; no direct main push, merging stale PRs, or deployment as a side effect of documentation work.
+Follow AGENTS.md, the sole master roadmap and V1 acceptance checklist. Use the product direction, Phase 12 guided experiences specification and Phase 14 roadmap only as planned contracts. Scope implementation to Phase 7 integrity and recovery. Review draft PR #101 and its exact head; no direct main push, merging stale PRs, or deployment as a side effect of documentation work.

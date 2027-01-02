@@ -1,13 +1,12 @@
-# FocusOS — Repository Working Rules
+# ClarityOS — Repository Working Rules
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
+**[Expanded V1](prd.md#expanded-v1-planner)** — Use the planner scenarios as product requirements and the master roadmap for execution order. Phase 6 passed its engineering gate on 12099f4. Phase 7 passed its engineering gate on 3948e23. Phase 8 is active. Preserve shared records and require explicit release approval.
 
 These rules apply to every person or agent making changes in this repository. Follow them before planning, editing, testing, committing, or reporting work.
 
-## Current execution direction — 2026-12-30
+## Current execution direction
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 passed its engineering gate on 12099f4. Phase 7 passed its engineering gate on 3948e23. Phase 8 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product and technical sources of truth
 
@@ -25,12 +24,12 @@ Use each document for one purpose:
 - `CHANGELOG.md`: meaningful user-visible or developer-relevant changes by release or change set.
 - `docs/DECISIONS.md`: durable decisions, rationale, consequences, and superseded decisions.
 - `AGENTS.md`: repository-wide working rules.
-- `rules.md`: FocusOS-specific product, data, capability, UI, and deployment rules; read and follow alongside this file.
+- `rules.md`: ClarityOS-specific product, data, capability, UI, and deployment rules; read and follow alongside this file.
 - `memory.md`: concise durable project context and approved decisions; reconcile it when product decisions change.
 - `PROJECT_STATUS.md`: current work state and next priorities; update it before handing off work.
 - `docs/MASTER_DEVELOPMENT_ROADMAP.md`: sole active sequential phase order, dependencies and exit gates.
 - `docs/RELEASE_V1_2026-12-31.md`: scoped personal-beta milestone, deadline, go/no-go criteria and fallback.
-- `docs/GUIDED_EXPERIENCES_SPEC.md` / `docs/AWWAB_ASSISTANT_SPEC.md`: future feature contracts, only implemented in their owner phases.
+- `docs/GUIDED_EXPERIENCES_SPEC.md` defines the guided content planned for Phase 12.
 - `APP_BENCHMARK.md`: research evidence, not implementation authority.
 - `docs/FILE_OWNERSHIP_MATRIX.md`: one primary owner phase per file and the freeze/reopen policy.
 - `docs/CONTINUOUS_PRODUCT_AUDIT.md`: repository audit evidence, findings and review coverage.
@@ -76,7 +75,7 @@ Update documentation whenever the change affects its subject:
 - Current handoff, next task, or working-state changes → `PROJECT_STATUS.md`.
 - Durable context or an approved product decision changes → `memory.md`.
 - A session handoff or implementation-agent protocol changes → reconcile `CLAUDE.md` with these rules.
-- FocusOS-specific safety or product rules change → `rules.md`.
+- ClarityOS-specific safety or product rules change → `rules.md`.
 
 Keep updates narrow and factual. Do not update verification with intended or assumed results. Do not mark a task complete until its stated scope and verification requirement are satisfied. If no document needs changing, that should be an intentional judgment, not an omission.
 
@@ -138,7 +137,7 @@ Use status labels consistently: **Implemented**, **Partial**, **Planned**, **Ver
 
 ## 9. December 31 delivery guard
 
-The master roadmap and personal-beta definition govern every agent regardless of model. Scope the next task to Phase 6 preflight and the accepted batch. A separate agent may research, inspect or design tests without touching overlapping files; no dependent implementation phases or competing edits. Report exact source/evidence; do not claim Friday's deadline waives any release safety gate. Historical AUDIT and package/checklist files are reference only. Before moving forward, accept the documentation PR and resolve the explicit owner decision on AUD-061. Do not expose private user data to AI or commit provider credentials.
+The master roadmap and personal-beta definition govern every agent regardless of model. Scope work to the active Phase 8 batch. A separate agent may research, inspect or design tests without touching overlapping files; no dependent implementation phases or competing edits. Report exact source/evidence; do not claim Friday's deadline waives any release safety gate. Historical AUDIT and package/checklist files are reference only. PR #100 merged and AUD-061 is resolved. Do not expose private user data to AI or commit provider credentials.
 
 ## Documentation and quality control (owner direction, 2026-12-30)
 

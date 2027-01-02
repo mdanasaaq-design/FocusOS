@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { DEFAULT_PREFERENCES, normalizePreferences, formatConfiguredTime, getConfiguredTimeGreeting } from "../src/lib/preferences.js";
+import { formatCalendarClock, DEFAULT_PREFERENCES, normalizePreferences, formatConfiguredTime, getConfiguredTimeGreeting } from "../src/lib/preferences.js";
 
 const defaults = normalizePreferences();
 assert.equal(defaults.timeFormat, "24h");
@@ -28,3 +28,12 @@ assert.equal(invalid.language, "en");
 assert.equal(invalid.direction, "ltr");
 
 console.log("preferences tests passed");
+const previous = normalizePreferences({ calendar: { primary: "hijri", secondary: "gregorian" } });
+assert.equal(previous.calendar.primary, "gregorian");
+assert.equal(previous.calendar.secondary, "hijri");
+assert.equal(previous.calendar.showSecondary, true);
+assert.equal(normalizePreferences({ calendar: { secondary: "none" } }).calendar.showSecondary, false);
+assert.equal(formatCalendarClock("00:05", { timeFormat: "12h" }), "12:05 AM");
+assert.equal(formatCalendarClock("12:05", { timeFormat: "12h" }), "12:05 PM");
+assert.equal(formatCalendarClock("18:05", { timeFormat: "12h" }), "06:05 PM");
+assert.equal(formatCalendarClock("18:05", defaults), "18:05");

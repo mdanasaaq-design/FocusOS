@@ -3,15 +3,30 @@
 // Stores user-entered values separately from the node definition so field
 // schemas can evolve without rewriting historical records.
 
-import { collection, doc, getDoc, getDocs, onSnapshot, setDoc, serverTimestamp, query, orderBy, where, documentId } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, onSnapshot, runTransaction, serverTimestamp, query, orderBy, where, documentId } from "firebase/firestore";
+import { isValidDateKey } from "../lib/dates.js";
 import { db } from "../lib/firebase";
 
 const nodeValuesPath = (uid, nodeId, ...segments) => ["users", uid, "nodes", nodeId, "values", ...segments];
 
-export async function setNodeFieldValues(uid, nodeId, values, dateKey) {
-  if (!uid || !nodeId || !dateKey) throw new Error("setNodeFieldValues: uid, nodeId and dateKey are required.");
+export async function setNodeFieldValues(uid, nodeId, values, dateKey, baseline) {
+  if (!uid || !nodeId || !isValidDateKey(dateKey) || !baseline) throw new Error("setNodeFieldValues: uid, nodeId and dateKey are required.");
   if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("setNodeFieldValues: values must be an object.");
-  return setDoc(doc(db, ...nodeValuesPath(uid, nodeId, dateKey)), { values, updatedAt: serverTimestamp() }, { merge: true });
+  const ref = doc(db, ...nodeValuesPath(uid, nodeId, dateKey));
+  const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const edits = Object.entries(values).filter(([key, value]) => !equal(value, baseline[key]));
+  return runTransaction(db, async tx => {
+    const node = await tx.get(doc(db, "users", uid, "nodes", nodeId));
+    if (!node.exists() || node.data().archived) throw new Error("This Node is unavailable.");
+    const current = (await tx.get(ref)).data()?.values ?? {};
+    const changes = edits.filter(([key, value]) => !equal(current[key], value));
+    if (changes.some(([key]) => !equal(current[key], baseline[key]))) {
+      throw new Error("This field changed elsewhere. Copy your draft before reloading.");
+    }
+    const merged = { ...current, ...Object.fromEntries(changes) };
+    if (changes.length) tx.set(ref, { values: merged, updatedAt: serverTimestamp() }, { merge: true });
+    return merged;
+  });
 }
 
 export async function getNodeFieldValues(uid, nodeId, dateKey) {

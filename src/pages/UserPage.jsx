@@ -1,16 +1,19 @@
+import FieldInput from "../components/FieldInput.jsx";
+import { useCreateAttempt } from "../application/useCreateAttempt.js";
+import { getMissingRequiredFields } from "../data/nodeValidation.js";
 import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import { Settings2, Plus, LayoutDashboard, ListTodo, Timer, Clock3, Repeat2, Target, Dumbbell, Scale, BarChart3, StickyNote, CalendarDays, Bell, Table2, FolderKanban, FileText, Trash2, Folder } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { subscribePage, subscribePages, addPage, setPageValues } from "../data/pages";
+import { subscribePage, subscribePageDay, subscribePages, addPage, savePageFields } from "../data/pages";
 import { subscribeUserCapabilities } from "../data/userCapabilities";
-import { addCapabilityActivity, restoreCapabilityActivity, softDeleteCapabilityActivity, subscribeCapabilityActivity, updateCapabilityActivity } from "../data/capabilityActivity";
+import { restoreCapabilityActivity, softDeleteCapabilityActivity, subscribeCapabilityActivity, updateCapabilityActivity } from "../data/capabilityActivity";
 import { subscribeNodes, addNode } from "../data/nodes";
-import { todayKey } from "../lib/dates";
+import { useToday } from "../lib/useToday";
 import { CAPABILITIES, normalizeCapabilities } from "../modules/capabilities";
 import PageCapabilityRuntime from "../components/PageCapabilityRuntime";
 import { getToolDefinition } from "../tools/registry.js";
-import { subscribeToolSettings } from "../data/toolSettings.js";
+import { useToolSettings } from "../application/useToolSettings.jsx";
 
 const ICONS = {
   tasks: ListTodo, focus: Timer, timeTracking: Clock3, habits: Repeat2, routines: Repeat2,
@@ -22,20 +25,20 @@ const ICONS = {
 const LABELS = Object.fromEntries(CAPABILITIES.map((item) => [item.key, item.label]));
 const configuredTimeZone = () => document.documentElement.dataset.timeZone || "Asia/Kolkata";
 
-function FieldInput({ field, value, onChange }) {
-  const common = "mt-1 w-full bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm text-parchment-100 outline-none focus:border-brass-500";
-  if (field.type === "checkbox") return <input type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} aria-label={field.name || "Checkbox"} className="mt-2 h-4 w-4 accent-brass-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/70" />;
-  if (field.type === "select") return <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className={common}><option value="">Select…</option>{(field.options || []).map((o) => <option key={o} value={o}>{o}</option>)}</select>;
-  if (field.type === "tags") return <input value={Array.isArray(value) ? value.join(", ") : value ?? ""} onChange={(e) => onChange(e.target.value.split(",").map((v) => v.trim()).filter(Boolean))} className={common} placeholder="tag1, tag2" />;
-  const type = field.type === "number" || field.type === "percentage" ? "number" : field.type === "date" ? "date" : field.type === "time" ? "time" : field.type === "url" ? "url" : "text";
-  return <input type={type} value={value ?? ""} onChange={(e) => onChange(e.target.value)} className={common} />;
-}
-
 function capabilityPath(pageId, key) {
   return key.startsWith("custom:") ? `/page/${pageId}/custom_${key.slice(7)}` : `/page/${pageId}/${key}`;
 }
 
 export default function UserPage() {
+  const { user } = useAuth();
+  const { pageId } = useParams();
+  return <PageView key={JSON.stringify([user?.uid, pageId])} />;
+}
+
+function PageView() {
+  const writeFields = useCreateAttempt(savePageFields, "attemptId");
+  const writeNode = useCreateAttempt(addNode, "nodeId");
+  const writePage = useCreateAttempt(addPage, "pageId");
   const { pageId, viewKey } = useParams();
   const { user } = useAuth();
   const [page, setPage] = useState(undefined);
@@ -43,12 +46,13 @@ export default function UserPage() {
   const [nodes, setNodes] = useState([]);
   const [pages, setPages] = useState([]);
   const [childName, setChildName] = useState("");
-  const [values, setValues] = useState({});
+  const [daily, setDaily] = useState(null);
+  const [draft, setDraft] = useState(null);
   const [newChild, setNewChild] = useState("");
   const [saving, setSaving] = useState(false);
   const [fieldSaved, setFieldSaved] = useState(false);
   const [userCapabilities, setUserCapabilities] = useState([]);
-  const [globalToolConfig, setGlobalToolConfig] = useState({});
+  const { settings: globalToolConfig, status: toolStatus } = useToolSettings(user?.uid);
   const [activity, setActivity] = useState([]);
   const [error, setError] = useState("");
   const [deletedItem, setDeletedItem] = useState(null);
@@ -68,22 +72,29 @@ export default function UserPage() {
       setPageLoadError(message);
       setError(message);
     });
-    const unsubNodes = subscribeNodes(user.uid, "core", setNodes, { onError: handleRelatedDataError });
+    const unsubNodes = subscribeNodes(user.uid, "core", setNodes, { includeArchived: true, onError: handleRelatedDataError });
     const unsubCapabilities = subscribeUserCapabilities(user.uid, setUserCapabilities, { onError: handleRelatedDataError });
     const unsubPages = subscribePages(user.uid, setPages, { onError: handleRelatedDataError });
     const unsubActivity = subscribeCapabilityActivity(user.uid, { pageId, limit: 0, onError: handleRelatedDataError }, setActivity);
-    const unsubToolSettings = subscribeToolSettings(user.uid, setGlobalToolConfig, handleRelatedDataError);
-    return () => { unsubPage(); unsubNodes(); unsubCapabilities(); unsubPages(); unsubActivity(); unsubToolSettings(); };
+    return () => { unsubPage(); unsubNodes(); unsubCapabilities(); unsubPages(); unsubActivity(); };
   }, [user, pageId]);
 
   const config = page?.config || {};
+  const today = useToday(configuredTimeZone());
   useEffect(() => {
-    if (!page) return;
-    setValues(page.fieldValues || page.values?.[todayKey(new Date(), configuredTimeZone())] || {});
-  }, [page]);
-  const fields = Array.isArray(config.fields) ? config.fields : [];
+    if (!user || !page || page.id !== pageId) return;
+    if (page.fieldValues || !page.config?.fields?.length) return;
+    return subscribePageDay(user.uid, pageId, today, page.values,
+      values => setDaily({ date: today, values }),
+      err => setError(err.message || "Unable to load daily fields."));
+  }, [user, page, pageId, today]);
+  const current = page?.fieldValues ?? (daily?.date === today ? daily.values : null);
+  const fields = draft?.fields ?? (Array.isArray(config.fields) ? config.fields : []);
+  const values = draft?.values ?? current;
+  const source = draft ?? { pageId, fields, baseline: current, date: today, fromDay: !page?.fieldValues };
   const capabilities = normalizeCapabilities(config.capabilities);
   const children = useMemo(() => nodes.filter((node) => node.pageId === pageId && !node.archived && !node.trashedAt), [nodes, pageId]);
+  const archivedItems = nodes.filter(item => item.pageId === pageId && item.archived && !item.trashedAt);
   const childPages = useMemo(() => pages.filter((item) => item.parentId === pageId && !item.archived && !item.trashedAt), [pages, pageId]);
 
   const customDefinitions = userCapabilities.filter((item) => capabilities.includes("custom:" + item.id));
@@ -105,11 +116,8 @@ export default function UserPage() {
 
   async function saveFields() {
     const nextErrors = {};
-    for (const field of fields) {
-      if (!field.required) continue;
-      const value = values[field.id];
-      const empty = value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
-      if (empty) nextErrors[field.id] = "This field is required.";
+    for (const field of getMissingRequiredFields(fields, values)) {
+      nextErrors[field.id] = "This field is required.";
     }
     setFieldErrors(nextErrors);
     setFieldSaved(false);
@@ -120,14 +128,10 @@ export default function UserPage() {
     setSaving(true);
     setError("");
     try {
-      await setPageValues(user.uid, page.id, null, values);
+      await writeFields(user.uid, { ...source, values });
+      setDraft(null);
       setError("");
       setFieldSaved(true);
-      try {
-        await addCapabilityActivity(user.uid, { pageId: page.id, capability: "page", type: "field_snapshot", title: "Page fields saved", date: todayKey(), status: "completed", metadata: { values } });
-      } catch (historyError) {
-        setError(historyError.message || "Page information was saved, but its history entry could not be recorded.");
-      }
     } catch (err) {
       setError(err.message || "Unable to save Page fields.");
     } finally { setSaving(false); }
@@ -139,7 +143,7 @@ export default function UserPage() {
     if (!name) return;
     setError("");
     try {
-      await addNode(user.uid, { moduleKey: "core", pageId: page.id, name, parentId: null, fields: [] });
+      await writeNode(user.uid, { moduleKey: "core", pageId: page.id, name, parentId: null, fields: [] });
       setNewChild("");
     } catch (err) {
       setError(err.message || "Unable to create item.");
@@ -151,7 +155,7 @@ export default function UserPage() {
     if (!childName.trim()) return;
     setError("");
     try {
-      await addPage(user.uid, { name: childName.trim(), parentId: page.id });
+      await writePage(user.uid, { name: childName.trim(), parentId: page.id });
       setChildName("");
     } catch (err) {
       setError(err.message || "Unable to create sub-page.");
@@ -183,10 +187,16 @@ export default function UserPage() {
       <main className="py-6">{error && <p role="alert" className="mb-4 rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
         {showOverview ? (
           <div className="space-y-6">
-            {fields.length > 0 && (
+            {fields.length > 0 && values === null && !error && <p role="status">Loading Page information…</p>}
+            {fields.length > 0 && values !== null && (
               <section className="card p-6">
                 <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_auto] gap-2 mb-4"><input value={historyQuery} onChange={(e) => setHistoryQuery(e.target.value)} placeholder="Search history…" aria-label="Search Page history" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><select value={historyCapability} onChange={(e) => setHistoryCapability(e.target.value)} aria-label="Filter history by capability" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All capabilities</option>{historyCapabilities.map((key) => <option key={key} value={key}>{key}</option>)}</select><select value={historyStatus} onChange={(e) => setHistoryStatus(e.target.value)} aria-label="Filter history by status" className="bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"><option value="all">All statuses</option>{historyStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</select><button type="button" onClick={() => { setHistoryQuery(""); setHistoryCapability("all"); setHistoryStatus("all"); }} className="rounded-lg border border-ink-600 px-3 py-2 text-xs hover:bg-ink-800">Reset</button></div><div className="flex items-center justify-between gap-3 mb-5"><div><h2 className="font-semibold">Page information</h2><p className="text-xs text-parchment-300/50 mt-1">Your configured fields.</p></div><div className="flex items-center gap-3"><button type="button" onClick={saveFields} disabled={saving} className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-sm">{saving ? "Saving…" : "Save"}</button>{fieldSaved && <span role="status" className="text-xs text-emerald-300">Page information saved.</span>}</div></div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{fields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput field={field} value={values[field.id]} onChange={(value) => { setValues((current) => ({ ...current, [field.id]: value })); setFieldSaved(false); setFieldErrors((current) => ({ ...current, [field.id]: "" })); }}/>{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">{field.unit}</span>}{fieldErrors[field.id] && <span className="block text-[11px] text-clay-300 mt-1" role="alert">{fieldErrors[field.id]}</span>}</label>)}</div>
+                {draft && <button type="button" disabled={saving} className="underline text-xs mb-3" onClick={() => {
+                  setDraft(null);
+                  setError("");
+                  setFieldErrors({});
+                }}>Discard draft and reload</button>}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{fields.map((field) => <label key={field.id} className="text-xs text-parchment-300">{field.name}{field.required ? " *" : ""}<FieldInput disabled={saving} field={field} value={values[field.id]} onChange={(value) => { setDraft({ ...source, values: { ...values, [field.id]: value } }); setFieldSaved(false); setFieldErrors((current) => ({ ...current, [field.id]: "" })); }}/>{field.unit && <span className="block text-[11px] text-parchment-300/45 mt-1">{field.unit}</span>}{fieldErrors[field.id] && <span className="block text-[11px] text-clay-300 mt-1" role="alert">{fieldErrors[field.id]}</span>}</label>)}</div>
               </section>
             )}
 
@@ -198,7 +208,7 @@ export default function UserPage() {
             {(config.toolViews || []).length > 0 && (
               <section className="space-y-4">
                 <div><h2 className="text-lg font-display font-semibold">Tool views</h2><p className="text-xs text-parchment-300/50 mt-1">Each view has its own settings and uses shared records.</p></div>
-                {(config.toolViews || []).map((placement) => {
+                {!globalToolConfig ? toolStatus : (config.toolViews || []).map((placement) => {
                   const tool = getToolDefinition(placement.toolKey);
                   if (!tool) return null;
                   return <div key={placement.id} className="card p-4 space-y-3">
@@ -210,6 +220,7 @@ export default function UserPage() {
                       capabilityConfig={{ [placement.toolKey]: placement.config }}
                       globalToolConfig={globalToolConfig}
                       pageOptions={pages}
+                      placementId={placement.id}
                       viewKey={placement.viewKey}
                     />
                   </div>;
@@ -217,11 +228,16 @@ export default function UserPage() {
               </section>
             )}
 
-                        {(config.showChildren === true || childPages.length > 0) && (
+            {(config.showChildren === true || childPages.length > 0 || children.length > 0 || archivedItems.length > 0) && (
               <section className="card p-6">
                 <div className="flex items-center justify-between gap-3 mb-4"><div><h2 className="font-semibold">Sub-pages</h2><p className="text-xs text-parchment-300/50 mt-1">Build this Page into its own hierarchy.</p></div><span className="text-xs text-parchment-300/50">{childPages.length}</span></div>
                 {config.showChildren === true && <><form onSubmit={createChildPage} className="flex gap-2 mb-4"><input value={childName} onChange={(e) => setChildName(e.target.value)} aria-label="New sub-page name" placeholder="New sub-page" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-4 py-2 rounded-lg bg-brass-500 text-ink-950 text-sm font-semibold">Add</button></form><form onSubmit={createChild} className="flex gap-2 mb-4"><input value={newChild} onChange={(e) => setNewChild(e.target.value)} aria-label="New item name" placeholder="New item" className="flex-1 bg-ink-800 border border-ink-600 rounded-lg px-3 py-2 text-sm"/><button type="submit" className="px-3 py-2 rounded-lg border border-ink-600"><Plus size={15}/></button></form></>}
                 <div className="space-y-2">{childPages.map((child) => <Link key={child.id} to={`/page/${child.id}`} className="flex items-center gap-3 rounded-lg bg-ink-800/50 border border-ink-700 px-3 py-3 text-sm hover:bg-ink-800"><span style={{ color: child.color || "#428475" }}>{child.icon || "◆"}</span><span className="flex-1">{child.name}</span><span className="text-xs text-parchment-300/40">Open</span></Link>)}{children.map((child) => <Link key={child.id} to={`/pages/node/${child.id}`} className="flex items-center justify-between rounded-lg bg-ink-800/50 border border-ink-700 px-3 py-2 text-sm"><span>{child.name}</span><span className="text-xs text-parchment-300/40">Open item</span></Link>)}</div>
+                {archivedItems.length > 0 && <details className="mt-4">
+                  <summary className="cursor-pointer text-sm">Archived items ({archivedItems.length})</summary>
+                  {archivedItems.map(item => <Link key={item.id} className="block py-3 text-sm underline"
+                    to={`/pages/node/${item.id}`}>{item.name}</Link>)}
+                </details>}
               </section>
             )}
           </div>
@@ -234,7 +250,7 @@ export default function UserPage() {
         ) : (
           <section>
             <div className="flex items-center justify-between gap-3 mb-5"><div><h2 className="text-xl font-display font-semibold">{selectedNav.label}</h2></div><Link to={`/page/${page.id}`} className="text-sm text-parchment-300 hover:text-parchment-100">Back to Overview</Link></div>
-            <PageCapabilityRuntime user={user} pageId={page.id} capabilities={capabilities} capabilityConfig={config.capabilityConfig || {}} globalToolConfig={globalToolConfig} pageOptions={pages} userCapabilities={userCapabilities} trackers={config.trackers || []} onlyCapability={selectedCapability} />
+            {!globalToolConfig ? toolStatus : <PageCapabilityRuntime user={user} pageId={page.id} capabilities={capabilities} capabilityConfig={config.capabilityConfig || {}} globalToolConfig={globalToolConfig} pageOptions={pages} userCapabilities={userCapabilities} trackers={config.trackers || []} onlyCapability={selectedCapability} />}
           </section>
         )}
       </main>

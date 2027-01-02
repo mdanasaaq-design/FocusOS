@@ -1,7 +1,6 @@
-# FocusOS — Approved Technology Stack
+# ClarityOS — Approved Technology Stack
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
+**[Expanded V1](prd.md#expanded-v1-planner)** — Keep React, Vite and Firebase. Start with a deterministic local parser and browser pointer events. Evaluate storage isolation and cleanup before enabling trusted-device offline use. No new service dependency.
 
 **Last reconciled:** 2026-12-26  
 **Repository baseline:** `main` at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
@@ -17,7 +16,7 @@
 | Routing | React Router `^7.18.2` | `react-router-dom` |
 | Styling | Tailwind CSS `^3.4.19` + existing CSS conventions | `tailwindcss`, `src/index.css` |
 | Icons | lucide-react `^1.35.0` | `lucide-react` |
-| Date utilities | date-fns `^4.4.0` plus FocusOS date contracts | `date-fns`, `src/lib/dates.js` |
+| Date utilities | date-fns `^4.4.0` plus ClarityOS date contracts | `date-fns`, `src/lib/dates.js` |
 
 ## 2. Backend and hosting
 
@@ -92,4 +91,8 @@ The actual dependency versions and scripts are in `package.json` and `package-lo
 
 ## Planned additive supporting stack — 2026-12-30
 
-Existing React/Vite/Tailwind/Firebase remains approved; package.json and lockfile remain the observed installed dependencies. Future TypeScript is an incremental choice for typed domain/action contracts and testable new modules, not a migration requirement. Prefer CSS and native SVG/WebM for instructional and interface motion; use original/licensed static or optimized assets and accessible text fallback. For graphs use accessible existing rendering first, then evaluate a lightweight chart solution if needed. No new media service or library is installed by this document. PWA (manifest/service worker, trusted-device caching) is planned after core; offline conflict and cache privacy are explicit responsibilities. Awwab: optional Cloudflare Workers AI Free-compatible model and verified token/rate controls behind provider adapter, WebLLM possible local alternative; no paid service or direct frontend provider secret. The Free allocation is bounded, not unlimited; verify actual plan/limits before activation: https://developers.cloudflare.com/workers-ai/platform/pricing/. Firebase AI Logic with unpaid Gemini only for synthetic nonpersonal data under applicable terms: https://ai.google.dev/gemini-api/terms. Playwright/emulator checks remain authoritative; no planned dependency is claimed installed.
+Existing React/Vite/Tailwind/Firebase remains approved; package.json and lockfile remain the observed installed dependencies. Future TypeScript is an incremental choice for typed domain/action contracts and testable new modules, not a migration requirement. Prefer CSS and native SVG/WebM for instructional and interface motion; use original/licensed static or optimized assets and accessible text fallback. For graphs use accessible existing rendering first, then evaluate a lightweight chart solution if needed. No new media service or library is installed by this document. PWA (manifest/service worker, trusted-device caching) is planned after core; offline conflict and cache privacy are explicit responsibilities. Playwright/emulator checks remain authoritative; no planned dependency is claimed installed.
+
+## V1 security refresh
+
+The lockfile resolves Firebase 12.19.0, Vite 8.4.6 and React Router DOM 7.18.8 within the existing declared ranges. Firestore has a scoped npm override to @grpc/grpc-js 1.13.7 to resolve the Node audit findings. This exceeds its declared ~1.9.0 range. Retest with every SDK update and remove the override once the upstream range includes a patched version. Both workflows target Node 24.

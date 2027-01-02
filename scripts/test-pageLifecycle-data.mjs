@@ -76,6 +76,34 @@ try {
   const nonAssociationFields = ({ pageId, pageIds, updatedAt, ...rest }) => rest; // eslint-disable-line no-unused-vars
   const referencing = (collection, pageId) => fake.list(`users/${uid}/${collection}`).filter((p) => refsOf(fake.read(p)).has(pageId));
 
+  fake.reset();
+  const attempt = { nodeId: "atomic", name: "Initial" };
+  fake.failWrite(2);
+  check("history failure rejects creation", Boolean(await rejects(() => nodesApi.addNode(uid, attempt))), true);
+  check("failed history leaves no partial node", fake.list("users/owner/nodes"), []);
+  fake.clearWriteFailure();
+  await nodesApi.addNode(uid, attempt);
+  await nodesApi.addNode(uid, attempt);
+  check("repeated Node creation records one event", fake.list("users/owner/nodes/atomic/activity").length, 1);
+  fake.failCommit(1);
+  check("reject archive batch failure", Boolean(await rejects(() => nodesApi.archiveNode(uid, "atomic", true))), true);
+  check("failed archive preserves node and history",
+    [fake.read(R("nodes", "atomic")).archived, fake.list("users/owner/nodes/atomic/activity").length], [false, 1]);
+
+  fake.reset();
+  for (let i = 0; i < 202; i++) fake.seed(P("archive-" + i), livePage("archive-" + i, i ? "archive-0" : null));
+  fake.failCommit(2);
+  check("archive interruption is reported", Boolean(await rejects(() => pagesApi.archivePage(uid, "archive-0"))), true);
+  fake.clearFailure();
+  await pagesApi.archivePage(uid, "archive-0");
+  check("retry covers all descendants", fake.list("users/owner/pages").filter(path => fake.read(path).archived).length, 202);
+  fake.failCommit(2);
+  check("restore interruption is reported", Boolean(await rejects(() => pagesApi.archivePage(uid, "archive-0", false))), true);
+  check("root remains archived for retry", fake.read(P("archive-0")).archived, true);
+  fake.clearFailure();
+  await pagesApi.archivePage(uid, "archive-0", false);
+  check("archive recovery leaves no hidden children", fake.list("users/owner/pages").filter(path => fake.read(path).archived).length, 0);
+
   // ---- New Pages default to opt-in navigation; saved choices are preserved ----
   fake.reset();
   const newPageRef = await addPage(uid, { name: "Hidden until configured" });
@@ -244,6 +272,36 @@ try {
   const cycleError = await rejects(() => reparentPage(uid, "b", "a-child"));
   check("[REQ] an invalid Page move (cycle) is rejected without writes", [cycleError !== null, fake.writeLog], [true, []]);
 
+  fake.reset();
+  fake.seed(P("root"), livePage("root"));
+  fake.seed(P("previous"), livePage("previous", "root"));
+  fake.seed(P("archive"), livePage("archive", "root", { archived: true }));
+  await trashPage(uid, "previous");
+  const priorTime = fake.read(P("previous")).trashedAt.toMillis();
+  await trashPage(uid, "root");
+  check("a prior Trash timestamp survives parent trash", fake.read(P("previous")).trashedAt.toMillis(), priorTime);
+  check("a child cannot be restored through a trashed parent", Boolean(await rejects(() => restorePage(uid, "previous"))), true);
+  await restorePage(uid, "root");
+  check("restore preserves independent Trash and archive states",
+    [fake.read(P("previous")).trashedAt?.toMillis(), fake.read(P("archive")).archived], [priorTime, true]);
+
+  fake.reset();
+  fake.seed(P("root"), trashedPage("root"));
+  fake.seed(P("legacy"), trashedPage("legacy", "root"));
+  fake.seed(P("older"), trashedPage("older", "root", "2025-12-29T00:00:00.000Z"));
+  await restorePage(uid, "root");
+  check("legacy restore matches the original timestamp only",
+    [fake.read(P("legacy")).trashedAt, Boolean(fake.read(P("older")).trashedAt)], [null, true]);
+
+  fake.reset();
+  fake.seed(P("root"), trashedPage("root"));
+  for (let i = 1; i <= 401; i++) fake.seed(P("child" + i), trashedPage("child" + i, i === 1 ? "root" : "child" + (i - 1)));
+  fake.failCommit(2);
+  check("interrupt the second deletion chunk", Boolean(await rejects(() => permanentlyDeletePage(uid, "root"))), true);
+  check("the root and remaining ancestor are still reachable", [fake.has(P("root")), fake.has(P("child1")), fake.has(P("child401"))], [true, true, false]);
+  fake.clearFailure();
+  check("retry purges every remaining Page", [await rejects(() => permanentlyDeletePage(uid, "root")), fake.list("users/owner/pages").length], [null, 0]);
+
   // ---- Trash timestamps and the documented 30-day window ------------------
   fake.reset();
   fake.seed(P("root"), livePage("root"));
@@ -295,12 +353,19 @@ try {
   fake.seed(`users/${uid}/nodes/mid/activity/history-1`, { type: "created" });
   const subBefore = [`users/${uid}/nodes/mid/values/2026-10-18`, `users/${uid}/nodes/mid/activity/history-1`].map((p) => fake.read(p));
   fake.clearWriteLog();
+  const parentBefore = fake.read(R("nodes", "root-b"));
   await reparentNode(uid, "mid", "root-b");
   const movedMid = fake.read(R("nodes", "mid"));
   check("[REQ] reparentNode moves the Node and rebuilds its path", [movedMid.parentId, movedMid.path], ["root-b", ["root-b"]]);
   check("[REQ] descendants stay attached to their parent and get rebuilt paths, archived ones included", ["leaf1", "leaf2"].map((id) => [fake.read(R("nodes", id)).parentId, fake.read(R("nodes", id)).path]), [["mid", ["root-b", "mid"]], ["mid", ["root-b", "mid"]]]);
   check("[REQ] Node fields, values and existing history are preserved", [["mid", "leaf1", "leaf2"].map((id) => fake.read(R("nodes", id)).customData.keep), [`users/${uid}/nodes/mid/values/2026-10-18`, `users/${uid}/nodes/mid/activity/history-1`].map((p) => fake.read(p))], [["mid", "leaf1", "leaf2"], subBefore]);
-  check("[REQ] no write deletes anything, and every write stays inside the moved subtree or the moved Node's own history", [fake.writeLog.some((w) => w.op === "delete"), fake.writeLog.every((w) => /\/nodes\/(mid|leaf1|leaf2)(\/activity\/[^/]+)?$/.test(w.path))], [false, true]);
+  const { childRevision, ...parentAfter } = fake.read(R("nodes", "root-b"));
+  check("[REQ] destination parent changes only its child revision to guard concurrent archive",
+    [typeof childRevision, parentAfter], ["string", parentBefore]);
+  check("[REQ] no deletes or writes outside the subtree, move history and destination revision",
+    [fake.writeLog.some(w => w.op === "delete"), fake.writeLog.every(w =>
+      /^users\/owner\/nodes\/(mid|leaf1|leaf2|root-b|mid\/activity\/[^/]+)$/.test(w.path))], [false, true]);
+
   check("[REQ] unrelated Nodes and other namespaces are untouched", [fake.read(R("nodes", "root-a")).path, fake.read(R("nodes", "study-node")).path], [[], []]);
   fake.clearWriteLog();
   const nodeCycle = await rejects(() => reparentNode(uid, "root-b", "leaf1"));

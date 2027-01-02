@@ -1,16 +1,31 @@
-# FocusOS — Master Development Roadmap
+# ClarityOS — Master Development Roadmap
 
 **Last reconciled:** 2026-12-30  
 **Execution authority:** this document is the sole active phase sequence.  
 **Product goal:** a configurable, motivating personal operating system that lets a person plan, act, learn, track and reflect across their life.  
-**Next engineering phase:** Phase 6 — database/backend foundation. Phases 0–3 and 5 are accepted; Phase 4 remains parked.  
-**Near-term release target:** December 31, 2026 personal beta, defined in [RELEASE_V1_2026-12-31.md](RELEASE_V1_2026-12-31.md). The target is conditional on acceptance tests, not a promise of a complete public product.
+**Active engineering phase:** Phase 8 — core product workflows. Phases 0–3 and 5 are accepted; Phase 4 remains parked.
+**Original beta target:** December 31, 2026 personal beta, defined in [RELEASE_V1_2026-12-31.md](RELEASE_V1_2026-12-31.md). The target is conditional on acceptance tests, not a promise of a complete public product.
+
+## Expanded V1 delivery order
+
+Use the [planner acceptance scenarios](../prd.md#expanded-v1-planner) for full V1. The milestone table below tracks increments within that release. Earlier December gates apply to the beta only.
+
+| Phase | Deliver in order | Exit evidence in addition to existing gates |
+| --- | --- | --- |
+| 6 | Bound backup reads, test recovery, address growing daily Page values and audit remaining queries | Round-trip large histories, reject stale exports and prove owner isolation |
+| 7 | Stable record identities, retry safety, lifecycle and trusted-device draft reconciliation | Interrupted saves, account switch and conflict tests preserve records |
+| 8 | Capture and Top 3, timeline, recurrence and rollover, linked goals and workout logs, optional Page templates | Confirm a plan, move it, undo it, complete it and reload without duplicates |
+| 9 | Today cards, responsive layout editor and cross-view progress | Save and cancel on phone and desktop, verify shared totals and independent layouts |
+| 10 | Accessibility, motion, offline recovery, performance and visual review | Touch and keyboard parity, reduced motion, reconnect and device coverage |
+| 11 | Review the same release candidate through CI, recovery rehearsal and owner approval | Verify deployment identity, smoke tests and fallback before acceptance |
+
+Deliver one tested journey at a time. Reuse the same fixture from capture through recovery. Keep Phase 4 parked. Phase 12 retains instructional experiences. Phase 14 retains installability and advanced sync.
 
 ## Product north star
 
-FocusOS combines the organization of flexible Pages, Nodes and typed fields with operational Tools for daily planning, routines, focus, career/learning, goals, exercise, wellness and personal care. Every area is optional and user-defined; templates are helpful starting points, not required categories. The default experience makes today's commitments and next action easy to see; deeper configuration stays in Pages and Settings. Guidance includes useful visuals, original or licensed instructional animations for exercises and routines, encouraging feedback and meaningful progress; no guilt-based mechanics or dark patterns. Later Awwab interprets intentions, uses limited user-approved record context, and proposes validated actions with preview, confirmation, history and undo.
+ClarityOS combines the organization of flexible Pages, Nodes and typed fields with operational Tools for daily planning, routines, focus, career/learning, goals, exercise, wellness and personal care. Every area is optional and user-defined; templates are helpful starting points, not required categories. The default experience makes today's commitments and next action easy to see; deeper configuration stays in Pages and Settings. Guidance includes useful visuals, original or licensed instructional animations for exercises and routines, encouraging feedback and meaningful progress; no guilt-based mechanics or dark patterns.
 
-Product requirements: `prd.md`, `PRODUCT_DIRECTION.md`; architecture: `architecture.md`; UX/UI: `design.md`, `docs/UI_DESIGN_SYSTEM.md`; benchmark: `APP_BENCHMARK.md`; guided experiences: `docs/GUIDED_EXPERIENCES_SPEC.md`; AI: `docs/AWWAB_ASSISTANT_SPEC.md`.
+Product requirements: `prd.md`, `PRODUCT_DIRECTION.md`; architecture: `architecture.md`; UX/UI: `design.md`, `docs/UI_DESIGN_SYSTEM.md`; benchmark: `APP_BENCHMARK.md`; guided experiences: `docs/GUIDED_EXPERIENCES_SPEC.md`.
 
 ## Quality and release discipline
 
@@ -30,8 +45,9 @@ Product requirements: `prd.md`, `PRODUCT_DIRECTION.md`; architecture: `architect
 | V1.2 / integrated everyday tools | Phases 8 and 9: dependable calendar/tasks, focus, habits, goals, workouts/measurements, coherent Today and Dashboard | Verified cross-screen workflows, correct recurrence/timezone, nonduplicate progress data. |
 | V1.3 / polished release candidate | Phase 10 and 11: mobile, UI and accessibility, dependency review, performance, verified deployment | Exact-candidate security, usability and release gates; explicit approval. |
 | V2 / guided life experiences | Phase 12: optional career/study, schedules, wellbeing and fitness templates; evidence-reviewed instructional animations/media; reflection and intentional personalization | Tested guided workflows, licensed media, safe instructions, accessible reduced-motion fallback. |
-| V3 / Awwab | Phase 13: deterministic day planning plus opt-in read-only AI; subsequently approved proposals/actions and reversible history | Privacy, quotas, structured output validation, auth, confirmation/undo, failure tests. |
-| V4 / advanced ownership and extensibility | Phase 14: PWA/offline and sync improvements, export/import interoperability, bounded integrations, optional richer AI/voice | Evidence of user demand and compatibility; no expansion into multi-user sharing or paid services without a separate decision. |
+| V4 / advanced ownership and extensibility | Phase 14: PWA and advanced sync improvements, export/import interoperability, bounded integrations | Evidence of user demand and compatibility; no expansion into multi-user sharing or paid services without a separate decision. |
+
+V3 and Phase 13 are retired identifiers. Phase 14 follows Phase 12 directly. Keep the existing numbering for traceability.
 
 Milestone numbering is product planning, not a change to `package.json` or tags. Only the first date is a target; later dates depend on test evidence and capacity. No roadmap item creates a release or authorizes implementation outside its phase.
 
@@ -47,15 +63,17 @@ Not complete, not a prerequisite. PR #97 failed historical browser acceptance (1
 
 PR #98 exact application head `6c81a6d5ea135334f05d665eeac769925dab7028` passed CI #51607950411. Final branch head `3212463b770d5686d77b46efe6a9f3eb701fd5a0` passed #51609053949. Sign-in/out, signup, remembered/expired sessions, UID switching, recovery, retry-safe onboarding and password recovery verified; 30 browser tests passed. Preserve the existing UID-bound behavior and first-release single-owner model.
 
-## Phase 6 — database/backend (NEXT)
+## Phase 6 — database/backend (ENGINEERING GATE PASSED)
 
-Preflight first: reconcile candidate documentation, inventory callers, query/index/legacy adapter contracts, reproduce failures on emulators and map tests. Owner decision AUD-061: recommend clearly labeled best-effort non-atomic export at no added cost; do not change its guarantee or introduce billing/PITR without explicit decision. Then:
+Draft PR #101 head `12099f4` passed [CI 52998154767](https://github.com/mdanasaaq-design/FocusOS/actions/runs/52998154767). The engineering gate covers the contracts below. Release approval and later phases remain separate.
+
+Preflight first: reconcile candidate documentation, inventory callers, query/index/legacy adapter contracts, reproduce failures on emulators and map tests. AUD-061 resolved. Keep clearly labeled best-effort non-atomic export at no added cost; do not change its guarantee or introduce billing/PITR without explicit decision. Then:
 - Validate every restore record's Firestore document-size limit (AUD-056), preserve Timestamp semantics and versioned backwards compatibility (AUD-064), acceptance of export consistency (AUD-061).
 - Bound Timetable activation/completion/listener reads and writes (AUD-065/066), Dashboard legacy reads (AUD-072), and Page daily values growth (AUD-082); use cursor/date bounds where semantics allow, no silent truncation.
 - Reconcile indexes, authorization, validated fields, migration compatibility, recovery and all existing backup manifest families. No loss or silent rewrite of existing data.
 **Exit:** owner-only rules, safe input and migration/backup/restore behavior, bounded queries and focused unit/emulator/browser regressions pass; no known release-blocking data-loss issue.
 
-## Phase 7 — core platform and integrity (QUEUED)
+## Phase 7 — core platform and integrity (ENGINEERING GATE PASSED · 3948e23)
 
 - Restore only descendants affected by the same Page trash action (AUD-043); resumable subtree deletion (AUD-104).
 - Retry-safe, stable IDs for Node/Page/goal/activity/custom capability, atomic or explicitly best-effort history (AUD-031/046/055).
@@ -63,7 +81,7 @@ Preflight first: reconcile candidate documentation, inventory callers, query/ind
 - Validate typed fields, preserve dirty drafts, explicit conflict handling and tool/global/view settings readiness (AUD-047/059/067/069/070/080/081/089/090/094/108).
 **Exit:** hierarchy, records, associations, data history and settings survive recovery, failed writes, retries and navigation; no duplicate or orphan records.
 
-## Phase 8 — core product workflows (QUEUED)
+## Phase 8 — core product workflows (ACTIVE)
 
 Deliver vertical slices in dependency order: Calendar/events/tasks, recurrence and date/time semantics (AUD-030/084/086, D-023); Tasks deadlines/priorities/estimates/Repeat (AUD-034); timer/focus persistence with deadline timestamps, long breaks and validated durations (AUD-035/039/096/099); habits and exact streak/check-in history (AUD-062/063); goals and measurable progress; workouts and measurements; Study/Work legacy compatibility. Timetables remain a compatibility surface under D-018 pending explicit UX decision. Distinguish stored reminder time from verified notification delivery. Use accessible and consistent views; no mandatory specialist categories.
 **Exit:** retained workflows pass domain, persistence, failure/retry and browser acceptance using common records.
@@ -87,14 +105,9 @@ Fix effective Vite production configuration precedence and reject test/emulator 
 Implement opt-in, editable template experiences using reusable tools for career, learning, time management, fitness, yoga, sleep, personal care/skincare, personal goals and other user-defined areas. Add a guided activity/exercise library and clear instruction/animation UX with original or licensed content, transparent provenance, text alternatives, play/pause and reduced-motion support. Verified instructional content is required; no unreviewed medical or exercise prescriptions, no coercive engagement. Introduce weekly reflection and positive progress feedback as views on actual records, not duplicate databases. See `docs/GUIDED_EXPERIENCES_SPEC.md`.
 **Exit:** each opted-in guide is independently useful, entries persist, its media and accessible fallback function on supported mobile/desktop devices, no data is silently sent or rewritten, tests pass.
 
-## Phase 13 — Awwab (PLANNED AFTER VERIFIED TOOLS)
-
-Start with deterministic planning and read-only AI that answers from bounded user-approved summaries. Prototype free-tier Cloudflare Workers AI using synthetic data first; verify model eligibility, limits and terms; no bills/keys in frontend. Later propose typed actions through common application services, preview and confirmation, journal/undo. Validate outputs rather than trust the model, verify Firebase tokens, apply least privilege, quota, redaction, opt-in and graceful no-AI fallback. No health inference, arbitrary code, direct database-admin access or autonomous destructive changes. See `docs/AWWAB_ASSISTANT_SPEC.md`.
-**Exit:** privacy/auth/isolation, prompt injection and invalid-output tests, confirmation/idempotency, provider errors, quotas and disabled-AI fallback pass.
-
 ## Phase 14 — ownership, mobility and long-term improvement (PLANNED)
 
-Explore installable PWA, trusted-device offline cache plus conflict/reconciliation behavior, portable exports, read-only calendar/approved integrations, richer relationships and optional AI voice only when justified by real use. No native rewrite, multi-user sharing, background push, unverified clinical feature or paid service until a separately approved decision and test plan. Keep user control and an accessible, fully functional base when optional features are off.
+Explore installable PWA, advanced sync beyond V1 trusted-device recovery, portable exports, read-only calendar/approved integrations and richer relationships only when justified by real use. No native rewrite, multi-user sharing, background push, unverified clinical feature or paid service until a separately approved decision and test plan. Keep user control and an accessible, fully functional base when optional features are off.
 
 ## Current facts and decisions
 
@@ -102,4 +115,4 @@ Main baseline `c902d0c7ccc6bd89410f7fdfddca53ab865f8923` verified by CI #5194547
 
 ## Professional design requirement and ownership
 
-The final FocusOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.
+The final ClarityOS product uses the detailed `docs/UI_DESIGN_SYSTEM.md` and screen composition in `design.md`: exact semantic palette, type hierarchy, shared buttons and components, complete states, human-designed information hierarchy and purposeful motion. `docs/GUIDED_EXPERIENCES_SPEC.md` covers teaching animations and content review. Keep the existing visual identity and reusable implementation rather than replace the stack or add a generic AI-style dashboard. Implement only in the phase owning each surface; Phase 10 reviews cross-surface adoption. The New Year personal beta remains deliberately scoped to verified core workflows with critical usability fixes; the full design target does not expand its release gate.

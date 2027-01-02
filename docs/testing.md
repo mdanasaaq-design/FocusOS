@@ -1,7 +1,18 @@
+**[Expanded V1](../prd.md#expanded-v1-planner)** — Cover exact and partial backup pages, dropped connectivity and duplicate confirmation. Exercise touch, keyboard and reduced motion. Move Gym onto a meeting, resolve the conflict, undo, reload and verify the same ID. Test offline account isolation and conflicting edits.
+
+## Live records
+
+Use scripts/test-shared-records-emulator.mjs for the primary, associated and standalone views across 205 entries. Test insertion and deletion on the first batch while later batches remain visible. scripts/test-legacyMigration.mjs covers reimport through another Page and ambiguity in earlier data. Browser checks exercise Page required text and a linked task through Trash and permanent deletion.
+
+## Phase 7 lifecycle
+
+Run scripts/test-pageLifecycle-data.mjs for the 402-Page chain with a failed final batch. Run scripts/test-pageLifecycle-emulator.mjs for a three-level hierarchy with an independent Trash action, prior archive and a failed second chunk using a two-document batch. Confirm retry by original root ID succeeds.
+
+## Phase 6 recovery checks
+
+Run scripts/test-pageLifecycle-emulator.mjs with isolated Auth and Firestore. Test an empty local cache, legacy fallback, repeated dates, invalid dates, large aggregate history and cleanup. Use scripts/test-backup-restore-emulator.mjs for v5 clean and additive recovery, concurrent activation above 500 schedules and pointer deletion. scripts/test-firestore-rules.mjs covers nested Page history isolation.
+
 ## 2026-12-24 — Phase 5 exact-head verification passed
-
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
 
 - `npm test` now includes `tests/onboarding.test.js`, covering write ordering, incomplete state after a failed config write, recovery after a Page write committed but its acknowledgement was lost, stable first-Page identity, and the optional blank first Page.
 - Authenticated Playwright coverage includes sign-in/out and protected routes, direct account A-to-B switching without protected data leakage, password reset with identical user-facing responses for existing and unknown email addresses, and first-Page onboarding persistence across reload.
@@ -84,8 +95,18 @@ Phase 5 is complete on the exact head recorded in CURRENT_VERIFICATION.md. Phase
 
 ## V1 and later acceptance — 2026-12-30
 
-The V1 personal-beta checklist in `docs/RELEASE_V1_2026-12-31.md` is the scoped release gate; complete user journeys on mobile/desktop, test account switching, negative owner access, persistence, retry and no duplicates. Record current SHA, commands, logs and known failures. CI-only evidence does not establish fresh local or production verifications. Future guided experience tests cover optional template setup, source content/license records, playback controls and text/reduced-motion fallbacks; AI tests cover auth, minimal context, output schema/prompt injection, owner isolation, confirmed proposals, idempotency/undo, quotas and deterministic fallback. Future offline/PWA tests cover cached vs sync state, account-switch isolation, conflict and recovery. Never test destructive paths with real user data or claim new tests already run.
+The V1 personal-beta checklist in `docs/RELEASE_V1_2026-12-31.md` is the scoped release gate; complete user journeys on mobile/desktop, test account switching, negative owner access, persistence, retry and no duplicates. Record current SHA, commands, logs and known failures. CI-only evidence does not establish fresh local or production verifications. Future guided experience tests cover optional template setup, source content/license records, playback controls and text/reduced-motion fallbacks;
 
 ## Design QA checklist (planned owning phases)
 
-Capture representative real-data screens at 360/390/768/1024/1440 px; inspect 200% zoom and accessible high contrast/reduced motion. Test Button variants with normal, hover, pressed, visible focus, disabled, pending, success/failed retry, long labels and danger confirmation; verify text contrast in effective colors (including alpha and hover), touch sizing and duplicate-submit prevention. Test input/field errors, keyboard and dialog focus, tab/route selection, date navigation, empty/loading/offline states, data table scrolling and textual chart summaries. Guided content needs poster, pause/replay, text/static alternative, reviewed technique and asset license. Awwab needs permission/context preview, cancel, error and no unauthorized mutation. Use automated Playwright/token tests plus a manual human visual review; accepted phase evidence, not screenshots alone, determines readiness.
+Capture representative real-data screens at 360/390/768/1024/1440 px; inspect 200% zoom and accessible high contrast/reduced motion. Test Button variants with normal, hover, pressed, visible focus, disabled, pending, success/failed retry, long labels and danger confirmation; verify text contrast in effective colors (including alpha and hover), touch sizing and duplicate-submit prevention. Test input/field errors, keyboard and dialog focus, tab/route selection, date navigation, empty/loading/offline states, data table scrolling and textual chart summaries. Guided content needs poster, pause/replay, text/static alternative, reviewed technique and asset license.
+
+## Personal beta regression
+
+Run the existing emulator build and Playwright workflow with demo-focusos only. The new e2e/personal-beta.spec.mjs creates separate disposable accounts at 390 and 1366 CSS pixels. It checks onboarding, optional first Page, Tasks, Calendar, reload and sign-in recovery, Habits, focus pause and completion, measurements and workouts. The phone scenario interrupts the browser network during a measurement transaction and checks that a retry persists one entry. The timer uses a simulated clock. No test requires access to a live account. For manual testing, keep the emulator environment and omit VITE_FOCUSOS_E2E_TESTS.
+
+## V1 release safeguards
+
+`npm test` includes synthetic production environment precedence, invalid target, sender mismatch, test hook and deployment command checks. CI runs the Hosting emulator on port 5000 with demo Auth and Firestore. Use `node scripts/test-hosting-emulator.mjs` for headers and SPA fallback. Set BASE_URL explicitly to http://127.0.0.1:5000 before running the Playwright smoke configuration locally. Without that override the smoke targets the live site. The signed-out check cannot verify real credentials, authenticated persistence or rollback.
+
+The shared-record emulator regression waits for five initial listener callbacks before mutating data. It imports one habit and check-in concurrently into two Pages, then verifies that a third link preserves an intervening rename and archive. The fake Firestore migration suite covers interrupted writes and an unrelated record occupying the deterministic destination.

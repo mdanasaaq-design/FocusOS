@@ -34,10 +34,17 @@ assert.equal(occursOnDateKey(dailyReminder, "2026-03-11"), true);
 assert.equal(occursOnDateKey(dailyReminder, "2026-03-09"), false);
 assert.equal(occursOnDateKey(weeklyReminder, "2026-03-17"), true);
 assert.equal(occursOnDateKey(weeklyReminder, "2026-03-18"), false);
-assert.equal(occursOnDateKey(monthlyReminder, "2026-02-28"), false, "monthly reminders anchored on the 31st skip shorter months");
+for (const day of [29, 30, 31]) {
+  const rule = { date: "2026-01-" + day, repeat: "monthly" };
+  assert.equal(occursOnDateKey(rule, "2026-02-28"), true);
+  assert.equal(occursOnDateKey(rule, "2028-02-28"), false);
+  assert.equal(occursOnDateKey(rule, "2028-02-29"), true);
+  assert.equal(occursOnDateKey(rule, "2026-03-" + day), true);
+  assert.equal(occursOnDateKey(rule, "2026-03-28"), false);
+}
 assert.equal(occursOnDateKey(monthlyReminder, "2026-03-31"), true);
 assert.equal(occursOnDateKey(yearlyReminder, "2028-02-29"), true);
-assert.equal(occursOnDateKey(yearlyReminder, "2027-02-28"), false, "yearly leap-day reminders only occur on the anchor month/day");
+assert.equal(occursOnDateKey(yearlyReminder, "2027-02-28"), true, "leap-day reminders use the last day of February");
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-10"), true);
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-11"), false);
 assert.equal(occursOnDateKey(dailyReminder, "not-a-date"), false);
@@ -145,3 +152,33 @@ await assert.rejects(
 assert.equal(partialDeletionOperations.some((operation) => operation.type === "delete-pages"), false);
 
 console.log("Page deletion data-preservation contract tests passed.");
+
+// Ambiguous success, double-submit, and a second deliberate identical save.
+{
+  const { createActivityWriter } = await import("../src/application/activityAttempt.js");
+  let issued = 0;
+  const ids = [];
+  const write = createActivityWriter(() => ++issued, async (_uid, id) => {
+    ids.push(id);
+    if (ids.length === 1) throw new Error("lost acknowledgement");
+  });
+  const entry = { type: "task", title: "Read" };
+  await assert.rejects(write("owner", entry), /lost acknowledgement/);
+  await Promise.all([write("owner", entry), write("owner", entry)]);
+  await write("owner", entry);
+  assert.deepEqual(ids, [1, 1, 2]);
+}
+
+{
+  const { createActivityWriter } = await import("../src/application/activityAttempt.js");
+  let issued = 0;
+  const write = createActivityWriter(() => ++issued, async () => { throw new Error("offline"); });
+  const draft = { type: "measurement", value: 65.5, unit: "kg" };
+  await assert.rejects(write("a", draft));
+  await assert.rejects(write("a", draft));
+  assert.equal(issued, 1);
+  await assert.rejects(write("b", draft));
+  await assert.rejects(write("b", { ...draft, value: 66 }));
+  assert.equal(issued, 3);
+  assert.equal(draft.value, 65.5);
+}

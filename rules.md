@@ -1,24 +1,23 @@
-# FocusOS — Rules
+# ClarityOS — Rules
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
+**[Expanded V1](prd.md#expanded-v1-planner)** — Require review before applying inferred dates, rollover or conflicting edits. Preserve stable IDs and user control. Keep optional modules removable from the layout without deleting their underlying history.
 
 ## Rule Authority
 
 - Follow `AGENTS.md` for repository workflow, documentation maintenance, verification, and completion reporting.
-- This file defines FocusOS-specific product, data, capability, UI, and deployment rules.
+- This file defines ClarityOS-specific product, data, capability, UI, and deployment rules.
 - `architecture.md` governs technical contracts; `prd.md` governs intended behavior; `design.md` governs UI/UX rules.
 - `PROJECT_STATUS.md` records current priorities, and `CURRENT_VERIFICATION.md` records observed evidence.
 - If documents disagree, stop and reconcile them in the same change rather than choosing the easiest interpretation. Preserve user-approved decisions and data safety.
 
 
-## Current execution direction — 2026-12-30
+## Current execution direction
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 database/backend is next, beginning with its source/caller/test preflight and owner decision AUD-061. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12), Awwab (Phase 13), and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product Rules
 
-1. FocusOS is a universal configurable operating system.
+1. ClarityOS is a universal configurable operating system.
 2. Do not add hard-coded student, college, work, health, finance, or religious categories as mandatory product structure.
 3. User-created workspaces use the Page model; general-purpose organizational entities use the Node model. Do not assume every user-created object is a Node or conflate Page and Node hierarchies.
 4. The fixed system areas are Dashboard, Pages, Calendar, and Settings in the current product UI.
@@ -88,11 +87,11 @@ Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unme
 
 ## 7. Collaboration Rules
 
-1. ChatGPT is the primary FocusOS product, architecture, engineering, and GitHub owner. It inspects, implements, tests, reviews, documents, and publishes changes through authorized repository tools.
+1. ChatGPT is the primary ClarityOS product, architecture, engineering, and GitHub owner. It inspects, implements, tests, reviews, documents, and publishes changes through authorized repository tools.
 2. Claude provides documentation, suggestions, and independent reviews; Claude is not the implementation owner in the current workflow.
 3. Perplexity provides technical research when external evidence materially improves a decision.
 4. The user is the product owner and final approver for product-direction changes, production deployment, production-data operations, and irreversible/security-sensitive decisions.
-5. Do not use Antigravity in the FocusOS workflow.
+5. Do not use Antigravity in the ClarityOS workflow.
 6. Record approved scope and durable decisions in the task and decision documents.
 7. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` as the sole active sequential phase order; use `docs/FILE_OWNERSHIP_MATRIX.md` for file ownership and freeze rules. The old [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md) and [docs/PHASE_EXECUTION_CHECKLIST.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PHASE_EXECUTION_CHECKLIST.md) are historical only.
 8. Do not have agents edit the same files concurrently; ChatGPT owns integration and the final GitHub diff.
@@ -117,12 +116,11 @@ Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unme
 - Each feature must pass Engineering, Product and Experience acceptance. Code presence, a passing build or a green partial test suite is not sufficient.
 - Keep old phase documents as historical records; do not revive their percentages or execution order.
 
-## 10. Guided content, assistant and costs
+## 10. Guided content and costs
 
 - Guided experiences are opt-in; never force life domains, prescriptions, social mechanics or gamification. Use reviewed original/licensed instructional media and accessible text/reduced-motion fallbacks.
-- Awwab is optional; read minimal explicitly approved data, treat outputs as untrusted, validate commands, preview/write only confirmed actions; history, undo and quota-safe fallback are required. No direct privileged database access; no AI provider secrets in browser.
-- Keep the base app functional without any external AI. No billing/account upgrade, new paid infrastructure or production operation without separate owner authorization.
-- V1 is a private, scoped beta target conditional on tests. Do not represent planned features, animation, alerts, AI, native support or full release as implemented.
+- No billing/account upgrade, new paid infrastructure or production operation without separate owner authorization.
+- V1 is a private, scoped beta target conditional on tests. Do not represent planned features, animation, alerts, native support or full release as implemented.
 
 ## Visual and documentation quality
 

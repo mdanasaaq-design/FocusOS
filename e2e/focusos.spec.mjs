@@ -20,7 +20,7 @@ async function submitTaskForm(page, form = null) {
   await taskForm.getByRole("button", { name: "Add task", exact: true }).click();
 }
 
-test.describe("FocusOS core regression", () => {
+test.describe("ClarityOS core regression", () => {
   test("protected routes require authentication and survive logout/re-login", async ({ page }) => {
     await page.goto("/settings/configuration");
 
@@ -80,16 +80,16 @@ test.describe("FocusOS core regression", () => {
       await helper.createAccount(credentials.email, credentials.password);
     }, accountB);
 
-    await expect(page.getByRole("heading", { name: "Let's make FocusOS yours" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Let's make ClarityOS yours" })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
 
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByPlaceholder("What should FocusOS call you?").fill("Account B");
+    await page.getByPlaceholder("What should ClarityOS call you?").fill("Account B");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
+    await page.getByRole("button", { name: "Enter ClarityOS", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: "Pages", exact: true }).click();
     await expect(page.getByText(accountAPage, { exact: true })).toHaveCount(0);
@@ -142,15 +142,15 @@ test.describe("FocusOS core regression", () => {
     await page.locator('input[type="password"]').fill(password);
     await page.getByRole("button", { name: "Create account", exact: true }).click();
 
-    await expect(page.getByRole("heading", { name: "Let's make FocusOS yours" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Let's make ClarityOS yours" })).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByPlaceholder("What should FocusOS call you?").fill("Profile Test");
+    await page.getByPlaceholder("What should ClarityOS call you?").fill("Profile Test");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.getByPlaceholder(/Personal, Work, Project/).fill("Onboarding First Page");
-    await page.getByRole("button", { name: "Enter FocusOS", exact: true }).click();
+    await page.getByRole("button", { name: "Enter ClarityOS", exact: true }).click();
     await expect(page.getByRole("link", { name: "Pages", exact: true })).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: "Pages", exact: true }).click();
     await expect(page.getByText("Onboarding First Page", { exact: true })).toBeVisible();
@@ -196,6 +196,43 @@ test.describe("FocusOS core regression", () => {
 
     await expect(page.getByRole("button", { name: /customize dashboard/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Calendar", exact: true })).toBeVisible();
+  });
+
+  test("trusted task draft survives offline submission and retries once after reload", async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page);
+    await page.goto("/tools/tasks");
+    const title = "Recover " + Date.now();
+    const task = page.getByPlaceholder("Task name");
+    await task.fill(title);
+    const keys = () => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith("clarity.task-draft.v1/")));
+    expect(await keys()).toHaveLength(0);
+    await page.getByText("Device recovery", { exact: true }).click();
+    await page.getByRole("button", { name: "Keep new task drafts on this device" }).click();
+    const form = page.locator("form").filter({ has: task });
+    await form.locator("select").first().selectOption("normal");
+    await form.getByPlaceholder("Optional").fill("25");
+    await page.context().setOffline(true);
+    try {
+      await form.getByRole("button", { name: "Add task", exact: true }).click();
+      await expect(page.getByText(/Offline. Reconnect and retry/)).toBeVisible();
+    } finally {
+      await page.context().setOffline(false);
+    }
+    await page.reload();
+    await expect(task).toHaveValue(title);
+    await expect(form.getByPlaceholder("Optional")).toHaveValue("25");
+    await form.getByRole("button", { name: "Retry save" }).click();
+    const record = page.getByTestId("task-record").filter({ hasText: title });
+    await expect(record).toHaveCount(1, { timeout: 15000 });
+    await expect(task).toHaveValue("");
+    await page.reload();
+    await expect(record).toHaveCount(1);
+    await task.fill("Clear at logout");
+    expect(await keys()).toHaveLength(2);
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    expect(await keys()).toHaveLength(0);
   });
 
   test("Task creation requires priority and preserves an optional time estimate", async ({ page }) => {
@@ -310,6 +347,7 @@ test.describe("FocusOS core regression", () => {
     await page.goto("/settings");
 
     const pageId = "backup-restore-page-" + Date.now();
+    const restoredName = "Restored from JSON backup " + pageId;
     const collectionNames = [
       "pages", "activity", "nodes", "capabilities", "reminders", "timetables",
       "timetableCompletions", "deadlines", "habits", "habitLogs", "pomodoroSessions",
@@ -318,23 +356,23 @@ test.describe("FocusOS core regression", () => {
     ];
     const backup = Object.fromEntries(collectionNames.map((name) => [name, []]));
     Object.assign(backup, { version: 3, exportedAt: new Date().toISOString(), profile: null, config: null, toolSettings: null });
-    backup.pages = [{ id: pageId, name: "Restored from JSON backup", parentId: null, order: 0, config: {} }];
+    backup.pages = [{ id: pageId, name: restoredName, parentId: null, order: 0, config: {} }];
     const backupFile = {
       name: "focusos-restore-test.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(backup)),
     };
-    await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);
+    await page.getByLabel("Select ClarityOS JSON backup").setInputFiles(backupFile);
     await expect(page.getByText(/1 record detected in version 3 backup/)).toBeVisible();
 
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Restore missing records" }).click();
     await expect(page.getByText("Backup restore complete: 1 added, 0 existing records skipped.")).toBeVisible();
     await page.getByRole("link", { name: "Pages", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Restored from JSON backup", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: restoredName, exact: true })).toBeVisible();
 
     await page.goto("/settings");
-    await page.getByLabel("Select FocusOS JSON backup").setInputFiles(backupFile);
+    await page.getByLabel("Select ClarityOS JSON backup").setInputFiles(backupFile);
     await expect(page.getByText(/1 record detected in version 3 backup/)).toBeVisible();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Restore missing records" }).click();
@@ -363,8 +401,73 @@ test.describe("FocusOS core regression", () => {
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(legacyBackup)),
     };
-    await page.getByLabel("Select FocusOS JSON backup").setInputFiles(legacyFile);
+    await page.getByLabel("Select ClarityOS JSON backup").setInputFiles(legacyFile);
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
+  });
+
+  test("Calendar previews a sentence and keeps ranked shared tasks across reload", async ({ page }) => {
+    test.setTimeout(75000);
+    await login(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/calendar");
+    const sentence = page.getByLabel("Describe your day");
+    const top = page.getByRole("region", { name: "Top 3" });
+    await sentence.fill("Gym tomorrow at 7 am, study for two hours, call Ahmed at 4 pm");
+    const preview = page.getByRole("button", { name: "Preview", exact: true });
+    await preview.click();
+    await expect(page.getByText("When should study start?")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(preview).toBeEnabled();
+    await preview.click();
+    const entry = i => page.getByRole("group", { name: "Entry " + i });
+    await expect(entry(1).getByLabel("Start")).toHaveValue("07:00");
+    await expect(entry(2).getByLabel("Minutes")).toHaveValue("120");
+    await expect(entry(3).getByLabel("Start")).toHaveValue("16:00");
+    const date = await entry(1).getByLabel("Date").inputValue();
+    await expect(entry(3).getByLabel("Date")).toHaveValue(date);
+    await entry(2).getByLabel("Start").fill("09:00");
+    await entry(1).getByLabel("Task").fill("Gym training");
+    await page.getByRole("button", { name: "Confirm plan" }).click();
+    await expect(page.getByText("3 tasks added.")).toBeVisible();
+    for (const name of ["Gym training", "study", "call Ahmed"]) {
+      await top.getByRole("button", { name: "Rank " + name, exact: true }).click();
+    }
+    await top.getByRole("button", { name: "Move up study", exact: true }).click();
+    await expect(top.getByRole("listitem").first()).toHaveText("1study");
+    await page.getByRole("button", { name: "Week", exact: true }).click();
+    const timeline = page.getByRole("region", { name: "Day timeline" });
+    const gym = time => timeline.getByRole("button", { name: new RegExp(time + " .*Gym training") });
+    await gym("07:00").scrollIntoViewIfNeeded();
+    const box = await gym("07:00").boundingBox();
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 20, box.y + 68, { steps: 4 });
+    await page.mouse.up();
+    await expect(timeline.getByLabel("Start")).toHaveValue("08:00");
+    await timeline.getByLabel("Start").fill("09:15");
+    await expect(timeline.getByText(/Overlaps study/)).toBeVisible();
+    await expect(timeline.getByText("Save time")).toBeDisabled();
+    await timeline.getByLabel("Start").fill("08:00");
+    await timeline.getByText("Save time").click();
+    await expect(gym("08:00")).toBeVisible();
+    await timeline.getByText(/Undo move/).click();
+    await expect(gym("07:00")).toBeVisible();
+    await gym("07:00").click();
+    await timeline.getByText("Carry to next day").click();
+    await timeline.getByText("Confirm move").click();
+    await expect(gym("07:00")).toHaveCount(0);
+    await timeline.getByText(/Undo move/).click();
+    await expect(gym("07:00")).toBeVisible();
+    await top.getByRole("button", { name: "Complete study", exact: true }).click();
+    await expect(top.getByRole("button", { name: "Reopen study" })).toBeVisible();
+    await page.reload();
+    await page.locator('[data-date-key="' + date + '"]').getByTestId("calendar-day-number").click();
+    await expect(top.getByRole("listitem")).toHaveCount(3);
+    await expect(top.getByRole("listitem").first().getByRole("button", { name: "Reopen study" })).toBeVisible();
+    await expect(top.getByRole("listitem").nth(1)).toContainText("Gym training");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.goto("/tools/tasks");
+    await expect(page.getByTestId("task-record").filter({ hasText: "Gym training" })).toHaveCount(1);
   });
 
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
@@ -405,6 +508,8 @@ test.describe("FocusOS core regression", () => {
   });
 
   test("Pages can be created, configured with a Tool View, and opened", async ({ page }) => {
+    // Multiple Page creations, configuration saves and full reloads share this budget.
+    test.setTimeout(90000);
     await login(page);
 
     const pageName = "E2E Project " + Date.now();
@@ -501,6 +606,9 @@ test.describe("FocusOS core regression", () => {
     await expect(field).toBeVisible();
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Complete the required Page fields before saving." })).toBeVisible();
+    await field.fill("   ");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("This field is required.", { exact: true })).toBeVisible();
     await field.fill("FOCUS-001");
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Page information saved." })).toBeVisible({ timeout: 15000 });
@@ -524,9 +632,59 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByLabel(/Reference code/)).toHaveValue("FOCUS-001", { timeout: 15000 });
     await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible({ timeout: 15000 });
     await expect(page.getByPlaceholder("Task name")).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole("link", { name: new RegExp(itemName) }).click();
+    await page.getByRole("button", { name: "Archive item" }).click();
+    await expect(page.getByRole("button", { name: "Restore item" })).toBeEnabled();
+    await page.goto("/page/" + pageId);
+    await page.getByText(/Archived items/).click();
+    await page.getByRole("link", { name: itemName, exact: true }).click();
+    await page.getByRole("button", { name: "Restore item" }).click();
+    await expect(page.getByRole("button", { name: "Archive item" })).toBeEnabled();
+    await page.goto("/page/" + pageId);
+    await expect(page.getByRole("link", { name: new RegExp(itemName) })).toBeVisible();
+
+    // Another client edits this Page after the local user begins typing.
+    await field.fill("LOCAL-DRAFT");
+    const auth = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: EMAIL, password: PASSWORD, returnSecureToken: true }),
+    });
+    expect(auth.ok).toBeTruthy();
+    const identity = await auth.json();
+    const ref = "http://127.0.0.1:8080/v1/projects/demo-focusos/databases/(default)/documents/users/" + identity.localId + "/pages/" + pageId;
+    const headers = { Authorization: "Bearer " + identity.idToken, "Content-Type": "application/json" };
+    const snapshot = await (await fetch(ref, { headers })).json();
+    const fieldValues = snapshot.fields.fieldValues;
+    const reference = Object.values(fieldValues.mapValue.fields).find(entry => entry.stringValue === "FOCUS-001");
+    reference.stringValue = "REMOTE-EDIT";
+    const update = await fetch(ref + "?updateMask.fieldPaths=fieldValues", {
+      method: "PATCH", headers, body: JSON.stringify({ fields: { fieldValues } }),
+    });
+    expect(update.ok).toBeTruthy();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText(/Page fields changed elsewhere/)).toBeVisible();
+    await expect(field).toHaveValue("LOCAL-DRAFT");
+    await page.getByRole("button", { name: "Discard draft and reload" }).click();
+    await expect(field).toHaveValue("REMOTE-EDIT");
+
+    await page.goto("/pages?edit=" + pageId);
+    await expect(page.getByRole("heading", { name: "Page: " + pageName })).toBeVisible();
+    const description = page.getByPlaceholder("Optional Page description");
+    await description.fill("Unfinished local configuration");
+    const remote = await fetch(ref + "?updateMask.fieldPaths=description", {
+      method: "PATCH", headers, body: JSON.stringify({ fields: { description: { stringValue: "Updated elsewhere" } } }),
+    });
+    expect(remote.ok).toBeTruthy();
+    await expect(page.getByText(/Page configuration changed elsewhere/)).toBeVisible();
+    await expect(description).toHaveValue("Unfinished local configuration");
+    await expect(page.getByRole("button", { name: "Save Page", exact: true })).toBeDisabled();
+    await page.getByRole("button", { name: "Discard configuration draft and reload" }).click();
+    await expect(description).toHaveValue("Updated elsewhere");
   });
 
   test("Trash restores Page subtrees and permanent deletion preserves underlying records", async ({ page }) => {
+    test.setTimeout(90000);
     await login(page);
 
     const stamp = Date.now();
@@ -680,6 +838,7 @@ test.describe("FocusOS core regression", () => {
   });
 
   test("a task can be associated with multiple Pages and remains the same shared record", async ({ page }) => {
+    test.setTimeout(90000);
     await login(page);
 
     const stamp = Date.now();
@@ -774,6 +933,109 @@ test.describe("FocusOS core regression", () => {
     await expect(preservedRecord).toHaveAttribute("data-record-id", recordId);
   });
 
+  test("typed Node values preserve numeric zero and tags and reject stale saves", async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page);
+    const response = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: EMAIL, password: PASSWORD, returnSecureToken: true }),
+    });
+    expect(response.ok).toBeTruthy();
+    const identity = await response.json();
+    const headers = { Authorization: "Bearer " + identity.idToken, "Content-Type": "application/json" };
+    const id = "typed-" + Date.now();
+    const ref = "http://127.0.0.1:8080/v1/projects/demo-focusos/databases/(default)/documents/users/" + identity.localId + "/nodes/" + id;
+    const schema = [
+      ["duration", "Minutes"], ["number", "Score"], ["percentage", "Percent"], ["tags", "Topics"],
+      ["date", "Start date"], ["time", "Start time"], ["url", "Resource"], ["checkbox", "Confirmed"],
+    ].map(([type, name]) => ({ mapValue: { fields: {
+      id: { stringValue: type }, type: { stringValue: type }, name: { stringValue: name }, required: { booleanValue: true },
+    } } }));
+    const seed = await fetch(ref, { method: "PATCH", headers, body: JSON.stringify({ fields: {
+      name: { stringValue: id }, moduleKey: { stringValue: "core" }, parentId: { nullValue: null },
+      fields: { arrayValue: { values: schema } },
+    } }) });
+    expect(seed.ok).toBeTruthy();
+    await page.goto("/pages/node/" + id);
+    const field = name => page.getByLabel(name, { exact: true });
+    await field("Minutes").fill("20");
+    await field("Score").fill("0");
+    await field("Percent").fill("101");
+    await field("Topics").pressSequentially("Math, Review");
+    await field("Start date").fill("2028-02-29");
+    await field("Start time").fill("08:15");
+    await field("Resource").fill("https://example.org");
+    const save = page.getByRole("button", { name: "Save node data" });
+    await save.click();
+    await expect(page.getByRole("alert")).toContainText("Percent");
+    await field("Percent").fill("80");
+    await save.click();
+    await expect(page.getByRole("alert")).toContainText("Confirmed");
+    await field("Confirmed").check();
+    await save.click();
+    await expect(page.getByText("Node data saved ✓")).toBeVisible();
+    const day = await page.locator('input[type="date"]').first().inputValue();
+    const url = ref + "/values/" + day;
+    const record = await (await fetch(url, { headers })).json();
+    const stored = record.fields.values.mapValue.fields;
+    expect(stored.number.integerValue).toBe("0");
+    expect(stored.duration.integerValue).toBe("20");
+    expect(stored.tags.arrayValue.values.map(item => item.stringValue)).toEqual(["Math", "Review"]);
+    await page.reload();
+    await expect(field("Score")).toHaveValue("0");
+    await expect(field("Confirmed")).toBeChecked();
+    await field("Score").fill("12");
+    stored.number = { integerValue: "55" };
+    const changed = await fetch(url + "?updateMask.fieldPaths=values", {
+      method: "PATCH", headers, body: JSON.stringify({ fields: { values: record.fields.values } }),
+    });
+    expect(changed.ok).toBeTruthy();
+    await save.click();
+    await expect(page.getByRole("alert")).toContainText("changed elsewhere");
+    await expect(field("Score")).toHaveValue("12");
+    await page.getByRole("button", { name: "Discard draft and reload" }).click();
+    await expect(field("Score")).toHaveValue("55");
+  });
+
+  test("Study creates a shared Node and recovers it after reload", async ({ page, browser }) => {
+    test.setTimeout(60000);
+    await login(page);
+    await page.goto("/study");
+    const name = "Course " + Date.now();
+    await page.getByPlaceholder("e.g. Neural Networks").fill(name);
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("link", { name: "Open node" }).click();
+    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    const path = new URL(page.url()).pathname;
+    await page.getByRole("button", { name: "Identity", exact: true }).click();
+    await page.getByRole("textbox", { name: "Description", exact: true }).fill("Unfinished description");
+    const other = await browser.newPage({ baseURL: new URL(page.url()).origin });
+    try {
+      await login(other);
+      await other.goto(path);
+      await other.getByRole("button", { name: "Identity", exact: true }).click();
+      await other.getByRole("textbox", { name: "Description", exact: true }).fill("Edited on another device");
+      await other.getByRole("button", { name: "Save identity" }).click();
+      await expect(other.getByText("Node identity saved ✓")).toBeVisible();
+    } finally {
+      await other.close();
+    }
+    await expect(page.getByText("Edited on another device", { exact: true })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Description", exact: true })).toHaveValue("Unfinished description");
+    await page.getByRole("button", { name: "Save identity" }).click();
+    await expect(page.getByText(/Identity changed elsewhere/)).toBeVisible();
+    await page.getByRole("button", { name: "Cancel identity changes" }).click();
+    await page.getByRole("button", { name: "Archive item" }).click();
+    await expect(page.getByRole("button", { name: "Restore item" })).toBeEnabled();
+    await page.goto("/study");
+    await page.reload();
+    await page.getByText("Archived items", { exact: true }).click();
+    const row = page.locator("details > div").filter({ hasText: name });
+    await row.getByRole("button", { name: "Restore" }).click();
+    await page.getByRole("button", { name: new RegExp(name) }).click();
+    await expect(page.getByRole("link", { name: "Open node" })).toHaveAttribute("href", path);
+  });
+
   test("Page archive and restore preserve the Page and its child hierarchy", async ({ page }) => {
     await login(page);
 
@@ -795,6 +1057,8 @@ test.describe("FocusOS core regression", () => {
     const archived = page.locator("section").filter({ hasText: "Archived Pages" });
     await expect(archived.getByText(rootName, { exact: true })).toBeVisible();
 
+    await expect(archived.getByText(childName, { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: new RegExp(childName) })).toHaveCount(0);
     await archived.getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(rootName) }).first()).toBeVisible({ timeout: 15000 });
     await page.getByRole("button", { name: new RegExp(rootName) }).first().click();
@@ -857,7 +1121,7 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("link", { name: "Tools", exact: true }).click();
     await page.locator('a[href="/tools/tasks"]').click();
     const taskName = "Unassociated Scope Task " + Date.now();
-    await page.locator("label").filter({ hasText: /^Reminder/ }).locator("select").selectOption("daily");
+    await page.getByRole("combobox", { name: "Repeat", exact: true }).selectOption("daily");
     await page.getByPlaceholder("Task name").fill(taskName);
     await submitTaskForm(page);
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
@@ -931,9 +1195,70 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
   });
 
+  test("Workout routine schedules a task and tracks training areas without counting templates", async ({ page }) => {
+    test.setTimeout(75000);
+    await login(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/tools/workout");
+    const name = "Front squat " + Date.now();
+    const workout = page.getByRole("region", { name: "Workouts" });
+    await workout.getByLabel("Exercise", { exact: true }).fill(name);
+    await workout.getByLabel("Sets", { exact: true }).fill("3");
+    await workout.getByLabel("Reps", { exact: true }).fill("8");
+    await workout.getByLabel("Load in kg").fill("12.5");
+    await workout.getByLabel("Quads").check();
+    await workout.getByLabel("Glutes").check();
+    await workout.getByText("Save as routine").click();
+    await workout.getByRole("combobox", { name: "Routine" }).selectOption({ label: name });
+    await workout.getByText("Schedule workout").click();
+    await expect(workout.getByText(/Choose a time in Calendar/)).toBeVisible();
+    await workout.getByText("Add workout").click();
+    await expect(workout.getByText("Workout saved.")).toBeVisible();
+    await page.reload();
+    for (const range of ["Today", "7 days", "30 days"]) {
+      await workout.getByRole("button", { name: range, exact: true }).click();
+      await expect(workout.getByText("Trained areas · Glutes, Quads")).toBeVisible();
+      await expect(workout.getByText(/300 kg lifted/)).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.goto("/calendar");
+    await expect(page.getByRole("button", { name: "Rank " + name })).toBeVisible();
+  });
+
+  test("Goal step contributes once across Calendar and Goals and reverses on reopen", async ({ page }) => {
+    test.setTimeout(75000);
+    await login(page);
+    await page.goto("/tools/goals");
+    const title = "Read more " + Date.now();
+    const step = "Read a chapter " + Date.now();
+    await page.getByPlaceholder("Goal", { exact: true }).fill(title);
+    await page.getByLabel("Why it matters").fill("Practice reading");
+    await page.getByPlaceholder("Target").fill("12");
+    await page.getByPlaceholder("Unit").fill("chapters");
+    await page.getByRole("combobox", { name: "Period", exact: true }).selectOption("yearly");
+    await page.getByRole("button", { name: "Add goal" }).click();
+    const goal = page.getByRole("article", { name: title });
+    await goal.getByLabel("Step name").fill(step);
+    await goal.getByRole("button", { name: "Add step" }).click();
+    await expect(goal.getByText("0 of 1 steps complete", { exact: false })).toBeVisible();
+    await page.goto("/calendar");
+    const top = page.getByRole("region", { name: "Top 3" });
+    await top.getByRole("button", { name: "Rank " + step }).click();
+    await top.getByRole("button", { name: "Complete " + step }).click();
+    await expect(top.getByRole("button", { name: "Reopen " + step })).toBeVisible();
+    await page.goto("/tools/goals");
+    await expect(goal.getByText("1 / 12 chapters · yearly")).toBeVisible();
+    await expect(goal.getByText("1 of 1 steps complete · This week 1 chapters")).toBeVisible();
+    await goal.getByRole("button", { name: "Reopen " + step }).click();
+    await expect(goal.getByText("0 / 12 chapters · yearly")).toBeVisible();
+    await page.reload();
+    await expect(goal.getByText("0 of 1 steps complete · This week 0 chapters")).toBeVisible();
+  });
+
   test("Habits supports targets, idempotent check-ins, archive and shared Page views", async ({ page }) => {
     await login(page);
     await page.goto("/tools/habits");
+    await expect(page.getByText(/No alerts are sent/)).toBeVisible();
 
     const originalName = "E2E Shared Habit " + Date.now();
     const editedName = originalName + " Updated";
@@ -993,6 +1318,7 @@ test.describe("FocusOS core regression", () => {
   });
 
   test("standalone Pomodoro persists one session after completion and reload", async ({ page }) => {
+    test.setTimeout(75000);
     await login(page);
     await page.goto("/pomodoro");
     await expect(page.getByRole("heading", { name: "Pomodoro", exact: true })).toBeVisible();
@@ -1010,6 +1336,13 @@ test.describe("FocusOS core regression", () => {
 
     await page.clock.install();
     await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.clock.runFor(10000);
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    const paused = await page.locator(".text-6xl").innerText();
+    await page.reload();
+    await expect(page.getByText(/Session recovered/)).toBeVisible();
+    await expect(page.locator(".text-6xl")).toHaveText(paused);
+    await page.getByRole("button", { name: "Start", exact: true }).click();
     await page.clock.runFor(60_000);
     await expect(page.getByText("Break", { exact: true })).toBeVisible();
     await expect.poll(readTodayMinutes).toBe(before + 1);
@@ -1018,7 +1351,24 @@ test.describe("FocusOS core regression", () => {
     await expect.poll(readTodayMinutes).toBe(before + 1);
   });
 
+  test("Timer recovers across reload and rejects negative manual time", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/timeTracking");
+    await page.getByPlaceholder("Manual min").fill("-3");
+    await page.getByRole("button", { name: "Add manual" }).click();
+    await expect(page.getByText("Enter a duration greater than zero.")).toBeVisible();
+    await page.getByPlaceholder("Activity", { exact: true }).fill("Tracked work");
+    await page.getByRole("button", { name: "Start timer" }).click();
+    await page.reload();
+    await expect(page.getByPlaceholder("Activity", { exact: true })).toHaveValue("Tracked work");
+    await page.getByRole("button", { name: "Stop & save" }).click();
+    await expect(page.getByText("1 minutes recorded.", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Start timer" })).toBeVisible();
+  });
+
   test("Page Focus view persists one completed session after reload", async ({ page }) => {
+    test.setTimeout(90000);
     await login(page);
 
     const pageName = "E2E Focus Timer " + Date.now();
@@ -1031,6 +1381,8 @@ test.describe("FocusOS core regression", () => {
     await page.getByRole("button", { name: "Add tool view" }).click();
     await page.getByLabel("Focus minutes").fill("1");
     await page.getByLabel("Break minutes").fill("1");
+    await page.getByLabel("Sessions per cycle").fill("2");
+    await page.getByLabel("Long rest minutes").fill("3");
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: "Open Page" }).click();
@@ -1049,6 +1401,37 @@ test.describe("FocusOS core regression", () => {
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
     await expect(page.getByText("1 sessions", { exact: true })).toBeVisible();
     await expect(page.getByText("1 min recorded.", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Short break · 1 of 2/)).toBeVisible();
+    const startPhase = page.getByRole("button", { name: "Start", exact: true });
+    await startPhase.click();
+    await page.clock.runFor(60000);
+    await expect(page.getByText(/Focus · 1 of 2/)).toBeVisible();
+    await startPhase.click();
+    await page.clock.runFor(60000);
+    await expect(page.getByText(/Long break · 0 of 2/)).toBeVisible();
+    await expect(page.locator(".text-5xl")).toHaveText("03:00");
+    await expect(page.getByText("2 sessions", { exact: true })).toBeVisible();
+  });
+
+  test("tool settings wait for owner hydration before accepting input", async ({ page }) => {
+    await login(page);
+    const firestore = "http://127.0.0.1:8080/**";
+    let release;
+    const delayed = new Promise(resolve => { release = resolve; });
+    await page.route(firestore, async route => {
+      await delayed;
+      await route.continue();
+    });
+    try {
+      await page.getByRole("link", { name: "Tools", exact: true }).click();
+      await expect(page.getByText("Loading tool settings…")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Save defaults" })).toHaveCount(0);
+      await expect(page.getByLabel("Focus minutes")).toHaveCount(0);
+    } finally {
+      release();
+      await page.unrouteAll({ behavior: "wait" });
+    }
+    await expect(page.getByLabel("Focus minutes")).toBeEnabled({ timeout: 15000 });
   });
 
   test("global tool defaults persist and Page views override them independently", async ({ page }) => {

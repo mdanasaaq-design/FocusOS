@@ -1,7 +1,6 @@
-# FocusOS — Current Firestore Schema and Data Contracts
+# ClarityOS — Current Firestore Schema and Data Contracts
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
+**[Expanded V1](../prd.md#expanded-v1-planner)** — Backup v5 reads collections in document ID order, up to 100 documents per query. Each batch covers at most four nodes with two history queries each. The final JSON still occupies memory and reads remain best effort. Daily Page entries use an owner-scoped subcollection. No bulk migration runs.
 
 **Last reconciled:** 2026-12-26  
 **Repository baseline:** `main` at `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
@@ -23,11 +22,11 @@ Do not move private records outside this owner subtree or weaken these rules wit
 
 ## 2. Current export-manifest inventory
 
-The v3 backup manifest in `src/data/exportManifest.js` currently covers 21 collection families and three singleton documents. This is the current explicit export inventory, not a declaration that every collection is still a primary product surface.
+The v5 backup manifest in `src/data/exportManifest.js` currently covers 21 collection families and three singleton documents. This is the current explicit export inventory, not a declaration that every collection is still a primary product surface.
 
 | Collection | Current observed purpose / data family | Notes |
 |---|---|---|
-| `pages` | User-created Page identity, hierarchy and configuration | Page hierarchy is independent from Nodes. Daily values are currently embedded in the Page document; see AUD-082. |
+| `pages` | User-created Page identity, hierarchy and configuration | Page hierarchy is independent from Nodes. New daily values use a dated child document. Embedded dates remain readable. |
 | `activity` | Current Page-capability operational records and shared activity history | Records may reference `pageId` and/or `pageIds`; preserve stable record identity across views. |
 | `nodes` | General-purpose hierarchical Nodes | `moduleKey` is controlled; `parentId` is authoritative and `path` is cached. |
 | `capabilities` | User-defined capability definitions | Managed through `src/data/userCapabilities.js`. |
@@ -71,7 +70,7 @@ The backup exporter includes both Node subcollections nested within each exporte
 - Path: `users/{uid}/pages/{pageId}`.
 - Page parentage is represented by `parentId`; Page lifecycle/configuration is separate from Node lifecycle.
 - Page-scoped presentation may reference Nodes, capabilities, Tool Views and Activity records; it does not implicitly own every displayed record.
-- Page daily field values currently use a date-keyed map on the Page document (`values.{dateKey}`). This is a confirmed unbounded document-growth risk (AUD-082). Do not delete or migrate existing values until a backward-compatible read/write and backup plan is tested.
+- `users/{uid}/pages/{pageId}/values/{YYYY-MM-DD}` holds one map named `values` per day. Verify the parent is live in a transaction before writing. Preserve legacy dates and avoid fan-out writes.
 
 ### Nodes
 
@@ -80,6 +79,12 @@ The backup exporter includes both Node subcollections nested within each exporte
 - `parentId` is authoritative; `path` contains cached ancestor IDs and must be repaired when reparenting.
 - Node values and activity live in per-Node subcollections, not in the Page hierarchy.
 - First-release Node lifecycle is archive/restore only under D-015; do not add Node Trash or permanent deletion without a new owner decision.
+
+### Page Trash and recovery
+
+A Page archive records a shared `archiveActionId` only on newly archived Pages. Restore processes descendants first, restores only the matching group and leaves trashed Pages alone. An archived legacy Page without an action ID is restored individually. The root remains archived until the last restore chunk.
+
+A new Trash operation assigns a common `trashActionId` and saves `archivedBeforeTrash` alongside `trashedAt` on newly affected Pages. Already trashed descendants retain their original timestamps and action. Restore matches that action and restores the archive flag. For legacy rows without an action ID, match the same stored timestamp conservatively. Restore the parent first. Restore and permanent deletion process descendants before ancestors to keep a retry path to any remaining branch. Records shown on Pages survive deletion with their unrelated associations intact.
 
 ### Activity and shared records
 
@@ -101,13 +106,20 @@ Current `firestore.indexes.json` contains one Activity composite index:
 - Collection group: `activity`
 - Fields: `pageId ASC`, `date ASC`
 
-Phase 6 must inventory every query before adding indexes or changing read contracts. In particular:
-- `src/lib/data.js:subscribeCollection` builds a collection-wide listener, optionally ordered by one field.
-- `subscribeHabitLogs`, `subscribeTimetableCompletions` and `subscribeWeightLogs` read their full collections.
-- Dashboard subscribes to full legacy deadlines, reminders, timetables, Pomodoro sessions, exercise logs, Habit logs and Timetable completion history. Exercise also reads full weight history. `subscribePrayerLogs` is defined but no active caller was found in the inspected route components.
-- Timetables also reads the entire completion history although its current screen displays today's state.
-- `src/data/capabilityActivity.js` supports Page filters, optional date and limit constraints; callers must pass meaningful bounds where the UX permits.
-- Index additions must be derived from actual query shapes and verified in the Firestore emulator; do not guess index definitions. Use cursor pagination (`orderBy`, `startAfter(lastDocument)`, `limit`) rather than offsets; offsets still incur reads for skipped documents. See [Firestore query cursors](https://firebase.google.com/docs/firestore/query-data/query-cursors) and [Firestore pricing/query reads](https://firebase.google.com/docs/firestore/pricing).
+### Phase 6 read inventory
+
+| Caller | Query and limits | Compatibility |
+| --- | --- | --- |
+| Calendar | Visible 42-day grid for due dates. One-off reminders use the same interval, unioned with daily, weekly, monthly and yearly anchors. | Future repeats and completed, deleted or unrelated tasks are filtered locally. Older anchors still recur. |
+| Dashboard | Active timetables, today’s Pomodoro sessions, 30-day exercise and completion windows, deadlines from chart start, upcoming or repeating reminders. Activity is limited to the latest 2,000 dated records within 90 days. | Habit history advances in 30-day windows while a streak continues. Do not infer lifetime totals from the dashboard window. |
+| Timetables | Complete schedule list in ID pages of 100. One completion document per selected date. | Active selection, deletion and completion bounds are specified below. |
+| Page and associated Tool Views | Separate primary Page and array membership queries, each ordered by document ID, 100 per page. Merge by actual document ID. | Keep legacy primary-only and shared links. A moved boundary replaces downstream listeners. |
+| Standalone Tool Views | Capability filter for up to 30 keys. All-history and analytics views page by ID. | No implicit record cap. A complete history still costs reads proportional to matching records. |
+| Legacy Tasks, Subjects, Exercise, Pomodoro, Habits and Weight | Unordered generic lists and date maps use ID pages of 100. | The Pages and Nodes navigation trees still require complete hierarchy snapshots. Study subscribes once to its module and reads no per-leaf values on tree changes. |
+| Settings and migration | Four server counts plus Habit definitions and marker. Explicit imports page source rows and matching Activity metadata by ID. | Existing records are indexed locally by source identity. No migration runs while reading counts. |
+| Backup | Page every registered collection and nested history by ID, 100 per request. Read four child histories at a time. | Preserve v2–v4 input and v5 recovery. Export still materializes the complete JSON. |
+
+The shared pagination adapter waits for server-confirmed snapshots. It cannot guarantee fresh results offline. Each full-history listener adds a target per batch, including a final empty target at exact multiples. Check server costs before large-scale publication. No index change is included. Emulator success cannot certify production index availability.
 
 ## 5. Validation and lifecycle ownership
 
@@ -128,22 +140,27 @@ The Firestore Standard maximum document size is **1 MiB (1,048,576 bytes)**. A t
 
 ## 6. Backup and restore contract
 
-- Current portable backup version: v3; legacy v2 remains accepted.
+- Current portable backup version is v5. Versions 2, 3 and 4 remain readable. Older clients need a compatible reader before restoring v5.
 - The manifest explicitly enumerates 21 collection families and three singleton documents.
-- Node values and Node activity subcollections are included.
+- Node values and Node activity subcollections are included. Version 5 also requires one `pageHistory` group per Page with `pageId` and a `days` array. Validate dates, duplicate paths and size before writing. The v4 codec is unchanged.
 - Restore is additive: existing target documents are skipped, not overwritten.
 - Restore work is split into transactions, with a maximum of 100 records per transaction and an approximate 6 MiB application budget. This is below Firestore's 10 MiB transaction request ceiling but does not replace the individual-document 1 MiB validation.
-- Current gaps: no per-document 1 MiB preflight before writes (AUD-056); export reads collections/documents/Node subcollections independently and is not a consistent cross-collection snapshot (AUD-061); Firestore Timestamp values are not revived after JSON parse (AUD-064).
-- Firestore's managed export/import documentation also states that a managed export is not an exact snapshot at export start and may include changes made while it runs. Do not assume switching to managed export alone solves AUD-061. Define and disclose a realistic consistency contract before implementation. See [Firestore managed export/import](https://firebase.google.com/docs/firestore/manage-data/export-import), including [PITR export](https://firebase.google.com/docs/firestore/manage-data/export-import#export_from_a_pitr_timestamp).
-- Do not claim point-in-time backup, full Timestamp fidelity or safe oversized-record rejection until the relevant tests pass.
+- V4 records startedAt, exportedAt and best-effort consistency. The codec escapes dollar-prefixed user keys and encodes SDK Timestamps as $timestamp pairs of seconds and nanoseconds. Reserved document fields are stored separately under escaped $fields. Old JSON maps are never guessed to be timestamps.
+- Preview and restore check all target paths, UTF-8 document IDs and estimated Firestore document sizes before any transaction. Firestore remains authoritative for wire and index limits. An interrupted restore can leave earlier chunks committed. Retry the same file to add missing records.
+
+### Personal beta query and compatibility contract
+
+Timetable activation requires the server, reads up to 101 active flags and rejects more than 100 without writing. A transaction reads the target and previous pointer at users/{uid}/meta/activeTimetable, deactivates old flags and updates the pointer. Legacy readers continue using active flags. Editing cannot change the active flag. Deletion clears the matching pointer in the same transaction. Completion listeners accept one through 30 calendar days. The meta family already participates in export. The Timetables screen subscribes to one date. Dashboard reads 30 days of completion and exercise data, today's Pomodoro sessions, active schedules, deadlines since the chart window, and future or repeating reminders. Legacy habit history expands in 30-day windows only while a streak crosses the boundary. Existing single-field indexes cover these new query shapes in emulator tests. Production index state remains unverified.
+
+Current forms continue to save `fieldValues`. Where that map is absent, resolve the selected day from its child document first. Only fall back to the embedded date after the server confirms absence. Cached misses wait for reconnect. Dated writes replace one day at its stable path. Repeating the write leaves one document. Older clients can only see the embedded history. Keep a compatible build available before rolling back. Permanent deletion drains Page-owned days in batches of 100. Separate tasks and activity survive.
 
 ## 7. Legacy migration contract
 
-`src/data/legacyMigration.js` migrates legacy Tasks, Habits, Pomodoro and Fitness records into Activity. It uses deterministic target IDs and migration markers; existing source collections are retained. Imports are additive and may associate one record with a Page or shared Page set.
+`src/data/legacyMigration.js` migrates legacy Tasks, Habits, Pomodoro and Fitness records into Activity. Tasks, Pomodoro, workout and weight IDs derive from source family and record identity. Habit logs also include the habit identity. Per-Page markers track completed linking. Reuse older IDs and preserve edits. Ambiguous previous duplicates stop the import for review. No old copies are deleted. All existing source collections are retained. Imports are additive and may associate one record with a Page or shared Page set.
 
 Phase 6 must define compatibility adapters and read/write boundaries before expanding or changing legacy access. Phase 7 owns the Study namespace migration into universal core Nodes under D-019. Do not delete legacy sources as part of a migration shortcut.
 
-## 8. Known schema/data risks to address
+## 8. Original schema/data risks and acceptance references
 
 | Finding | Risk | Required Phase |
 |---|---|---|
@@ -152,7 +169,7 @@ Phase 6 must define compatibility adapters and read/write boundaries before expa
 | AUD-064 | Timestamp fields may restore as plain maps | Phase 6 |
 | AUD-066 | Timetable completion history is downloaded unbounded | Phase 6 |
 | AUD-072 | Dashboard legacy reads are unbounded and can grow with history | Phase 6 |
-| AUD-082 | Page daily values grow inside one Page document | Phase 6 |
+| AUD-082 | Verify daily partitioning, fallback, export and deletion | Phase 6 |
 | AUD-029 | Legacy migration identity/marker behavior across Page scopes needs idempotency guarantees | Phase 6/7 as allocated in roadmap |
 | AUD-104 | Large Page subtree deletion may not be resumable after a later chunk failure | Phase 7 |
 
@@ -168,15 +185,9 @@ Phase 6 must define compatibility adapters and read/write boundaries before expa
 | AUD-072 — Dashboard legacy reads | Seed historical records outside the current widget windows. Verify server-side date/status bounds for deadlines, reminders, Timetable, Pomodoro and Exercise; separately specify the Habit streak/history strategy and paginate any historical view. Verify indexes in emulator. |
 | AUD-082 — Page daily values | Migrate a Page with long date-keyed values to the bounded per-date storage model; verify dual-read/backward compatibility, idempotent retry, backup/restore inclusion, timezone/date-key semantics and no loss before old embedded values are retired. |
 
-### AUD-061 consistency decision — owner approval required
+### AUD-061 consistency decision
 
-The current client exporter reads collections and Node subcollections sequentially. Official Firestore documentation states that even managed export is not an exact snapshot at export start and can include changes made while the export runs. A true point-in-time guarantee is therefore not a safe assumption for either the existing client exporter or a simple switch to managed export.
-
-**Low-cost default:** retain the existing client-side export, explicitly label it best-effort/non-atomic, record export start/completion metadata, detect obvious in-progress changes where feasible, and warn the user that edits made during export may not be represented consistently. This avoids adding a paid server or managed-backup dependency, but does not provide a strict snapshot guarantee.
-
-**Stronger alternative:** enable Firestore Point-in-Time Recovery (PITR) and export from a selected PITR timestamp, or design a server-backed versioned snapshot. PITR export is supported at whole-minute granularity within the previous seven days, but PITR/backup/restore features require billing. Managed export/import requires a Blaze project and Cloud Storage bucket and incurs one document read per exported document; a normal managed export is still not an exact snapshot. **Managed import overwrites documents with matching IDs**, so it is not a drop-in replacement for the application's additive restore; a separate restore-target/staging and recovery procedure would be required. This requires a separate architecture, budget and operational approval; no paid Firebase feature or server runtime is authorized by this document.
-
-Do not implement AUD-061 until the product owner selects the required backup consistency guarantee. Existing additive restore behavior and v2/v3 compatibility must be preserved whichever option is selected.
+See docs/DECISIONS.md. The accepted personal beta contract is best-effort export with a visible warning. Writes on a second client may go undetected.
 
 ## 9. Phase 6 schema gate
 
@@ -194,4 +205,38 @@ Do not weaken `firestore.rules`, change production data or deploy indexes/rules 
 
 ## Future data families and release scope
 
-The 21 collection families, three singleton documents and Node subcollections above are observed current schema. V1 uses this existing inventory, not new specialized life-domain collections. Future templates, guide catalog metadata, shared user-configured activity records, Awwab typed proposals/history and optional memory may require additional owner-scoped documents only after versioned contracts, query/index and backup manifests, lifecycle, reconciliation, privacy/retention and tests are approved in their phases. Template applications and AI-approved actions must be stable-ID/idempotent, previewed and written through application use cases. No arbitrary model output or media stored in a user record; no silent schema migration. AUD-061 remains a pending owner decision; recommend explicitly labeled best-effort non-atomic export within Spark, not a claim of point-in-time recovery.
+The 21 collection families, three singleton documents and Node subcollections above are observed current schema. V1 uses this existing inventory, not new specialized life-domain collections. Future templates, guide catalog metadata, and shared user-configured activity records may require additional owner-scoped documents only after versioned contracts, query/index and backup manifests, lifecycle, reconciliation, privacy/retention and tests are approved in their phases. Template applications must be stable-ID/idempotent, previewed and written through application use cases. No media stored in a user record; no silent schema migration. AUD-061 remains a pending owner decision; recommend explicitly labeled best-effort non-atomic export within Spark, not a claim of point-in-time recovery.
+
+### V1 recurring task completion
+
+A recurring task may store nextOccurrenceId on the parent activity. A transaction updates the parent and creates one open successor with scheduleId and metadata.generatedFrom linking back to the parent. Reopening retains the link. Legacy reopening checks up to two scheduleId matches for a generated successor. No historic duplicates are rewritten. Reopening does not restore or replace an independently deleted successor. No new collection or composite index is introduced.
+
+### Legacy import integrity on the V1 candidate
+
+New shared habit and habit-log IDs use the standalone deterministic identity even when a Page starts the import. Existing Page-specific and auto-ID destinations are reused by source metadata. Each transaction reads the destination and only adds missing Page links on a matching record. An unrelated destination aborts the import without a completion marker. Existing soft-deleted records stay deleted. No old IDs are rewritten or duplicates automatically merged.
+
+Settings uses count aggregations and the habit screen reads only meta/habitList and the relevant migration marker. Imports require server reads. The matching query uses the default single-field index on metadata.migratedFrom. Explicit imports still read all source rows and matching migration records. Recovery is a retry of the same import after connectivity returns or the identity conflict is reviewed.
+
+### Phase 7 editor writes
+
+Page information saves compare the original fields and values in a transaction, preserving extra keys. When promoting a legacy day, read its dated document first and preserve both historical sources. Write the current map and the owner activity snapshot together using the mounted attempt ID. Dated Node edits compare changed keys against their original values. A capability key such as `meal.tags` is a single map key. A stale conflicting edit aborts the transaction. Neither path needs a bulk conversion of old numeric strings.
+
+### Node child admission
+
+An optional opaque `childRevision` changes on the direct parent in the same transaction as adding, moving in or restoring a child. Archive compares this revision across the server tree read and transaction to reject a concurrent admission. Older clients that omit the revision cannot supply this guarantee. Existing IDs, links and dated subcollections are unchanged. Archive currently reads the namespace to validate authoritative parent links.
+
+### Study namespace compatibility
+
+The Study route creates core Nodes. For existing Nodes whose `moduleKey` equals `study`, the owner can explicitly move them after backup. The operation reads 100 at a time, verifies the source graph and updates a connected tree in one transaction. It keeps every document ID and subcollection in place. `studyOrigin` stores the original namespace, parent and cached path. The new path derives from parent IDs. No background migration runs. Trees larger than 400 items, missing parents, cycles and occupied origin metadata require review. Close older clients before migration to prevent concurrent legacy writes. This operation does not convert separate studyPrograms, studySubjects or studyContents collections.
+
+### Phase 8 planner records
+
+A confirmed preview writes at most 12 owner activity documents atomically. Each ID uses `capture_{attempt}_{index}`. Each record is a normal task with local `dueDate`, `metadata.startTime` (HH:mm), `metadata.estimateMinutes`, `metadata.timezone` and `metadata.captureId`. Repeating a successful attempt leaves later changes intact. The source sentence stays in memory.
+
+One `activity/priority_order_{YYYY-MM-DD}` document per ranked or scheduled day stores the type `priority_order`, local day and optional scheduleRevision and up to three ordered task IDs. This control document is included in activity backup and excluded from activity feeds. A transaction checks the previous order and current task dates. A moved or deleted task is omitted from the display. Completion preserves order.
+
+### Goal steps
+
+Goals keep their activity ID. Optional metadata.why stores the owner's reason. The open, daily, weekly, monthly or yearly period determines measured progress. Manual goal_progress records reference targetId or the legacy metadata.goalId. A goal step is a normal task with source goal, targetId, metadata.horizon (Weekly or Monthly), metadata.contribution in goal units and a dueDate. Completion sets completedAt to the local date key. Reopening clears it. Progress is derived by distinct task ID and completion date. No counter or duplicate progress record is written.
+
+Workout routines use activity type workout_routine. They store exercise defaults and selected areas. Scheduling creates an open task with metadata.routineId and dueDate. Logging creates a workout with a snapshot of the actual sets, reps, kg, duration and selected areas. Scheduling, task completion and recording actual exercise are separate actions. Templates are excluded from training history and Analytics. Volume includes only entries explicitly marked kg.

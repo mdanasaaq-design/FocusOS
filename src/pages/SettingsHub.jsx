@@ -44,12 +44,12 @@ export default function SettingsHub() {
     if (!file) return;
     try {
       const payload = JSON.parse(await file.text());
-      const preview = inspectFocusOSBackup(payload);
+      const preview = inspectFocusOSBackup(payload, user.uid);
       setBackupPayload(payload);
       setBackupPreview(preview);
       setBackupFileName(file.name);
     } catch (error) {
-      setRestoreError(error.message || "Unable to read this FocusOS backup.");
+      setRestoreError(error.message || "Unable to read this ClarityOS backup.");
     }
   }
 
@@ -66,7 +66,7 @@ export default function SettingsHub() {
       const result = await restoreFocusOSData(user.uid, backupPayload);
       setMessage(`Backup restore complete: ${result.restored} added, ${result.skipped} existing records skipped.`);
     } catch (error) {
-      setRestoreError(error.message || "Unable to restore this FocusOS backup. You can safely retry the same file.");
+      setRestoreError(error.message || "Unable to restore this ClarityOS backup. You can safely retry the same file.");
     } finally {
       setRestoring(false);
     }
@@ -97,7 +97,7 @@ export default function SettingsHub() {
     <div className="p-8 space-y-6 max-w-5xl">
       <header>
         <h2 className="text-2xl font-display font-semibold">System Settings</h2>
-        <p className="text-sm text-parchment-300/70 mt-1">Configure FocusOS, build Pages, and safely bring forward existing data.</p>
+        <p className="text-sm text-parchment-300/70 mt-1">Configure ClarityOS, build Pages, and safely bring forward existing data.</p>
       </header>
       <SystemPreferences />
       <section className="card p-6 space-y-3">
@@ -122,8 +122,8 @@ export default function SettingsHub() {
         })}</div>}
       </section>
       <section className="card p-6 space-y-4">
-        <div><h3 className="font-semibold text-lg">Data ownership</h3><p className="text-sm text-parchment-300/70 mt-1">Download a portable JSON backup of your Pages, activity, Nodes and configuration.</p></div>
-        <button type="button" disabled={exporting} onClick={async () => { setExporting(true); setError(""); try { await exportFocusOSData(user.uid); setMessage("Backup downloaded ✓"); } catch (error) { setError(error.message || "Unable to export FocusOS data."); } finally { setExporting(false); } }} className="inline-flex w-fit bg-ink-700 hover:bg-ink-600 disabled:opacity-40 rounded-lg px-4 py-2 text-sm">{exporting ? "Preparing backup…" : "Download JSON backup"}</button>
+        <div><h3 className="font-semibold text-lg">Data ownership</h3><p className="text-sm text-parchment-300/70 mt-1">This best-effort JSON export reads records at different times. Pause edits on all devices and wait for sync. If anything changes during export, download again. Keep the file private.</p></div>
+        <button type="button" disabled={exporting} onClick={async () => { setExporting(true); setError(""); try { await exportFocusOSData(user.uid); setMessage("Backup download started"); } catch (error) { setError(error.message || "Unable to export ClarityOS data."); } finally { setExporting(false); } }} className="inline-flex w-fit bg-ink-700 hover:bg-ink-600 disabled:opacity-40 rounded-lg px-4 py-2 text-sm">{exporting ? "Preparing backup…" : "Download JSON backup"}</button>
         <div className="border-t border-ink-700 pt-4 space-y-3">
           <div>
             <h4 className="font-medium text-sm">Restore from JSON backup</h4>
@@ -132,11 +132,11 @@ export default function SettingsHub() {
             </p>
           </div>
           <label className="block text-sm text-parchment-200 space-y-2">
-            <span>Select FocusOS JSON backup</span>
+            <span>Select ClarityOS JSON backup</span>
             <input
               type="file"
               accept=".json,application/json"
-              aria-label="Select FocusOS JSON backup"
+              aria-label="Select ClarityOS JSON backup"
               disabled={restoring}
               onChange={handleBackupFileChange}
               className="block w-full text-xs text-parchment-300 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-700 file:px-3 file:py-2 file:text-parchment-100"
@@ -152,6 +152,7 @@ export default function SettingsHub() {
               {backupPreview.warning && <p role="status" className="text-xs text-clay-300">{backupPreview.warning}</p>}
               <p className="text-[11px] text-parchment-300/70">
                 {Object.entries(backupPreview.collectionCounts).filter(([, count]) => count > 0).map(([name, count]) => `${name}: ${count}`).join(" · ") || "No collection records"}
+                {backupPreview.pageDays > 0 ? ` · Page days: ${backupPreview.pageDays}` : ""}
                 {backupPreview.nodeValues + backupPreview.nodeActivity > 0 ? ` · Node values: ${backupPreview.nodeValues} · Node activity: ${backupPreview.nodeActivity}` : ""}
                 {backupPreview.documentCount > 0 ? ` · Profile/config documents: ${backupPreview.documentCount}` : ""}
               </p>

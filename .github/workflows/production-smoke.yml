@@ -1,7 +1,12 @@
-name: FocusOS Cloud Smoke Tests
+name: ClarityOS Cloud Smoke Tests
 
 on:
   workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Full Git commit of the approved Hosting build
+        required: true
+        type: string
   push:
     branches: [main]
   schedule:
@@ -17,7 +22,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - name: Install project dependencies
         run: npm ci
@@ -34,7 +39,8 @@ jobs:
       - name: Test deployed website
         run: npx --yes playwright@1.55.0 test --config=playwright.smoke.config.mjs
         env:
-          BASE_URL: https://focusos-7cd08.web.app
+          EXPECTED_RELEASE_SHA: ${{ inputs.release_sha }}
+          BASE_URL: https://clarity-os.web.app
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4

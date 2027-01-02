@@ -1,7 +1,6 @@
-# FocusOS — Canonical Site Map and User-Flow Inventory
+# ClarityOS — Canonical Site Map and User-Flow Inventory
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
-
+**[Expanded V1](../prd.md#expanded-v1-planner)** — Dashboard → Today → capture or Top 3 → Calendar day/week/month → task detail → focus or workout → progress. Pages hosts optional life modules. Settings controls layout, privacy and recovery. Preserve existing entry points.
 
 **Status:** Phase 2 UX and information architecture baseline  
 **Authority:** This document is the canonical route, product-surface and user-flow inventory. `design.md` defines detailed interaction contracts; `prd.md` defines product requirements; `architecture.md` defines data and technical contracts.  
@@ -943,4 +942,4 @@ Phase 2 acceptance was recorded in the project status and its exact-branch evide
 
 ## 21. Future route/surface extension inventory (not current routes)
 
-Keep four fixed system surfaces and Tools launcher. Today is a view inside Dashboard, not a fifth primary system area or duplicate store. Optional guided content and editable template setup belong in Pages/Tools; fitness/yoga/care instruction opens in an activity/tool view with controls and accessible fallback. Future Awwab panel or assistant surface is opt-in; choose exact route/surface only in Phase 13; it previews typed actions and links back to canonical Pages/records. Settings holds global preferences, AI privacy/limits, reduced-motion/media controls and data ownership. PWA, offline and notifications support later only with device-tested explicit state; no unverified route is asserted existing. V1 uses the current supported route inventory and acceptance gate.
+Keep four fixed system surfaces and Tools launcher. Today is a view inside Dashboard, not a fifth primary system area or duplicate store. Optional guided content and editable template setup belong in Pages/Tools; fitness/yoga/care instruction opens in an activity/tool view with controls and accessible fallback. Settings holds global preferences, reduced-motion/media controls and data ownership. PWA, offline and notifications support later only with device-tested explicit state; no unverified route is asserted existing. V1 uses the current supported route inventory and acceptance gate.

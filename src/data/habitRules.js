@@ -118,7 +118,7 @@ export function calculateHabitStreak(checkins, habitId, cadence, dateKey, target
   const complete = (key) => (counts.get(key)?.size || 0) >= target;
   if (!complete(periodKey)) periodKey = shiftHabitPeriodKey(periodKey, normalizedCadence, -1);
   let streak = 0;
-  while (periodKey && streak < 520 && complete(periodKey)) {
+  while (periodKey && streak < counts.size && complete(periodKey)) {
     streak += 1;
     periodKey = shiftHabitPeriodKey(periodKey, normalizedCadence, -1);
   }

@@ -1,4 +1,4 @@
-export default function Logo({ size = 32, className = "", title = "FocusOS" }) {
+export default function Logo({ size = 32, className = "", title = "ClarityOS" }) {
   const dimension = Number.isFinite(Number(size)) && Number(size) > 0 ? Number(size) : 32;
 
   return (

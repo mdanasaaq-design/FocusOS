@@ -1,26 +1,27 @@
-# FocusOS
+# ClarityOS
 
-> **Current authority — 2026-12-30:** Use `AGENTS.md`, `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md` for execution. The product owner has approved an expanded long-term direction: a configurable, cross-life personal operating system, guided experiences, and a permission-controlled Awwab assistant. Keep the existing stack and data. Phases 0–3 and 5 remain accepted; Phase 4 is parked, Phase 6 is next. The December 31 milestone is a conditional personal beta, not full production acceptance. No implementation or deployment is implied by this documentation update.
+**[Expanded V1](prd.md#expanded-v1-planner)** — Plan the day in plain words, select three priorities, adjust time blocks and review progress from a personal Today dashboard. These are expanded V1 targets. The hosted personal beta covers a smaller daily loop.
 
+Previously FocusOS. The GitHub repository remains `mdanasaaq-design/FocusOS`. Existing backups and Firebase accounts remain compatible. The Hosting target is `clarity-os` in project `focusos-7cd08`.
 
 ## Current development status — 2026-12-30
 
-FocusOS is an existing React/Vite/Firebase Personal Operating System. The goal is to finish the existing product, preserve working behavior and user data, and avoid rebuilding stable modules.
+ClarityOS is an existing React/Vite/Firebase Personal Operating System. The goal is to finish the existing product, preserve working behavior and user data, and avoid rebuilding stable modules.
 
 **Main source baseline at start of this reconciliation:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`. Its mainline CI passed on this exact SHA (run #51945479421).
 
-**Current execution:** Phases 0–3 and Phase 5 are complete and accepted. Phase 4 remains parked by product-owner direction; it is not complete and is not a dependency gate. Phase 6 — Database and backend foundation is next. PR #97 and PR #99 are unmerged Phase 4 candidates and are not active execution branches. See `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`. PR #92 is closed as superseded by PR #93.
+**Current execution:** Phases 0–3 and Phase 5 are complete and accepted. Phase 4 remains parked by product-owner direction; it is not complete and is not a dependency gate. Phase 8 — core product workflows is active. PR #97 and PR #99 are unmerged Phase 4 candidates and are not active execution branches. See `PROJECT_STATUS.md`, `CURRENT_VERIFICATION.md` and `docs/MASTER_DEVELOPMENT_ROADMAP.md`. PR #92 is closed as superseded by PR #93.
 
-FocusOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
+ClarityOS is a customizable personal operating system for organizing life, tracking progress, and building a personal workflow that adapts to the user.
 
-> **FocusOS provides the tools; the user builds their own FocusOS.**
+> **ClarityOS provides the tools; the user builds their own ClarityOS.**
 
 
 ## Project documentation and execution plan
 
 - Active sequential roadmap: docs/MASTER_DEVELOPMENT_ROADMAP.md
 - December 31 scope: [Version 1 personal beta](docs/RELEASE_V1_2026-12-31.md).
-- Future contracts: [Guided experiences](docs/GUIDED_EXPERIENCES_SPEC.md) and [Awwab](docs/AWWAB_ASSISTANT_SPEC.md).
+- Future contract for [guided experiences](docs/GUIDED_EXPERIENCES_SPEC.md).
 - [Competitive and academic research](APP_BENCHMARK.md).
 - File ownership and freeze matrix: docs/FILE_OWNERSHIP_MATRIX.md
 - Audit findings and coverage: docs/CONTINUOUS_PRODUCT_AUDIT.md
@@ -45,18 +46,18 @@ FocusOS is a customizable personal operating system for organizing life, trackin
 
 ## Project identity
 
-- **Name:** FocusOS
+- **Name:** ClarityOS
 - **Repository:** `mdanasaaq-design/FocusOS`
 - **Stack:** React + Vite + Tailwind CSS + Firebase
 - **Firebase:** Authentication, Cloud Firestore, Hosting
-- **Production:** `https://focusos-7cd08.web.app`
+- **Planned Hosting URL:** `https://clarity-os.web.app`
 - **Default branch:** `main`
 
-The approved long-term direction includes optional guided life experiences (career, study, time/routine, exercise/yoga, wellness and other user-defined areas), accessible instructional motion, and **Awwab**, an optional assistant that makes proposals through validated Tools and explicit user approval. These are future-phase requirements, not existing functionality. See the roadmap, guided experiences and Awwab specs.
+The approved long-term direction includes optional guided life experiences (career, study, time/routine, exercise/yoga, wellness and other user-defined areas) and accessible instructional motion. These are future-phase requirements, not existing functionality. See the roadmap and guided experiences specification.
 
 ## Product philosophy
 
-FocusOS is not a fixed student-only productivity app. It is a personal OS where users decide what their Pages contain and which capabilities they need.
+ClarityOS is not a fixed student-only productivity app. It is a personal OS where users decide what their Pages contain and which capabilities they need.
 
 The core rule is:
 
@@ -95,7 +96,7 @@ These areas exist in the repository, but implementation and verification status 
 
 ## Architecture
 
-FocusOS follows a **Pages + Nodes + Tools + Records** model:
+ClarityOS follows a **Pages + Nodes + Tools + Records** model:
 
 1. **Pages** are configurable user-created workspaces and may contain multiple tool views.
 2. **Nodes** are universal user-defined objects with an independent hierarchy and preserved value/history data.
@@ -104,7 +105,6 @@ FocusOS follows a **Pages + Nodes + Tools + Records** model:
 5. **Dashboard, Pages, Calendar, and Settings** are the fixed system areas. Tools have a separate launcher.
 6. **Configuration** controls preferences, regional settings, dashboard layout, tool defaults, and per-view overrides.
 7. **Legacy specialist modules** remain only for compatibility while data is migrated through explicit, reversible workflows.
-8. **Awwab** is deferred until the FocusOS foundation is stable.
 
 ## Data and safety principles
 
@@ -157,7 +157,7 @@ node scripts/test-progress.mjs
 
 ```bash
 npm run build
-firebase deploy --only hosting --project focusos-7cd08
+npm run deploy:hosting
 ```
 
 Rules only:
@@ -170,7 +170,7 @@ firebase deploy --only firestore:rules --project focusos-7cd08
 
 - `AGENTS.md` — repository-wide workflow, safety, and completion rules
 - `CLAUDE.md` — Claude's documentation and independent-review brief
-- `rules.md` — FocusOS-specific product, data, capability, UI, and deployment rules
+- `rules.md` — ClarityOS-specific product, data, capability, UI, and deployment rules
 - `prd.md` — intended product behavior and acceptance criteria
 - `architecture.md` — technical contracts, domain boundaries, and data-integrity rules
 - `TECH_STACK.md` — approved technology stack and runtime constraints
@@ -214,17 +214,17 @@ firebase.json         Firebase configuration
 
 The Firebase Web configuration is embedded into the Vite bundle at build time. Before building for production, populate the local `.env` file with the six `VITE_FIREBASE_*` values from **Firebase Console → Project settings → General → Your apps → Web app configuration**. In particular, `VITE_FIREBASE_API_KEY` must be the valid Web API key for project `focusos-7cd08`; do not use emulator/demo values in a production build.
 
-**Deployment is currently blocked by open release-gate findings.** The preflight does not mirror Vite's production environment-file precedence (AUD-060), and the Hosting script does not explicitly pin the Firebase project (AUD-079). Do not run `npm run deploy:hosting` or change Firestore rules until these findings are corrected and the owner explicitly approves the operation.
+**Deployment requires fresh approval.** The current preflight uses Vite production environment loading and the Hosting script pins the project. Recheck Web app ownership, rules, indexes, rollback and the candidate before any new release.
 
-For any future authorized manual deployment, always specify `--project focusos-7cd08` explicitly as shown above. After the deployment workflow is corrected and approved, verify the deployed app with the production smoke workflow. A successful HTTP response is not sufficient: the smoke test must confirm that the sign-in screen or authenticated navigation actually renders.
+For any future authorized manual deployment, always specify `--project focusos-7cd08` explicitly as shown above. After an approved release, verify the deployed app with the production smoke workflow. A successful HTTP response is not sufficient: the smoke test must confirm that the sign-in screen or authenticated navigation actually renders.
 
 ## Release target and next action
 
-The next source work is Phase 6 database/backend preflight and the pending owner decision on backup consistency (AUD-061). The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences, Awwab and later mobility/ownership milestones.
+Continue Phase 8 planner workflow checks. AUD-061 selected best-effort exports. The December 31 personal beta targets already-supported daily workflows, exact-head tests and a private/staging fallback if any gate fails. Do not claim a 10/10 production release or deploy because the target date arrives. Full product development continues through guided experiences and later mobility/ownership milestones.
 
 ## Documentation index and retired material
 
-28 maintained Markdown files: 19 original essential contracts, six supporting references, and three new detailed specifications. Keep the roadmap, PRD, architecture, design system and release plan authoritative; the research and evidence files provide context, not competing instructions. 
+ClarityOS maintains 27 Markdown files. Keep the roadmap, PRD, architecture, design system and release plan authoritative; the research and evidence files provide context, not competing instructions.
 
 Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance. Eight superseded snapshots were removed from the active tree; restore or read them only to investigate a historical decision:
 
@@ -238,3 +238,7 @@ Archived documentation is pinned in [Git history at bc3f50b](https://github.com/
 - [docs/PROJECT_AUDIT_AND_PHASE_PLAN.md](https://github.com/mdanasaaq-design/FocusOS/blob/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0/docs/PROJECT_AUDIT_AND_PHASE_PLAN.md)
 
 No application source, configuration, database or deployment is changed by this documentation consolidation.
+
+### Personal beta candidate
+
+PR #101 is for isolated verification. See docs/RELEASE_V1_2026-12-31.md and docs/testing.md for the supported daily loop and its limitations. Branch exports use v5 to preserve Page days and Firestore timestamps. Versions 2 through 4 remain readable. Export while other devices are idle and check the downloaded file before relying on it. Imports remain additive.
