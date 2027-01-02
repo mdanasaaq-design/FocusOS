@@ -24,7 +24,7 @@
 
 **Execution authority:** docs/MASTER_DEVELOPMENT_ROADMAP.md  
 **Ownership:** docs/FILE_OWNERSHIP_MATRIX.md  
-**Current phase:** Phase 7 — core platform and integrity
+**Current phase:** Phase 8 — core product workflows
 **Phase 4:** Parked by product-owner direction; not complete and not a dependency gate.  
 **Last reconciled:** 2026-12-30
 
@@ -71,7 +71,7 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Bound Timetable activation/completion reads (AUD-065/AUD-066), Dashboard legacy reads (AUD-072), and Page daily values storage (AUD-082).
 - [x] Pass Phase 6 gate.
 
-## Phase 7 — Core platform and data integrity (ACTIVE)
+## Phase 7 — Core platform and data integrity (ENGINEERING GATE PASSED)
 - [x] Preserve independent child Trash state during parent restore (AUD-043).
 - [x] Commit Node history with creation, update, archive and authoritative move (AUD-055).
 - [x] Reuse per-form IDs for Page, Node, goal, custom Activity and capability creation (AUD-031/AUD-046).
@@ -80,9 +80,9 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Shared typed custom-field rendering/validation; preserve dirty drafts and define conflict/reload behavior (AUD-047/AUD-059/AUD-067/AUD-080/AUD-081/AUD-089/AUD-090/AUD-094/AUD-108).
 - [x] Stabilise Tool Registry, Tool Views, shared records and settings readiness (AUD-069/AUD-070).
 - [x] Resumable Page subtree deletion across 400-document chunks (AUD-104).
-- [ ] Pass Phase 7 gate.
+- [x] Pass Phase 7 engineering gate on 3948e23.
 
-## Phase 8 — Product feature completion (QUEUED)
+## Phase 8 — Product feature completion (ACTIVE)
 - [ ] Calendar/reminders, timezone/locale, recurrence boundaries and Gregorian primary/secondary Hijri behavior (AUD-030/AUD-084/AUD-086).
 - [ ] Tasks recurrence and honest reminder scope (AUD-034).
 - [ ] Focus/Timer persistence, deadline countdown, background resume, long-break cycles and duration validation (AUD-035/AUD-039/AUD-096/AUD-099).
@@ -130,7 +130,7 @@ Phase 4 work is parked; remaining presentation work is owned here after auth/dat
 - [ ] Verify device support, privacy, resource use and regressions.
 
 ## Immediate next action
-Phase 6 verification is recorded in CURRENT_VERIFICATION.md. Continue Phase 7 on the draft branch. Keep Phase 4 parked.
+Phase 6 verification is recorded in CURRENT_VERIFICATION.md. Continue Phase 8 on the draft branch. Keep Phase 4 parked.
 
 ## Professional design requirement and ownership
 

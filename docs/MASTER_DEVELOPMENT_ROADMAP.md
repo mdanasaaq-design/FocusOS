@@ -3,7 +3,7 @@
 **Last reconciled:** 2026-12-30  
 **Execution authority:** this document is the sole active phase sequence.  
 **Product goal:** a configurable, motivating personal operating system that lets a person plan, act, learn, track and reflect across their life.  
-**Active engineering phase:** Phase 7 — core platform and integrity. Phases 0–3 and 5 are accepted; Phase 4 remains parked.
+**Active engineering phase:** Phase 8 — core product workflows. Phases 0–3 and 5 are accepted; Phase 4 remains parked.
 **Original beta target:** December 31, 2026 personal beta, defined in [RELEASE_V1_2026-12-31.md](RELEASE_V1_2026-12-31.md). The target is conditional on acceptance tests, not a promise of a complete public product.
 
 ## Expanded V1 delivery order
@@ -73,7 +73,7 @@ Preflight first: reconcile candidate documentation, inventory callers, query/ind
 - Reconcile indexes, authorization, validated fields, migration compatibility, recovery and all existing backup manifest families. No loss or silent rewrite of existing data.
 **Exit:** owner-only rules, safe input and migration/backup/restore behavior, bounded queries and focused unit/emulator/browser regressions pass; no known release-blocking data-loss issue.
 
-## Phase 7 — core platform and integrity (ACTIVE)
+## Phase 7 — core platform and integrity (ENGINEERING GATE PASSED · 3948e23)
 
 - Restore only descendants affected by the same Page trash action (AUD-043); resumable subtree deletion (AUD-104).
 - Retry-safe, stable IDs for Node/Page/goal/activity/custom capability, atomic or explicitly best-effort history (AUD-031/046/055).
@@ -81,7 +81,7 @@ Preflight first: reconcile candidate documentation, inventory callers, query/ind
 - Validate typed fields, preserve dirty drafts, explicit conflict handling and tool/global/view settings readiness (AUD-047/059/067/069/070/080/081/089/090/094/108).
 **Exit:** hierarchy, records, associations, data history and settings survive recovery, failed writes, retries and navigation; no duplicate or orphan records.
 
-## Phase 8 — core product workflows (QUEUED)
+## Phase 8 — core product workflows (ACTIVE)
 
 Deliver vertical slices in dependency order: Calendar/events/tasks, recurrence and date/time semantics (AUD-030/084/086, D-023); Tasks deadlines/priorities/estimates/Repeat (AUD-034); timer/focus persistence with deadline timestamps, long breaks and validated durations (AUD-035/039/096/099); habits and exact streak/check-in history (AUD-062/063); goals and measurable progress; workouts and measurements; Study/Work legacy compatibility. Timetables remain a compatibility surface under D-018 pending explicit UX decision. Distinguish stored reminder time from verified notification delivery. Use accessible and consistent views; no mandatory specialist categories.
 **Exit:** retained workflows pass domain, persistence, failure/retry and browser acceptance using common records.

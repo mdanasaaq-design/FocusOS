@@ -1,8 +1,8 @@
 # ClarityOS — Current Project Status
 
-## Phase 7 · active
+## Phase 8 · active
 
-The latest verified GitHub revision is [6bff79d](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124117799). Later changes require their own CI. Current work stays on draft PR #101. Phase 4 is parked. No deployment, merge, live migration or billing change is authorized.
+The latest verified GitHub revision is [3948e23](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124936888). Later changes require their own CI. Current work stays on draft PR #101. Phase 4 is parked. No deployment, merge, live migration or billing change is authorized.
 
 - Page archive and Trash use separate operation IDs. Child-first recovery keeps earlier actions intact. Local tests cover interrupted batches and independent descendants.
 - Page information and history save together. Page Builder and Settings retain dirty drafts and compare revisions. Tool controls wait for the signed-in owner's confirmed defaults.
@@ -13,7 +13,7 @@ The latest verified GitHub revision is [6bff79d](https://github.com/mdanasaaq-de
 
 - New-task drafts can be stored on an opted-in private browser. Retry is explicit and owner-scoped. Cold offline Today and richer sync remain unverified.
 
-**Remaining before Phase 8** — integrated regression checks and the Phase 7 exit review. See [verification evidence](CURRENT_VERIFICATION.md).
+**Next** — editable daily capture, Top 3, timeline and recurrence on shared records. See [verification evidence](CURRENT_VERIFICATION.md).
 
 ## Earlier engineering evidence
 
@@ -35,7 +35,7 @@ New dated Page writes use independent records. Embedded dates are retained for r
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Default branch:** `main`  
 **Main source baseline at start of pre-implementation audit:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
-**Current phase:** Phase 7 — core platform and integrity
+**Current phase:** Phase 8 — core product workflows
 **Phase 4:** Parked by explicit product-owner direction; not complete and not a dependency gate.  
 **Cloud checkout:** Started clean at PR #100 merge `7b074a1` on `work/v1-phase6`. The owner's Windows tree is separate.
 
@@ -63,7 +63,7 @@ Current-main source inspection reconfirmed existing AUD-086: both Profile Setup 
 
 ## Active execution
 
-**Phase 7 — core platform and integrity is active.** The V1 target must not bypass that prerequisite for new implementation; validate the existing baseline in an isolated personal preview and release only when its stated gates are met. It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
+**Phase 8 — core product workflows is active.** The V1 target must not bypass that prerequisite for new implementation; validate the existing baseline in an isolated personal preview and release only when its stated gates are met. It has not yet been started on the current mainline. The initial source reconnaissance has identified concrete risks; the full caller inventory, test mapping and failure-reproduction preflight remains the next task. Do not edit application code until that preflight and the documentation/blueprint gate are accepted.
 
 Phase 6 scope:
 - Reconcile Firestore schema, indexes, repositories, legacy gateway callers and owner-scoped rules.

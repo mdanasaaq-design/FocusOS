@@ -1,8 +1,12 @@
 # ClarityOS — Current Verification
 
+## Phase 7 engineering gate passed
+
+[PR #101 run 53124936888](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124936888) passed on `3948e23d70cdc3df616b3d287618fd8b40d70456`. Verify job 164508345659 and integration job 164508481406 succeeded. The integration log confirms 37 browser tests and a separate smoke test, with owner rules, recovery, Study, Page hierarchy, settings and shared task checks. This closes Phase 7 for tested flows. No release approval is implied. Cold offline Today, concurrent legacy-client changes and trees above the Study transaction limit remain outside this evidence.
+
 ## Node revision candidate
 
-PR #101 [run 53124117799](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124117799) passed on 6bff79d. Newer local lint completed with 15 warnings. Unit, demo build and Node emulator passed. Chromium validated typed values, numeric zero, tags and required checks, stale value rejection, competing identity edits, explicit cancellation and archive recovery (2/2, 39.9 s). The first identity assertion used label text that changed after input. The rerun used the accessible textbox name. Full Phase 7 CI pending.
+PR #101 [run 53124117799](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124117799) passed on 6bff79d. Newer local lint completed with 15 warnings. Unit, demo build and Node emulator passed. Chromium validated typed values, numeric zero, tags and required checks, stale value rejection, competing identity edits, explicit cancellation and archive recovery (2/2, 39.9 s). The first identity assertion used label text that changed after input. The rerun used the accessible textbox name. Full Phase 7 CI is recorded above.
 
 ## Task recovery checks
 
@@ -71,7 +75,7 @@ The demo-focusos Auth and Firestore rehearsal passed pagination across 101 tasks
 **Last reconciled:** 2026-12-30  
 **Repository:** `mdanasaaq-design/FocusOS`  
 **Main source baseline audited before PR #100:** `c902d0c7ccc6bd89410f7fdfddca53ab865f8923`  
-**Current phase:** Phase 7 — core platform and integrity
+**Current phase:** Phase 8 — core product workflows
 **Phase 4:** Parked; not complete and not a dependency gate.
 
 ## Phase 6 preflight — December 31, 2026 IST

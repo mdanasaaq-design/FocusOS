@@ -1,12 +1,12 @@
 # ClarityOS — Repository Working Rules
 
-**[Expanded V1](prd.md#expanded-v1-planner)** — Use the planner scenarios as product requirements and the master roadmap for execution order. Phase 6 passed its engineering gate on 12099f4. Phase 7 is active. Preserve shared records and require explicit release approval.
+**[Expanded V1](prd.md#expanded-v1-planner)** — Use the planner scenarios as product requirements and the master roadmap for execution order. Phase 6 passed its engineering gate on 12099f4. Phase 7 passed its engineering gate on 3948e23. Phase 8 is active. Preserve shared records and require explicit release approval.
 
 These rules apply to every person or agent making changes in this repository. Follow them before planning, editing, testing, committing, or reporting work.
 
 ## Current execution direction
 
-Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 passed its engineering gate on 12099f4. Phase 7 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
+Phases 0–3 and 5 remain accepted; Phase 4 remains parked (PRs #97/#99 are unmerged, not an active gate). Phase 6 passed its engineering gate on 12099f4. Phase 7 passed its engineering gate on 3948e23. Phase 8 is active. AUD-061 is resolved with best-effort export. Follow `docs/MASTER_DEVELOPMENT_ROADMAP.md` and `docs/RELEASE_V1_2026-12-31.md`. The December 31 personal beta is a conditional, scoped milestone; it is not a waiver of phase, acceptance or production gates. The long-term product now includes optional guided life experiences (Phase 12) and ownership/mobility extensions (Phase 14). Do not implement dependent phases concurrently, rebuild existing systems, or deploy without approval.
 
 ## 1. Product and technical sources of truth
 
@@ -137,7 +137,7 @@ Use status labels consistently: **Implemented**, **Partial**, **Planned**, **Ver
 
 ## 9. December 31 delivery guard
 
-The master roadmap and personal-beta definition govern every agent regardless of model. Scope work to the active Phase 7 batch. A separate agent may research, inspect or design tests without touching overlapping files; no dependent implementation phases or competing edits. Report exact source/evidence; do not claim Friday's deadline waives any release safety gate. Historical AUDIT and package/checklist files are reference only. PR #100 merged and AUD-061 is resolved. Do not expose private user data to AI or commit provider credentials.
+The master roadmap and personal-beta definition govern every agent regardless of model. Scope work to the active Phase 8 batch. A separate agent may research, inspect or design tests without touching overlapping files; no dependent implementation phases or competing edits. Report exact source/evidence; do not claim Friday's deadline waives any release safety gate. Historical AUDIT and package/checklist files are reference only. PR #100 merged and AUD-061 is resolved. Do not expose private user data to AI or commit provider credentials.
 
 ## Documentation and quality control (owner direction, 2026-12-30)
 
