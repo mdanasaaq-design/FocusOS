@@ -165,6 +165,10 @@
 
 ### P8 — Product feature modules (24 files)
 
+- src/domain/dayPlan.js
+- src/data/dayPlan.js
+- src/components/DailyPlanner.jsx
+
 - src/application/focusTimer.js
 - src/data/habitRules.js
 - src/data/planning.js

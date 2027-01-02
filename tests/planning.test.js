@@ -1,3 +1,4 @@
+import { previewDay, checkPlan, minuteOfDay, clockAt } from "../src/domain/dayPlan.js";
 import { taskDraftStore } from "../src/domain/taskDraft.js";
 import assert from "node:assert/strict";
 import { createTarget, createSchedule, nextScheduledDate, summarizeInsights } from "../src/data/planning.js";
@@ -49,3 +50,19 @@ assert.equal(editor.read(), null);
 assert.equal(second.trusted(), false);
 assert.deepEqual(other.read().fields, fields);
 console.log("PASS trusted draft isolation, stale removal, stable retry and owner clearing");
+
+const preview = previewDay("Gym tomorrow at 7 am, study for two hours, call Ahmed at 4 pm", "2026-12-31");
+assert.deepEqual(preview.map(row => [row.title, row.day, row.start, row.minutes]), [
+  ["Gym", "2027-01-01", "07:00", 30], ["study", "2027-01-01", "", 120], ["call Ahmed", "2027-01-01", "16:00", 30],
+]);
+assert.throws(() => checkPlan(preview), /When should study start/);
+preview[1].start = "07:20";
+assert.throws(() => checkPlan(preview), /overlaps Gym/);
+preview[1].start = "07:30";
+assert.equal(checkPlan(preview).length, 3);
+assert.equal(previewDay("Read at 12 am", "2027-01-01")[0].start, "00:00");
+assert.equal(previewDay("Lunch at 12 pm", "2027-01-01")[0].start, "12:00");
+assert.equal(previewDay("Meet at 7", "2027-01-01")[0].start, "");
+assert.throws(() => checkPlan(previewDay("Study at 23:30 for one hour", "2027-01-01")), /fits this day/);
+for (let i = 0; i < 1440; i++) assert.equal(minuteOfDay(clockAt(i)), i);
+console.log("PASS local planner capture, missing start, overnight, collision and year boundary");

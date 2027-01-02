@@ -228,3 +228,9 @@ An optional opaque `childRevision` changes on the direct parent in the same tran
 ### Study namespace compatibility
 
 The Study route creates core Nodes. For existing Nodes whose `moduleKey` equals `study`, the owner can explicitly move them after backup. The operation reads 100 at a time, verifies the source graph and updates a connected tree in one transaction. It keeps every document ID and subcollection in place. `studyOrigin` stores the original namespace, parent and cached path. The new path derives from parent IDs. No background migration runs. Trees larger than 400 items, missing parents, cycles and occupied origin metadata require review. Close older clients before migration to prevent concurrent legacy writes. This operation does not convert separate studyPrograms, studySubjects or studyContents collections.
+
+### Phase 8 planner records
+
+A confirmed preview writes at most 12 owner activity documents atomically. Each ID uses `capture_{attempt}_{index}`. Each record is a normal task with local `dueDate`, `metadata.startTime` (HH:mm), `metadata.estimateMinutes`, `metadata.timezone` and `metadata.captureId`. Repeating a successful attempt leaves later changes intact. The source sentence stays in memory.
+
+One `activity/priority_order_{YYYY-MM-DD}` document per ranked day stores the type `priority_order`, local day and up to three ordered task IDs. This control document is included in activity backup and excluded from activity feeds. A transaction checks the previous order and current task dates. A moved or deleted task is omitted from the display. Completion preserves order.

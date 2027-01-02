@@ -2,6 +2,8 @@
 
 ## Phase 8 · active
 
+Calendar supports local sentence preview, confirmed shared tasks and per-day Top 3. Next up are scheduling, conflict checks and undo.
+
 The latest verified GitHub revision is [3948e23](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124936888). Later changes require their own CI. Current work stays on draft PR #101. Phase 4 is parked. No deployment, merge, live migration or billing change is authorized.
 
 - Page archive and Trash use separate operation IDs. Child-first recovery keeps earlier actions intact. Local tests cover interrupted batches and independent descendants.

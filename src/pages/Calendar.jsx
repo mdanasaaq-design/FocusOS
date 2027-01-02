@@ -7,6 +7,8 @@ import { subscribeDueTasks } from "../data/capabilityActivity";
 import { useToday } from "../lib/useToday";
 import { getMonthGrid, getWeekdayLabels, todayKey } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
+import DailyPlanner from "../components/DailyPlanner.jsx";
+import { normalizePreferences } from "../lib/preferences.js";
 import { occursOnDateKey } from "../lib/reminders";
 
 const emptyEvent = { title: "", description: "", date: todayKey(), time: "", repeat: "never", pageId: "" };
@@ -17,10 +19,11 @@ function localNoon(key) { return new Date(key + "T12:00:00"); }
 
 export default function CalendarPage() {
   const { user } = useAuth();
-  const [preferences, setPreferences] = useState({});
+  const [ownerConfig, setOwnerConfig] = useState(null);
+  const preferences = ownerConfig?.uid === user?.uid ? ownerConfig?.preferences : null;
   const [pages, setPages] = useState([]);
   const [windowData, setWindowData] = useState(null);
-  const today = useToday(preferences.timeZone);
+  const today = useToday(preferences?.timeZone);
   const [chosenMonth, setCursor] = useState(null);
   const [chosenDay, setSelected] = useState(null);
   const cursor = chosenMonth ?? localNoon(today);
@@ -36,12 +39,12 @@ export default function CalendarPage() {
 
   useEffect(() => {
     if (!user) return;
-    const u1 = subscribeConfig(user.uid, (config) => setPreferences(config?.preferences || {}));
+    const u1 = subscribeConfig(user.uid, config => setOwnerConfig({ uid: user.uid, preferences: normalizePreferences(config?.preferences) }),
+      () => setOwnerConfig({ uid: user.uid, failed: true }));
     const u2 = subscribePages(user.uid, setPages);
     return () => { u1(); u2(); };
   }, [user]);
 
-  const calendarSystem = preferences?.calendar?.primary || "gregorian";
   const adjustment = Number(preferences?.hijriAdjustmentDays || 0);
   const activePages = useMemo(() => pages.filter((page) => !page.archived && !page.trashedAt), [pages]);
   const weekStartsOn = preferences?.weekStartsOn ?? 0;
@@ -51,7 +54,7 @@ export default function CalendarPage() {
   const last = cells.at(-1).key;
   const windowKey = JSON.stringify([user?.uid, first, last]);
   useEffect(() => {
-    if (!user) return;
+    if (!user || !preferences) return;
     let active = true;
     const update = patch => {
       if (active) setWindowData(previous => ({
@@ -62,7 +65,7 @@ export default function CalendarPage() {
     const stopEvents = subscribeCalendarReminders(user.uid, first, last, events => update({ events }), failed);
     const stopTasks = subscribeDueTasks(user.uid, first, last, activity => update({ activity }), failed);
     return () => { active = false; stopEvents(); stopTasks(); };
-  }, [user, first, last, windowKey]);
+  }, [user, first, last, windowKey, preferences]);
   const current = windowData?.key === windowKey ? windowData : null;
   const { events = [], activity = [], failed: loadError } = current ?? {};
   const visibleEvents = useMemo(() => pageFilter === "all" ? events : events.filter((event) => (event.pageId || "") === pageFilter), [events, pageFilter]);
@@ -113,6 +116,10 @@ export default function CalendarPage() {
     }
   }
 
+  if (!preferences) return ownerConfig?.failed
+    ? <p role="alert">Calendar settings unavailable. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>
+    : <p role="status">Loading calendar settings…</p>;
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
       {loadError && <p role="alert">Unable to load calendar records. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>}
@@ -124,6 +131,9 @@ export default function CalendarPage() {
         <button type="button" onClick={() => openAdd()} className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-brass-500 text-ink-950 font-semibold text-xs"><Plus size={14}/> Event</button>
       </header>
 
+      <DailyPlanner uid={user.uid} today={today} day={selectedKey} zone={preferences.timeZone}
+        tasks={activity.filter(item => item.dueDate === selectedKey)}
+        onDay={key => { setSelected(key); setCursor(localNoon(key)); setPageFilter("all"); }} />
       {activePages.length > 0 && <label className="flex items-center gap-2 text-sm mb-4">Filter by Page
         <select value={pageFilter} onChange={(event) => setPageFilter(event.target.value)} className="min-w-0 max-w-full rounded-lg bg-ink-800 p-2">
           <option value="all">All Pages</option>
@@ -140,7 +150,9 @@ export default function CalendarPage() {
             </div>
             <div>
               <h2 className="font-display font-semibold">{cursor.toLocaleDateString(preferences?.locale || "en-IN", { month: "long", year: "numeric" })}</h2>
-              <p className="text-[11px] text-brass-400 mt-0.5">{calendarSystem === "hijri" ? formatHijri(cursor, adjustment, preferences?.calendar?.hijriMethod || "tabular") : `Hijri: ${formatHijri(cursor, adjustment, preferences?.calendar?.hijriMethod || "tabular")}`}</p>
+              {preferences.calendar.showSecondary && <p className="text-[11px] text-brass-400 mt-0.5">
+                Hijri {formatHijri(cursor, adjustment, preferences.calendar.hijriMethod)}
+              </p>}
             </div>
             <div className="flex items-center justify-center sm:justify-end gap-2 sm:gap-3 text-[10px] sm:text-[11px] text-parchment-300/50"><span>{tasks.length} deadlines</span><span>{visibleEvents.length} events</span></div>
           </div>

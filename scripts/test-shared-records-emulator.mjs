@@ -273,6 +273,21 @@ try {
   secondStop();
   stopAll();
   console.log("PASS 205 records, legacy links, shared links and live cursor shifts");
+  const { confirmPlan, saveOrder } = await vite.ssrLoadModule("/src/data/dayPlan.js");
+  const { previewDay } = await vite.ssrLoadModule("/src/domain/dayPlan.js");
+  const plan = previewDay("Gym tomorrow at 7 am, study at 9 am for two hours, call Ahmed at 4 pm", "2027-01-01");
+  const confirm = () => confirmPlan(uid, "retry", plan, "2027-01-01", "Asia/Kolkata");
+  const [ids, replay] = await Promise.all([confirm(), confirm()]);
+  assert.deepEqual(ids, replay);
+  assert.equal((await getDocs(query(activity, where("metadata.captureId", "==", "retry")))).size, 3);
+  await saveOrder(uid, "2027-01-02", [], ids);
+  await saveOrder(uid, "2027-01-02", [], ids);
+  await assert.rejects(saveOrder(uid, "2027-01-02", [], ids.slice().reverse()), /changed elsewhere/);
+  await activityApi.setTaskCompletion(uid, ids[0], "2027-01-02", "Asia/Kolkata");
+  await confirm();
+  assert.equal((await getDoc(doc(activity, ids[0]))).data().status, "completed");
+  assert.deepEqual((await getDoc(doc(activity, "priority_order_2027-01-02"))).data().taskIds, ids);
+  console.log("PASS concurrent daily confirmation, retry after completion and stale priority order");
   console.log("PASS shared-record emulator contract: one stable task ID across two Page views and standalone, edits propagate, unassociated records stay general, placement config remains isolated, and Page/Node trees remain independent.");
 } finally {
   if (firebaseAuth) await deleteApp(firebaseAuth.app);

@@ -1,5 +1,9 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Daily capture and Top 3
+
+Calendar previews comma-separated tasks locally, asks for missing times and lets you edit the date, duration and priority before confirming. Rank up to three tasks for a selected date and complete or reopen the same records shown in Tools.
+
 ## Node identity
 
 Conflicting edits keep the original draft visible. Cancel to see the current saved identity. A retry of an already saved identity creates no duplicate event.

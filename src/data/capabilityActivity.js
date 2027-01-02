@@ -122,7 +122,7 @@ export function subscribeCapabilityActivity(uid, { pageId, capabilities, limit =
       const allowed = new Set(capabilities);
       items = items.filter((item) => allowed.has(item.capability));
     }
-    items = items.filter((item) => !item.deletedAt && (!sinceDate || String(item.date || "") >= sinceDate));
+    items = items.filter((item) => item.type !== "priority_order" && !item.deletedAt && (!sinceDate || String(item.date || "") >= sinceDate));
     items.sort((a, b) => String(b.date || b.dueDate || "").localeCompare(String(a.date || a.dueDate || "")));
     cb(limit > 0 ? items.slice(0, limit) : items);
   };

@@ -405,6 +405,47 @@ test.describe("ClarityOS core regression", () => {
     await expect(page.getByText(/Legacy version 2 backups do not contain all compatibility collections or global Tool defaults/)).toBeVisible();
   });
 
+  test("Calendar previews a sentence and keeps ranked shared tasks across reload", async ({ page }) => {
+    test.setTimeout(75000);
+    await login(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/calendar");
+    const sentence = page.getByLabel("Describe your day");
+    const top = page.getByRole("region", { name: "Top 3" });
+    await sentence.fill("Gym tomorrow at 7 am, study for two hours, call Ahmed at 4 pm");
+    const preview = page.getByRole("button", { name: "Preview", exact: true });
+    await preview.click();
+    await expect(page.getByText("When should study start?")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(preview).toBeEnabled();
+    await preview.click();
+    const entry = i => page.getByRole("group", { name: "Entry " + i });
+    await expect(entry(1).getByLabel("Start")).toHaveValue("07:00");
+    await expect(entry(2).getByLabel("Minutes")).toHaveValue("120");
+    await expect(entry(3).getByLabel("Start")).toHaveValue("16:00");
+    const date = await entry(1).getByLabel("Date").inputValue();
+    await expect(entry(3).getByLabel("Date")).toHaveValue(date);
+    await entry(2).getByLabel("Start").fill("09:00");
+    await entry(1).getByLabel("Task").fill("Gym training");
+    await page.getByRole("button", { name: "Confirm plan" }).click();
+    await expect(page.getByText("3 tasks added.")).toBeVisible();
+    for (const name of ["Gym training", "study", "call Ahmed"]) {
+      await top.getByRole("button", { name: "Rank " + name, exact: true }).click();
+    }
+    await top.getByRole("button", { name: "Move up study", exact: true }).click();
+    await expect(top.getByRole("listitem").first()).toHaveText("1study");
+    await top.getByRole("button", { name: "Complete study", exact: true }).click();
+    await expect(top.getByRole("button", { name: "Reopen study" })).toBeVisible();
+    await page.reload();
+    await page.locator('[data-date-key="' + date + '"]').getByTestId("calendar-day-number").click();
+    await expect(top.getByRole("listitem")).toHaveCount(3);
+    await expect(top.getByRole("listitem").first().getByRole("button", { name: "Reopen study" })).toBeVisible();
+    await expect(top.getByRole("listitem").nth(1)).toContainText("Gym training");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.goto("/tools/tasks");
+    await expect(page.getByTestId("task-record").filter({ hasText: "Gym training" })).toHaveCount(1);
+  });
+
   test("Calendar shows selected-day deadlines and events panel", async ({ page }) => {
     await login(page);
     await page.getByRole("link", { name: "Calendar", exact: true }).click();

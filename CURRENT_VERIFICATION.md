@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Phase 8 capture and ranking
+
+Local lint (existing warnings), npm test, demo build and shared-record emulator passed. Chromium passed 3/3 Calendar cases including phone capture, ranking, completion and reload. Emulator verified concurrent confirmation, replay after completion and stale ranking rejection. Existing booking conflicts remain open.
+
 ## Phase 7 engineering gate passed
 
 [PR #101 run 53124936888](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124936888) passed on `3948e23d70cdc3df616b3d287618fd8b40d70456`. Verify job 164508345659 and integration job 164508481406 succeeded. The integration log confirms 37 browser tests and a separate smoke test, with owner rules, recovery, Study, Page hierarchy, settings and shared task checks. This closes Phase 7 for tested flows. No release approval is implied. Cold offline Today, concurrent legacy-client changes and trees above the Study transaction limit remain outside this evidence.

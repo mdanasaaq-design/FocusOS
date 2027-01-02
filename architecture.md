@@ -1,5 +1,7 @@
 # ClarityOS — Architecture
 
+**Phase 8 capture** — Parse local text into editable proposals in the configured time zone. Require missing starts, use an editable 30-minute initial duration and reject overlapping entries in one preview. Confirm at most 12 entries together. Keep ranked IDs separate from completion status. See docs/DATABASE_SCHEMA.md for the owner record contract.
+
 **Phase 7 write contract** — Each mounted create form keeps an attempt ID across retries for identical input and owner. Confirmed success releases it. Creation checks the target document transactionally. Node creation and its history event share one transaction. Node edits and archive changes write history in the same batch. A move records history alongside the authoritative parent update, leaving subsequent path repair retryable.
 
 **New-task draft storage** — Device recovery is off by default. With consent, store only unfinished new-task fields and an optional attempt ID, local date and time zone in browser local storage. Keys separate owner, Page and placement. A stale version blocks overwriting or deleting a newer saved draft. Explicit retry uses the original activity path. Page availability is checked before creation. Sign-out, account switch or revocation clears the previous owner’s drafts when storage is accessible. Drafts are plaintext on the device. Avoid shared browsers. No authenticated responses or credentials are cached here.
