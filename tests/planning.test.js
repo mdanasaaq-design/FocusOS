@@ -1,3 +1,4 @@
+import { goalProgress } from "../src/domain/goalProgress.js";
 import { availability, previewDay, checkPlan, minuteOfDay, clockAt } from "../src/domain/dayPlan.js";
 import { taskDraftStore } from "../src/domain/taskDraft.js";
 import assert from "node:assert/strict";
@@ -80,3 +81,15 @@ for (const [year, end] of [["2027", "28"], ["2028", "29"]]) {
   assert.equal(feb, year + "-02-" + end);
   assert.equal(nextScheduledDate(feb, "monthly", "Asia/Kolkata", anchor), year + "-03-31");
 }
+
+const targetGoal = { id: "goal", metadata: { period: "yearly" } };
+const linked = { id: "step", type: "task", targetId: "goal", status: "completed",
+  metadata: { contribution: 3 }, completedAt: "2027-01-01" };
+const previousYear = { id: "manual", type: "goal_progress", metadata: { goalId: "goal" },
+  status: "completed", value: 5, date: "2026-12-31" };
+const achievement = goalProgress(targetGoal, [linked, linked, previousYear], "2027-01-02", 1);
+assert.equal(achievement.value, 3);
+assert.equal(achievement.weekly, 8);
+assert.equal(achievement.done, 1);
+assert.equal(goalProgress(targetGoal, [{ ...linked, status: "open" }], "2027-01-02").value, 0);
+assert.equal(goalProgress(targetGoal, [{ ...linked, deletedAt: true }], "2027-01-02").steps.length, 0);

@@ -1,3 +1,4 @@
+import Goals from "./GoalRuntime.jsx";
 import { Button } from "./ToolControls.jsx";
 import { card, input, getConfiguredTimeZone, useActivityWriter } from "../application/toolRuntime.js";
 import FieldInput from "./FieldInput.jsx";
@@ -11,7 +12,7 @@ import { getLegacyHabitCounts, migrateHabits } from "../data/legacyMigration.js"
 import { usePreferences } from "./PreferenceRuntime.jsx";
 import { calculateHabitStreak, getHabitCheckinId, getHabitHistoryPeriods, getHabitPeriodProgress, normalizeHabitCadence, normalizeHabitTargetCount } from "../data/habitRules.js";
 import { todayKey, formatDate } from "../lib/dates";
-import { createTarget, summarizeInsights } from "../data/planning";
+import { summarizeInsights } from "../data/planning";
 import { subscribePages } from "../data/pages";
 import { getPageRuntimeToolKeys, getToolDefinition, resolveToolViewConfig } from "../tools/registry.js";
 
@@ -412,7 +413,7 @@ function Habits({ user, pageId, items, config }) {
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div>
         <p className="text-sm font-semibold">Habits</p>
-        <p className="text-xs text-parchment-300/50">Cadence, targets, adherence and streaks. Missed periods remain visible in history.</p>
+        <p className="text-xs text-parchment-300/50">Cadence, targets, adherence and streaks. Missed periods remain visible in history. Reminder times are saved for reference only. No alerts are sent.</p>
       </div>
       <label className="flex items-center gap-2 text-xs text-parchment-300/70">
         <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
@@ -496,62 +497,6 @@ function Habits({ user, pageId, items, config }) {
       {!visibleHabits.length && <p className="text-xs text-parchment-300/50">{showArchived ? "No habits to display." : "No active habits yet. Add one above."}</p>}
     </div>
   </div>;
-}
-
-function Goals({ user, pageId, items }) {
-  const [title, setTitle] = useState(""), [target, setTarget] = useState(""), [unit, setUnit] = useState(""), [period, setPeriod] = useState("open"), [progress, setProgress] = useState({});
-  const goals = items.filter((i) => i.capability === "goals" && i.type === "goal");
-  const updates = items.filter((i) => i.capability === "goals" && i.type === "goal_progress");
-  const writeGoal = useActivityWriter();
-  const writeProgress = useActivityWriter();
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  async function add(e) {
-    e.preventDefault();
-    if (saving) return;
-    if (!title.trim() || !Number.isFinite(Number(target)) || Number(target) <= 0) {
-      setError("Give the goal a name and a target greater than zero.");
-      return;
-    }
-    setSaving(true);
-    setError("");
-    try {
-      await writeGoal(user.uid, {
-        pageId, capability: "goals", type: "goal", title, date: todayKey(new Date(), getConfiguredTimeZone()),
-        status: "active", value: Number(target), unit,
-        metadata: { period, target: createTarget({ title, target, unit, period, type: "value" }) },
-      });
-      setTitle(""); setTarget(""); setUnit("");
-    } catch {
-      setError("Unable to confirm this goal. Retry with the same details.");
-    } finally {
-      setSaving(false);
-    }
-  }
-  async function log(g) {
-    if (saving) return;
-    const value = Number(progress[g.id]);
-    if (!progress[g.id]?.trim() || !Number.isFinite(value)) {
-      setError("Enter a progress amount.");
-      return;
-    }
-    setSaving(true);
-    setError("");
-    try {
-      await writeProgress(user.uid, {
-        pageId, capability: "goals", type: "goal_progress", title: g.title,
-        date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed", value,
-        unit: g.unit, metadata: { goalId: g.id }, targetId: g.id,
-      });
-      setProgress(p => ({ ...p, [g.id]: "" }));
-    } catch {
-      setError("Unable to confirm progress. Retry with the same amount.");
-    } finally {
-      setSaving(false);
-    }
-  }
-  function current(g) { return updates.filter((u) => u.metadata?.goalId === g.id).reduce((sum, u) => sum + Number(u.value || 0), 0); }
-  return <div className={card}><p className="text-sm font-semibold">Goals</p><p className="text-xs text-parchment-300/50 mt-1">Use this when you have a measurable outcome. The target is the destination; each progress entry moves the goal toward it.</p><form onSubmit={add} className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-3"><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Goal" className={input}/><input type="number" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Target" className={input}/><input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="Unit" className={input}/><select value={period} onChange={(e) => setPeriod(e.target.value)} className={input}><option value="open">Open</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select><div className="md:col-span-4"><Button type="submit" disabled={saving}>Add goal</Button></div></form>{error && <p role="alert">{error}</p>}<div className="mt-4 space-y-3">{goals.map((g) => { const currentValue = current(g); const pct = Math.min(100, Math.round((currentValue / Math.max(1, Number(g.value))) * 100)); return <div key={g.id} className="border-b border-ink-700 pb-3"><div className="flex justify-between text-sm"><span>{g.title}</span><span>{currentValue} / {g.value} {g.unit}</span></div><div className="h-2 bg-ink-700 rounded mt-2"><div className="h-full bg-brass-500 rounded" style={{ width: pct + "%" }}/></div><div className="flex gap-2 mt-2"><input type="number" value={progress[g.id] || ""} onChange={(e) => setProgress((p) => ({ ...p, [g.id]: e.target.value }))} placeholder="Add progress" className={input}/><Button secondary disabled={saving} onClick={() => log(g)}>Log</Button></div></div>; })}</div></div>;
 }
 
 function Workout({ user, pageId, items }) {
@@ -762,7 +707,7 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
     {has("timeTracking") && <Timer key={timerKey(user.uid, pageId, placementId, "timer")} storageKey={timerKey(user.uid, pageId, placementId, "timer")} user={user} pageId={pageId} items={itemsFor("timeTracking")}/>}
     {has("habits") && <Habits user={user} pageId={pageId} items={itemsFor("habits")} config={toolConfigs.habits}/>}
     
-    {has("goals") && <Goals user={user} pageId={pageId} items={itemsFor("goals")}/>}
+    {has("goals") && <Goals key={JSON.stringify([user.uid, pageId])} user={user} pageId={pageId} items={itemsFor("goals")}/>}
     {has("workout") && <Workout user={user} pageId={pageId} items={itemsFor("workout")}/>}
     {has("measurements") && <Measurements user={user} pageId={pageId} items={itemsFor("measurements")}/>}
     

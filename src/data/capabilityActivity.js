@@ -50,6 +50,10 @@ export async function createActivityOnce(uid, id, activity) {
       return;
     }
     if (activity.type === "task") {
+      if (activity.targetId) {
+        const goal = (await transaction.get(doc(db, ...path(uid), activity.targetId))).data();
+        if (goal?.type !== "goal" || goal.deletedAt || goal.status === "archived") throw new Error("Goal unavailable.");
+      }
       for (const pageId of normalizeActivity(activity).pageIds) {
         const page = (await transaction.get(doc(db, "users", uid, "pages", pageId))).data();
         if (!page || page.trashedAt || page.archived) throw new Error("A selected Page is unavailable. Check your links before retrying.");
@@ -269,4 +273,9 @@ export function saveTaskRevision(uid, id, group, baseline, proposal) {
     }
     tx.update(ref, { ...next, updatedAt: serverTimestamp() });
   });
+}
+
+// Include steps even when a task's Page links later change.
+export function subscribeGoalLinks(uid, cb, onError) {
+  return subscribeById(query(collection(db, ...path(uid)), where("source", "==", "goal")), cb, onError);
 }

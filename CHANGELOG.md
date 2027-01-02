@@ -1,5 +1,9 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Goals and habits
+
+Record why a goal matters, plan monthly and weekly steps and see completed steps alongside measured progress. Calendar and Goals share each task. Reopening it reverses its contribution. Habit reminder times are for reference only.
+
 ## Focus cycles and timer recovery
 
 Focus defaults to a 15-minute long break after four sessions. Change the cycle and rest length globally or per Page. Reloading in the same tab lets you resume Focus or Pomodoro. Elapsed Timer time continues until you save.

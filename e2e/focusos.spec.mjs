@@ -1195,9 +1195,40 @@ test.describe("ClarityOS core regression", () => {
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
   });
 
+  test("Goal step contributes once across Calendar and Goals and reverses on reopen", async ({ page }) => {
+    test.setTimeout(75000);
+    await login(page);
+    await page.goto("/tools/goals");
+    const title = "Read more " + Date.now();
+    const step = "Read a chapter " + Date.now();
+    await page.getByPlaceholder("Goal", { exact: true }).fill(title);
+    await page.getByLabel("Why it matters").fill("Practice reading");
+    await page.getByPlaceholder("Target").fill("12");
+    await page.getByPlaceholder("Unit").fill("chapters");
+    await page.getByRole("combobox", { name: "Period", exact: true }).selectOption("yearly");
+    await page.getByRole("button", { name: "Add goal" }).click();
+    const goal = page.getByRole("article", { name: title });
+    await goal.getByLabel("Step name").fill(step);
+    await goal.getByRole("button", { name: "Add step" }).click();
+    await expect(goal.getByText("0 of 1 steps complete", { exact: false })).toBeVisible();
+    await page.goto("/calendar");
+    const top = page.getByRole("region", { name: "Top 3" });
+    await top.getByRole("button", { name: "Rank " + step }).click();
+    await top.getByRole("button", { name: "Complete " + step }).click();
+    await expect(top.getByRole("button", { name: "Reopen " + step })).toBeVisible();
+    await page.goto("/tools/goals");
+    await expect(goal.getByText("1 / 12 chapters · yearly")).toBeVisible();
+    await expect(goal.getByText("1 of 1 steps complete · This week 1 chapters")).toBeVisible();
+    await goal.getByRole("button", { name: "Reopen " + step }).click();
+    await expect(goal.getByText("0 / 12 chapters · yearly")).toBeVisible();
+    await page.reload();
+    await expect(goal.getByText("0 of 1 steps complete · This week 0 chapters")).toBeVisible();
+  });
+
   test("Habits supports targets, idempotent check-ins, archive and shared Page views", async ({ page }) => {
     await login(page);
     await page.goto("/tools/habits");
+    await expect(page.getByText(/No alerts are sent/)).toBeVisible();
 
     const originalName = "E2E Shared Habit " + Date.now();
     const editedName = originalName + " Updated";

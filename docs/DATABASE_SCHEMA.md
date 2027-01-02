@@ -234,3 +234,7 @@ The Study route creates core Nodes. For existing Nodes whose `moduleKey` equals 
 A confirmed preview writes at most 12 owner activity documents atomically. Each ID uses `capture_{attempt}_{index}`. Each record is a normal task with local `dueDate`, `metadata.startTime` (HH:mm), `metadata.estimateMinutes`, `metadata.timezone` and `metadata.captureId`. Repeating a successful attempt leaves later changes intact. The source sentence stays in memory.
 
 One `activity/priority_order_{YYYY-MM-DD}` document per ranked or scheduled day stores the type `priority_order`, local day and optional scheduleRevision and up to three ordered task IDs. This control document is included in activity backup and excluded from activity feeds. A transaction checks the previous order and current task dates. A moved or deleted task is omitted from the display. Completion preserves order.
+
+### Goal steps
+
+Goals keep their activity ID. Optional metadata.why stores the owner's reason. The open, daily, weekly, monthly or yearly period determines measured progress. Manual goal_progress records reference targetId or the legacy metadata.goalId. A goal step is a normal task with source goal, targetId, metadata.horizon (Weekly or Monthly), metadata.contribution in goal units and a dueDate. Completion sets completedAt to the local date key. Reopening clears it. Progress is derived by distinct task ID and completion date. No counter or duplicate progress record is written.

@@ -169,6 +169,7 @@
 - src/data/dayPlan.js
 - src/components/DailyPlanner.jsx
 - src/components/DayTimeline.jsx
+- src/components/GoalRuntime.jsx
 
 - src/application/focusTimer.js
 - src/data/habitRules.js

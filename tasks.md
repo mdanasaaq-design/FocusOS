@@ -93,6 +93,7 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [x] Verify 550-day habit streak and identical-input retry writer in local tests.
 - [ ] Focus/Timer persistence, deadline countdown, background resume, long-break cycles and duration validation (AUD-035/AUD-039/AUD-096/AUD-099).
 - [ ] Habits exact long-term streaks and retry-safe creation (AUD-062/AUD-063).
+- [x] Derive goal progress and weekly totals from completed linked steps and manual entries.
 - [ ] Goals/progress, Workouts/Measurements and Study/Work migration (AUD-037/AUD-038).
 - [ ] Timetables remain non-primary compatibility surface under D-018.
 - [ ] Pass per-feature acceptance.

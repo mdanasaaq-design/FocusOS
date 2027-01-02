@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 8 goals
+
+Weekly and monthly steps use task records. The Goals view aggregates them and manual entries for the selected period. Dashboard integration remains Phase 9.
+
 ## Phase 8 timers
 
 Focus has configurable cycles and long rests. Timer and countdowns use tab-scoped recovery. Closing the tab can lose an active session. Compatibility Pomodoro uses its original collection. New saves with an existing ID leave history intact.

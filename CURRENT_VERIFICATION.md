@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Phase 8 goal contributions
+
+Local lint (14 warnings), npm test, demo build and Chromium 2/2 passed. A yearly goal step completed through Calendar counted once in weekly and yearly totals and reopening it restored zero after reload. The first test attempt timed out selecting Period by label. The rerun selected the accessible combobox. Habits passed reminder scope, target, duplicate check-in, archive and Page sharing checks.
+
 ## Phase 8 Focus and Timer
 
 Local lint (14 warnings), npm test, demo build and Chromium 4/4 passed. Browser cases covered recovered Pomodoro pause and completion, elapsed Timer recovery and invalid duration, Page Focus short rest and long rest across reload, and independent Page overrides. Physical device suspension and storage denial are unverified.
