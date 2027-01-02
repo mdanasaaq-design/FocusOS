@@ -1,7 +1,7 @@
 // FocusOS — built-in Page capabilities. Keep this list intentionally small and purposeful.
 export const CAPABILITIES = [
   { key: "tasks", label: "Tasks", description: "Create tasks with a deadline, user-selected priority, and optional reminder and time estimate.", configFields: [{ id: "view", name: "Default view", type: "select", options: ["list", "board"] }] },
-  { key: "focus", label: "Focus Sessions", description: "Run focused work sessions with configurable focus and break lengths, then review session history.", configFields: [{ id: "focusMinutes", name: "Focus minutes", type: "number" }, { id: "breakMinutes", name: "Break minutes", type: "number" }] },
+  { key: "focus", label: "Focus Sessions", description: "Run focused work sessions with configurable focus and break lengths, then review session history.", configFields: [{ id: "focusMinutes", name: "Focus minutes", type: "number" }, { id: "breakMinutes", name: "Break minutes", type: "number" }, { id: "longBreakMinutes", name: "Long rest minutes", type: "number" }, { id: "sessionsPerCycle", name: "Sessions per cycle", type: "number" }] },
   { key: "timeTracking", label: "Timer", description: "Measure how long an activity takes and keep a history of recorded time." },
   { key: "habits", label: "Habits", description: "Choose a repeat pattern and reminder time, check habits off, and build streak history." },
   { key: "goals", label: "Goals", description: "Set a measurable outcome, define its unit and target, and log progress toward completion." },

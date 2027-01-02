@@ -1,5 +1,9 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Focus cycles and timer recovery
+
+Focus defaults to a 15-minute long break after four sessions. Change the cycle and rest length globally or per Page. Reloading in the same tab lets you resume Focus or Pomodoro. Elapsed Timer time continues until you save.
+
 ## Recurrence and calendar settings
 
 Monthly reminders and tasks use the last day of a short month and return to the original day afterward. Leap-day reminders use February 28 in common years. Gregorian stays primary and Hijri is optional. A prior Hijri primary preference displays Hijri alongside Gregorian. Calendar respects 12-hour and 24-hour display preferences.

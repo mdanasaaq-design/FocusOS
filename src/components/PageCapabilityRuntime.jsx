@@ -5,8 +5,8 @@ import { normalizeFieldValues, validateFieldSchema, isEmptyFieldValue } from "..
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Tasks from "./TaskRuntime.jsx";
 import { useToday } from "../lib/useToday.js";
-import { createActivityOnce, updateCapabilityActivity, subscribeCapabilityActivity, setCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
-import { claimTimerCompletion, secondsUntil, validDurations, resetTimerCompletion } from "../application/focusTimer.js";
+import { createActivityOnce, updateCapabilityActivity, subscribeCapabilityActivity, createCapabilityActivityId } from "../data/capabilityActivity";
+import { recoverTimer, storeTimer, timerKey, restAfterFocus, claimTimerCompletion, secondsUntil, validDurations, resetTimerCompletion } from "../application/focusTimer.js";
 import { getLegacyHabitCounts, migrateHabits } from "../data/legacyMigration.js";
 import { usePreferences } from "./PreferenceRuntime.jsx";
 import { calculateHabitStreak, getHabitCheckinId, getHabitHistoryPeriods, getHabitPeriodProgress, normalizeHabitCadence, normalizeHabitTargetCount } from "../data/habitRules.js";
@@ -15,32 +15,26 @@ import { createTarget, summarizeInsights } from "../data/planning";
 import { subscribePages } from "../data/pages";
 import { getPageRuntimeToolKeys, getToolDefinition, resolveToolViewConfig } from "../tools/registry.js";
 
-function Focus({ user, pageId, config, items }) {
-  const [focus, setFocus] = useState(Number(config.focusMinutes) || 25);
-  const [breakMin, setBreakMin] = useState(Number(config.breakMinutes) || 5);
-  const [phase, setPhase] = useState("focus");
-  const [left, setLeft] = useState((Number(config.focusMinutes) || 25) * 60);
+function Focus({ user, pageId, config, items, storageKey }) {
+  const [saved] = useState(() => recoverTimer(storageKey, "focus"));
+  const [focus, setFocus] = useState(saved?.focus ?? (Number(config.focusMinutes) || 25));
+  const [breakMin, setBreakMin] = useState(saved?.rest ?? (Number(config.breakMinutes) || 5));
+  const [phase, setPhase] = useState(saved?.phase ?? "focus");
+  const [count, setCount] = useState(saved?.count ?? 0);
+  const [left, setLeft] = useState(saved?.left ?? focus * 60);
   const [run, setRun] = useState(false);
-  const [label, setLabel] = useState("");
+  const [label, setLabel] = useState(saved?.label ?? "");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState(saved ? "Session recovered. Review and resume or reset." : "");
   const [completing, setCompleting] = useState(false);
   const timer = useRef(null);
   const deadline = useRef(0);
   const completionGuardRef = useRef(false);
-  const sessionIdRef = useRef(null);
-
+  const sessionIdRef = useRef(saved?.id ?? null);
+  const started = useRef(saved?.started ?? null);
   useEffect(() => {
-    const nextFocus = Number(config.focusMinutes) || 25;
-    const nextBreak = Number(config.breakMinutes) || 5;
-    resetTimerCompletion(completionGuardRef);
-    sessionIdRef.current = null;
-    setError("");
-    setFocus(nextFocus);
-    setBreakMin(nextBreak);
-    setPhase("focus");
-    setRun(false);
-    setLeft(nextFocus * 60);
-  }, [config.focusMinutes, config.breakMinutes]);
+    if (saved) storeTimer(storageKey, { ...saved, deadline: 0 });
+  }, [saved, storageKey]);
 
   const completed = items.filter((item) => item.capability === "focus" && item.type === "focus_completed");
 
@@ -51,7 +45,7 @@ function Focus({ user, pageId, config, items }) {
       const sessionId = sessionIdRef.current || createCapabilityActivityId(user.uid);
       sessionIdRef.current = sessionId;
       try {
-        await setCapabilityActivity(user.uid, sessionId, {
+        await createActivityOnce(user.uid, sessionId, {
           pageId,
           capability: "focus",
           type: "focus_completed",
@@ -61,11 +55,15 @@ function Focus({ user, pageId, config, items }) {
           status: "completed",
           metadata: { taskTitle: label || null },
         });
+        const next = restAfterFocus(count, Number(breakMin), config.longBreakMinutes, config.sessionsPerCycle);
+        setCount(next.count);
         sessionIdRef.current = null;
+        storeTimer(storageKey, { id: createCapabilityActivityId(user.uid), started: Date.now(), label: "", phase: next.phase, count: next.count, left: next.seconds, deadline: 0, focus: Number(focus), rest: Number(breakMin) });
+        started.current = null;
         setError("");
         setLabel("");
-        setPhase("break");
-        setLeft(Number(breakMin) * 60);
+        setPhase(next.phase);
+        setLeft(next.seconds);
       } catch (err) {
         setError(err.message || "Unable to save focus session. Start again to retry safely.");
         resetTimerCompletion(completionGuardRef);
@@ -73,10 +71,13 @@ function Focus({ user, pageId, config, items }) {
         setCompleting(false);
       }
     } else {
+      storeTimer(storageKey, count ? { id: createCapabilityActivityId(user.uid), started: Date.now(), label: "", phase: "focus", count, left: Number(focus) * 60, deadline: 0, focus: Number(focus), rest: Number(breakMin) } : null);
+      started.current = null;
+      sessionIdRef.current = null;
       setPhase("focus");
       setLeft(Number(focus) * 60);
     }
-  }, [breakMin, focus, label, pageId, phase, user.uid]);
+  }, [breakMin, focus, label, pageId, phase, user.uid, storageKey, count, config.longBreakMinutes, config.sessionsPerCycle]);
 
   useEffect(() => {
     if (!run) return undefined;
@@ -100,15 +101,26 @@ function Focus({ user, pageId, config, items }) {
       setError("");
       deadline.current = Date.now() + left * 1000;
       if (left > 0) resetTimerCompletion(completionGuardRef);
-      if (phase === "focus" && !sessionIdRef.current) {
+      if (!sessionIdRef.current) {
         sessionIdRef.current = createCapabilityActivityId(user.uid);
       }
     }
+    const remaining = run ? secondsUntil(deadline.current) : left;
+    if (run) setLeft(remaining);
+    started.current ??= Date.now();
+    const stored = storeTimer(storageKey, { id: sessionIdRef.current, started: started.current,
+      focus: Number(focus), rest: Number(breakMin), phase, count, label,
+      left: remaining, deadline: run ? 0 : deadline.current });
+    setNotice(stored ? "" : "Tab storage unavailable. Keep this view open.");
     setRun((value) => !value);
   }
 
   function reset() {
     if (completing) return;
+    storeTimer(storageKey, null);
+    started.current = null;
+    setNotice("");
+    setCount(0);
     resetTimerCompletion(completionGuardRef);
     sessionIdRef.current = null;
     setError("");
@@ -126,6 +138,8 @@ function Focus({ user, pageId, config, items }) {
       <span className="text-xs text-brass-400">{completed.length} sessions</span>
     </div>
     {error && <p role="alert" className="mt-2 text-xs text-clay-300">{error}</p>}
+    {notice && <p role="status">{notice}</p>}
+    <p className="text-sm text-center">{phase === "long" ? "Long break" : phase === "break" ? "Short break" : "Focus"} · {count} of {config.sessionsPerCycle ?? 4} sessions in cycle</p>
     {!run && !completing && phase === "focus" && (left > 0 || !validDurations(Number(focus), Number(breakMin))) && <div className="grid grid-cols-3 gap-2 mt-3">
       <label className="text-xs">Focus<input type="number" min="1" value={focus} onChange={(event) => { setFocus(event.target.value); setLeft(Number(event.target.value) * 60); }} className={input}/></label>
       <label className="text-xs">Break<input type="number" min="1" value={breakMin} onChange={(event) => setBreakMin(event.target.value)} className={input}/></label>
@@ -133,28 +147,30 @@ function Focus({ user, pageId, config, items }) {
     </div>}
     <div className="flex flex-wrap justify-center gap-1 mt-3">
       <span className="text-[10px] text-parchment-300/50 mr-1 self-center">Presets:</span>
-      {[[25,5],[50,10],[90,15]].map(([focusPreset, breakPreset]) => <button key={`${focusPreset}-${breakPreset}`} type="button" disabled={completing} onClick={() => { resetTimerCompletion(completionGuardRef); sessionIdRef.current = null; setError(""); setFocus(focusPreset); setBreakMin(breakPreset); setLeft(focusPreset * 60); setPhase("focus"); setRun(false); }} className="px-2 py-1 rounded border border-ink-600 text-[10px] hover:bg-ink-700 disabled:opacity-40">{focusPreset}/{breakPreset}</button>)}
+      {[[25,5],[50,10],[90,15]].map(([focusPreset, breakPreset]) => <button key={`${focusPreset}-${breakPreset}`} type="button" disabled={completing || run} onClick={() => { reset(); sessionIdRef.current = null; setError(""); setFocus(focusPreset); setBreakMin(breakPreset); setLeft(focusPreset * 60); setPhase("focus"); setRun(false); }} className="px-2 py-1 rounded border border-ink-600 text-[10px] hover:bg-ink-700 disabled:opacity-40">{focusPreset}/{breakPreset}</button>)}
     </div>
     <div className="text-5xl font-display text-center py-4 tabular-nums">{mm}:{ss}</div>
     <div className="flex justify-center gap-2">
-      <Button disabled={completing} onClick={toggleRun}>{completing ? "Saving…" : error && left === 0 ? "Retry save" : run ? "Pause" : "Start"}</Button>
+      <Button disabled={completing} onClick={toggleRun}>{completing ? "Saving…" : left === 0 && !run ? "Finish session" : run ? "Pause" : "Start"}</Button>
       <Button secondary disabled={completing} onClick={reset}>Reset</Button>
     </div>
   </div>;
 }
 
-function Timer({ user, pageId, items }) {
-  const [run, setRun] = useState(false), [started, setStarted] = useState(null), [elapsed, setElapsed] = useState(0), [title, setTitle] = useState(""), [manual, setManual] = useState("");
+function Timer({ user, pageId, items, storageKey }) {
+  const [saved] = useState(() => recoverTimer(storageKey, "timer"));
+  const [run, setRun] = useState(Boolean(saved)), [started, setStarted] = useState(saved?.started ?? null), [elapsed, setElapsed] = useState(() => saved ? Math.floor((Date.now() - saved.started) / 1000) : 0), [title, setTitle] = useState(saved?.label ?? ""), [manual, setManual] = useState("");
   useEffect(() => { if (!run) return undefined; const id = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000); return () => clearInterval(id); }, [run, started]);
   const manualWrite = useActivityWriter();
-  const sessionId = useRef(null);
+  const sessionId = useRef(saved?.id ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   function start() {
     sessionId.current = createCapabilityActivityId(user.uid);
-    setStarted(Date.now());
+    const now = Date.now();
+    setStarted(now);
     setRun(true);
-    setError("");
+    setError(storeTimer(storageKey, { started: now, id: sessionId.current, label: title }) ? "" : "Tab storage unavailable. Keep this view open.");
   }
   async function save(minutes, startedAt = null) {
     if (saving) return;
@@ -173,6 +189,7 @@ function Timer({ user, pageId, items }) {
       if (startedAt) {
         await createActivityOnce(user.uid, sessionId.current, record);
         setRun(false);
+        storeTimer(storageKey, null);
         setElapsed(0);
         setStarted(null);
         setTitle("");
@@ -187,7 +204,7 @@ function Timer({ user, pageId, items }) {
     }
   }
   const total = items.filter((i) => i.capability === "timeTracking").reduce((s, i) => s + (i.durationMinutes || 0), 0);
-  return <div className={card}><div className="flex justify-between"><div><p className="text-sm font-semibold">Timer</p><p className="text-xs text-parchment-300/50">{total} minutes recorded.</p></div><span className="text-2xl tabular-nums">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span></div><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Activity" className={input}/><div className="flex gap-2 mt-2"><Button disabled={saving} onClick={() => run ? save(Math.max(1, Math.round(elapsed / 60)), started) : start()}>{run ? "Stop & save" : "Start timer"}</Button><input type="number" min="1" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Manual min" className={input}/><Button secondary disabled={saving || !manual} onClick={() => save(manual)}>Add manual</Button></div>{error && <p role="alert">{error}</p>}</div>;
+  return <div className={card}><div className="flex justify-between"><div><p className="text-sm font-semibold">Timer</p><p className="text-xs text-parchment-300/50">{total} minutes recorded.</p></div><span className="text-2xl tabular-nums">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span></div><input disabled={run} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Activity" className={input}/><div className="flex gap-2 mt-2"><Button disabled={saving} onClick={() => run ? save(Math.max(1, Math.round((Date.now() - started) / 60000)), started) : start()}>{run ? "Stop & save" : "Start timer"}</Button><input type="number" min="1" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Manual min" className={input}/><Button secondary disabled={saving || !manual} onClick={() => save(manual)}>Add manual</Button></div>{error && <p role="alert">{error}</p>}</div>;
 }
 
 function Habits({ user, pageId, items, config }) {
@@ -741,8 +758,8 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
   if (readFailed) return <p role="alert">Unable to load activity. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>;
   return <section className="space-y-4">
     {has("tasks") && <Tasks user={user} pageId={pageId} placementId={placementId} items={itemsFor("tasks")} config={toolConfigs.tasks} availablePages={availablePages}/>}
-    {has("focus") && <Focus user={user} pageId={pageId} items={itemsFor("focus")} config={toolConfigs.focus}/>}
-    {has("timeTracking") && <Timer user={user} pageId={pageId} items={itemsFor("timeTracking")}/>}
+    {has("focus") && <Focus key={timerKey(user.uid, pageId, placementId, "focus")} storageKey={timerKey(user.uid, pageId, placementId, "focus")} user={user} pageId={pageId} items={itemsFor("focus")} config={toolConfigs.focus}/>}
+    {has("timeTracking") && <Timer key={timerKey(user.uid, pageId, placementId, "timer")} storageKey={timerKey(user.uid, pageId, placementId, "timer")} user={user} pageId={pageId} items={itemsFor("timeTracking")}/>}
     {has("habits") && <Habits user={user} pageId={pageId} items={itemsFor("habits")} config={toolConfigs.habits}/>}
     
     {has("goals") && <Goals user={user} pageId={pageId} items={itemsFor("goals")}/>}

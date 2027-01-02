@@ -334,3 +334,7 @@ The 2026-12-08 150-file mapping and Dec 26 main 156-file baseline are historical
 ## Active documentation reconciliation (2026-12-30)
 
 The baseline inventory above records the paths at its original audited commit. The eight retired audit/phase-plan snapshots in the README are **absent from the current documentation candidate**, not absent from Git history. Archived documentation is pinned in [Git history at bc3f50b](https://github.com/mdanasaaq-design/FocusOS/tree/bc3f50b9e302f2dcd738db7fe5e1f7538d79d9d0); it is not active implementation guidance. The active documentation candidate has 27 Markdown files. No source file ownership or accepted phase gate changes. Existing phase ownership governs all future component adoption; UI quality targets do not give another phase permission to edit the owning phase's code.
+
+### Phase 8 timer dependencies
+
+Reopen the registry, Page and global settings field labels, legacy capability descriptor and registry tests for the approved cycle options. Sign-out clears tab timer data to avoid leaking context across accounts. The existing Pomodoro save API needs create-only transaction semantics because recovered attempts reuse IDs. Re-freeze these interfaces after registry, account, timer and browser regression gates.

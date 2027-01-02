@@ -89,6 +89,8 @@ Do not restart completed phases or calculate overall completion percentages. His
 - [ ] Check physical touch behavior, recurring event edits and cross-client scheduling conflicts.
 - [ ] Calendar/reminders, timezone/locale, recurrence boundaries and Gregorian primary/secondary Hijri behavior (AUD-030/AUD-084/AUD-086).
 - [ ] Tasks recurrence and honest reminder scope (AUD-034).
+- [x] Implement Focus cycle settings and same-tab recovery for Focus, Timer and Pomodoro.
+- [x] Verify 550-day habit streak and identical-input retry writer in local tests.
 - [ ] Focus/Timer persistence, deadline countdown, background resume, long-break cycles and duration validation (AUD-035/AUD-039/AUD-096/AUD-099).
 - [ ] Habits exact long-term streaks and retry-safe creation (AUD-062/AUD-063).
 - [ ] Goals/progress, Workouts/Measurements and Study/Work migration (AUD-037/AUD-038).

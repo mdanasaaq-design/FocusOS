@@ -1,10 +1,14 @@
 # ClarityOS — Current Project Status
 
+## Phase 8 timers
+
+Focus has configurable cycles and long rests. Timer and countdowns use tab-scoped recovery. Closing the tab can lose an active session. Compatibility Pomodoro uses its original collection. New saves with an existing ID leave history intact.
+
 ## Phase 8 · active
 
 Calendar supports local sentence preview, confirmed shared tasks and per-day Top 3. Day and Week views preview time changes, block named conflicts, suggest gaps and offer undo for the last move while the day stays open. Carry unfinished tasks individually. Real-device touch and cross-client conflicts remain verification risks.
 
-The latest verified GitHub revision is [3948e23](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53124936888). Later changes require their own CI. Current work stays on draft PR #101. Phase 4 is parked. No deployment, merge, live migration or billing change is authorized.
+The latest verified GitHub revision is [26ed08d](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53282539806). Later changes require their own CI. Current work stays on draft PR #101. Phase 4 is parked. No deployment, merge, live migration or billing change is authorized.
 
 - Page archive and Trash use separate operation IDs. Child-first recovery keeps earlier actions intact. Local tests cover interrupted batches and independent descendants.
 - Page information and history save together. Page Builder and Settings retain dirty drafts and compare revisions. Tool controls wait for the signed-in owner's confirmed defaults.

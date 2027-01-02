@@ -614,3 +614,9 @@ Calendar uses local civil minutes within a 24-hour planning grid. Timed events a
 Capture and move read each affected day revision before querying server-side tasks and reminders inside the transaction callback. A competing planner commit increments that revision and forces retry. Schedule changes and priority order updates merge different fields. This serializes planner writes only. Concurrent event edits, legacy clients and imports can still introduce overlaps. Cross-window moves check availability on save. No background rollover runs.
 
 Monthly reminders use the original day or the last day of a shorter month. Yearly February 29 reminders use February 28 in common years and resume February 29 in leap years. Monthly tasks use metadata.startDate as the anchor. A missing historical anchor falls back to the current due date. No historical occurrences are generated.
+
+### Timer recovery
+
+Focus and Timer use tab session storage scoped to owner, Page, placement and tool. Pomodoro uses its own key. Records include the activity ID, start time, context label or linked Node and, for countdowns, deadline, phase, durations, remaining seconds and cycle count. Session storage can contain personal labels. Account changes clear timers. Closing a tab or blocking storage can prevent recovery. There is no synchronization of active sessions between devices.
+
+On recovery, elapsed Timer continues from its start. Focus and Pomodoro calculate remaining seconds and pause for review. Expired countdowns require explicit completion after recovery. Reset discards the attempt and cycle. Focus advances the count only after saving, uses a long rest every configured cycle, and waits for Start between phases. A pause preserves the cycle. Presets restart it. Stable IDs and create-only transactions prevent a retry from rewriting previous history.

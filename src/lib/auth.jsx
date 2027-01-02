@@ -1,3 +1,4 @@
+import { clearTimers } from "../application/focusTimer.js";
 import { clearTaskDrafts } from "../domain/taskDraft.js";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
@@ -44,6 +45,7 @@ export function AuthProvider({ children }) {
     }
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (draftOwner.current && draftOwner.current !== u?.uid) {
+        try { clearTimers(window.sessionStorage); } catch { /* Storage may be blocked. */ }
         try { clearTaskDrafts(window.localStorage, draftOwner.current); }
         catch { /* Sign-out must remain available if device storage is blocked. */ }
       }

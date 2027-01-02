@@ -71,6 +71,8 @@ export const TOOL_DEFINITIONS = [
   activityTool("focus", "Focus Sessions", "Run focus and break sessions; preserve completed-session history.", ["focus_completed"], ["start", "pause", "reset", "complete"], {
     focusMinutes: { type: "integer", default: 25, min: 1, max: 240 },
     breakMinutes: { type: "integer", default: 5, min: 1, max: 120 },
+    longBreakMinutes: { type: "integer", default: 15, min: 1, max: 120 },
+    sessionsPerCycle: { type: "integer", default: 4, min: 2, max: 12 },
   }),
   activityTool("timeTracking", "Timer", "Record elapsed time with a timer or manual entry.", ["time_entry"], ["start", "stop", "create"]),
   activityTool("habits", "Habits", "Create recurring habits, check them off and track streaks.", ["habit", "habit_checkin"], ["create", "checkIn"], {

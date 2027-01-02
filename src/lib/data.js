@@ -267,10 +267,10 @@ export async function addPomodoroSession(uid, data) {
     return addDoc(sessions, { ...sessionData, createdAt: serverTimestamp() });
   }
   const sessionRef = doc(sessions, sessionId);
-  const existing = await getDoc(sessionRef);
-  const record = { ...sessionData, updatedAt: serverTimestamp() };
-  if (!existing.exists()) record.createdAt = serverTimestamp();
-  return setDoc(sessionRef, record, { merge: true });
+  return runTransaction(db, async tx => {
+    if ((await tx.get(sessionRef)).exists()) return;
+    tx.set(sessionRef, { ...sessionData, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  });
 }
 
 export function subscribePomodoroSessions(uid, cb) {

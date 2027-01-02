@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Pause, RotateCcw } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { addPomodoroSession, createPomodoroSessionId, subscribePomodoroSessions } from "../lib/data";
-import { claimTimerCompletion, secondsUntil, validDurations, resetTimerCompletion } from "../application/focusTimer.js";
+import { timerKey, recoverTimer, storeTimer, claimTimerCompletion, secondsUntil, validDurations, resetTimerCompletion } from "../application/focusTimer.js";
 import { subscribeNodes } from "../data/nodes";
 import { todayKey } from "../lib/dates";
 
@@ -14,22 +14,25 @@ const PRESETS = [
 
 export default function Pomodoro() {
   const { user } = useAuth();
+  const storageKey = timerKey(user.uid, null, null, "pomodoro");
+  const [saved] = useState(() => recoverTimer(storageKey, "pomodoro"));
+  const [notice, setNotice] = useState(saved ? "Session recovered. Resume or reset." : "");
   const [coreNodes, setCoreNodes] = useState([]);
   const [legacyStudyNodes, setLegacyStudyNodes] = useState([]);
   const [sessions, setSessions] = useState([]);
 
-  const [presetId, setPresetId] = useState("25-5");
-  const [customFocus, setCustomFocus] = useState(25);
-  const [customBreak, setCustomBreak] = useState(5);
-  const [linkedNodeId, setLinkedNodeId] = useState("");
+  const [presetId, setPresetId] = useState(saved ? "custom" : "25-5");
+  const [customFocus, setCustomFocus] = useState(saved?.focus ?? 25);
+  const [customBreak, setCustomBreak] = useState(saved?.rest ?? 5);
+  const [linkedNodeId, setLinkedNodeId] = useState(saved?.label ?? "");
 
-  const [phase, setPhase] = useState("focus"); // focus | break
+  const [phase, setPhase] = useState(saved?.phase ?? "focus"); // focus | break
   const [running, setRunning] = useState(false);
-  const [remaining, setRemaining] = useState(25 * 60);
+  const [remaining, setRemaining] = useState(saved?.left ?? 25 * 60);
   const intervalRef = useRef(null);
   const deadline = useRef(0);
   const completionGuardRef = useRef(false);
-  const sessionIdRef = useRef(null);
+  const sessionIdRef = useRef(saved?.id ?? null);
   const [completing, setCompleting] = useState(false);
   const [error, setError] = useState("");
 
@@ -46,7 +49,7 @@ export default function Pomodoro() {
   const breakMin = presetId === "custom" ? Number(customBreak) || 0 : preset.break;
 
   useEffect(() => {
-    if (!running) {
+    if (!running && !sessionIdRef.current) {
       setRemaining((phase === "focus" ? focusMin : breakMin) * 60);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -62,6 +65,10 @@ export default function Pomodoro() {
     }, 1000);
     return () => clearInterval(intervalRef.current);
   }, [running]);
+
+  useEffect(() => {
+    if (saved) storeTimer(storageKey, { ...saved, deadline: 0 });
+  }, [saved, storageKey]);
 
   const handlePhaseComplete = useCallback(async () => {
     setRunning(false);
@@ -88,10 +95,12 @@ export default function Pomodoro() {
       setPhase("break");
       setRemaining(breakMin * 60);
     } else {
+      sessionIdRef.current = null;
       setPhase("focus");
       setRemaining(focusMin * 60);
     }
-  }, [breakMin, focusMin, linkedNodeId, phase, user.uid]);
+    storeTimer(storageKey, null);
+  }, [breakMin, focusMin, linkedNodeId, phase, user.uid, storageKey]);
 
   useEffect(() => {
     if (!running || remaining !== 0 || !claimTimerCompletion(completionGuardRef)) return;
@@ -107,15 +116,22 @@ export default function Pomodoro() {
       setError("");
       deadline.current = Date.now() + remaining * 1000;
       if (remaining > 0) resetTimerCompletion(completionGuardRef);
-      if (phase === "focus" && !sessionIdRef.current) {
+      if (!sessionIdRef.current) {
         sessionIdRef.current = createPomodoroSessionId(user.uid);
       }
     }
+    const left = running ? secondsUntil(deadline.current) : remaining;
+    if (running) setRemaining(left);
+    const stored = storeTimer(storageKey, { id: sessionIdRef.current, started: Date.now(),
+      phase, count: 0, label: linkedNodeId, left, focus: focusMin, rest: breakMin, deadline: running ? 0 : deadline.current });
+    setNotice(stored ? "" : "Storage unavailable. Keep this view open.");
     setRunning((current) => !current);
   }
 
   function reset() {
     if (completing) return;
+    storeTimer(storageKey, null);
+    setNotice("");
     resetTimerCompletion(completionGuardRef);
     sessionIdRef.current = null;
     setError("");
@@ -137,6 +153,7 @@ export default function Pomodoro() {
 
   return (
     <div className="p-8 space-y-6">
+      {notice && <p role="status">{notice}</p>}
       {error && <p role="alert" className="rounded-lg border border-clay-500/30 bg-clay-500/10 px-4 py-3 text-sm text-clay-300">{error}</p>}
 
       <header>
@@ -152,7 +169,7 @@ export default function Pomodoro() {
             <button
               key={p.id}
               disabled={running || completing}
-              onClick={() => { resetTimerCompletion(completionGuardRef); sessionIdRef.current = null; setError(""); setPresetId(p.id); setPhase("focus"); setRunning(false); }}
+              onClick={() => { reset(); setPresetId(p.id); setPhase("focus"); setRunning(false); }}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors disabled:opacity-40 ${
                 presetId === p.id ? "bg-brass-500 text-ink-950" : "text-parchment-300 hover:text-parchment-100"
               }`}
@@ -162,16 +179,16 @@ export default function Pomodoro() {
           ))}
         </div>
 
-        {presetId === "custom" && !running && (
+        {presetId === "custom" && !running && !completing && (
           <div className="flex items-center gap-3 mb-6 text-xs text-parchment-300">
             <label className="flex items-center gap-1.5">
               Focus
-              <input type="number" min="1" value={customFocus} onChange={(e) => setCustomFocus(e.target.value)} className="w-14 bg-ink-700 border border-ink-600 rounded-md px-2 py-1 text-center outline-none" />
+              <input type="number" min="1" value={customFocus} onChange={(e) => { reset(); setCustomFocus(e.target.value); }} className="w-14 bg-ink-700 border border-ink-600 rounded-md px-2 py-1 text-center outline-none" />
               min
             </label>
             <label className="flex items-center gap-1.5">
               Break
-              <input type="number" min="1" value={customBreak} onChange={(e) => setCustomBreak(e.target.value)} className="w-14 bg-ink-700 border border-ink-600 rounded-md px-2 py-1 text-center outline-none" />
+              <input type="number" min="1" value={customBreak} onChange={(e) => { reset(); setCustomBreak(e.target.value); }} className="w-14 bg-ink-700 border border-ink-600 rounded-md px-2 py-1 text-center outline-none" />
               min
             </label>
           </div>

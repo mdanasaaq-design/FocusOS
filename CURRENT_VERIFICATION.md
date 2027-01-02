@@ -1,5 +1,11 @@
 # ClarityOS — Current Verification
 
+## Phase 8 Focus and Timer
+
+Local lint (14 warnings), npm test, demo build and Chromium 4/4 passed. Browser cases covered recovered Pomodoro pause and completion, elapsed Timer recovery and invalid duration, Page Focus short rest and long rest across reload, and independent Page overrides. Physical device suspension and storage denial are unverified.
+
+Calendar revision [26ed08d](https://github.com/mdanasaaq-design/FocusOS/actions/runs/53282539806) passed verify job 165008332473 and integration job 165008474104. This excludes subsequent timer work.
+
 ## Phase 8 scheduling and recurrence
 
 Local demo Firebase passed concurrent same-slot moves (one success, one named conflict), duplicate capture and priority regression. Chromium passed 3/3 Calendar cases including pointer drag at 390px, blocked overlap, move, undo, carry, undo, completion and reload. Final reminder clamp and display formatting followed that browser build. Final lint (15 warnings), npm test and demo build passed. Core tests also passed under America/Los_Angeles, Asia/Kolkata and Pacific/Kiritimati. Await exact CI and real touch checks.

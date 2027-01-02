@@ -1257,6 +1257,7 @@ test.describe("ClarityOS core regression", () => {
   });
 
   test("standalone Pomodoro persists one session after completion and reload", async ({ page }) => {
+    test.setTimeout(75000);
     await login(page);
     await page.goto("/pomodoro");
     await expect(page.getByRole("heading", { name: "Pomodoro", exact: true })).toBeVisible();
@@ -1274,6 +1275,13 @@ test.describe("ClarityOS core regression", () => {
 
     await page.clock.install();
     await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.clock.runFor(10000);
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    const paused = await page.locator(".text-6xl").innerText();
+    await page.reload();
+    await expect(page.getByText(/Session recovered/)).toBeVisible();
+    await expect(page.locator(".text-6xl")).toHaveText(paused);
+    await page.getByRole("button", { name: "Start", exact: true }).click();
     await page.clock.runFor(60_000);
     await expect(page.getByText("Break", { exact: true })).toBeVisible();
     await expect.poll(readTodayMinutes).toBe(before + 1);
@@ -1282,7 +1290,24 @@ test.describe("ClarityOS core regression", () => {
     await expect.poll(readTodayMinutes).toBe(before + 1);
   });
 
+  test("Timer recovers across reload and rejects negative manual time", async ({ page }) => {
+    await login(page);
+    await page.goto("/tools/timeTracking");
+    await page.getByPlaceholder("Manual min").fill("-3");
+    await page.getByRole("button", { name: "Add manual" }).click();
+    await expect(page.getByText("Enter a duration greater than zero.")).toBeVisible();
+    await page.getByPlaceholder("Activity", { exact: true }).fill("Tracked work");
+    await page.getByRole("button", { name: "Start timer" }).click();
+    await page.reload();
+    await expect(page.getByPlaceholder("Activity", { exact: true })).toHaveValue("Tracked work");
+    await page.getByRole("button", { name: "Stop & save" }).click();
+    await expect(page.getByText("1 minutes recorded.", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Start timer" })).toBeVisible();
+  });
+
   test("Page Focus view persists one completed session after reload", async ({ page }) => {
+    test.setTimeout(90000);
     await login(page);
 
     const pageName = "E2E Focus Timer " + Date.now();
@@ -1295,6 +1320,8 @@ test.describe("ClarityOS core regression", () => {
     await page.getByRole("button", { name: "Add tool view" }).click();
     await page.getByLabel("Focus minutes").fill("1");
     await page.getByLabel("Break minutes").fill("1");
+    await page.getByLabel("Sessions per cycle").fill("2");
+    await page.getByLabel("Long rest minutes").fill("3");
     await page.getByRole("button", { name: "Save Page" }).click();
     await expect(page.getByRole("button", { name: /Saved/ })).toBeVisible({ timeout: 15000 });
     await page.getByRole("link", { name: "Open Page" }).click();
@@ -1313,6 +1340,16 @@ test.describe("ClarityOS core regression", () => {
     await expect(page.getByRole("heading", { name: pageName, exact: true })).toBeVisible();
     await expect(page.getByText("1 sessions", { exact: true })).toBeVisible();
     await expect(page.getByText("1 min recorded.", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Short break · 1 of 2/)).toBeVisible();
+    const startPhase = page.getByRole("button", { name: "Start", exact: true });
+    await startPhase.click();
+    await page.clock.runFor(60000);
+    await expect(page.getByText(/Focus · 1 of 2/)).toBeVisible();
+    await startPhase.click();
+    await page.clock.runFor(60000);
+    await expect(page.getByText(/Long break · 0 of 2/)).toBeVisible();
+    await expect(page.locator(".text-5xl")).toHaveText("03:00");
+    await expect(page.getByText("2 sessions", { exact: true })).toBeVisible();
   });
 
   test("tool settings wait for owner hydration before accepting input", async ({ page }) => {
