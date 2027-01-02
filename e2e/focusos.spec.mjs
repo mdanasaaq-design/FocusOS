@@ -1195,6 +1195,36 @@ test.describe("ClarityOS core regression", () => {
     await expect(page.getByText(taskName, { exact: true })).toBeVisible({ timeout: 15000 });
   });
 
+  test("Workout routine schedules a task and tracks training areas without counting templates", async ({ page }) => {
+    test.setTimeout(75000);
+    await login(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/tools/workout");
+    const name = "Front squat " + Date.now();
+    const workout = page.getByRole("region", { name: "Workouts" });
+    await workout.getByLabel("Exercise", { exact: true }).fill(name);
+    await workout.getByLabel("Sets", { exact: true }).fill("3");
+    await workout.getByLabel("Reps", { exact: true }).fill("8");
+    await workout.getByLabel("Load in kg").fill("12.5");
+    await workout.getByLabel("Quads").check();
+    await workout.getByLabel("Glutes").check();
+    await workout.getByText("Save as routine").click();
+    await workout.getByRole("combobox", { name: "Routine" }).selectOption({ label: name });
+    await workout.getByText("Schedule workout").click();
+    await expect(workout.getByText(/Choose a time in Calendar/)).toBeVisible();
+    await workout.getByText("Add workout").click();
+    await expect(workout.getByText("Workout saved.")).toBeVisible();
+    await page.reload();
+    for (const range of ["Today", "7 days", "30 days"]) {
+      await workout.getByRole("button", { name: range, exact: true }).click();
+      await expect(workout.getByText("Trained areas · Glutes, Quads")).toBeVisible();
+      await expect(workout.getByText(/300 kg lifted/)).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.goto("/calendar");
+    await expect(page.getByRole("button", { name: "Rank " + name })).toBeVisible();
+  });
+
   test("Goal step contributes once across Calendar and Goals and reverses on reopen", async ({ page }) => {
     test.setTimeout(75000);
     await login(page);

@@ -81,7 +81,7 @@ export const TOOL_DEFINITIONS = [
     reminderTime: { type: "time", default: "" },
   }),
   activityTool("goals", "Goals", "Define measurable targets and log progress.", ["goal", "goal_progress"], ["create", "logProgress"]),
-  activityTool("workout", "Workouts", "Log exercises, sets, reps, load and duration.", ["workout"], ["logWorkout"]),
+  activityTool("workout", "Workouts", "Log exercises, sets, reps, load and duration.", ["workout", "workout_routine"], ["logWorkout", "scheduleWorkout"]),
   activityTool("measurements", "Measurements", "Record dated measurements and inspect their history.", ["measurement"], ["logMeasurement"]),
   activityTool("analytics", "Analytics", "Summarize activity across Page capabilities.", [], ["read"], {}),
 ].map((definition) => ({

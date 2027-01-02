@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Phase 8 workouts
+
+Local lint, npm test and demo build passed. Chromium 3/3 passed routine scheduling, area summaries, Calendar visibility and personal daily workflows at 390px and 1366px. The Analytics template exclusion was added after the browser build and awaits subsequent validation.
+
 ## Phase 8 goal contributions
 
 Local lint (14 warnings), npm test, demo build and Chromium 2/2 passed. A yearly goal step completed through Calendar counted once in weekly and yearly totals and reopening it restored zero after reload. The first test attempt timed out selecting Period by label. The rerun selected the accessible combobox. Habits passed reminder scope, target, duplicate check-in, archive and Page sharing checks.

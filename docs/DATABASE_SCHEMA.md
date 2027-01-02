@@ -238,3 +238,5 @@ One `activity/priority_order_{YYYY-MM-DD}` document per ranked or scheduled day 
 ### Goal steps
 
 Goals keep their activity ID. Optional metadata.why stores the owner's reason. The open, daily, weekly, monthly or yearly period determines measured progress. Manual goal_progress records reference targetId or the legacy metadata.goalId. A goal step is a normal task with source goal, targetId, metadata.horizon (Weekly or Monthly), metadata.contribution in goal units and a dueDate. Completion sets completedAt to the local date key. Reopening clears it. Progress is derived by distinct task ID and completion date. No counter or duplicate progress record is written.
+
+Workout routines use activity type workout_routine. They store exercise defaults and selected areas. Scheduling creates an open task with metadata.routineId and dueDate. Logging creates a workout with a snapshot of the actual sets, reps, kg, duration and selected areas. Scheduling, task completion and recording actual exercise are separate actions. Templates are excluded from training history and Analytics. Volume includes only entries explicitly marked kg.

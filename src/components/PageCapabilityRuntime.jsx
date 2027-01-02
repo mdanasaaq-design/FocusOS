@@ -1,3 +1,4 @@
+import Workout from "./WorkoutRuntime.jsx";
 import Goals from "./GoalRuntime.jsx";
 import { Button } from "./ToolControls.jsx";
 import { card, input, getConfiguredTimeZone, useActivityWriter } from "../application/toolRuntime.js";
@@ -499,44 +500,6 @@ function Habits({ user, pageId, items, config }) {
   </div>;
 }
 
-function Workout({ user, pageId, items }) {
-  const write = useActivityWriter();
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [exercise, setExercise] = useState(""), [sets, setSets] = useState(""), [reps, setReps] = useState(""), [load, setLoad] = useState(""), [duration, setDuration] = useState("");
-  const logs = items.filter((i) => i.capability === "workout" && i.type === "workout");
-  const sessions = new Set(logs.slice(0, 20).map((entry) => entry.date)).size;
-  const volume = logs.slice(0, 20).reduce((sum, entry) => sum + Number(entry.metadata?.sets || 0) * Number(entry.metadata?.reps || 0) * Number(entry.metadata?.load || 0), 0);
-  async function add(event) {
-    event.preventDefault();
-    if (saving) return;
-    const counts = [sets, reps].map(Number);
-    const counted = counts.every((n) => Number.isSafeInteger(n) && n > 0);
-    const timed = Number.isFinite(Number(duration)) && Number(duration) > 0;
-    if (!exercise.trim() || (!counted && !timed) || ((sets || reps) && !counted) ||
-        (duration && !timed) || !Number.isFinite(Number(load)) || Number(load) < 0) {
-      setError("Enter an exercise and either minutes or whole sets and reps. Load must be zero or greater.");
-      return;
-    }
-    setSaving(true);
-    setError("");
-    try {
-      await write(user.uid, {
-        pageId, capability: "workout", type: "workout", title: exercise.trim(),
-        date: todayKey(new Date(), getConfiguredTimeZone()), status: "completed",
-        durationMinutes: timed ? Number(duration) : null,
-        metadata: { sets: counts[0] || null, reps: counts[1] || null, load: load ? Number(load) : null, loadUnit: "kg" },
-      });
-      setExercise(""); setSets(""); setReps(""); setLoad(""); setDuration("");
-    } catch {
-      setError("Unable to save the workout. Check your connection and retry.");
-    } finally {
-      setSaving(false);
-    }
-  }
-  return <div className={card}><p className="text-sm font-semibold">Workouts</p><p className="text-xs text-parchment-300/50 mt-1">Log exercises and use sets × reps × load to see recent training volume.</p><div className="grid grid-cols-2 gap-2 mt-3"><div className="rounded bg-ink-700/50 p-2"><b>{sessions}</b><p className="text-[10px] text-parchment-300/50">Recent sessions</p></div><div className="rounded bg-ink-700/50 p-2"><b>{volume}</b><p className="text-[10px] text-parchment-300/50">Recent volume</p></div></div>{error && <p role="alert" className="mt-2 text-sm text-clay-300">{error}</p>}
-    <form onSubmit={add}><fieldset disabled={saving} className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3"><input value={exercise} onChange={(e) => setExercise(e.target.value)} aria-label="Exercise" placeholder="Exercise" className={input}/><input type="number" value={sets} onChange={(e) => setSets(e.target.value)} aria-label="Sets" placeholder="Sets" className={input}/><input type="number" value={reps} onChange={(e) => setReps(e.target.value)} aria-label="Reps" placeholder="Reps" className={input}/><input type="number" value={load} onChange={(e) => setLoad(e.target.value)} aria-label="Load in kg" step="any" placeholder="Load (kg)" className={input}/><input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} aria-label="Minutes" step="any" placeholder="Minutes" className={input}/><div className="col-span-2 md:col-span-5"><Button type="submit">Add workout</Button></div></fieldset></form><div className="space-y-2 mt-4">{logs.slice(0,8).map((l) => <div key={l.id} className="flex gap-3 text-sm border-b border-ink-700 pb-2"><span className="flex-1">{l.title}</span><span className="text-xs text-parchment-300/50">{l.metadata?.sets || "—"}×{l.metadata?.reps || "—"}{l.metadata?.load ? " · " + l.metadata.load + (l.metadata.loadUnit || "") : ""}{l.durationMinutes ? " · " + l.durationMinutes + "m" : ""}</span><span className="text-xs text-parchment-300/40">{formatDate(l.date)}</span></div>)}</div></div>;
-}
 function Measurements({ user, pageId, items }) {
   const write = useActivityWriter();
   const [saving, setSaving] = useState(false);
@@ -708,11 +671,11 @@ export default function PageCapabilityRuntime({ user, pageId, capabilities, capa
     {has("habits") && <Habits user={user} pageId={pageId} items={itemsFor("habits")} config={toolConfigs.habits}/>}
     
     {has("goals") && <Goals key={JSON.stringify([user.uid, pageId])} user={user} pageId={pageId} items={itemsFor("goals")}/>}
-    {has("workout") && <Workout user={user} pageId={pageId} items={itemsFor("workout")}/>}
+    {has("workout") && <Workout key={JSON.stringify([user.uid, pageId])} user={user} pageId={pageId} items={itemsFor("workout")}/>}
     {has("measurements") && <Measurements user={user} pageId={pageId} items={itemsFor("measurements")}/>}
     
     
-    {has("analytics") && <Analytics items={itemsFor("analytics")}/>}
+    {has("analytics") && <Analytics items={itemsFor("analytics").filter(item => item.type !== "workout_routine")}/>}
     {unsupported.length > 0 && <div className={card}><p className="text-sm font-semibold">Capability preserved</p><p className="text-xs text-parchment-300/60 mt-1">This capability is retained for compatibility, but its Page runtime is not implemented yet.</p><div className="flex flex-wrap gap-2 mt-3">{unsupported.map((key) => <span key={key} className="px-2 py-1 rounded bg-ink-700 text-xs text-parchment-300">{key}</span>)}</div></div>}
     {custom.map((key) => <CustomCapability key={key} user={user} pageId={pageId} definition={userCapabilities.find((capability) => "custom:" + capability.id === key)}/>)}
   </section>;

@@ -1,3 +1,4 @@
+import { workoutWindow } from "../src/domain/workout.js";
 import { goalProgress } from "../src/domain/goalProgress.js";
 import { availability, previewDay, checkPlan, minuteOfDay, clockAt } from "../src/domain/dayPlan.js";
 import { taskDraftStore } from "../src/domain/taskDraft.js";
@@ -93,3 +94,11 @@ assert.equal(achievement.weekly, 8);
 assert.equal(achievement.done, 1);
 assert.equal(goalProgress(targetGoal, [{ ...linked, status: "open" }], "2027-01-02").value, 0);
 assert.equal(goalProgress(targetGoal, [{ ...linked, deletedAt: true }], "2027-01-02").steps.length, 0);
+
+const lift = { type: "workout", date: "2026-12-31", metadata: { areas: ["Quads", "Glutes"], sets: 3, reps: 8, load: 12.5, loadUnit: "kg" } };
+const history = [lift, { ...lift, date: "2027-01-07" }, { ...lift, type: "workout_routine" }];
+assert.equal(workoutWindow(history, "2027-01-06", 7).volume, 300);
+assert.equal(workoutWindow(history, "2027-01-07", 7).volume, 300);
+assert.equal(workoutWindow(history, "2027-01-07", 30).volume, 600);
+assert.equal(workoutWindow(history, "2027-01-01", 1).volume, 0);
+assert.deepEqual(workoutWindow(history, "2027-01-07", 30).trained, ["Quads", "Glutes"]);

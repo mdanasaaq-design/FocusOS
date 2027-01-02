@@ -1,5 +1,9 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Training history
+
+Save an exercise as a reusable routine, schedule it in Calendar and record sets, reps, kg or minutes. Review today, seven days or thirty days with front and back diagrams and a text list of trained areas.
+
 ## Goals and habits
 
 Record why a goal matters, plan monthly and weekly steps and see completed steps alongside measured progress. Calendar and Goals share each task. Reopening it reverses its contribution. Habit reminder times are for reference only.

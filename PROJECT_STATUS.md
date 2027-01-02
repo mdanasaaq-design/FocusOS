@@ -1,5 +1,9 @@
 # ClarityOS — Current Project Status
 
+## Phase 8 workouts
+
+Workouts now include single-exercise routines, Calendar scheduling as an untimed task, editable log defaults and trained-area summaries. Logging exercise and completing the planned task are independent.
+
 ## Phase 8 goals
 
 Weekly and monthly steps use task records. The Goals view aggregates them and manual entries for the selected period. Dashboard integration remains Phase 9.

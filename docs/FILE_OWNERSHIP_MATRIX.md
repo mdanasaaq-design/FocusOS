@@ -170,6 +170,9 @@
 - src/components/DailyPlanner.jsx
 - src/components/DayTimeline.jsx
 - src/components/GoalRuntime.jsx
+- src/components/WorkoutRuntime.jsx
+- src/components/TrainingMap.jsx
+- src/domain/workout.js
 
 - src/application/focusTimer.js
 - src/data/habitRules.js
