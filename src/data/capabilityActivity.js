@@ -212,11 +212,11 @@ export async function setTaskCompletion(uid, id, completedAt, timeZone) {
     }
     const recurrence = task.metadata?.recurrence;
     if (completedAt && recurrence && recurrence !== "none" && !task.nextOccurrenceId) {
-      const dueDate = nextScheduledDate(task.dueDate || completedAt, recurrence, timeZone);
+      const dueDate = nextScheduledDate(task.dueDate || completedAt, recurrence, timeZone, task.metadata.startDate);
       if (!dueDate) throw new Error("Unknown task recurrence.");
       const next = normalizeActivity({
         ...task, date: completedAt, dueDate, status: "open", scheduleId: id,
-        metadata: { ...task.metadata, generatedFrom: id },
+        metadata: { ...task.metadata, startDate: task.metadata.startDate || task.dueDate || completedAt, generatedFrom: id },
       });
       tx.set(successor, { ...next, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
       patch.nextOccurrenceId = successor.id;
@@ -253,6 +253,9 @@ export function saveTaskRevision(uid, id, group, baseline, proposal) {
     const task = (await tx.get(ref)).data();
     if (!task || task.deletedAt || task.type !== "task") throw new Error("Task no longer available.");
     const current = taskRevision(task, group);
+    if (group === "details" && task.metadata?.startTime && next.dueDate !== current.dueDate) {
+      throw new Error("Move timed tasks in Calendar Day view to check for conflicts.");
+    }
     if (JSON.stringify(current) === JSON.stringify(next)) return;
     if (JSON.stringify(current) !== JSON.stringify(taskRevision(baseline, group))) {
       throw new Error("Task changed elsewhere. Copy your draft, then cancel to see the saved version.");

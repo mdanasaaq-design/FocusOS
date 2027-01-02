@@ -606,3 +606,11 @@ A mounted creation form holds an attempt ID through failed saves for unchanged i
 Task completion and creation of the next recurring activity share one owner-scoped Firestore transaction. The parent retains nextOccurrenceId across reopen and retry. Daily and weekly intervals use calendar keys. Monthly advancement clamps to the last valid day of the target month. Habit check-ins use a deterministic date ID and create-once transaction. Offline transaction failures require retry.
 
 Legacy migration reads authoritative source documents from the server and uses document IDs as identity. Shared habit and check-in destinations are Page-independent for new imports. Transactions only extend existing links when source identity matches. See docs/DATABASE_SCHEMA.md for recovery and backward compatibility.
+
+### Calendar booking checks
+
+Calendar uses local civil minutes within a 24-hour planning grid. Timed events and tasks without estimates reserve 30 minutes. Completed sessions keep their slots. Free minutes subtract the union of booked intervals. Only unfinished tasks move. Moving keeps the task ID and filters stale rankings by due date, so immediate undo can restore the prior rank unless someone edited the order.
+
+Capture and move read each affected day revision before querying server-side tasks and reminders inside the transaction callback. A competing planner commit increments that revision and forces retry. Schedule changes and priority order updates merge different fields. This serializes planner writes only. Concurrent event edits, legacy clients and imports can still introduce overlaps. Cross-window moves check availability on save. No background rollover runs.
+
+Monthly reminders use the original day or the last day of a shorter month. Yearly February 29 reminders use February 28 in common years and resume February 29 in leap years. Monthly tasks use metadata.startDate as the anchor. A missing historical anchor falls back to the current due date. No historical occurrences are generated.

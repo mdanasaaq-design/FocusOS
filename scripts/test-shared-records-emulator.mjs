@@ -273,13 +273,22 @@ try {
   secondStop();
   stopAll();
   console.log("PASS 205 records, legacy links, shared links and live cursor shifts");
-  const { confirmPlan, saveOrder } = await vite.ssrLoadModule("/src/data/dayPlan.js");
-  const { previewDay } = await vite.ssrLoadModule("/src/domain/dayPlan.js");
+  const { confirmPlan, saveOrder, moveTask } = await vite.ssrLoadModule("/src/data/dayPlan.js");
+  const { scheduleOf, previewDay } = await vite.ssrLoadModule("/src/domain/dayPlan.js");
   const plan = previewDay("Gym tomorrow at 7 am, study at 9 am for two hours, call Ahmed at 4 pm", "2027-01-01");
   const confirm = () => confirmPlan(uid, "retry", plan, "2027-01-01", "Asia/Kolkata");
   const [ids, replay] = await Promise.all([confirm(), confirm()]);
   assert.deepEqual(ids, replay);
   assert.equal((await getDocs(query(activity, where("metadata.captureId", "==", "retry")))).size, 3);
+  const initialSchedule = scheduleOf((await getDoc(doc(activity, ids[0]))).data());
+  await assert.rejects(moveTask(uid, ids[0], initialSchedule, { ...initialSchedule, start: "09:30" }), /overlaps study/);
+  await assert.rejects(confirmPlan(uid, "other", plan, "2027-01-01", "Asia/Kolkata"), /overlaps Gym/);
+  const races = await Promise.allSettled(ids.slice(0, 2).map(async id => {
+    const from = scheduleOf((await getDoc(doc(activity, id))).data());
+    await moveTask(uid, id, from, { ...from, start: "12:00" });
+  }));
+  assert.equal(races.filter(r => r.status === "fulfilled").length, 1);
+  assert.match(races.find(r => r.status === "rejected").reason.message, /overlaps/);
   await saveOrder(uid, "2027-01-02", [], ids);
   await saveOrder(uid, "2027-01-02", [], ids);
   await assert.rejects(saveOrder(uid, "2027-01-02", [], ids.slice().reverse()), /changed elsewhere/);

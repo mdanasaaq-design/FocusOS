@@ -91,9 +91,14 @@ export function normalizePreferences(preferences = {}) {
 
   if (!["normal", "large", "extra-large"].includes(next.accessibility.scale)) next.accessibility.scale = "normal";
   if (!["comfortable", "compact", "spacious"].includes(next.accessibility.density)) next.accessibility.density = "comfortable";
-  if (!["gregorian", "hijri"].includes(next.calendar.primary)) next.calendar.primary = "gregorian";
+  if (next.calendar.primary === "hijri") {
+    next.calendar.secondary = "hijri";
+    next.calendar.showSecondary = true;
+  }
+  next.calendar.primary = "gregorian";
   if (!["tabular", "ummalqura"].includes(next.calendar.hijriMethod)) next.calendar.hijriMethod = "tabular";
-  if (!["gregorian", "hijri", "none"].includes(next.calendar.secondary)) next.calendar.secondary = "hijri";
+  if (next.calendar.secondary === "gregorian") next.calendar.secondary = "none";
+  if (!["hijri", "none"].includes(next.calendar.secondary)) next.calendar.secondary = "hijri";
   next.calendar.showSecondary = next.calendar.secondary !== "none" && next.calendar.showSecondary !== false;
 
   if (!["custom", "time"].includes(next.greeting.mode)) next.greeting.mode = "time";
@@ -176,4 +181,11 @@ export function applyPreferencesToDocument(preferences) {
   root.classList.toggle("high-contrast", normalized.accessibility.highContrast);
   root.classList.toggle("reduced-motion", normalized.accessibility.reducedMotion);
   root.classList.toggle("large-targets", normalized.accessibility.largeTargets);
+}
+
+// A stored Calendar clock is a civil time, independent of the viewing device.
+export function formatCalendarClock(clock, preferences) {
+  if (preferences?.timeFormat !== "12h" || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(clock)) return clock;
+  const hour = Number(clock.slice(0, 2));
+  return String(hour % 12 || 12).padStart(2, "0") + clock.slice(2) + (hour < 12 ? " AM" : " PM");
 }

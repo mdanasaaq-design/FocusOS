@@ -1,5 +1,9 @@
 # ClarityOS — Current Verification
 
+## Phase 8 scheduling and recurrence
+
+Local demo Firebase passed concurrent same-slot moves (one success, one named conflict), duplicate capture and priority regression. Chromium passed 3/3 Calendar cases including pointer drag at 390px, blocked overlap, move, undo, carry, undo, completion and reload. Final reminder clamp and display formatting followed that browser build. Final lint (15 warnings), npm test and demo build passed. Core tests also passed under America/Los_Angeles, Asia/Kolkata and Pacific/Kiritimati. Await exact CI and real touch checks.
+
 ## Phase 8 capture and ranking
 
 Local lint (existing warnings), npm test, demo build and shared-record emulator passed. Chromium passed 3/3 Calendar cases including phone capture, ranking, completion and reload. Emulator verified concurrent confirmation, replay after completion and stale ranking rejection. Existing booking conflicts remain open.

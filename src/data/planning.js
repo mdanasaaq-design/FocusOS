@@ -45,14 +45,14 @@ export function isInTargetPeriod(date, period, reference = new Date(), timeZone)
   return key >= start && key <= end;
 }
 
-export function nextScheduledDate(currentDate, recurrence, timeZone) {
+export function nextScheduledDate(currentDate, recurrence, timeZone, anchor) {
   const day = currentDate || todayKey(new Date(), timeZone);
   if (!isValidDateKey(day)) throw new Error("Invalid recurring task date.");
   if (recurrence === "daily") return shiftDateKey(day, 1);
   if (recurrence === "weekly") return shiftDateKey(day, 7);
   if (recurrence !== "monthly") return null;
   const next = new Date(day + "T00:00:00Z");
-  const original = next.getUTCDate();
+  const original = isValidDateKey(anchor) ? Number(anchor.slice(-2)) : next.getUTCDate();
   next.setUTCMonth(next.getUTCMonth() + 2, 0);
   next.setUTCDate(Math.min(original, next.getUTCDate()));
   return next.toISOString().slice(0, 10);

@@ -42,6 +42,7 @@ function Capture({ uid, today, day, zone, onDay }) {
       setPreview(null);
       setSentence("");
     } catch (err) {
+      if (err.conflict) setPreview(current => ({ ...current, submitted: false }));
       setError(err.message || "Save unconfirmed. Reconnect and retry.");
     } finally {
       setSaving(false);

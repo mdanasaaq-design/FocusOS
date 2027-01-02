@@ -1,5 +1,13 @@
 **[Expanded V1](prd.md#expanded-v1-planner)** — **Unreleased · ClarityOS** — Added the expanded planner specification and bounded backup reads for large collections and nested histories. Subsequent daily history work advances the export format to v5.
 
+## Recurrence and calendar settings
+
+Monthly reminders and tasks use the last day of a short month and return to the original day afterward. Leap-day reminders use February 28 in common years. Gregorian stays primary and Hijri is optional. A prior Hijri primary preference displays Hijri alongside Gregorian. Calendar respects 12-hour and 24-hour display preferences.
+
+## Calendar scheduling
+
+Switch between month, week and day. Preview a move by dragging a task or editing its time, date, duration and priority. See named conflicts, choose a free slot, carry individual unfinished tasks forward and undo the latest move while the day remains open.
+
 ## Daily capture and Top 3
 
 Calendar previews comma-separated tasks locally, asks for missing times and lets you edit the date, duration and priority before confirming. Rank up to three tasks for a selected date and complete or reopen the same records shown in Tools.

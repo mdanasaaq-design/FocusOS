@@ -45,15 +45,20 @@ export function occursOnDateKey(reminder, dateKey) {
   const date = dateFromKey(dateKey);
   if (!anchor || !date || dateKey < anchorKey) return false;
 
+  const anchoredDay = () => {
+    const last = new Date(date);
+    last.setUTCMonth(last.getUTCMonth() + 1, 0);
+    return date.getUTCDate() === Math.min(anchor.getUTCDate(), last.getUTCDate());
+  };
   switch (reminder.repeat) {
     case "daily":
       return true;
     case "weekly":
       return date.getUTCDay() === anchor.getUTCDay();
     case "monthly":
-      return date.getUTCDate() === anchor.getUTCDate();
+      return anchoredDay();
     case "yearly":
-      return date.getUTCDate() === anchor.getUTCDate() && date.getUTCMonth() === anchor.getUTCMonth();
+      return anchoredDay() && date.getUTCMonth() === anchor.getUTCMonth();
     case "never":
     default:
       return dateKey === anchorKey;

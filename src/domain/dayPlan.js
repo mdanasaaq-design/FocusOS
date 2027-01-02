@@ -1,3 +1,4 @@
+import { occursOnDateKey } from "../lib/reminders.js";
 import { isValidDateKey, shiftDateKey } from "../lib/dates.js";
 
 const counts = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -59,4 +60,44 @@ export function checkPlan(rows) {
     checked.push({ ...item, title, minutes });
   }
   return checked;
+}
+
+export function scheduleOf(task) {
+  return {
+    day: task.dueDate, start: task.metadata?.startTime || "",
+    minutes: task.metadata?.estimateMinutes ?? null, priority: task.priority || "",
+  };
+}
+
+export function availability(tasks, events, proposal, exclude) {
+  const blocks = [];
+  function add(item, time, duration) {
+    const start = minuteOfDay(time);
+    if (start === null) return;
+    const size = Number.isInteger(duration) && duration > 0 ? duration : 30;
+    blocks.push({ title: item.title, start, end: Math.min(1440, start + size) });
+  }
+  for (const task of tasks) {
+    if (task.id !== exclude && task.type === "task" && task.dueDate === proposal.day && !task.deletedAt) {
+      add(task, task.metadata?.startTime, task.metadata?.estimateMinutes);
+    }
+  }
+  for (const event of events) {
+    if (occursOnDateKey(event, proposal.day)) add(event, event.time, event.durationMinutes);
+  }
+  blocks.sort((a, b) => a.start - b.start);
+  const gaps = [];
+  let cursor = 0;
+  for (const block of blocks) {
+    if (block.start > cursor) gaps.push([cursor, block.start]);
+    cursor = Math.max(cursor, block.end);
+  }
+  if (cursor < 1440) gaps.push([cursor, 1440]);
+  const start = minuteOfDay(proposal.start);
+  const size = Number(proposal.minutes);
+  const conflicts = blocks.filter(b => start !== null && b.start < start + size && b.end > start);
+  const alternatives = gaps.filter(([a, b]) => b - a >= size)
+    .map(([a, b]) => Math.max(a, Math.min(start ?? 540, b - size)))
+    .sort((a, b) => Math.abs(a - start) - Math.abs(b - start)).slice(0, 3).map(clockAt);
+  return { blocks, conflicts, alternatives, free: gaps.reduce((sum, [a, b]) => sum + b - a, 0) };
 }

@@ -1,4 +1,4 @@
-import { previewDay, checkPlan, minuteOfDay, clockAt } from "../src/domain/dayPlan.js";
+import { availability, previewDay, checkPlan, minuteOfDay, clockAt } from "../src/domain/dayPlan.js";
 import { taskDraftStore } from "../src/domain/taskDraft.js";
 import assert from "node:assert/strict";
 import { createTarget, createSchedule, nextScheduledDate, summarizeInsights } from "../src/data/planning.js";
@@ -66,3 +66,17 @@ assert.equal(previewDay("Meet at 7", "2027-01-01")[0].start, "");
 assert.throws(() => checkPlan(previewDay("Study at 23:30 for one hour", "2027-01-01")), /fits this day/);
 for (let i = 0; i < 1440; i++) assert.equal(minuteOfDay(clockAt(i)), i);
 console.log("PASS local planner capture, missing start, overnight, collision and year boundary");
+
+const slot = availability([], [
+  { date: "2027-01-01", time: "09:00", title: "Daily", repeat: "daily" },
+  { date: "2027-01-02", time: "09:15", title: "Call" },
+], { day: "2027-01-02", start: "09:30", minutes: 30 });
+assert.equal(slot.free, 1440 - 45);
+assert.deepEqual(slot.conflicts.map(b => b.title), ["Call"]);
+assert.deepEqual(slot.alternatives, ["09:45", "08:30"]);
+for (const [year, end] of [["2027", "28"], ["2028", "29"]]) {
+  const anchor = year + "-01-31";
+  const feb = nextScheduledDate(anchor, "monthly", "Asia/Kolkata");
+  assert.equal(feb, year + "-02-" + end);
+  assert.equal(nextScheduledDate(feb, "monthly", "Asia/Kolkata", anchor), year + "-03-31");
+}

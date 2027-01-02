@@ -84,7 +84,9 @@ Do not restart completed phases or calculate overall completion percentages. His
 
 ## Phase 8 — Product feature completion (ACTIVE)
 - [x] Calendar sentence preview and daily Top 3 on shared tasks (local tests).
-- [ ] Day and week scheduling, collision alternatives, undo and rollover.
+- [x] Day and week scheduling, collision alternatives, undo and individual rollover in Calendar.
+- [x] Month-end recurrence, Gregorian primary and optional Hijri secondary.
+- [ ] Check physical touch behavior, recurring event edits and cross-client scheduling conflicts.
 - [ ] Calendar/reminders, timezone/locale, recurrence boundaries and Gregorian primary/secondary Hijri behavior (AUD-030/AUD-084/AUD-086).
 - [ ] Tasks recurrence and honest reminder scope (AUD-034).
 - [ ] Focus/Timer persistence, deadline countdown, background resume, long-break cycles and duration validation (AUD-035/AUD-039/AUD-096/AUD-099).

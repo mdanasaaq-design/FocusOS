@@ -1,3 +1,4 @@
+import DayTimeline from "../components/DayTimeline.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
@@ -8,7 +9,7 @@ import { useToday } from "../lib/useToday";
 import { getMonthGrid, getWeekdayLabels, todayKey } from "../lib/dates";
 import { formatHijri } from "../lib/hijri";
 import DailyPlanner from "../components/DailyPlanner.jsx";
-import { normalizePreferences } from "../lib/preferences.js";
+import { formatCalendarClock, normalizePreferences } from "../lib/preferences.js";
 import { occursOnDateKey } from "../lib/reminders";
 
 const emptyEvent = { title: "", description: "", date: todayKey(), time: "", repeat: "never", pageId: "" };
@@ -25,6 +26,7 @@ export default function CalendarPage() {
   const [windowData, setWindowData] = useState(null);
   const today = useToday(preferences?.timeZone);
   const [chosenMonth, setCursor] = useState(null);
+  const [view, setView] = useState("Month");
   const [chosenDay, setSelected] = useState(null);
   const cursor = chosenMonth ?? localNoon(today);
   const selectedKey = chosenDay ?? today;
@@ -50,6 +52,7 @@ export default function CalendarPage() {
   const weekStartsOn = preferences?.weekStartsOn ?? 0;
   const weekdays = useMemo(() => getWeekdayLabels(preferences?.locale || "en-IN", weekStartsOn), [preferences?.locale, weekStartsOn]);
   const cells = useMemo(() => getMonthGrid(cursor.getFullYear(), cursor.getMonth(), weekStartsOn), [cursor, weekStartsOn]);
+  const offset = Math.max(0, Math.floor(cells.findIndex(c => c.key === selectedKey) / 7) * 7);
   const first = cells[0].key;
   const last = cells.at(-1).key;
   const windowKey = JSON.stringify([user?.uid, first, last]);
@@ -140,7 +143,13 @@ export default function CalendarPage() {
           {activePages.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       </label>}
+      <nav className="flex gap-2 mb-3" aria-label="Calendar view">{["Day","Week","Month"].map(mode =>
+        <button key={mode} className="min-h-11 px-4 rounded-lg aria-pressed:bg-ink-700" aria-pressed={view === mode}
+          onClick={() => { setView(mode); setCursor(localNoon(selectedKey)); setPageFilter("all"); }}>{mode}</button>)}</nav>
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
+        {view !== "Month" ? (current?.activity && current.events && !loadError ? <DayTimeline preferences={preferences} first={first} last={last} key={selectedKey} uid={user.uid} day={selectedKey}
+          week={view === "Week" ? cells.slice(offset, offset + 7).map(c => c.key) : null} tasks={activity} events={events}
+          onDay={key => { setSelected(key); setCursor(localNoon(key)); }} /> : <p>{loadError ? "Schedule unavailable." : "Loading schedule…"}</p>) :
         <section className="card p-2.5 sm:p-4 overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div className="flex items-center justify-center sm:justify-start gap-2">
@@ -168,13 +177,13 @@ export default function CalendarPage() {
                 <div className="flex justify-between"><span data-testid="calendar-day-number" className={`text-[10px] sm:text-xs font-semibold ${isToday ? "text-brass-400" : "text-parchment-100"}`}>{cell.date.getDate()}</span>{dayTasks.length + dayEvents.length > 0 && <span className="text-[8px] sm:text-[9px] text-parchment-300/50">{dayTasks.length + dayEvents.length}</span>}</div>
                 <div className="space-y-0.5 sm:space-y-1 mt-1 sm:mt-2">
                   {dayTasks.slice(0, 2).map((task) => <div key={task.id} className="rounded bg-clay-500/15 border border-clay-500/20 px-1 py-0.5 sm:px-1.5 sm:py-1 text-[8px] sm:text-[9px] truncate text-clay-300">Deadline · {task.title}</div>)}
-                  {dayEvents.slice(0, 2).map((event) => <div key={event.id} onClick={(e) => { e.stopPropagation(); openEdit(event); }} className="rounded bg-brass-500/15 border border-brass-500/20 px-1 py-0.5 sm:px-1.5 sm:py-1 text-[8px] sm:text-[9px] truncate text-brass-300">{event.time ? `${event.time} · ` : ""}{event.title}</div>)}
+                  {dayEvents.slice(0, 2).map((event) => <div key={event.id} onClick={(e) => { e.stopPropagation(); openEdit(event); }} className="rounded bg-brass-500/15 border border-brass-500/20 px-1 py-0.5 sm:px-1.5 sm:py-1 text-[8px] sm:text-[9px] truncate text-brass-300">{event.time ? `${formatCalendarClock(event.time, preferences)} · ` : ""}{event.title}</div>)}
                   {dayTasks.length + dayEvents.length > 4 && <p className="text-[8px] sm:text-[9px] text-parchment-300/40">+{dayTasks.length + dayEvents.length - 4} more</p>}
                 </div>
               </button>;
             })}
           </div>
-        </section>
+        </section>}
 
         <aside className="card p-5 xl:sticky xl:top-5">
           <div className="flex items-start justify-between gap-3 mb-4">
@@ -183,7 +192,7 @@ export default function CalendarPage() {
           </div>
           <div className="space-y-4">
             <div><p className="text-[10px] uppercase tracking-wider text-parchment-300/40 mb-2">Deadlines</p>{selectedTasks.length ? selectedTasks.map((task) => <div key={task.id} className="rounded-lg bg-clay-500/10 border border-clay-500/20 p-3 mb-2"><p className="text-sm">{task.title}</p><p className="text-[10px] text-parchment-300/50 mt-1">{task.priority || "No priority"}</p></div>) : <p className="text-xs text-parchment-300/40">No open deadlines.</p>}</div>
-            <div><p className="text-[10px] uppercase tracking-wider text-parchment-300/40 mb-2">Events</p>{selectedEvents.length ? selectedEvents.map((event) => <button key={event.id} type="button" onClick={() => openEdit(event)} className="w-full text-left rounded-lg bg-ink-800 p-3 mb-2 hover:bg-ink-700"><p className="text-sm">{event.title}</p><p className="text-[10px] text-parchment-300/50 mt-1">{event.time || "All day"}{event.repeat && event.repeat !== "never" ? ` · ${event.repeat}` : ""}</p></button>) : <p className="text-xs text-parchment-300/40">No events.</p>}</div>
+            <div><p className="text-[10px] uppercase tracking-wider text-parchment-300/40 mb-2">Events</p>{selectedEvents.length ? selectedEvents.map((event) => <button key={event.id} type="button" onClick={() => openEdit(event)} className="w-full text-left rounded-lg bg-ink-800 p-3 mb-2 hover:bg-ink-700"><p className="text-sm">{event.title}</p><p className="text-[10px] text-parchment-300/50 mt-1">{formatCalendarClock(event.time, preferences) || "All day"}{event.repeat && event.repeat !== "never" ? ` · ${event.repeat}` : ""}</p></button>) : <p className="text-xs text-parchment-300/40">No events.</p>}</div>
           </div>
         </aside>
       </div>

@@ -34,10 +34,17 @@ assert.equal(occursOnDateKey(dailyReminder, "2026-03-11"), true);
 assert.equal(occursOnDateKey(dailyReminder, "2026-03-09"), false);
 assert.equal(occursOnDateKey(weeklyReminder, "2026-03-17"), true);
 assert.equal(occursOnDateKey(weeklyReminder, "2026-03-18"), false);
-assert.equal(occursOnDateKey(monthlyReminder, "2026-02-28"), false, "monthly reminders anchored on the 31st skip shorter months");
+for (const day of [29, 30, 31]) {
+  const rule = { date: "2026-01-" + day, repeat: "monthly" };
+  assert.equal(occursOnDateKey(rule, "2026-02-28"), true);
+  assert.equal(occursOnDateKey(rule, "2028-02-28"), false);
+  assert.equal(occursOnDateKey(rule, "2028-02-29"), true);
+  assert.equal(occursOnDateKey(rule, "2026-03-" + day), true);
+  assert.equal(occursOnDateKey(rule, "2026-03-28"), false);
+}
 assert.equal(occursOnDateKey(monthlyReminder, "2026-03-31"), true);
 assert.equal(occursOnDateKey(yearlyReminder, "2028-02-29"), true);
-assert.equal(occursOnDateKey(yearlyReminder, "2027-02-28"), false, "yearly leap-day reminders only occur on the anchor month/day");
+assert.equal(occursOnDateKey(yearlyReminder, "2027-02-28"), true, "leap-day reminders use the last day of February");
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-10"), true);
 assert.equal(occursOnDateKey(oneTimeReminder, "2026-03-11"), false);
 assert.equal(occursOnDateKey(dailyReminder, "not-a-date"), false);

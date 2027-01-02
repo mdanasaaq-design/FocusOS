@@ -182,8 +182,8 @@ export default function ProfileSetup({ onComplete, profile = null }) {
           {step === 4 && (
             <div className="space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
-                <label className="text-xs text-parchment-300">Primary calendar<select value={preferences.calendar.primary} onChange={(e) => updateNested("calendar", { primary: e.target.value })} className={`${inputClass} mt-1`}><option value="gregorian">Gregorian</option><option value="hijri">Hijri</option></select></label>
-                <label className="text-xs text-parchment-300">Secondary calendar<select value={preferences.calendar.secondary} onChange={(e) => updateNested("calendar", { secondary: e.target.value, showSecondary: e.target.value !== "none" })} className={`${inputClass} mt-1`}><option value="none">None</option><option value="gregorian">Gregorian</option><option value="hijri">Hijri</option></select></label>
+      <p className="text-xs text-parchment-300">Primary calendar · Gregorian</p>
+                <label className="text-xs text-parchment-300">Secondary calendar<select value={preferences.calendar.secondary} onChange={(e) => updateNested("calendar", { secondary: e.target.value, showSecondary: e.target.value !== "none" })} className={`${inputClass} mt-1`}><option value="none">None</option><option value="hijri">Hijri</option></select></label>
                 <label className="text-xs text-parchment-300">Date format<select value={preferences.dateFormat} onChange={(e) => update({ dateFormat: e.target.value })} className={`${inputClass} mt-1`}><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="full">Full</option></select></label>
                 <label className="text-xs text-parchment-300">Week starts on<select value={preferences.weekStartsOn} onChange={(e) => update({ weekStartsOn: Number(e.target.value) })} className={`${inputClass} mt-1`}><option value={0}>Sunday</option><option value={1}>Monday</option></select></label>
               </div>
